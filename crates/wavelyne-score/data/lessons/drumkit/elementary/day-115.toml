@@ -1,0 +1,98 @@
+day = 115
+title = "Climbing the tempo ladder"
+minutes = 25
+gate = "sixteenths-climb"
+
+[[step]]
+kind = "review"
+item = "day-114/gallop"
+text = "Warm up: the gallop on the double pedal."
+
+[[step]]
+kind = "read"
+text = """
+Speed isn't forced; it's **relaxation, repeated faster**. The tempo ladder is how you climb: start where the pattern is easy and even, and each time you pass, the next take is a few beats per minute faster.
+
+Watch for the first sign of tightening: the calves, the shoulders, the grip on the sticks. When it comes, step back two rungs and climb again. Breathe out on the hard bars. A little every day climbs further than a lot once a week.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The first ladder is eighths on the double pedal, under the ride on every beat and the backbeat, climbing all the way to a hundred and fifty. At that speed the feet are playing what used to be sixteenths at seventy-five: the same motion you already know.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighths-fast"
+view = "side"
+text = "Eighths on the double pedal at the top of the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "eighths-fast"
+text = "Climb the ladder: a little faster every time you pass. Stay loose."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk a few steps, and shake each leg out."
+
+[[step]]
+kind = "read"
+text = """
+Now sixteenths, climbing from seventy-six to a hundred. Keep the beaters' strokes small, and let the heels lift as the tempo rises. If the two feet stop sounding alike, that rung is your top for today: stay on it until it's even.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenths-climb"
+view = "side"
+text = "The right crash, then the ride and the backbeat over sixteenth kicks."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenths-climb"
+text = "Up the ladder, rung by rung."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenths-climb"
+text = "One take at the speed you reached."
+
+[[step]]
+kind = "read"
+text = """
+Wherever you got to today is fine. Come back to these ladders for a few minutes at the start of practice and the top rung will move. Tomorrow, the hands' turn: doubles across the toms.
+"""
+
+[[exercise]]
+id = "eighths-fast"
+tempo = 150
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 120, to = 150, step = 6 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 8
+crash = "x.......  ........  ........  ........"
+ride  = "..x.x.x.  x.x.x.x.  x.x.x.x.  x.x.x.x."
+snare = "..x...x.  ..x...x.  ..x...x.  ..x...x."
+kick  = "xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx"
+feet  = "RLRLRLRL  RLRLRLRL  RLRLRLRL  RLRLRLRL"
+
+[[exercise]]
+id = "sixteenths-climb"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 100, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash2 = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride   = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick   = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+feet   = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL"

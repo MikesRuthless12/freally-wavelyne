@@ -1466,9 +1466,10 @@ export async function sendChat(text: string): Promise<void> {
 /**
  * ⛔⛔ **WHERE A PEER'S OPERATION GOES** — TASK-106.
  *
- * ⚠ **Registered by `state/seam.ts` rather than imported from it.** The seam is
+ * ⚠ **Registered by `state/arrangement.ts` rather than imported from it** — it
+ * moved there from `state/seam.ts` with the door a change lands through. That is
  * what knows how to absorb a `SeamState`, and this module is what receives the
- * bytes; importing the seam here would make the two a cycle. ▶ One line of
+ * bytes; importing it here would make the two a cycle. ▶ One line of
  * indirection, and it is the line that keeps the dependency pointing one way.
  */
 let peerEdits: ((from: string, raw: string) => Promise<string | null>) | null = null;
@@ -1476,14 +1477,23 @@ let peerEdits: ((from: string, raw: string) => Promise<string | null>) | null = 
 /**
  * ⛔ **Where an adopted project's new state goes** — TASK-106A.
  *
- * ⚠ Registered by `state/seam.ts` for the same reason `peerEdits` is: this
- * module receives the bytes and the seam knows how to absorb a `SeamState`, and
- * importing the seam here would make the two a cycle.
+ * ⚠ Registered by `state/arrangement.ts` for the same reason `peerEdits` is:
+ * this module receives the bytes and that one knows how to land a `SeamState`,
+ * clip window and all, and importing it here would make the two a cycle.
+ *
+ * ⛔ **`replaced` says the project is a whole other one** — `/code-review`,
+ * 2026-10-28. ▶ Only [[adoptProject]] says so: its source ids are the peer's,
+ * and one that matches this project's drew this project's outline, so what was
+ * fetched is forgotten, as an open does. ⚠ A take or a battle's end changes
+ * THIS project, and forgetting there would draw every clip blank for a round
+ * trip and read every file on screen again.
  */
-let absorbProject: ((state: SeamState | undefined) => void) | null = null;
+let absorbProject: ((state: SeamState | undefined, replaced: boolean) => void) | null = null;
 
 /** ⛔ Tells this module how to apply a project that arrived from a peer. */
-export function whenProjectArrives(handler: (state: SeamState | undefined) => void): void {
+export function whenProjectArrives(
+  handler: (state: SeamState | undefined, replaced: boolean) => void,
+): void {
   absorbProject = handler;
 }
 
@@ -1514,7 +1524,7 @@ export async function takeIn(id: string, text: string): Promise<Receipt> {
   if (answer.value === undefined) return { failed: 'there is no engine here to write it' };
   if (answer.value.refused !== null) return answer.value.refused;
   if (answer.value.failed !== null) return { failed: answer.value.failed };
-  absorbProject?.(answer.value.state ?? undefined);
+  absorbProject?.(answer.value.state ?? undefined, false);
   useRoom.setState((state) => ({ takesTaken: state.takesTaken + 1 }));
   // ⛔ **And the wanted list is re-read**, because a take that landed is no
   // longer something the producer is being told to go and get.
@@ -1560,7 +1570,7 @@ export async function adoptProject(snapshot: string): Promise<Receipt> {
     useRoom.setState({ waitingForProject: false, problem: 'projectFailed' });
     return { failed: answer.value.failed };
   }
-  absorbProject?.(answer.value.state ?? undefined);
+  absorbProject?.(answer.value.state ?? undefined, true);
   useRoom.setState({ waitingForProject: false });
   // ⛔⛔ **ASK WHAT IS MISSING, THE MOMENT THE PROJECT LANDS** — TASK-106B.
   // ⚠ The adopt already matched every sample against this machine's own
@@ -1699,7 +1709,7 @@ export async function leaveRoom(): Promise<void> {
   // reads it, and compared with this machine's own author.
   if (session !== null && (await hostingTheBattle())) {
     const ended = await callBackendResult<SeamState>('kumite_stop');
-    if (ended.value !== undefined) absorbProject?.(ended.value);
+    if (ended.value !== undefined) absorbProject?.(ended.value, false);
     await pumpOutbox();
   }
   void callBackendResult('sync_sharing', { sharing: false });

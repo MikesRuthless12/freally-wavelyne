@@ -1,0 +1,57 @@
+day = 27
+title = "Steady on your own"
+minutes = 25
+gate = "steady-alone"
+
+[[step]]
+kind = "review"
+item = "day-026/four-four-echo"
+text = "Warm up with an echo from yesterday, from memory."
+
+[[step]]
+kind = "read"
+text = """
+Today's takes are longer, and the click sounds only on beat one throughout. That's twelve bars where the beat between clicks is yours alone.
+
+Over a long take a beat tends to drift, usually faster, a little at a time, without you noticing. The click on "one" is how you catch it. Each time it sounds, ask yourself: was I with it? If your "one" arrived first, settle back a touch; if it arrived after the click, move on a little.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "steady-alone-three"
+text = "Eight bars in three, the click on “one” only. Meet it at the start of every bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk round the room once in a steady beat, and sit back down."
+
+[[step]]
+kind = "watch"
+exercise = "steady-alone"
+text = "Twelve bars in four, using everything you know. Count along with the stage once."
+
+[[step]]
+kind = "timed"
+exercise = "steady-alone"
+text = "Click on “one” only. Count out loud and keep the beat the same from the first bar to the twelfth."
+
+[[step]]
+kind = "perform"
+exercise = "steady-alone"
+text = "One long take, no stopping: your beat, checked once a bar."
+
+[[exercise]]
+id = "steady-alone-three"
+tempo = 80
+meter = [3, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q | h e e | h. | e e q q | q rq q | e e e e q | h q | h." }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "steady-alone"
+tempo = 76
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q h | e e e e q q | h. q | rq e e q q | w | q e e q q | e e q h | h rq q | e e e e e e q | q q h | q rq e e q | w" }
+check = { window = 120, held = 0.8 }

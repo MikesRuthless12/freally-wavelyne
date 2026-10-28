@@ -1,0 +1,83 @@
+day = 126
+title = "Review: the first fingerpicking patterns"
+minutes = 25
+review = true
+gate = "review-folk"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the pick went down and the fingers took over: p, i, m and a; the pattern up and back; the pinch; three-four; and the thumb walking between two bass strings. Each comes back now, then a short folk piece in A minor.
+"""
+
+[[step]]
+kind = "review"
+item = "day-121/thumb-fingers"
+text = "Thumb, index, middle, ring, a note a beat."
+
+[[step]]
+kind = "review"
+item = "day-122/am-arch"
+text = "A minor, up and back."
+
+[[step]]
+kind = "review"
+item = "day-123/g-pinch"
+text = "G with pinches."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-124/em-waltz"
+text = "E minor in three-four."
+
+[[step]]
+kind = "review"
+item = "day-125/c-thumb"
+text = "The walking thumb on C."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece walks down **Am, G, F, E**, the progression you once strummed with barres, now fingerpicked on open chords. Each bar starts with a **pinch**, then i, m, i, and the thumb comes back on beat three: pinch, i, m, i, p, i, m, i. The small F puts the thumb on string 4; E brings it back to string 6.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-folk"
+view = "front"
+text = "Listen once, following the thumb from root to root."
+
+[[step]]
+kind = "timed"
+exercise = "review-folk"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-folk"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Tomorrow the walking thumb and the fingers come together.
+"""
+
+[[exercise]]
+id = "review-folk"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+picking = "fingers"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "5:0+1:0 e 0+0 p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0 e 0 p free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:3+1:3 e 2+3 p+a free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free, 6:3 e 2 p free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free | 4:3+1:1 e 3+1 p+a free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free, 4:3 e 3 p free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free | 6:0+1:0 e 0+0 p+a free, 3:1 e 1 i free, 2:0 e 0 m free, 3:1 e 1 i free, 6:0 e 0 p free, 3:1 e 1 i free, 2:0 e 0 m free, 3:1 e 1 i free | 5:0+1:0 e 0+0 p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0 e 0 p free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:3+1:3 e 2+3 p+a free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free, 6:3 e 2 p free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free | 4:3+1:1 e 3+1 p+a free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free, 4:3 e 3 p free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free | 6:0+1:0 e 0+0 p+a free, 3:1 e 1 i free, 2:0 e 0 m free, 3:1 e 1 i free, 6:0 e 0 p free, 3:1 e 1 i free, 2:0 e 0 m free, 3:1 e 1 i free | 5:0+1:0 w 0+0 p+a free"
+check = { window = 100 }

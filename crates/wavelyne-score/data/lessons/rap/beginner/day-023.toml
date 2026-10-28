@@ -1,0 +1,61 @@
+day = 23
+title = "Move the rhyme"
+minutes = 25
+gate = "moved-rhymes"
+
+[[step]]
+kind = "review"
+item = "day-022/internal"
+text = "Warm up: *I took a look at the book on the shelf*."
+
+[[step]]
+kind = "read"
+text = """
+A rhyme does not have to wait for beat four. Land it on beat two or three instead and the click arrives early, which surprises the ear. The end of the bar is then free: for a plain word that pushes on, or for silence.
+
+*SKY's still GREY, I'm UP and OUT*
+*WAY too LATE, the BUS is GONE*
+
+*Grey* and *late* rhyme on beat two, held long. *Out* and *gone* end the bars without rhyming at all. Early rap kept its rhymes on four almost every time; moving them is one of the first ways writers broke the pattern.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "early-rhyme"
+text = "The rhyme words *grey* and *late* fall on beat two and are held; the bars end on plain words."
+
+[[step]]
+kind = "timed"
+exercise = "early-rhyme"
+text = "Tap it, holding the second-beat word a little longer than the rest."
+
+[[step]]
+kind = "make"
+id = "moved-rhymes"
+tool = "flow"
+text = "Clear the verse and write four bars about a morning that went wrong, with each bar's rhyme landing on beat two or three and the bar ends left free; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Roll your wrists slowly in circles, both directions."
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid: your rhyme colours should sit in the middle of the rows, and the beat-four marks should be quiet. Play it and listen to how it moves. Then mix: put the rhymes back on four in just two of the bars, and hear how the ear settles each time it gets the old click back.
+"""
+
+[[step]]
+kind = "make"
+id = "mixed-rhymes"
+tool = "flow"
+text = "Rewrite two of the four bars so their rhyme lands on four again, leaving the other two moved, and tap them in."
+targets = ["on-four:2", "fits"]
+
+[[exercise]]
+id = "early-rhyme"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e q s s e q | e e q s s e q" }

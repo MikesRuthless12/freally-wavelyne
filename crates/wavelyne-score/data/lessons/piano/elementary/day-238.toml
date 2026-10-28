@@ -1,0 +1,44 @@
+day = 238
+title = "Review: arpeggios"
+minutes = 25
+review = true
+gate = "arp2-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. Five arpeggios over two octaves, each hand."
+
+[[step]]
+kind = "review"
+item = "day-233/arp2-c-lh"
+text = "C major, left hand."
+
+[[step]]
+kind = "review"
+item = "day-234/arp2-g-lh"
+text = "G major, left hand."
+
+[[step]]
+kind = "review"
+item = "day-236/arp2-dm-lh"
+text = "D minor, left hand."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp2-review"
+text = "The F arpeggio, right hand, at speed."
+
+[[exercise]]
+id = "arp2-review"
+tempo = 63
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "right", span = "octave" }
+check = { window = 80, touch = "legato" }

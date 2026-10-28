@@ -1,0 +1,50 @@
+day = 151
+title = "Another voice"
+minutes = 30
+gate = "quote"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a dog's lead hanging by the back door. The worn loop, the clip, the hook it lives on, the walk that's overdue."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The narrator owns every word of the song, except one line. Let someone else speak.
+
+A line of another character's speech, quoted inside the narrator's story, is the other side in its own voice. Keep it short and plain, and make the speaker clear: *she said*, or a line that could only be hers. Often it is the truest line in the song, because the narrator reports it without understanding it.
+
+The point-of-view check may notice the quote's pronouns. If it says the Verse has tipped out of the first person, and the quote is why, mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "three-quotes"
+tool = "notebook"
+minutes = 4
+text = "Three versions of the other person's line, one to a line: the plainest, the angriest, the kindest."
+targets = ["timer", "items:3"]
+
+[[step]]
+kind = "make"
+id = "quote"
+tool = "lyrics"
+minutes = 10
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and put one line of the other person's speech into verse 2, short and plain, with its speaker clear. Play the Verse and listen for whose side the quote is on."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Say the quoted line in the other person's voice, then in the narrator's. Notice the difference."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Another voice*. One line: what the quote knows that the narrator doesn't."
+targets = ["words:12"]

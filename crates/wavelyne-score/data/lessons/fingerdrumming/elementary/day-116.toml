@@ -1,0 +1,97 @@
+day = 116
+title = "Reggaeton: the dembow"
+minutes = 25
+gate = "dembow-phrase"
+
+[[step]]
+kind = "read"
+text = """
+**Reggaeton** rides on one pattern, the **dembow**. The kick plays all four beats, steady as a heartbeat. Over it the snare plays a lopsided figure: on the “a” of one and the “and” of two, then again on the “a” of three and the “and” of four.
+
+Say it with the kick: “**boom**-ch-**boom**-ch”, with a little catch in each half of the bar. Once your thumbs lock the four kicks in place, the snare figure almost plays itself.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Count it in sixteenths: “**one** e and **a**, **two** e **and** a”. The kick on each number, the snare on that “a” and that “and”. The hats keep eighths on top, lightly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dembow"
+view = "top"
+slow = true
+text = "Slowly: four kicks, and the snare catching the end of one and the middle of two."
+
+[[step]]
+kind = "try"
+exercise = "dembow"
+text = "Wait mode first. Feel the snare land just before beat two."
+
+[[step]]
+kind = "timed"
+exercise = "dembow"
+text = "In time, the click on every beat. The kicks exactly with the click."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap, a slow breath in and out. Let your thumbs rest."
+
+[[step]]
+kind = "read"
+text = """
+In a song the dembow barely changes; what changes is around it. In the phrase, bar one starts with a crash, and bar four drops the hats for its last two beats while the snare plays four sixteenths on beat four: a tiny fill into the next crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dembow-phrase"
+view = "top"
+text = "Two four-bar phrases and a crash to finish."
+
+[[step]]
+kind = "timed"
+exercise = "dembow-phrase"
+text = "The click on one. Keep the four kicks even right through the fill."
+
+[[step]]
+kind = "perform"
+exercise = "dembow-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Four kicks and a lopsided snare: the dembow is simple, and that's why a whole style stands on it. Tomorrow, afrobeats and the sidestick.
+"""
+
+[[exercise]]
+id = "dembow"
+tempo = 92
+meter = [4, 4]
+click = "all"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+snare = "...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x ..x."
+hat   = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+
+[[exercise]]
+id = "dembow-phrase"
+tempo = 92
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 84, to = 92, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... .... .... ...."
+snare = "...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x xxxx | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x xxxx | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

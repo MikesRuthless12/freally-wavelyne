@@ -1,0 +1,85 @@
+day = 11
+title = "Rests and space"
+minutes = 25
+gate = "stop-groove"
+
+[[step]]
+kind = "review"
+item = "day-010/kick-phrase"
+text = "Warm up with the four-bar kick phrase."
+
+[[step]]
+kind = "read"
+text = """
+A groove is made as much of its gaps as of its hits. Rests in the right places let a beat breathe.
+
+First, fewer hats: one a beat instead of two, the hats in **quarter notes**. The bar feels wider at once, with room between the hits. Keep counting the "and"s in your head even though nothing plays on them; they're still there.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "quarter-hats"
+view = "top"
+text = "The basic beat with the hats on the beats only. Hear the space?"
+
+[[step]]
+kind = "try"
+exercise = "quarter-hats"
+text = "Wait mode: every hit now falls on a beat."
+
+[[step]]
+kind = "timed"
+exercise = "quarter-hats"
+text = "In time. Count the “and”s quietly, even with nothing on them."
+
+[[step]]
+kind = "break"
+text = "Roll your wrists slowly, three times each way, then let your hands rest."
+
+[[step]]
+kind = "read"
+text = """
+Now a **stop**: three bars of the basic beat, then a bar where everything halts after beat two. Beats three and four are silent, and you come back in together on the next "one".
+
+The silence is the hard part. Keep counting out loud through it, "three-and-four-and", with your fingers hovering over their pads, ready. Coming back exactly on time is what makes a stop sound deliberate.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stop-groove"
+text = "Three bars of the beat, then the stop, twice. Count along through the silence."
+
+[[step]]
+kind = "timed"
+exercise = "stop-groove"
+text = "Eight bars, a little faster each time you pass. Count every beat of the silence out loud."
+
+[[step]]
+kind = "perform"
+exercise = "stop-groove"
+text = "One take, both stops counted right through."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 11: quarter-note hats, and a stop counted right through. Tomorrow the backbeat moves, and the whole groove seems to slow down: the half-time feel.
+"""
+
+[[exercise]]
+id = "quarter-hats"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x...x...", snare = "..x...x. ..x...x.", hat = "x.x.x.x. x.x.x.x.", sticking = "LR LR LR LR  LR LR LR LR" }
+check = { window = 150 }
+
+[[exercise]]
+id = "stop-groove"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x....... x...x... x...x... x...x... x.......", snare = "..x...x. ..x...x. ..x...x. ..x..... ..x...x. ..x...x. ..x...x. ..x.....", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxx..... xxxxxxxx xxxxxxxx xxxxxxxx xxx.....", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR" }
+check = { window = 120 }

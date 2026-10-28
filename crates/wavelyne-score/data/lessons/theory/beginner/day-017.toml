@@ -1,0 +1,70 @@
+day = 17
+title = "Split bars, diamonds and empty bars"
+minutes = 25
+gate = "split-bars"
+
+[[step]]
+kind = "review"
+item = "day-016/chart-play-16"
+text = "Warm up: yesterday's little chart in G."
+
+[[step]]
+kind = "read"
+text = """
+Sometimes two chords share a bar. A Nashville chart **underlines** them together. An underlined 4 and 5 means two beats of the 4 chord, then two beats of the 5 — an even split. In these Days we write a split bar with an underscore between the numbers: **4_5**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "split-bars"
+text = "1, then 4_5 split, then 1, then 4_5 again; then 6-, 4, a 5_4 split, and 1. Two beats each in the split bars."
+
+[[step]]
+kind = "timed"
+exercise = "split-bars"
+text = "In time. Count 'one, two' on the first chord of a split bar and 'three, four' on the second."
+
+[[step]]
+kind = "read"
+text = """
+Three more marks. A **diamond** drawn round a number means hit the chord and let it ring for the whole bar — no rhythm, just the sound. An **X** is a bar with no chord: silence, or just the drums. And **repeat signs**, ‖: at the start and :‖ at the end, mean play the bars between them twice.
+"""
+
+[[step]]
+kind = "try"
+exercise = "diamonds"
+text = "A diamond 1, a diamond 4, an X bar of silence, then 5 and 1 split. Let each diamond ring its full four beats; keep counting through the silent bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your hands out and breathe."
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 9
+text = "Look for underlined pairs (split bars) and for diamonds. Read one row aloud, saying both numbers of each split bar."
+
+[[step]]
+kind = "try"
+exercise = "split-bars"
+memory = true
+text = "From the numbers alone, in C: 1, 4_5, 1, 4_5, 6-, 4, 5_4, 1."
+
+[[step]]
+kind = "read"
+text = """
+Split bars, diamonds, X bars and repeats. With those and the plain numbers you can read the bones of almost any chart.
+"""
+
+[[exercise]]
+id = "split-bars"
+tempo = 72
+chords = { key = "C", numbers = "1 4_5 1 4_5 6- 4 5_4 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "diamonds"
+tempo = 72
+meter = [4, 4]
+left = "C3+E3+G3 w 5+3+1 | C3+F3+A3 w 5+2+1 | r w | B2+D3+G3 h 5+3+1, C3+E3+G3 h 5+3+1"
+check = { held = 0.9 }

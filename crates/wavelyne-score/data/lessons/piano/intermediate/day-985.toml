@@ -1,0 +1,88 @@
+day = 985
+title = "The other six keys"
+minutes = 25
+gate = "b-985"
+
+[[step]]
+kind = "review"
+item = "day-982/pre-982"
+text = "Warm up: the Prelude from memory."
+
+[[step]]
+kind = "read"
+text = """
+The other half of the dozen: G, A flat, A, B flat, B and C, each a semitone above the last. With Day 975's six, that is every major key on the piano.
+
+Twelve keys, one fingering each, all in your hands. Play these six without stopping between them for long.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g-985"
+text = "G major."
+
+[[step]]
+kind = "timed"
+exercise = "ab-985"
+text = "A flat major."
+
+[[step]]
+kind = "timed"
+exercise = "a-985"
+text = "A major."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "bb-985"
+text = "B flat major."
+
+[[step]]
+kind = "timed"
+exercise = "b-985"
+text = "B major."
+
+[[step]]
+kind = "timed"
+exercise = "c-985"
+text = "C major."
+
+[[exercise]]
+id = "g-985"
+tempo = 96
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ab-985"
+tempo = 92
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "a-985"
+tempo = 96
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bb-985"
+tempo = 92
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "b-985"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "c-985"
+tempo = 100
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

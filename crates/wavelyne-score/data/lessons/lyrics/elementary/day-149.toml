@@ -1,0 +1,51 @@
+day = 149
+title = "The narrator's voice"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a trophy on a shelf. The fake gold, the dust on the base, the engraved name, the year, who looks at it now."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A narrator in the story needs a **voice**: the way this person, and nobody else, talks. It comes from small choices. The words of their trade (a builder notices joints; a nurse notices hands). A saying they lean on. Long sentences or short ones. What they notice first when they walk into a room.
+
+Verse 1 sets the scene through their eyes and ends on their claim. Let one thing slip through that they don't seem to notice.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Start a new song from today's example and make the first Verse eight bars. Write four lines, two bars each, in your narrator's voice, ending on the refrain, and put the refrain in the title field."
+targets = ["lines:verse:4", "pov:verse:first", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Say verse 1 out loud in your narrator's voice, the way they'd tell it to a friend."
+
+[[step]]
+kind = "read"
+text = "Read the Verse as the narrator would say it. Is there a word only they would use? If every word could belong to anyone, the voice isn't there yet."
+
+[[step]]
+kind = "make"
+id = "their-word"
+tool = "lyrics"
+text = "Give verse 1 one word or phrase only your narrator would use: a trade word, a saying, their name for something."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric sixteen, verse 1*. One line: the word that belongs to your narrator, and what it tells us about them."
+targets = ["words:12"]

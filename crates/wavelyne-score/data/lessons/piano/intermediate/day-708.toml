@@ -1,0 +1,68 @@
+day = 708
+title = "Tram Stop Rag: the first half, together"
+minutes = 30
+gate = "rag708-a"
+
+[[step]]
+kind = "review"
+item = "day-706/rag706-lh"
+text = "Warm up: the oom-pah, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+Hands together, slowly and early. The tempo drops right down for this — about two-thirds of where the hands were alone — because now each hand has to keep its own rhythm while the other does something different.
+
+Notice how they fit. The left hand plays exactly on the beats, the right hand mostly between them. Where the right hand's tied note holds over beat two, the left hand's chord sounds under it. That's the whole trick of ragtime: one hand steady, the other pulling against it.
+
+Four bars at a time, then all eight.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rag708-1"
+text = "Bars 1–4, hands together, slowly."
+
+[[step]]
+kind = "try"
+exercise = "rag708-2"
+text = "Bars 5–8, hands together. The right hand moves up a step in bar 5."
+
+[[step]]
+kind = "break"
+text = "A short break. A few slow breaths before the whole half."
+
+[[step]]
+kind = "try"
+exercise = "rag708-a"
+text = "Bars 1–8, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "rag708-a"
+text = "In time, up the ladder. If a bar keeps breaking, go back to it alone for three clean takes."
+
+[[exercise]]
+id = "rag708-1"
+tempo = 48
+meter = [2, 4]
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "rag708-2"
+tempo = 48
+meter = [2, 4]
+right = "E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1"
+left = "C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "rag708-a"
+tempo = 48
+meter = [2, 4]
+ladder = { from = 48, to = 64, step = 4 }
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1"
+check = { window = 70, spread = 50 }

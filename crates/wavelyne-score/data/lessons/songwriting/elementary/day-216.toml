@@ -1,0 +1,40 @@
+day = 216
+title = "Six genres, one craft"
+minutes = 30
+gate = "genres"
+
+[[step]]
+kind = "read"
+text = """
+You have now written in six genres. Some of the craft changed from one to the next: where the hook lives (a chorus, a chant over a beat, a payoff line, a vamp, a riff, a drop), how long the intro runs, how many words fill a bar. And some never changed: a title the listener can find, sections that each do one job, contrast between them, stresses that fit the music, verses that move.
+
+The first list is genre. The second is songwriting.
+"""
+
+[[step]]
+kind = "make"
+id = "genres"
+tool = "notebook"
+minutes = 10
+text = "One line for each genre you wrote in: where its hook lived, and what it asked of the words."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "constants"
+tool = "notebook"
+minutes = 5
+text = "Three lines: the three pieces of craft you used in all six."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "borrow"
+tool = "song"
+minutes = 8
+text = "Open any finished song and make one change that a different genre taught you."
+targets = ["fits", "grade:hookReturns"]
+
+[[step]]
+kind = "read"
+text = "Save a named version of that song called *borrowed*."

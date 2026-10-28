@@ -1,0 +1,100 @@
+# syllables — a voice rapping syllables on sixteenths (PRD FR-166), one take
+# per tempo, `syllables-<id>`: each syllable a consonant (a stop's burst and
+# aspiration, a fricative's hiss or a nasal's murmur) and then a vowel, its
+# vowel a whole number of milliseconds early or late (up to `offset`), and two
+# breaths per take that are not syllables. Rendered by `tools/listensynth`
+# (`src/voice.rs`).
+#
+# The voice: its `pitch` (Hz), each syllable up to `range` semitones off it
+# and falling `fall` semitones across its vowel, each glottal period's
+# `jitter`. A vowel lasts `vowel_len` of a sixteenth (never into what
+# follows). A syllable takes one of `consonants`, or of the `short` ones when
+# the syllable before crowds it. A breath peaks `breath` dB under the loudest
+# syllable. `[[vowel]]`: each vowel's formants (`[hz, bandwidth]`).
+#
+# `[[take]]`: its `tempo` (BPM), `length`, and its `bars` from `start`, each
+# sixteen sixteenths — `x` a syllable, `b` a breath, `.` a rest. `level` is
+# the loudest sample (dBFS), `noise` a pink floor under it (dBFS RMS). Times
+# in seconds.
+
+seed = 7
+level = -6.0
+noise = -62.0
+pitch = 118.0
+range = 2.0
+fall = 1.0
+jitter = 0.008
+offset = 0.030
+start = 0.65
+vowel_len = 0.6
+breath = -12.0
+consonants = ["t", "k", "p", "s", "d", "m", "sh"]
+short = ["t", "p", "d"]
+
+# "father"
+[[vowel]]
+id = "a"
+formants = [[730, 80], [1090, 90], [2440, 120], [3300, 200], [3750, 250]]
+
+# "bed"
+[[vowel]]
+id = "e"
+formants = [[530, 70], [1840, 100], [2480, 120], [3300, 200], [3750, 250]]
+
+# "beet"
+[[vowel]]
+id = "i"
+formants = [[270, 60], [2290, 100], [3010, 150], [3300, 200], [3750, 250]]
+
+# "bought"
+[[vowel]]
+id = "o"
+formants = [[570, 70], [840, 80], [2410, 120], [3300, 200], [3750, 250]]
+
+# "boot"
+[[vowel]]
+id = "u"
+formants = [[300, 60], [870, 80], [2240, 120], [3300, 200], [3750, 250]]
+
+# "bat"
+[[vowel]]
+id = "ae"
+formants = [[660, 80], [1720, 100], [2410, 120], [3300, 200], [3750, 250]]
+
+# "but"
+[[vowel]]
+id = "uh"
+formants = [[640, 80], [1190, 90], [2390, 120], [3300, 200], [3750, 250]]
+
+[[take]]
+id = "70"
+tempo = 70.0
+length = 15.0
+bars = [
+  "x.x.xx.x..x.x.x.",
+  "xx.x.x..b...x.x.",
+  "x.xxx.x.x.xx.x..",
+  "x.x.x..b...x.x.x",
+]
+
+[[take]]
+id = "90"
+tempo = 90.0
+length = 12.0
+bars = [
+  "x.xx.x.xx.x..x.x",
+  "x.x...b...xx.x.x",
+  "xx.x.xx.x.x.x.x.",
+  "x.x.xx..b...x..x",
+]
+
+[[take]]
+id = "110"
+tempo = 110.0
+length = 10.0
+bars = [
+  "x.x.x.xx.x.x.xx.",
+  "x..x.x..b...x.x.",
+  "x.xx.x.x.x.xx.x.",
+  "xx.x.x.b....x.x.",
+]

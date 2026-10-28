@@ -1,0 +1,48 @@
+day = 126
+title = "Review: the garage track, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the garage track gets finished. This week you made a drums-only intro, a switch-up, chopped answers, a silent build, two drops of two sizes and a breakdown that keeps moving.
+
+Today: one full listen, the last fixes, and the plan against the result.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Play your garage track from the top without stopping, and note any moment where the energy goes somewhere your plan didn't."
+start = { style = "uk-garage", seed = 120, song = true }
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes until each readout sits within one step of your plan, then save it as 'Garage — finished'. Check runs fours, a part sitting out between two sections it plays in, and the first hook above the bridge and the build."
+minutes = 10
+targets = ["fours", "drop-out", "energy:hook:bridge", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, your plan's number beside the readout's."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "notebook"
+text = "Write a few sentences: what did you do differently in garage from house, and what did the genre's skipping drums ask of the arrangement?"
+targets = ["words:30"]

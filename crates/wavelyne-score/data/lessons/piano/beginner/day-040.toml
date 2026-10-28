@@ -1,0 +1,41 @@
+day = 40
+title = "A round in two hands"
+minutes = 25
+gate = "frere"
+
+[[step]]
+kind = "review"
+item = "day-039/swell"
+text = "Warm up: the swelling melody."
+
+[[step]]
+kind = "read"
+text = """
+**Frère Jacques** is a round: the same tune sung by several voices, each starting a little later. Its tune spans more than five notes — it dips below to G — so today the right hand plays it with a small shift: start in C position, and at the low G in the last phrase, let the thumb reach down to it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "frere"
+
+[[step]]
+kind = "try"
+exercise = "frere"
+text = "Frère Jacques, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "frere"
+text = "In time. Once it is secure, sing the tune while you play, then start singing it two bars late against your own playing — a round of one."
+
+[[exercise]]
+id = "frere"
+tempo = 96
+classic = "frere-jacques"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

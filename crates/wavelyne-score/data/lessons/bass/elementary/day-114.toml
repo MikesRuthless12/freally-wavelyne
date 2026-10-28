@@ -1,0 +1,58 @@
+day = 114
+title = "Funk: sixteenth-note syncopation"
+minutes = 25
+gate = "funk-syncopation"
+
+[[step]]
+kind = "review"
+item = "day-113/blues-riff"
+text = "Warm up: the blues-scale riff."
+
+[[step]]
+kind = "read"
+text = """
+Funk lives on the sixteenths **between** the beats: the “e” and the “a”. A note on the “a” of one jumps into beat two; a rest on the beat makes the next note feel early. The bassist thinks of the bar as sixteen little boxes and chooses which to fill.
+
+Today's groove, on the open **E**: E on one, E on the “and”, its octave on the “a”; a rest on two, E on the “e”; then G, A, the blue note B♭, B, and D, all on sixteenths, with rests between. The second bar answers higher up. Then the same on **A**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-syncopation"
+view = "front"
+text = "Sixteenth-note funk in E."
+
+[[step]]
+kind = "try"
+exercise = "funk-syncopation"
+text = "Wait mode first: count the sixteen boxes of each bar."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Tap the first bar's rhythm on your knee, counting “one e and a”."
+
+[[step]]
+kind = "timed"
+exercise = "funk-syncopation"
+text = "In time, a little faster each time you pass. Every rest exact."
+
+[[step]]
+kind = "perform"
+exercise = "funk-syncopation"
+text = "One take, tight and funky."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 114: sixteenth syncopation. Tomorrow, the ghosts move in between every note.
+"""
+
+[[exercise]]
+id = "funk-syncopation"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "4:0 s, r s, 4:0 s, 2:2 s, r s, 4:0 s, r e, 4:3 s, 3:0 s, r s, 3:1 s, 3:2 s, r s, 2:0 e | 4:0 s, r s, 4:0 s, 2:2 s, r s, 4:0 s, r e, 2:0 s, 2:2 s, r s, 2:0 s, 3:2 s, r s, 4:3 e | 4:0 s, r s, 4:0 s, 2:2 s, r s, 4:0 s, r e, 4:3 s, 3:0 s, r s, 3:1 s, 3:2 s, r s, 2:0 e | 4:0 s, r s, 4:0 s, 2:2 s, r s, 4:0 s, r e, 2:0 s, 2:2 s, r s, 2:0 s, 3:2 s, r s, 4:3 e | 3:0 s, r s, 3:0 s, 1:2 s, r s, 3:0 s, r e, 3:3 s, 2:0 s, r s, 2:1 s, 2:2 s, r s, 1:0 e | 3:0 s, r s, 3:0 s, 1:2 s, r s, 3:0 s, r e, 3:3 s, 2:0 s, r s, 2:1 s, 2:2 s, r s, 1:0 e | 4:0 s, r s, 4:0 s, 2:2 s, r s, 4:0 s, r e, 4:3 s, 3:0 s, r s, 3:1 s, 3:2 s, r s, 2:0 e | 4:0 s, r s, 4:0 s, 2:2 s, r s, 4:0 s, r e, 2:0 s, 2:2 s, r s, 2:0 s, 3:2 s, r s, 4:3 e | 4:0 w"
+check = { window = 90 }

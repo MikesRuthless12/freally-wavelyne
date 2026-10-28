@@ -1,0 +1,82 @@
+day = 20
+title = "A longer song over three strings"
+minutes = 25
+gate = "evening-song"
+
+[[step]]
+kind = "review"
+item = "day-019/eighth-melody"
+text = "Warm up: the melody with eighth notes."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading first, on five notes from the third string's A up to the open E: **A, B, C, D and E**. Take a few seconds to look before you play, then keep going whatever happens.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-am"
+text = "Look first, then play in Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "sight-am"
+text = "Now in time, with the click, your eyes a note ahead."
+
+[[step]]
+kind = "break"
+text = "Look away at something far off, and let both hands rest for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now **Evening Song**, sixteen bars of our own: four phrases of four bars. The first phrase starts on the A and comes back to it; the second falls to the open G and climbs back up to the open E; the third begins high on G and falls; the last is the first again, with a new ending on a long A.
+
+A song this long is easier when you know its map. Before you play, find where each phrase starts, and the two dotted rhythms in the third phrase.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "evening-song"
+view = "front"
+text = "Listen once, counting the four phrases."
+
+[[step]]
+kind = "try"
+exercise = "evening-song"
+text = "Wait mode: read the whole song from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "evening-song"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "evening-song"
+text = "One take from start to finish, each phrase leading to its long note."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 20: sixteen bars read from the staff. Tomorrow is a review Day, and then the thumb comes back to play a bass under the melody.
+"""
+
+[[exercise]]
+id = "sight-am"
+tempo = 60
+meter = [4, 4]
+click = "all"
+shift = -12
+read = { hand = "right", position = "Am", bars = 4, lengths = ["q", "h"], seed = 6 }
+check = { window = 120 }
+
+[[exercise]]
+id = "evening-song"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 58, to = 74, step = 4 }
+right = "A3 q, C4 q, E4 q, C4 q | D4 q, C4 e, B3 e, A3 h | B3 q, C4 q, D4 q, E4 q | F4 h, E4 h | E4 q, D4 q, C4 q, B3 q | C4 q, B3 e, A3 e, G3 h | A3 q, B3 q, C4 q, D4 q | E4 w | G4 q, F4 q, E4 q, D4 q | E4 q., D4 e, C4 h | F4 q, E4 q, D4 q, C4 q | D4 q., C4 e, B3 h | A3 q, C4 q, E4 q, C4 q | D4 q, C4 e, B3 e, A3 h | B3 q, D4 q, C4 q, B3 q | A3 w"
+check = { window = 120 }

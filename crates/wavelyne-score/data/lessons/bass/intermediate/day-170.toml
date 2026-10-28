@@ -1,0 +1,80 @@
+day = 170
+title = "Slap in triplets"
+minutes = 25
+gate = "triplet-funk"
+
+[[step]]
+kind = "review"
+item = "day-169/hammer-chains"
+text = "Warm up: the hammer-chain groove."
+
+[[step]]
+kind = "read"
+text = """
+Thumb, ghost, pop fits perfectly into a **triplet**: three strokes to a beat, “**boom** tick **pop**”, a rolling, galloping slap that drives shuffles and fast funk. The forearm motion changes: thumb down, thumb again for the ghost, then the pop as the arm turns back.
+
+First the figure alone on **E**: root, ghost, octave, four times a bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-slap-drill"
+view = "front"
+text = "Thumb, ghost, pop in triplets."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-slap-drill"
+text = "In time. Three even strokes to every click."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your forearm."
+
+[[step]]
+kind = "read"
+text = """
+The groove alternates that figure with a bar that rolls through E, a hammer to G, A hammered to B, two pops and a slapped G and F# back down. On **A** the figure moves a string higher. **E, E, A, E**, twice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-funk"
+view = "front"
+text = "The triplet slap groove."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-funk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "triplet-funk"
+text = "One take, galloping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 170: slap triplets. Tomorrow, gospel slap.
+"""
+
+[[exercise]]
+id = "triplet-slap-drill"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop | 4:0 w T"
+check = { window = 80 }
+
+[[exercise]]
+id = "triplet-funk"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:3 t H, 2:2 t pop, 3:0 t T, 3:2 t H, 2:2 t pop, 2:0 t pop, 4:3 t T, 4:2 t T | 3:0 t T, 3:0 t x T, 1:2 t pop, 3:0 t T, 3:0 t x T, 1:2 t pop, 3:0 t T, 3:0 t x T, 1:2 t pop, 3:0 t T, 3:0 t x T, 1:2 t pop | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:3 t H, 2:2 t pop, 3:0 t T, 3:2 t H, 2:2 t pop, 2:0 t pop, 4:3 t T, 4:2 t T | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:3 t H, 2:2 t pop, 3:0 t T, 3:2 t H, 2:2 t pop, 2:0 t pop, 4:3 t T, 4:2 t T | 3:0 t T, 3:0 t x T, 1:2 t pop, 3:0 t T, 3:0 t x T, 1:2 t pop, 3:0 t T, 3:0 t x T, 1:2 t pop, 3:0 t T, 3:0 t x T, 1:2 t pop | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:3 t H, 2:2 t pop, 3:0 t T, 3:2 t H, 2:2 t pop, 2:0 t pop, 4:3 t T, 4:2 t T | 4:0 q T, r q, r h"
+check = { window = 80 }

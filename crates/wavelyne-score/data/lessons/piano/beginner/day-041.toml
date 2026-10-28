@@ -1,0 +1,54 @@
+day = 41
+title = "Reading in the new keys"
+minutes = 25
+gate = "sight-d"
+
+[[step]]
+kind = "review"
+item = "day-037/a-five-rh"
+text = "Warm up: A major."
+
+[[step]]
+kind = "read"
+text = """
+In your thirty-second look before sight-reading, one more question now: are there any sharps or flats? A sharp or flat that belongs to the position — F♯ in D major, C♯ in A, B♭ in F — will come up again and again. Spot it before you start, and your finger will be ready.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-d"
+text = "D position, right hand."
+
+[[step]]
+kind = "try"
+exercise = "sight-a"
+text = "A position, right hand."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "try"
+exercise = "sight-f-lh"
+text = "F position, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "sight-d"
+text = "A D-major passage as a performance."
+
+[[exercise]]
+id = "sight-d"
+tempo = 60
+read = { hand = "right", position = "D", bars = 4, lengths = ["q", "h"], seed = 411 }
+
+[[exercise]]
+id = "sight-a"
+tempo = 60
+read = { hand = "right", position = "A", bars = 4, lengths = ["q", "h"], seed = 412 }
+
+[[exercise]]
+id = "sight-f-lh"
+tempo = 60
+read = { hand = "left", position = "F", bars = 4, lengths = ["q", "h"], seed = 413 }

@@ -1,0 +1,35 @@
+{
+  "about": "Four on the floor at 124 BPM: the kick on every beat, the clap on 2 and 4, open hats on the offbeats; the mature fingers",
+  "bpm": 124,
+  "steps": 16,
+  "fingers": "full",
+  "hits": {
+    "36": "x...x...x...x...",
+    "39": "....x.......x...",
+    "46": "..x...x...x...x."
+  },
+  "default": [
+    "0:0:L1",
+    "2:10:R3",
+    "4:0:L1",
+    "4:3:R2",
+    "6:10:R3",
+    "8:0:L1",
+    "10:10:R3",
+    "12:0:L1",
+    "12:3:R2",
+    "14:10:R3"
+  ],
+  "performance": [
+    "0:1:L1",
+    "2:11:R3",
+    "4:1:L1",
+    "4:4:L2",
+    "6:11:R3",
+    "8:1:L1",
+    "10:11:R3",
+    "12:1:L1",
+    "12:4:L2",
+    "14:11:R3"
+  ]
+}

@@ -1,0 +1,60 @@
+day = 79
+title = "The harmonic minor"
+minutes = 25
+gate = "a-harmonic-rh"
+
+[[step]]
+kind = "review"
+item = "day-078/a-minor-lh"
+text = "Warm up: A natural minor, left hand."
+
+[[step]]
+kind = "read"
+text = """
+In the natural minor, the seventh note (G) sits a whole step below home. That makes the last step home sound a little lazy. Minor-key music often **raises the seventh** by a half step — G becomes G♯ — so that it leans hard into A.
+
+A scale with the seventh raised is the **harmonic minor**: A, B, C, D, E, F, G♯, A. Between F and G♯ there's a wide gap of a step and a half — it gives the harmonic minor its special, slightly far-away sound. The fingering doesn't change.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-harmonic-rh"
+text = "A harmonic minor, right hand. Finger 4 on G♯."
+
+[[step]]
+kind = "try"
+exercise = "a-harmonic-lh"
+text = "A harmonic minor, left hand. Finger 2 on G♯."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "natural-or-harmonic"
+text = "Ears: natural, then harmonic. Play both and listen to the last three notes."
+
+[[step]]
+kind = "timed"
+exercise = "a-harmonic-rh"
+text = "Right hand, in time."
+
+[[exercise]]
+id = "a-harmonic-rh"
+tempo = 54
+scale = { key = "A", mode = "harmonic-minor", octaves = 1, hand = "right", length = "e" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "a-harmonic-lh"
+tempo = 54
+scale = { key = "A", mode = "harmonic-minor", octaves = 1, hand = "left", length = "e" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "natural-or-harmonic"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 2, F4 q 3, G4 q 4, A4 q 5 | r w | E4 q 2, F4 q 3, G#4 q 4, A4 q 5 | r w"
+check = { window = 120 }

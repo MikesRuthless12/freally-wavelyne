@@ -1,0 +1,76 @@
+day = 9
+title = "Triads: stacking thirds"
+minutes = 25
+gate = "triads-c"
+
+[[step]]
+kind = "review"
+item = "day-008/thirds-up"
+text = "Warm up: thirds up and down the C scale."
+
+[[step]]
+kind = "read"
+text = """
+Stack one third on top of another and you have a **triad**: three notes, each a third apart. On C: C, E and G. Those three notes are the chord's **root** (the note it's named after), its **third** and its **fifth**.
+
+Build a triad on every degree of the scale by stacking every other note: 1-3-5, then 2-4-6, then 3-5-7, and so on up. Use only the scale's own notes and you get the seven chords that belong to the key.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triads-c"
+view = "top"
+text = "Watch the triads climb the C scale. The hand keeps one shape — fingers 1, 3 and 5 — and simply moves up a key each time."
+
+[[step]]
+kind = "try"
+exercise = "triads-c"
+text = "A triad on every degree of C, right hand, fingers 1, 3 and 5. All three keys down together."
+
+[[step]]
+kind = "timed"
+exercise = "triads-c"
+text = "In time. Lift the whole hand together, move it, land it together."
+
+[[step]]
+kind = "break"
+text = "Stand up and give your shoulders a slow roll."
+
+[[step]]
+kind = "read"
+text = """
+Now the same in the left hand, an octave lower, with fingers 5, 3 and 1. In these Days your left hand plays most of the chords, the way a keyboard player covers the harmony while the right hand plays a line.
+"""
+
+[[step]]
+kind = "try"
+exercise = "triads-c-lh"
+text = "Left hand: the seven triads of C and the octave, fingers 5, 3 and 1."
+
+[[step]]
+kind = "read"
+text = """
+Play a triad's notes one at a time and it's still the chord — a **broken chord**, or **arpeggio**. Many synth lines and piano parts are nothing more than a chord, broken.
+"""
+
+[[step]]
+kind = "try"
+exercise = "arp-c"
+text = "The 1 chord broken: C, E, G, C, and back down. Hear the chord even though only one note sounds at a time."
+
+[[exercise]]
+id = "triads-c"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+B4 h 1+3+5, F4+A4+C5 h 1+3+5 | G4+B4+D5 h 1+3+5, A4+C5+E5 h 1+3+5 | B4+D5+F5 h 1+3+5, C5+E5+G5 h 1+3+5"
+
+[[exercise]]
+id = "triads-c-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3+E3+G3 h 5+3+1, D3+F3+A3 h 5+3+1 | E3+G3+B3 h 5+3+1, F3+A3+C4 h 5+3+1 | G3+B3+D4 h 5+3+1, A3+C4+E4 h 5+3+1 | B3+D4+F4 h 5+3+1, C4+E4+G4 h 5+3+1"
+
+[[exercise]]
+id = "arp-c"
+tempo = 72
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "right", span = "octave" }

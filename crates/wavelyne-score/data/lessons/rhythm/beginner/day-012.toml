@@ -1,0 +1,70 @@
+day = 12
+title = "Two to a beat"
+minutes = 25
+gate = "first-eighths"
+
+[[step]]
+kind = "review"
+item = "day-011/waltz-rests"
+text = "Warm up with yesterday's waltz and its rests."
+
+[[step]]
+kind = "read"
+text = """
+So far every note has lasted a beat or more. Now the beat splits in two. An **eighth note** lasts half a beat, so two of them fill one beat. On the page, pairs of eighths are joined by a beam across their stems.
+
+Count them "one-and, two-and, three-and, four-and". The number falls on the beat, with the click; the "and" falls exactly halfway between two clicks. Say the "and" softly and evenly, like the tick between two tocks.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "split-the-beat"
+view = "side"
+text = "A bar of quarters, then a bar of eighths: the same beat, split in two."
+
+[[step]]
+kind = "timed"
+exercise = "split-the-beat"
+text = "Count “one-and, two-and” all the way through, even in the quarter-note bars. The eighths go exactly where the words go."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and let your fingers go floppy."
+
+[[step]]
+kind = "read"
+text = """
+In today's main rhythm the eighths come in pairs, mixed with quarters and halves. A pair of eighths takes exactly the same time as one quarter note. Don't let them hurry the beat that follows.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-eighths"
+text = "Eight bars mixing eighths with longer notes. Count along out loud."
+
+[[step]]
+kind = "timed"
+exercise = "first-eighths"
+text = "Keep the “and” exactly halfway, and come back to the beat right on the click."
+
+[[step]]
+kind = "perform"
+exercise = "first-eighths"
+text = "One take through: even eighths, steady beats."
+
+[[exercise]]
+id = "split-the-beat"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | e e e e e e e e | q q q q | e e e e e e e e" }
+check = { window = 120 }
+
+[[exercise]]
+id = "first-eighths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 66, step = 4 }
+rhythm = { key = "C4", pattern = "q q e e q | e e q h | q e e q q | e e e e h | q q e e q | h e e q | e e q e e q | w" }
+check = { window = 120, held = 0.8 }

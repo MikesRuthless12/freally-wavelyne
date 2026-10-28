@@ -1,0 +1,60 @@
+day = 71
+title = "A skip in the step"
+minutes = 20
+gate = "clap-dotted-eighth"
+
+[[step]]
+kind = "review"
+item = "day-070/cad-four-g"
+text = "Warm up: the four endings in G."
+
+[[step]]
+kind = "read"
+text = """
+Shrink the dotted quarter's long-short rhythm to half its size and you get a **dotted eighth** followed by a **sixteenth**: long-short again, but squeezed into a single beat. It is a jaunty, skipping rhythm — a skip across a playground, a horse's gallop.
+
+Count in sixteenths — *one-e-and-a* — and the short note lands on the *a*, just before the next beat. The common mistake is to play it as two even eighths; make the short note really short.
+"""
+
+[[step]]
+kind = "try"
+exercise = "skip-taps"
+text = "Tap these bars, counting one-e-and-a. Keep the short note crisp and late."
+
+[[step]]
+kind = "watch"
+exercise = "clap-dotted-eighth"
+memory = true
+text = "Listen for the skipping beats."
+
+[[step]]
+kind = "ask"
+exercise = "clap-dotted-eighth"
+text = "Tap each rhythm back. Long, short — skip."
+
+[[step]]
+kind = "break"
+text = "Skip a few steps across the room if there's space, then sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "chord-minor-inv-b"
+text = "Major and minor chords in every position, on a lit bass note."
+
+[[exercise]]
+id = "skip-taps"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e. s q h | q e. s q q | e. s e. s h | e. s e. s e. s q" }
+
+[[exercise]]
+id = "clap-dotted-eighth"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 711, count = 6, rhythms = ["e. s q h", "q e. s q q", "e. s e. s h", "h e. s q", "q q e. s q", "e. s q e. s q"] }
+
+[[exercise]]
+id = "chord-minor-inv-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 712, count = 6, qualities = ["major", "minor"], inversions = true, range = ["G3", "C6"] }

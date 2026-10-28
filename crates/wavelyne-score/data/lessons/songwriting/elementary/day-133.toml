@@ -1,0 +1,37 @@
+day = 133
+title = "Review: verse, ramp, arrival"
+minutes = 25
+review = true
+gate = "pop-week2"
+
+[[step]]
+kind = "read"
+text = "Review Day. This week the song learned to climb: a verse that talks, a pre-chorus that leans, a chorus that arrives higher and slower. Today, play it, give the climb what it still needs, and write down how the three sections differ."
+
+[[step]]
+kind = "make"
+id = "pop-week2"
+tool = "song"
+minutes = 8
+text = "Play from verse 1 to the end of the first chorus three times without stopping, then Check the climb."
+targets = ["energy:pre-chorus:verse", "energy:hook:pre-chorus", "grade:contrast", "fits"]
+
+[[step]]
+kind = "make"
+id = "verse-two-tune"
+tool = "lyrics"
+minutes = 8
+text = "Give verse 2 the new verse melody — record it again into verse 2's cell — and fit verse 2's words to it."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "contrast-notes"
+tool = "notebook"
+minutes = 4
+text = "Three lines, one each for the verse, the pre-chorus and the chorus, naming where it sits, how long its notes are and how busy it is."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Next week: the bridge, the last chorus, and finishing the pop song."

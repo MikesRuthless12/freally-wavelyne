@@ -17,7 +17,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
@@ -27,7 +27,14 @@ const SRC_DIR = join(__dirname, '..');
 
 const files = walk(SRC_DIR);
 const componentFiles = files.filter((f) => /\.tsx$/.test(f) && !isTestFile(f));
-const cssFiles = files.filter((f) => f.endsWith('.css'));
+/**
+ * ⛔ **Not the fleet's cursor kit** (TASK-339): `src/cursor-kit/cursor.css` is
+ * synced byte for byte from `Freally Bugs/cursor-kit`, and its classes are the
+ * fleet's own `freally-cursor` namespace, the same in every Freally app — not
+ * Wavelyne's to rename. ⚠ The folder, which `check-cursor-kit.mjs` holds to
+ * exactly the kit's files, so nothing of Wavelyne's can hide in it.
+ */
+const cssFiles = files.filter((f) => f.endsWith('.css') && !f.includes(`${sep}cursor-kit${sep}`));
 
 /** Every `className="…"` / `class="…"` string literal, with the file it came from. */
 function classStrings(): Array<{ file: string; value: string }> {

@@ -1,0 +1,80 @@
+day = 21
+title = "Review: three weeks"
+minutes = 25
+review = true
+gate = "three-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. In three weeks you've met G position, music in three, rests, shapes, and the look before you play. Today you'll revisit them, read one new piece, and perform it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-016/g-read"
+text = "G position, in three."
+
+[[step]]
+kind = "review"
+item = "day-017/rest-read"
+text = "Counting through the rests."
+
+[[step]]
+kind = "review"
+item = "day-018/three-turns"
+text = "The hands taking turns in three."
+
+[[step]]
+kind = "review"
+item = "day-020/look-piece"
+text = "The look piece, read straight through."
+
+[[step]]
+kind = "try"
+exercise = "three-week-piece"
+text = "A new piece. Give it the full look first — time, place, shape, length — then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "three-week-piece"
+text = "In time, with the hand-overs ready a beat early."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "three-week-piece"
+text = "Perform it from beginning to end. Keep the three-beat sway going through every rest."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading with the full look."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "And one more."
+
+[[exercise]]
+id = "three-week-piece"
+tempo = 66
+meter = [3, 4]
+right = "B4 q 3, A4 q 2, G4 q 1 | A4 h. 2 | r h. | r h. | D5 q 5, C5 q 4, B4 q 3 | C5 h 4, A4 q 2 | r h. | G4 h. 1"
+left = "r h. | r h. | E3 q 3, D3 q 4, C3 q 5 | D3 h. 4 | r h. | r h. | F3 q 2, E3 q 3, D3 q 4 | r h."
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 211 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 212 }
+check = { notes = 0.8, window = 150 }

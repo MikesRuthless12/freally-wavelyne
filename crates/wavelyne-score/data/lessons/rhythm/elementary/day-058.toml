@@ -1,0 +1,67 @@
+day = 58
+title = "Twos and threes"
+minutes = 25
+gate = "twos-and-threes"
+
+[[step]]
+kind = "review"
+item = "day-057/first-triplets"
+text = "Warm up: triplets, three even notes to a beat."
+
+[[step]]
+kind = "read"
+text = """
+The real test of a triplet is the beat beside it. Going from two to a beat to three to a beat and back, the beat itself must not budge. Only the way you split it changes.
+
+Count each beat the way it is split: "one-and, two-trip-let, three-and, four-trip-let". Changing the words changes your hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-then-three"
+slow = true
+text = "Pairs and triplets taking turns, beat by beat."
+
+[[step]]
+kind = "timed"
+exercise = "two-then-three"
+text = "Say “and” for the pairs and “trip-let” for the threes, out loud."
+
+[[step]]
+kind = "read"
+text = """
+The common slips: the pair after a triplet comes out too quick, as if it were still in threes, or the triplet after a pair is squeezed into the space of two. When it goes wrong, slow down and say the count louder, not faster.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twos-and-threes"
+text = "Eight bars mixing quarters, pairs and triplets."
+
+[[step]]
+kind = "timed"
+exercise = "twos-and-threes"
+text = "With the click on every beat. Each click is the start of a new split."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and let your breathing slow."
+
+[[step]]
+kind = "perform"
+exercise = "twos-and-threes"
+text = "One take without stopping: clean twos, round threes, one steady beat."
+
+[[exercise]]
+id = "two-then-three"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e t t t e e t t t | e e t t t h | t t t e e t t t e e | w" }
+
+[[exercise]]
+id = "twos-and-threes"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e t t t q | e e e e t t t t t t | t t t q e e q | e e t t t h | t t t e e t t t e e | q t t t q e e | t t t t t t e e e e | w" }

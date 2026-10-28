@@ -1,0 +1,99 @@
+day = 36
+title = "The kick on the \"a\""
+minutes = 25
+gate = "kick-on-the-a"
+
+[[step]]
+kind = "review"
+item = "day-034/sixteenth-rock"
+text = "Warm up with the sixteenth-note rock beat."
+
+[[step]]
+kind = "read"
+text = """
+This week the sixteenths move into the kick. The hat goes back to eighths, your right index alone, and the kick starts landing on the sixteenth spots in between: the "e"s and the "a"s.
+
+Keep counting all four syllables, "1-e-and-a", even though the hat only plays two of them. The count is how you'll find the new spots.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the **"a"**: the last sixteenth before a beat. A kick on the "a" of 2 lands just before beat 3, then the kick on 3 follows straight after: "2-e-and-A-THREE". The two kicks sound like a skip, a little push into the middle of the bar.
+
+Both kicks are your left thumb. Let it bounce: a small drop for the "a", and the rebound carries it into 3.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "find-the-a"
+slow = true
+view = "top"
+text = "Slowly: eighth hats, the kick on 1, on the “a” of 2, and on 3."
+
+[[step]]
+kind = "try"
+exercise = "find-the-a"
+text = "At your own pace. Say “2-e-and-A-THREE” as you play the two kicks."
+
+[[step]]
+kind = "timed"
+exercise = "find-the-a"
+text = "With the click. The kick on the “a” falls between two hats, never on top of one."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and let your thumbs and fingers hang loose for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the snare joins on 2 and 4, your left index, and the groove becomes two bars: the second bar adds a kick on the "a" of 4, which pushes into the next bar's 1.
+
+That kick on the "a" of 4 is easy to rush. Feel the space after the snare on 4 before you play it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-on-the-a"
+text = "Four bars with the click on two and four. Listen for the skip into 3, and in the second bar, into the next 1."
+
+[[step]]
+kind = "timed"
+exercise = "kick-on-the-a"
+text = "Four bars, a little faster each time you pass. Keep counting “1-e-and-a” under your breath."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play freely for a minute: eighth hats, the snare on 2 and 4, and a kick on 1. Try one more kick on a different “a” each bar and hear how each one pushes."
+
+[[step]]
+kind = "perform"
+exercise = "kick-on-the-a"
+text = "One take, start to finish. The hats steady, the kicks placed."
+
+[[step]]
+kind = "read"
+text = """
+That's the kick on the "a": the last sixteenth before the beat, a push into what follows. Tomorrow, its opposite: the "e", the sixteenth just after the beat.
+"""
+
+[[exercise]]
+id = "find-the-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... ...x x... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 R2 R2 L1 L1R2 R2 R2 R2  L1R2 R2 R2 R2 L1 L1R2 R2 R2 R2" }
+check = { window = 100 }
+
+[[exercise]]
+id = "kick-on-the-a"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... ...x x... .... | x... ...x x... ...x | x... ...x x... .... | x... ...x x... ...x", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2 L1  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2 L1" }
+check = { window = 100 }

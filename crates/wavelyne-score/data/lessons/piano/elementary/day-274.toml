@@ -1,0 +1,55 @@
+day = 274
+title = "The pentatonic scale"
+minutes = 25
+gate = "penta-c"
+
+[[step]]
+kind = "review"
+item = "day-273/michael-review"
+text = "Warm up: a lead sheet."
+
+[[step]]
+kind = "read"
+text = """
+The **pentatonic** ("five-note") scale leaves out the two notes that clash most easily. C major pentatonic: C, D, E, G, A — no F, no B. Music all over the world uses it, from folk songs to rock solos.
+
+Its magic: over the right chords, almost nothing you play sounds wrong. The five **black keys** are a pentatonic scale too — try playing only black keys and you'll hear it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "penta-c"
+text = "C major pentatonic, up and down, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "black-backing"
+seconds = 90
+text = "Play only the black keys, anything you like, while the stage plays a gentle backing."
+
+[[step]]
+kind = "free"
+exercise = "c-backing"
+seconds = 90
+text = "Now C pentatonic over a C backing: C, D, E, G, A — anywhere on the keyboard."
+
+[[exercise]]
+id = "penta-c"
+tempo = 66
+scale = { key = "C", mode = "major-pentatonic", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "black-backing"
+tempo = 72
+meter = [4, 4]
+left = "F#2+C#3 w 5+1 | F#2+C#3 w 5+1 | B1+F#2 w 5+1 | F#2+C#3 w 5+1"
+
+[[exercise]]
+id = "c-backing"
+tempo = 72
+chords = { key = "C", progression = "I IV I V", hand = "left", pattern = "broken" }

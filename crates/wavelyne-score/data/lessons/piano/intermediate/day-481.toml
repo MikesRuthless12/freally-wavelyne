@@ -1,0 +1,62 @@
+day = 481
+title = "Reading in sixths"
+minutes = 25
+gate = "read481b"
+
+[[step]]
+kind = "review"
+item = "day-480/cm-two-ht-q"
+text = "Warm up: C minor, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A **sixth** is a wider pair: on the stave one note sits on a line and the other in a space, well apart. In one hand a sixth usually takes the thumb and the little finger.
+
+Keep the hand open at the width of a sixth and move it as one shape from pair to pair. Let the wrist stay level, so both notes sound together.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read481a"
+text = "Four bars of sixths in C. Look first, then play."
+
+[[step]]
+kind = "perform"
+exercise = "read481b"
+text = "Four bars of sixths in F — first time through, keep going."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "read"
+text = "Ears: thirds and sixths played together. A sixth sounds wider and warmer. Play back each pair."
+
+[[step]]
+kind = "ask"
+exercise = "ear481"
+text = "Play back each pair of notes."
+
+[[exercise]]
+id = "read481a"
+tempo = 60
+meter = [4, 4]
+right = "E4+C5 q 1+5, F4+D5 q 1+5, G4+E5 q 1+5, F4+D5 q 1+5 | E4+C5 h 1+5, C4+A4 h 1+5 | D4+B4 q 1+5, E4+C5 q 1+5, F4+D5 q 1+5, D4+B4 q 1+5 | E4+C5 w 1+5"
+left = "C3 w 5 | C3 h 5, F3 h 2 | G3 h 1, G2 h 5 | C3 w 1"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "read481b"
+tempo = 60
+meter = [4, 4]
+right = "A4+F5 q 1+5, G4+E5 q 1+5, F4+D5 q 1+5, E4+C5 q 1+5 | F4+D5 h 1+5, A4+F5 h 1+5 | G4+E5 q 1+5, A4+F5 q 1+5, Bb4+G5 q 1+5, G4+E5 q 1+5 | A4+F5 w 1+5"
+left = "F2 w 5 | Bb2 h 2, F2 h 5 | C3 w 1 | F2 w 5"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "ear481"
+tempo = 60
+meter = [4, 4]
+ear = { kind = "interval", intervals = ["M3", "m3", "M6", "m6"], direction = "together", count = 6, seed = 4811, range = ["C4", "C5"] }

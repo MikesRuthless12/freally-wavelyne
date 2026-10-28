@@ -1,0 +1,55 @@
+day = 240
+title = "The chromatic scale from D"
+minutes = 25
+gate = "chromatic-d-rh"
+
+[[step]]
+kind = "review"
+item = "day-239/c-contrary-two"
+text = "Warm up: contrary motion over two octaves."
+
+[[step]]
+kind = "read"
+text = """
+The chromatic scale can start on any key; the fingering rule stays the same — 3 on the black keys, the thumb on the white ones, 2 where two white keys sit together (E–F and B–C). Starting on D, the first finger is the thumb, and the pattern simply joins in at D.
+
+Then the D chromatic in contrary motion, both thumbs on D — the shape you met on Day 173.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chromatic-d-rh"
+text = "The chromatic scale from D, right hand."
+
+[[step]]
+kind = "try"
+exercise = "chromatic-d-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-d-contrary"
+text = "In contrary motion, both thumbs on D."
+
+[[exercise]]
+id = "chromatic-d-rh"
+tempo = 60
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "right", length = "e" }
+ladder = { from = 54, to = 72, step = 6 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "chromatic-d-lh"
+tempo = 60
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "chromatic-d-contrary"
+tempo = 56
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "both", contrary = true, length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }

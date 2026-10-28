@@ -1,0 +1,87 @@
+day = 119
+title = "Review: linear grooves and four styles"
+minutes = 25
+review = true
+gate = "review-linear"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, the last one before the checkpoint. This week brought linear grooves with ghost notes, the linear fill round the toms, and four styles: drum & bass, reggaeton, afrobeats and trap. Today they all come back, and then an eight-bar linear phrase.
+"""
+
+[[step]]
+kind = "review"
+item = "day-113/linear-ghosts"
+text = "The linear groove with ghost notes."
+
+[[step]]
+kind = "review"
+item = "day-114/linear-fill"
+text = "The linear fill, landing on the crash."
+
+[[step]]
+kind = "review"
+item = "day-115/two-step"
+text = "Drum & bass, counted in half."
+
+[[step]]
+kind = "review"
+item = "day-116/dembow"
+text = "The dembow."
+
+[[step]]
+kind = "review"
+item = "day-117/afrobeats"
+text = "Afrobeats with the sidestick."
+
+[[step]]
+kind = "review"
+item = "day-118/trap-groove"
+text = "Trap, with sixteenth hats."
+
+[[step]]
+kind = "break"
+text = "A short rest. Hands in your lap, a slow breath out."
+
+[[step]]
+kind = "read"
+text = """
+The phrase is eight bars of the linear groove with ghost notes: a crash on bar one, the linear fill in bar four, a crash again on bar five, the fill again in bar eight, and a crash to land on. Count the bars as you go; the fills tell you where you are.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-linear"
+view = "top"
+text = "Watch it once through."
+
+[[step]]
+kind = "timed"
+exercise = "review-linear"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-linear"
+text = "One take without stopping."
+
+[[exercise]]
+id = "review-linear"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 76, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

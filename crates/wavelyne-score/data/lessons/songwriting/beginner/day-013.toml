@@ -1,0 +1,57 @@
+day = 13
+title = "The bridge"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Warm up: write three sentences that start with 'Because' and explain your chorus — why the singer feels this, why now."
+minutes = 4
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+After two verses and two choruses, a listener knows the song's shape. The **bridge** breaks it, once, before the last chorus.
+
+It says something new: the song's *why*, a twist, a jump in time, or the other person's side. Its music changes too. It often starts on a chord other than home — the one built on the fourth note of the key, or the sixth — and its melody sits differently, lower and calmer or higher and pleading. Eight bars is usual, and then the last chorus comes back sounding changed by what the bridge said.
+
+A bridge doesn't reuse the chorus's lines; it earns its place by saying what nothing else in the song says.
+
+Check today: a Bridge of 8 bars, and the form verse–chorus with a bridge before the last Hook.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "lyrics"
+text = "Put an 8-bar Bridge after the second chorus, with a last Hook after it. Write four lines that say something the song hasn't said yet, on a melody shaped unlike the verse's."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["has:bridge", "bars:bridge:8", "form:verse-chorus-bridge", "fits"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes for half a minute and listen to the room."
+
+[[step]]
+kind = "read"
+text = """
+The bridge's last bar decides how the last chorus lands. If the bridge ends on the home note, the chorus starts from rest. If it ends away from home, the chorus feels like arriving. Both are choices; play each and listen.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-2"
+tool = "lyrics"
+text = "Rewrite the bridge's last line, and if you like its last note, so it hands over to the chorus."
+targets = ["fits", "lines:bridge:4"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – bridge'. One line: the new thing your bridge says."
+targets = ["items:1"]

@@ -1,0 +1,77 @@
+day = 32
+title = "A seventh on every degree"
+minutes = 25
+gate = "sevenths-up"
+
+[[step]]
+kind = "review"
+item = "day-031/maj7-pair"
+text = "Warm up: one major seven and four major seven."
+
+[[step]]
+kind = "read"
+text = """
+Stack four notes on every degree, using only the scale, and each chord gets its own kind of seventh:
+
+**1maj7**, **2-7**, **3-7**, **4maj7**, **57**, **6-7**, and on the 7 a **half-diminished** chord — B–D–F–A in C, a diminished triad with a minor seventh on top. Charts write it 7ø, or 7-7♭5.
+
+Notice there is only one 57 in a key. The dominant seventh lives on the 5, and nowhere else — which is why it points home so clearly.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sevenths-up"
+text = "Right hand: a seventh chord on every degree of C, fingers 1, 2, 3 and 5. Name each one: one major seven, two minor seven, and so on."
+
+[[step]]
+kind = "timed"
+exercise = "sevenths-up"
+text = "In time, two beats each. Listen for the 57 in the third bar: the only one that pulls."
+
+[[step]]
+kind = "break"
+text = "Stand, shake your hands out and stretch your fingers."
+
+[[step]]
+kind = "read"
+text = """
+Four-note chords fill a hand. So keyboard players often thin a seventh chord to three notes in the left hand — its root, third and seventh — and leave the right hand free for a melody. That's a **shell voicing**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "shells"
+text = "Left-hand shells, root, third and seventh: 1maj7, 6-7, 2-7, 57 in C. A turnaround that leads straight back to the start."
+
+[[step]]
+kind = "try"
+exercise = "turnaround-numbers"
+text = "In F: 3-7 6-7 2-7 57 1 — A minor seven, D minor seven, G minor seven, C seven, F. Each root a fifth below the last."
+
+[[step]]
+kind = "chart"
+style = "rnb-2000s"
+seed = 32
+text = "Read this chart aloud and say each seventh chord's full name: 2-7 is 'two minor seven', 57 is 'five seven'."
+
+[[step]]
+kind = "timed"
+exercise = "turnaround-numbers"
+text = "The falling fifths in F, in time."
+
+[[exercise]]
+id = "sevenths-up"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4+B4 h 1+2+3+5, D4+F4+A4+C5 h 1+2+3+5 | E4+G4+B4+D5 h 1+2+3+5, F4+A4+C5+E5 h 1+2+3+5 | G4+B4+D5+F5 h 1+2+3+5, A4+C5+E5+G5 h 1+2+3+5 | B4+D5+F5+A5 h 1+2+3+5, C5+E5+G5+B5 h 1+2+3+5"
+
+[[exercise]]
+id = "shells"
+tempo = 63
+meter = [4, 4]
+left = "C3+E3+B3 w | A2+C3+G3 w | D3+F3+C4 w | G2+B2+F3 w"
+
+[[exercise]]
+id = "turnaround-numbers"
+tempo = 72
+chords = { key = "F", numbers = "3-7 6-7 2-7 57 1", hand = "left", pattern = "blocked" }

@@ -1,0 +1,136 @@
+day = 141
+title = "Endings"
+minutes = 25
+gate = "ending-phrase"
+
+[[step]]
+kind = "review"
+item = "day-139/rudiment-fills"
+text = "Warm up: the rolls as fills."
+
+[[step]]
+kind = "read"
+text = """
+Every song has to stop, and the drummer usually decides exactly how. Two endings today.
+
+The **stop**: a fill, then everything together on the last beat one, both crashes and the kick, and nothing after. Let it ring. The hardest part of an ending is not playing on.
+
+The **hits**: in the last bar the band plays a few short chords together and the drums play them too: the crash, the snare and the kick at once, on one, on the “and” of two, and on four, the last one on the right crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ending-stop"
+view = "front"
+text = "Two bars of chorus, a fill, and the stop."
+
+[[step]]
+kind = "timed"
+exercise = "ending-stop"
+text = "The click on one. Land the stop together, then nothing."
+
+[[step]]
+kind = "watch"
+exercise = "ending-hits"
+view = "front"
+text = "Two bars of chorus, a small fill, and the three hits."
+
+[[step]]
+kind = "try"
+exercise = "ending-hits"
+text = "In Wait mode, to put the hands on the right cymbals."
+
+[[step]]
+kind = "timed"
+exercise = "ending-hits"
+text = "The click on one. Each hit crash, snare and kick as one sound."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+The phrase is the chorus with the hits as its end: four bars of chorus, the crash to open, the open hat on the “and” of four; a fill at the end of bar four; three more bars of chorus, a one-beat fill on the snare, and the hits.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ending-phrase"
+view = "top"
+text = "Eight bars of chorus and the hits."
+
+[[step]]
+kind = "timed"
+exercise = "ending-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ending-phrase"
+text = "One take, start to finish, and stillness after the last hit."
+
+[[step]]
+kind = "read"
+text = """
+The stop and the hits: two ways out of a song. Tomorrow, a whole song's shape: the full form.
+"""
+
+[[exercise]]
+id = "ending-stop"
+tempo = 96
+meter = [4, 4]
+click = "one"
+ladder = { from = 84, to = 96, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "X... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x... | x.x. x.x. x.x. x... | .... .... .... .... | .... .... .... ...."
+openhat  = ".... .... .... ..x. | .... .... .... ..x. | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... ...."
+snare    = ".... X... .... X... | .... X... .... X... | Xxxx Xxxx .... .... | .... .... .... ...."
+kick     = "x... ..x. x.x. .... | x... ..x. x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ----------  RLRL RLRL RLRL RLRL  LR"
+
+[[exercise]]
+id = "ending-hits"
+tempo = 96
+meter = [4, 4]
+click = "one"
+ladder = { from = 84, to = 96, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "X... .... .... .... | .... .... .... .... | .... .... .... .... | X... ..X. .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X..."
+hat      = "..x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. .... | .... .... .... ...."
+openhat  = ".... .... .... ..x. | .... .... .... ..x. | .... .... .... .... | .... .... .... ...."
+snare    = ".... X... .... X... | .... X... .... X... | .... X... .... xxxx | X... ..X. .... X..."
+kick     = "x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... x..."
+sticking = "----------  ----------  ------- RLRL  LR LR LR"
+
+[[exercise]]
+id = "ending-phrase"
+tempo = 96
+meter = [4, 4]
+click = "one"
+ladder = { from = 84, to = 96, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... ..X. .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X..."
+hat      = "..x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. x... | .... .... .... .... | ..x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. .... | .... .... .... ...."
+openhat  = ".... .... .... ..x. | .... .... .... ..x. | .... .... .... ..x. | .... .... .... .... | .... .... .... ..x. | .... .... .... ..x. | .... .... .... ..x. | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+snare    = ".... X... .... X... | .... X... .... X... | .... X... .... X... | Xxxx Xxxx .... .... | .... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... xxxx | X... ..X. .... X..."
+kick     = "x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... .... x... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... x..."
+sticking = "----------  ----------  ----------  RLRL RLRL RLRL RLRL  ----------  ----------  ----------  ------- RLRL  LR LR LR"

@@ -1,0 +1,76 @@
+day = 2
+title = "Long notes"
+minutes = 20
+gate = "halves-and-quarters"
+
+[[step]]
+kind = "review"
+item = "day-001/steady-quarters"
+text = "Warm up with yesterday's quarter notes, counting out loud."
+
+[[step]]
+kind = "read"
+text = """
+Not every note is one beat long. A **half note** lasts two beats. You press on the first beat, then keep the key down while you count the second, and the key comes up just as the next note is due.
+
+Count every beat out loud, even the ones you don't play: "*one*, two, *three*, four", pressing on "one" and "three". The beats you hold are as much a part of the rhythm as the beats you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-notes"
+view = "side"
+text = "Watch the finger stay down through the second beat of every note."
+
+[[step]]
+kind = "timed"
+exercise = "half-notes"
+text = "Half notes on Middle C: press on “one” and “three”, hold through “two” and “four”."
+
+[[step]]
+kind = "break"
+text = "Let both arms hang by your sides and swing them gently for a few seconds."
+
+[[step]]
+kind = "read"
+text = """
+Now the two lengths together. Before you play, look along the line: where are the half notes? Knowing what's coming is half the work of keeping time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "halves-and-quarters"
+text = "Quarter notes and half notes mixed. Count along with the stage."
+
+[[step]]
+kind = "timed"
+exercise = "halves-and-quarters"
+text = "Keep the count going out loud. Each half note held right to its end, not let go early."
+
+[[step]]
+kind = "perform"
+exercise = "halves-and-quarters"
+text = "One take, all eight bars, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 2: notes that last two beats, held to the end. Tomorrow the longest note of all.
+"""
+
+[[exercise]]
+id = "half-notes"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "h h | h h | h h | h h" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "halves-and-quarters"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+rhythm = { key = "C4", pattern = "q q h | h q q | q q q q | h h | q q h | h q q | q h q | h h" }
+check = { window = 120, held = 0.8 }

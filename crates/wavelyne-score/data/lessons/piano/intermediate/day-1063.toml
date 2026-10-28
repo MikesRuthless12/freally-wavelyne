@@ -1,0 +1,62 @@
+day = 1063
+title = "Technique at tempo"
+minutes = 25
+gate = "fs1063"
+
+[[step]]
+kind = "read"
+text = """
+Technique at a brisk tempo: four keys from the last block — B major, F♯ major, C♯ minor and E♭ minor — hands together, from ♩ = 92 up to ♩ = 104. Even fingers first, speed second.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "b1063"
+text = "B major, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "fs1063"
+text = "F♯ major, two octaves, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "csm1063"
+text = "C♯ harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "ebm1063"
+text = "E♭ harmonic minor."
+
+[[exercise]]
+id = "b1063"
+tempo = 104
+ladder = { from = 92, to = 104, step = 4 }
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fs1063"
+tempo = 104
+ladder = { from = 92, to = 104, step = 4 }
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "csm1063"
+tempo = 104
+ladder = { from = 92, to = 104, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ebm1063"
+tempo = 104
+ladder = { from = 92, to = 104, step = 4 }
+scale = { key = "Eb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

@@ -1,0 +1,55 @@
+day = 1002
+title = "What makes music Romantic"
+minutes = 25
+gate = "es-r1"
+
+[[step]]
+kind = "review"
+item = "day-1001/rev1001-eb"
+text = "Warm up: E♭ major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A **character piece** is a short piece with one strong mood, often with a title that tells you what to imagine. Romantic composers wrote hundreds of them: songs without words, nocturnes, waltzes, spinning songs.
+
+Your new piece is **Evening Song**, in E♭ major. Its melody should sound as if someone were singing it: long notes held their full length, each phrase leaning towards its highest note and easing away after it. Today, the right hand of the first eight bars.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "es-r1"
+text = "Listen to the shape: up to the E♭ in bar 2, down to a resting place in bar 4."
+
+[[step]]
+kind = "try"
+exercise = "es-r1"
+text = "The right hand, bars 1–8, at your own pace. Hold every long note to its end."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and let your shoulders drop."
+
+[[step]]
+kind = "timed"
+exercise = "es-r1"
+text = "In time now. Join each note to the next, like a singer's line."
+
+[[step]]
+kind = "perform"
+exercise = "read1002"
+text = "Sight-reading in E♭: eight bars, both hands."
+
+[[exercise]]
+id = "es-r1"
+tempo = 60
+meter = [4, 4]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w"
+check = { window = 70, touch = "legato", held = 0.85 }
+
+[[exercise]]
+id = "read1002"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10021, marks = true }
+check = { window = 90 }

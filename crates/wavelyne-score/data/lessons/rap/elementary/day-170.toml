@@ -1,0 +1,53 @@
+day = 170
+title = "The sound pass"
+minutes = 30
+gate = "sound-pass"
+
+[[step]]
+kind = "watch"
+exercise = "chain-taps"
+text = "A warm-up for the ear and the hand: the same rhythm three times, then a variation on the last bar."
+
+[[step]]
+kind = "timed"
+exercise = "chain-taps"
+reps = 2
+text = "Tap it, saying a chain as you go — 'day, way, stay, play' — so the sound stays in your mouth."
+
+[[step]]
+kind = "read"
+text = """
+The **sound pass** listens to the rhyme. Look at the song's grid colours with everything you've learned since you wrote it: chains, density that rises to a payoff, stacked chains, perfect rhymes to close.
+
+Three questions for each verse. Where does the colour thin out when it should thicken? Is there a chain that breaks a bar too early? Does the verse close on a perfect rhyme, or drift away on a loose one? You won't fix everything — choose the two places where a change in sound would be heard most.
+"""
+
+[[step]]
+kind = "make"
+id = "sound-pass"
+tool = "flow"
+text = "Make two sound changes in your song — thicken a payoff, extend a chain or close a verse on a perfect rhyme. Tap the changed bars."
+targets = ["fits", "multis:6", "on-four:6"]
+
+[[step]]
+kind = "break"
+text = "A short break. Rest your eyes on something green, or far away."
+
+[[step]]
+kind = "read"
+text = """
+Open the diff against 'sense pass'. Read only the changed lines. Each change should be one you could explain in a sentence: *I extended the chain from bar 6 to bar 8*. If a change happened but you can't say why, look at it again — it might be an accident.
+"""
+
+[[step]]
+kind = "make"
+id = "sound-note"
+tool = "notebook"
+text = "Save a version called 'sound pass'. Write each change as one sentence beginning 'I…'."
+targets = ["items:2"]
+
+[[exercise]]
+id = "chain-taps"
+tempo = 88
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e e q e e q | e e q e e q | e e q e e q | e e e e e e q" }

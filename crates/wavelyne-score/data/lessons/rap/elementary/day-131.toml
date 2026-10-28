@@ -1,0 +1,44 @@
+day = 131
+title = "Hook early, hook often"
+minutes = 30
+gate = "club-shape"
+
+[[step]]
+kind = "read"
+text = """
+You wrote Song 3 hook first. Club songs often *play* the hook first, too: people are already moving, and the hook tells them what this song is before any verse arrives. Then the hook keeps returning — three times at least — with short verses between, so the room is never far from the part it can shout.
+
+Two grade checks measure this. **Chorus early** passes when the first hook arrives within the first minute. **Hook returns** passes when the hook comes round three times or more.
+"""
+
+[[step]]
+kind = "make"
+id = "club-shape"
+tool = "flow"
+text = "Shape the song as Intro, Hook, Verse, Hook, Verse, Hook, with the Hook's sixteen lines in every Hook."
+start = { style = "jersey-club", seed = 127, song = true }
+targets = ["grade:chorusEarly", "grade:hookReturns", "form:verse-chorus", "bars:verse:8"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Walk somewhere and back."
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 is eight bars — not long, so every bar counts. It answers something Verse 1 left open: what happened next, who else was there, what changed. And like Verse 1, it leaves the back of the bar to the bounce, apart from any bar you choose to spill on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "flow"
+text = "Write and tap the 8-bar Verse 2, answering something Verse 1 left open."
+targets = ["fits", "bars:verse:8", "pocket:50"]
+
+[[step]]
+kind = "make"
+id = "open-question"
+tool = "notebook"
+text = "Save a version called 'shaped'. Write the question Verse 1 leaves open, and Verse 2's answer to it."
+targets = ["items:2"]

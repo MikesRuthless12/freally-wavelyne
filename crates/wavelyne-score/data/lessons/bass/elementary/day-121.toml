@@ -1,0 +1,79 @@
+day = 121
+title = "The slow blues in twelve-eight"
+minutes = 25
+gate = "slow-blues-128"
+
+[[step]]
+kind = "review"
+item = "day-120/triplet-groove"
+text = "Warm up: triplet arpeggios."
+
+[[step]]
+kind = "read"
+text = """
+When every beat of a slow four is divided into three, musicians often write it as **twelve-eight**: twelve eighth notes to a bar, in four groups of three. Count it in four, “**one**-and-a, **two**-and-a, **three**-and-a, **four**-and-a”, feeling the big beats.
+
+The slow blues lives here. Its shuffle is a long note and a short one in each group, a quarter and an eighth: “**one** … a, **two** … a”. Today the root–fifth–sixth pattern from Day 66, slowed down and stretched into twelve-eight, on the open A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twelve-eight-feel"
+view = "front"
+text = "The twelve-eight shuffle on A."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-eight-feel"
+text = "In time. Feel four big beats, each a long note and a short one."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Sway slowly in four, saying “one-and-a, two-and-a”."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole slow blues in **A**: the twelve-bar form, the pattern moving to the D and E strings with the chords. Slow music is harder to keep steady than fast: keep counting the small notes inside every beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slow-blues-128"
+view = "front"
+text = "A slow blues in twelve-eight."
+
+[[step]]
+kind = "timed"
+exercise = "slow-blues-128"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slow-blues-128"
+text = "One chorus, slow and heavy."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 121: twelve-eight and the slow blues. Tomorrow, its gentler cousin: the soul ballad in six-eight.
+"""
+
+[[exercise]]
+id = "twelve-eight-feel"
+tempo = 84
+meter = [12, 8]
+click = "all"
+picking = "fingerBass"
+bass = "3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 3:0 h., r h."
+check = { window = 90 }
+
+[[exercise]]
+id = "slow-blues-128"
+tempo = 84
+meter = [12, 8]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 78, to = 96, step = 3 }
+bass = "3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 2:0 q, 2:0 e, 1:2 q 1, 1:2 e 1, 1:4 q 4, 1:4 e 4, 1:2 q 1, 1:2 e 1 | 2:0 q, 2:0 e, 1:2 q 1, 1:2 e 1, 1:4 q 4, 1:4 e 4, 1:2 q 1, 1:2 e 1 | 3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 4:0 q, 4:0 e, 3:2 q 1, 3:2 e 1, 3:4 q 4, 3:4 e 4, 3:2 q 1, 3:2 e 1 | 2:0 q, 2:0 e, 1:2 q 1, 1:2 e 1, 1:4 q 4, 1:4 e 4, 1:2 q 1, 1:2 e 1 | 3:0 q, 3:0 e, 2:2 q 1, 2:2 e 1, 2:4 q 4, 2:4 e 4, 2:2 q 1, 2:2 e 1 | 4:0 q, 4:0 e, 3:2 q 1, 3:2 e 1, 3:4 q 4, 3:4 e 4, 3:2 q 1, 3:2 e 1 | 3:0 h., r h."
+check = { window = 90 }

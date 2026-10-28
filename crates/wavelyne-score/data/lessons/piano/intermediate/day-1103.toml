@@ -1,0 +1,41 @@
+day = 1103
+title = "Blue Hour: bars 1–8 together"
+minutes = 25
+gate = "bl-1"
+
+[[step]]
+kind = "review"
+item = "day-1102/rl-c"
+text = "Warm up: the ii–V–I in C."
+
+[[step]]
+kind = "read"
+text = """
+Bars 1–8 of Blue Hour, with the rootless voicings written out. The left hand holds one voicing a bar, softly, and the pedal changes with each. Bars 3–4 and 7–8 are the ii–V you practised in F; bar 2 brings D minor seven, and bars 5–6 A minor seven and D seven.
+
+Let the melody float above, lightly swung.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bl-1"
+text = "Bars 1–8, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bl-1"
+text = "In time from ♩ = 52."
+
+[[exercise]]
+id = "bl-1"
+tempo = 63
+meter = [4, 4]
+ladder = { from = 52, to = 63, step = 4 }
+swing = true
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w"
+check = { window = 70, balance = 10, pedal = "legato" }

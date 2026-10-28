@@ -1,0 +1,41 @@
+day = 336
+title = "Review: the pedal and Für Elise"
+minutes = 25
+review = true
+gate = "elise-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: two pedals a bar, Night Walk, and Für Elise."
+
+[[step]]
+kind = "review"
+item = "day-330/pedal-two"
+text = "Two pedals a bar."
+
+[[step]]
+kind = "review"
+item = "day-332/night"
+text = "Night Walk."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "elise-review"
+text = "Perform the opening of Für Elise."
+
+[[exercise]]
+id = "elise-review"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+check = { window = 70, balance = 10, pedal = "legato" }

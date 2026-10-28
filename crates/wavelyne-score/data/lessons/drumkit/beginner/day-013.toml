@@ -1,0 +1,84 @@
+day = 13
+title = "Accents on the hats"
+minutes = 25
+gate = "accent-hat-beat"
+
+[[step]]
+kind = "review"
+item = "day-003/accent-eighths"
+text = "Warm up with Day 3's full strokes and taps on the snare."
+
+[[step]]
+kind = "read"
+text = """
+On Day 3 the snare learned two heights. Today the hats do. An even stream of hats is fine, but a hat line that **leans on the beat** makes a groove swing and breathe: a full stroke on every number, a tap on every "and".
+
+For the full strokes, let the stick fall from higher and strike the hats a little nearer their edge with the **shoulder** of the stick, the thick part just behind the tip. For the taps, stay low and use the tip on the top of the cymbal. Loud, soft, loud, soft: "*one*-and-*two*-and".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-accents"
+view = "side"
+text = "From the side: the right stick high for each number, low for each “and”."
+
+[[step]]
+kind = "try"
+exercise = "hat-accents"
+text = "Wait mode: the right hand alone, two clear heights."
+
+[[step]]
+kind = "timed"
+exercise = "hat-accents"
+text = "With the click on two and four: loud on the numbers, soft on the “and”s."
+
+[[step]]
+kind = "break"
+text = "Shake your right hand out and let it rest on your knee for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the accented hats go into the rock beat. The snare on two and four is accented too: a **strong backbeat**, a full stroke from the left hand. The kick stays as it was.
+
+The tricky moment is the "and" right after the snare: the right hand must drop to a tap there while the left has just played a full stroke. Let each hand keep its own height.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-hat-beat"
+view = "front"
+text = "The rock beat with accented hats and a strong backbeat."
+
+[[step]]
+kind = "timed"
+exercise = "accent-hat-beat"
+text = "Four bars, a little faster each time you pass. The accents louder, the taps clearly softer."
+
+[[step]]
+kind = "perform"
+exercise = "accent-hat-beat"
+text = "One take, start to finish, the hats leaning on every beat."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 13: accents in the beat, the hats leaning on the numbers and the backbeat strong. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "hat-accents"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, hat = "XxXxXxXx XxXxXxXx", sticking = "RRRRRRRR RRRRRRRR" }
+check = { window = 150, accents = "written" }
+
+[[exercise]]
+id = "accent-hat-beat"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 8, hat = "XxXxXxXx XxXxXxXx XxXxXxXx XxXxXxXx", snare = "..X...X. ..X...X. ..X...X. ..X...X.", kick = "x...xx.. x...xx.. x...xx.. x...xx.." }
+check = { window = 120, accents = "written" }

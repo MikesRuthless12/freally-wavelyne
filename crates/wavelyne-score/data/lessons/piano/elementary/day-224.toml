@@ -1,0 +1,46 @@
+day = 224
+title = "Review: the minor keys"
+minutes = 25
+review = true
+gate = "sailor-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. A and D minor hands together, the melodic minor, and Drunken Sailor."
+
+[[step]]
+kind = "review"
+item = "day-223/am-two-ht-63"
+text = "A minor, hands together."
+
+[[step]]
+kind = "review"
+item = "day-220/am-melodic-rh"
+text = "The melodic minor, right hand."
+
+[[step]]
+kind = "review"
+item = "day-217/offbeat-review"
+text = "Offbeat."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "sailor-review"
+text = "Perform Drunken Sailor."
+
+[[exercise]]
+id = "sailor-review"
+tempo = 116
+classic = "drunken-sailor"
+bars = [1, 16]
+hands = "both"
+check = { window = 80, balance = 10 }

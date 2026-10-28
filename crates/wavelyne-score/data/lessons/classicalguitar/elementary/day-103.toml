@@ -1,0 +1,80 @@
+day = 103
+title = "The chords of A minor, with an alternating bass"
+minutes = 25
+gate = "am-family"
+
+[[step]]
+kind = "review"
+item = "day-102/waltz-acc"
+text = "Warm up: the waltz accompaniment."
+
+[[step]]
+kind = "read"
+text = """
+Every key has a small family of chords that belong to it. In **A minor** three of them do most of the work: **A minor**, the home chord; **D minor**; and **E major**, which leans hardest toward home. A great many folk songs in a minor key need nothing else.
+
+Today they're played with a pattern for 4/4: **bass, chord, bass, chord**. The thumb plays the chord's root on beat one and a second bass on beat three, and **i, m, a** pluck the top three strings together on beats two and four.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The second bass is another note of the same chord, a string away: for A minor, the E on the fourth string at the 2nd fret (under your 2nd finger already); for D minor, the open A string; for E, the B on the fifth string at the 2nd fret. The thumb moves; the left hand doesn't.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "alt-bass"
+view = "front"
+text = "A minor and E: the thumb alternating, the chords on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "alt-bass"
+text = "With the click. Basses full, chords lighter."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now the family: **A minor, D minor, E, A minor**, twice, ending on a held A minor. From A minor to D minor the 2nd and 3rd fingers each move one string toward the treble, the 3rd up to the 3rd fret, and the 1st finger moves to the first string; from D minor to E the whole hand travels down to the bass side.
+"""
+
+[[step]]
+kind = "try"
+exercise = "am-family"
+text = "In Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "am-family"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "am-family"
+text = "One take: bass, chord, bass, chord, steady as a walk."
+
+[[exercise]]
+id = "alt-bass"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+tab = "5:0 q p, 3:2+2:1+1:0 q 3+1+0, 4:2 q 2 p, 3:2+2:1+1:0 q 3+1+0 | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 4:2 q 2 p, 3:2+2:1+1:0 q 3+1+0 | 6:0 q p, 3:1+2:0+1:0 q 1+0+0, 5:2 q 2 p, 3:1+2:0+1:0 q 1+0+0 | 6:0 q p, 3:1+2:0+1:0 q 1+0+0, 5:2 q 2 p, 3:1+2:0+1:0 q 1+0+0 | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 4:2 q 2 p, 3:2+2:1+1:0 q 3+1+0 | 5:0+3:2+2:1+1:0 w 0+3+1+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "am-family"
+tempo = 84
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+ladder = { from = 68, to = 84, step = 4 }
+tab = "5:0 q p, 3:2+2:1+1:0 q 3+1+0, 4:2 q 2 p, 3:2+2:1+1:0 q 3+1+0 | 4:0 q p, 3:2+2:3+1:1 q 2+3+1, 5:0 q p, 3:2+2:3+1:1 q 2+3+1 | 6:0 q p, 3:1+2:0+1:0 q 1+0+0, 5:2 q 2 p, 3:1+2:0+1:0 q 1+0+0 | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 4:2 q 2 p, 3:2+2:1+1:0 q 3+1+0 | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 4:2 q 2 p, 3:2+2:1+1:0 q 3+1+0 | 4:0 q p, 3:2+2:3+1:1 q 2+3+1, 5:0 q p, 3:2+2:3+1:1 q 2+3+1 | 6:0 q p, 3:1+2:0+1:0 q 1+0+0, 5:2 q 2 p, 3:1+2:0+1:0 q 1+0+0 | 5:0+4:2+3:2+2:1+1:0 w 0+2+3+1+0"
+check = { window = 100 }

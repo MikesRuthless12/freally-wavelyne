@@ -1,0 +1,52 @@
+day = 91
+title = "Review: loops, long tunes and sevenths"
+minutes = 25
+review = true
+gate = "int-together-wide"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought ii–V–I, four-bar tunes, off-beat entries, progressions in G and seventh chords upside down. Visit each, then hear every interval together over a wider range.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/prog-two-five"
+text = "ii–V–I."
+
+[[step]]
+kind = "review"
+item = "day-086/tune-four-bars"
+text = "Four-bar tunes in C."
+
+[[step]]
+kind = "review"
+item = "day-088/prog-g"
+text = "Progressions in G."
+
+[[step]]
+kind = "review"
+item = "day-090/chord-sevenths-inv"
+text = "Seventh chords in every position."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "read"
+text = """
+Intervals together, but now the notes may be anywhere from the C below Middle C to the C two octaves above it. High intervals sound thinner and brighter; low ones sound thicker and can blur. Same intervals, new places.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "int-together-wide"
+text = "Any interval, together, from the lit note."
+
+[[exercise]]
+id = "int-together-wide"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 911, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "together", range = ["C3", "C6"] }

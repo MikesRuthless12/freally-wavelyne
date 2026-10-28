@@ -1,0 +1,93 @@
+day = 23
+title = "The dotted quarter"
+minutes = 20
+gate = "dotted-groove"
+
+[[step]]
+kind = "review"
+item = "day-022/g-major-line"
+text = "Warm up: the line in G, in the second position."
+
+[[step]]
+kind = "read"
+text = """
+A **dot** after a note makes it half as long again. A dotted half note lasts three beats; a **dotted quarter** lasts a beat and a half. After a dotted quarter there is usually an eighth note, on the “and” of the next beat, and the two together fill two beats.
+
+Count it: “**one** (two) **and**”. The dotted quarter starts on one and holds through two; the eighth falls on the “and” of two.
+"""
+
+[[step]]
+kind = "read"
+text = """
+A tune you may know uses it: *Ode to Joy*, in G, in the second position. Its fourth and eighth bars end with a dotted quarter and an eighth. The notes are G, A, B, C and D; the fingers are yesterday's.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ode-to-joy"
+view = "front"
+text = "Ode to Joy on the bass, in G."
+
+[[step]]
+kind = "try"
+exercise = "ode-to-joy"
+text = "Wait mode: count “one, two, and” through the dotted bars."
+
+[[step]]
+kind = "timed"
+exercise = "ode-to-joy"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and clap the rhythm “one (two) and three four” a few times."
+
+[[step]]
+kind = "read"
+text = """
+That same rhythm, **dotted quarter, eighth, quarter, quarter**, is one of the most common bass rhythms in pop and rock. Today it goes through **C, Am, F, G**: the root as a dotted quarter, the root again on the “and” of two, then the fifth and the octave.
+
+The eighth on the “and” pushes the bar forward. Play it a little lighter than the beat before it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dotted-groove"
+view = "front"
+text = "The dotted groove through C, Am, F and G."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "dotted-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 23: the dotted quarter, in a tune and in a groove. Tomorrow, the E minor scale and a rock line made from it.
+"""
+
+[[exercise]]
+id = "ode-to-joy"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 64, to = 88, step = 4 }
+bass = "3:2 q 1, 3:2 q 1, 3:3 q 2, 2:0 q | 2:0 q, 3:3 q 2, 3:2 q 1, 3:0 q | 4:3 q 2, 4:3 q 2, 3:0 q, 3:2 q 1 | 3:2 q. 1, 3:0 e, 3:0 h | 3:2 q 1, 3:2 q 1, 3:3 q 2, 2:0 q | 2:0 q, 3:3 q 2, 3:2 q 1, 3:0 q | 4:3 q 2, 4:3 q 2, 3:0 q, 3:2 q 1 | 3:0 q., 4:3 e 2, 4:3 h 2"
+check = { window = 150 }
+
+[[exercise]]
+id = "dotted-groove"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:3 q. 1, 3:3 e 1, 2:5 q 3, 1:5 q 4 | 3:0 q., 3:0 e, 2:2 q, 1:2 q | 4:1 q. 1, 4:1 e 1, 3:3 q 3, 2:3 q 4 | 4:3 q. 1, 4:3 e 1, 3:5 q 3, 2:5 q 4 | 3:3 q. 1, 3:3 e 1, 2:5 q 3, 1:5 q 4 | 3:0 q., 3:0 e, 2:2 q, 1:2 q | 4:1 q. 1, 4:1 e 1, 3:3 q 3, 2:3 q 4 | 4:3 q. 1, 4:3 e 1, 3:5 q 3, 2:5 q 4 | 3:3 w 1"
+check = { window = 150 }

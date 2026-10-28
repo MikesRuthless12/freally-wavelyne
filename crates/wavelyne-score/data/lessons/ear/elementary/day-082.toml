@@ -1,0 +1,48 @@
+day = 82
+title = "Three sevenths"
+minutes = 25
+gate = "chord-sevenths"
+
+[[step]]
+kind = "review"
+item = "day-081/chord-min7"
+text = "Warm up: minor, minor seventh or dominant seventh."
+
+[[step]]
+kind = "read"
+text = """
+All three seventh chords together. Each has its own character: the dominant seventh **pulls**, the major seventh **glows**, the minor seventh **relaxes**.
+
+A quick way through: first, is the chord underneath bright or dark? If it's dark, it's the minor seventh. If it's bright, does it pull towards somewhere else (dominant) or shimmer where it is (major)?
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-sevenths"
+memory = true
+text = "Listen to all three seventh chords."
+
+[[step]]
+kind = "ask"
+exercise = "chord-sevenths"
+text = "Play the lit note, then the seventh chord you heard."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and shake your hands loose."
+
+[[step]]
+kind = "ask"
+exercise = "prog-fifties-b"
+text = "The fifties loop and its neighbours: play each bass line back."
+
+[[exercise]]
+id = "chord-sevenths"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 821, count = 8, qualities = ["dominant-7", "major-7", "minor-7"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "prog-fifties-b"
+tempo = 72
+ear = { kind = "progression", seed = 822, count = 4, progressions = ["I vi IV V", "I IV V I", "I vi IV I"] }

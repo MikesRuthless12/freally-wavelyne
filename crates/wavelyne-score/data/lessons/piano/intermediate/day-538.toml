@@ -1,0 +1,58 @@
+day = 538
+title = "Dotted rhythms, polished"
+minutes = 25
+gate = "df-538p"
+
+[[step]]
+kind = "review"
+item = "day-537/so-84"
+text = "Warm up: the Sonatina."
+
+[[step]]
+kind = "read"
+text = "Two pieces built on the dotted eighth and sixteenth, polished. In Joy to the World the dots are joyful and the tune sings over held chords; in Drum and Fife they snap over a dry drum. Same rhythm, two characters."
+
+[[step]]
+kind = "timed"
+exercise = "df-538"
+text = "Drum and Fife, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "joy-538"
+text = "Joy to the World: the tune above, the chords held below."
+
+[[step]]
+kind = "perform"
+exercise = "df-538p"
+text = "Drum and Fife: a strong first beat in every bar, and the dots snapping."
+
+[[exercise]]
+id = "df-538"
+tempo = 96
+meter = [2, 4]
+ladder = { from = 96, to = 108, step = 4 }
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { touch = { left = "staccato" } }
+
+[[exercise]]
+id = "joy-538"
+tempo = 96
+classic = "joy-to-the-world"
+bars = [1, 20]
+hands = "both"
+rit = 2
+check = { balance = 8, spread = 60 }
+
+[[exercise]]
+id = "df-538p"
+tempo = 104
+meter = [2, 4]
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { accents = "one" }

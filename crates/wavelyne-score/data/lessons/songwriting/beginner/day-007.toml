@@ -1,0 +1,50 @@
+day = 7
+title = "Review: the first mini-song"
+minutes = 25
+review = true
+gate = "mini-song"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: no new tool, just the week's work finished and played back. This week you found a title, gave it a rhythm and a tune, built a chorus of questions and answers, wrote its words, and wrote a verse.
+
+Writers name sections with letters. A verse is A, a chorus B, so verse, chorus, verse, chorus is ABAB. This **verse–chorus** shape is the commonest in popular song because it does two jobs at once: the chorus comes back for the listener to hold on to, while each new verse moves things on.
+
+Check today looks at the form: Verse and Hook taking turns, at least two of each.
+"""
+
+[[step]]
+kind = "make"
+id = "mini-song"
+tool = "lyrics"
+text = "Arrange Verse, Hook, Verse, Hook, moving or deleting the other sections; a short intro can stay. Give verse 2 new words over verse 1's melody: a new detail, or what happened next."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["form:verse-chorus", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break before you listen: stand, stretch, sit back down comfortably."
+
+[[step]]
+kind = "make"
+id = "play-through"
+tool = "song"
+text = "Play the whole song from the start, without stopping it. Listen for two things: whether the title is clear, and whether the chorus lifts away from the verse."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "self-check"
+tool = "notebook"
+text = "Answer the two questions in a line each — what you heard, not whether you liked it. Then save the song as 'Song 1 – v1'."
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "Keep the bank growing: five more titles."
+targets = ["items:5"]

@@ -1,0 +1,66 @@
+day = 23
+title = "Minor five-finger patterns: A minor"
+minutes = 25
+gate = "a-minor-tune"
+
+[[step]]
+kind = "review"
+item = "day-022/steps-tune"
+text = "Warm up: the half-step and whole-step tune."
+
+[[step]]
+kind = "read"
+text = """
+A minor five-finger pattern has the steps: whole, half, whole, whole. The half step comes earlier — between the 2nd and 3rd notes — and that's the darker colour you heard in C minor.
+
+**A minor** is all white keys: A, B, C, D, E. Right hand: thumb on the A above Middle C. Left hand: little finger on A2, in the bottom space of the bass staff.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-minor-rh"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "a-minor-rh"
+text = "A minor, right hand, up and back."
+
+[[step]]
+kind = "try"
+exercise = "a-minor-lh"
+text = "A minor, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "a-minor-tune"
+text = "A small tune in A minor. Let it sound a little sad — don't hurry it."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-tune"
+text = "In time."
+
+[[exercise]]
+id = "a-minor-rh"
+tempo = 66
+five = { key = "A", mode = "minor", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "a-minor-lh"
+tempo = 66
+five = { key = "A", mode = "minor", hand = "left", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "a-minor-tune"
+tempo = 60
+meter = [4, 4]
+right = "A4 q 1, C5 q 3, B4 q 2, A4 q 1 | E5 h 5, D5 h 4 | C5 q 3, B4 q 2, C5 q 3, D5 q 4 | C5 q 3, B4 q 2, A4 h 1"
+left = "A2 w 5 | E3 w 1 | A2 w 5 | E3 h 1, A2 h 5"
+check = { window = 120 }

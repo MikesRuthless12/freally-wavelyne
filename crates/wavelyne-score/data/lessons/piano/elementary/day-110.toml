@@ -1,0 +1,70 @@
+day = 110
+title = "Korobeiniki"
+minutes = 25
+gate = "peddlers-rh"
+
+[[step]]
+kind = "review"
+item = "day-108/dm-two-rh"
+text = "Warm up: D harmonic minor."
+
+[[step]]
+kind = "read"
+text = """
+**Korobeiniki** ("The Peddlers") is a Russian song from the 1860s. It's in A minor, with the harmonic minor's G♯ in its very first bar, and it's full of dotted quarters.
+
+The right hand covers more than an octave, so it moves: bars 1–4 sit between E4 and E5, and bar 5 jumps up to start on F5. Use the long note at the end of bar 4 to make the move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "peddlers-rh"
+
+[[step]]
+kind = "try"
+exercise = "peddlers-first"
+text = "Bars 1–4, right hand."
+
+[[step]]
+kind = "try"
+exercise = "peddlers-second"
+text = "Bars 5–8: the jump up, and the way back down."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "peddlers-rh"
+text = "All twelve bars, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "peddlers-rh"
+text = "In time."
+
+[[exercise]]
+id = "peddlers-first"
+tempo = 88
+classic = "korobeiniki-the-peddlers"
+bars = [1, 4]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "peddlers-second"
+tempo = 88
+classic = "korobeiniki-the-peddlers"
+bars = [5, 8]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "peddlers-rh"
+tempo = 88
+ladder = { from = 80, to = 112, step = 8 }
+classic = "korobeiniki-the-peddlers"
+bars = [1, 12]
+hands = "right"
+check = { window = 80 }

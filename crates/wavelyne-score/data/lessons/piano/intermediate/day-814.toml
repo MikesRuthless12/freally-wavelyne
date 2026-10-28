@@ -1,0 +1,54 @@
+day = 814
+title = "Getting back in"
+minutes = 25
+gate = "kite814-drop"
+
+[[step]]
+kind = "review"
+item = "day-813/kite813"
+text = "Warm up: the whole movement, slowly."
+
+[[step]]
+kind = "read"
+text = """
+In any performance something eventually slips. What matters is getting back in. Today the stage will stop the music at a bar of its own choosing; you come back in at the next bar line, as if nothing had happened.
+
+To do that you must always know where you are — not only the notes but the bar and the landmark. Then the join from the development back to the opening, bars 23–26, where the long A finally gives way.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite814-drop"
+text = "The whole movement. When the music stops, come back in at the next bar."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite814-drop"
+text = "Again — the stop will come somewhere else."
+
+[[step]]
+kind = "timed"
+exercise = "kite814-seam"
+text = "Bars 23–26: the long A, the run down, the climb back home."
+
+[[exercise]]
+id = "kite814-drop"
+tempo = 56
+meter = [4, 4]
+drop = true
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | D5 e 5, B4 e 3, G#4 e 1, B4 e 3, D5 e 5, C#5 e 4, B4 e 3, A4 e 2 | G#4 e 1, A4 e 2, B4 e 3, G#4 e 1, A4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G#5 s 4, A5 s 5, E5 q 3, C#5 q 1 | D5 e 4, C#5 e 3, B4 e 2, C#5 e 3, B4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | D5 q. 4, C#5 e 3, B4 q 2, D5 q 4 | C#5 s 3, D5 s 4, E5 s 5, D5 s 4, C#5 s 3, B4 s 2, A4 s 1, B4 s 2, D5 q 4, B4 q 2 | A4 h 1, r h | F#4 q 1, B4 q 2, D5 q 3, F#5 q 5 | E5 e 5, D5 e 4, C#5 e 3, B4 e 2, A#4 q 1, C#5 q 3 | G4 q 1, B4 q 2, E5 q 4, G5 q 5 | A5 e 5, G5 e 4, F#5 e 3, E5 e 2, D#5 q 1, F#5 q 3 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 e 1 | F#5 e 3, A5 e 5, F#5 e 3, D5 e 1, F#5 e 3, A5 e 5, F#5 e 3, D5 e 1 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h | F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D5 e 2 | C#5 e 1, D5 e 2, E5 e 3, C#5 e 1, D5 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | E4 q. 2, F#4 e 3, G4 q 4, E4 q 2 | D4 s 1, E4 s 2, F#4 s 3, G4 s 1, A4 s 2, B4 s 3, C#5 s 4, D5 s 5, A4 q 3, F#4 q 1 | G4 e 4, F#4 e 3, E4 e 2, F#4 e 3, E4 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | G4 q. 4, F#4 e 3, E4 q 2, G4 q 4 | F#4 s 3, G4 s 4, A4 s 5, G4 s 4, F#4 s 3, E4 s 2, D4 s 1, E4 s 2, G4 q 4, E4 q 2 | D4+F#4+A4+D5 h 1+2+3+5, r h"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | A2+E3+A3 h 5+2+1, r h | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | A#2 e 5, E3 e 1, C#3 e 3, E3 e 1, A#2 e 5, E3 e 1, C#3 e 3, E3 e 1 | E3 e 5, B3 e 1, G3 e 3, B3 e 1, E3 e 5, B3 e 1, G3 e 3, B3 e 1 | D#3 e 5, A3 e 1, F#3 e 3, A3 e 1, D#3 e 5, A3 e 1, F#3 e 3, A3 e 1 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, G3 e 2, B3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D2+D3 h 5+1, r h"
+check = { window = 70 }
+
+[[exercise]]
+id = "kite814-seam"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 72, step = 4 }
+right = "E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h | F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3"
+left = "A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1"
+check = { window = 60 }

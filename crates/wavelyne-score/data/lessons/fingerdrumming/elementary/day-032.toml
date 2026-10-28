@@ -1,0 +1,105 @@
+day = 32
+title = "Accents in the sixteenths"
+minutes = 25
+gate = "accented-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-031/sixteenth-hats"
+text = "Warm up with yesterday's sixteenths: index and middle taking turns, every hit alike."
+
+[[step]]
+kind = "read"
+text = """
+A long stream of even sixteenths can sound like rain: busy, but hard to dance to. Accents give it shape. You met accents in the Beginner section: hits played clearly louder than the ones around them.
+
+Today the accents go inside the sixteenths. First on every beat, the "1" of each "1-e-and-a", so the pulse stands out of the stream. Those are all index-finger hits, so the index finger does the lifting.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The trick is height, not force. For an accent, let the index finger rise a little higher, two or three centimetres, and drop. For the plain hits, stay low, a centimetre or less. The middle finger stays low the whole time.
+
+The hardest part is coming back down. After an accent the next hits want to stay loud too. Think "big, small, small, small".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-the-beat"
+view = "side"
+text = "Watch from the side: the index finger rises for each accent, and everything else stays close to the pad."
+
+[[step]]
+kind = "try"
+exercise = "accent-the-beat"
+text = "Take it slowly. Lift the index finger only for the accents."
+
+[[step]]
+kind = "timed"
+exercise = "accent-the-beat"
+text = "With the click: the accents land with it, and the hits in between stay soft and even."
+
+[[step]]
+kind = "read"
+text = """
+Now move the accent to the "and". It's still an index-finger hit, but it's off the click, so the pulse has to come from your count. Say the count out loud and lean on the "and": "1-e-AND-a, 2-e-AND-a".
+"""
+
+[[step]]
+kind = "timed"
+exercise = "accent-the-and"
+text = "Accents on every “and”. Don't let them drift toward the click."
+
+[[step]]
+kind = "break"
+text = "Shake out your right hand and stretch its fingers wide, then let them curl back gently."
+
+[[step]]
+kind = "watch"
+exercise = "accented-sixteenths"
+text = "Four bars: accents on the beat, then on the “and”, then on the beat again, then on both."
+
+[[step]]
+kind = "timed"
+exercise = "accented-sixteenths"
+text = "Four bars of moving accents, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "accented-sixteenths"
+text = "One take. Big hits from a little higher, small hits from close to the pad."
+
+[[step]]
+kind = "read"
+text = """
+That's accents in the sixteenths, on the beat and on the "and". Tomorrow your left thumb comes back on the kick, under the sixteenth hats.
+"""
+
+[[exercise]]
+id = "accent-the-beat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, hat = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "accent-the-and"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, hat = "xxXx xxXx xxXx xxXx | xxXx xxXx xxXx xxXx", sticking = "R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "accented-sixteenths"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, hat = "Xxxx Xxxx Xxxx Xxxx | xxXx xxXx xxXx xxXx | Xxxx Xxxx Xxxx Xxxx | XxXx XxXx XxXx XxXx", sticking = "R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3" }
+check = { window = 100, accents = "written" }

@@ -1,0 +1,91 @@
+day = 52
+title = "Three beats in a bar"
+minutes = 25
+gate = "amazing-grace"
+
+[[step]]
+kind = "review"
+item = "day-051/lightly-row-bass"
+text = "Warm up: Lightly Row with its thumb bass."
+
+[[step]]
+kind = "read"
+text = """
+Every piece so far had four beats in a bar. Many have **three**: the time signature **3/4**, three quarter-note beats to a bar. Count “**one**, two, three, **one**, two, three”, leaning a little on every one. That lean is what makes three-time sway: the waltz, the minuet and many old songs live in it.
+
+First a little waltz on the open strings and the first frets: the thumb plays a bass on one, the fingers answer on two and three.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-basses"
+view = "front"
+text = "A bass on one, two notes on top: one, two, three."
+
+[[step]]
+kind = "try"
+exercise = "waltz-basses"
+text = "Now you, in Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-basses"
+text = "With the click: the first beat of every bar the strongest, two and three lighter."
+
+[[step]]
+kind = "break"
+text = "Stand up, sway gently from foot to foot, one-two-three, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now **Amazing Grace**, an old hymn tune, in our own arrangement in C. It starts **before the first full bar**, on one beat of its own: an **upbeat**, here the open G. The count-in gives you the bar, and the upbeat falls on its last beat, “three”, leading into the first strong beat.
+
+The tune has long notes, half notes and one dotted half that fills a whole bar, and pairs of eighths that turn around a note. Let the long notes ring their full length.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "amazing-grace"
+view = "front"
+text = "Listen once: the upbeat, then the tune in three."
+
+[[step]]
+kind = "try"
+exercise = "amazing-grace"
+text = "Wait mode: read the whole tune."
+
+[[step]]
+kind = "timed"
+exercise = "amazing-grace"
+text = "With the click, a little faster each time you pass. Count “one, two, three” through every long note."
+
+[[step]]
+kind = "perform"
+exercise = "amazing-grace"
+text = "One take from start to finish, swaying in three."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 52: three beats in a bar, and an upbeat. Tomorrow Amazing Grace gets its thumb bass.
+"""
+
+[[exercise]]
+id = "waltz-basses"
+tempo = 72
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+tab = "5:0 q, 2:1 q 1, 1:0 q | 6:0 q, 2:0 q, 1:0 q | 4:0 q, 2:3 q 3, 1:1 q 1 | 5:0 q, 2:1 q 1, 1:0 q | 6:0 q, 3:0 q, 2:0 q | 6:0 q, 3:1 q 1, 2:0 q | 5:0 q, 2:1 q 1, 1:0 q | 5:0 h."
+check = { window = 100, accents = "one" }
+
+[[exercise]]
+id = "amazing-grace"
+tempo = 76
+meter = [3, 4]
+pickup = 1
+click = "all"
+ladder = { from = 68, to = 84, step = 4 }
+right = "G3 q | C4 h, E4 e, C4 e | E4 h, D4 q | C4 h, A3 q | G3 h, G3 q | C4 h, E4 e, C4 e | E4 h, D4 q | G4 h. | G4 h, E4 q | G4 h, E4 e, C4 e | E4 h, D4 q | C4 h, A3 q | G3 h, G3 q | C4 h, E4 e, C4 e | E4 h, D4 q | C4 h"
+check = { window = 100 }

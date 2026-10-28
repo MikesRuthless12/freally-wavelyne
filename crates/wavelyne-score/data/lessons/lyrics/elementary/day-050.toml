@@ -1,0 +1,43 @@
+day = 50
+title = "Family rhyme, closer up"
+minutes = 30
+gate = "family-verse"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a box of matches. The rasp of the strike, the sulphur smell, the small heat near your fingertips, the rattle when it's nearly empty."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Back to the second rung: **family rhyme**. Consonants come in families, by how your mouth makes them:
+
+- **Puffs** (the stops): *b, d, g*, said with the voice, and *p, t, k*, said without.
+- **Hisses and buzzes** (the fricatives): *v, z* and the *th* of *then*, with the voice; *f, s, sh* and the *th* of *thin*, without.
+- **Hums** (the nasals): *m, n, ng*.
+
+Keep the stressed vowel and swap the last consonant for another from its family, and you have a family rhyme: *cup / cut*, *rough / fuss*, *home / stone*. It opens up words with few perfect partners. *Cup* has a handful (*up*, *pup*); its family adds *cut*, *luck*, *stuck*, *shut*.
+"""
+
+[[step]]
+kind = "make"
+id = "worksheet"
+tool = "notebook"
+text = "Three words from last week's notebook. Under each, list its family rhymes: the vowel the same, the last consonant swapped for one from its family."
+targets = ["items:15"]
+
+[[step]]
+kind = "make"
+id = "family-verse"
+tool = "lyrics"
+start = { style = "funk", seed = 50, song = true }
+text = "Start a new practice song from today's example. Write four lines under the first four bars of the first Verse, with two family rhymes at the line ends."
+targets = ["lines:verse:4", "rhyme:family", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play it, and hold each family pair against a perfect pair from Lyric five. The family pairs still close the line, with a little give in the click."

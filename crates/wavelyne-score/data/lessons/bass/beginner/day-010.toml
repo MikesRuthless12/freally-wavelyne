@@ -1,0 +1,90 @@
+day = 10
+title = "Eighth notes: two plucks to a beat"
+minutes = 20
+gate = "driving-pop"
+
+[[step]]
+kind = "review"
+item = "day-009/pop-roots-quarters"
+text = "Warm up: Am, F, C, G, a root on every beat."
+
+[[step]]
+kind = "read"
+text = """
+An **eighth note** is half a beat: two of them fill one beat. On the staff it has a flag, or two or more are joined by a **beam**. Count them **“one and two and three and four and”**: the numbers fall on the clicks, the “and”s exactly halfway between.
+
+A steady stream of eighth notes on the root is the sound of a great deal of rock and pop bass. It drives the song forward like an engine.
+"""
+
+[[step]]
+kind = "read"
+text = """
+At this speed the plucking fingers must keep taking turns: **i m i m**, never one finger twice. Keep each stroke small, the fingers close to the strings, the hand relaxed; the speed comes from the alternation, not from effort. Let each note ring right up to the next one, and listen that every pluck is the same loudness.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-roots"
+view = "front"
+text = "A bar of eighths on each open string: two plucks on every click."
+
+[[step]]
+kind = "try"
+exercise = "eighth-roots"
+text = "Wait mode: count “one and two and” as you go."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-roots"
+text = "In time. Keep i and m taking turns, the notes even."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your plucking hand."
+
+[[step]]
+kind = "read"
+text = """
+Now the four chords from yesterday in eighth notes: eight plucks on each root. The changes come quicker than they seem, so start moving on the last “and” of each bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "driving-pop"
+view = "front"
+text = "Am, F, C, G in driving eighths."
+
+[[step]]
+kind = "timed"
+exercise = "driving-pop"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "driving-pop"
+text = "One take: the eighths even, the changes on time."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 10: eighth notes and the driving root. Tomorrow each chord gets a second note: its **fifth**.
+"""
+
+[[exercise]]
+id = "eighth-roots"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m | 3:0 e i, 3:0 e m, 3:0 e i, 3:0 e m, 3:0 e i, 3:0 e m, 3:0 e i, 3:0 e m | 2:0 e i, 2:0 e m, 2:0 e i, 2:0 e m, 2:0 e i, 2:0 e m, 2:0 e i, 2:0 e m | 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m, 4:0 h i"
+check = { window = 150 }
+
+[[exercise]]
+id = "driving-pop"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e | 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1 | 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4 | 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4 | 3:0 w"
+check = { window = 150 }

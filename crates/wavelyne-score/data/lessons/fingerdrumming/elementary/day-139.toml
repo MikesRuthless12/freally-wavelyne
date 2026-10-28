@@ -1,0 +1,88 @@
+day = 139
+title = "Sixteen bars alone"
+minutes = 30
+gate = "sixteen-alone"
+
+[[step]]
+kind = "read"
+text = """
+Sixteen bars is long enough for time to drift. It rarely jumps; it creeps, a little faster or slower each bar, until the end is at a different tempo from the start.
+
+Check yourself at the signposts. At each crash, ask: is this the tempo I started at? If it isn't, don't jump back. Ease towards it over a bar or two.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "eight-alone"
+text = "Eight bars, no click after the count-in."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the long one."
+
+[[step]]
+kind = "read"
+text = """
+The sixteen bars: eight with accents on the hats and ghost notes on the snare, the small fill at bar four and the half-bar fill at bar eight; then a crash and eight bars on the ride with the answering kick, a small fill at bar twelve and the whole-bar fill at the end. Count in eights.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteen-alone"
+view = "top"
+text = "Watch it once through, counting in eights."
+
+[[step]]
+kind = "timed"
+exercise = "sixteen-alone"
+reps = 2
+text = "No click after the count-in, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sixteen-alone"
+text = "One take, start to finish, with no click."
+
+[[step]]
+kind = "read"
+text = """
+Sixteen bars on your own, steady and centred. Tomorrow is a review, and then the grooves become songs.
+"""
+
+[[exercise]]
+id = "eight-alone"
+tempo = 96
+meter = [4, 4]
+click = "none"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "sixteen-alone"
+tempo = 92
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 84, to = 92, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | x... .... x.x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | x... .... .... .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... x... .... xxxx | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+hat   = "..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | x.x. x.x. x.x. .... | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | x.x. x.x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

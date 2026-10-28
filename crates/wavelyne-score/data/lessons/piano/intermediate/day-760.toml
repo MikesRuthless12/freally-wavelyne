@@ -1,0 +1,48 @@
+day = 760
+title = "Sarabande: decorating the second half"
+minutes = 25
+gate = "sara760-b"
+
+[[step]]
+kind = "review"
+item = "day-759/sara759-b"
+text = "Warm up: bars 9–16, plain."
+
+[[step]]
+kind = "read"
+text = "Three mordents in the second half — on the long F in bar 9, the E flat in bar 12, the G in bar 13 — and the final cadence trill in bar 15. That trill is the most important ornament in the piece: the B flat is tied over from beat one, then shakes down to A, and the A holds before the last G. Slow it right down the first few times."
+
+[[step]]
+kind = "try"
+exercise = "sara760-rh"
+text = "Bars 9–16, the decorated tune."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "sara760-b"
+text = "Bars 9–16, both voices, decorated."
+
+[[step]]
+kind = "timed"
+exercise = "sara760-b"
+text = "In time, up the ladder. The final trill unhurried."
+
+[[exercise]]
+id = "sara760-rh"
+tempo = 56
+meter = [3, 4]
+right = "D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+check = { window = 60 }
+
+[[exercise]]
+id = "sara760-b"
+tempo = 52
+meter = [3, 4]
+ladder = { from = 52, to = 64, step = 4 }
+right = "D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 60 }

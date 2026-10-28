@@ -1,0 +1,58 @@
+day = 39
+title = "Blue notes"
+minutes = 30
+gate = "blue-notes"
+
+[[step]]
+kind = "free"
+exercise = "blues"
+seconds = 90
+text = "Over the twelve bars, play the black key between D and E — E flat — against the C chords, then E itself, then B flat over the C chord. Listen to how each one rubs against the chord."
+
+[[step]]
+kind = "read"
+text = """
+Part of the blues' sound is its **blue notes**: the third and the seventh of the scale lowered a semitone (in C, E flat and B flat), sung or played over chords that keep the ordinary third. The clash is the point. It's bittersweet, a little rough, and very human.
+
+On a keyboard you can't bend a note as a voice can, but a quick slide from E flat up to E gets close.
+
+Blue notes aren't chord tones, so a blues melody scores lower on chord tones than a pop one, by design. Today's target is set lower to match, and a blue note Check counts against you can be marked intended.
+"""
+
+[[step]]
+kind = "make"
+id = "blue-notes"
+tool = "song"
+text = "Rework verse 1's melody so a blue note lands on one stressed word in each line. Keep each sung line one phrase, with the chords' two bars of answer after it."
+minutes = 12
+targets = ["phrases:verse:3", "chord-tones:50", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then rest your hands."
+
+[[step]]
+kind = "read"
+text = """
+A blue note on every word stops sounding blue and just sounds out of tune. On one word a line — the word that hurts — it says more than the words alone. Play the verse and listen for where yours fall.
+"""
+
+[[step]]
+kind = "make"
+id = "blue-notes-2"
+tool = "song"
+text = "Keep the blue notes on the words that carry the feeling, and move any others back to chord tones. Mark the ones you keep intended if Check counts them."
+targets = ["chord-tones:60", "phrases:verse:3"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: the words your blue notes fall on."
+targets = ["items:1"]
+
+[[exercise]]
+id = "blues"
+tempo = 80
+meter = [4, 4]
+chords = { key = "C", progression = "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 I7", hand = "left", pattern = "blocked" }

@@ -1,0 +1,64 @@
+day = 1235
+title = "Steady nerves"
+minutes = 30
+gate = "lamp-mem"
+
+[[step]]
+kind = "read"
+text = """
+Nearly every player feels nerves before a performance: a fast heart, cold hands, a racing mind. Nerves are not a sign that something is wrong. They are energy, and they can be steered.
+
+Three things help. A **long out-breath** — breathe in for four, out for eight — slows the heart. A **routine**: the same few steps before every piece (sit, check the bench, hands in the lap, breathe out, hear the first bar). And a **focus on sound**: listen to the piano's tone, not to your worries. The mind cannot do both at once.
+"""
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Long, slow chords in E flat, one with each out-breath. Let each ring until it fades."
+
+[[step]]
+kind = "perform"
+exercise = "open-gigue"
+text = "Your routine, then the Gigue's opening."
+
+[[step]]
+kind = "perform"
+exercise = "lamp-mem"
+memory = true
+text = "Your routine, then Night Window from memory."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "ll-take"
+text = "Your routine, then Last Light."
+
+[[exercise]]
+id = "open-gigue"
+tempo = 84
+meter = [6, 8]
+right = "G4 e 1, B4 e 2, D5 e 3, G5 q 5, D5 e 2 | E5 e 3, C5 e 2, A4 e 1, F#4 q 3, D4 e 1 | F#4 q. 2, A4 q. 4 | G4 q. 3, E4 q. 1"
+left = "G2 q. 5, G3 q. 1 | C3 q. 4, D3 q. 3 | D3 e 5, F#3 e 3, A3 e 2, D4 q 1, A3 e 2 | B3 e 1, G3 e, E3 e, C#3 q, A2 e"
+check = { window = 50 }
+
+[[exercise]]
+id = "lamp-mem"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1 | A4 h. 3, r e, C5 e 1 | Eb5 q. 3, D5 e 2, C5 q 1, A4 q 3 | D5 q 1, F5 q 3, A5 h 5 | Ab5 q. 4, F5 e 2, Db5 h 1 | C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1 | E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "ll-take"
+tempo = 66
+meter = [3, 4]
+breathe = [8, 16]
+rit = 2
+right = "(Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4) | (G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 e 3, D5 e 1 | Eb5 h. 2) | (Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2) | (C6 h 5, Bb5 e 4, Ab5 e 3 | Ab5 q. 3, G5 e 2, F5 q 1 | G5 q. 3, F5 e 2, D5 q 1 | F5 q 4, D5 q 2, Ab4 q 1) | (Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4) | (G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 q 3 | Eb5 h. 2)"
+left = "Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, Ab2 e, D3 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 q | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | Ab1 t 5, Eb2 t, Ab2 t, C3 t, Ab2 t, Eb2 t, C3 t, Ab2 t, Eb2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | Bb1 t 5, F2 t, Bb2 t, D3 t, Bb2 t, F2 t, Ab2 t, F2 t, D2 t | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 h"
+check = { window = 60, balance = 10, pedal = "legato" }

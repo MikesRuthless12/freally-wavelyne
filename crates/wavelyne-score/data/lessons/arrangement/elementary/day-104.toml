@@ -1,0 +1,46 @@
+day = 104
+title = "Everything at once?"
+minutes = 25
+gate = "trim"
+
+[[step]]
+kind = "read"
+text = """
+Your last hook may now carry a lot: the melody, its doubling, a harmony, echoes, ad-libs, and the whole rhythm section underneath. Every addition was a good idea on its own. Together they may blur.
+
+Count the elements again. Doubled lines count once, a harmony moving in the melody's rhythm counts with it, and anything with its own rhythm counts on its own.
+"""
+
+[[step]]
+kind = "make"
+id = "count"
+tool = "notebook"
+text = "Carry on with your R&B song and list the last hook's elements, one per line, counting doubled parts once."
+minutes = 5
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "trim"
+tool = "song"
+text = "If the last hook has more than four elements, take out or merge one, then play it against the version before. Check wants the first hook still above verse 1 in energy."
+start = { style = "rnb-2000s", seed = 99, song = true }
+minutes = 10
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes and rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Listen for clarity rather than size. If the trimmed hook lets you follow the lead and the backing at the same time, the cut has done its job. If something important went missing, put it back and cut something else.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Trimmed'. One line: what did you take out, and what can you hear better without it?"
+targets = ["items:1"]

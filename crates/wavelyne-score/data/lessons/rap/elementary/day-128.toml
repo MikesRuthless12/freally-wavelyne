@@ -1,0 +1,60 @@
+day = 128
+title = "The answer stays, the call moves"
+minutes = 30
+gate = "ladder"
+
+[[step]]
+kind = "make"
+id = "eight-calls"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: write eight different calls for your hook's answer. Each one must make sense with the answer after it."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+In call-and-response the two halves have different jobs. The answer **anchors**: it never changes, so the listener always knows where they are. The call **moves**: it carries the new information, and each call should give the listener something the last one didn't.
+
+The strongest calls climb like a ladder. Each rung is closer, bigger or more personal than the one before:
+
+*Who came out tonight? — We did.*
+
+*Who stayed through the rain? — We did.*
+
+*Who said we'd never make it? — We did.*
+
+The answer is the same three words, but by the third time it means more.
+"""
+
+[[step]]
+kind = "read"
+text = """
+A target from Lyric Writing returns today: the **cliché scan**. It flags stock phrases and stock rhyme pairs — lines heard so often the ear stops listening. It says "this is common", never "this is bad". Today's Check passes with at most one flagged.
+"""
+
+[[step]]
+kind = "make"
+id = "ladder"
+tool = "flow"
+text = "Rewrite the Hook's four calls from your list so each one climbs on the last, keeping the answer unchanged. Tap the new calls."
+start = { style = "jersey-club", seed = 127, song = true }
+targets = ["lines:hook:16", "title:hook", "grade:refrain", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "A short break. Read the calls aloud in order and listen for the climb."
+
+[[step]]
+kind = "read"
+text = """
+If the scan flags a call, swap the stock phrase for something only your song could say: a place, a time, an object, a name. Specific detail is what turns a call from familiar to yours.
+"""
+
+[[step]]
+kind = "make"
+id = "ladder-note"
+tool = "notebook"
+text = "Save a version called 'ladder'. Write your four calls in order and, beside each, the way it climbs: closer, bigger or more personal."
+targets = ["items:4"]
+

@@ -1,0 +1,74 @@
+day = 472
+title = "Sonatina: bars 1–8 together"
+minutes = 25
+gate = "so-a"
+
+[[step]]
+kind = "review"
+item = "day-471/so-a-lh"
+text = "Warm up: bars 1–8, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Hands together. The runs are where the hands most easily lose each other, so practise them on their own first: bars 3–4 and bars 7–8.
+
+Listen to the left hand during the runs. If it stays steady, the right hand has something to lean on; if it hesitates, the run falls apart.
+"""
+
+[[step]]
+kind = "try"
+exercise = "so-run1"
+text = "Bars 3–4, both hands."
+
+[[step]]
+kind = "try"
+exercise = "so-run2"
+text = "Bars 7–8, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "so-a"
+text = "Bars 1–8 together, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "so-a-472"
+text = "Bars 1–8 as a performance: the tune clear, the Alberti bass gentle underneath."
+
+[[exercise]]
+id = "so-run1"
+tempo = 56
+meter = [4, 4]
+right = "G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-run2"
+tempo = 56
+meter = [4, 4]
+right = "A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+left = "F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-a"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 4 }
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-a-472"
+tempo = 66
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 60, balance = 8 }

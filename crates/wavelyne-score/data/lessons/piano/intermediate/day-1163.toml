@@ -1,0 +1,62 @@
+day = 1163
+title = "Speed in sharp keys"
+minutes = 30
+gate = "d-ht"
+
+[[step]]
+kind = "review"
+item = "day-1162/burst-ht"
+text = "The bursts, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Scales get faster by small steps. Today's ladders climb four beats a minute at a time, and every rung needs three clean takes. If a take is untidy, the ladder waits — and that is the point. Clean takes at one speed build the next speed; scrambled ones build scrambling.
+
+Keep three things light: the thumb, which passes under without a bump; the wrist, which stays level and loose; and your breathing.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g-ht"
+text = "G major, hands together, from ♩ = 100."
+
+[[step]]
+kind = "timed"
+exercise = "d-ht"
+text = "D major, from ♩ = 100."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "a-ht"
+text = "A major, from ♩ = 100. The right hand's fourth finger lands on G sharp; the left hand's on B."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One item from the review."
+
+[[exercise]]
+id = "g-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "a-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

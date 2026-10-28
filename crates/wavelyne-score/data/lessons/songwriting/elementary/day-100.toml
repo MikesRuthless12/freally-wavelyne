@@ -1,0 +1,44 @@
+day = 100
+title = "Left and right"
+minutes = 30
+gate = "pan"
+
+[[step]]
+kind = "read"
+text = """
+Day 100. Two speakers give a mix width: **pan** places each part from left to right. The habit most mixes share is to keep the strongest, lowest parts in the centre — the Melody, the Bass, the kick and snare of the Drums — and spread the supporting parts out to the sides, so they stop crowding the voice.
+
+Chords to one side and the Counter to the other is a classic shape: the two answer each other across the stereo field, and the middle stays clear for the melody.
+"""
+
+[[step]]
+kind = "make"
+id = "pan"
+tool = "mixer"
+text = "Keep the Melody and Bass in the centre. Pan the Chords well to one side and the Counter well to the other, and listen to the middle open up."
+minutes = 10
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["pan:melody:centre", "pan:bass:centre", "pan:chords:wide", "pan:counter:wide"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and rest your ears."
+
+[[step]]
+kind = "read"
+text = "Panning changes the balance: a part out to the side can sound quieter than it did in the middle. Check the Melody still leads, and the peak still has room."
+
+[[step]]
+kind = "make"
+id = "pan-balance"
+tool = "mixer"
+text = "Re-check the balance after panning, and adjust the faders if the Melody has lost its lead."
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["lead:melody:3", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: where each part sits, left to right."
+targets = ["items:1"]

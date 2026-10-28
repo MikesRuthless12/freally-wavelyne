@@ -1,0 +1,48 @@
+day = 204
+title = "G major, two octaves, hands together"
+minutes = 25
+gate = "g-two-ht"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the second half of Elementary: the road to Grade 2. Its technique asks for two-octave scales **hands together**.
+
+You've done one octave together; two octaves just repeats the pattern. In G (the same fingering as C): going up, the right thumb passes under on C and again on G; the left hand's 3 crosses over on E and its 4 on the B in the middle. Find the moments where *both* hands cross at once — there aren't any, which is exactly what makes it tricky.
+
+Begin in quarter notes, slowly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-two-ht"
+view = "top"
+slow = true
+text = "From above: the two hands' crossings fall at different moments."
+
+[[step]]
+kind = "try"
+exercise = "g-two-ht-q"
+text = "G major, two octaves, hands together, in quarters."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g-two-ht"
+text = "Now in eighths, on the ladder."
+
+[[exercise]]
+id = "g-two-ht-q"
+tempo = 50
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "q" }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "g-two-ht"
+tempo = 46
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 46, to = 60, step = 4 }
+check = { window = 80, spread = 50, touch = "legato" }

@@ -1,0 +1,59 @@
+day = 806
+title = "The recapitulation: what comes back"
+minutes = 30
+gate = "kite806"
+
+[[step]]
+kind = "review"
+item = "day-804/kite804"
+text = "Warm up: bars 1–24, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The **recapitulation** begins at bar 25 with the opening climb, and bars 25 to 30 are exactly bars 1 to 6. You know them already.
+
+The difference comes in bars 31–32. In the exposition the bridge turned towards A major with a G sharp. Now it turns to A seventh, with G natural, so the music stays in D for the rest of the movement. Same shape, one note changed — that one note decides where the story ends. Learn the two new bars, then play the recapitulation's first section.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite806-new"
+text = "Bars 31–32, hands together: G natural this time."
+
+[[step]]
+kind = "timed"
+exercise = "kite806-new"
+text = "The two new bars in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite806"
+text = "Bars 25–32, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "kite806"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "kite806-new"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D5 e 2 | C#5 e 1, D5 e 2, E5 e 3, C#5 e 1, D5 h 2"
+left = "C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite806"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 4 }
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D5 e 2 | C#5 e 1, D5 e 2, E5 e 3, C#5 e 1, D5 h 2"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1"
+check = { window = 60, balance = 8 }

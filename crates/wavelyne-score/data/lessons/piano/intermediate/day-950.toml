@@ -1,0 +1,81 @@
+day = 950
+title = "Three pieces in rotation"
+minutes = 25
+gate = "pre-950"
+
+[[step]]
+kind = "review"
+item = "day-949/em3-949"
+text = "Warm up: E minor a third apart."
+
+[[step]]
+kind = "read"
+text = """
+Three pieces now: the Study, the Prelude and the Waltz. Rather than polishing one for a long time, rotate: a few minutes on each, then round again.
+
+The second time round each piece feels a little less smooth than you expect. That small struggle to find it again is exactly what makes it last.
+"""
+
+[[step]]
+kind = "try"
+exercise = "stu-950"
+text = "Study in B."
+
+[[step]]
+kind = "try"
+exercise = "pre-950"
+text = "Prelude in B flat minor."
+
+[[step]]
+kind = "try"
+exercise = "wal-950"
+text = "Snowfall Waltz."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "stu-950"
+text = "The Study, in time."
+
+[[step]]
+kind = "timed"
+exercise = "pre-950"
+text = "The Prelude, in time."
+
+[[step]]
+kind = "timed"
+exercise = "wal-950"
+text = "The Waltz, in time."
+
+[[exercise]]
+id = "stu-950"
+tempo = 84
+meter = [4, 4]
+ladder = { from = 84, to = 92, step = 4 }
+right = "B4 e 1, C#5 e 2, D#5 e 3, E5 e 1, F#5 e 2, G#5 e 3, A#5 e 4, B5 e 5 | G#5 e 4, E5 e 2, B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2 | A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, B5 e 5, F#5 e 3, D#5 e 2, B4 e 1, D#5 e 2 | G#4 e 1, B4 e 2, D#5 e 3, G#5 e 5, D#5 e 3, B4 e 2, G#4 e 1, B4 e 2 | C#5 e 1, E5 e 2, G#5 e 4, E5 e 2, C#5 e 1, D#5 e 2, E5 e 3, F#5 e 4 | E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2 | D#5 q 2, F#5 q 3, B5 q 5, r q | B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2, B4 e 1, E5 e 2 | A#4 e 1, D#5 e 2, F#5 e 3, A#5 e 5, F#5 e 3, D#5 e 2, A#4 e 1, D#5 e 2 | G#4 e 1, C#5 e 2, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, A#5 e 4, B5 h 5"
+left = "B2 h, D#3 h | E3 h, G#2 h | F#2 h, A#2 h | B2 h, F#2 h | G#2 h, B2 h | C#3 h, E3 h | F#2 h, A#2 h | B2 h., r q | E2 h, B2 h | D#3 h, A#2 h | C#3 h, F#2 h | B2 h, B1+B2 h 5+1"
+check = { window = 60 }
+
+[[exercise]]
+id = "pre-950"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 72, to = 80, step = 4 }
+rit = 1
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, Gb4 e 2, A4 e 3, C5 e 4, A4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h | Gb2 h, Db3 h | Eb2 h, Gb2 h | A2 h, Eb3 h | Bb2 h, F2 h | Ab2 h, Eb3 h | Db3 h, Ab2 h | Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 60, pedal = "legato" }
+
+[[exercise]]
+id = "wal-950"
+tempo = 116
+meter = [3, 4]
+ladder = { from = 116, to = 124, step = 4 }
+rit = 2
+breathe = [8]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5 | Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8 }

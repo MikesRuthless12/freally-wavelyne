@@ -1,0 +1,35 @@
+day = 304
+title = "Shenandoah"
+minutes = 25
+gate = "shen-rh"
+
+[[step]]
+kind = "review"
+item = "day-303/swing"
+text = "Warm up: Sunday Swing."
+
+[[step]]
+kind = "read"
+text = "**Shenandoah** is an American folk song from the early 1800s, long and slow, with a wide range — from D above Middle C up to high G. It starts with an upbeat. Shape each long phrase as one breath."
+
+[[step]]
+kind = "try"
+exercise = "shen-rh"
+text = "The tune, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "shen-rh"
+text = "In time."
+
+[[exercise]]
+id = "shen-rh"
+tempo = 60
+classic = "shenandoah"
+bars = [1, 10]
+hands = "right"
+check = { window = 80, touch = "legato", dynamics = "swell" }

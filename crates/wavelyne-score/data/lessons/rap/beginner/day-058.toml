@@ -1,0 +1,46 @@
+day = 58
+title = "Song 2, revisited"
+minutes = 30
+gate = "song-two-revised"
+
+[[step]]
+kind = "review"
+item = "day-038/sprint"
+text = "Warm up: the sixteenth sprint."
+
+[[step]]
+kind = "read"
+text = """
+Song 2 gets a tighter pass. Three things to look at.
+
+**The pocket.** At trap tempo the cells are short, and a take that felt fine a week ago may now sound loose to you. Retake the verse whose number is highest.
+
+**The cliché scan.** Run it over the whole song; a hook built from short phrases is where stock phrases hide most easily.
+
+**The last hook.** Hooks repeat, but the last time round a writer will often change a single line, so the song ends somewhere slightly different from where it started. Try it: one line of the last hook changed, every other line the same.
+"""
+
+[[step]]
+kind = "make"
+id = "song-two-revised"
+tool = "flow"
+text = "Open Song 2, save it as *Song 2, before*, retake the looser verse, clear the cliché scan, and change one line of the last hook."
+start = { style = "trap", seed = 3, song = true }
+targets = ["cliches:1", "grade:hookReturns", "fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders and shake out your tapping hand."
+
+[[step]]
+kind = "read"
+text = """
+Play the song from the second hook to the end. Does the changed line in the last hook land? If nobody would notice it, change a bigger word; if it breaks the hook, change a smaller one.
+"""
+
+[[step]]
+kind = "make"
+id = "revision-log-two"
+tool = "notebook"
+text = "List each change you made to Song 2 and the reason beside it."
+targets = ["items:3"]

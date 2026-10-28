@@ -30,10 +30,10 @@
 
 // ⚠ The crate's own dependencies are not this test binary's. Same stanza as
 // `the_gate_suite.rs`.
-use wavelyne_factory as _;
-use wavelyne_synth as _;
+use freally_library as _;
 use serde as _;
 use serde_json as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 

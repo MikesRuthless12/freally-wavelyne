@@ -1,0 +1,49 @@
+day = 335
+title = "Für Elise with both hands"
+minutes = 25
+gate = "elise"
+
+[[step]]
+kind = "review"
+item = "day-334/elise-rh"
+text = "Warm up: Für Elise's right hand."
+
+[[step]]
+kind = "read"
+text = "The left hand holds A minor and E major chords, one a bar, with the pedal changing at each. Keep them soft — the right hand's line, rising and falling, is the whole piece."
+
+[[step]]
+kind = "try"
+exercise = "elise-lh"
+text = "The left hand and the pedal."
+
+[[step]]
+kind = "try"
+exercise = "elise"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "elise"
+text = "On the ladder."
+
+[[exercise]]
+id = "elise-lh"
+tempo = 56
+classic = "fur-elise"
+bars = [1, 17]
+hands = "left"
+check = { spread = 40, pedal = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "elise"
+tempo = 56
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+ladder = { from = 50, to = 69, step = 4 }
+check = { window = 70, balance = 10, pedal = "legato" }

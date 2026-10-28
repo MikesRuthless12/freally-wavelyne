@@ -1,0 +1,83 @@
+day = 133
+title = "Review: reading, accents and melody"
+minutes = 25
+review = true
+gate = "week-nineteen-line"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: reading in the seventh position, three-three-two accents, the twelfth position, sight-reading, Greensleeves, and designing a line. Each comes back once; then a new line in E minor with accents and melody together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/read-seventh-syncopated"
+text = "Reading in the seventh position."
+
+[[step]]
+kind = "review"
+item = "day-128/accent-groove"
+text = "Three-three-two accents."
+
+[[step]]
+kind = "review"
+item = "day-129/high-groove"
+text = "The twelfth position."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-131/greensleeves"
+text = "Greensleeves."
+
+[[step]]
+kind = "review"
+item = "day-132/chord-tone-line"
+text = "The model line round the cycle."
+
+[[step]]
+kind = "read"
+text = """
+The new line: **Em, C, D, B7**, twice, in the seventh position. Every bar is eight eighths with three-three-two accents, but the notes move through each chord's arpeggio, so the accents fall on a melody. B7's D# leads back up into E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-nineteen-line"
+view = "front"
+text = "Accents on a melodic line."
+
+[[step]]
+kind = "try"
+exercise = "week-nineteen-line"
+text = "Wait mode first, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "week-nineteen-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-nineteen-line"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Nineteen weeks. The next two weeks put everything into whole **songs**, one style a Day: funk, soul, rock, jazz, bossa, reggae, and more.
+"""
+
+[[exercise]]
+id = "week-nineteen-line"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 88, to = 120, step = 4 }
+bass = "3:7 e >, 3:7 e, 3:10 e, 3:7 e >, 2:9 e, 2:7 e, 1:7 e >, 2:9 e | 4:8 e >, 4:8 e, 3:7 e, 4:8 e >, 3:10 e, 3:7 e, 2:10 e >, 3:10 e | 4:10 e >, 4:10 e, 3:9 e, 4:10 e >, 2:7 e, 3:9 e, 1:7 e >, 2:7 e | 4:7 e >, 4:7 e, 3:6 e, 4:7 e >, 3:9 e, 3:6 e, 2:7 e >, 3:6 e | 3:7 e >, 3:7 e, 3:10 e, 3:7 e >, 2:9 e, 2:7 e, 1:7 e >, 2:9 e | 4:8 e >, 4:8 e, 3:7 e, 4:8 e >, 3:10 e, 3:7 e, 2:10 e >, 3:10 e | 4:10 e >, 4:10 e, 3:9 e, 4:10 e >, 2:7 e, 3:9 e, 1:7 e >, 2:7 e | 4:7 e >, 4:7 e, 3:6 e, 4:7 e >, 3:9 e, 3:6 e, 2:7 e >, 3:6 e | 3:7 w >"
+check = { window = 90 }

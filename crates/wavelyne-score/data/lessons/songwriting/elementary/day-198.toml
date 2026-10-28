@@ -1,0 +1,44 @@
+day = 198
+title = "Verse two turns up the heat"
+minutes = 30
+gate = "rock-verse-two"
+
+[[step]]
+kind = "make"
+id = "rock-stakes"
+tool = "notebook"
+minutes = 4
+text = "Five ways the stakes could rise between verse 1 and verse 2."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 in a rock song often turns up the heat: the stakes rise, the singer is angrier or surer, and the arrangement grows with them — a part that sat out verse 1 joins in, or the drums play harder. The second verse sounds like the first one after a chorus has happened to it.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-verse-two"
+tool = "lyrics"
+minutes = 10
+text = "Write verse 2 in rhyming couplets, with the stakes raised by something from your list."
+targets = ["fits", "cliches:0", "grade:rhyme"]
+
+[[step]]
+kind = "read"
+text = """
+Now let the arrangement rise with the words. Verse 2 can carry one more part than verse 1, as long as the chorus still carries more than both.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-verse-two-parts"
+tool = "song"
+minutes = 5
+text = "Switch one more part on in verse 2 than plays in verse 1, keeping the chorus above both."
+targets = ["more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse 2*."

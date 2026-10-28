@@ -1,0 +1,77 @@
+day = 82
+title = "Reading sixteenths"
+minutes = 25
+gate = "read-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-081/octave-sixteenths"
+text = "Warm up: the disco-funk octaves."
+
+[[step]]
+kind = "read"
+text = """
+On the staff, sixteenths are joined by **two beams**; an eighth beside them keeps one. The common figures soon become shapes you read at a glance: one beam then two (“**one**, and-a”), two beams then one (“**one**-e, and”), and four on two beams (“**one** e and a”).
+
+First a rhythm drill on the open A: the four figures one after another, twice. Count out loud.
+"""
+
+[[step]]
+kind = "try"
+exercise = "count-sixteenths"
+text = "Wait mode: read the beams, then play the rhythm."
+
+[[step]]
+kind = "timed"
+exercise = "count-sixteenths"
+text = "In time, counting “one e and a”."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now a reading line in **D major**, in the fourth position: two sharps in the key signature, F# and C#. It mixes eighths, sixteenths and quarters. Read a bar's rhythm before its notes.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-sixteenths"
+text = "Wait mode: rhythm first, then the notes."
+
+[[step]]
+kind = "timed"
+exercise = "read-sixteenths"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-sixteenths"
+text = "One take from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 82: sixteenths on the staff. Tomorrow, R&B: melodic sixteenths and the dotted eighth.
+"""
+
+[[exercise]]
+id = "count-sixteenths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:0 e, 3:0 s, 3:0 s, 3:0 s, 3:0 s, 3:0 e, 3:0 s, 3:0 e, 3:0 s, 3:0 s, 3:0 s, 3:0 s, 3:0 s | 3:0 e, 3:0 s, 3:0 s, 3:0 s, 3:0 s, 3:0 e, 3:0 s, 3:0 e, 3:0 s, 3:0 s, 3:0 s, 3:0 s, 3:0 s | 3:0 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "read-sixteenths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:5 e, 3:5 s, 3:5 s, 2:4 e, 2:7 e, 3:5 q, r q | 2:5 e, 2:5 s, 2:5 s, 1:4 e, 2:5 e, 2:4 h | 4:5 s, 4:5 s, 4:7 s, 3:4 s, 3:5 e, 3:7 e, 2:4 q, 2:7 q | 3:5 h, r h | 3:5 e, 3:5 s, 3:5 s, 2:4 e, 2:7 e, 1:7 q, 2:7 q | 2:5 s, 2:5 s, 2:4 s, 2:5 s, 2:7 e, 2:5 e, 2:4 h | 4:5 e, 4:5 s, 4:5 s, 3:4 e, 3:7 e, 2:7 q, 3:4 q | 3:5 w"
+check = { window = 100 }

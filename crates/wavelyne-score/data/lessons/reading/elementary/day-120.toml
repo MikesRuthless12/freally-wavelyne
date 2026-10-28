@@ -1,0 +1,91 @@
+day = 120
+title = "Another day of reading"
+minutes = 30
+gate = "sight-6"
+
+[[step]]
+kind = "read"
+text = """
+Another day of nothing but reading: six fresh pieces from across everything you've met — minor and major, three and four and six-eight, one hand and two, and one along with the stage.
+
+The routine never changes: the full look, a tempo for the hardest bar, a bar counted in, and on to the end. Then straight to the next.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Right hand, A minor, in three."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Left hand, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "Both hands in D, with a dynamic to find."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, sit back down."
+
+[[step]]
+kind = "perform"
+exercise = "sight-4"
+text = "Along with the stage: it plays the right hand in D, you read the bass."
+
+[[step]]
+kind = "perform"
+exercise = "sight-5"
+text = "A well-known round's second half, in six-eight: the run of eighths in the middle is the hard part."
+
+[[step]]
+kind = "perform"
+exercise = "sight-6"
+text = "Right hand, high, in six-eight — today's level."
+
+[[step]]
+kind = "read"
+text = """
+Six pieces read straight through. Tomorrow a new minor key, and the sight-reading grows to eight bars for both hands.
+"""
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { level = 7, seed = 1201 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { level = 8, seed = 1202 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 76
+sight = { level = 9, seed = 1203 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-4"
+tempo = 76
+along = "right"
+sight = { level = 9, seed = 1204 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-5"
+tempo = 72
+classic = "three-blind-mice"
+bars = [9, 16]
+hands = "right"
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-6"
+tempo = 66
+sight = { seed = 1205 }
+check = { notes = 0.85, window = 100 }

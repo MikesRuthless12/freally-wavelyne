@@ -1,0 +1,59 @@
+day = 766
+title = "Syncopation, kept alive"
+minutes = 25
+gate = "sync766-ab"
+
+[[step]]
+kind = "review"
+item = "day-742/con742-rag"
+text = "Warm up: Tram Stop Rag, as you played it in the concert."
+
+[[step]]
+kind = "read"
+text = """
+A feel for syncopation fades if it isn't used, so today it comes back in three ways: a new anticipation tune, the rag at its full tempo, and Window Seat.
+
+The new tune is in A flat. Every bar ends by handing the next bar its first note an eighth early — and each of those early notes belongs to the *next* chord, not the one under it. That's the rule of a good anticipation: it arrives early, but it arrives as part of where it's going.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sync766-ab"
+text = "Five bars in A flat, every bar line crossed by a tie."
+
+[[step]]
+kind = "timed"
+exercise = "sync766-ab"
+text = "In time, up the ladder. The chord lands under a note already sounding."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "rag766"
+text = "Tram Stop Rag at its full tempo."
+
+[[step]]
+kind = "review"
+item = "day-726/bus726"
+text = "Window Seat, with its moving left hand."
+
+[[exercise]]
+id = "sync766-ab"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 66, to = 84, step = 6 }
+chords = { key = "Ab", progression = "I vi IV V7 I", hand = "left", pattern = "blocked" }
+right = "Eb5 q, C5 q, Ab4 q, Bb4 e, C5 e ~ | C5 q, Ab4 q, F4 q, Ab4 e, Db5 e ~ | Db5 q, F5 q, Ab4 q, C5 e, Bb4 e ~ | Bb4 q, G4 q, Eb4 q, Db5 e, C5 e ~ | C5 w"
+check = { window = 55, balance = 8 }
+
+[[exercise]]
+id = "rag766"
+tempo = 72
+meter = [2, 4]
+ladder = { from = 72, to = 80, step = 4 }
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1 | B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, D5 s 5 ~, D5 q 5 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | Eb5 s 5, C5 e 3, Eb5 s 5 ~, Eb5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | B4 s 2, D5 e 4, B4 s 2 ~, B4 e 2, G#4 e 1 | C#5 s 3, A4 e 1, C5 s 3 ~, C5 e 3, A4 e 1 | G4+B4+D5 q 1+3+5, r q"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | G2 q 5, B2+D3+F3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | C3 q 5, Eb3+G3+C4 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | E2 q 5, G#2+B2+D3 q 3+2+1 | A2+G3 q 5+1, D3+C4 q 5+1 | G2+G3 q 5+1, r q"
+check = { window = 50, spread = 50, touch = { left = "staccato" } }

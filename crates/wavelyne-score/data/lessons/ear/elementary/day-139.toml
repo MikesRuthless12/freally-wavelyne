@@ -1,0 +1,48 @@
+day = 139
+title = "Long minor tunes, nothing lit"
+minutes = 25
+gate = "tune-am-long-unlit"
+
+[[step]]
+kind = "review"
+item = "day-138/tune-four-octave"
+text = "Warm up: octave-wide four-bar tunes."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes in A minor, from A up to G sharp, with nothing lit. Home is the A above Middle C.
+
+Without signposts, home is your compass. Whenever you lose your place in a tune, ask how far the note is from home — a third above? the leading note just under it? — and you'll find your way back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-am-long-unlit"
+memory = true
+text = "Listen to a few long minor tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-am-long-unlit"
+text = "Thumb on home A. Play each tune back, all four bars."
+
+[[step]]
+kind = "break"
+text = "Hum home A softly, then let the quiet settle."
+
+[[step]]
+kind = "ask"
+exercise = "chord-seventh-or-not-b"
+text = "Triad or seventh, in every position, on a lit bass note."
+
+[[exercise]]
+id = "tune-am-long-unlit"
+tempo = 76
+ear = { kind = "melody", seed = 1391, count = 3, bars = 4, span = 7, lengths = ["q", "e", "h"], key = "Am" }
+
+[[exercise]]
+id = "chord-seventh-or-not-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1392, count = 8, qualities = ["major", "minor", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }

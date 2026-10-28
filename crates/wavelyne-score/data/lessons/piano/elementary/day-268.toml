@@ -1,0 +1,40 @@
+day = 268
+title = "Minor chords and sevenths on a lead sheet"
+minutes = 25
+gate = "lead-minor"
+
+[[step]]
+kind = "review"
+item = "day-267/fifths-c"
+text = "Warm up: root and fifth."
+
+[[step]]
+kind = "read"
+text = """
+Chord symbols you'll meet: a letter alone is **major** (G); a small **m** is **minor** (Am, Dm, Em); a **7** adds the seventh (G7, D7). With root and fifth in the left hand, you play them all the same way — the right hand's tune carries the colour.
+
+Today's lead sheet, in G, uses G, Em, C, D7 and Am.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lead-minor"
+text = "The lead sheet in G."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lead-minor"
+text = "In time."
+
+[[exercise]]
+id = "lead-minor"
+tempo = 72
+meter = [4, 4]
+lead = true
+chords = { key = "G", progression = "I vi IV V7 I ii V7 I", hand = "left", pattern = "fifths" }
+right = "B4 h 3, D5 h 5 | B4 q 3, A4 q 2, G4 h 1 | C5 h 4, G4 h 1 | D5 w 5 | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 w 1"
+check = { window = 80, spread = 50 }

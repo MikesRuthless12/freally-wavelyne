@@ -1,0 +1,83 @@
+day = 19
+title = "Reading the shape"
+minutes = 25
+gate = "shape-read"
+
+[[step]]
+kind = "review"
+item = "day-018/bass-waltz"
+text = "Warm up: the left hand's waltz."
+
+[[step]]
+kind = "read"
+text = """
+Good readers don't read one note at a time. They see **shapes**: three notes stepping upwards is one idea, not three. A chain of skips — line, line, line — is another. A row of repeats is a third.
+
+Once you see the shape, you only need to read its first note. Your hand knows the rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shape-read"
+slow = true
+text = "Listen and watch: each bar is one shape — a run, a chain of skips, or a repeat."
+
+[[step]]
+kind = "try"
+exercise = "shape-read"
+text = "Before each bar, name its shape to yourself. Then play the whole bar as one movement."
+
+[[step]]
+kind = "timed"
+exercise = "shape-read"
+text = "In time. Take each bar in with one glance."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few seconds and breathe out slowly."
+
+[[step]]
+kind = "try"
+exercise = "shape-bass"
+text = "Shapes in the bass, in four: a run up, a chain of skips down, then steps home."
+
+[[step]]
+kind = "timed"
+exercise = "shape-bass"
+text = "In time, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: in your look, find the shapes rather than the single notes. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more, reading in shapes."
+
+[[exercise]]
+id = "shape-read"
+tempo = 66
+meter = [3, 4]
+right = "G4 q 1, A4 q 2, B4 q 3 | D5 q 5, B4 q 3, G4 q 1 | C5 q 4, C5 q 4, C5 q 4 | B4 h. 3 | A4 q 2, B4 q 3, C5 q 4 | D5 q 5, B4 q 3, G4 q 1 | A4 q 2, A4 q 2, B4 q 3 | G4 h. 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "shape-bass"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, D3 q 4, E3 q 3, F3 q 2 | G3 q 1, E3 q 3, C3 h 5 | E3 q 3, E3 q 3, F3 q 2, D3 q 4 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 191 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 192 }
+check = { notes = 0.8, window = 150 }

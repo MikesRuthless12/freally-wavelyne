@@ -1,0 +1,68 @@
+day = 106
+title = "Sixteen bars"
+minutes = 30
+gate = "long-reading"
+
+[[step]]
+kind = "review"
+item = "day-057/first-triplets"
+text = "Warm up: triplets, three to a beat."
+
+[[step]]
+kind = "read"
+text = """
+This week is about stamina: longer readings, longer memory, longer takes. Today's rhythm is sixteen bars long and uses nearly everything you know: dotted rhythms, sixteenths, syncopation, triplets, rests.
+
+Before you play a long rhythm, read it the way you'd read a map. Check the time signature. Find the hardest bars and tap them once in your head. Notice the four-bar phrases, and where a phrase ends on a long note: those are the places you can breathe.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "long-reading"
+text = "Listen through all sixteen bars once, following the sheet with your eyes."
+
+[[step]]
+kind = "timed"
+exercise = "first-half"
+text = "The first eight bars, with the click on every beat. Bar eight ends the phrase on a long note."
+
+[[step]]
+kind = "timed"
+exercise = "second-half"
+text = "The last eight bars, with the click on every beat. Look out for the triplets five bars in."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk to the other side of the room and back, and sit down tall."
+
+[[step]]
+kind = "timed"
+exercise = "long-reading"
+text = "All sixteen bars, with the click on beat one only. The tempo rises a little each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "long-reading"
+text = "One take without stopping. If a bar goes wrong, the next phrase is a fresh start."
+
+[[exercise]]
+id = "first-half"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q. e | e e e e h | q. e q q | s s e q h | e q e q q | t t t q q q | q q e e q | h. rq" }
+
+[[exercise]]
+id = "second-half"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e. s e. s q q | q e e q e e | e q e e q e | w | t t t t t t q q | s s s s e e q q | q. e q. e | q rq h" }
+
+[[exercise]]
+id = "long-reading"
+tempo = 72
+meter = [4, 4]
+click = "one"
+ladder = { from = 60, to = 72, step = 4 }
+rhythm = { key = "C4", pattern = "q q q. e | e e e e h | q. e q q | s s e q h | e q e q q | t t t q q q | q q e e q | h. rq | e. s e. s q q | q e e q e e | e q e e q e | w | t t t t t t q q | s s s s e e q q | q. e q. e | q rq h" }

@@ -1,0 +1,92 @@
+day = 44
+title = "Short notes and long notes"
+minutes = 25
+gate = "staccato-pop"
+
+[[step]]
+kind = "review"
+item = "day-043/passing-groove"
+text = "Warm up: Am, F, C, G with passing notes."
+
+[[step]]
+kind = "read"
+text = """
+Two bassists can play exactly the same notes and sound completely different, because of **how long** they hold them. Long notes, each one ringing into the next, sound smooth and full: ballads, slow soul. Short notes, stopped well before the next, sound tight and bouncy: pop, funk, disco.
+
+A short note is called **staccato**. On the bass you make it with the muting you already know: the fretting finger eases off, or the plucking finger lands back on the string, right after the note sounds.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The first exercise plays one line twice: four bars of long quarter notes, then the same notes as short eighths with rests between. Listen to the difference you make.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "short-long"
+view = "front"
+text = "Long notes, then the same notes short."
+
+[[step]]
+kind = "timed"
+exercise = "short-long"
+text = "In time. Make the rests in the second half truly silent."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and open and close both hands slowly."
+
+[[step]]
+kind = "read"
+text = """
+Now a pop groove made of short notes, in the **seventh position**: **C, Am, F, G**. Notes on **one, two, three, the “and” of three**, and the **“and” of four**, rests in between. The last note of each bar is a different note, leading into the next chord.
+
+Keep it light and tight. The silence between the notes is half the groove.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "staccato-pop"
+view = "front"
+text = "Short, bouncy notes through C, Am, F and G."
+
+[[step]]
+kind = "try"
+exercise = "staccato-pop"
+text = "Wait mode once, for the rhythm."
+
+[[step]]
+kind = "timed"
+exercise = "staccato-pop"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "staccato-pop"
+text = "One take, light and tight."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 44: note length as part of the groove. Tomorrow, the **push**: a note that arrives before the bar line.
+"""
+
+[[exercise]]
+id = "short-long"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+bass = "3:5 q, 3:5 q, 2:7 q, 3:5 q | 4:5 q, 4:5 q, 3:7 q, 4:5 q | 3:5 q, 3:5 q, 2:7 q, 3:5 q | 4:5 q, 4:5 q, 3:7 q, 4:5 q | 3:5 e, r e, 3:5 e, r e, 2:7 e, r e, 3:5 e, r e | 4:5 e, r e, 4:5 e, r e, 3:7 e, r e, 4:5 e, r e | 3:5 e, r e, 3:5 e, r e, 2:7 e, r e, 3:5 e, r e | 4:5 e, r e, 4:5 e, r e, 3:7 e, r e, 4:5 e, r e"
+check = { window = 120 }
+
+[[exercise]]
+id = "staccato-pop"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 108, step = 4 }
+bass = "4:8 e, r e, 4:8 e, r e, 4:8 e, 4:8 e, r e, 3:10 e | 2:7 e, r e, 2:7 e, r e, 2:7 e, 2:7 e, r e, 3:7 e | 3:8 e, r e, 3:8 e, r e, 3:8 e, 3:8 e, r e, 4:8 e | 3:10 e, r e, 3:10 e, r e, 3:10 e, 3:10 e, r e, 4:7 e | 4:8 e, r e, 4:8 e, r e, 4:8 e, 4:8 e, r e, 3:10 e | 2:7 e, r e, 2:7 e, r e, 2:7 e, 2:7 e, r e, 3:7 e | 3:8 e, r e, 3:8 e, r e, 3:8 e, 3:8 e, r e, 4:8 e | 3:10 e, r e, 3:10 e, r e, 3:10 e, 3:10 e, r e, 4:7 e | 4:8 q, r q, r h"
+check = { window = 120 }

@@ -1,0 +1,60 @@
+day = 142
+title = "Study: the singing bass"
+minutes = 25
+gate = "singing-bass"
+
+[[step]]
+kind = "review"
+item = "day-141/singing-arpeggio"
+text = "Warm up: the singing arpeggio."
+
+[[step]]
+kind = "read"
+text = """
+In this study the melody is in the **bass**. It's in **E minor**, 3/4, and above it the fingers play the open G, B and E strings all the way through, so the left hand belongs entirely to the bass line.
+
+The thumb begins each bar, and the bass melody **slurs**: F♯ hammered to G on the low E string, A to B on the fifth string, C pulled off to B. The fingers answer, i, m, a, m, light and even, while the bass rings.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The bass line: **E; F♯–G; A–B; C–B; A, G; F♯–G; B–A, F♯**; and E to end, all four strings together. Play the thumb's notes with **rest strokes** to let the melody sing, and the fingers with free strokes, softly. In bar seven the thumb plays three notes before the fingers come in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "singing-bass"
+view = "front"
+text = "The bass singing and slurring, the open strings ringing above."
+
+[[step]]
+kind = "try"
+exercise = "singing-bass"
+text = "In Wait mode first, following the bass line."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar and let your right thumb hang loose."
+
+[[step]]
+kind = "timed"
+exercise = "singing-bass"
+text = "With the click on “one”, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "singing-bass"
+text = "One take, the bass singing."
+
+[[exercise]]
+id = "singing-bass"
+tempo = 76
+meter = [3, 4]
+click = "one"
+picking = "fingers"
+key = "Em"
+ladder = { from = 60, to = 76, step = 4 }
+rit = 2
+tab = "6:0 e p rest, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:0 e i free | 6:2 e p rest, 6:3 e H, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free | 5:0 e p rest, 5:2 e H, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free | 5:3 e p rest, 5:2 e P, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free | 5:0 e p rest, 6:3 e p rest, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free | 6:2 e p rest, 6:3 e H, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free | 5:2 e p rest, 5:0 e P, 6:2 e p rest, 2:0 e m free, 1:0 e a free, 2:0 e m free | 6:0+3:0+2:0+1:0 h."
+check = { window = 100 }

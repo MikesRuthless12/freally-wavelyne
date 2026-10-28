@@ -1453,7 +1453,8 @@ const EDGE_PARAMS: &[ParamSpec] = &[
 ///
 /// ⛔ **They are MACROS: one control surface over each engine's OWN
 /// parameters**, not four effects bolted after the instrument.
-/// `synth/src/bowed.rs` makes the argument itself — *"real vibrato sounds alive
+/// `src/bowed.rs` in MIDI Master's shared `synth` (pinned at `shared-v25`)
+/// makes the argument itself — *"real vibrato sounds alive
 /// and LFO-on-pitch does [not]"* — so `Pitch Mod` widens a violin's own vibrato
 /// rather than wobbling its output.
 ///

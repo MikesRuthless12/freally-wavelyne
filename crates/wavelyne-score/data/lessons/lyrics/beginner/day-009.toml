@@ -1,0 +1,41 @@
+day = 9
+title = "Line length and the spotlight"
+minutes = 30
+gate = "spotlight"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pair of headphones. What they shut out, what they let in, the press on your ears, the tangle in your pocket."
+targets = ["timer", "words:120"]
+
+[[step]]
+kind = "read"
+text = """
+Lines of matching length feel settled, like steady footsteps. Change the length and the ear notices. A short last line is the strongest change of all: after three full lines, a short one stands alone in the silence around it, as if a light had been turned on it. That's the **spotlight**, and it's a good place for your title.
+
+Count the length in stresses, not letters. Here three lines of four stresses each lead to a short last line of two:
+
+*the BUS pulls IN, the WIP-ers WAIT* / *the DRIV-er NODS and CHECKS the TIME* / *the DOORS fold BACK, the STEP is WET* / *TEN past EIGHT*
+"""
+
+[[step]]
+kind = "make"
+id = "spotlight"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 9, song = true }
+text = "Set a title, then write a four-line Hook: three lines of matching length and a short last line that holds the title. Count the stresses in each line yourself."
+targets = ["lines:hook:4", "title:last", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play it. If the short line leaves notes free and you'd like the title held, add a `_` after its last syllable so it rings over the spare notes."
+
+[[step]]
+kind = "make"
+id = "matched"
+tool = "lyrics"
+text = "Save a named version, then rewrite the Hook with four lines of matching length and the title as the first line. Play both versions and keep the one you prefer."
+targets = ["title:first", "fits"]

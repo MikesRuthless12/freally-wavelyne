@@ -1,0 +1,60 @@
+day = 60
+title = "Sweet sounds together"
+minutes = 20
+gate = "int-together-sweet"
+
+[[step]]
+kind = "review"
+item = "day-059/int-together-open"
+text = "Warm up: open intervals, together."
+
+[[step]]
+kind = "read"
+text = """
+Thirds and sixths played together sound sweet and full. They are the intervals that make harmony feel warm. The major ones are bright; the minor ones are soft and shaded.
+
+A sixth is a third turned upside down — C up to E is a third, E up to C is a sixth — so the two families sound related. Ask first: are the notes close together, a third, or spread apart, a sixth? Then: bright or soft?
+"""
+
+[[step]]
+kind = "try"
+exercise = "sweet-pairs"
+text = "A major third, a minor third, a major sixth and a minor sixth, each held together."
+
+[[step]]
+kind = "watch"
+exercise = "int-together-sweet"
+memory = true
+text = "Listen to thirds and sixths, together."
+
+[[step]]
+kind = "ask"
+exercise = "int-together-sweet"
+text = "Play the lit note, then both notes together: a third or a sixth, major or minor."
+
+[[step]]
+kind = "break"
+text = "Hum two notes a third apart, one after the other, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "chord-four-c"
+text = "Chords on a lit note: major, minor, diminished or augmented."
+
+[[exercise]]
+id = "sweet-pairs"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4 w | C4+Eb4 w | C4+A4 w | C4+Ab4 w"
+
+[[exercise]]
+id = "int-together-sweet"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 601, count = 8, intervals = ["M3", "m3", "M6", "m6"], direction = "together", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "chord-four-c"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 602, count = 6, qualities = ["major", "minor", "diminished", "augmented"], range = ["G3", "C6"] }

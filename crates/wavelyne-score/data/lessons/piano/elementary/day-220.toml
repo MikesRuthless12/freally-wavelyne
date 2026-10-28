@@ -1,0 +1,61 @@
+day = 220
+title = "The melodic minor"
+minutes = 25
+gate = "am-melodic-rh"
+
+[[step]]
+kind = "review"
+item = "day-219/dm-two-ht"
+text = "Warm up: D minor hands together."
+
+[[step]]
+kind = "read"
+text = """
+There's a third form of the minor scale. The harmonic minor's jump from F to G♯ is awkward to sing, so singers smoothed it: going **up**, raise both the sixth and the seventh (F♯ and G♯ in A minor); coming **down**, play the natural minor (G, F). This is the **melodic minor**.
+
+A melodic minor up: A, B, C, D, E, F♯, G♯, A. Down: A, G, F, E, D, C, B, A. Same fingering as C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "am-melodic-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "am-melodic-rh"
+text = "A melodic minor, one octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "am-melodic-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "three-minors"
+text = "Ears: the three minors one after another — natural, harmonic, melodic. Listen to the top of each."
+
+[[exercise]]
+id = "am-melodic-rh"
+tempo = 54
+scale = { key = "A", mode = "melodic-minor", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "am-melodic-lh"
+tempo = 54
+scale = { key = "A", mode = "melodic-minor", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "three-minors"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 2, F4 q 3, G4 q 4, A4 q 5 | r w | E4 q 2, F4 q 3, G#4 q 4, A4 q 5 | r w | E4 q 2, F#4 q 3, G#4 q 4, A4 q 5 | r w"
+check = { window = 100 }

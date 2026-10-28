@@ -1,0 +1,47 @@
+day = 294
+title = "Review: transposing"
+minutes = 25
+review = true
+gate = "trans-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: transposing — tunes, chords and pieces in new keys."
+
+[[step]]
+kind = "review"
+item = "day-289/trans-d"
+text = "The tune in D."
+
+[[step]]
+kind = "review"
+item = "day-291/ode-a"
+text = "Ode to Joy, moved up."
+
+[[step]]
+kind = "review"
+item = "day-285/silent"
+text = "Silent Night."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "trans-review"
+memory = true
+text = "Tune and chords, now in F."
+
+[[exercise]]
+id = "trans-review"
+tempo = 80
+meter = [4, 4]
+chords = { key = "F", progression = "I I V7 I", hand = "left", pattern = "blocked" }
+right = "F4 q 1, G4 q 2, A4 q 3, F4 q 1 | A4 q 3, Bb4 q 4, C5 h 5 | C5 q 5, A4 q 3, Bb4 q 4, G4 q 2 | F4 w 1"
+check = { window = 80, spread = 50 }

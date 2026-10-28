@@ -1,0 +1,71 @@
+day = 1098
+title = "Sixths apart at ♩ = 72"
+minutes = 25
+gate = "d6-1098"
+
+[[step]]
+kind = "read"
+text = "Scales a sixth apart at ♩ = 72, in the four keys you know best this way: G, D, F and B♭. Then the diminished seventh on G♯, for strong outer fingers."
+
+[[step]]
+kind = "timed"
+exercise = "g6-1098"
+text = "G major a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "d6-1098"
+text = "D major a sixth apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f6-1098"
+text = "F major a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "bb6-1098"
+text = "B♭ major a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "dim1098"
+text = "The diminished seventh on G♯, hands together."
+
+[[exercise]]
+id = "g6-1098"
+tempo = 72
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d6-1098"
+tempo = 72
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "f6-1098"
+tempo = 72
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bb6-1098"
+tempo = 72
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dim1098"
+tempo = 88
+arpeggio = { key = "G#", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40 }

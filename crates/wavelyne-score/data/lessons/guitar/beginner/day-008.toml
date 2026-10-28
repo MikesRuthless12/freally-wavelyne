@@ -1,0 +1,118 @@
+day = 8
+title = "Your first chord: E minor"
+minutes = 20
+gate = "em-quarters"
+
+[[step]]
+kind = "review"
+item = "day-007/week-one-tune"
+text = "Warm up with last week's tune."
+
+[[step]]
+kind = "read"
+text = """
+A **chord** is several notes sounding together, and on the guitar that means several strings at once. Your first chord, **E minor** (written **Em**), needs only two fingers: the **second finger** on the A string (string 5) at fret 2, and the **third finger** on the D string (string 4) at fret 2, right beside it. The other four strings are open, and all six sound.
+
+Above the bars the sheet prints the chord's name, and its diagram shows where the fingers go.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Before you strum it, test it. Hold the shape and pick its strings one at a time, from the low E to the high E. Every string should ring. A dull or buzzing string means a finger is touching it, or pressing too far from the fret: stand the fingers up on their tips, and let the thumb sit low behind the neck so the fingers can arch.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-strings"
+view = "side"
+text = "The Em shape held, and each of its six strings picked in turn."
+
+[[step]]
+kind = "try"
+exercise = "em-strings"
+text = "Wait mode: hold Em the whole time and pick each string. Listen for six clear notes."
+
+[[step]]
+kind = "read"
+text = """
+Now the **down-strum**. The pick sweeps through all six strings, from the thickest to the thinnest, in one smooth movement. It comes from the wrist and the forearm together, a little like shaking water off your hand. Hold the pick a little more loosely than for single notes, so it glides over the strings rather than catching on them.
+
+First, one strum a bar, and let the chord ring for all four beats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-ring"
+view = "front"
+text = "One down-strum at the start of every bar, ringing for four beats."
+
+[[step]]
+kind = "timed"
+exercise = "em-ring"
+text = "With the click: strum on “one”, then count “two, three, four” while it rings."
+
+[[step]]
+kind = "break"
+text = "Let go of the chord, shake out your left hand, and stretch its fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Now four strums a bar, one on every beat: down, down, down, down. Between strums the hand lifts back up in the air, ready for the next. Keep the movement the same size every time, and the strums sound even.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-quarters"
+view = "front"
+text = "Four down-strums a bar, one on every click."
+
+[[step]]
+kind = "try"
+exercise = "em-quarters"
+text = "Wait mode: strum when each beat comes up."
+
+[[step]]
+kind = "timed"
+exercise = "em-quarters"
+text = "In time, a little faster each time you pass. Count out loud."
+
+[[step]]
+kind = "perform"
+exercise = "em-quarters"
+text = "One take: four bars of Em, every string ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 8: your first chord, tested string by string, and strummed in time. Tomorrow, your second: A major.
+"""
+
+[[exercise]]
+id = "em-strings"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:0 q, 5:2 q 2, 4:2 q 3, 3:0 q | 2:0 q, 1:0 q, 2:0 q, 3:0 q | 4:2 q 3, 5:2 q 2, 6:0 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "em-ring"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+shape = { chord = "Em", bars = 4 }
+check = { window = 150 }
+
+[[exercise]]
+id = "em-quarters"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+shape = { chord = "Em", strum = "D . D . D . D .", bars = 4 }
+check = { window = 150 }

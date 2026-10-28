@@ -1,0 +1,50 @@
+day = 116
+title = "Tunes in six-eight"
+minutes = 20
+gate = "tune-six-eight"
+
+[[step]]
+kind = "review"
+item = "day-115/prog-d"
+text = "Warm up: progressions in D."
+
+[[step]]
+kind = "read"
+text = """
+Tunes in 6/8 have a lilt: long-short, long-short, like a lullaby rocking or a jig skipping along. Each bar has two big beats, and each big beat is either one long note, a long-short pair, or three quick eighths.
+
+Feel the two big beats as you listen, and let the tune ride on them. When you play it back, lean slightly on each big beat to keep the rocking motion.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-six-eight"
+memory = true
+text = "Listen to a few tunes in six-eight."
+
+[[step]]
+kind = "ask"
+exercise = "tune-six-eight"
+text = "Play each tune back with its lilt. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Rock gently in two for a few bars, then sit still."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-both-c"
+text = "Any interval, rising or falling, from the lit note."
+
+[[exercise]]
+id = "tune-six-eight"
+tempo = 96
+meter = [6, 8]
+given = "first"
+ear = { kind = "melody", seed = 1161, count = 5, bars = 2, span = 5, lengths = ["q", "e", "q."] }
+
+[[exercise]]
+id = "int-all-both-c"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1162, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C5"] }

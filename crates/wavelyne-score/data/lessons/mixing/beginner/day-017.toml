@@ -1,0 +1,40 @@
+day = 17
+title = "Mono in mind"
+minutes = 25
+gate = "mono-safe"
+
+[[step]]
+kind = "read"
+text = """
+Not every listener hears two speakers. A phone, a kitchen radio, a shop's ceiling speakers and plenty of club systems play your mix in **mono**: left and right added together into one. A mix that only works in stereo can fall apart there. Parts panned wide lose their own space, and the balance you built can shift.
+
+So mixers keep mono in mind. One way to hear it here: pan every strip to the centre for a moment, listen, then press the Mixer's Undo until the pans are back. Another: listen on a single phone speaker. Either way, ask the same question: does the melody still lead, and can you still hear every part?
+"""
+
+[[step]]
+kind = "make"
+id = "mono-safe"
+tool = "mixer"
+text = "Balance and pan the loop: bass and melody centred, chords and counter wide on opposite sides. Check it in mono and adjust the faders until the melody leads by at least 1 LU in both."
+start = { style = "rnb-2000s", seed = 17, bars = 8 }
+targets = ["pan:bass:centre", "pan:chords:wide", "pan:counter:wide", "lead:melody:1"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "flip"
+tool = "mixer"
+text = "Flip between your stereo pans and all-centre a few times, using Undo and Redo. Listen for which part changes most."
+minutes = 3
+start = { style = "rnb-2000s", seed = 17, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "mono-note"
+tool = "notebook"
+text = "One line: the part that changed most in mono, and what you did about it."
+targets = ["words:10"]

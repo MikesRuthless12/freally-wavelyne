@@ -1,0 +1,59 @@
+day = 22
+title = "Chord tones and passing notes"
+minutes = 30
+gate = "passing"
+
+[[step]]
+kind = "free"
+exercise = "four-chords"
+seconds = 90
+text = "Over the loop, play only the notes of each chord as it sounds: C E G, then G B D, then A C E, then F A C. Then try stepping from one to the next."
+
+[[step]]
+kind = "read"
+text = """
+This week is about melody itself: the notes, and how they move.
+
+Chord tones on the strong beats make a melody sound sure of itself. But a melody made only of chord tones jumps about like a broken chord. Between them go **passing notes**: notes that step from one chord tone to the next on the weaker beats. Chord tone, step, step, chord tone — that's a line.
+
+Today the target asks for more: at least 85 in every 100 strong-beat notes on chord tones, with steps between.
+"""
+
+[[step]]
+kind = "make"
+id = "passing"
+tool = "song"
+text = "Rework song 2's verse melody in the part editor: chord tones on every strong beat, and the notes between stepping toward the next one. Keep the words where they are."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["chord-tones:85", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then let them relax."
+
+[[step]]
+kind = "read"
+text = """
+The opposite move has its own colour. A note a step above a chord tone, placed *on* the strong beat and then falling to the chord tone, leans on the chord before it settles. Used once, on a word that matters, it sounds like feeling. Used everywhere, it sounds unsure.
+"""
+
+[[step]]
+kind = "make"
+id = "lean"
+tool = "song"
+text = "Put one leaning note on a strong beat in the chorus — a step above a chord tone, falling to it. If Check counts it against the chord tones, mark it intended."
+targets = ["chord-tones:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: the word your leaning note falls on."
+targets = ["items:1"]
+
+[[exercise]]
+id = "four-chords"
+tempo = 92
+meter = [4, 4]
+chords = { key = "C", progression = "I V vi IV", hand = "left", pattern = "blocked" }

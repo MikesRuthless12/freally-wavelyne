@@ -1,0 +1,32 @@
+day = 26
+title = "The lift"
+minutes = 30
+gate = "lift"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a staircase. The creak on one step, the handrail's polish, the climb in your legs, what's waiting at the top."
+targets = ["timer", "words:140"]
+
+[[step]]
+kind = "read"
+text = """
+A **pre-chorus** sits between the verse and the chorus, and its job is to lift. It's built to feel unsettled: shorter lines than the verse, an odd number of them, a rhyme that holds back or never comes. The listener leans forward, and the chorus catches them.
+
+The pre-chorus doesn't say the title. It makes the listener want it.
+"""
+
+[[step]]
+kind = "make"
+id = "lift"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Open Lyric two. If there's no Pre-Chorus before the first Hook, insert one. Write three lines in it, shorter than the Verse's, that lean into the Hook."
+targets = ["has:pre-chorus", "lines:pre-chorus:3", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play from the Verse through the Pre-Chorus into the Hook. Listen to the third line: it should leave a gap that only the title can fill. If it settles too well, end it on an open rhyme, or on no rhyme at all."

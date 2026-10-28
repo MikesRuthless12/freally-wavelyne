@@ -1,0 +1,49 @@
+day = 28
+title = "Review: four weeks"
+minutes = 25
+review = true
+gate = "ode-hands"
+
+[[step]]
+kind = "read"
+text = """
+Four weeks. You read both staves, play in five positions, major and minor, and move between home and away chords in two keys. Today, review — and Ode to Joy with both hands.
+"""
+
+[[step]]
+kind = "review"
+item = "day-023/a-minor-rh"
+text = "A minor."
+
+[[step]]
+kind = "review"
+item = "day-024/e-minor-rh"
+text = "E minor, with its F♯."
+
+[[step]]
+kind = "review"
+item = "day-026/g-one-five"
+text = "I–V7–I in G."
+
+[[step]]
+kind = "review"
+item = "day-019/ode"
+text = "Ode to Joy, right hand."
+
+[[step]]
+kind = "try"
+exercise = "ode-hands"
+text = "Ode to Joy with the left hand's chords, slowly."
+
+[[step]]
+kind = "perform"
+exercise = "ode-hands"
+text = "As a performance."
+
+[[exercise]]
+id = "ode-hands"
+tempo = 76
+classic = "ode-to-joy"
+bars = [1, 16]
+hands = "both"
+check = { window = 120, spread = 60 }

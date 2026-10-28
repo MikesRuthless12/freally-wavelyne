@@ -1,0 +1,59 @@
+day = 85
+title = "Two, five, one"
+minutes = 25
+gate = "prog-two-five"
+
+[[step]]
+kind = "review"
+item = "day-084/prog-mix-c"
+text = "Warm up: four progressions in C."
+
+[[step]]
+kind = "read"
+text = """
+The favourite move in jazz is **ii–V–I**: in C, D minor, then G, then C. Each chord's root is a fifth away from the next — D to G, G to C — and that chain of fifths gives it a smooth, inevitable pull towards home.
+
+Some of today's questions start on ii rather than on home, so the first bass note is D. Listen to the first chord: minor and a little unsettled (ii), or the calm home chord (I)? In the bass line here, D climbs to G, then drops to C.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-five-feel"
+text = "Left hand: ii–V–I twice, slowly. Feel each chord hand on to the next."
+
+[[step]]
+kind = "watch"
+exercise = "prog-two-five"
+memory = true
+text = "Listen to a few progressions with ii–V–I in them."
+
+[[step]]
+kind = "ask"
+exercise = "prog-two-five"
+text = "Play each bass line back, a note a bar. Some phrases are three chords long."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, then sit back down tall."
+
+[[step]]
+kind = "ask"
+exercise = "chord-sevenths-b"
+text = "The three seventh chords, on a lit note."
+
+[[exercise]]
+id = "two-five-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "C", progression = "ii V I I ii V I I", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "prog-two-five"
+tempo = 72
+ear = { kind = "progression", seed = 851, count = 4, progressions = ["ii V I", "I ii V I", "I vi ii V"] }
+
+[[exercise]]
+id = "chord-sevenths-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 852, count = 6, qualities = ["dominant-7", "major-7", "minor-7"], range = ["G3", "C6"] }

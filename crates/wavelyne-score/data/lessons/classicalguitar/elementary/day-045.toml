@@ -1,0 +1,93 @@
+day = 45
+title = "Every fret: the chromatic notes on the bass strings"
+minutes = 20
+gate = "creeping-bass"
+
+[[step]]
+kind = "review"
+item = "day-044/g-two-octaves-eighths"
+text = "Warm up: two octaves of G major in eighths."
+
+[[step]]
+kind = "read"
+text = """
+In the first position each finger owns one fret: 1 the first, 2 the second, 3 the third, 4 the fourth. Play every fret in turn on a string, open to fourth, and you play every note there is, each one a fret above the last: the **chromatic** notes.
+
+On the bass strings they are: on the sixth, E, F, F sharp, G, G sharp; on the fifth, A, **A sharp**, B, C, C sharp; on the fourth, D, D sharp, E, F, F sharp. A sharp is new: the first fret of the fifth string, between A and B.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chromatic-bass"
+view = "front"
+text = "Every fret from the low E up to the open G, and back down."
+
+[[step]]
+kind = "try"
+exercise = "chromatic-bass"
+text = "Now you, in Wait mode. One finger for each fret, the thumb for every note."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-bass"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Shake out your left hand, then spread its fingers wide and relax them, three times."
+
+[[step]]
+kind = "read"
+text = """
+Now a study of our own, **Creeping Bass**: a bass line that creeps upward a fret at a time, then drops back and creeps again from higher up. Each sharp holds to the end of its bar, and a natural cancels it.
+
+Read the signs, and trust the rule of one finger for each fret: the sign tells you the fret, and the fret tells you the finger.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "creeping-bass"
+view = "front"
+text = "Listen once and follow the sharps and naturals."
+
+[[step]]
+kind = "try"
+exercise = "creeping-bass"
+text = "Wait mode: read every sign."
+
+[[step]]
+kind = "timed"
+exercise = "creeping-bass"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "creeping-bass"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 45: every fret of the first position on the bass strings. Tomorrow some reading at sight with a key signature.
+"""
+
+[[exercise]]
+id = "chromatic-bass"
+tempo = 60
+meter = [4, 4]
+click = "all"
+key = "C"
+picking = "fingers"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "6:0 q 0, 6:1 q 1, 6:2 q 2, 6:3 q 3 | 6:4 q 4, 5:0 q 0, 5:1 q 1, 5:2 q 2 | 5:3 q 3, 5:4 q 4, 4:0 q 0, 4:1 q 1 | 4:2 q 2, 4:3 q 3, 4:4 q 4, 3:0 q 0 | 3:0 q 0, 4:4 q 4, 4:3 q 3, 4:2 q 2 | 4:1 q 1, 4:0 q 0, 5:4 q 4, 5:3 q 3 | 5:2 q 2, 5:1 q 1, 5:0 q 0, 6:4 q 4 | 6:3 q 3, 6:2 q 2, 6:1 h 1 | 6:0 w 0"
+check = { window = 100 }
+
+[[exercise]]
+id = "creeping-bass"
+tempo = 64
+meter = [4, 4]
+click = "all"
+key = "C"
+ladder = { from = 56, to = 72, step = 4 }
+right = "E2 q, F2 q, F#2 q, G2 q | G#2 q, A2 q, E2 h | A2 q, A#2 q, B2 q, C3 q | C#3 q, D3 q, A2 h | D3 q, D#3 q, E3 q, F3 q | F#3 q, G3 q, D3 h | G3 q, F#3 q, F3 q, E3 q | B2 q, D#3 q, E3 h"
+check = { window = 100 }

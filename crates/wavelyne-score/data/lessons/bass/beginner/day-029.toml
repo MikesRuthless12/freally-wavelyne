@@ -1,0 +1,92 @@
+day = 29
+title = "Checkpoint, part one: scales and shapes"
+minutes = 30
+checkpoint = true
+gate = "cp-shapes"
+
+[[step]]
+kind = "read"
+text = """
+The Beginner section ends with a **checkpoint** in two parts. Today: the technique, your scales and the chord shapes. Tomorrow: a whole song.
+
+A checkpoint isn't a test to fear. It shows you, and Handscore, what is secure and what needs another look. Play each exercise as well as you can, then carry on, whatever happens.
+"""
+
+[[step]]
+kind = "review"
+item = "day-004/all-four"
+text = "To start: every note of the first position, up and down."
+
+[[step]]
+kind = "read"
+text = """
+First, three scales in one exercise: **A minor** in the first position, then **G major** in the second, then **E minor** back in the first. Between the scales the hand changes position: keep the thumb behind the middle finger as it moves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-scales"
+view = "side"
+text = "A minor, G major, E minor: up and down each."
+
+[[step]]
+kind = "timed"
+exercise = "cp-scales"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, shake out both hands, and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the shapes: **root–fifth–octave** on C and G, from the open A and E, and on F; then **octaves** in eighths; then the **fifth below**. Every one of them is a shape you can carry to any root, and you'll use them for as long as you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-shapes"
+view = "side"
+text = "Root, fifth and octave; octaves; the fifth below."
+
+[[step]]
+kind = "try"
+exercise = "cp-shapes"
+text = "Wait mode once through, to set each shape."
+
+[[step]]
+kind = "timed"
+exercise = "cp-shapes"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-shapes"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the first half of the checkpoint. Tomorrow, the second: a whole song with an intro, a verse, a chorus and an ending.
+"""
+
+[[exercise]]
+id = "cp-scales"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:0 q, 3:2 q 2, 3:3 q 4, 2:0 q | 2:2 q 2, 2:3 q 4, 1:0 q, 1:2 q 2 | 1:2 q 2, 1:0 q, 2:3 q 4, 2:2 q 2 | 2:0 q, 3:3 q 4, 3:2 q 2, 3:0 q | 4:3 q 2, 3:0 q, 3:2 q 1, 3:3 q 2 | 2:0 q, 2:2 q 1, 2:4 q 4, 1:0 q | 1:0 q, 2:4 q 4, 2:2 q 1, 2:0 q | 3:3 q 2, 3:2 q 1, 3:0 q, 4:3 q 2 | 4:0 q, 4:2 q 2, 4:3 q 4, 3:0 q | 3:2 q 2, 3:3 q 4, 2:0 q, 2:2 q 2 | 2:2 q 2, 2:0 q, 3:3 q 4, 3:2 q 2 | 3:0 q, 4:3 q 4, 4:2 q 2, 4:0 q | 4:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "cp-shapes"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:3 q 1, 2:5 q 3, 1:5 q 4, 2:5 q 3 | 4:3 q 1, 3:5 q 3, 2:5 q 4, 3:5 q 3 | 3:0 q, 2:2 q, 1:2 q, 2:2 q | 4:0 q, 3:2 q, 2:2 q, 3:2 q | 4:1 q 1, 3:3 q 3, 2:3 q 4, 3:3 q 3 | 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4 | 4:3 e 1, 2:5 e 4, 4:3 e 1, 2:5 e 4, 4:3 e 1, 2:5 e 4, 4:3 e 1, 2:5 e 4 | 3:3 q, 4:3 q, 3:3 q, 4:3 q | 2:0 q, 3:0 q, 2:0 q, 3:0 q | 4:3 w 1"
+check = { window = 150 }

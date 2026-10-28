@@ -1,0 +1,44 @@
+day = 242
+title = "Loch Lomond: the second half"
+minutes = 25
+gate = "loch-rh"
+
+[[step]]
+kind = "review"
+item = "day-241/loch-a"
+text = "Warm up: Loch Lomond, bars 1–9."
+
+[[step]]
+kind = "read"
+text = "Bars 9–17 repeat the song's shape with a higher climb. Then the whole tune."
+
+[[step]]
+kind = "try"
+exercise = "loch-b"
+text = "Bars 9–17, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "loch-rh"
+text = "The whole tune."
+
+[[exercise]]
+id = "loch-b"
+tempo = 72
+classic = "the-bonnie-banks-o-loch-lomond"
+bars = [9, 17]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "loch-rh"
+tempo = 72
+classic = "the-bonnie-banks-o-loch-lomond"
+bars = [1, 17]
+hands = "right"
+ladder = { from = 66, to = 84, step = 6 }
+check = { window = 80, touch = "legato", dynamics = "swell" }

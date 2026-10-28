@@ -1,0 +1,102 @@
+day = 51
+title = "Triads"
+minutes = 25
+gate = "triad-piece"
+
+[[step]]
+kind = "review"
+item = "day-050/octave-bass"
+text = "Warm up: octaves in the bass."
+
+[[step]]
+kind = "read"
+text = """
+Stack two thirds on top of each other and you have a **triad**: three notes that sound as one chord. Listen before you look.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triads-lh"
+memory = true
+text = "Listen: three notes struck together, four different chords."
+
+[[step]]
+kind = "read"
+text = """
+A triad in its plainest form is three notes on three neighbouring lines, or three neighbouring spaces — a little snowman. The bottom note is the **root**, and it names the chord: C, E, G is a C chord; G, B, D is a G chord.
+
+So read only the bottom note. The snowman shape tells you the other two, and fingers 5, 3 and 1 fall straight onto them.
+"""
+
+[[step]]
+kind = "try"
+exercise = "triads-lh"
+text = "Left hand: read the root of each snowman, then place all three fingers at once."
+
+[[step]]
+kind = "try"
+exercise = "triads-rh"
+text = "Right hand: triads on C, F and G. Fingers 1, 3 and 5."
+
+[[step]]
+kind = "timed"
+exercise = "triads-rh"
+text = "In time, all three notes together."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "triad-piece"
+text = "In G: a tune over left-hand triads on G, C and D. The D chord has F♯ in it — the key signature tells you."
+
+[[step]]
+kind = "timed"
+exercise = "triad-piece"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. The look first, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "triads-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3+E3+G3 w 5+3+1 | F2+A2+C3 w 5+3+1 | G2+B2+D3 w 5+3+1 | C3+E3+G3 w 5+3+1"
+check = { spread = 60 }
+
+[[exercise]]
+id = "triads-rh"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, F4+A4+C5 h 1+3+5 | G4+B4+D5 h 1+3+5, C4+E4+G4 h 1+3+5 | F4+A4+C5 h 1+3+5, G4+B4+D5 h 1+3+5 | C4+E4+G4 w 1+3+5"
+check = { spread = 60 }
+
+[[exercise]]
+id = "triad-piece"
+tempo = 66
+meter = [3, 4]
+right = "D5 q 5, B4 q 3, G4 q 1 | A4 h 2, B4 q 3 | C5 q 4, B4 e 3, C5 e 4, A4 q 2 | B4 h. 3 | G4 q 1, B4 q 3, D5 q 5 | E5 h 5, C5 q 3 | A4 q 2, F#4 q 1, A4 q 3 | G4 h. 1"
+left = "G2+B2+D3 h. 5+3+1 | D3+F#3+A3 h. 5+3+1 | C3+E3+G3 h. 5+3+1 | G2+B2+D3 h. 5+3+1 | G2+B2+D3 h. 5+3+1 | C3+E3+G3 h. 5+3+1 | D3+F#3+A3 h. 5+3+1 | G2+B2+D3 h. 5+3+1"
+check = { balance = 5, spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 511 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 512 }
+check = { notes = 0.85, window = 120 }

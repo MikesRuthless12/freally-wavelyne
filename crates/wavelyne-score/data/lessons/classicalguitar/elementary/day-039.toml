@@ -1,0 +1,113 @@
+day = 39
+title = "C sharp, and two sharps: D major"
+minutes = 20
+gate = "d-major-song"
+
+[[step]]
+kind = "review"
+item = "day-038/natural-melody"
+text = "Warm up: the G major melody with its natural."
+
+[[step]]
+kind = "read"
+text = """
+The second sharp is **C sharp**, one fret above C. On the second string C is at the first fret, so C sharp is at the **second fret, with finger 2**. On the fifth string C is at the third fret, so C sharp is at the **fourth, with finger 4**.
+
+A key signature of two sharps, **F sharp and C sharp**, is **D major**. Its scale from the open D string: D, E, F sharp, G, A, B, C sharp, D. It climbs the fourth string, the third and the second.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-sharp-tab"
+view = "front"
+text = "C, C sharp and D on the second string, then on the fifth and fourth."
+
+[[step]]
+kind = "try"
+exercise = "c-sharp-tab"
+text = "Now you, in Wait mode. Finger 2 for the C sharp on the second string, finger 4 on the fifth."
+
+[[step]]
+kind = "watch"
+exercise = "d-scale"
+view = "front"
+text = "The D major scale from the open D, up and down."
+
+[[step]]
+kind = "try"
+exercise = "d-scale"
+text = "Now you, in Wait mode. Finger 4 for the F sharp on the fourth string, finger 2 for the C sharp."
+
+[[step]]
+kind = "timed"
+exercise = "d-scale"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms wide, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now a song of our own in D major. Check the key signature first: two sharps, so every F and every C is sharp. The song starts and ends on the open D, and its highest moment is the step from C sharp up to D.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-major-song"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "try"
+exercise = "d-major-song"
+text = "Wait mode: every F and C sharp."
+
+[[step]]
+kind = "timed"
+exercise = "d-major-song"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "d-major-song"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 39: C sharp, and D major. Tomorrow a famous tune in D major, low on the bass strings.
+"""
+
+[[exercise]]
+id = "c-sharp-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+key = "C"
+picking = "fingers"
+tab = "2:1 q 1 i, 2:2 q 2 m, 2:3 q 3 i, 2:2 q 2 m | 2:1 q 1 i, 2:2 q 2 m, 2:3 h 3 i | 5:3 q 3, 5:4 q 4, 4:0 q 0, 5:4 q 4 | 5:3 q 3, 5:4 q 4, 4:0 h 0"
+check = { window = 100 }
+
+[[exercise]]
+id = "d-scale"
+tempo = 60
+meter = [4, 4]
+click = "all"
+key = "D"
+picking = "fingers"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "4:0 q 0, 4:2 q 2, 4:4 q 4, 3:0 q 0 i | 3:2 q 2 m, 2:0 q 0 i, 2:2 q 2 m, 2:3 q 3 i | 2:3 q 3 m, 2:2 q 2 i, 2:0 q 0 m, 3:2 q 2 i | 3:0 q 0 m, 4:4 q 4, 4:2 q 2, 4:0 q 0"
+check = { window = 100 }
+
+[[exercise]]
+id = "d-major-song"
+tempo = 64
+meter = [4, 4]
+click = "all"
+key = "D"
+ladder = { from = 56, to = 72, step = 4 }
+picking = "fingers"
+tab = "4:0 q 0, 4:4 q 4, 3:2 q 2 i, 4:4 q 4 | 3:0 q 0 i, 2:0 q 0 m, 3:2 h 2 i | 2:0 q 0 m, 2:2 q 2 i, 2:3 q 3 m, 3:2 q 2 i | 2:0 q 0 m, 3:2 e 2 i, 3:0 e 0 m, 4:4 h 4 | 4:2 q 2, 4:4 q 4, 3:0 q 0 i, 4:2 q 2 | 3:2 q 2 i, 2:2 q 2 m, 2:3 h 3 i | 2:0 q 0 m, 3:2 q 2 i, 3:0 q 0 m, 4:2 q 2 | 4:0 w 0"
+check = { window = 100 }

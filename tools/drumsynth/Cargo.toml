@@ -1,0 +1,54 @@
+# `wavelyne-drumsynth` — the drum sounds of the lessons' kits (Handscore's PRD
+# FR-086, FR-145, FR-151). Every sound is rendered from its written recipe
+# (`kits/<kit>.toml`, compiled in), the same bytes on every run and every
+# machine. A player links the library and renders a kit the first time it is
+# needed; the `drumsynth` binary writes the same sounds as WAV for listening,
+# and `drumsynth manifest` prints what `kits/manifest.json` holds (rendered and
+# hashed in memory, nothing written).
+#
+# ▶ **Imported from Freally Handscore** `v0.15.0` (`7949472`, its
+# `tools/drumsynth`) in Phase M1 (TASK-318), renamed from `handscore-drumsynth`.
+# ⚠ Its recipes were `art/drums/` at Handscore's root; they live in this crate
+# now (`kits/`), because Wavelyne has no `art/` tree and a tool's inputs
+# belong beside the tool. Not a byte of a recipe changed, so the manifest's
+# hashes still hold — `tests/drumsynth.rs` and the listening fixtures say so.
+#
+# ⛔ No sample pack, no recording and no AI model: only oscillators, noise,
+# modal resonators, envelopes, filters and waveshaping.
+[package]
+name = "wavelyne-drumsynth"
+description = "The lessons' drum synthesizer: every kit's sounds rendered from their recipes, byte for byte the same on every machine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "wavelyne_drumsynth"
+path = "src/lib.rs"
+
+[[bin]]
+name = "drumsynth"
+path = "src/main.rs"
+
+[dependencies]
+# The recipes.
+serde = { workspace = true }
+toml = { workspace = true }
+# ⛔ Every transcendental function in the render path (sin, exp, tan, pow,
+# tanh, Bessel's J): pure Rust, so Windows and Linux compute the same bits.
+# std's `f32::sin` and friends call the platform's own maths library, which
+# differs from one C runtime to the next.
+libm = "0.2"
+# The manifest's SHA-256 of each WAV (`drumsynth manifest`), hashed in memory.
+sha2 = { workspace = true }
+
+# ⚠ **`unsafe` stays forbidden** (`#![forbid(unsafe_code)]` in `src/lib.rs` and
+# `src/main.rs`): Handscore said it with `[lints.rust] unsafe_code = "forbid"`,
+# which cannot sit beside `workspace = true`, and the workspace's lints are the
+# ones a new member may not opt out of.
+[lints]
+workspace = true

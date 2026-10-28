@@ -1,0 +1,39 @@
+day = 83
+title = "A voice in the story"
+minutes = 30
+gate = "dialogue"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a phone call overheard. Half a conversation through a wall, the pauses, the tone, the one word you caught clearly."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+One line of a character's own speech can do more than a verse of description. *He said, "Don't wait up"* gives the listener his voice, his habit and a whole marriage in four words.
+
+Keep it short, make it sound the way people actually talk, and make it clear who's speaking. Put it in quotation marks in the words box so it reads as speech on the lyric sheet.
+"""
+
+[[step]]
+kind = "make"
+id = "lines"
+tool = "notebook"
+text = "Three versions of one thing your character might say, one to a line, each shorter than the last."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "dialogue"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and put the best of the three into one of the Verses, in quotation marks, with its speaker clear. Rework the lines around it so they still fit."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse. Spoken words in a song often want a plainer melody line; if the speech sits awkwardly, try it on fewer, longer notes."

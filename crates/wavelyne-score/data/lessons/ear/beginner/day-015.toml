@@ -1,0 +1,62 @@
+day = 15
+title = "Open and hollow: the perfect fifth"
+minutes = 20
+gate = "fifth-or-third"
+
+[[step]]
+kind = "review"
+item = "day-013/skip-or-step"
+text = "Warm up: a step or a skip."
+
+[[step]]
+kind = "read"
+text = """
+Stretch from your thumb to your little finger in C position — C to G — and you have a **perfect fifth**. It is the frame of every major and minor chord, its two outside notes.
+
+A fifth sounds open and hollow: strong, plain and spacious, like a bare room before the furniture arrives. A third, by comparison, sounds warm and coloured.
+
+Today the questions mix the major third and the perfect fifth, upwards from the lit note. Is the gap warm and close, or wide and empty?
+"""
+
+[[step]]
+kind = "try"
+exercise = "fifths"
+text = "Fifths and a third. Listen to how much wider and plainer the fifths sound."
+
+[[step]]
+kind = "watch"
+exercise = "fifth-or-third"
+memory = true
+text = "Listen to a few thirds and fifths."
+
+[[step]]
+kind = "ask"
+exercise = "fifth-or-third"
+text = "Play the lit note, then the note a third or a fifth above it."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang by your sides and gently shake them loose."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-f"
+text = "A new chord root: the F below Middle C. Play its third — A for major, A flat for minor."
+
+[[exercise]]
+id = "fifths"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, G4 h | C4 h, E4 h | D4 h, A4 h | F4 h, C5 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "fifth-or-third"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 151, count = 8, intervals = ["M3", "P5"], direction = "up", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "third-on-f"
+tempo = 72
+ear = { kind = "third", seed = 152, count = 6, qualities = ["major", "minor"], range = ["F3", "C5"] }

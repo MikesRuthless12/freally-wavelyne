@@ -1,0 +1,46 @@
+day = 149
+title = "Stress in a rapped line"
+minutes = 30
+gate = "hh-stress"
+
+[[step]]
+kind = "make"
+id = "hh-marks"
+tool = "notebook"
+minutes = 4
+text = "Say four bars of your boom-bap verse 1 aloud and write each one with its stressed syllables in capitals."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Prosody works in a rapped line too, only faster. Say a bar aloud and you hear its stresses; tap it, and the strong ones should land where the beat is strong — on the kick, on the snare. When the stresses keep landing between beats, the line sounds as if it is tripping over the drums.
+
+Rap also moves stresses off the beat on purpose. A run of syllables that pushes against the beat and then lands back on it is part of the style. The stress target can't tell a push you meant from a slip you didn't, so you decide: mark a push intended, and fix a slip.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-stress"
+tool = "flow"
+minutes = 10
+text = "Back in your boom-bap song, check verse 1's stresses. Where a slip bends a word, tap the bar again or put its words in another order."
+targets = ["stress:70", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Two ways to fix a slipped stress. Move the words: *in the morning I left* and *I left in the morning* put different words on the beat. Or move the rhythm: tap the bar again so the stressed syllable falls on a beat. Try both and keep the one that sounds more like you talking.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-stress-two"
+tool = "flow"
+minutes = 6
+text = "Now verse 2: the same check, the same two fixes."
+targets = ["stress:70"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *stress*."

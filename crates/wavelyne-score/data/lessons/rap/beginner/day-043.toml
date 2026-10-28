@@ -1,0 +1,52 @@
+day = 43
+title = "Room to breathe"
+minutes = 25
+gate = "breathing-verse"
+
+[[step]]
+kind = "review"
+item = "day-039/mixed-gears"
+text = "Warm up: gears switching inside the bar."
+
+[[step]]
+kind = "read"
+text = """
+A verse with no gaps wears the listener out, and the rapper too. **Rests** give both of you room: a beat of silence after a strong line lets it sink in, and a breath before a run makes the run possible.
+
+Rests also divide a verse into **phrases**: runs of words with a gap of at least a beat between them. A phrase might be one bar, half a bar or two bars. Where the phrases end shapes how the verse sounds: regular gaps feel calm and measured, rare gaps feel breathless and urgent.
+
+A new check: *verse phrases 8*. The first verse's taps fall into eight phrases, each parted from the next by a rest of a beat or more. Across sixteen bars that is a breath roughly every two bars.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rest-bar"
+text = "Four bars with space in them: a full bar, a short phrase and a long rest, a late start, and an early stop."
+
+[[step]]
+kind = "timed"
+exercise = "rest-bar"
+text = "Tap it with the click and keep counting through every rest."
+
+[[step]]
+kind = "make"
+id = "breathing-verse"
+tool = "flow"
+text = "Rework Song 2's first verse so it falls into eight phrases, cutting words to make the rests rather than squeezing the rest of the bar; retake it."
+start = { style = "trap", seed = 3, song = true }
+targets = ["phrases:verse:8", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Breathe in for four counts and out for four, three times."
+
+[[step]]
+kind = "read"
+text = """
+Play your *Week 6* version, then the new one. The new verse has fewer words; does it say less? Often a cut word was only filling a gap, and the silence says more than it did. Where a cut lost something you need, bring the idea back in a different bar. Save a version called *Song 2, breathing*.
+"""
+
+[[exercise]]
+id = "rest-bar"
+tempo = 140
+rhythm = { key = "C4", pattern = "e e e e e e q | e e q rh | rq e e e e e e | e e e e q rq" }

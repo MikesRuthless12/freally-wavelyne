@@ -1,0 +1,49 @@
+day = 250
+title = "The Entertainer: bars 9–17"
+minutes = 25
+gate = "ent-b-both"
+
+[[step]]
+kind = "review"
+item = "day-249/ent-a-both"
+text = "Warm up: bars 1–9, hands together."
+
+[[step]]
+kind = "read"
+text = "The second half repeats the opening and then ends with a three-times-over figure — E, C, D, E — climbing to the final C. Learn the new bars, 13–17, hands separately first."
+
+[[step]]
+kind = "try"
+exercise = "ent-c-rh"
+text = "Bars 9–17, right hand."
+
+[[step]]
+kind = "try"
+exercise = "ent-b-both"
+text = "Bars 9–17, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ent-b-both"
+text = "In time."
+
+[[exercise]]
+id = "ent-c-rh"
+tempo = 72
+classic = "the-entertainer"
+bars = [9, 17]
+hands = "right"
+check = { window = 80, held = 0.9 }
+
+[[exercise]]
+id = "ent-b-both"
+tempo = 66
+classic = "the-entertainer"
+bars = [9, 17]
+hands = "both"
+ladder = { from = 60, to = 88, step = 4 }
+check = { window = 80, balance = 8 }

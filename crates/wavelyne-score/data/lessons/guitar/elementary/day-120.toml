@@ -1,0 +1,87 @@
+day = 120
+title = "The legato solo"
+minutes = 25
+gate = "legato-solo"
+
+[[step]]
+kind = "read"
+text = """
+Today the whole **twelve-bar solo** from Day 118, start to finish, every slide, hammer-on and pull-off in it. Warm up with the two halves, then join them.
+"""
+
+[[step]]
+kind = "review"
+item = "day-118/solo-first"
+text = "The first half: three calls and answers."
+
+[[step]]
+kind = "review"
+item = "day-118/solo-second"
+text = "The second half, landing on each chord's root."
+
+[[step]]
+kind = "read"
+text = """
+Joined, the solo tells a short story: a question and its answer, the same again, a step up for the D7, home again, then the closing bars that follow the chords down to the end.
+
+Keep it swung and relaxed. If you miss a hammer-on, don't stop: the next phrase is coming, and the beat matters more than any one note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "legato-solo"
+view = "side"
+text = "The whole solo once, following the TAB."
+
+[[step]]
+kind = "timed"
+exercise = "legato-solo"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "A proper rest: put the guitar down, stand, stretch, and take a few slow breaths."
+
+[[step]]
+kind = "perform"
+exercise = "legato-solo"
+text = "One take, the whole solo. Play it as music."
+
+[[step]]
+kind = "read"
+text = """
+Now play over the blues with no sheet at all. Start with a phrase from the solo, then change it: a different last note, a slide where there was a hammer-on, a phrase moved up into the second box. Leave space. Every great solo is built from a few ideas, played again and changed.
+"""
+
+[[step]]
+kind = "free"
+exercise = "blues-backing"
+seconds = 180
+text = "Your own solo over the blues."
+
+[[step]]
+kind = "read"
+text = """
+That's the legato weeks: the hammer-on, the pull-off and the slide, through two minor boxes and the major one, in eighths, triplets and sixteenths, and a solo of your own over the blues.
+
+Next comes something completely different for the picking hand. Put the pick down: tomorrow your fingers pick the strings themselves, on the acoustic guitar.
+"""
+
+[[exercise]]
+id = "legato-solo"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+swing = true
+picking = "pick"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "3:5 e 1, 3:7 e 1 S, 2:5 e 1, 2:8 e 4 H, 2:5 q 1 P, r q | 3:7 e 3, 3:5 e 1 P, 3:7 h. 3 | 3:5 e 1, 3:7 e 1 S, 2:5 e 1, 2:8 e 4 H, 2:5 q 1 P, r q | 3:7 e 3, 3:5 e 1 P, 4:7 h. 3 | 1:5 e 1, 1:8 e 4 H, 1:5 e 1 P, 2:8 e 4, 2:5 q 1 P, r q | 3:7 e 3, 3:5 e 1 P, 3:7 h. 3 | 1:5 e 1, 1:8 e 4 H, 1:5 e 1 P, 2:8 e 4, 2:5 q 1 P, r q | 3:7 e 3, 3:5 e 1 P, 4:7 h. 3 | 2:5 e 1, 2:8 e 4 H, 2:5 e 1 P, 3:7 e 3, 2:5 h 1 | 3:5 e 1, 3:7 e 3 H, 3:5 e 1 P, 4:7 e 3, 3:7 h 3 | 4:5 e 1, 4:7 e 3 H, 5:5 e 1, 5:7 e 3 H, 6:5 h 1 | 5:5 e 1, 5:7 e 3 H, 5:5 e 1 P, 6:8 e 4, 5:7 h 3 | 4:5 s 1, 4:7 e. 1 S ~, 4:7 h. 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "blues-backing"
+tempo = 66
+meter = [4, 4]
+swing = true
+picking = "strum"
+tab = "6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1 | 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1 | 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1"

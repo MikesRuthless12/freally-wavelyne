@@ -1,0 +1,44 @@
+day = 312
+title = "Looking back: transposing"
+minutes = 25
+gate = "trans-312"
+
+[[step]]
+kind = "read"
+text = "Today: transposing — into keys you haven't tried it in yet."
+
+[[step]]
+kind = "review"
+item = "day-291/ode-f"
+text = "Ode to Joy, moved down."
+
+[[step]]
+kind = "try"
+exercise = "trans-312"
+memory = true
+text = "The tune from Day 288 in A: three sharps."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "over-a"
+memory = true
+text = "Over the Bar in A."
+
+[[exercise]]
+id = "trans-312"
+tempo = 72
+meter = [4, 4]
+right = "A4 q 1, B4 q 2, C#5 q 3, A4 q 1 | C#5 q 3, D5 q 4, E5 h 5 | E5 q 5, C#5 q 3, D5 q 4, B4 q 2 | A4 w 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "over-a"
+tempo = 76
+meter = [4, 4]
+shift = 2
+right = "G4 q 1, A4 q 2, B4 h 3 ~ | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 ~ | A4 w 2 | B4 q 3, C5 q 4, D5 h 5 ~ | D5 q 5, C5 q 4, B4 h 3 | A4 q 2, B4 q 3, A4 h 2 ~ | A4 q 2, G4 h. 1"
+check = { window = 80, held = 0.9 }

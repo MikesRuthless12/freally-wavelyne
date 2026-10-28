@@ -1,0 +1,71 @@
+day = 97
+title = "A sixteen-bar piece: the second half"
+minutes = 25
+gate = "road"
+
+[[step]]
+kind = "review"
+item = "day-096/road-a"
+text = "Warm up: bars 1–8 of Morning Road."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 16 stay in G position — the shift is only on the way in, after bar 8. Learn them alone, then join the halves.
+
+When you join sections, practise the **seam**: start two bars before the join and play two bars past it. Seams are where pieces break down.
+"""
+
+[[step]]
+kind = "try"
+exercise = "road-b"
+text = "Bars 9–16, hands together."
+
+[[step]]
+kind = "try"
+exercise = "road-seam"
+text = "The seam: bars 7 to 10, with the shift back down."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "road"
+text = "The whole piece."
+
+[[step]]
+kind = "timed"
+exercise = "road"
+text = "The whole piece in time."
+
+[[step]]
+kind = "review"
+item = "day-092/g-two-rh"
+text = "And G major two octaves, right hand."
+
+[[exercise]]
+id = "road-b"
+tempo = 72
+meter = [4, 4]
+right = "C5 q 4, B4 q 3, A4 q 2, G4 q 1 | B4 q 3, D5 q 5, B4 h 3 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 h 1, r h | G4 q 1, A4 q 2, B4 q 3, D5 q 5 | C5 q 4, B4 q 3, A4 q 2, G4 q 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | G4 w 1"
+chords = { key = "G", progression = "IV I V7 I I IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 80, balance = 8 }
+
+[[exercise]]
+id = "road-seam"
+tempo = 66
+meter = [4, 4]
+right = "F#5 q 3, A5 q 5, G5 q 4, F#5 q 3 | G5 h 4, r h | C5 q 4, B4 q 3, A4 q 2, G4 q 1 | B4 q 3, D5 q 5, B4 h 3"
+chords = { key = "G", progression = "V7 I IV I", hand = "left", pattern = "broken" }
+check = { window = 80 }
+
+[[exercise]]
+id = "road"
+tempo = 72
+ladder = { from = 66, to = 88, step = 4 }
+meter = [4, 4]
+right = "G4 q 1, B4 q 3, D5 q 5, B4 q 3 | C5 h 4, A4 q 2, G4 q 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | B4 h 3, r h | D5 q 1, G5 q 4, F#5 q 3, G5 q 4 | E5 q 2, G5 q 4, E5 q 2, D5 q 1 | F#5 q 3, A5 q 5, G5 q 4, F#5 q 3 | G5 h 4, r h | C5 q 4, B4 q 3, A4 q 2, G4 q 1 | B4 q 3, D5 q 5, B4 h 3 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 h 1, r h | G4 q 1, A4 q 2, B4 q 3, D5 q 5 | C5 q 4, B4 q 3, A4 q 2, G4 q 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | G4 w 1"
+chords = { key = "G", progression = "I IV V7 I I IV V7 I IV I V7 I I IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 80, balance = 8 }

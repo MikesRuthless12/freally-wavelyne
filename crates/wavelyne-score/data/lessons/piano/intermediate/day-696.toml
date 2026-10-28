@@ -1,0 +1,49 @@
+day = 696
+title = "Barcarolle: two colours"
+minutes = 25
+gate = "barc-colour696"
+
+[[step]]
+kind = "review"
+item = "day-695/jig-top695"
+text = "Warm up: the jig."
+
+[[step]]
+kind = "read"
+text = """
+The Barcarolle has two colours: the warm A♭ major of its outer sections, and the cooler F minor in the middle.
+
+Play bars 9–12 a shade softer, as if a cloud had crossed the sun. Then let bar 13 glow when A♭ comes back.
+"""
+
+[[step]]
+kind = "try"
+exercise = "barc-mid696"
+text = "Bars 9–12, softly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "barc-colour696"
+text = "The whole Barcarolle, in both colours."
+
+[[exercise]]
+id = "barc-mid696"
+tempo = 66
+meter = [6, 8]
+right = "C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e"
+left = "F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1"
+check = { window = 70, balance = 8, pedal = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "barc-colour696"
+tempo = 70
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h. | C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 65, balance = 10, pedal = "legato" }

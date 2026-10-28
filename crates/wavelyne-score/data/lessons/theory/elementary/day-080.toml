@@ -1,0 +1,78 @@
+day = 80
+title = "Checkpoint: Elementary"
+minutes = 30
+checkpoint = true
+gate = "checkpoint-80"
+
+[[step]]
+kind = "read"
+text = """
+The Elementary checkpoint, and the last Day. Everything comes back once: sevenths, slash chords, minor keys, modes, secondary dominants, pushes. Then a chart from numbers alone, and a final performance. Take your time between the parts.
+"""
+
+[[step]]
+kind = "review"
+item = "day-030/two-five-one"
+text = "The two-five-one."
+
+[[step]]
+kind = "review"
+item = "day-038/slash-walk"
+text = "Slash chords over a walking bass."
+
+[[step]]
+kind = "review"
+item = "day-045/harmonic-cadence"
+text = "The minor key's strong 3."
+
+[[step]]
+kind = "review"
+item = "day-051/dorian-vamp"
+text = "The Dorian vamp."
+
+[[step]]
+kind = "review"
+item = "day-060/five-of-five"
+text = "Five of five."
+
+[[step]]
+kind = "review"
+item = "day-062/push-split"
+text = "Pushed split bars."
+
+[[step]]
+kind = "break"
+text = "A real break: stand up, walk about, come back fresh."
+
+[[step]]
+kind = "try"
+exercise = "minor-80"
+memory = true
+text = "Sheet hidden: G minor, charted in B♭ — 6- 4 1 5, then 6- 2- 3 6-. Work out each chord before you play it."
+
+[[step]]
+kind = "chart"
+style = "neo-soul"
+seed = 80
+text = "Read this chart aloud: the key, every number, every mark. Name the home chord and any chord from outside the key."
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-80"
+text = "The performance: sixteen bars in D, start to finish — 1 3- 6- 4 | 2-7 57 1 17 | 4 4- 1 67 | 2-7 57 1 1. A borrowed chord and two secondary dominants are on the way."
+
+[[step]]
+kind = "read"
+text = """
+That's the whole journey: from a half step to a chart in any key, with sevenths, slashes, minor keys, modes, borrowed chords and pushes. From here, every song you hear is something you can take apart into numbers — and every idea you have, you can write down on one page.
+"""
+
+[[exercise]]
+id = "minor-80"
+tempo = 72
+chords = { key = "Bb", numbers = "6- 4 1 5 6- 2- 3 6-", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "checkpoint-80"
+tempo = 80
+chords = { key = "D", numbers = "1 3- 6- 4 2-7 57 1 17 4 4- 1 67 2-7 57 1 1", hand = "left", pattern = "blocked" }

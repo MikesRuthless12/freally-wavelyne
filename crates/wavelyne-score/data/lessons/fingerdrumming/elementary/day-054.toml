@@ -1,0 +1,91 @@
+day = 54
+title = "Fills with space"
+minutes = 25
+gate = "spaced-fill"
+
+[[step]]
+kind = "review"
+item = "day-053/four-bar-phrase"
+text = "Warm up: three bars of groove and a bar-long fill."
+
+[[step]]
+kind = "read"
+text = """
+A fill doesn't have to play every sixteenth. Leave some out and the fill gets a shape, a rhythm of its own, and it's easier to hear where the beat is.
+
+Today's first fill uses a **gallop**: "1 . and-a", a beat that skips the "e". Each drum gets one gallop, high to low, while the kick keeps the pulse underneath with a kick on every beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gallop-fill"
+slow = true
+view = "top"
+text = "Slowly: a gallop on each drum, the kick on every beat underneath, then the landing."
+
+[[step]]
+kind = "try"
+exercise = "gallop-fill"
+text = "At your own pace. The kick and the first note of each gallop land together."
+
+[[step]]
+kind = "timed"
+exercise = "gallop-fill"
+text = "With the click. Count “1 . and-a, 2 . and-a” and leave the “e” empty."
+
+[[step]]
+kind = "break"
+text = "Let your hands drop into your lap and wiggle your fingers loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The four-bar phrase now ends with a shorter fill full of air: the backbeat on 2 stays, then "3 . and-a" on the snare, the high tom on 4, the floor tom on its "and", and nothing on the last "a" before the crash.
+
+That empty "a" is the hardest note in the fill, because it isn't there. Hold it: count it, and land the crash after it, not instead of it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "spaced-fill"
+text = "The four-bar phrase with the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "spaced-fill"
+text = "A little faster each time you pass. Let the gaps in the fill be as exact as the notes."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Play freely for a minute and a half: three bars of any groove you know, then make up your own fill in the fourth bar, with at least one gap in it. Land each one on the crash."
+
+[[step]]
+kind = "perform"
+exercise = "spaced-fill"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's a fill with space. Tomorrow the phrase grows to eight bars, with a small fill halfway and a big one at the end.
+"""
+
+[[exercise]]
+id = "gallop-fill"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... x... x... x... | x... .... .... ....", snare = "x.xx .... .... .... | .... .... .... ....", tom1 = ".... x.xx .... .... | .... .... .... ....", tom2 = ".... .... x.xx .... | .... .... .... ....", floor = ".... .... .... x.xx | .... .... .... ....", crash = ".... .... .... .... | x... .... .... ....", sticking = "L1R2 R2 L2 L1- - - L1- - - L1- - -  L1-" }
+check = { window = 100 }
+
+[[exercise]]
+id = "spaced-fill"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... x.xx .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... x... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2 - -  L1-" }
+check = { window = 100 }

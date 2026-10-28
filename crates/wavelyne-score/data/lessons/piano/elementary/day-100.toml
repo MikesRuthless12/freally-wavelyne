@@ -1,0 +1,49 @@
+day = 100
+title = "Day 100: F major, the left hand"
+minutes = 25
+gate = "f-two-lh"
+
+[[step]]
+kind = "review"
+item = "day-099/f-two-rh"
+text = "Warm up: F major two octaves, right hand."
+
+[[step]]
+kind = "read"
+text = """
+A hundred Days. Look back at Day 1 if you like — you were finding the groups of black keys.
+
+Today, F major's left hand over two octaves. It uses the ordinary pattern, the same as C: 5–4–3–2–1, finger 3 over onto D, 2–1, finger 4 over onto G, 3–2–1, finger 3 over onto D, 2–1. The black B♭ always falls to finger 2 — let the hand sit a little further in towards the black keys so it reaches without twisting.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-two-lh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "f-two-lh"
+text = "F major two octaves, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f-two-lh"
+text = "On the ladder."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "A hundred Days deserves a treat: play anything you like from the course, from memory or from the music."
+
+[[exercise]]
+id = "f-two-lh"
+tempo = 50
+ladder = { from = 46, to = 60, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }

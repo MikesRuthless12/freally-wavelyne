@@ -1,0 +1,45 @@
+day = 707
+title = "Review: three kinds of syncopation"
+minutes = 25
+review = true
+gate = "rag707-rh"
+
+[[step]]
+kind = "read"
+text = "Review Day. This week's three syncopations — a tie across the beat, a tie across the bar line, an accent off the beat — then an old friend that uses all of them, and a first performance of the rag's right hand."
+
+[[step]]
+kind = "review"
+item = "day-701/sync701-tune"
+text = "Across the beat: the tune in A."
+
+[[step]]
+kind = "review"
+item = "day-702/ant702-tune"
+text = "Across the bar line: the tune in E."
+
+[[step]]
+kind = "review"
+item = "day-703/acc703-chop"
+text = "Off the beat: the chop."
+
+[[step]]
+kind = "break"
+text = "A short break before the older piece."
+
+[[step]]
+kind = "review"
+item = "day-251/ent"
+text = "The Entertainer. Listen for the ties across the beat — you'll hear them differently now."
+
+[[step]]
+kind = "perform"
+exercise = "rag707-rh"
+text = "A performance: Tram Stop Rag, bars 1–8, right hand. Start to finish without stopping."
+
+[[exercise]]
+id = "rag707-rh"
+tempo = 68
+meter = [2, 4]
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1"
+check = { window = 60 }

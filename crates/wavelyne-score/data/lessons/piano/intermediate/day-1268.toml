@@ -1,0 +1,75 @@
+day = 1268
+title = "Details that make a performance"
+minutes = 30
+gate = "end-ll"
+
+[[step]]
+kind = "review"
+item = "day-1267/lamp-take"
+text = "Night Window."
+
+[[step]]
+kind = "read"
+text = """
+The last weeks are for details — the things a listener notices without knowing why.
+
+In Quicksilver: the accents in the last bars really louder, and the rests after them really silent. In Last Light: the final chord held until it has faded, and your hands lifted only after. In Night Window: the last chord left to ring, like a light left on.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "end-quick"
+text = "Quicksilver's last four bars: accents, then silence."
+
+[[step]]
+kind = "perform"
+exercise = "end-ll"
+text = "Last Light's last phrase: held to nothing."
+
+[[step]]
+kind = "perform"
+exercise = "end-lamp"
+text = "Night Window's last four bars: let the last chord ring."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card40"
+text = "D major turning to F sharp minor, in three. Bar 6 has an E sharp: the leading note of F sharp minor, played on the white key F."
+
+[[exercise]]
+id = "end-quick"
+tempo = 88
+meter = [2, 4]
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "end-ll"
+tempo = 66
+meter = [3, 4]
+rit = 2
+right = "(G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 q 3 | Eb5 h. 2)"
+left = "C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 h"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "end-lamp"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "card40"
+tempo = 72
+meter = [3, 4]
+right = "F#4 q, A4 q, D5 q | C#5 q, B4 q, A4 q | G4 q, B4 q, E5 q | D5 h. | C#5 q, E5 q, A5 q | G#5 q, F#5 q, E#5 q | F#5 q, C#5 q, A4 q | F#4+A4 h."
+left = "D3+A3 h. | A2+E3 h. | E2+B2 h. | D3+F#3 h. | A2+E3 h. | C#3+G#3 h. | F#2+C#3 h. | F#2+C#3 h."
+check = { window = 90 }

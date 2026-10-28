@@ -1,0 +1,72 @@
+day = 4
+title = "Register: a space for every part"
+minutes = 30
+gate = "lift"
+
+[[step]]
+kind = "make"
+id = "as-generated"
+tool = "song"
+text = "Load today's example, a new pop song you'll keep all week. Before you change anything, save a version of it called 'As generated'."
+start = { style = "pop-2020s", seed = 4, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = """
+**Register** is how high or low a part sits. Parts in the same register cover each other up, like two people talking at once in the same voice. So give each part a band of its own: the bass low, the chords in the middle, the melody above them, and the counter in a gap of its own, above the melody or tucked in between.
+
+The most common trouble is the chords. When the top notes of a chord sit on the melody or above it, the tune gets lost inside the chord.
+"""
+
+[[step]]
+kind = "make"
+id = "look"
+tool = "song"
+text = "Open the first hook's Melody clip in the part editor and note its lowest note; then open its Chords clip and find the highest. Check confirms the first hook has melody notes."
+targets = ["melody:hook"]
+
+[[step]]
+kind = "read"
+text = """
+To make room, move a whole clip by an octave: select all its notes in the part editor and drag them down, or up, twelve semitones. The chords can usually drop an octave; the counter can go above the melody or below it, wherever there's a gap.
+
+The hooks share their clips, so an edit in one changes every hook. Here that's exactly what you want.
+"""
+
+[[step]]
+kind = "make"
+id = "space"
+tool = "song"
+text = "Give every part in the hook its own band: drop the chords an octave if their top notes reach the melody, and move the counter into a gap of its own, playing the hook after each move. Check passes once the step's minutes are spent on it."
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Let your shoulders drop and breathe out slowly, twice."
+
+[[step]]
+kind = "read"
+text = """
+Register also works across the song. A hook that sits higher than its verse feels like it has arrived somewhere, even with the same parts playing.
+
+Beside the timeline is the **hit-readiness grade**: twelve rules of thumb from the songwriter's craft, measured on the song's own notes. It is never a prediction of success. One of its checks, *Section contrast*, passes when the hook differs from the verses in at least two of three ways: how hard the notes are played, how high the melody sits on average, and how many notes there are per bar.
+
+Check describes; it never judges. If a check fails because you chose it, a hook kept low on purpose for instance, mark it *intended* and it passes.
+"""
+
+[[step]]
+kind = "make"
+id = "lift"
+tool = "song"
+text = "If the verse's melody climbs as high as the hook's, move the hook's melody up an octave, or the verse's down, until the hook holds the song's highest note. Check looks for that highest note in a hook, and for the grade's Section contrast."
+minutes = 8
+targets = ["peak:hook", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which move made the most room, and where you hear it most."
+targets = ["items:1"]

@@ -1,0 +1,79 @@
+day = 167
+title = "R&B slap"
+minutes = 25
+gate = "rnb-slap"
+
+[[step]]
+kind = "review"
+item = "day-166/disco-slap"
+text = "Warm up: the disco slap groove."
+
+[[step]]
+kind = "read"
+text = """
+Slap doesn't have to be loud and busy. In R&B and smooth pop it's played **lightly**, at a relaxed tempo, with space and slides: the thumb barely touches, the pops are soft, and the groove sits a little behind the beat.
+
+Today's figure, on **Am7**: the root slapped as a dotted eighth and a sixteenth, a rest, two soft pops up the octave, the root held, then G sliding up into A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rnb-slap-cell"
+view = "front"
+text = "The R&B figure on Am7."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-slap-cell"
+text = "In time. Light thumb, soft pops."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The progression is the one from Day 83's R&B line: **Am7, Fmaj7, Dm7, E7**, twice. The same figure moves to F on the A string's fret 8 and D at fret 5; on E7 the bar ends with B and G# leading home to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rnb-slap"
+view = "front"
+text = "The R&B slap groove."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-slap"
+text = "In time, a little faster each time you pass. Laid back."
+
+[[step]]
+kind = "perform"
+exercise = "rnb-slap"
+text = "One take, smooth and light."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 167: R&B slap. Tomorrow is the review Day for the third slap week.
+"""
+
+[[exercise]]
+id = "rnb-slap-cell"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+bass = "4:5 e. 1 T, 4:5 s 1 T, r e, 2:7 s pop, 2:5 s pop, 4:5 q 1 T, 4:3 e 1 T, 4:5 e 1 S | 4:5 e. 1 T, 4:5 s 1 T, r e, 2:7 s pop, 2:5 s pop, 4:5 q 1 T, 4:3 e 1 T, 4:5 e 1 S | 4:5 w 1 T"
+check = { window = 90 }
+
+[[exercise]]
+id = "rnb-slap"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 90, step = 2 }
+bass = "4:5 e. 1 T, 4:5 s 1 T, r e, 2:7 s pop, 2:5 s pop, 4:5 q 1 T, 4:3 e 1 T, 4:5 e 1 S | 3:8 e. 1 T, 3:8 s 1 T, r e, 1:10 s pop, 1:9 s pop, 3:8 q 1 T, 3:6 e 1 T, 3:8 e 1 S | 3:5 e. 1 T, 3:5 s 1 T, r e, 1:7 s pop, 1:5 s pop, 3:5 q 1 T, 3:3 e 1 T, 3:5 e 1 S | 3:7 e. T, 3:7 s T, r e, 1:9 s pop, 1:7 s pop, 3:7 q T, 4:7 e T, 4:4 e T | 4:5 e. 1 T, 4:5 s 1 T, r e, 2:7 s pop, 2:5 s pop, 4:5 q 1 T, 4:3 e 1 T, 4:5 e 1 S | 3:8 e. 1 T, 3:8 s 1 T, r e, 1:10 s pop, 1:9 s pop, 3:8 q 1 T, 3:6 e 1 T, 3:8 e 1 S | 3:5 e. 1 T, 3:5 s 1 T, r e, 1:7 s pop, 1:5 s pop, 3:5 q 1 T, 3:3 e 1 T, 3:5 e 1 S | 3:7 e. T, 3:7 s T, r e, 1:9 s pop, 1:7 s pop, 3:7 q T, 4:7 e T, 4:4 e T | 4:5 w T"
+check = { window = 90 }

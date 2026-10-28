@@ -1,0 +1,46 @@
+day = 195
+title = "Loud and quiet"
+minutes = 30
+gate = "rock-dynamics"
+
+[[step]]
+kind = "make"
+id = "rock-plan"
+tool = "notebook"
+minutes = 4
+text = "Give each section of your rock song an energy number from 1 to 5, as you would like it to feel."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Rock lives on the contrast between loud and quiet. A quiet verse makes a loud chorus louder; a sudden drop to one instrument before the last chorus makes the band's return hit like a wave. Plan the energy across the whole song — the readout shows it section by section — and make the drops as deliberate as the peaks.
+
+One classic shape: verse 2, chorus 3, verse 2, chorus 4, solo 4, a one-instrument drop of 1, last chorus 5.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-dynamics"
+tool = "song"
+minutes = 10
+text = "Match the energy readout to your plan as closely as part switches allow: a quiet verse, a loud chorus, and one part sitting out somewhere before it returns."
+targets = ["energy:hook:verse", "drop-out", "fours"]
+
+[[step]]
+kind = "read"
+text = """
+Play the song and watch the readout as it goes. Where the number and the feeling disagree, trust your ears, then ask why the number disagrees. Often it is the drums: they carry more energy than any other part.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-curve"
+tool = "notebook"
+minutes = 3
+text = "One line: the song's energy numbers, section by section, as they stand now."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *loud and quiet*."

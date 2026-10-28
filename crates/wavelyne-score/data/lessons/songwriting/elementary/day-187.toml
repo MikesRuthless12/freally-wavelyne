@@ -1,0 +1,36 @@
+day = 187
+title = "Finishing the R&B song"
+minutes = 30
+gate = "rnb-finish"
+
+[[step]]
+kind = "read"
+text = """
+Finishing day: every section with its words and its parts, the runs where you want them, the bridge stripped, the last chorus lifted, the vamp going round. Then the grade, check by check.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-finish"
+tool = "song"
+minutes = 12
+text = "Fill every gap, then play the song from the first bar to the last."
+targets = ["form:verse-chorus-bridge", "grade:hookStrength", "grade:melodyContour", "grade:tempo", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Melody contour often misses in R&B for a good reason: runs move in steps and repeated notes, and pushes land between the beats. Read what it found. If the runs are the cause, mark it intended; if it is a verse that sits on one note too long, give it a step or two.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-diff"
+tool = "notebook"
+minutes = 6
+text = "Open the diff between *groove* and the song now: three changes, and why you made each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*."

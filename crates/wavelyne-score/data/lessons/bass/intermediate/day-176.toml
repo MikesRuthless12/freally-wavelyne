@@ -1,0 +1,84 @@
+day = 176
+title = "Slap song one: open-E funk"
+minutes = 30
+gate = "slap-song-one"
+
+[[step]]
+kind = "review"
+item = "day-175/slap-week-four-groove"
+text = "Warm up with the groove in D."
+
+[[step]]
+kind = "read"
+text = """
+This week, three whole slap songs. The first is built on the **open-E funk** from Day 163, with a contrasting middle section:
+
+- **A section**: the two open-E bars, twice.
+- **B section**: octaves with doubled thumbs on **A**, twice, then on **B**, the last bar running chromatically down from B to F, ghost and all, into E.
+- **A section** again, and a last E.
+
+First the B section on its own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "full-one-b"
+view = "front"
+text = "The B section: octaves on A and B, and the run down."
+
+[[step]]
+kind = "timed"
+exercise = "full-one-b"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your forearm."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole song: A, B, A. The switch from the busy A section to the pumping octaves of B should feel like a door opening; the return to A like coming home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-song-one"
+view = "front"
+text = "The whole song."
+
+[[step]]
+kind = "timed"
+exercise = "slap-song-one"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slap-song-one"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the first slap song. Tomorrow, the second, in A minor.
+"""
+
+[[exercise]]
+id = "full-one-b"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop, 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop | 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop, 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop | 3:2 e T, 1:4 e pop, 3:2 s T, 3:2 s T, 1:4 e pop, 3:2 e T, 1:4 e pop, 3:2 s T, 3:2 s T, 1:4 e pop | 3:2 e T, 1:4 e pop, 3:2 e T, 1:4 e pop, 3:2 s T, 3:0 s T, 4:4 s T, 4:3 s T, 4:2 s T, 4:1 s T, 4:0 s x T, 4:1 s T | 4:0 w T"
+check = { window = 80 }
+
+[[exercise]]
+id = "slap-song-one"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop, 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop | 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop, 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop | 3:2 e T, 1:4 e pop, 3:2 s T, 3:2 s T, 1:4 e pop, 3:2 e T, 1:4 e pop, 3:2 s T, 3:2 s T, 1:4 e pop | 3:2 e T, 1:4 e pop, 3:2 e T, 1:4 e pop, 3:2 s T, 3:0 s T, 4:4 s T, 4:3 s T, 4:2 s T, 4:1 s T, 4:0 s x T, 4:1 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 q T, r q, r h"
+check = { window = 80 }

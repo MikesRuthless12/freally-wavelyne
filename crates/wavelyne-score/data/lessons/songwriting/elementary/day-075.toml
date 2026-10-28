@@ -1,0 +1,51 @@
+day = 75
+title = "Time moves"
+minutes = 30
+gate = "scene-two"
+
+[[step]]
+kind = "make"
+id = "markers"
+tool = "notebook"
+text = "Warm up: ten time markers, a line each — 'by June', 'two winters on', 'the morning after', 'when the shop shut'."
+minutes = 4
+targets = ["items:10"]
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 is scene two, and time has passed. Say so at once: a **time marker** in its first line puts the listener in the new moment before they can wonder where they are.
+
+Keep the **tense** steady — all past, or all present — unless a change marks a jump on purpose. And keep the thread with small connecting words: *then*, *so*, *but*, *still*. They're unglamorous, and they're how listeners follow a story they hear only once.
+"""
+
+[[step]]
+kind = "make"
+id = "scene-two"
+tool = "lyrics"
+text = "Write verse 2 as scene two over verse 1's tune: a time marker in the first line, the same voice and tense, and the story moving to its obstacle."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["fits", "stress:80", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Get up and walk around the room once."
+
+[[step]]
+kind = "read"
+text = "Read both verses and look only at the verbs. A verse that slips between *walks* and *walked* without meaning to blurs where we are in time."
+
+[[step]]
+kind = "make"
+id = "tense"
+tool = "lyrics"
+text = "Put every verb in both verses in one tense, unless a change marks a jump in time on purpose."
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 6 – scene two'. One line: how much time passes between scene one and scene two."
+targets = ["items:1"]

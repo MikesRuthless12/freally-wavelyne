@@ -1,0 +1,66 @@
+day = 411
+title = "G minor over two octaves"
+minutes = 25
+gate = "gm-two-ht-q"
+
+[[step]]
+kind = "review"
+item = "day-228/gm-scale-rh"
+text = "Warm up: G minor over one octave, right hand, as you first learned it."
+
+[[step]]
+kind = "review"
+item = "day-410/sw-whole"
+text = "Spinning Wheel, the whole study."
+
+[[step]]
+kind = "read"
+text = """
+**G minor** has two flats in its key signature, B♭ and E♭. In the harmonic minor its seventh note is raised to F♯ — so the scale holds two flats and a sharp at once. Listen for the wide step from E♭ up to F♯: a step and a half, the sound that gives the harmonic minor its old, faraway colour.
+
+The fingering is the familiar one: right hand 1 2 3, 1 2 3 4; left hand 5 4 3 2 1, 3 2 1.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gm-two-rh"
+text = "Right hand, two octaves."
+
+[[step]]
+kind = "try"
+exercise = "gm-two-lh"
+text = "Left hand, two octaves."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "gm-two-ht-q"
+view = "top"
+text = "Hands together, an octave apart: watch the thumbs pass under at different moments."
+
+[[step]]
+kind = "timed"
+exercise = "gm-two-ht-q"
+text = "Hands together in quarter notes, up the ladder."
+
+[[exercise]]
+id = "gm-two-rh"
+tempo = 60
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "gm-two-lh"
+tempo = 60
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "gm-two-ht-q"
+tempo = 60
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "q" }
+ladder = { from = 56, to = 72, step = 4 }
+check = { window = 80, spread = 60, touch = "legato" }

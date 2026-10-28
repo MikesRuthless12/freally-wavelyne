@@ -1,0 +1,83 @@
+day = 49
+title = "Review: grooves in eighths"
+minutes = 25
+review = true
+gate = "week-seven-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: passing notes, short and long notes, the push, reading in the fifth position, a rock riff, and syncopation. Each comes back once; then a new groove brings them together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/passing-groove"
+text = "Passing notes through Am, F, C, G."
+
+[[step]]
+kind = "review"
+item = "day-044/staccato-pop"
+text = "The short-note pop groove."
+
+[[step]]
+kind = "review"
+item = "day-045/push-groove"
+text = "Rock eighths with pushes."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up, stretch, and walk around."
+
+[[step]]
+kind = "review"
+item = "day-047/rock-riff"
+text = "The rock riff."
+
+[[step]]
+kind = "review"
+item = "day-048/pop-syncopation"
+text = "Syncopation in F."
+
+[[step]]
+kind = "read"
+text = """
+The new groove is in **E minor**, in the **seventh position**: **Em, C, G, D**. Each bar: the root on one, a rest, then eighths that walk toward the next chord, which arrives **pushed**, on the last “and” of the bar. At the end of the D bar, D, D# and E climb a half step at a time back to the start: a taste of the **chromatic** approach you'll meet properly later.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-seven-groove"
+view = "front"
+text = "Em, C, G, D: walks and pushes."
+
+[[step]]
+kind = "try"
+exercise = "week-seven-groove"
+text = "Wait mode first, for the notes and the ties."
+
+[[step]]
+kind = "timed"
+exercise = "week-seven-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-seven-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Seven weeks. Next week: more syncopation and new styles: the reggae one drop, soul's melodic lines, country walk-ups and the bossa nova.
+"""
+
+[[exercise]]
+id = "week-seven-groove"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "3:7 q, r e, 3:7 e, 3:7 e, 3:9 e, 3:10 e, 4:8 e ~ | 4:8 q, r e, 4:8 e, 4:8 e, 4:10 e, 3:7 e, 3:10 e ~ | 3:10 q, r e, 3:10 e, 3:10 e, 3:9 e, 3:7 e, 4:10 e ~ | 4:10 q, r e, 4:10 e, 4:10 e, 3:5 e, 3:6 e, 3:7 e ~ | 3:7 q, r e, 3:7 e, 3:7 e, 3:9 e, 3:10 e, 4:8 e ~ | 4:8 q, r e, 4:8 e, 4:8 e, 4:10 e, 3:7 e, 3:10 e ~ | 3:10 q, r e, 3:10 e, 3:10 e, 3:9 e, 3:7 e, 4:10 e ~ | 4:10 q, r e, 4:10 e, 4:10 e, 3:5 e, 3:6 e, 3:7 e ~ | 3:7 w"
+check = { window = 120 }

@@ -1,0 +1,88 @@
+day = 28
+title = "Review: C, G, F and the riff"
+minutes = 25
+review = true
+gate = "week-four-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought C, G and F, your first riffs, and the I–V–vi–IV loop in two keys. Today each comes back once, then the loop turned around.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/am-c-bars"
+text = "Am to C, two fingers staying down."
+
+[[step]]
+kind = "review"
+item = "day-023/g-c-bars"
+text = "G to C, the bass note first."
+
+[[step]]
+kind = "review"
+item = "day-024/low-riff"
+text = "The riff in E minor."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake out your hands and stretch your fingers wide."
+
+[[step]]
+kind = "review"
+item = "day-025/four-in-g"
+text = "I–V–vi–IV in G."
+
+[[step]]
+kind = "review"
+item = "day-026/four-in-c"
+text = "I–V–vi–IV in C, with F."
+
+[[step]]
+kind = "review"
+item = "day-027/g-riff"
+text = "The riff in G."
+
+[[step]]
+kind = "read"
+text = """
+Start the same four chords of C from a different place and the loop changes its mood. **vi–IV–I–V** — Am, F, C, G — begins on the minor chord, and sounds more wistful than I–V–vi–IV, though the chords are the same. Twice round, then a last C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-four-song"
+view = "front"
+text = "Am, F, C, G, twice round."
+
+[[step]]
+kind = "try"
+exercise = "week-four-song"
+text = "Wait mode first, to learn the new order."
+
+[[step]]
+kind = "timed"
+exercise = "week-four-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-four-song"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's four weeks. The next two Days are the Beginner section's checkpoint: tomorrow the eight chords and their changes, the day after a riff and a whole song.
+"""
+
+[[exercise]]
+id = "week-four-song"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 5:3+4:2+3:0+2:1+1:0 w 3+2+0+1+0"
+check = { window = 120 }

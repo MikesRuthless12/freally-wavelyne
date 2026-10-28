@@ -1,0 +1,83 @@
+day = 87
+title = "Brushes up to tempo"
+minutes = 25
+gate = "brush-up"
+
+[[step]]
+kind = "review"
+item = "day-086/shuffle-chorus"
+text = "Warm up: the shuffle verse, the fill, the chorus on bow and bell."
+
+[[step]]
+kind = "read"
+text = """
+Brushes again, and faster. As the tempo climbs, the left hand's sweep can't cross the whole head between two and four any more. So it gets **shorter**: small arcs near the middle of the head instead of long strokes from side to side. The right hand's taps get lighter too.
+
+On the stage the left brush's path shrinks as the music speeds up, while the right brush keeps tapping the ride's rhythm.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brush-medium"
+view = "top"
+text = "The brush pattern at a medium tempo, the feet underneath."
+
+[[step]]
+kind = "try"
+exercise = "brush-medium"
+text = "In Wait mode: short sweeps, light taps."
+
+[[step]]
+kind = "timed"
+exercise = "brush-medium"
+text = "With the click on two and four."
+
+[[step]]
+kind = "break"
+text = "Put the brushes down, let your hands hang loose, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+A drummer with brushes still talks to the band. One way is a **kick**, an accented tap from the right brush on the "let" of four that leans into the next bar, telling everyone "here comes a new phrase". Today it comes at the end of bars two and four.
+
+The tempo ladder goes up to a lively medium swing. If the sweep gets frantic, make it smaller, not faster.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brush-up"
+text = "Four bars with an accented tap leading into bars three and one."
+
+[[step]]
+kind = "timed"
+exercise = "brush-up"
+text = "Faster as you pass. Small sweeps, light taps, a clear kick."
+
+[[step]]
+kind = "perform"
+exercise = "brush-up"
+text = "One take at tempo."
+
+[[step]]
+kind = "read"
+text = """
+Brushes up to tempo. Tomorrow the rods come back, for a whole ballad with a fill.
+"""
+
+[[exercise]]
+id = "brush-medium"
+tempo = 104
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, snare = "x.. X.x x.. X.x | x.. X.x x.. X.x", pedalhat = "... x.. ... x.. | ... x.. ... x..", kick = "g.. g.. g.. g.. | g.. g.. g.. g..", sticking = "RLRRLR RLRRLR", implement = "brushes" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "brush-up"
+tempo = 120
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 104, to = 120, step = 4 }
+kit = { steps = 12, snare = "x.. X.x x.. X.x | x.. X.x x.. X.X | x.. X.x x.. X.x | x.. X.x x.. X.X", pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g..", sticking = "RLRRLR RLRRLR RLRRLR RLRRLR", implement = "brushes" }
+check = { window = 80, accents = "written" }

@@ -1,0 +1,80 @@
+day = 1148
+title = "Review: a memorised recital"
+minutes = 30
+review = true
+gate = "rec1148-bl"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the memorised recital, four pieces this time with Still Water added. Afterwards, ask yourself which piece feels most secure from memory, and which needs more landmarks.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rec1148-es"
+memory = true
+text = "Evening Song."
+
+[[step]]
+kind = "perform"
+exercise = "rec1148-wg"
+memory = true
+text = "The Winter Garden."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "rec1148-no"
+memory = true
+text = "Still Water."
+
+[[step]]
+kind = "perform"
+exercise = "rec1148-bl"
+memory = true
+text = "Blue Hour."
+
+[[exercise]]
+id = "rec1148-es"
+tempo = 69
+meter = [4, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "rec1148-wg"
+tempo = 76
+meter = [4, 4]
+rit = 2
+breathe = [8, 16]
+right = "A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, C#5 q | D5 w | C5 e, A4 e, C5 e, F5 e, A5 q >, F5 q | G5 e, E5 e, C5 e, E5 e, Bb5 q >, G5 q | A5 e, F5 e, C5 e, F5 e, A5 e, C6 e, A5 q | Bb5 e, F5 e, D5 e, F5 e, E5 e, G5 e, Bb5 q | F5 e, D5 e, A4 e, D5 e, F5 q >, A5 q | D6 e, Bb5 e, F5 e, Bb5 e, D6 q >, Bb5 q | Bb5 e, G5 e, D5 e, G5 e, Bb5 q, G5 q | A5 e, G5 e, E5 e, C#5 e, A4 q, r q | A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, G5 q | D5 w"
+left = "D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w | F2 q, F3+A3 q, C3 q, F3+A3 q | C3 q, E3+Bb3 q, G2 q, E3+Bb3 q | F2 q, F3+A3 q, C3 q, F3+A3 q | Bb2 q, D3+F3 q, C3 q, E3+Bb3 q | D3 q, F3+A3 q, A2 q, F3+A3 q | Bb2 q, D3+F3 q, F2 q, D3+F3 q | G2 q, G3+Bb3 q, D3 q, G3+Bb3 q | A2 q, C#3+G3 q, A1 q, r q | D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "rec1148-no"
+tempo = 63
+meter = [12, 8]
+rit = 2
+breathe = [4, 8]
+right = "F5 q., Ab5 q, F5 e, Db5 h. | Db5 q., Gb5 q, Bb5 e, Ab5 q., Gb5 q. | F5 q., Gb5 e, F5 e, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, C5 q. | Db5 h., Ab4 q., Db5 e, Eb5 e, F5 e | F5 q., Ab5 q, F5 e, Bb5 q., Ab5 q. | Bb5 q, Ab5 e, Gb5 q, F5 e, Eb5 q., C5 q. | Ab5 q., C6 q, Ab5 e, F5 q., Db5 q. | Gb5 q., F5 q, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, Ab5 q. | Ab5 q., F5 q, Db5 e, Bb4 q., Db5 q. | Gb5 q., F5 q, Eb5 e, C5 q., Eb5 q. | F5 s, Gb5 s, F5 s, E5 s, F5 e, Eb5 q., Db5 h. | Db5 w."
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | F2 e, C3 e, Ab3 e, C3 e, F3 e, C3 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Eb3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2+Ab2+Db3 w."
+check = { window = 60, balance = 10, dynamics = "swell" }
+
+[[exercise]]
+id = "rec1148-bl"
+tempo = 66
+meter = [4, 4]
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 60, balance = 10, pedal = "legato" }

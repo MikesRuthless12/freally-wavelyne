@@ -1,0 +1,69 @@
+day = 3
+title = "The whole note"
+minutes = 20
+gate = "three-lengths"
+
+[[step]]
+kind = "review"
+item = "day-002/halves-and-quarters"
+text = "Warm up: quarters and halves, every beat counted aloud."
+
+[[step]]
+kind = "read"
+text = """
+A **whole note** lasts four beats: a whole bar of four. Press on "one", then hold while you count "two, three, four". It is the longest note you'll meet for a while, and the hardest to be patient with.
+
+The trick is to keep counting with the same energy through a long note. The beat doesn't stop just because your finger isn't moving.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "whole-notes"
+view = "side"
+text = "One press, four beats. Listen to how long four beats really is."
+
+[[step]]
+kind = "timed"
+exercise = "whole-notes"
+text = "Whole notes and half notes. Count out loud and let the key up only as the next note begins."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, then let them drop."
+
+[[step]]
+kind = "read"
+text = """
+You now know three lengths: the quarter note (one beat), the half note (two) and the whole note (four). A half note is two quarters joined; a whole note is two halves joined. Each one is double the one before.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-lengths"
+text = "All three lengths in one line. Count along with the stage before you play."
+
+[[step]]
+kind = "timed"
+exercise = "three-lengths"
+text = "Count out loud and hold every note its full length."
+
+[[step]]
+kind = "perform"
+exercise = "three-lengths"
+text = "A whole take without stopping. The long notes are where steady players stand out."
+
+[[exercise]]
+id = "whole-notes"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "w | w | h h | w | h h | w" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "three-lengths"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q h | w | h q q | w | q q q q | h h | q q h | w" }
+check = { window = 120, held = 0.8 }

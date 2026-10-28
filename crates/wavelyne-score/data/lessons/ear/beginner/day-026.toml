@@ -1,0 +1,49 @@
+day = 26
+title = "Five-finger tunes in G"
+minutes = 20
+gate = "tune-five-g"
+
+[[step]]
+kind = "review"
+item = "day-025/third-on-e"
+text = "Warm up: major or minor on E."
+
+[[step]]
+kind = "read"
+text = """
+Five-finger tunes again, now in G position: G, A, B, C and D. The thumb is home.
+
+One thing to listen for today is **repeated notes**. A tune sometimes stays on the same note for two beats in a row, and it is easy to miss: the second note sounds like an echo of the first. When you hear no movement at all, the answer is the same key again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-five-g"
+memory = true
+text = "Listen for steps, skips and repeated notes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-five-g"
+text = "Play each tune back from home G, in time."
+
+[[step]]
+kind = "break"
+text = "Gently press your palms together for a few seconds, then let go."
+
+[[step]]
+kind = "ask"
+exercise = "clap-two-bars-more"
+text = "Two-bar rhythms: listen in two halves."
+
+[[exercise]]
+id = "tune-five-g"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 261, count = 6, bars = 1, span = 5, lengths = ["q", "h"], key = "G" }
+
+[[exercise]]
+id = "clap-two-bars-more"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 262, count = 5, rhythms = ["q q h q q h", "h e e q w", "q e e q q h h", "e e e e h q q h", "q rq q q e e e e h", "e e q h q q rh"] }

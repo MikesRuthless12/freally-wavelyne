@@ -1,0 +1,85 @@
+day = 17
+title = "The crash on one"
+minutes = 25
+gate = "crash-phrase"
+
+[[step]]
+kind = "review"
+item = "day-016/on-beat-groove"
+text = "Warm up: strong beats, light “and”s."
+
+[[step]]
+kind = "read"
+text = """
+The **crash** is the big cymbal, the loudest accent in the kit. Drummers use it to mark the start of something: the first beat of a phrase, a chorus, a new section. On beat one it takes the hat's place, sounding together with the kick.
+
+On the pads it's in the top row: the second pad in the Default layout, the top-left corner in Performance. Your right index finger reaches up for it on "one", then comes straight back down to the hats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "crash-one"
+view = "top"
+text = "Listen: the crash and the kick together on “one”, then the beat."
+
+[[step]]
+kind = "try"
+exercise = "crash-one"
+text = "Wait mode: up to the crash, back down to the hats."
+
+[[step]]
+kind = "timed"
+exercise = "crash-one"
+text = "In time: a strong crash, and the hats back in place on the “and”."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then make loose fists, three times. Then rest."
+
+[[step]]
+kind = "read"
+text = """
+A crash on every bar wears thin quickly. It means most at the start of a **phrase**, a group of bars that belong together, most often four. Today's phrase has the crash on the first beat of bar one, the backbeat accented throughout, and a pickup kick at the end of bar four leading back to the crash.
+
+Count the bars as you play: "*one*-and-two-and…", "*two*-and-two-and…", up to four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "crash-phrase"
+text = "A four-bar phrase: the crash on top, the accented backbeat, the pickup kick at the end."
+
+[[step]]
+kind = "timed"
+exercise = "crash-phrase"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "crash-phrase"
+text = "One take, counting the bars."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 17: the crash marking the top of a phrase, with the week's accents around it. Tomorrow your thumbs join in.
+"""
+
+[[exercise]]
+id = "crash-one"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x...x...", snare = "..x...x. ..x...x.", hat = ".xxxxxxx .xxxxxxx", crash = "X....... X.......", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R" }
+check = { window = 120, accents = "written" }
+
+[[exercise]]
+id = "crash-phrase"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x..x", snare = "..X...X. ..X...X. ..X...X. ..X...X.", hat = ".xxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", crash = "X....... ........ ........ ........", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR LR" }
+check = { window = 120, accents = "written" }

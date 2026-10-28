@@ -1,0 +1,53 @@
+day = 118
+title = "Rhyme's cousins"
+minutes = 30
+gate = "echoes"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a piano with one sticky key. The note that won't come back up, the felt, the dust, the tune that limps round it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Rhyme has cousins that tie a line together without rhyming.
+
+**Alliteration** repeats a first sound: *slow, slant, sliding*. **Vowel runs** repeat a vowel through a line: *the late train came again*. **Consonant echoes** repeat an end sound: *black coat, cracked step*. Each one binds words the way a chime does, but more quietly.
+
+Used once or twice, they make a line feel made. Used everywhere, they make a tongue-twister, which is sometimes exactly what a playful Verse wants.
+"""
+
+[[step]]
+kind = "make"
+id = "echoes"
+tool = "lyrics"
+minutes = 12
+start = { style = "funk", seed = 113, song = true }
+text = "Open Lyric thirteen. Give one Verse line some alliteration and another a vowel run, then run the cliché scan over the whole song until it finds nothing."
+targets = ["cliches:0", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Say a tongue-twister of your own making three times fast, then stand and stretch."
+
+[[step]]
+kind = "read"
+text = "Play the song and listen only to the sounds, not the meaning. Where do the echoes cluster? If every line is thick with them, the Hook may lose its contrast; keep the Hook plainer than the Verses."
+
+[[step]]
+kind = "make"
+id = "plain-hook"
+tool = "lyrics"
+text = "If an echo or internal rhyme has crept into the Hook, try the line without it and keep whichever version leaves the Hook more open."
+targets = ["title:first", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Echoes*. One line: which cousin of rhyme you leaned on, and where."
+targets = ["words:12"]

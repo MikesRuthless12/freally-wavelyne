@@ -1,0 +1,47 @@
+day = 1133
+title = "Mock: memorised performance"
+minutes = 25
+gate = "mock-cs"
+
+[[step]]
+kind = "read"
+text = """
+A mock performance from memory: Blue Hour and Cello Song, each once, as if for listeners. Afterwards, the three questions: what went well, what surprised you, what comes next.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "mock-bl"
+memory = true
+text = "Blue Hour from memory."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "mock-cs"
+memory = true
+text = "Cello Song from memory."
+
+[[exercise]]
+id = "mock-bl"
+tempo = 63
+meter = [4, 4]
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "mock-cs"
+tempo = 84
+meter = [3, 4]
+rit = 2
+breathe = [8]
+right = "r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+Eb4+G4 q, Bb3+Eb4+G4 q | r q, C4+Eb4+G4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+Eb4 q, A3+C4+Eb4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 h"
+left = "D2 h, G2 q | Bb2 h. | C3 h, Bb2 q | A2 q, F#2 q, D2 q | D3 h, G3 q | G3 q., F3 e, Eb3 q | Eb3 q, C3 q, A2 q | G2 h. | F2 q, Bb2 q, D3 q | Eb3 h, C3 q | D3 q., C3 e, Bb2 q | A2 q, F#2 q, D2 q | G2 q, Bb2 q, D3 q | Eb3 q, D3 q, C3 q | Bb2 q, A2 q, F#2 q | G2 h."
+check = { window = 60, balance = -8 }

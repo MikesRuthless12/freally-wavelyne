@@ -1,0 +1,31 @@
+day = 79
+title = "A character on the page"
+minutes = 25
+gate = "character"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write from inside your character's coat pocket: what's in there, what it smells of, what's been there for years without being taken out."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A character is shown by what they do and what they keep, not by adjectives. *She was kind and tired* tells; *she still lays two places for a son who hasn't rung since March* shows both at once, and starts a story too.
+
+Three things go a long way: one **habit**, one **object** they keep, and one thing they **never say**. A listener who knows those three feels they know the person.
+"""
+
+[[step]]
+kind = "make"
+id = "character"
+tool = "notebook"
+text = "Your character in six lines: a name (or none), roughly how old, one habit, one object they keep, one thing they never say, and what they want."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = "Now read your outline from yesterday with this person in it. If a detail from today changes the story, let it: the character usually knows better than the plan."

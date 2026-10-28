@@ -1,0 +1,39 @@
+day = 18
+title = "Matched phrases"
+minutes = 30
+gate = "matched"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a lunch box. The click of the catch, what's inside, the smell when it opens at noon, who packed it."
+targets = ["timer", "words:130"]
+
+[[step]]
+kind = "read"
+text = """
+Listen to a melody without words and you'll hear some bars repeat a rhythm: bar 2 answers bar 1 with the same shape, or bar 3 brings bar 1 back. Those are **matched phrases**.
+
+Matched phrases make the ear expect matched endings, so rhyming the last words of two matching bars feels right. When the melody matches and the rhyme refuses, the listener feels the gap — a pull that's useful when you want the music to keep going.
+"""
+
+[[step]]
+kind = "make"
+id = "matched"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 18, song = true }
+text = "Start a new practice song from today's example. Find the bars of the first Hook that share a rhythm, then write four lines under it and rhyme the ends of the matching bars."
+targets = ["lines:hook:4", "rhyme:perfect", "fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "refuse"
+tool = "lyrics"
+text = "Save a named version, then change the last rhyming word so it shares only its vowel with its partner (assonance). Play both versions."
+targets = ["rhyme:assonance", "fits"]
+
+[[step]]
+kind = "read"
+text = "Which ending sounds finished, and which sounds as if the song has more to say? Neither is right; each does a different job, and now you can choose between them."

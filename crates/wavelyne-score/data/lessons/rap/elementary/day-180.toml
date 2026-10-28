@@ -1,0 +1,51 @@
+day = 180
+title = "Choosing the beat"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "read"
+text = """
+Today the eight bars grow into a song. Choose its style from what this week showed you — the beat where the bars sat best, or the one that pulled them somewhere new. Both are good reasons; they lead to different songs.
+
+You can generate a song in any style in the Song view. If you'd rather not choose, today's example is a **NY drill** song: the drill bounce with a harder, cleaner snare and long sliding bass notes, at about 140.
+"""
+
+[[step]]
+kind = "make"
+id = "style-choice"
+tool = "notebook"
+text = "Write the style you choose and, in one line, why: where the bars sat best, or where they stretched."
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "flow"
+text = "Start a new song in your chosen style. Make your eight bars the first half of Verse 1 in that style's flow, write bars 9 to 16 to finish it, and tap the whole verse."
+start = { style = "ny-drill", seed = 180, song = true }
+targets = ["lines:verse:16", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "A minute away. Then read bars 8 and 9 together — the old and the new."
+
+[[step]]
+kind = "read"
+text = """
+The seam between bar 8 and bar 9 joins this week's eight bars to today's. That's exactly where block three's turn belongs — a new flow, a new angle — so the seam can become a feature rather than a join you hide.
+"""
+
+[[step]]
+kind = "make"
+id = "turn"
+tool = "flow"
+text = "Make bar 9 a clear turn: a flow change or a new angle that starts the second half on purpose. Tap bars 8 to 10."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "verse-note"
+tool = "notebook"
+text = "Save a version called 'verse one'. Write the turn you made at bar 9."
+targets = ["items:1"]

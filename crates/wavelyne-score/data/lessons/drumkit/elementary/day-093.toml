@@ -1,0 +1,91 @@
+day = 93
+title = "Two-beat fills and the second crash"
+minutes = 25
+gate = "tom-fills-two"
+
+[[step]]
+kind = "review"
+item = "day-092/tom-fills-one"
+text = "Warm up: one-beat fills on the rack toms and the floor toms."
+
+[[step]]
+kind = "read"
+text = """
+You've played **two-beat fills** in sixteenths: eight notes, hand to hand, from beat three. Now that you have four toms, eight notes is just enough to go **all the way down them**, two on each: the high tom, the second tom, the floor tom, the low floor tom.
+
+And at the bottom of the kit, on your right, is the **second crash**. A fill that ends on the floor toms has its hands already on that side, so it lands there, on the right crash, with the kick.
+"""
+
+[[step]]
+kind = "read"
+text = """
+That's the rule of thumb with two crashes: **land on the one nearest where the fill ends**. A fill that finishes up on the snare or the rack toms lands on the left crash; one that finishes on the floor toms lands on the right.
+
+On the stage the hands travel from left to right across the toms, the right hand leading each pair, and the right hand reaches straight out to the right crash for the landing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "four-toms"
+view = "top"
+text = "A bar of groove, half a bar, then two on each tom and the right crash."
+
+[[step]]
+kind = "try"
+exercise = "four-toms"
+text = "In Wait mode. High to low, right then left on each drum."
+
+[[step]]
+kind = "timed"
+exercise = "four-toms"
+text = "With the click. Keep the eight notes even as the drums change."
+
+[[step]]
+kind = "break"
+text = "Stand up, swing your arms loosely, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now a four-bar phrase with one of each. The fill in bar two is four on the snare, then two each on the rack toms: it ends up high, so it lands on the **left** crash. The fill in bar four goes down all four toms and lands on the **right** crash.
+
+The click is on beat one only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tom-fills-two"
+text = "Four bars and the landing: one fill to each crash."
+
+[[step]]
+kind = "timed"
+exercise = "tom-fills-two"
+text = "Faster as you pass. Land on the crash nearest the fill's end."
+
+[[step]]
+kind = "perform"
+exercise = "tom-fills-two"
+text = "One take, both fills, both crashes."
+
+[[step]]
+kind = "read"
+text = """
+Two-beat fills and two crashes. Tomorrow the fill takes the whole bar and lands on **both** crashes at once.
+"""
+
+[[exercise]]
+id = "four-toms"
+tempo = 76
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... xx.. .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... ..xx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x... .... | x... .... x... .... | x... .... .... ....", sticking = "----------  -----RLRLRLRL  -" }
+check = { window = 100 }
+
+[[exercise]]
+id = "tom-fills-two"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 76, to = 88, step = 4 }
+kit = { steps = 16, hat = "..x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... xxxx .... | .... x... .... x... | .... x... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... xx.. .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... ..xx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... .... ....", sticking = "----------  -----RLRLRLRL  ----------  -----RLRLRLRL  -" }
+check = { window = 80 }

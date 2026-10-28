@@ -1,0 +1,44 @@
+day = 139
+title = "Two verse twos"
+minutes = 30
+gate = "alternative"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a garden shed. The cobwebbed window, the smell of creosote and old compost, the tools nobody has touched in years, the padlock."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+When you can't tell whether a verse moves enough, don't argue with yourself; write another. Two versions of verse 2, each using a different move, saved side by side, will tell you more in one listen than an hour of thinking.
+
+Named versions make this safe. Save the verse you have, write the other, save that too, and play the song with each. The diff shows exactly what differs; your ears tell you which one the song needs.
+"""
+
+[[step]]
+kind = "make"
+id = "alternative"
+tool = "lyrics"
+minutes = 14
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and save a version. Write a second verse 2 using a different move from your list of five, and save it as its own version."
+targets = ["fits", "pov:verse:first", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Don't think about the two verses until you're back."
+
+[[step]]
+kind = "read"
+text = "Play the song through with one verse 2, then with the other. Listen to how the Hook sounds after each. Notice which one makes the Hook mean something new."
+
+[[step]]
+kind = "make"
+id = "choose"
+tool = "notebook"
+text = "One line on each verse 2: what it adds to verse 1. Then keep one, and save the song with it."
+targets = ["items:2"]

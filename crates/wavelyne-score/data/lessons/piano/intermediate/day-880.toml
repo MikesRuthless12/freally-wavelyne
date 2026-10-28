@@ -1,0 +1,59 @@
+day = 880
+title = "Listening: endings and chords"
+minutes = 25
+gate = "cad-880"
+
+[[step]]
+kind = "review"
+item = "day-879/blu-879b"
+text = "Warm up: the blues."
+
+[[step]]
+kind = "read"
+text = """
+The checkpoint has a listening part. Two skills today. First, **cadences** — how a phrase ends: finished (V to I, a perfect cadence), unfinished (stopping on V, an imperfect cadence) or a surprise (V to vi, an interrupted cadence). You hear four chords; play the bass line back, then name the ending to yourself.
+
+Second, chords: major, minor, diminished or augmented. Play the bass note, then the chord.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cad-880"
+memory = true
+text = "Listen to a phrase of four chords."
+
+[[step]]
+kind = "ask"
+exercise = "cad-880"
+text = "Play each bass line back, then name the ending: finished, unfinished or a surprise?"
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "chq-880"
+text = "Chords: the bass note, then the chord. Major, minor, diminished or augmented?"
+
+[[step]]
+kind = "perform"
+exercise = "rd-880"
+text = "Sight-reading in B flat, in three."
+
+[[exercise]]
+id = "cad-880"
+tempo = 72
+ear = { kind = "progression", key = "C", progressions = ["I IV V I", "I ii V I", "I vi IV V", "I IV V vi"], seed = 8801, count = 4 }
+
+[[exercise]]
+id = "chq-880"
+tempo = 72
+ear = { kind = "chord", qualities = ["major", "minor", "diminished", "augmented"], seed = 8802, count = 6 }
+
+[[exercise]]
+id = "rd-880"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8801 }
+check = { window = 80 }

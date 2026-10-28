@@ -1,0 +1,74 @@
+day = 26
+title = "Cadences: the amen and the surprise"
+minutes = 25
+gate = "deceptive"
+
+[[step]]
+kind = "review"
+item = "day-025/cadence-full"
+text = "Warm up: a half cadence, then a full one."
+
+[[step]]
+kind = "read"
+text = """
+Two more endings. The **plagal cadence** is 4 to 1: softer than 5 to 1, warm and settled. It's often called the *amen* ending, because hymns so often close with it.
+
+The **deceptive cadence** is 5 to 6-. The ear expects home and gets the minor stand-in instead — a little shock that keeps the song moving. It isn't wrong; it's a promise postponed.
+"""
+
+[[step]]
+kind = "try"
+exercise = "plagal"
+text = "In C: 1 4 1 4, then 6- 5 4 1. The phrase ends 4 to 1 — the amen."
+
+[[step]]
+kind = "try"
+exercise = "deceptive"
+text = "1 4 5 6-: the 5 goes to 6-, not home. Then 2- 4 5 1: this time it lands."
+
+[[step]]
+kind = "timed"
+exercise = "deceptive"
+text = "In time. Listen for the moment the 5 swerves to 6-."
+
+[[step]]
+kind = "break"
+text = "Stand, walk a few steps, and come back."
+
+[[step]]
+kind = "read"
+text = """
+A songwriting trick: put a deceptive cadence at the end of a chorus so it can go round once more. The last time through, let the 5 go home to 1, and the song ends.
+"""
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 26
+text = "Look at the last two bars of each section. Which cadence is it: 5 to 1, 4 to 1, 5 to 6-, or does it stop on the 5?"
+
+[[step]]
+kind = "try"
+exercise = "cadence-tour"
+text = "All four cadences in a row, right hand: full (5 1), plagal (4 1), deceptive (5 6-), half (1 5)."
+
+[[step]]
+kind = "timed"
+exercise = "cadence-tour"
+text = "The tour in time: two beats a chord. Name each cadence as it closes."
+
+[[exercise]]
+id = "plagal"
+tempo = 72
+chords = { key = "C", numbers = "1 4 1 4 6- 5 4 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "deceptive"
+tempo = 72
+chords = { key = "C", numbers = "1 4 5 6- 2- 4 5 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "cadence-tour"
+tempo = 66
+meter = [4, 4]
+right = "G3+B3+D4 h, G3+C4+E4 h | A3+C4+F4 h, G3+C4+E4 h | G3+B3+D4 h, A3+C4+E4 h | C4+E4+G4 h, B3+D4+G4 h"

@@ -1,0 +1,63 @@
+day = 63
+title = "Review: threes in the beat"
+minutes = 25
+review = true
+gate = "week-nine-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the beat split into three: triplets, twos and threes side by side, triplets with gaps, the click that only counts in, and triplets over a steady left hand. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-057/first-triplets"
+text = "Triplets, three even notes to a beat."
+
+[[step]]
+kind = "review"
+item = "day-058/twos-and-threes"
+text = "Twos and threes."
+
+[[step]]
+kind = "review"
+item = "day-059/triplet-rests"
+text = "Triplets with gaps."
+
+[[step]]
+kind = "review"
+item = "day-060/count-in-only"
+text = "Dotted quarters after the count-in alone."
+
+[[step]]
+kind = "review"
+item = "day-062/triplet-echo"
+text = "The two-bar triplet echo, from memory."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk around the room once, and come back to the keys."
+
+[[step]]
+kind = "read"
+text = """
+The piece is for two keys: the left hand on the beat, the right hand moving between triplets, pairs, a lilt and a dotted quarter. The click sounds only on beat one of every other bar. The left hand fills in the rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-nine-piece"
+text = "Follow both lines, counting the beat with the left hand."
+
+[[step]]
+kind = "perform"
+exercise = "week-nine-piece"
+text = "One take without stopping, the hands meeting on every beat."
+
+[[exercise]]
+id = "week-nine-piece"
+tempo = 60
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "t t t q e e q | t t t t t t h | q t rt t t t t q | e e t t t q. e | t t t e e t t t e e | rt t t rt t t h | q q t t t q | w", left = "q q q q | q q h | q q q q | q q q q | q q q q | q q h | q q q q | w", left_key = "C3" }

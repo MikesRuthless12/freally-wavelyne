@@ -1,0 +1,91 @@
+day = 8
+title = "Sixteenths and the single-stroke roll"
+minutes = 25
+gate = "single-roll"
+
+[[step]]
+kind = "review"
+item = "day-006/first-beat"
+text = "Warm up with your first beat: hats in eighths, snare on two and four, kick on one and three."
+
+[[step]]
+kind = "read"
+text = """
+So far the beat has split in two: a note on the number and a note on the "and". Today it splits in four. These are **sixteenth notes**, four to every click.
+
+Count them "**one-e-and-a**, two-e-and-a, three-e-and-a, four-e-and-a", said quickly and evenly: "one-ee-and-uh". The numbers and the "and"s are the eighths you already know; the "e" and the "a" are the new notes in between.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Single strokes in sixteenths make the **single-stroke roll**: right, left, right, left, as fast and even as you can keep it. It's the first of the **rudiments**, the short sticking patterns every drummer practises for control.
+
+Today's staircase climbs one step a bar: quarters, then eighths, then sixteenths, always hand to hand with the right on every number. As the notes get closer, the sticks rise **less**, not more. Keep them low and let them bounce.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "count-stair"
+view = "front"
+text = "Quarters, eighths, then two bars of sixteenths: the sticks rising less as the notes get closer."
+
+[[step]]
+kind = "try"
+exercise = "count-stair"
+text = "Wait mode: follow the sticking, saying “one-e-and-a” when the sixteenths start."
+
+[[step]]
+kind = "timed"
+exercise = "count-stair"
+text = "In time, counting out loud: “one, two”, then “one-and”, then “one-e-and-a”."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and let your hands hang loose by your sides for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Listen for an even stream: four notes to every click, all alike. If you hear a limp, long-short, long-short, one hand is lagging behind the other. Usually it's the left. Slow down until the limp goes, then build back up.
+
+Watch the drummer's sticks on the stage: both rise to the same small height, and the right lands exactly on the click.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "single-roll"
+text = "Four bars of the single-stroke roll in sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "single-roll"
+text = "Four bars of sixteenths, a little faster each time you pass. Low sticks, even notes."
+
+[[step]]
+kind = "perform"
+exercise = "single-roll"
+text = "One take, start to finish. Say “one-e-and-a” under your breath the whole way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 8: sixteenth notes, counted and played, and your first rudiment. Tomorrow, the second: two strokes from each hand.
+"""
+
+[[exercise]]
+id = "count-stair"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, snare = "x... x... x... x... | x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL  RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "single-roll"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 68, step = 4 }
+kit = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL" }
+check = { window = 120 }

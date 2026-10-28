@@ -1,0 +1,72 @@
+day = 676
+title = "The block's technique, performed"
+minutes = 25
+gate = "t676-csm"
+
+[[step]]
+kind = "review"
+item = "day-675/chain675b"
+text = "Warm up: the flat-key cadences."
+
+[[step]]
+kind = "read"
+text = "Everything new in this block's technique, each once at ♩ = 76, as a performance: no stops, no second goes."
+
+[[step]]
+kind = "perform"
+exercise = "t676-e"
+text = "E major, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "t676-ab"
+text = "A♭ major, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "t676-csm"
+text = "C♯ harmonic minor, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "t676-fm"
+text = "F harmonic minor, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "t676-con-e"
+text = "E major in contrary motion."
+
+[[exercise]]
+id = "t676-e"
+tempo = 76
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t676-ab"
+tempo = 76
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t676-csm"
+tempo = 76
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t676-fm"
+tempo = 76
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t676-con-e"
+tempo = 72
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

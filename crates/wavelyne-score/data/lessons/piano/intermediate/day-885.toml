@@ -1,0 +1,75 @@
+day = 885
+title = "Night Bus Blues from memory"
+minutes = 25
+gate = "blu-885b"
+
+[[step]]
+kind = "review"
+item = "day-884/lan-884"
+text = "Warm up: Lantern Song from memory."
+
+[[step]]
+kind = "read"
+text = """
+A blues is the easiest piece of all to remember, because the form is the map: F, B flat, F, F — B flat, B flat, F, F — C, B flat, F, and the end. The riff simply moves with the chords.
+
+Say the chord names as you play the first eight bars, then play all twelve without the music. Afterwards, echo some short melodies by ear.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blu-885"
+memory = true
+text = "Bars 1–8 from memory."
+
+[[step]]
+kind = "timed"
+exercise = "blu-885b"
+memory = true
+text = "All twelve bars from memory, in time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "mel-885"
+text = "Echo: listen to two bars, then play them back. The first note of each bar is shown."
+
+[[step]]
+kind = "perform"
+exercise = "rd-885"
+text = "Sight-reading in G minor."
+
+[[exercise]]
+id = "blu-885"
+tempo = 100
+meter = [4, 4]
+swing = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "blu-885b"
+tempo = 100
+meter = [4, 4]
+ladder = { from = 100, to = 108, step = 4 }
+swing = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1 | r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 60 }
+
+[[exercise]]
+id = "mel-885"
+tempo = 72
+given = "first"
+ear = { kind = "melody", key = "G", bars = 2, span = 6, lengths = ["q", "e", "h"], seed = 8851, count = 3 }
+
+[[exercise]]
+id = "rd-885"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8852 }
+check = { window = 80 }

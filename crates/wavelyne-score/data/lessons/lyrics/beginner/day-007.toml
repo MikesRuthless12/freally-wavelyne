@@ -1,0 +1,55 @@
+day = 7
+title = "Review: a mini-lyric"
+minutes = 30
+review = true
+gate = "mini-lyric"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: lighter, and just as important. Today you put the week together into your first **mini-lyric** — a four-line verse and a four-line chorus, set to a melody, made from words you've already written.
+"""
+
+[[step]]
+kind = "review"
+item = "day-002/spoken-line"
+text = "Warm up: tap *I left the keys beside the door* and say it with the taps."
+
+[[step]]
+kind = "make"
+id = "pick"
+tool = "notebook"
+text = "Read back your object writing from Days 1 to 6 and copy out eight phrases that still catch your ear, one to a line."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Choose one phrase as the seed. A verse shows the details: what's there, what's happening. A chorus says the feeling plainly and carries the **title**, the few words the listener will remember the song by. Type your title into the words box's title field.
+"""
+
+[[step]]
+kind = "make"
+id = "mini-lyric"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 7, song = true }
+text = "Four lines under the first Verse and four under the first Hook, with the title in the Hook. Play it back and watch each syllable light up under its note."
+targets = ["lines:verse:4", "lines:hook:4", "title:hook", "fits", "stress:70"]
+
+[[step]]
+kind = "read"
+text = "Read the check's notes one at a time; each says where it found something. Start with the note you agree with most."
+
+[[step]]
+kind = "make"
+id = "rewrite"
+tool = "lyrics"
+text = "Rewrite one line — the one a note named, or the one you like least — and check again."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version called *Mini-lyric*. Then one line here: what you changed in the rewrite, and why."
+targets = ["words:10"]

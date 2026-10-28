@@ -1,0 +1,71 @@
+day = 87
+title = "Both hands in F"
+minutes = 25
+gate = "f-both-read"
+
+[[step]]
+kind = "review"
+item = "day-086/inversions-lh"
+text = "Warm up: chords with a gap."
+
+[[step]]
+kind = "read"
+text = """
+The left hand has been reading in F on its own. Now both hands read in F together. The key signature sits on both staves, and it rules both: B♭ in the treble, B♭ in the bass.
+
+The usual slip is to remember the flat in one hand and forget it in the other. In your look, find every B in both staves before you start.
+"""
+
+[[step]]
+kind = "try"
+exercise = "f-both-read"
+text = "Both hands in F, with B♭s in each. Read slowly; check every B."
+
+[[step]]
+kind = "timed"
+exercise = "f-both-read"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "perform"
+exercise = "f-both-sight"
+text = "Fresh reading for both hands in F. The look: the flat, each hand's first note, the hardest bar."
+
+[[step]]
+kind = "perform"
+exercise = "f-both-sight-2"
+text = "Another, both hands in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand alone."
+
+[[exercise]]
+id = "f-both-read"
+tempo = 72
+meter = [4, 4]
+right = "C5 q 5, Bb4 q 4, A4 q 3, G4 q 2 | A4 h 3, F4 h 1 | G4 q 2, A4 e 3, Bb4 e 4, C5 q 5, Bb4 q 4 | A4 w 3 | Bb4 q 4, A4 q 3, G4 q 2, Bb4 q 4 | A4 q 3, G4 q 2, F4 h 1"
+left = "F3 q 5, A3 q 3, C4 q 1, A3 q 3 | F3 q 5, C3 q 5, F3 h 5 | Bb2 q 5, D3 q 3, F3 q 1, D3 q 3 | F3 q 1, C3 q 4, A2 q 5, C3 q 4 | Bb2 h 5, C3 h 4 | F2 w 5"
+
+[[exercise]]
+id = "f-both-sight"
+tempo = 69
+read = { hand = "both", position = "F", bars = 4, lengths = ["q", "h", "e"], seed = 873 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "f-both-sight-2"
+tempo = 69
+read = { hand = "both", position = "F", bars = 6, lengths = ["q", "h", "e"], seed = 874 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 871 }
+check = { notes = 0.85, window = 100 }

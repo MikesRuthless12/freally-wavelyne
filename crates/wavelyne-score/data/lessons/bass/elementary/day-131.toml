@@ -1,0 +1,87 @@
+day = 131
+title = "A melody on the bass: Greensleeves"
+minutes = 25
+gate = "greensleeves"
+
+[[step]]
+kind = "review"
+item = "day-130/read-g-major"
+text = "Warm up: the G major reading line."
+
+[[step]]
+kind = "read"
+text = """
+The bass can sing a melody too, in its upper register. Today, a tune more than four hundred years old: **Greensleeves**, in **A minor**, in three-four.
+
+First its bass line, the way you'd accompany it: **Am, G, Am, E**, and again, a root held for two beats and the fifth on three.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-roots"
+view = "front"
+text = "The accompaniment: roots and fifths in three."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-roots"
+text = "In time, counting “one, two, three”."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and hum the tune, if you know it."
+
+[[step]]
+kind = "read"
+text = """
+Now the melody itself, on the D and G strings between frets 4 and 11. It starts with a **pickup**, one beat before the first bar. Its rhythm swings between half notes and a lilting dotted quarter and eighth. Two notes are raised in places, F# and G#, borrowed from A minor's other forms: they give the tune its old, modal colour.
+
+Play it like a singer: smooth, joined, each phrase rising and falling.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves"
+view = "side"
+text = "Greensleeves on the bass."
+
+[[step]]
+kind = "try"
+exercise = "greensleeves"
+text = "Wait mode first, to learn the notes."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "greensleeves"
+text = "One take, singing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 131: a melody on the bass. Tomorrow you design your own lines over a cycle of chords.
+"""
+
+[[exercise]]
+id = "greensleeves-roots"
+tempo = 96
+meter = [3, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 h, 3:7 q | 4:3 h, 3:5 q | 4:5 h, 3:7 q | 3:7 h, 4:7 q | 4:5 h, 3:7 q | 4:3 h, 3:5 q | 4:5 h, 3:7 q | 4:5 h."
+check = { window = 90 }
+
+[[exercise]]
+id = "greensleeves"
+tempo = 96
+meter = [3, 4]
+pickup = 1
+click = "all"
+picking = "fingerBass"
+ladder = { from = 88, to = 112, step = 4 }
+bass = "2:7 q | 1:5 h, 1:7 q | 1:9 q., 1:11 e, 1:9 q | 1:7 h, 2:9 q | 2:5 q., 2:7 e, 2:9 q | 1:5 h, 2:7 q | 2:7 q., 2:6 e, 2:7 q | 2:9 h, 2:6 q | 3:7 h, 2:7 q | 1:5 h, 1:7 q | 1:9 q., 1:11 e, 1:9 q | 1:7 h, 2:9 q | 2:5 q., 2:7 e, 2:9 q | 1:5 q., 2:9 e, 2:7 q | 2:6 q., 2:4 e, 2:6 q | 2:7 h."
+check = { window = 90 }

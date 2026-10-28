@@ -1,0 +1,46 @@
+day = 160
+title = "Chromatic steps in music"
+minutes = 25
+gate = "chromatic-both"
+
+[[step]]
+kind = "review"
+item = "day-159/son-b"
+text = "Warm up: the sonatina's middle section."
+
+[[step]]
+kind = "read"
+text = """
+Chromatic notes turn up in tunes as **passing notes** — sliding between two notes of the scale — and the fingering is the chromatic scale's: 3 on the black key, the thumb on its white neighbour.
+
+Then both hands' chromatic scales, one after the other.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chromatic-tune"
+text = "A tune with chromatic passing notes."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-both"
+text = "The chromatic scale, right hand, then left."
+
+[[exercise]]
+id = "chromatic-tune"
+tempo = 72
+meter = [4, 4]
+right = "E5 q 3, D#5 q 2, E5 h 3 | G5 q 5, F#5 q 4, G5 h 5 | F5 q 4, E5 q 3, D#5 q 2, E5 q 3 | C5 w 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "chromatic-both"
+tempo = 66
+meter = [4, 4]
+right = "C4 e 1, C#4 e 3, D4 e 1, D#4 e 3, E4 e 1, F4 e 2, F#4 e 3, G4 e 1 | G#4 e 3, A4 e 1, A#4 e 3, B4 e 1, C5 h 2 | r w | r w"
+left = "r w | r w | C3 e 1, C#3 e 3, D3 e 1, D#3 e 3, E3 e 2, F3 e 1, F#3 e 3, G3 e 1 | G#3 e 3, A3 e 1, A#3 e 3, B3 e 2, C4 h 1"
+check = { window = 80, touch = "legato" }

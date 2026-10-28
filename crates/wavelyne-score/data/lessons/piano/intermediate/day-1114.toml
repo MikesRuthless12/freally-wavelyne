@@ -1,0 +1,65 @@
+day = 1114
+title = "Memory: Still Water, first half"
+minutes = 25
+gate = "m-no8"
+
+[[step]]
+kind = "review"
+item = "day-1113/rev1113"
+text = "Warm up: Evening Song from memory."
+
+[[step]]
+kind = "read"
+text = """
+Next, the nocturne from memory. Its left hand is easy to remember once you understand it: each wave is simply the chord, spread out. So learn the harmonies first — D♭, G♭, E♭ minor seven and A♭ seven, D♭ — and the waves will follow.
+
+**Mental practice** helps too: away from the piano, play the music in your head and see your hands on the keys. Today, before each take, play the bars through in your mind first.
+"""
+
+[[step]]
+kind = "try"
+exercise = "m-no1"
+memory = true
+text = "Bars 1–4 from memory."
+
+[[step]]
+kind = "try"
+exercise = "m-no2"
+memory = true
+text = "Bars 5–8 from memory."
+
+[[step]]
+kind = "break"
+text = "A short break. Eyes closed, play bars 1–8 in your head."
+
+[[step]]
+kind = "timed"
+exercise = "m-no8"
+memory = true
+text = "Bars 1–8 from memory, in time."
+
+[[exercise]]
+id = "m-no1"
+tempo = 60
+meter = [12, 8]
+right = "F5 q., Ab5 q, F5 e, Db5 h. | Db5 q., Gb5 q, Bb5 e, Ab5 q., Gb5 q. | F5 q., Gb5 e, F5 e, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, C5 q. | Db5 h., Ab4 q., Db5 e, Eb5 e, F5 e"
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e"
+check = { window = 70 }
+
+[[exercise]]
+id = "m-no2"
+tempo = 60
+meter = [12, 8]
+right = "F5 q., Ab5 q, F5 e, Bb5 q., Ab5 q. | Bb5 q, Ab5 e, Gb5 q, F5 e, Eb5 q., C5 q. | Ab5 q., C6 q, Ab5 e, F5 q., Db5 q. | Gb5 q., F5 q, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, Ab5 q."
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | F2 e, C3 e, Ab3 e, C3 e, F3 e, C3 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e"
+check = { window = 70 }
+
+[[exercise]]
+id = "m-no8"
+tempo = 60
+meter = [12, 8]
+rit = 1
+breathe = [4]
+right = "F5 q., Ab5 q, F5 e, Db5 h. | Db5 q., Gb5 q, Bb5 e, Ab5 q., Gb5 q. | F5 q., Gb5 e, F5 e, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, C5 q. | Db5 h., Ab4 q., Db5 e, Eb5 e, F5 e | F5 q., Ab5 q, F5 e, Bb5 q., Ab5 q. | Bb5 q, Ab5 e, Gb5 q, F5 e, Eb5 q., C5 q. | Ab5 q., C6 q, Ab5 e, F5 q., Db5 q. | Gb5 q., F5 q, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, Ab5 q."
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | F2 e, C3 e, Ab3 e, C3 e, F3 e, C3 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e"
+check = { window = 70, balance = 10 }

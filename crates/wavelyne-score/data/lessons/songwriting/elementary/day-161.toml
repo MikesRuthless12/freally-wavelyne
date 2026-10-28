@@ -1,0 +1,37 @@
+day = 161
+title = "Review: the story so far"
+minutes = 25
+review = true
+gate = "cty-week1"
+
+[[step]]
+kind = "read"
+text = "Review Day. This week the country song got its plot, its details, its payoff, its time jump and its turn. Play it through, then tell the story back to yourself in plain words."
+
+[[step]]
+kind = "make"
+id = "cty-week1"
+tool = "song"
+minutes = 9
+text = "Play the song from the top through the bridge and the last chorus."
+targets = ["form:verse-chorus-bridge", "title:last", "grade:contrast", "fits"]
+
+[[step]]
+kind = "make"
+id = "cty-week1-line"
+tool = "lyrics"
+minutes = 6
+text = "Find one line that tells instead of shows, and give it something to point at."
+targets = ["cliches:0", "fits"]
+
+[[step]]
+kind = "make"
+id = "cty-week1-story"
+tool = "notebook"
+minutes = 4
+text = "The story in three lines, as the song now tells it."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Next week: melodies that tell the story, a last verse, a tag, and finishing the country song."

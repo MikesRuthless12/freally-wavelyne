@@ -1,0 +1,94 @@
+day = 11
+title = "Waltzing with rests"
+minutes = 25
+gate = "waltz-rests"
+
+[[step]]
+kind = "review"
+item = "day-010/waltz-three"
+text = "Warm up: yesterday's waltz, every bar counted “one, two, three”."
+
+[[step]]
+kind = "read"
+text = """
+A waltz has a famous shape: a deep note on beat one, then two light ones, "*oom*, pah, pah". Today you play each part of that on its own, using rests for the beats you leave out.
+
+First only the "oom": play on "one", rest on "two" and "three". Then only the "pah, pah": rest on "one", play on "two" and "three". That second one asks you to start a bar with silence, so count the "one" out loud, firmly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "oom-only"
+text = "Beat one alone in every bar. Count the two silent beats with the stage."
+
+[[step]]
+kind = "timed"
+exercise = "oom-only"
+text = "Play on “one”, then let the key up and count “two, three” before the next note."
+
+[[step]]
+kind = "timed"
+exercise = "pah-pah"
+text = "Now the other half: silent on “one”, play on “two” and “three”. Say the “one” firmly."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms out wide, and sit back down."
+
+[[step]]
+kind = "watch"
+exercise = "waltz-rests"
+text = "Eight bars of waltz rhythms, with rests on different beats."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-rests"
+text = "Count every beat, played or silent, and come in exactly on time after each rest."
+
+[[step]]
+kind = "read"
+text = """
+In three, the click's second stage sounds on every beat except the first: on "two" and "three". You supply "one", the strongest beat, yourself.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "waltz-two-four"
+text = "Yesterday's waltz with the click on two and three. Your “one” starts every bar."
+
+[[step]]
+kind = "perform"
+exercise = "waltz-rests"
+text = "Today's waltz in one take, without stopping."
+
+[[exercise]]
+id = "oom-only"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q rq rq | q rq rq | q rq rq | q rq rq" }
+check = { window = 120 }
+
+[[exercise]]
+id = "pah-pah"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "rq q q | rq q q | rq q q | rq q q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "waltz-rests"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q rq rq | rq q q | q q q | h rq | q rq q | rq q q | h q | q rq rq" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "waltz-two-four"
+tempo = 80
+meter = [3, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q q | h q | q q q | q h | h q | q rq q | h q | h rq" }
+check = { window = 120, held = 0.8 }

@@ -1,0 +1,79 @@
+day = 12
+title = "The 6- chord"
+minutes = 25
+gate = "one-six-four-five"
+
+[[step]]
+kind = "review"
+item = "day-011/one-four-five-g"
+text = "Warm up: 1 4 5 1 in G."
+
+[[step]]
+kind = "read"
+text = """
+A key has minor chords too. The triad on 6 is minor: in C, A–C–E, A minor. A Nashville chart writes it **6-**, and the minus sign simply means minor. (Some charts write 6m; it's the same chord.) The key's other two minor chords are 2- and 3-; you'll meet them properly soon.
+
+The 6- shares two notes with the 1 chord: C and E. That's why it can stand in for home, with a sadder face.
+"""
+
+[[step]]
+kind = "try"
+exercise = "one-to-six"
+text = "Right hand: the 1 chord, then the 6- chord. Only one note moves, from G up to A; the other two are shared."
+
+[[step]]
+kind = "try"
+exercise = "one-six-four-five"
+text = "Left hand: 1 6- 4 5 in C — C, A minor, F, G."
+
+[[step]]
+kind = "timed"
+exercise = "one-six-four-five"
+text = "In time. The 5 at the end wants to go somewhere; let it ring and hear it ask."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+In G major, 6 is E, so the 6- is E minor. In F major it's D minor. Count to 6, build a minor triad, and you're there.
+"""
+
+[[step]]
+kind = "try"
+exercise = "one-six-four-five-g"
+text = "1 6- 4 5 in G: G, E minor, C, D."
+
+[[step]]
+kind = "ask"
+exercise = "progression-ear"
+text = "The stage plays 1 6- 4 5 or 1 4 5 1 in C. Play back the bass notes you hear: the roots of the chords."
+
+[[step]]
+kind = "read"
+text = """
+1 4 5 and 6-: four chords, and between them they cover a great deal of popular music. Tomorrow, what each one is *for*.
+"""
+
+[[exercise]]
+id = "one-to-six"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | C4+E4+A4 w 1+2+5 | C4+E4+G4 w 1+3+5 | C4+E4+A4 w 1+2+5"
+
+[[exercise]]
+id = "one-six-four-five"
+tempo = 66
+chords = { key = "C", numbers = "1 6- 4 5", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "one-six-four-five-g"
+tempo = 66
+chords = { key = "G", numbers = "1 6- 4 5", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "progression-ear"
+tempo = 72
+ear = { kind = "progression", progressions = ["I vi IV V", "I IV V I"], key = "C", seed = 12, count = 4 }

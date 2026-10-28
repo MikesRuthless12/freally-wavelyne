@@ -1,0 +1,46 @@
+day = 90
+title = "The element ceiling"
+minutes = 25
+gate = "ceiling"
+
+[[step]]
+kind = "read"
+text = """
+Back to an idea from the Beginner section. An **element** is one rhythm in the arrangement; two parts sharing a rhythm count once. About four elements at once is the most a listener can follow, and three is often best.
+
+In a trap beat, count carefully. The 808 that follows the kick moves with it, so together they count once. The rolling hi-hats have a rhythm of their own and count on their own. The riff, the counter and the voice each count too.
+"""
+
+[[step]]
+kind = "make"
+id = "count"
+tool = "notebook"
+text = "Carry on with your trap beat and count the elements in each section: one line per section, counting doubled parts once."
+minutes = 6
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "ceiling"
+tool = "song"
+text = "Where a section has five elements competing, merge two (let one follow the other's rhythm) or switch one off. Check allows at most four parts in each hook, and wants the hook above verse 1 in energy."
+start = { style = "trap", seed = 85, song = true }
+minutes = 10
+targets = ["parts:hook:4", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists."
+
+[[step]]
+kind = "read"
+text = """
+After a cut, the readout may fall a step while your ear hears more. Fewer elements means each one is heard clearly. Play the section before and after, and decide by listening which version carries your plan.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Ceiling'. One line: which element did you cut or merge, and what came forward when it went?"
+targets = ["items:1"]

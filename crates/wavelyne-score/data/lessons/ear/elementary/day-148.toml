@@ -1,0 +1,56 @@
+day = 148
+title = "A practice round: progressions, tunes and rhythms"
+minutes = 25
+gate = "round-tune"
+
+[[step]]
+kind = "read"
+text = """
+The second half of the practice round: progressions in major and minor, a long tune and two-bar rhythms. As before, it's a rehearsal — take each question calmly and notice what makes you hesitate.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "round-prog-major"
+text = "Progressions and endings in C: play each bass line back."
+
+[[step]]
+kind = "ask"
+exercise = "round-prog-minor"
+text = "Progressions and endings in A minor: play each bass line back."
+
+[[step]]
+kind = "break"
+text = "A real break: stand, stretch, and give your ears a minute of quiet."
+
+[[step]]
+kind = "ask"
+exercise = "round-rhythm"
+text = "Two-bar rhythms with everything in."
+
+[[step]]
+kind = "ask"
+exercise = "round-tune"
+text = "Four-bar tunes in C across the octave. The first note of each bar is lit."
+
+[[exercise]]
+id = "round-prog-major"
+tempo = 72
+ear = { kind = "progression", seed = 1481, count = 4, progressions = ["I IV V I", "I vi IV I", "I IV I V", "I IV V vi", "I vi IV V", "I V vi IV", "ii V I"] }
+
+[[exercise]]
+id = "round-prog-minor"
+tempo = 72
+ear = { kind = "progression", seed = 1482, count = 4, key = "Am", progressions = ["i iv V i", "i VI iv V", "i iv i V", "i iv V VI", "i iv VI V"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "round-rhythm"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1483, count = 5, rhythms = ["q. e e. s q h q q", "e q e q q e q e h", "s s e e s s q q q. e h", "re e q q e e h q q", "s e s q e q e s e s s e s h", "q s e s q q w"] }
+
+[[exercise]]
+id = "round-tune"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1484, count = 3, bars = 4, span = 8, lengths = ["q", "e", "h"] }

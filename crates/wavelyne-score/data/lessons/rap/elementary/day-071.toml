@@ -1,0 +1,58 @@
+day = 71
+title = "A story in bars"
+minutes = 30
+gate = "story-open"
+
+[[step]]
+kind = "read"
+text = """
+Song 5 tells a **story**. A storytelling verse has the same parts as any story: someone, somewhere, at some time; something that goes wrong; and something that changes because of it. What makes it rap is that the story moves in bars, and its turns land where the bars land.
+
+Tell it in **scenes**, not summaries. *Jo had a hard life* is a summary. *Jo runs a stall at the end of the row, up at four in the dark* is a scene: a person, a place and a moment you can see.
+
+Song 5 is set over **g-funk**: around 95 beats a minute, a hard backbeat on two and four, a high synth line and a bass that slide between notes. It is laid back, and laid-back beats leave room for a story.
+
+*JO runs a STALL at the END of the ROW*
+*UP at FOUR in the DARK when the VANS come SLOW*
+"""
+
+[[step]]
+kind = "make"
+id = "story-map"
+tool = "notebook"
+text = "Map Song 5's story in five lines: who, where, when, what goes wrong, and how it ends (or might end)."
+targets = ["items:5"]
+
+[[step]]
+kind = "watch"
+exercise = "scene-set"
+text = "The opening scene: a stall at the end of the row, and the vans coming slow."
+
+[[step]]
+kind = "timed"
+exercise = "scene-set"
+text = "Tap it with the click on two and four; let it sit back a little."
+
+[[step]]
+kind = "make"
+id = "story-open"
+tool = "flow"
+text = "Start Song 5 by asking for today's example, a generated g-funk song, then write bars 1 to 4 of its first verse as a scene: who, where and when; tap them in."
+start = { style = "g-funk", seed = 71, song = true }
+targets = ["lines:verse:4", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Stand up and let the g-funk beat play while you stretch."
+
+[[step]]
+kind = "read"
+text = """
+Read the four bars and ask: could a listener draw this? If they could not say where the character is standing, add one concrete thing they would see. Save a version called *Song 5, opening*.
+"""
+
+[[exercise]]
+id = "scene-set"
+tempo = 95
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e s s q | s s e s s e s s s s q" }

@@ -1,0 +1,79 @@
+day = 13
+title = "Home, away and back again"
+minutes = 25
+gate = "home-away-melody"
+
+[[step]]
+kind = "review"
+item = "day-012/one-six-four-five"
+text = "Warm up: 1 6- 4 5 in C."
+
+[[step]]
+kind = "read"
+text = """
+Chords have jobs. The **1** is home: rest, arrival. The **4** steps away: open, moving, not yet tense. The **5** brings tension: it wants to go home. So 1 4 5 1 is a tiny story — home, away, tension, home.
+
+Why does the 5 pull so hard? The G chord holds B, the 7 of C's scale. You felt on Day 5 how 7 leans up to 1. When the 5 chord moves to 1, that B rises a half step to C, and the ear hears it as arrival.
+"""
+
+[[step]]
+kind = "try"
+exercise = "five-one-pull"
+text = "Right hand: 5 to 1, then 4 to 1, then 5 to 1 again. In each 5 chord, B is the bottom note: feel it rise to C."
+
+[[step]]
+kind = "read"
+text = """
+A melody can be made from the chords' own notes. Over the 1, use C, E and G; over the 4, F, A and C; over the 5, G, B and D. Every note fits, because it *is* the chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "home-away-melody"
+text = "The stage plays 1 4 5 1; you play a tune built from each chord's notes. Go slowly — the stage waits for you."
+
+[[step]]
+kind = "timed"
+exercise = "home-away-melody"
+text = "In time with the chords. The B in bar three is the 7 that leads you home."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders, loosen your wrists, and come back."
+
+[[step]]
+kind = "read"
+text = """
+Now you play both: the chords in the left hand, the tune in the right. Wait mode waits for both hands, so take it as slowly as you need.
+"""
+
+[[step]]
+kind = "try"
+exercise = "home-away-both"
+text = "Both hands: the left on 1 4 5 1, the right on the tune above."
+
+[[step]]
+kind = "read"
+text = """
+Home, away, tension, home. Every progression you meet from now on is some version of that journey — sometimes direct, sometimes with a detour.
+"""
+
+[[exercise]]
+id = "five-one-pull"
+tempo = 60
+meter = [4, 4]
+right = "B3+D4+G4 h 1+2+5, C4+E4+G4 h 1+3+5 | C4+F4+A4 h 1+3+5, C4+E4+G4 h 1+3+5 | B3+D4+G4 h 1+2+5, C4+E4+G4 h 1+3+5 | C4+E4+G4 w 1+3+5"
+
+[[exercise]]
+id = "home-away-melody"
+tempo = 72
+along = "left"
+right = "E4 q, G4 q, E4 q, C4 q | F4 q, A4 q, F4 q, C4 q | D4 q, G4 q, B3 q, D4 q | C4 w"
+chords = { key = "C", numbers = "1 4 5 1", hand = "left", pattern = "blocked" }
+check = { hand = "right" }
+
+[[exercise]]
+id = "home-away-both"
+tempo = 66
+right = "E4 q, G4 q, E4 q, C4 q | F4 q, A4 q, F4 q, C4 q | D4 q, G4 q, B3 q, D4 q | C4 w"
+chords = { key = "C", numbers = "1 4 5 1", hand = "left", pattern = "blocked" }

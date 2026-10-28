@@ -1,0 +1,57 @@
+day = 195
+title = "A full practice"
+minutes = 25
+gate = "sight-g1-mixed"
+
+[[step]]
+kind = "review"
+item = "day-187/danny-rit"
+text = "Warm up: Danny Boy."
+
+[[step]]
+kind = "read"
+text = "A Day that looks like the checkpoint will: a scale, a piece, sight-reading and ears — at your own pace."
+
+[[step]]
+kind = "review"
+item = "day-107/am-two-lh"
+text = "A harmonic minor, two octaves, left hand."
+
+[[step]]
+kind = "review"
+item = "day-147/bourree"
+text = "The Bourrée."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "sight-g1-mixed"
+text = "Sight-reading: six bars in three."
+
+[[step]]
+kind = "watch"
+exercise = "echo-g1"
+memory = true
+text = "Ears: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo-g1"
+memory = true
+text = "Play it back."
+
+[[exercise]]
+id = "sight-g1-mixed"
+tempo = 63
+meter = [3, 4]
+read = { hand = "left", position = "G", bars = 6, lengths = ["q", "h", "h."], seed = 1951 }
+check = { window = 100 }
+
+[[exercise]]
+id = "echo-g1"
+tempo = 66
+read = { hand = "right", position = "G", bars = 2, lengths = ["q", "h"], seed = 1952 }
+check = { window = 200 }

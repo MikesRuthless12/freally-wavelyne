@@ -1,0 +1,49 @@
+day = 244
+title = "Every scale, hands together"
+minutes = 25
+gate = "all-ht"
+
+[[step]]
+kind = "review"
+item = "day-243/loch"
+text = "Warm up: Loch Lomond."
+
+[[step]]
+kind = "read"
+text = "A technique Day: every two-octave scale you play hands together, one after another, and the contrary motion. Steady first, fast later."
+
+[[step]]
+kind = "review"
+item = "day-204/g-two-ht"
+text = "G major."
+
+[[step]]
+kind = "review"
+item = "day-211/f-two-ht"
+text = "F major."
+
+[[step]]
+kind = "review"
+item = "day-223/am-two-ht-63"
+text = "A harmonic minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-223/dm-two-ht-63"
+text = "D harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "all-ht"
+text = "C major, two octaves, hands together."
+
+[[exercise]]
+id = "all-ht"
+tempo = 54
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 54, to = 66, step = 4 }
+check = { window = 80, spread = 50, touch = "legato" }

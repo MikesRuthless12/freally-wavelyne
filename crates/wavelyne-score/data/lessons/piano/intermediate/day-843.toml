@@ -1,0 +1,83 @@
+day = 843
+title = "Dominant sevenths, the round-up"
+minutes = 25
+gate = "d7-843-g"
+
+[[step]]
+kind = "read"
+text = "A round-up of the dominant-seventh arpeggios from these ten weeks, one after another. After each, hear in your head the chord it leads to: G seventh to C, D seventh to G, E seventh to A, B flat seventh to E flat, C seventh to F, E flat seventh to A flat."
+
+[[step]]
+kind = "timed"
+exercise = "d7-843-g"
+text = "G seventh, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "d7-843-d"
+text = "D seventh, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "d7-843-e"
+text = "E seventh, two octaves, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "d7-843-bb"
+text = "B flat seventh, two octaves, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "d7-843-c"
+text = "C seventh, two octaves, hands together."
+
+[[step]]
+kind = "try"
+exercise = "d7-843-eb"
+text = "E flat seventh, two octaves, left hand."
+
+[[exercise]]
+id = "d7-843-g"
+tempo = 68
+ladder = { from = 68, to = 84, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-843-d"
+tempo = 68
+ladder = { from = 68, to = 84, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-843-e"
+tempo = 68
+ladder = { from = 68, to = 84, step = 4 }
+arpeggio = { key = "E", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 50, touch = "legato" }
+
+[[exercise]]
+id = "d7-843-bb"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+arpeggio = { key = "Bb", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 50, touch = "legato" }
+
+[[exercise]]
+id = "d7-843-c"
+tempo = 64
+ladder = { from = 64, to = 80, step = 4 }
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-843-eb"
+tempo = 64
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "left", span = "octave", chord = "dominant-7" }
+check = { window = 55, touch = "legato" }

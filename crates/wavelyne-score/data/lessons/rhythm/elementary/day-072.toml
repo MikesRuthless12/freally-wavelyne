@@ -1,0 +1,68 @@
+day = 72
+title = "Twelve-eight"
+minutes = 25
+gate = "twelve-eight"
+
+[[step]]
+kind = "review"
+item = "day-071/nine-eight"
+text = "Warm up: three big beats in 9/8."
+
+[[step]]
+kind = "read"
+text = """
+**12/8**: twelve eighths, four big beats. It's 4/4 with every beat split into three, and it's the sound of the slow blues, soul ballads and old doo-wop records.
+
+Counting to twelve is easy to get lost in, so count the big beats as numbers and the eighths inside as "two three": "ONE two three, TWO two three, THREE two three, FOUR two three".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twelve-count"
+slow = true
+text = "Twelve even eighths, then the four big beats, then the lilt, then one note for the whole bar."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-count"
+text = "Count it out loud the big-beat way: “one two three, two two three …”"
+
+[[step]]
+kind = "read"
+text = """
+A slow 12/8 has a lot of space in it. The eighths must stay even all through each big beat, and the long notes must last right to the end. Rushing the third eighth of a big beat is the commonest slip.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twelve-eight"
+text = "Eight bars of 12/8: a slow blues rhythm on one key."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-eight"
+text = "With the full click. Four big beats, unhurried."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang loose and breathe out slowly."
+
+[[step]]
+kind = "perform"
+exercise = "twelve-eight"
+text = "One take without stopping: slow, even, and patient."
+
+[[exercise]]
+id = "twelve-count"
+tempo = 75
+meter = [12, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e e e e e e e e e | q. q. q. q. | q e q e q e q e | w." }
+
+[[exercise]]
+id = "twelve-eight"
+tempo = 75
+meter = [12, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q. q. q. q. | q e q e q. q. | e e e q. e e e q. | q e q e q e q. | q. e e e q. e e e | q e q e h. | e e e e e e q e q e | w." }
+check = { held = 0.8 }

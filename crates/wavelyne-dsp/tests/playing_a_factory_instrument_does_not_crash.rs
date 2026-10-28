@@ -34,7 +34,7 @@ use wavelyne_dsp::device::{Block, Context, NoteMessage, StockDevice, TimedNote, 
 use wavelyne_dsp::secretarium;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
-use wavelyne_factory as _;
+use freally_library as _;
 
 use serde as _;
 use serde_json as _;
@@ -201,7 +201,7 @@ fn one_of_every_engine_survives_being_played() {
     // what this file adds is *how* they are played, not how many.
     // ⚠ A `Vec`, not a set: `EngineKind` is `Copy + PartialEq` and has no
     // ordering, and thirteen linear scans is not worth deriving one for.
-    let mut seen: Vec<wavelyne_synth::engine_kind::EngineKind> = Vec::new();
+    let mut seen: Vec<synth::engine_kind::EngineKind> = Vec::new();
     let mut covered = 0;
     for instrument in secretarium::catalogue() {
         if seen.contains(&instrument.engine) {

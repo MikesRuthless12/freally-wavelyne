@@ -1,0 +1,83 @@
+day = 126
+title = "Review: triplets, compound meters and two octaves"
+minutes = 25
+review = true
+gate = "week-eighteen-ballad"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: triplets, the slow blues in twelve-eight, the six-eight ballad, reading both, blues fills and the turnaround, and two-octave scales. Each comes back once; then a new gospel ballad in twelve-eight.
+"""
+
+[[step]]
+kind = "review"
+item = "day-120/triplet-groove"
+text = "Triplet arpeggios."
+
+[[step]]
+kind = "review"
+item = "day-121/slow-blues-128"
+text = "The slow blues."
+
+[[step]]
+kind = "review"
+item = "day-122/soul-68"
+text = "The six-eight ballad."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-124/shuffle-fills"
+text = "Blues fills and the turnaround."
+
+[[step]]
+kind = "review"
+item = "day-125/two-octave-g"
+text = "G major over two octaves."
+
+[[step]]
+kind = "read"
+text = """
+The new ballad is in **C**, in twelve-eight: **C, Am, F, G**, twice. Each big beat is a quarter and an eighth, long and short, and the notes move through the chord's arpeggio: root, third, fifth, octave. At the end of G the line steps up from B to C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-eighteen-ballad"
+view = "front"
+text = "A twelve-eight gospel ballad."
+
+[[step]]
+kind = "try"
+exercise = "week-eighteen-ballad"
+text = "Wait mode first, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "week-eighteen-ballad"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-eighteen-ballad"
+text = "One take, slow and singing."
+
+[[step]]
+kind = "read"
+text = """
+Eighteen weeks. Next week: reading up the neck, accents, the twelfth position, sight-reading, a melody on the bass, and writing your own lines.
+"""
+
+[[exercise]]
+id = "week-eighteen-ballad"
+tempo = 84
+meter = [12, 8]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 78, to = 96, step = 3 }
+bass = "4:8 q, 3:7 e, 3:10 q, 3:7 e, 4:8 q, 3:10 e, 2:10 q, 3:10 e | 4:5 q, 4:8 e, 3:7 q, 4:8 e, 4:5 q, 3:7 e, 2:7 q, 3:7 e | 3:8 q, 2:7 e, 2:10 q, 2:7 e, 3:8 q, 2:10 e, 1:10 q, 2:10 e | 3:10 q, 2:9 e, 2:12 q, 2:9 e, 3:10 q, 2:12 e, 4:7 q, 4:7 e | 4:8 q, 3:7 e, 3:10 q, 3:7 e, 4:8 q, 3:10 e, 2:10 q, 3:10 e | 4:5 q, 4:8 e, 3:7 q, 4:8 e, 4:5 q, 3:7 e, 2:7 q, 3:7 e | 3:8 q, 2:7 e, 2:10 q, 2:7 e, 3:8 q, 2:10 e, 1:10 q, 2:10 e | 3:10 q, 2:9 e, 2:12 q, 2:9 e, 3:10 q, 2:12 e, 4:7 q, 4:7 e | 4:8 h., r h."
+check = { window = 90 }

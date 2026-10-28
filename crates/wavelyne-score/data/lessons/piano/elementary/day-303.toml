@@ -1,0 +1,37 @@
+day = 303
+title = "Sunday Swing with both hands"
+minutes = 25
+gate = "swing"
+
+[[step]]
+kind = "review"
+item = "day-302/swing-rh"
+text = "Warm up: Sunday Swing's tune."
+
+[[step]]
+kind = "read"
+text = "The left hand plays a chord on each bar's first beat — short, like a bass player plucking. In bar 5, F; elsewhere C and G7."
+
+[[step]]
+kind = "try"
+exercise = "swing"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "swing"
+text = "On the ladder."
+
+[[exercise]]
+id = "swing"
+tempo = 92
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+ladder = { from = 88, to = 120, step = 8 }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }

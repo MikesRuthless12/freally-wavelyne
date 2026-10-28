@@ -1,0 +1,80 @@
+day = 113
+title = "The blues scale"
+minutes = 25
+gate = "blues-riff"
+
+[[step]]
+kind = "review"
+item = "day-112/afro-pop-groove"
+text = "Warm up with the Afro-pop groove."
+
+[[step]]
+kind = "read"
+text = """
+Add one note to the minor pentatonic, the **flat fifth**, a fret below the fifth, and you have the **blues scale**: **root, minor third, fourth, flat fifth, fifth, flat seventh**. That extra note is the most famous blue note of all: tense, crying, and gone in an instant, sliding into the fifth beside it.
+
+In **A**, in the fifth position: A and C on the E string (index, little); D, E♭ and E on the A string (index, middle, ring); G and A on the D string (index, ring).
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-scale-shape"
+view = "side"
+text = "The A blues scale, up and down."
+
+[[step]]
+kind = "timed"
+exercise = "blues-scale-shape"
+text = "In time. Let the E♭ lean into the E."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now a swung riff from the scale through a blues in **A**: the root twice, the minor third, then the climb D, E♭, E, and back down. On D7 and E7 the same shape moves up a string or two frets. Eight bars, then A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-riff"
+view = "front"
+text = "The blues-scale riff."
+
+[[step]]
+kind = "timed"
+exercise = "blues-riff"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "blues-riff"
+text = "One take, with the blue note crying."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 113: the blues scale. Tomorrow, funk syncopation in sixteenths.
+"""
+
+[[exercise]]
+id = "blues-scale-shape"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q 1, 4:8 q 4, 3:5 q 1, 3:6 q 2 | 3:7 q 3, 2:5 q 1, 2:7 h 3 | 2:7 q 3, 2:5 q 1, 3:7 q 3, 3:6 q 2 | 3:5 q 1, 4:8 q 4, 4:5 h 1"
+check = { window = 90 }
+
+[[exercise]]
+id = "blues-riff"
+tempo = 88
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 116, step = 4 }
+bass = "4:5 e 1, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:6 e 2, 3:7 e 3, 4:8 e 4, 4:5 e 1 | 4:5 e 1, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:6 e 2, 3:7 e 3, 4:8 e 4, 4:5 e 1 | 3:5 e 1, 3:5 e 1, 3:8 e 4, 2:5 e 1, 2:6 e 2, 2:7 e 3, 3:8 e 4, 3:5 e 1 | 4:5 e 1, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:6 e 2, 3:7 e 3, 4:8 e 4, 4:5 e 1 | 3:7 e 1, 3:7 e 1, 3:10 e 4, 2:7 e 1, 2:8 e 2, 2:9 e 3, 3:10 e 4, 3:7 e 1 | 3:5 e 1, 3:5 e 1, 3:8 e 4, 2:5 e 1, 2:6 e 2, 2:7 e 3, 3:8 e 4, 3:5 e 1 | 4:5 e 1, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:6 e 2, 3:7 e 3, 4:8 e 4, 4:5 e 1 | 3:7 e 1, 3:7 e 1, 3:10 e 4, 2:7 e 1, 2:8 e 2, 2:9 e 3, 3:10 e 4, 3:7 e 1 | 4:5 w 1"
+check = { window = 90 }

@@ -1,0 +1,39 @@
+day = 20
+title = "Change the notes, not the words"
+minutes = 30
+gate = "edit-notes"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a tin of paint. The lid that won't lift, the colour on the stirring stick, the smell, the drips down the side."
+targets = ["timer", "words:130"]
+
+[[step]]
+kind = "read"
+text = """
+Sometimes a line is right and the tune isn't. When a line you want to keep is long by one, change the melody instead: open the cell in the part editor and split a note in two (one more note, one more syllable). When a line has too few syllables, delete a note and lengthen its neighbour. When a stress falls on a weak spot, move the note it sits on.
+
+Words and melody meet halfway. Every songwriter does both.
+"""
+
+[[step]]
+kind = "make"
+id = "edit-notes"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 20, song = true }
+text = "Start a new practice song from today's example. Type these four lines under the first Hook, word for word: *leave the porch light on* / *I'll be late tonight* / *every road runs long* / *leave the porch light on*. Wherever the counter or the check finds a problem, edit the Melody's notes — not the words — until every line fits."
+targets = ["lines:hook:4", "fits", "stress:75"]
+
+[[step]]
+kind = "read"
+text = "Play the Hook and listen to the tune you've made. It's a little more yours now, and it says the words the way they're spoken."
+
+[[step]]
+kind = "make"
+id = "notes-log"
+tool = "notebook"
+text = "Two lines: which notes you split, deleted or moved, and what each change did to the tune."
+targets = ["items:2"]

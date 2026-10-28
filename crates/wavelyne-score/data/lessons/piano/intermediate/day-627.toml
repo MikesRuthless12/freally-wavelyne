@@ -1,0 +1,46 @@
+day = 627
+title = "Flat-key cadences; contrary motion"
+minutes = 25
+gate = "con627-e"
+
+[[step]]
+kind = "review"
+item = "day-626/cad626-g-broken"
+text = "Warm up: G, D7, G, broken."
+
+[[step]]
+kind = "try"
+exercise = "chain627"
+text = "F, B♭ and E♭: in each, the home chord, its dominant seventh and home again."
+
+[[step]]
+kind = "read"
+text = """
+Scales in **contrary motion** over two octaves: both hands start on the same note and travel outwards, then come back together.
+
+The two hands mirror each other, and so do their fingers: in E major both thumbs pass under at the same moments. The meeting points, at the start and the end, should sound like one note, not two.
+"""
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "con627-e"
+text = "E major, contrary motion, two octaves."
+
+[[exercise]]
+id = "chain627"
+tempo = 60
+meter = [4, 4]
+right = "F4+A4+C5 q 1+3+5, E4+Bb4+C5 q 1+4+5, F4+A4+C5 h 1+3+5 | Bb3+D4+F4 q 1+3+5, A3+Eb4+F4 q 1+4+5, Bb3+D4+F4 h 1+3+5 | Eb4+G4+Bb4 q 1+3+5, D4+Ab4+Bb4 q 1+4+5, Eb4+G4+Bb4 h 1+3+5"
+left = "F3 q 1, C3 q 5, F3 h 1 | Bb2 q 1, F2 q 5, Bb2 h 1 | Eb3 q 1, Bb2 q 5, Eb3 h 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "con627-e"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 70, spread = 40, touch = "legato" }

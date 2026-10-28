@@ -1,0 +1,54 @@
+day = 1003
+title = "The left hand and the pedal"
+minutes = 25
+gate = "es-l1"
+
+[[step]]
+kind = "review"
+item = "day-1002/es-r1"
+text = "Warm up: the melody, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+Evening Song's left hand plays one chord for each harmony, and the pedal joins them. Use **legato pedal**: the foot comes up exactly as the next chord sounds and goes down again just after it. Changing late like this catches the new chord and lets go of the old one, so nothing blurs and nothing gaps.
+
+Play the left hand softly. It is the floor the singer stands on, not the singer.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "es-l1"
+view = "side"
+text = "Watch from the side: the chord first, then the foot changing a moment later."
+
+[[step]]
+kind = "try"
+exercise = "es-l1"
+text = "The left hand, bars 1–8, the pedal changing at every chord."
+
+[[step]]
+kind = "break"
+text = "A short break. Rest your foot flat on the floor."
+
+[[step]]
+kind = "timed"
+exercise = "es-l1"
+text = "In time, still soft, a clean change at every chord."
+
+[[step]]
+kind = "ask"
+exercise = "ear1003"
+text = "Ears: you'll hear a bass note and a chord. Play both back."
+
+[[exercise]]
+id = "es-l1"
+tempo = 60
+meter = [4, 4]
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, pedal = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "ear1003"
+tempo = 66
+ear = { kind = "chord", seed = 10031, count = 6, qualities = ["major", "minor", "diminished", "dominant-7"], range = ["C3", "C5"] }

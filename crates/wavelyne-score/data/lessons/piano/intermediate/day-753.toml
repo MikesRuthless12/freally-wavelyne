@@ -1,0 +1,70 @@
+day = 753
+title = "Ornaments, written out"
+minutes = 25
+gate = "orn753-trill"
+
+[[step]]
+kind = "review"
+item = "day-324/turn"
+text = "Warm up: the turn, from long ago."
+
+[[step]]
+kind = "read"
+text = """
+Next week's piece is a Baroque dance, and Baroque melodies are decorated. Three ornaments, written out note by note in G minor:
+
+The **mordent**: the note, the note above, the note again — quick, right on the beat, then the main note holds. The **turn**: above, the note, below, the note — a little curl. The **trill** at a cadence starts on the note *above*, often tied over from the beat before, and shakes down onto the main note.
+
+Ornaments are light. They decorate the line; they never interrupt it. Keep the fingers close and the sixteenths soft.
+"""
+
+[[step]]
+kind = "try"
+exercise = "orn753-mordent"
+text = "Mordents on long notes in G minor."
+
+[[step]]
+kind = "try"
+exercise = "orn753-turn"
+text = "Turns, each ending on a held note."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "orn753-trill"
+text = "Cadence trills, each starting from the note above."
+
+[[step]]
+kind = "timed"
+exercise = "orn753-trill"
+text = "The trills in time. Light, even, and landing on the beat."
+
+[[step]]
+kind = "timed"
+exercise = "orn753-mordent"
+text = "The mordents in time."
+
+[[exercise]]
+id = "orn753-mordent"
+tempo = 60
+meter = [3, 4]
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | G5 q, Eb5 s, F5 s, Eb5 q. | D5 q, F5 s, G5 s, F5 q. | D5 h."
+check = { window = 70 }
+
+[[exercise]]
+id = "orn753-turn"
+tempo = 60
+meter = [3, 4]
+right = "C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | D5 q, C5 s, Bb4 s, A4 s, Bb4 s ~, Bb4 q | G4 h."
+check = { window = 70 }
+
+[[exercise]]
+id = "orn753-trill"
+tempo = 60
+meter = [3, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h. | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | G4 h."
+check = { window = 70 }

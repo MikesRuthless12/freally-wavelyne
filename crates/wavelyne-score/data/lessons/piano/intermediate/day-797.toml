@@ -1,0 +1,72 @@
+day = 797
+title = "Dominant sevenths on black keys"
+minutes = 25
+gate = "d7-797-bb"
+
+[[step]]
+kind = "review"
+item = "day-789/sc789-eb"
+text = "Warm up: E flat major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Three dominant sevenths for the flat keys. F seventh, F–A–C–E flat, leads to B flat. B flat seventh, B flat–D–F–A flat, leads to E flat. E flat seventh, E flat–G–B flat–D flat, leads to A flat.
+
+When the root is a black key the thumb can't start on it comfortably, so the fingering shifts: follow the fingers the stage shows, and keep the thumb on white keys where it can. The shape under the hand is the same four-note stack each time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d7-797-f"
+text = "The F seventh, two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "d7-797-bb"
+text = "The B flat seventh, two octaves, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "d7-797-eb"
+text = "The E flat seventh, two octaves, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "d7-797-bb"
+text = "The B flat seventh in time, up the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "sc797-ab"
+text = "And A flat major at ♩ = 92, hands together."
+
+[[exercise]]
+id = "d7-797-f"
+tempo = 60
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "d7-797-bb"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+arpeggio = { key = "Bb", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "d7-797-eb"
+tempo = 60
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "left", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "sc797-ab"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

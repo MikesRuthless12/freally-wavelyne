@@ -159,6 +159,14 @@ export function ClipMenu({ target, onClose }: Props) {
       // coordinate is **physical**, and a physical number belongs in a physical
       // property. ▶ Found by `/code-review`.
       style={{ left: `${target.x}px`, top: `${target.y}px` }}
+      // ⛔⛔ **A RIGHT-CLICK ON THE MENU IS SWALLOWED HERE** — `/code-review`,
+      // 2026-10-28. ▶ The menu is drawn beside the canvas's element now, not in
+      // it, so the canvas's own `preventDefault` no longer covers it, and a
+      // right-click on an entry opened WebView2's menu — *Reload*, *Inspect* —
+      // over the session. `convertwiring.test.tsx` holds it.
+      onContextMenu={(event) => {
+        event.preventDefault();
+      }}
     >
       {/* ⚠ Absent for a blank clip, which holds nothing to convert. */}
       {target.kind !== null && (

@@ -1,0 +1,89 @@
+day = 65
+title = "Minuet in G: the whole melody"
+minutes = 25
+gate = "minuet"
+
+[[step]]
+kind = "review"
+item = "day-064/minuet-first"
+text = "Warm up: the Minuet's first half."
+
+[[step]]
+kind = "read"
+text = """
+The Minuet's second half begins exactly like its first: the same four bars. Then it changes. The runs come down again, but this time the last one falls through F sharp to finish on a long **G**, home, instead of pausing on A.
+
+So you already know most of it. Practise the last four bars on their own, and look out for bar fifteen, where the run goes down A, B, A, G, F sharp, with finger 4 at the fourth fret for the F sharp.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minuet-second"
+view = "front"
+text = "The second half: the opening again, then a new ending."
+
+[[step]]
+kind = "try"
+exercise = "minuet-second"
+text = "Wait mode: read the new ending carefully."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-second"
+text = "With the click, counting in three."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole melody, sixteen bars. Its two halves are a question and an answer: the first ends open, on A, the second closes, on G. Let the listener hear the difference: a lighter pause on the A, a settled ending on the G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minuet"
+view = "front"
+text = "Listen once: question and answer."
+
+[[step]]
+kind = "try"
+exercise = "minuet"
+text = "Wait mode: the whole Minuet."
+
+[[step]]
+kind = "timed"
+exercise = "minuet"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minuet"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 65: the whole Minuet melody. Tomorrow the thumb puts a bass under it.
+"""
+
+[[exercise]]
+id = "minuet-second"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "G"
+right = "D4 q, G3 e, A3 e, B3 e, C4 e | D4 q, G3 q, G3 q | E4 q, C4 e, D4 e, E4 e, F#4 e | G4 q, G3 q, G3 q | C4 q, D4 e, C4 e, B3 e, A3 e | B3 q, C4 e, B3 e, A3 e, G3 e | A3 q, B3 e, A3 e, G3 e, F#3 e | G3 h."
+check = { window = 100 }
+
+[[exercise]]
+id = "minuet"
+tempo = 76
+meter = [3, 4]
+click = "all"
+key = "G"
+ladder = { from = 68, to = 88, step = 4 }
+right = "D4 q, G3 e, A3 e, B3 e, C4 e | D4 q, G3 q, G3 q | E4 q, C4 e, D4 e, E4 e, F#4 e | G4 q, G3 q, G3 q | C4 q, D4 e, C4 e, B3 e, A3 e | B3 q, C4 e, B3 e, A3 e, G3 e | F#3 q, G3 e, A3 e, B3 e, G3 e | A3 h. | D4 q, G3 e, A3 e, B3 e, C4 e | D4 q, G3 q, G3 q | E4 q, C4 e, D4 e, E4 e, F#4 e | G4 q, G3 q, G3 q | C4 q, D4 e, C4 e, B3 e, A3 e | B3 q, C4 e, B3 e, A3 e, G3 e | A3 q, B3 e, A3 e, G3 e, F#3 e | G3 h."
+check = { window = 100 }

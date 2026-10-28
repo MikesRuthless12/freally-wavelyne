@@ -1,0 +1,56 @@
+day = 42
+title = "Review: Song 2's first verse"
+minutes = 25
+review = true
+gate = "verse-gears"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week flows changed gear: eighths, triplets, sixteenths, switches inside the bar, and re-flowing a bar that felt wrong. First the drills, then Song 2's first verse in one take.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/trap-eighths"
+text = "Eighths at trap tempo."
+
+[[step]]
+kind = "review"
+item = "day-037/triplets"
+text = "Triplets: *pick it up, put it down*."
+
+[[step]]
+kind = "review"
+item = "day-038/sprint"
+text = "The sixteenth sprint."
+
+[[step]]
+kind = "review"
+item = "day-041/same-words"
+text = "*Lights on the way back home tonight* in three gears."
+
+[[step]]
+kind = "break"
+text = "A short rest, then say the verse through once before you record."
+
+[[step]]
+kind = "make"
+id = "verse-gears"
+tool = "flow"
+text = "Tap Song 2's first verse in one take, every switch on its mark, and save it as *Week 6*."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:verse:16", "bars:verse:16", "fits", "pocket:50"]
+
+[[step]]
+kind = "make"
+id = "week-six"
+tool = "notebook"
+text = "Two lines: which gear feels most natural in your mouth, and which you want more practice in."
+targets = ["words:20"]
+
+[[step]]
+kind = "read"
+text = """
+Next week: space. Rests, phrases that start late, sentences that run over the bar line, and a hook with room in it. Song 2 gets its hook and second verse.
+"""

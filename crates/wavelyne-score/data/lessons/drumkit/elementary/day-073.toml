@@ -1,0 +1,89 @@
+day = 73
+title = "The hi-hat foot in quarters"
+minutes = 25
+gate = "foot-quarters"
+
+[[step]]
+kind = "review"
+item = "day-072/bell-ands"
+text = "Warm up: the bow on the beats, the bell on the “and”s."
+
+[[step]]
+kind = "read"
+text = """
+With the right hand out on the ride, the hats below it are free, and the **left foot** can play them: a crisp chick on **every beat**. In swing you chicked on two and four; now it's all four, under a straight rock beat on the ride.
+
+That's all four limbs keeping time at once. The right hand plays eighths on the ride, the left hand two and four on the snare, the right foot one and three on the kick, and the left foot every beat on the hats.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Start with the feet alone. On one and three both feet go down together; on two and four only the left. Rock the left foot gently: heel down on its own, then toe down for the chick. The stage shows both feet: the right on the kick pedal, the left closing the hats on every beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "feet-together"
+view = "side"
+text = "The feet alone: both on one and three, the left on two and four as well."
+
+[[step]]
+kind = "try"
+exercise = "feet-together"
+text = "In Wait mode, the feet only."
+
+[[step]]
+kind = "timed"
+exercise = "feet-together"
+text = "With the click. Step, step, step, step with the left foot, as steady as walking."
+
+[[step]]
+kind = "break"
+text = "Feet off the pedals: stretch your legs out, point and flex your toes a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now put the hands on top: eighths on the ride and the backbeat. Everything lines up on the beats: on two and four the snare and the left foot land together; on one and three the kick and the left foot.
+
+If the foot stops when the hands start, go back to the feet alone for a bar, then add the ride, then the snare. Bars two and four add a kick on the "and" of three; the left foot doesn't follow it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "foot-quarters"
+text = "Four bars: the ride, the backbeat, and both feet."
+
+[[step]]
+kind = "timed"
+exercise = "foot-quarters"
+text = "Faster as you pass. All four limbs, the left foot never stopping."
+
+[[step]]
+kind = "perform"
+exercise = "foot-quarters"
+text = "One take, four limbs keeping time together."
+
+[[step]]
+kind = "read"
+text = """
+That's four-limb time. Tomorrow you'll look closely at the right foot, and learn when a drummer plays **heel-down** and when **heel-up**.
+"""
+
+[[exercise]]
+id = "feet-together"
+tempo = 80
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, kick = "x.x. x.x.", pedalhat = "xxxx xxxx" }
+check = { window = 100 }
+
+[[exercise]]
+id = "foot-quarters"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 88, step = 4 }
+kit = { steps = 8, ride = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...xx.. x...x... x...xx..", pedalhat = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x." }
+check = { window = 80 }

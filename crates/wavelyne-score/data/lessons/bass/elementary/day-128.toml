@@ -1,0 +1,81 @@
+day = 128
+title = "Accents: three, three, two"
+minutes = 25
+gate = "accent-groove"
+
+[[step]]
+kind = "review"
+item = "day-127/read-seventh-syncopated"
+text = "Warm up: the syncopated reading line."
+
+[[step]]
+kind = "read"
+text = """
+An **accent** (>) asks for one note to be clearly louder than the notes around it. Accents shape a line of even eighths into a rhythm the whole band can feel.
+
+The most useful pattern is **three, three, two**: count the eight eighths of a bar in groups, “**one** two three **one** two three **one** two”, and accent the first of each group. The accents land on beat one, the “and” of two, and beat four, a rhythm heard all over pop, rock and dance music.
+
+Make the accent with a slightly firmer pluck, not a harder hand: keep the other notes soft and the contrast does the rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-drill"
+view = "front"
+text = "Three, three, two on the open A."
+
+[[step]]
+kind = "timed"
+exercise = "accent-drill"
+text = "In time, counting the groups out loud."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Clap the three-three-two pattern, loud on each accent."
+
+[[step]]
+kind = "read"
+text = """
+Now as a groove: driving eighths through **Am, Am, F, G**, twice, in the fifth position, with the three-three-two accents in every bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-groove"
+view = "front"
+text = "Driving eighths with three-three-two accents."
+
+[[step]]
+kind = "timed"
+exercise = "accent-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "accent-groove"
+text = "One take, the accents clear."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 128: accents. Tomorrow, the top of the neck: the twelfth position.
+"""
+
+[[exercise]]
+id = "accent-drill"
+tempo = 88
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e | 3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e | 3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e | 3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e, 3:0 e, 3:0 e >, 3:0 e | 3:0 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "accent-groove"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 92, to = 124, step = 4 }
+bass = "4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e | 4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e | 3:8 e >, 3:8 e, 3:8 e, 3:8 e >, 3:8 e, 3:8 e, 3:8 e >, 3:8 e | 2:5 e >, 2:5 e, 2:5 e, 2:5 e >, 2:5 e, 2:5 e, 2:5 e >, 2:5 e | 4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e | 4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e, 4:5 e, 4:5 e >, 4:5 e | 3:8 e >, 3:8 e, 3:8 e, 3:8 e >, 3:8 e, 3:8 e, 3:8 e >, 3:8 e | 2:5 e >, 2:5 e, 2:5 e, 2:5 e >, 2:5 e, 2:5 e, 2:5 e >, 2:5 e | 4:5 w >"
+check = { window = 90 }

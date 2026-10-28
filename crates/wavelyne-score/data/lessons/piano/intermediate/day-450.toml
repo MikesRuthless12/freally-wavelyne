@@ -1,0 +1,55 @@
+day = 450
+title = "D major and G minor at ♩ = 72"
+minutes = 25
+gate = "d-72"
+
+[[step]]
+kind = "review"
+item = "day-449/inv-c-both"
+text = "Warm up: C major's positions, both hands."
+
+[[step]]
+kind = "read"
+text = """
+Two of the new keys reach ♩ = 72 today, the tempo these first weeks have been aiming for. Before each ladder, play one slow run in your head first: see the fingering, hear the sharps or flats, then begin.
+
+At this speed the arm helps. Let the elbow travel smoothly along with the hand, so the thumb never has to reach.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "d-72"
+text = "D major, hands together, to ♩ = 72."
+
+[[step]]
+kind = "timed"
+exercise = "gm-72"
+text = "G minor, hands together, to ♩ = 72."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-447/rr"
+text = "Rain on the Roof."
+
+[[step]]
+kind = "timed"
+exercise = "d-72"
+text = "D major once more, at the top step."
+
+[[exercise]]
+id = "d-72"
+tempo = 63
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "gm-72"
+tempo = 63
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }

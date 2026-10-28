@@ -1,0 +1,62 @@
+day = 1157
+title = "Learning by heart"
+minutes = 30
+gate = "lamp-a-mem"
+
+[[step]]
+kind = "review"
+item = "day-1156/sixth-e"
+text = "E major a sixth apart."
+
+[[step]]
+kind = "read"
+text = """
+On Day 1160 you play Night Window from memory. Memory is most secure when it rests on more than the fingers, so learn the piece four ways.
+
+**Hands:** the feel of each move. Touch memory forms fastest, and is the first to fail under nerves. **Ears:** sing the tune and hear each chord before you play it. **Eyes:** picture the page — where the D flat sits, where the pushed chords are. **Mind:** know the plan: "bars 1 to 4 go from F to C7; bars 5 to 8 go through A minor and D7 back to C7…"
+
+Today, bars 1 to 8: once with the music, then without, then say the chord names aloud with the music hidden.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lamp-a-mem"
+text = "Bars 1 to 8 with the music, once, slowly."
+
+[[step]]
+kind = "try"
+exercise = "lamp-a-mem"
+memory = true
+text = "Now from memory. If you stop, look at that one bar, then go on from memory."
+
+[[step]]
+kind = "break"
+text = "A short break: say the eight chords of bars 1 to 8 aloud, one a bar, in rhythm."
+
+[[step]]
+kind = "timed"
+exercise = "lamp-a-mem"
+memory = true
+text = "From memory, in time."
+
+[[step]]
+kind = "timed"
+exercise = "chorale"
+text = "The chorale once more, the top voice singing."
+
+[[exercise]]
+id = "lamp-a-mem"
+tempo = 60
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "chorale"
+tempo = 72
+meter = [4, 4]
+right = "B4+D5 q 1+3, C5+E5 q 2+4, A4+F#5 q 1+5, B4+G5 q 1+5 | G4+E5 q 1+5, G4+D5 q 1+4, E4+C5 q 1+5, D4+B4 q 1+4 | F#4+A4 q 1+2, G4+B4 q 1+3, E4+C5 q 1+4, F#4+D5 q 1+5 | G4+B4 q 2+4, F#4+A4 q 1+3, D4+G4 h 1+3 | G4+B4 q 1+3, G4+C5 q 1+4, B4+D5 q 2+4, C5+E5 q 3+5 | B4+D5 q 3+5, A4+C5 q 2+4, G4+B4 q 1+3, F#4+A4 q 1+2 | G4+B4 q 1+3, B4+D5 q 2+4, A4+C5 q 1+3, F#4+A4 q 1+2 | D4+G4 w 1+3"
+left = "G2 q, C3 q, D3 q, G2 q | C3 q, B2 q, A2 q, G2 q | D3 q, G2 q, A2 q, D3 q | G2 q, D3 q, G2 h | G2 q, A2 q, B2 q, C3 q | G2 q, F#2 q, E2 q, D2 q | G2 q, B2 q, C3 q, D3 q | G2 w"
+check = { window = 60, top = 10 }

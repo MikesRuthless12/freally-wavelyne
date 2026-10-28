@@ -1,0 +1,89 @@
+day = 55
+title = "Ties"
+minutes = 25
+gate = "tie-tune"
+
+[[step]]
+kind = "review"
+item = "day-054/accent-tune"
+text = "Warm up: the tune with accents."
+
+[[step]]
+kind = "read"
+text = """
+Sometimes a note needs to last longer than its bar allows. Listen for notes that are held right over a bar line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tie-tune"
+memory = true
+text = "Listen and count in three. Twice, a note carries on past the next ONE."
+
+[[step]]
+kind = "read"
+text = """
+A **tie** is a curved line joining two notes of the **same pitch**. Play the first, and hold it through the second without striking again: their lengths add up. Ties often cross a bar line, because a bar line can't cut a note in half.
+
+A tie and a slur look alike. The difference is in the notes: a tie joins the same note, a slur joins different ones.
+"""
+
+[[step]]
+kind = "try"
+exercise = "tie-tune"
+text = "Read it slowly. At each tie, keep the key down and count on into the next bar."
+
+[[step]]
+kind = "timed"
+exercise = "tie-tune"
+text = "In time. Don't strike the tied note again."
+
+[[step]]
+kind = "break"
+text = "Stand up for a moment."
+
+[[step]]
+kind = "try"
+exercise = "tie-four"
+text = "Ties in four, in both hands. Count the full length of each joined note."
+
+[[step]]
+kind = "timed"
+exercise = "tie-four"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. The look, then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "tie-tune"
+tempo = 72
+meter = [3, 4]
+right = "B4 q 3, C5 q 4, D5 q 5 ~ | D5 h 5, B4 q 3 | A4 q 2, B4 q 3, G4 q 1 ~ | G4 h. 1 | C5 q 4, B4 q 3, A4 q 2 ~ | A4 h 2, B4 q 3 | A4 q 2, F#4 q 1, A4 q 2 | G4 h. 1"
+left = "G2 h. 5 | G2 h. 5 | C3 h. 2 | G2 h. 5 | A2 h. 4 | D3 h. 1 | D3 h. 1 | G2 h. 5"
+
+[[exercise]]
+id = "tie-four"
+tempo = 69
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 h 5 ~ | G4 q 5, E4 q 3, C4 h 1 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 ~ | D4 w 2"
+left = "C3 w 5 ~ | C3 h 5, E3 h 3 | F3 h 2, G3 h 1 ~ | G3 w 1"
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 551 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 552 }
+check = { notes = 0.85, window = 120 }

@@ -1,0 +1,46 @@
+day = 30
+title = "Contrast from inside the parts"
+minutes = 25
+gate = "inside"
+
+[[step]]
+kind = "read"
+text = """
+When the whole band plays in every section, contrast has to come from inside each part. The drums play simply in the verse, with fewer hi-hats and a lighter snare, and open up in the hook. The bass sits on the chord's root on beats one and three in the verse, then moves in the hook. The chords hold in the verse and push in short, repeated shapes in the hook.
+
+The same five players, playing differently: that's the country way of building a hook.
+"""
+
+[[step]]
+kind = "make"
+id = "inside"
+tool = "song"
+text = "Carry on with your country song: make verse 1's Drums and Chords clips unique and simplify them, with fewer hi-hats and longer chords, while the hooks keep theirs. Check wants the hook above the verse in energy, and the grade's Section contrast."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 10
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "bass"
+tool = "song"
+text = "Now the bass: make verse 1's Bass clip unique and keep mostly roots, on beats one and three, while the hook's bass keeps moving."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Play verse 1 into the hook. The parts are all still there; they simply say more in the hook. If your verse still feels as full as the hook, look at the busiest part in it and give that one fewer notes.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line per part you changed: what it does in the verse now, against the hook."
+targets = ["items:2"]

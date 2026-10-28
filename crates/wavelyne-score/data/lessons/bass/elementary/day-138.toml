@@ -1,0 +1,80 @@
+day = 138
+title = "A bossa nova song"
+minutes = 30
+gate = "bossa-song"
+
+[[step]]
+kind = "review"
+item = "day-137/jazz-chorus"
+text = "Warm up: the jazz chorus."
+
+[[step]]
+kind = "read"
+text = """
+Today, a whole **bossa nova**, sixteen bars in **A minor**, two bars to most chords: **Am7, Dm7, G7, Cmaj7, Fmaj7**, then **Bm7♭5, E7**, **Am7**, and **E7** to turn round.
+
+The pattern from Day 53, the root, then the fifth on the “and” of two, tied over. In the second bar of each pair, the tied fifth is shortened to a quarter, and beat four leads into the next root.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bossa-a"
+view = "front"
+text = "The first eight bars."
+
+[[step]]
+kind = "timed"
+exercise = "bossa-a"
+text = "In time, a little faster each time you pass. Soft and swaying."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+In the second half the chords move faster: **Bm7♭5** and **E7** a bar each, the minor key's two–five, and the G# at the end of E7 leads home to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bossa-song"
+view = "front"
+text = "The whole bossa song."
+
+[[step]]
+kind = "timed"
+exercise = "bossa-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "bossa-song"
+text = "One take, gentle and steady."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 138: a bossa song. Tomorrow, reggae.
+"""
+
+[[exercise]]
+id = "bossa-a"
+tempo = 104
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 128, step = 4 }
+bass = "4:5 q., 3:7 e ~, 3:7 h | 4:5 q., 3:7 e ~, 3:7 q, 3:6 q | 3:5 q., 4:5 e ~, 4:5 h | 3:5 q., 4:5 e ~, 4:5 q, 2:4 q | 2:5 q., 3:5 e ~, 3:5 h | 2:5 q., 3:5 e ~, 3:5 q, 4:7 q | 4:8 q., 3:10 e ~, 3:10 h | 4:8 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "bossa-song"
+tempo = 108
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 100, to = 132, step = 4 }
+bass = "4:5 q., 3:7 e ~, 3:7 h | 4:5 q., 3:7 e ~, 3:7 q, 3:6 q | 3:5 q., 4:5 e ~, 4:5 h | 3:5 q., 4:5 e ~, 4:5 q, 2:4 q | 2:5 q., 3:5 e ~, 3:5 h | 2:5 q., 3:5 e ~, 3:5 q, 4:7 q | 4:8 q., 3:10 e ~, 3:10 h | 4:8 q., 3:10 e ~, 3:10 q, 3:9 q | 3:8 q., 4:8 e ~, 4:8 h | 3:8 q., 4:8 e ~, 4:8 q, 4:6 q | 4:7 q., 3:8 e ~, 3:8 h | 3:7 q., 4:7 e ~, 4:7 q, 4:4 q | 4:5 q., 3:7 e ~, 3:7 h | 4:5 q., 3:7 e ~, 3:7 q, 3:6 q | 3:7 q., 4:7 e ~, 4:7 h | 3:7 q., 4:7 e ~, 4:7 q, 4:4 q | 4:5 w"
+check = { window = 90 }

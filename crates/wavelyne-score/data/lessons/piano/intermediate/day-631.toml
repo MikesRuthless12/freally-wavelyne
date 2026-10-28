@@ -1,0 +1,52 @@
+day = 631
+title = "River Barcarolle"
+minutes = 25
+gate = "barc-1-4-rh"
+
+[[step]]
+kind = "review"
+item = "day-629/ab629-ht"
+text = "Warm up: A♭ major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A **barcarolle** is a boat song, after the songs of the Venetian gondoliers: a gentle 6/8 that rocks like oars in water.
+
+**River Barcarolle** is in A♭ major. The left hand rocks — a low note on the first beat of the bar, a chord on the second — and the tune floats above it. Play the tune as if you were singing it, joining every note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "barc-listen"
+text = "Listen to the whole piece."
+
+[[step]]
+kind = "try"
+exercise = "barc-1-4-rh"
+text = "Bars 1–4, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-1-4-rh"
+text = "In time, legato."
+
+[[exercise]]
+id = "barc-listen"
+tempo = 72
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h. | C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+rit = 2
+breathe = [8]
+
+[[exercise]]
+id = "barc-1-4-rh"
+tempo = 60
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e"
+check = { window = 80, touch = "legato" }

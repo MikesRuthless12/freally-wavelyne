@@ -43,7 +43,7 @@
  * every instrument track. ⛔ Now the rack's four ARE the strip's: the same value
  * the mixer's knob grid draws, moved through the same `setStripFx`, saved,
  * undone, heard by every peer and automatable as the strip's. ⚠ The strip's
- * Pitch Mod is `wavelyne_synth::pitch_fx::PitchFx` itself and its effects run
+ * Pitch Mod is `synth::pitch_fx::PitchFx` itself and its effects run
  * in the family's order, so a part's sound keeps its shape. The instrument's own
  * macros are still its parameters, on its device face.
  *

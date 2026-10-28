@@ -1,0 +1,44 @@
+day = 8
+title = "Rhyme schemes"
+minutes = 30
+gate = "abba"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a phone charger. The cable's kinks, the plug warm in the wall, the little light, where it lives in your room and who borrows it."
+targets = ["timer", "words:120"]
+
+[[step]]
+kind = "read"
+text = """
+A **rhyme scheme** names which line ends rhyme, a letter per line: lines that rhyme share a letter, and X marks a line that rhymes with none.
+
+- **AABB**: two couplets. Each pair clicks shut as soon as it's made.
+- **ABAB**: alternating. The ear holds the first sound while the second arrives, then both close.
+- **XAXA**: only lines two and four rhyme. Lighter and more like speech.
+- **ABBA**: the first rhyme waits right to the end, wrapped round a couplet.
+
+AABB and ABAB feel settled. XAXA and ABBA hold more back. Rhyme also marks where a section ends: the last rhyme of a section is the one the ear remembers. The lyric lane labels each section with the scheme it hears.
+"""
+
+[[step]]
+kind = "make"
+id = "xaxa"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 8, song = true }
+text = "Choose one idea from today's object writing. Write it as four lines under the first Verse, rhyming XAXA: only lines two and four rhyme."
+targets = ["lines:verse:4", "scheme:verse:XAXA", "fits"]
+
+[[step]]
+kind = "make"
+id = "abba"
+tool = "lyrics"
+text = "Now the same idea as four lines under the first Hook, rhyming ABBA. Make the outer pair the strongest rhyme of the two."
+targets = ["lines:hook:4", "scheme:hook:ABBA", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse into the Hook. In the XAXA verse, listen for how unrhymed lines one and three let it sound like talking. In the ABBA hook, listen for the moment the first rhyme finally comes home."

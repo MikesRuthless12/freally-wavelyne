@@ -1,0 +1,63 @@
+day = 22
+title = "Inside the bar"
+minutes = 25
+gate = "internal-four"
+
+[[step]]
+kind = "review"
+item = "day-019/dense-bar"
+text = "Warm up: *cold road, low glow*."
+
+[[step]]
+kind = "read"
+text = """
+So far most of your rhymes have waited for the end of the bar. An **internal rhyme** sits inside it: two rhyming words in the same bar, or a word in the middle of one bar answered in the middle of the next.
+
+*I TOOK a LOOK at the BOOK on the SHELF*
+*PAGE from an AGE when I WROTE for my-SELF*
+
+*Shelf* and *self* are the end rhymes. Inside the bars, *took*, *look* and *book* ring together, then *page* and *age*. The end rhyme keeps the structure; the internal rhymes give the bars bounce, so the listener hears rhyme every beat or two instead of every bar.
+
+Nothing checks internal rhyme by name: look at the grid instead, where every rhyming syllable is coloured, wherever it sits in the row.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "internal"
+text = "Listen for *took, look, book*, then *page, age*, inside the bars, and *shelf, self* at the ends."
+
+[[step]]
+kind = "timed"
+exercise = "internal"
+text = "Tap it and say it; the second syllable of each bar comes quickly, on the cell just after the beat."
+
+[[step]]
+kind = "make"
+id = "internal-four"
+tool = "flow"
+text = "Clear the verse and write four bars about a place full of old things (a loft, a shed, a market), each bar with a rhyme inside it as well as an end rhyme on four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "on-four:4", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Stand up and reach for the ceiling, then let your arms swing down."
+
+[[step]]
+kind = "read"
+text = """
+Count the colours inside each row of the grid. A row with colour only in its last cell has no internal rhyme yet. Rewriting the first half of a bar is usually enough: the end rhyme stays, and a word near beat two picks up its sound.
+"""
+
+[[step]]
+kind = "make"
+id = "internal-fill"
+tool = "flow"
+text = "Rewrite any bar whose row shows no colour before its end, so every bar has a rhyme inside it; tap it again."
+targets = ["on-four:4", "fits"]
+
+[[exercise]]
+id = "internal"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "s e s e s s e s s q | s e s e s s e s s q" }

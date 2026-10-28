@@ -1,0 +1,48 @@
+day = 112
+title = "Review: the minor keys"
+minutes = 25
+review = true
+gate = "peddlers-both"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: A and D minor over two octaves, the arpeggio over an octave, and Korobeiniki.
+"""
+
+[[step]]
+kind = "review"
+item = "day-106/am-two-natural"
+text = "A natural minor, two octaves."
+
+[[step]]
+kind = "review"
+item = "day-108/dm-two-lh"
+text = "D harmonic minor, left hand."
+
+[[step]]
+kind = "review"
+item = "day-109/arp-c-rh"
+text = "The C arpeggio, right hand."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "peddlers-both"
+text = "Perform Korobeiniki, both hands."
+
+[[exercise]]
+id = "peddlers-both"
+tempo = 100
+classic = "korobeiniki-the-peddlers"
+bars = [1, 12]
+hands = "both"
+check = { window = 80, spread = 50, balance = 8 }

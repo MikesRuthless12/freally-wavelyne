@@ -1,0 +1,60 @@
+day = 48
+title = "The tritone"
+minutes = 20
+gate = "int-tritone"
+
+[[step]]
+kind = "review"
+item = "day-047/chord-four"
+text = "Warm up: four kinds of chord."
+
+[[step]]
+kind = "read"
+text = """
+Exactly halfway up the octave, between the fourth and the fifth, sits the **tritone**: C to F sharp, F to B. Six keys, three whole steps — hence its name.
+
+It is the most restless interval of all: sour and unsettled, like a siren that can't decide which way to go. It seems to want to slide one key, up to the fifth or down to the fourth. Next to its neighbours, the fourth sounds firm and the fifth open, and the tritone between them simply won't sit still.
+"""
+
+[[step]]
+kind = "try"
+exercise = "tritones"
+text = "A fourth, a tritone, a fifth, and the tritone again. Hear it wobble between its neighbours."
+
+[[step]]
+kind = "watch"
+exercise = "int-tritone"
+memory = true
+text = "Listen to tritones, fourths and fifths."
+
+[[step]]
+kind = "ask"
+exercise = "int-tritone"
+text = "Play the lit note, then the fourth, tritone or fifth above it."
+
+[[step]]
+kind = "break"
+text = "Stand up, take a slow breath, and sit back down tall."
+
+[[step]]
+kind = "ask"
+exercise = "tune-two-d"
+text = "Two-bar tunes in D position: thumb on the D above Middle C, F sharp under finger 3."
+
+[[exercise]]
+id = "tritones"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, F4 h | C4 h, F#4 h | C4 h, G4 h | F4 h, B4 h"
+
+[[exercise]]
+id = "int-tritone"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 481, count = 8, intervals = ["TT", "P4", "P5"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-two-d"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 482, count = 5, bars = 2, span = 5, lengths = ["q", "h"], key = "D" }

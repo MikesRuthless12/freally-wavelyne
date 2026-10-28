@@ -1,0 +1,60 @@
+day = 1279
+title = "Before the dress rehearsal"
+minutes = 25
+gate = "open-quick"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a full dress rehearsal of the checkpoint. Today, keep it light: the three openings, one listening test, and an early night.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "open-quick"
+text = "Quicksilver's first two bars."
+
+[[step]]
+kind = "perform"
+exercise = "open-ll"
+text = "Last Light's first phrase."
+
+[[step]]
+kind = "perform"
+exercise = "open-lamp"
+text = "Night Window's first three bars."
+
+[[step]]
+kind = "ask"
+exercise = "cad1279"
+text = "Cadences in D: the bass line and the cadence's name."
+
+[[exercise]]
+id = "open-quick"
+tempo = 88
+meter = [2, 4]
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2"
+check = { window = 50 }
+
+[[exercise]]
+id = "open-ll"
+tempo = 66
+meter = [3, 4]
+right = "(Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4)"
+left = "Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "open-lamp"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "cad1279"
+tempo = 80
+ear = { kind = "progression", seed = 12791, count = 4, key = "D", progressions = ["I IV V I", "I vi ii V", "I ii V vi", "I V IV I"], range = ["C3", "C5"] }

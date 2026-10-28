@@ -1,0 +1,49 @@
+# piano-melody — a piano heard through a microphone in a room (PRD FR-166):
+# a melody of single notes across the keyboard (repeated notes among them),
+# then two-note chords (a fifth and a third) and three-note chords (major,
+# minor, an inverted major). Rendered by `tools/listensynth` (`src/piano.rs`).
+#
+# `notes`: keys struck together at `at` (each attack's first sample) and
+# released at `at + len`, their `midi` notes, `vel` 1 to 127. `level` is the
+# loudest sample (dBFS) before the microphone's noise and hum.
+#
+# `[mic]`: its `highpass` (Hz), its `presence` peak (`[hz, dB, q]`), the
+# room's reverberation (`rt60` seconds, `wet` dB against the direct sound's
+# energy; its first reflections seeded), the pink `noise` floor (dBFS RMS)
+# and the mains `hum` (`[hz, dBFS]`). Times in seconds.
+
+seed = 4
+length = 14.5
+level = -6.0
+notes = [
+  { at = 0.50, len = 0.36, midi = [64], vel = 80 }, # E4
+  { at = 0.90, len = 0.36, midi = [62], vel = 72 }, # D4
+  { at = 1.30, len = 0.36, midi = [60], vel = 76 }, # C4
+  { at = 1.70, len = 0.36, midi = [62], vel = 72 }, # D4
+  { at = 2.10, len = 0.30, midi = [64], vel = 84 }, # E4, three times
+  { at = 2.50, len = 0.30, midi = [64], vel = 70 },
+  { at = 2.90, len = 0.36, midi = [64], vel = 78 },
+  { at = 3.30, len = 0.36, midi = [72], vel = 88 }, # C5
+  { at = 3.70, len = 0.36, midi = [76], vel = 80 }, # E5
+  { at = 4.10, len = 0.36, midi = [79], vel = 84 }, # G5
+  { at = 4.50, len = 0.36, midi = [84], vel = 90 }, # C6
+  { at = 4.90, len = 0.36, midi = [55], vel = 82 }, # G3
+  { at = 5.30, len = 0.36, midi = [48], vel = 86 }, # C3
+  { at = 5.70, len = 0.36, midi = [43], vel = 90 }, # G2
+  { at = 6.10, len = 0.36, midi = [57], vel = 66 }, # A3, soft
+  { at = 6.50, len = 0.60, midi = [60], vel = 96 }, # C4, loud
+  { at = 7.40, len = 0.80, midi = [48, 55], vel = 85 },     # C3 + G3: a fifth
+  { at = 8.40, len = 0.80, midi = [64, 67], vel = 80 },     # E4 + G4: a third
+  { at = 9.40, len = 0.90, midi = [60, 64, 67], vel = 90 }, # C major
+  { at = 10.50, len = 0.90, midi = [57, 60, 64], vel = 85 }, # A minor
+  { at = 11.60, len = 0.90, midi = [59, 62, 67], vel = 85 }, # G major, first inversion
+  { at = 12.70, len = 0.90, midi = [53, 57, 60], vel = 78 }, # F major
+]
+
+[mic]
+highpass = 80.0
+presence = [4000.0, 4.0, 1.0]
+rt60 = 0.4
+wet = -6.0
+noise = -45.0
+hum = [60.0, -52.0]

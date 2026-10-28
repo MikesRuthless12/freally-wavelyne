@@ -1,0 +1,60 @@
+day = 506
+title = "Lantern Procession with the pedal"
+minutes = 25
+gate = "lp-506"
+
+[[step]]
+kind = "review"
+item = "day-505/lp"
+text = "Warm up: Lantern Procession."
+
+[[step]]
+kind = "read"
+text = """
+The pedal changes with each new bass note: up as the new note sounds, down again just after. That joins the bass notes into one dark, smooth line.
+
+Keep the tempo steady and slow — a procession never hurries. In the last bar, slow down a little and let the final C ring under the pedal.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "lp-pedal"
+text = "With the pedal, in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "lp-506"
+text = "As a performance: solemn and steady, the last bar slowing."
+
+[[step]]
+kind = "timed"
+exercise = "cm-72"
+text = "C minor in eighths, hands together, up to ♩ = 72."
+
+[[exercise]]
+id = "lp-pedal"
+tempo = 60
+meter = [4, 4]
+right = "G5 q 5, Eb5 q 3, C5 h 1 | D5 e. 2, Eb5 s 3, F5 q 4, D5 h 2 | Eb5 e. 3, F5 s 4, G5 q 5, Eb5 q 3, C5 q 2 | B4 h 1, D5 h 3 | G5 q 5, Eb5 q 3, C5 h 1 | C5 e. 1, D5 s 2, Eb5 q 3, F5 h 4 | Eb5 q 3, D5 q 2, B4 h 1 | C5 w 2"
+left = "C3 h 1, Bb2 h 2 | Ab2 h 3, G2 h 5 | C3 h 1, Ab2 h 3 | G2 w 5 | C3 h 1, Bb2 h 2 | Ab2 h 3, F2 h 5 | G2 w 4 | C3 w 1"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "lp-506"
+tempo = 63
+meter = [4, 4]
+rit = 1
+right = "G5 q 5, Eb5 q 3, C5 h 1 | D5 e. 2, Eb5 s 3, F5 q 4, D5 h 2 | Eb5 e. 3, F5 s 4, G5 q 5, Eb5 q 3, C5 q 2 | B4 h 1, D5 h 3 | G5 q 5, Eb5 q 3, C5 h 1 | C5 e. 1, D5 s 2, Eb5 q 3, F5 h 4 | Eb5 q 3, D5 q 2, B4 h 1 | C5 w 2"
+left = "C3 h 1, Bb2 h 2 | Ab2 h 3, G2 h 5 | C3 h 1, Ab2 h 3 | G2 w 5 | C3 h 1, Bb2 h 2 | Ab2 h 3, F2 h 5 | G2 w 4 | C3 w 1"
+check = { window = 60, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "cm-72"
+tempo = 63
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }

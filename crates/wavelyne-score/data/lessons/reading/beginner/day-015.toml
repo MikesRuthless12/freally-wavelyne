@@ -1,0 +1,102 @@
+day = 15
+title = "Music in three"
+minutes = 25
+gate = "waltz-tune"
+
+[[step]]
+kind = "review"
+item = "day-013/skip-drill"
+text = "Warm up: the skips from each landmark."
+
+[[step]]
+kind = "read"
+text = """
+Not all music walks in fours. Some sways in **threes**: a strong beat and two lighter ones, over and over. Listen before you look.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-tune"
+memory = true
+text = "Listen and count: ONE two three, ONE two three. Some notes last a whole bar of three."
+
+[[step]]
+kind = "try"
+exercise = "waltz-tune"
+memory = true
+text = "Play it back by ear. It starts on Middle C and climbs."
+
+[[step]]
+kind = "read"
+text = """
+The time signature **3/4** means three beats in every bar. Count "one, two, three", leaning a little on "one".
+
+The long notes were **dotted half notes**. A dot after a note adds half its length again: a half note is two beats, so a dotted half is two plus one — three beats, a whole bar of 3/4.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-rhythm"
+text = "The rhythm alone, on Middle C. Count aloud in threes and hold each dotted half for all three beats."
+
+[[step]]
+kind = "watch"
+exercise = "waltz-tune"
+text = "The tune again with its music. Find the dots after the long notes."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-tune"
+text = "Read it in time. Let the first beat of each bar lean a little."
+
+[[step]]
+kind = "break"
+text = "Sway gently from side to side in threes, then sit still."
+
+[[step]]
+kind = "try"
+exercise = "waltz-bass"
+text = "The left hand in three: mostly long notes. Count every beat while you hold them."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, back in four. In your look, check the time signature first — it's the first thing to read now."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more in four."
+
+[[exercise]]
+id = "waltz-tune"
+tempo = 66
+meter = [3, 4]
+right = "C4 q 1, D4 q 2, E4 q 3 | G4 h. 5 | F4 q 4, E4 q 3, D4 q 2 | E4 h. 3 | E4 q 3, F4 q 4, G4 q 5 | F4 h 4, D4 q 2 | E4 q 3, D4 q 2, D4 q 2 | C4 h. 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "three-rhythm"
+tempo = 66
+meter = [3, 4]
+rhythm = { key = "C4", pattern = "q q q | h. | h q | h. | q h | h." }
+check = { window = 150 }
+
+[[exercise]]
+id = "waltz-bass"
+tempo = 66
+meter = [3, 4]
+left = "C3 h. 5 | E3 h. 3 | F3 h 2, E3 q 3 | D3 h. 4 | E3 q 3, F3 q 2, G3 q 1 | F3 h 2, D3 q 4 | E3 h 3, D3 q 4 | C3 h. 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 151 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 152 }
+check = { notes = 0.8, window = 150 }

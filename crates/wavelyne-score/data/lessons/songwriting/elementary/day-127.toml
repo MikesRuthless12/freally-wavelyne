@@ -1,0 +1,46 @@
+day = 127
+title = "The pre-chorus is a ramp"
+minutes = 30
+gate = "pre-lift"
+
+[[step]]
+kind = "make"
+id = "questions"
+tool = "notebook"
+minutes = 4
+text = "Five short questions the singer could ask just before the chorus answers them."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+The **pre-chorus** is a ramp between the verse and the chorus. The verse is settled, the chorus is the arrival, and the pre-chorus is the climb that makes the arrival feel earned. It usually runs four bars, sometimes eight. Its phrases get shorter, its melody climbs, and its chords leave home and change faster.
+
+The Song view shows an **energy readout** for every section, from 1 to 5, built from how many parts play, how busy they are, how loud, how much drum, and how high the top note sits. In most pop songs the readout steps up: verse, then pre-chorus, then chorus. Check's **energy** target compares two sections' readouts.
+"""
+
+[[step]]
+kind = "make"
+id = "pre-lift"
+tool = "song"
+minutes = 10
+text = "Resize the pre-chorus to four bars, then read the energy of the verse, the pre-chorus and the chorus. Make it climb, switching parts off in the verse or on in the pre-chorus, until each section sits above the one before."
+targets = ["bars:pre-chorus:4", "energy:pre-chorus:verse", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "read"
+text = """
+A **part switch** turns one part off in one section and keeps its clip, so switching it back on later loses nothing. The verse is the easiest place to make room: take out the counter-melody, or the drums. Then the pre-chorus adds back, and the chorus has everything. Check names each section with its energy, so you can see which step is flat.
+"""
+
+[[step]]
+kind = "make"
+id = "pre-parts"
+tool = "song"
+minutes = 5
+text = "One more move: give the pre-chorus more parts playing than the verse."
+targets = ["more-parts:pre-chorus:verse"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *ramp*. Play from the verse into the chorus and listen for the climb."

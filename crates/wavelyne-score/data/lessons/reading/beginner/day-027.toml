@@ -1,0 +1,91 @@
+day = 27
+title = "A tune and its bass"
+minutes = 25
+gate = "melody-bass"
+
+[[step]]
+kind = "review"
+item = "day-026/column-piece"
+text = "Warm up: reading down the page."
+
+[[step]]
+kind = "read"
+text = """
+Most piano music is a tune with a bass underneath. Listen first, and notice how much less often the bass moves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "melody-bass"
+memory = true
+text = "Listen: the tune moves on every beat; the bass changes once or twice a bar."
+
+[[step]]
+kind = "read"
+text = """
+Read the tune as your main line, note by note. Read the bass a bar at a time: one glance at the start of each bar is usually enough.
+
+And let the tune **sing**: a little louder than the bass, so a listener can follow it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "melody-bass"
+text = "Eight bars, slowly. Tune first in your eyes, bass at each bar line."
+
+[[step]]
+kind = "timed"
+exercise = "melody-bass"
+text = "In time. The right hand a little stronger than the left."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your hands, sit back down."
+
+[[step]]
+kind = "try"
+exercise = "melody-bass-2"
+text = "A tune in three, right hand in G position, over a bass of one note a bar."
+
+[[step]]
+kind = "timed"
+exercise = "melody-bass-2"
+text = "In time, the tune singing over the bass."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading for two hands. Look first, then keep the tune on top."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "And another."
+
+[[exercise]]
+id = "melody-bass"
+tempo = 63
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 h 5 | F4 q 4, E4 q 3, D4 h 2 | E4 q 3, D4 q 2, C4 q 1, E4 q 3 | D4 w 2 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, G4 h 5 | E4 q 3, D4 q 2, E4 q 3, D4 q 2 | C4 w 1"
+left = "C3 w 5 | G3 w 1 | C3 h 5, E3 h 3 | G3 w 1 | C3 w 5 | F3 h 2, G3 h 1 | C3 h 5, G3 h 1 | C3 w 5"
+check = { window = 150, balance = 5 }
+
+[[exercise]]
+id = "melody-bass-2"
+tempo = 66
+meter = [3, 4]
+right = "B4 q 3, C5 q 4, D5 q 5 | B4 h 3, G4 q 1 | A4 q 2, B4 q 3, C5 q 4 | A4 h. 2 | B4 q 3, A4 q 2, G4 q 1 | C5 h 4, A4 q 2 | B4 q 3, A4 q 2, A4 q 2 | G4 h. 1"
+left = "G3 h. 1 | G3 h. 1 | F3 h. 2 | D3 h. 4 | E3 h. 3 | C3 h. 5 | D3 h. 4 | G3 h. 1"
+check = { window = 150, balance = 5 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 58
+sight = { seed = 271 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 58
+sight = { seed = 272 }
+check = { notes = 0.8, window = 150 }

@@ -1,0 +1,44 @@
+day = 159
+title = "Your voice in their song"
+minutes = 30
+gate = "own-voice"
+
+[[step]]
+kind = "read"
+text = """
+Fitting a song isn't the same as copying its host. A feature that flows exactly like the host's verse sounds like a second take of the same verse. The listener wants to hear a new voice arrive.
+
+So bring contrast inside the fit. If the host's verse rides straight eighths with rhymes on beat four, ride triplets or the drill bounce. If the host lays back, push a little, or sit dead on. If the host chains one vowel, chain another. Keep the tempo, the theme and the handoffs; change the rhythm and the sound.
+"""
+
+[[step]]
+kind = "make"
+id = "contrast-plan"
+tool = "notebook"
+text = "Write three contrasts you'll make with the host's verse: one in flow, one in pocket, one in rhyme sound."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "own-voice"
+tool = "flow"
+text = "Rework at least four bars of your feature to carry your three contrasts, keeping the first and last bars' handoffs. Tap them."
+start = { style = "ny-drill", seed = 155, song = true }
+targets = ["fits", "multis:4", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Then play the host's four bars and your first four, back to back."
+
+[[step]]
+kind = "read"
+text = """
+Put the host's four bars and your first four side by side on the grid. Different shapes, different colours, the same street. If the two blocks look alike, the contrast hasn't reached the page yet. If they look like two different songs, check the theme words: one shared picture — the bench, the wall, the light — is often enough to tie them.
+"""
+
+[[step]]
+kind = "make"
+id = "voice-note"
+tool = "notebook"
+text = "Save a version called 'own voice'. Beside each of your three contrasts, write the bar where a listener would hear it."
+targets = ["items:3"]

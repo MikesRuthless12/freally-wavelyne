@@ -1,0 +1,58 @@
+day = 21
+title = "Review: intervals and little tunes"
+minutes = 20
+review = true
+gate = "three-lower"
+
+[[step]]
+kind = "read"
+text = """
+Three weeks of listening. This week brought the fifth, notes played together, and your first tunes. Today you revisit each of them, then hear the three intervals in a lower, wider space.
+"""
+
+[[step]]
+kind = "review"
+item = "day-016/three-intervals"
+text = "A step, a skip or a fifth, one after the other."
+
+[[step]]
+kind = "review"
+item = "day-018/together-three"
+text = "The same three, together."
+
+[[step]]
+kind = "review"
+item = "day-019/tune-three"
+text = "Three-note tunes in C."
+
+[[step]]
+kind = "review"
+item = "day-020/tune-g"
+text = "Three-note tunes in G."
+
+[[step]]
+kind = "break"
+text = "A short rest. Listen to the quiet for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Low notes can be harder to judge than middle ones: they sound darker and blur a little. Today the lit note may sit as low as the G below Middle C. The intervals are the same three; only their place has changed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-lower"
+memory = true
+text = "Listen to a few, lower down."
+
+[[step]]
+kind = "ask"
+exercise = "three-lower"
+text = "Play the lit note, then the step, skip or fifth above it."
+
+[[exercise]]
+id = "three-lower"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 211, count = 8, intervals = ["M2", "M3", "P5"], direction = "up", range = ["G3", "G5"] }

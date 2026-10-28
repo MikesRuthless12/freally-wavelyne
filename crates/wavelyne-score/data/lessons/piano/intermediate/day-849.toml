@@ -1,0 +1,60 @@
+day = 849
+title = "The quieter pieces"
+minutes = 30
+gate = "q849-chor"
+
+[[step]]
+kind = "read"
+text = """
+After days of the sonatina's bright energy, the other side: three quiet pieces that ask for control rather than speed. Moorings at Dusk, with its singing tune and its pedal. The chorale's second verse, voiced. Corridor at Midnight, growing from a whisper and fading back.
+
+Soft playing is the hardest playing. Keep the fingers close to the keys and let the weight of the arm do the work — never press harder to make sure a quiet note sounds.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "q849-moor"
+text = "Moorings at Dusk."
+
+[[step]]
+kind = "perform"
+exercise = "q849-chor"
+text = "Stone Bridge Chorale, second verse, in E flat."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "q849-corr"
+text = "Corridor at Midnight."
+
+[[exercise]]
+id = "q849-moor"
+tempo = 72
+meter = [3, 4]
+breathe = [8]
+rit = 2
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 50, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "q849-chor"
+tempo = 63
+meter = [4, 4]
+shift = -7
+rit = 1
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+left = "Bb2 q, D3 q, Eb3 q, F3 q | D3 h, Bb2 h | A2 q, Bb2 q, C3 q, Eb3 q | F2 w | Eb3 q, D3 q, C3 q, G2 q | F2 h, A2 h | Bb2 q, G2 q, F2 h | Bb2 w"
+check = { window = 50, spread = 40, top = 10 }
+
+[[exercise]]
+id = "q849-corr"
+tempo = 69
+meter = [4, 4]
+rit = 1
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 50, spread = 40, dynamics = "swell" }

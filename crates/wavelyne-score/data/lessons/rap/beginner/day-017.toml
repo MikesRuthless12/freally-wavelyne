@@ -1,0 +1,64 @@
+day = 17
+title = "Vowels in order"
+minutes = 25
+gate = "bent-multis"
+
+[[step]]
+kind = "make"
+id = "vowel-map"
+tool = "notebook"
+text = "Warm up: write *heavy weather* and its vowels underneath (eh-ee-eh-er), then find as many phrases as you can with the same four vowels and different consonants."
+minutes = 5
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Most long rap rhymes are not perfect rhymes at all. They are **assonant multis**: the vowels match in order and the consonants go their own way. *HEAV-y WEATH-er* and *EV-ery LET-ter* share four vowels and almost no consonants, yet said aloud over a beat they ring together clearly.
+
+Say a pair slowly and watch your mouth: the shapes are the same, only the tongue and lips change between them. That is what the ear hears as rhyme.
+
+*CLOUDS coming IN and it's HEAV-y WEATH-er*
+*I've KEPT every POST-card and EV-ery LET-ter*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "vowels-in-order"
+text = "Listen for the run eh-ee-eh-er at the end of both bars."
+
+[[step]]
+kind = "timed"
+exercise = "vowels-in-order"
+text = "Tap it, and stretch the vowels a little as you say the words."
+
+[[step]]
+kind = "make"
+id = "bent-multis"
+tool = "flow"
+text = "Clear the verse and write four bars about something you keep and cannot throw away, built on a vowel run from your warm-up, with at least one assonant multi; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "multis:3", "rhyme:assonance", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, rise onto your toes, and lower yourself slowly."
+
+[[step]]
+kind = "make"
+id = "bent-multis-eight"
+tool = "flow"
+text = "Add four bars that answer the first four with the same vowel run, and tap all eight."
+targets = ["lines:verse:8", "multis:4", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid's colours. Assonant multis paint whole stretches of a row, not just the last cell. Save a version called *R17*; the vowel maps in your notebook are worth keeping too.
+"""
+
+[[exercise]]
+id = "vowels-in-order"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e e e e | s s s s e s s e e e e" }

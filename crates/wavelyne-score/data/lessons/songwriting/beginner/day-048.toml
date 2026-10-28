@@ -1,0 +1,47 @@
+day = 48
+title = "Two choruses, one song"
+minutes = 30
+gate = "chorus-b"
+
+[[step]]
+kind = "read"
+text = """
+Writers often write a chorus twice — or five times — before they keep one. A second attempt isn't a correction of the first; it's a comparison. You can't hear what a chorus does until you hear what else it could have done.
+
+Today you write a second chorus for song 2: same song, same verses, a different chorus. Named versions keep both, and the diff shows exactly where they differ.
+"""
+
+[[step]]
+kind = "make"
+id = "save-a"
+tool = "notebook"
+text = "First save song 2 as 'Song 2 – chorus A'. Then note, in a line, what chorus A does best — so the new one can try something else."
+targets = ["items:1"]
+
+[[step]]
+kind = "make"
+id = "chorus-b"
+tool = "lyrics"
+text = "Write chorus B: a new tune or a new set of words — or a new title — keeping the verses. Save it as 'Song 2 – chorus B'."
+minutes = 14
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["title:hook", "grade:hookStrength", "fits"]
+
+[[step]]
+kind = "break"
+text = "Leave both choruses alone for two minutes."
+
+[[step]]
+kind = "make"
+id = "a-b"
+tool = "song"
+text = "Play the second verse into chorus A, then the same verse into chorus B. Do it twice each."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "choose"
+tool = "notebook"
+text = "Choose one, bring that version back, and write a line on what tipped it. If neither, a line on what a chorus C should try."
+targets = ["items:1"]

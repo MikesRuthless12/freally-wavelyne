@@ -1,0 +1,43 @@
+day = 205
+title = "Few words, many times"
+minutes = 30
+gate = "club-hook"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Tap the title's rhythm on one key against a kick you imagine on every beat. Try it starting on the beat, then just after it."
+
+[[step]]
+kind = "read"
+text = """
+A club hook is one or two short lines repeated many times while the music changes underneath. Its rhythm does much of the work: against a kick on every beat, words that land just off the beat — on the *and* between the kicks — get the floor moving. Short words and open vowels carry over a loud beat.
+
+Repetition is the point. The same line heard eight times becomes a chant, and changing one word on the last repeat makes everyone notice.
+"""
+
+[[step]]
+kind = "make"
+id = "club-hook"
+tool = "lyrics"
+minutes = 10
+text = "Set the title and write the drop's words: one or two short lines repeated through its sixteen bars, with no bar over eight syllables."
+targets = ["title:hook", "grade:refrain", "syllables:1:8", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+If every phrase of the hook starts right on a kick, it can sound stiff. Shift one phrase in the part editor so it starts just after a kick, and listen to it begin to swing against the beat.
+"""
+
+[[step]]
+kind = "make"
+id = "club-hook-tune"
+tool = "song"
+minutes = 6
+text = "Shape the drop's melody into a two-bar figure that repeats, with at least one phrase starting just after the beat."
+targets = ["melody:hook", "grade:hookStrength"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *hook*."

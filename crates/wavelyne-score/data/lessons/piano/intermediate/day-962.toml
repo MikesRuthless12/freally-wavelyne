@@ -1,0 +1,88 @@
+day = 962
+title = "Around the circle"
+minutes = 25
+gate = "fs-962"
+
+[[step]]
+kind = "review"
+item = "day-961/dbc-961"
+text = "Warm up: D flat major in contrary motion."
+
+[[step]]
+kind = "read"
+text = """
+Six scales round the circle of fifths, one after another: E, B and F sharp, then on the flat side D flat, A flat and E flat. Before each one, think of its key signature and where the thumbs go.
+
+Moving straight from key to key is harder than repeating one. It is also what reading real music asks of you.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "e-962"
+text = "E major."
+
+[[step]]
+kind = "timed"
+exercise = "b-962"
+text = "B major."
+
+[[step]]
+kind = "timed"
+exercise = "fs-962"
+text = "F sharp major."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "db-962"
+text = "D flat major."
+
+[[step]]
+kind = "timed"
+exercise = "ab-962"
+text = "A flat major."
+
+[[step]]
+kind = "timed"
+exercise = "eb-962"
+text = "E flat major."
+
+[[exercise]]
+id = "e-962"
+tempo = 84
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "b-962"
+tempo = 80
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fs-962"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "db-962"
+tempo = 80
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ab-962"
+tempo = 84
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "eb-962"
+tempo = 84
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

@@ -1,0 +1,85 @@
+day = 135
+title = "A soul song"
+minutes = 30
+gate = "soul-song"
+
+[[step]]
+kind = "review"
+item = "day-134/funk-song"
+text = "Warm up: the funk song."
+
+[[step]]
+kind = "read"
+text = """
+Today's song is **soul**, in **F**. The verse goes **F, B♭, F, C**; the chorus **Dm, B♭, F, C**. Every bar has the same rhythm, the root, a rest, the root again on the “and”, then four eighths through the chord's notes, the last of them a step or half step into the next root.
+
+Notice how the two C bars differ: at the end of the verse the line falls from E♭ into the chorus's D; at the end of the chorus it climbs from E into the verse's F.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "soul-verse"
+view = "front"
+text = "Verse and chorus, once through."
+
+[[step]]
+kind = "try"
+exercise = "soul-verse"
+text = "Wait mode: follow each bar into the next."
+
+[[step]]
+kind = "timed"
+exercise = "soul-verse"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, stand, and stretch."
+
+[[step]]
+kind = "read"
+text = """
+The whole song is verse, chorus, verse, chorus, and a last F. Play it with a warm, full tone, the notes connected, and the rests short and clean.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "soul-song"
+view = "front"
+text = "The whole soul song."
+
+[[step]]
+kind = "timed"
+exercise = "soul-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "soul-song"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 135: a soul song. Tomorrow, rock, with a bridge.
+"""
+
+[[exercise]]
+id = "soul-verse"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 100, step = 4 }
+bass = "3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:5 e | 4:6 q, r e, 4:6 e, 3:5 e, 3:8 e, 3:5 e, 3:7 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:7 e | 4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 3:7 e, 3:6 e | 3:5 q, r e, 3:5 e, 3:8 e, 2:7 e, 3:8 e, 4:5 e | 4:6 q, r e, 4:6 e, 3:5 e, 3:8 e, 3:5 e, 3:7 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:7 e | 4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 2:8 e, 3:7 e | 3:8 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "soul-song"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 104, step = 4 }
+bass = "3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:5 e | 4:6 q, r e, 4:6 e, 3:5 e, 3:8 e, 3:5 e, 3:7 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:7 e | 4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 3:7 e, 3:6 e | 3:5 q, r e, 3:5 e, 3:8 e, 2:7 e, 3:8 e, 4:5 e | 4:6 q, r e, 4:6 e, 3:5 e, 3:8 e, 3:5 e, 3:7 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:7 e | 4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 2:8 e, 3:7 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:5 e | 4:6 q, r e, 4:6 e, 3:5 e, 3:8 e, 3:5 e, 3:7 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:7 e | 4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 3:7 e, 3:6 e | 3:5 q, r e, 3:5 e, 3:8 e, 2:7 e, 3:8 e, 4:5 e | 4:6 q, r e, 4:6 e, 3:5 e, 3:8 e, 3:5 e, 3:7 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 4:7 e | 4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 2:8 e, 3:7 e | 3:8 w"
+check = { window = 90 }

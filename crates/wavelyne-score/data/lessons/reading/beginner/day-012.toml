@@ -1,0 +1,94 @@
+day = 12
+title = "Steps from a landmark"
+minutes = 25
+gate = "step-read"
+
+[[step]]
+kind = "review"
+item = "day-011/five-drill"
+text = "Warm up: all five landmarks."
+
+[[step]]
+kind = "read"
+text = """
+Landmarks earn their keep when you read the notes around them. Don't count lines from the bottom; start from the nearest landmark and step.
+
+A step above Middle C is D. A step below treble G is F, and a step above it is A. Around bass F, the steps are E below and G above. Line to space, or space to line — always the next letter.
+"""
+
+[[step]]
+kind = "try"
+exercise = "neighbour-drill"
+text = "Each note sits a step from a landmark. Find the landmark with your eyes first, then step to the note."
+
+[[step]]
+kind = "timed"
+exercise = "neighbour-drill"
+text = "In time. Landmark, step, play — quicker each time."
+
+[[step]]
+kind = "try"
+exercise = "step-read"
+text = "Right hand: every bar begins on a landmark, and the notes step away from it. Read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "step-read"
+text = "Now in time with the click."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands and roll your wrists gently."
+
+[[step]]
+kind = "try"
+exercise = "bass-step-read"
+text = "The same idea in the bass: bass F and bass C start the bars."
+
+[[step]]
+kind = "timed"
+exercise = "bass-step-read"
+text = "In time, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading. In your look, find the landmark nearest the first note, and read on from it."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "A second line. Steps from the landmarks, eyes moving ahead."
+
+[[exercise]]
+id = "neighbour-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["D4", "F4", "A4", "B3", "E3", "G3", "D3"], hand = "any", count = 14 }
+check = { window = 200 }
+
+[[exercise]]
+id = "step-read"
+tempo = 60
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, G4 h 5 | C4 q 1, D4 q 2, C4 h 1 | G4 q 5, F4 q 4, E4 q 3, F4 q 4 | G4 h 5, F4 h 4 | E4 q 3, D4 q 2, C4 q 1, D4 q 2 | C4 w 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "bass-step-read"
+tempo = 60
+meter = [4, 4]
+left = "F3 q 2, E3 q 3, F3 h 2 | C3 q 5, D3 q 4, C3 h 5 | F3 q 2, G3 q 1, F3 q 2, E3 q 3 | D3 h 4, C3 h 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 121 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 122 }
+check = { notes = 0.8, window = 150 }

@@ -1,0 +1,43 @@
+day = 695
+title = "6/8 at full speed"
+minutes = 25
+gate = "jig-top695"
+
+[[step]]
+kind = "review"
+item = "day-694/chain694a"
+text = "Warm up: the major-key cadences."
+
+[[step]]
+kind = "read"
+text = "The jig to its full tempo, ♩ = 112: two big beats to a bar, about seventy-five a minute. Start the ladder below it, and climb only after three clean takes."
+
+[[step]]
+kind = "timed"
+exercise = "jig-top695"
+text = "Hilltop Jig, up to ♩ = 112."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read695"
+text = "Eight new bars in 6/8, in A♭."
+
+[[exercise]]
+id = "jig-top695"
+tempo = 100
+meter = [6, 8]
+ladder = { from = 100, to = 112, step = 4 }
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "I IV I V7 I IV V7 I vi IV ii V7 I IV V7 I" }
+right = "B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1 | B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | C#6 q 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 e 3, D#5 e 2, B4 e 1 | E5 q 2, B4 e 1, E5 q. 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+check = { window = 60, accents = "one" }
+
+[[exercise]]
+id = "read695"
+tempo = 80
+meter = [6, 8]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 6951 }
+check = { window = 90 }

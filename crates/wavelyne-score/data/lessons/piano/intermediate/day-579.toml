@@ -1,0 +1,57 @@
+day = 579
+title = "♩ = 80: the minor scales"
+minutes = 25
+gate = "t579-fsm"
+
+[[step]]
+kind = "review"
+item = "day-578/t578-eb"
+text = "Warm up: E♭ major."
+
+[[step]]
+kind = "read"
+text = """
+Part two: the minor scales. In the harmonic minor, the gap between the sixth and seventh notes is a step and a half; make it sound as even as every other step.
+
+The **melodic minor** raises its sixth and seventh going up, and comes down as the natural minor.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "t579-fsm"
+text = "F♯ harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t579-cm"
+text = "C harmonic minor."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "timed"
+exercise = "t579-gm"
+text = "G melodic minor: E♮ and F♯ going up, E♭ and F♮ coming down."
+
+[[exercise]]
+id = "t579-fsm"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t579-cm"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t579-gm"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "G", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

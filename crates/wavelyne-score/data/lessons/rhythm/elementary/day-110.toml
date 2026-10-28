@@ -1,0 +1,58 @@
+day = 110
+title = "A swung twelve bars"
+minutes = 25
+gate = "swing-long"
+
+[[step]]
+kind = "review"
+item = "day-053/swing-backbeat"
+text = "Warm up: swung eighths with the click on two and four."
+
+[[step]]
+kind = "read"
+text = """
+Twelve bars is one of the great shapes of swung music: three phrases of four bars each, the first stating an idea, the second repeating it with a change, the third answering. It's the shape of the blues and of a great deal of music that grew from it.
+
+Today's rhythm is swung all the way through, with the click on two and four, the way a drummer's backbeat would sound. Count the phrases as well as the beats: at bars five and nine, a new phrase begins.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-long"
+text = "Listen to the whole twelve bars once: three phrases, swung eighths, the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "swing-first-phrase"
+text = "The first phrase alone, with the click on every beat. Long–short eighths, never even."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk round the room with a swing in your step. Then sit down."
+
+[[step]]
+kind = "timed"
+exercise = "swing-long"
+text = "All twelve bars with the click on two and four. Feel “one” and “three” for yourself."
+
+[[step]]
+kind = "perform"
+exercise = "swing-long"
+text = "One take without stopping, swung from the first note to the last."
+
+[[exercise]]
+id = "swing-first-phrase"
+tempo = 92
+meter = [4, 4]
+click = "all"
+swing = true
+rhythm = { key = "C4", pattern = "e e e e q q | q e e h | e e q e e q | h. rq" }
+
+[[exercise]]
+id = "swing-long"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+swing = true
+ladder = { from = 84, to = 100, step = 4 }
+rhythm = { key = "C4", pattern = "e e e e q q | q e e h | e e q e e q | h. rq | e q e q q | q e e h | e e e e e e q | h rq e e | q q e e q | re e re e q q | e e e e e q e | q rq h" }

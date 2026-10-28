@@ -1,0 +1,49 @@
+day = 64
+title = "The three chords in G"
+minutes = 25
+gate = "primary-g"
+
+[[step]]
+kind = "review"
+item = "day-063/waltz-chords"
+text = "Warm up: the waltz in C."
+
+[[step]]
+kind = "read"
+text = """
+Every major key has the same three chords. In **G major**: I is **G** (G–B–D), IV is **C** (C–E–G), V7 is **D7** (D–F♯–A–C).
+
+The left hand uses the same shapes as in C — only the starting place moves. Little finger on the G below the bass staff's middle: G–B–D for G; keep the little finger and move up to G–C–E for C; then F♯–C–D for D7.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "primary-g"
+view = "top"
+text = "From above: the same hand shapes as in C, moved down to G."
+
+[[step]]
+kind = "try"
+exercise = "primary-g"
+text = "G, C, D7, G."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "primary-g"
+text = "In time."
+
+[[step]]
+kind = "review"
+item = "day-050/g-scale-lh"
+text = "And the G major scale in the left hand, to feel the key."
+
+[[exercise]]
+id = "primary-g"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+chords = { key = "G", progression = "I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40, held = 0.8 }

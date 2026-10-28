@@ -1,0 +1,45 @@
+day = 44
+title = "Front, middle, back"
+minutes = 30
+gate = "three-depths"
+
+[[step]]
+kind = "read"
+text = """
+A classic exercise: place three parts at three depths using only level, brightness and room. The **front** is loud, bright and fairly dry. The **middle** has a little less level and a little room. The **back** is quieter, duller and roomier.
+
+In this country-pop loop the melody goes in front, the chords in the middle, and the counter at the back. Remember the stage plan from Day 20: now it has rows as well as sides.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write a depth plan, one line per part: front, middle or back, and how you will get it there."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "three-depths"
+tool = "mixer"
+text = "Balance and pan the loop, then build the depths: the melody dry and leading by at least 2 LU, Room up on the chords, and the counter pushed back with more Room and its High turned down."
+start = { style = "country-pop", seed = 44, bars = 8 }
+targets = ["lead:melody:2", "send:chords:room", "send:counter:room", "eq:counter:high-cut"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away, then listen with your eyes closed."
+
+[[step]]
+kind = "make"
+id = "point"
+tool = "mixer"
+text = "Eyes closed: does each part seem to stand where your plan put it? Adjust the one that does not."
+start = { style = "country-pop", seed = 44, bars = 8 }
+targets = ["lead:melody:2", "send:chords:room", "send:counter:room", "eq:counter:high-cut"]
+
+[[step]]
+kind = "read"
+text = """
+Depth is easy to overdo. If the back row sounds lost rather than distant, bring its fader up a little before taking any room away; distance is mostly about the difference between front and back, not about drowning the back.
+"""

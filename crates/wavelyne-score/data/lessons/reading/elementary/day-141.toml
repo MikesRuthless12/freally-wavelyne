@@ -1,0 +1,87 @@
+day = 141
+title = "Three-eight"
+minutes = 25
+gate = "kings-a"
+
+[[step]]
+kind = "review"
+item = "day-137/harmonic-e"
+text = "Warm up: E harmonic minor."
+
+[[step]]
+kind = "read"
+text = """
+**3/8** has three eighth notes in a bar. At a gentle speed you can count all three; at a quicker one the bar feels like a single swaying beat — ONE-two-three, ONE-two-three — like a fast waltz in miniature.
+
+The bars are tiny, so read in groups of two or four bars, not one. A quarter then an eighth fills a bar; so do three beamed eighths, or one dotted quarter.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-eight-read"
+text = "A short line in 3/8, E minor. Count the three eighths in every bar."
+
+[[step]]
+kind = "timed"
+exercise = "three-eight-read"
+text = "In time, a lean on each bar's first eighth."
+
+[[step]]
+kind = "break"
+text = "Sway once per bar for a few bars, then sit still."
+
+[[step]]
+kind = "perform"
+exercise = "kings-sight"
+text = "An old carol in E minor, in 3/8, at sight. Read four bars at a time."
+
+[[step]]
+kind = "try"
+exercise = "kings-a"
+text = "Now sixteen bars, slowly. The first eight are two copies of the same four-bar phrase."
+
+[[step]]
+kind = "timed"
+exercise = "kings-along"
+text = "Along with the stage's chords."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in E minor, back in three-four."
+
+[[exercise]]
+id = "three-eight-read"
+tempo = 60
+meter = [3, 8]
+right = "B4 q, A4 e | G4 e, F#4 e, E4 e | F#4 q, G4 e | A4 q. | B4 q, C5 e | B4 e, A4 e, G4 e | F#4 e, D#4 e, F#4 e | E4 q."
+left = "E3 q. | E3 q. | B2 q. | C3 q. | G2 q. | E3 q. | B2 q. | E3 q."
+
+[[exercise]]
+id = "kings-sight"
+tempo = 63
+classic = "we-three-kings"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "kings-a"
+tempo = 66
+classic = "we-three-kings"
+bars = [1, 16]
+hands = "right"
+
+[[exercise]]
+id = "kings-along"
+tempo = 69
+classic = "we-three-kings"
+bars = [1, 16]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 80
+sight = { seed = 1411 }
+check = { notes = 0.85 }

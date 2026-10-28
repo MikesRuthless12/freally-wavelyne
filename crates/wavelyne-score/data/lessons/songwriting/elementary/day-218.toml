@@ -1,0 +1,55 @@
+day = 218
+title = "What a brief asks for"
+minutes = 30
+gate = "brief-read"
+
+[[step]]
+kind = "read"
+text = """
+Much songwriting is done to a **brief**: someone needs a song for something, and tells you what it must do. A brief usually names who the song is for, what it is for (a film scene, an advert, an artist's album, a wedding), the style and tempo, the length, the mood, sometimes a title or a theme — and a **deadline**.
+
+Limits sound like the enemy of ideas, but they usually help. With the style, the mood and the story given, you spend your time on the choices that matter instead of on a blank page. And a deadline teaches the other half of the job: finishing on time, even when you would like another week.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Here is this week's brief.
+
+*A song for the closing scene of a short film. A young woman drives out of her home town at first light, past the places she grew up, towards a new job in a city she has never seen. The director wants hope with a little sadness under it — not a break-up song.*
+
+- **Style:** pop, 105 to 118 beats a minute, from the pop-2020s example.
+- **Length:** about three minutes — at this tempo, eighty to ninety bars.
+- **Form:** verse–chorus with a bridge, and the first chorus within the first minute.
+- **Words:** the verses tell her story in the third person; the chorus can speak to her, or for her.
+- **Title:** yours to choose, sung in every chorus.
+- **Deadline:** delivered, finished, at the end of Day 222.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-read"
+tool = "notebook"
+minutes = 5
+text = "Write the brief's six demands in your own words, one to a line: style, length, form, words, title, deadline."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "brief-titles"
+tool = "notebook"
+minutes = 5
+text = "Ten titles for the brief in five minutes: things she might say, see, leave behind or carry with her."
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "brief-scene"
+tool = "notebook"
+minutes = 5
+text = "Five minutes of object writing from inside her car at first light."
+targets = ["words:60"]
+
+[[step]]
+kind = "read"
+text = "Choose a title, but hold it lightly; by tomorrow you may have a better one. This notebook page is your working file for the week."

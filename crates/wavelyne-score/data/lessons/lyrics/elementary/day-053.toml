@@ -1,0 +1,32 @@
+day = 53
+title = "Shifting tense on purpose"
+minutes = 30
+gate = "now-hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a fairground. The generator's drone, sugar in the air, the lurch of a ride, mud on your shoes."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+One tense per section is the rule; changing tense at a section's edge is a tool. A verse in the past and a chorus in the present sets *then* against *now*: *we rode the wheel till the lights went out* (then), *and I still feel it turning* (now). The listener hears time pass in the change.
+
+What separates a shift from a slip is where it happens. At the start of a new section it reads as a choice. Halfway through a line it reads as a mistake.
+"""
+
+[[step]]
+kind = "make"
+id = "now-hook"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 51, song = true }
+text = "Keep yesterday's past-tense Verse. Write a four-line Hook in the present tense, with your title in it and a family rhyme at two of its line ends."
+targets = ["lines:hook:4", "rhyme:family", "title:hook", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play from the Verse into the Hook and listen for the moment the song arrives in the present. Then look at where the title falls: on a strong beat, on a long note?"

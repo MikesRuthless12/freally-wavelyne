@@ -1,0 +1,74 @@
+day = 60
+title = "Just the count-in"
+minutes = 25
+gate = "count-in-only"
+
+[[step]]
+kind = "review"
+item = "day-039/bar-two-click"
+text = "Warm up: the click on beat one of every other bar."
+
+[[step]]
+kind = "read"
+text = """
+The click's next stage: it counts you in, then stops. From your first note on, the only beat is the one you carry. The app still measures every note against the tempo you were counted in at, so any drift shows.
+
+Keep the count going all the way, under your breath or in your head, on every beat of every bar. The count is the click now.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "count-in-quarters"
+text = "Day 1's quarter notes, alone after the count-in. Count every beat out loud."
+
+[[step]]
+kind = "read"
+text = """
+Quarter notes are the easy test, because every beat has a note on it. Long notes and rests are harder: long notes tempt you to let go early, and rests tempt you to come in early. Both are just the beat moving without you noticing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "count-in-only"
+text = "Day 31's dotted quarters. The click counts one bar in, then falls silent."
+
+[[step]]
+kind = "timed"
+exercise = "count-in-only"
+text = "Hold every dotted quarter for its full beat and a half, counting “two-and” to yourself."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and tap a slow, steady beat on your knee for a few breaths."
+
+[[step]]
+kind = "timed"
+exercise = "off-beat-alone"
+text = "Day 43's off-beat rhythm, alone after the count-in. The held notes must not move the beat."
+
+[[step]]
+kind = "perform"
+exercise = "count-in-only"
+text = "One take of the dotted quarters without stopping, with only your own count to keep you steady."
+
+[[exercise]]
+id = "count-in-quarters"
+tempo = 72
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q" }
+
+[[exercise]]
+id = "count-in-only"
+tempo = 72
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w | q. e q. e | q q h | q. e q q | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "off-beat-alone"
+tempo = 72
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | q e q e q | w | e q e e q e | q q e q e | e q e q q | w" }

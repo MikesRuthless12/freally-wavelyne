@@ -1,0 +1,69 @@
+day = 853
+title = "A hymn for the top voice"
+minutes = 25
+gate = "hym-r-853"
+
+[[step]]
+kind = "review"
+item = "day-852/gig-a-852"
+text = "Warm up: the Gigue's first half, hands together."
+
+[[step]]
+kind = "read"
+text = """
+In this hymn the right hand plays three notes at a time, and only the top one is the tune. That is **voicing**: one note of a chord louder than the others, inside one hand.
+
+Lean the hand a little towards the little finger, so the arm's weight goes into the top note. The thumb and middle finger go down with it, but only just — enough to sound. Play the tune alone first, so you know what the top should sound like.
+"""
+
+[[step]]
+kind = "try"
+exercise = "hym-top-853"
+text = "The tune alone, singing and joined."
+
+[[step]]
+kind = "watch"
+exercise = "hym-r-853"
+view = "side"
+text = "Watch the hand tilt towards the little finger."
+
+[[step]]
+kind = "try"
+exercise = "hym-r-853"
+text = "The chords: the top sings, the others whisper."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "hym-r-853"
+text = "In time. The check listens for the top note clearly louder."
+
+[[step]]
+kind = "try"
+exercise = "hym-853"
+text = "Add the bass. Keep the tune on top."
+
+[[exercise]]
+id = "hym-top-853"
+tempo = 60
+meter = [4, 4]
+right = "C5 h 5, Bb4 h 4 | Ab4 h 3, Db5 h 5 | C5 h 4, Db5 h 5 | C5 w 4 | Db5 h 4, Eb5 h 5 | F5 h 5, Eb5 h 4 | Db5 h 5, Bb4 h 3 | Ab4 w 2"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "hym-r-853"
+tempo = 60
+meter = [4, 4]
+right = "Eb4+Ab4+C5 h 1+3+5, Eb4+G4+Bb4 h 1+3+5 | C4+F4+Ab4 h 1+3+5, F4+Ab4+Db5 h 1+2+5 | Eb4+Ab4+C5 h 1+3+5, Eb4+G4+Db5 h 1+2+5 | Eb4+Ab4+C5 w 1+3+5 | F4+Ab4+Db5 h 1+2+5, Ab4+C5+Eb5 h 1+3+5 | Ab4+Db5+F5 h 1+3+5, G4+Bb4+Eb5 h 1+2+5 | F4+Bb4+Db5 h 1+3+5, Eb4+G4+Bb4 h 1+3+5 | C4+Eb4+Ab4 w 1+2+5"
+check = { window = 70, spread = 40, top = 10 }
+
+[[exercise]]
+id = "hym-853"
+tempo = 56
+meter = [4, 4]
+right = "Eb4+Ab4+C5 h 1+3+5, Eb4+G4+Bb4 h 1+3+5 | C4+F4+Ab4 h 1+3+5, F4+Ab4+Db5 h 1+2+5 | Eb4+Ab4+C5 h 1+3+5, Eb4+G4+Db5 h 1+2+5 | Eb4+Ab4+C5 w 1+3+5 | F4+Ab4+Db5 h 1+2+5, Ab4+C5+Eb5 h 1+3+5 | Ab4+Db5+F5 h 1+3+5, G4+Bb4+Eb5 h 1+2+5 | F4+Bb4+Db5 h 1+3+5, Eb4+G4+Bb4 h 1+3+5 | C4+Eb4+Ab4 w 1+2+5"
+left = "Ab2 h, G2 h | F2 h, Db3 h | Eb3 h, Eb2 h | Ab2 w | Db3 h, C3 h | Bb2 h, Eb3 h | Db3 h, Eb3 h | Ab2 w"
+check = { window = 80, spread = 40, top = 10 }

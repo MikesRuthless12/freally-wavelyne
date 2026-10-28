@@ -1,0 +1,102 @@
+day = 145
+title = "A full form in six-eight"
+minutes = 30
+gate = "ballad-form"
+
+[[step]]
+kind = "review"
+item = "day-138/ballad-verse"
+text = "Warm up: the six-eight verse."
+
+[[step]]
+kind = "read"
+text = """
+The full form as a **six-eight ballad**. The verse: six hats to a bar, the kick on one, the cross-stick on four, and at the end of bar four the fill takes the second big beat, two sixteenths each on the high tom, the middle tom and the floor tom.
+
+The chorus opens on the right crash and rides the ride, the full snare on four. Its fill takes the whole of bar eight: six sixteenths on the snare, six down the toms. And the ending is two hits, one on each big beat, “**one**” and “**four**”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ballad-fill"
+view = "front"
+slow = true
+text = "At half speed: a bar of chorus, the whole-bar fill, the two hits."
+
+[[step]]
+kind = "try"
+exercise = "ballad-fill"
+text = "In Wait mode: R L R L R L on the snare, then down the toms."
+
+[[step]]
+kind = "timed"
+exercise = "ballad-fill"
+text = "In time, the click on every eighth."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and roll your shoulders back."
+
+[[step]]
+kind = "watch"
+exercise = "ballad-form"
+view = "top"
+text = "Verse, fill, chorus, the big fill, two hits."
+
+[[step]]
+kind = "timed"
+exercise = "ballad-form"
+text = "The click on one, faster as you pass. Slow and wide."
+
+[[step]]
+kind = "perform"
+exercise = "ballad-form"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+The same shape in two big beats a bar. Tomorrow the forms lose their click.
+"""
+
+[[exercise]]
+id = "ballad-fill"
+tempo = 108
+meter = [6, 8]
+click = "all"
+ladder = { from = 96, to = 108, step = 6 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 12
+crash    = "...... ...... | ...... ...... | X..... ......"
+crash2   = "...... ...... | ...... ...... | ...... X....."
+ride     = "x.x.x. x.x.x. | ...... ...... | ...... ......"
+tom1     = "...... ...... | ...... xx.... | ...... ......"
+tom2     = "...... ...... | ...... ..xx.. | ...... ......"
+tom3     = "...... ...... | ...... ....xx | ...... ......"
+snare    = "...... x..... | xxxxxx ...... | X..... X....."
+kick     = "x...x. ...... | x..... x..... | x..... x....."
+sticking = "-------  RLRLRL RLRLRL  LR LR"
+
+[[exercise]]
+id = "ballad-form"
+tempo = 120
+meter = [6, 8]
+click = "one"
+ladder = { from = 102, to = 120, step = 6 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 12
+crash      = "x..... ...... | ...... ...... | ...... ...... | ...... ...... | ...... ...... | ...... ...... | ...... ...... | ...... ...... | X..... ......"
+crash2     = "...... ...... | ...... ...... | ...... ...... | ...... ...... | x..... ...... | ...... ...... | ...... ...... | ...... ...... | ...... X....."
+ride       = "...... ...... | ...... ...... | ...... ...... | ...... ...... | ..x.x. x.x.x. | x.x.x. x.x.x. | x.x.x. x.x.x. | ...... ...... | ...... ......"
+hat        = "..x.x. x.x.x. | x.x.x. x.x.x. | x.x.x. x.x.x. | x.x.x. ...... | ...... ...... | ...... ...... | ...... ...... | ...... ...... | ...... ......"
+tom1       = "...... ...... | ...... ...... | ...... ...... | ...... xx.... | ...... ...... | ...... ...... | ...... ...... | ...... xx.... | ...... ......"
+tom2       = "...... ...... | ...... ...... | ...... ...... | ...... ..xx.. | ...... ...... | ...... ...... | ...... ...... | ...... ..xx.. | ...... ......"
+tom3       = "...... ...... | ...... ...... | ...... ...... | ...... ....xx | ...... ...... | ...... ...... | ...... ...... | ...... ....xx | ...... ......"
+snare      = "...... ...... | ...... ...... | ...... ...... | ...... ...... | ...... x..... | ...... x..... | ...... x..... | xxxxxx ...... | X..... X....."
+crossstick = "...... x..... | ...... x..... | ...... x..... | ...... ...... | ...... ...... | ...... ...... | ...... ...... | ...... ...... | ...... ......"
+kick       = "x..... ...... | x..... ...... | x..... ...... | x..... ...... | x...x. ...... | x...x. ...... | x...x. ...... | x..... x..... | x..... x....."
+sticking   = "-------  -------  -------  --- RLRLRL  -------  -------  -------  RLRLRL RLRLRL  LR LR"

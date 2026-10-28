@@ -1,0 +1,41 @@
+day = 49
+title = "Review: the drums, section by section"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the drums get finished. You have a chart, a plan and a song. Today you play it as a listener would, make the last drum changes, and save it.
+
+Listen to the drums alone first, then with everything. A drum part can sound busy on its own and just right in the band, or the other way round.
+"""
+
+[[step]]
+kind = "make"
+id = "alone"
+tool = "song"
+text = "Carry on with your R&B song. Solo the Drums row and play the whole song once, eyes on your drum chart."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Now play it with every part, make the last drum changes until each section matches your chart and your plan, and save it as 'R&B — drums'. Check wants the first hook above the first verse and the first bridge in energy, and the grade's Section contrast."
+minutes = 12
+targets = ["energy:hook:verse", "energy:hook:bridge", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "week"
+tool = "notebook"
+text = "Write a short paragraph: compare 'R&B — drums' with 'R&B — start' in the diff, and say what the drums now do differently from section to section."
+targets = ["words:40"]

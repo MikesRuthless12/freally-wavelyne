@@ -1,0 +1,32 @@
+day = 201
+title = "A contrast audit"
+minutes = 30
+gate = "audit"
+
+[[step]]
+kind = "read"
+text = """
+An **audit** looks at several songs side by side. Today, open each song you have finished this section — pop, hip-hop, country, R&B, rock — and read two things on each: the energy readout across its sections, and the contrast check's note. Every song uses contrast differently. Some lean on parts, some on register, some on how busy the melody is.
+
+Seeing them together shows your habits: the lever you always reach for, and the one you never touch.
+"""
+
+[[step]]
+kind = "make"
+id = "audit"
+tool = "notebook"
+minutes = 12
+text = "One line for each finished song: the contrast lever it leans on most, and the one it barely uses."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "audit-fix"
+tool = "song"
+minutes = 10
+text = "Open the song with the least contrast and make one change using the lever you use least."
+targets = ["grade:contrast", "energy:hook:verse"]
+
+[[step]]
+kind = "read"
+text = "Save a named version of that song called *audit*, and play its verse into its chorus."

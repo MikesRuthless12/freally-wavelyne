@@ -1,0 +1,85 @@
+day = 158
+title = "Sixteenth-note slap grooves"
+minutes = 25
+gate = "sixteenth-slap"
+
+[[step]]
+kind = "review"
+item = "day-157/slap-ghosts"
+text = "Warm up: the ghost-note figure."
+
+[[step]]
+kind = "read"
+text = """
+Now the sixteenths become a real groove: thumbed roots, popped octaves, ghosts and **rests**, placed in the sixteen boxes of the bar. The forearm keeps its steady rocking, but some strokes are silent, some are ghosts, and some are notes.
+
+Today's first bar, on **E**: the root, a rest, a ghost, a pop, a rest, the root, a pop, a ghost; then G, a rest, A, a pop, a ghost, the root, a pop, a rest. Learn it slowly, a beat at a time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-slap-cell"
+view = "front"
+text = "The first bar, slowly, twice."
+
+[[step]]
+kind = "try"
+exercise = "sixteenth-slap-cell"
+text = "Wait mode, a beat at a time."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-slap-cell"
+text = "In time, until it plays itself."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your forearm."
+
+[[step]]
+kind = "read"
+text = """
+The whole groove alternates that bar with an answer that climbs A, B, C on the A string and pops the open D and the E above it; a bar on **A** moves the first bar's idea a string higher. **E, E, A, E**, twice, and a final E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-slap"
+view = "front"
+text = "The whole sixteenth-note slap groove."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenth-slap"
+text = "One take, tight and funky."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 158: sixteenth-note slap. Tomorrow, hammer-ons inside the slap.
+"""
+
+[[exercise]]
+id = "sixteenth-slap-cell"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 4:3 s T, r s, 4:5 s T, 2:2 s pop, 4:0 s x T, 4:0 s T, 2:2 s pop, r s | 4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 4:3 s T, r s, 4:5 s T, 2:2 s pop, 4:0 s x T, 4:0 s T, 2:2 s pop, r s | 4:0 w T"
+check = { window = 90 }
+
+[[exercise]]
+id = "sixteenth-slap"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 4:3 s T, r s, 4:5 s T, 2:2 s pop, 4:0 s x T, 4:0 s T, 2:2 s pop, r s | 4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s T, 3:3 s T, 2:2 s pop, 4:0 s x T, 2:0 s pop, 2:2 s pop, r s | 3:0 s T, r s, 3:0 s x T, 1:2 s pop, r s, 3:0 s T, 1:2 s pop, 3:0 s x T, 3:3 s T, r s, 3:5 s T, 1:2 s pop, 3:0 s x T, 3:0 s T, 1:2 s pop, r s | 4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s T, 3:3 s T, 2:2 s pop, 4:0 s x T, 2:0 s pop, 2:2 s pop, r s | 4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 4:3 s T, r s, 4:5 s T, 2:2 s pop, 4:0 s x T, 4:0 s T, 2:2 s pop, r s | 4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s T, 3:3 s T, 2:2 s pop, 4:0 s x T, 2:0 s pop, 2:2 s pop, r s | 3:0 s T, r s, 3:0 s x T, 1:2 s pop, r s, 3:0 s T, 1:2 s pop, 3:0 s x T, 3:3 s T, r s, 3:5 s T, 1:2 s pop, 3:0 s x T, 3:0 s T, 1:2 s pop, r s | 4:0 s T, r s, 4:0 s x T, 2:2 s pop, r s, 4:0 s T, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s T, 3:3 s T, 2:2 s pop, 4:0 s x T, 2:0 s pop, 2:2 s pop, r s | 4:0 q T, r q, r h"
+check = { window = 90 }

@@ -1,0 +1,48 @@
+day = 98
+title = "Review: two octaves and shifts"
+minutes = 25
+review = true
+gate = "road"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: G major over two octaves in each hand, moving the hand inside a piece, the 8va sign, and your first sixteen-bar piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/g-two-rh"
+text = "G major two octaves, right hand."
+
+[[step]]
+kind = "review"
+item = "day-093/g-two-lh"
+text = "G major two octaves, left hand."
+
+[[step]]
+kind = "review"
+item = "day-094/shift-piece"
+text = "The piece with a shift."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item the course says is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "road"
+text = "Perform Morning Road, start to finish."
+
+[[exercise]]
+id = "road"
+tempo = 80
+meter = [4, 4]
+right = "G4 q 1, B4 q 3, D5 q 5, B4 q 3 | C5 h 4, A4 q 2, G4 q 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | B4 h 3, r h | D5 q 1, G5 q 4, F#5 q 3, G5 q 4 | E5 q 2, G5 q 4, E5 q 2, D5 q 1 | F#5 q 3, A5 q 5, G5 q 4, F#5 q 3 | G5 h 4, r h | C5 q 4, B4 q 3, A4 q 2, G4 q 1 | B4 q 3, D5 q 5, B4 h 3 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 h 1, r h | G4 q 1, A4 q 2, B4 q 3, D5 q 5 | C5 q 4, B4 q 3, A4 q 2, G4 q 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | G4 w 1"
+chords = { key = "G", progression = "I IV V7 I I IV V7 I IV I V7 I I IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 80, balance = 8 }

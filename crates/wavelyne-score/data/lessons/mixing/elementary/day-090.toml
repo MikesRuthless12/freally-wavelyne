@@ -1,0 +1,68 @@
+day = 90
+title = "Checkpoint: a finished mix"
+minutes = 30
+checkpoint = true
+gate = "finished-mix"
+
+[[step]]
+kind = "read"
+text = """
+This is the Elementary checkpoint, and the last Day of the course. Today you mix a fresh loop from listening to delivery, on your own, and then look back over your work.
+
+The loop is a modern pop loop, the same style as the very first one you listened to. Mix it in whatever order now feels natural: the Check reads only craft facts, and anything you choose differently on purpose, mark intended.
+"""
+
+[[step]]
+kind = "make"
+id = "reference-first"
+tool = "notebook"
+text = "Play a pop reference and write the five checklist items for it, one a line."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "finished-mix"
+tool = "mixer"
+text = "The mix print: the melody compressed and leading by at least 2 LU, the bass centred, Room on the chords, peaks at −6 dBFS or under."
+start = { style = "pop-2020s", seed = 90, bars = 8 }
+targets = ["comp:melody", "lead:melody:2", "pan:bass:centre", "send:chords:room", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Five minutes away from all sound."
+
+[[step]]
+kind = "make"
+id = "finished-print"
+tool = "mixer"
+text = "The reference print: about −14 LUFS within 1 LU, true peak at −1 dBTP or under, compared with your reference at matched loudness."
+start = { style = "pop-2020s", seed = 90, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "read"
+text = """
+Now look back. Play Day 1's loop, untouched, then today's print. Then read your notebook from the start: the three lines of Day 1, the jobs of the parts, the stage plans, the delivery notes. Listen to how your words for sound have grown, and how many decisions you now make on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "day-one-again"
+tool = "mixer"
+text = "Day 1's loop, untouched, for two minutes, heard as the mixer you are now."
+minutes = 2
+start = { style = "pop-2020s", seed = 1, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "portfolio"
+tool = "notebook"
+text = "Write four lines: what you hear in a mix now, what you do first, what you leave alone, and what you want to learn next."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+That completes Mixing: listening and headroom, balance and panning, EQ and compression, depth and colour, the master, loudness and referencing, and mixes in many styles. The habits matter most: a steady listening level, breaks, matched-loudness comparisons, and a reason for every move. They work on any mixer, in any style.
+"""

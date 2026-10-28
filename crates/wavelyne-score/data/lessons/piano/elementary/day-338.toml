@@ -1,0 +1,41 @@
+day = 338
+title = "Grade 2 reading: E minor"
+minutes = 25
+gate = "g2-read-em"
+
+[[step]]
+kind = "review"
+item = "day-227/em-scale-lh"
+text = "Warm up: E minor."
+
+[[step]]
+kind = "read"
+text = "E minor: one sharp, F♯ — and watch for the harmonic minor's D♯, which appears as an accidental in the music."
+
+[[step]]
+kind = "try"
+exercise = "g2-read-em"
+text = "Eight bars in E minor, both hands."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-em-2"
+text = "Another eight."
+
+[[exercise]]
+id = "g2-read-em"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 3381 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-read-em-2"
+tempo = 60
+meter = [3, 4]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["q", "h", "h."], range = 8, seed = 3382 }
+check = { window = 100 }

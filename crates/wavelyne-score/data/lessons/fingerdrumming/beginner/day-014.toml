@@ -1,0 +1,71 @@
+day = 14
+title = "Review: kicks, space and backbeats"
+minutes = 25
+review = true
+gate = "fortnight-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the kick moved onto the "and"s, the hats made room for rests and a stop, the snare moved to beat three for half-time, and the backbeat changed its sound. Today all of it comes back, then an eight-bar performance.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/kick-three-and"
+text = "Two kicks in a row on “three-and”."
+
+[[step]]
+kind = "review"
+item = "day-009/two-bar-kick"
+text = "The pickup kick on the “and” of four."
+
+[[step]]
+kind = "review"
+item = "day-010/kick-phrase"
+text = "A kick in a new place every bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk once round the room, and come back."
+
+[[step]]
+kind = "review"
+item = "day-011/stop-groove"
+text = "The stop, counted right through the silence."
+
+[[step]]
+kind = "review"
+item = "day-012/feel-switch"
+text = "In and out of half-time."
+
+[[step]]
+kind = "review"
+item = "day-013/backbeat-colours"
+text = "Snare, clap, side stick."
+
+[[step]]
+kind = "read"
+text = """
+The performance strings the two weeks together: the basic beat, kicks on the "and"s, two bars of half-time, and a stop to finish. Look through it once, counting, before you play, and keep going whatever happens.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fortnight-groove"
+view = "top"
+text = "Eight bars from the last two weeks. Count along once with the stage."
+
+[[step]]
+kind = "perform"
+exercise = "fortnight-groove"
+text = "Eight bars, start to finish, counting out loud, and the last two beats silent."
+
+[[exercise]]
+id = "fortnight-groove"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x....x.. x...x... x...x..x x....... x......x x..xx... x.......", snare = "..x...x. ..x...x. ..x...x. ..x...x. ....x... ....x... ..x...x. ..x.....", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxx.....", sticking = "LR R LR R LR R LR R  LR R LR R R LR LR R  LR R LR R LR R LR R  LR R LR R LR R LR LR  LR R R R LR R R R  LR R R R LR R R LR  LR R LR LR LR R LR R  LR R LR" }
+check = { window = 120 }

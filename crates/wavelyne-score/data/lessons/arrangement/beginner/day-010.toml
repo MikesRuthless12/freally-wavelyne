@@ -1,0 +1,63 @@
+day = 10
+title = "Fills, silence and pickups"
+minutes = 30
+gate = "sit-out"
+
+[[step]]
+kind = "read"
+text = """
+The moment between two sections is where an arrangement is easiest to hear. Three small tools make it work.
+
+A **fill**: in the last bar of a section the drums break their pattern and point forward. Your generated songs already fill before each new section; listen for them. A **drop-out**: a beat or two of silence just before the hook, so it lands harder. A **pickup**: a few melody notes before the bar line, leading into the new section's first note.
+"""
+
+[[step]]
+kind = "make"
+id = "beats"
+tool = "song"
+text = "Carry on with this week's song. In the menu of the section before the first hook, set its Drop-out to 0, then 1, then 2 beats, playing into the hook each time, and keep the one you prefer."
+start = { style = "pop-2020s", seed = 4, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A longer silence works too: a part that sits out a whole section and then returns. The ear notices a return even more than an arrival. Take the drums out of the section before the last hook, and the last hook hits as if it had been waiting.
+
+The check called *drop-out* looks for exactly this: a part that sits out a section between two sections it plays in. It's different from the menu's Drop-out, which counts beats of silence at a section's end.
+"""
+
+[[step]]
+kind = "make"
+id = "sit-out"
+tool = "song"
+text = "Pick a part that plays in the hooks and switch it off in the section just before the last hook, then play into that hook and listen to the part come back. Check looks for a part sitting out between two sections it plays in."
+minutes = 8
+targets = ["drop-out"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and rest your ears."
+
+[[step]]
+kind = "read"
+text = """
+Last, a pickup. In the section before the first hook, the melody's last beats can lead in: two or three short notes stepping up or down to the hook's first note.
+
+Make the section's Melody clip unique first, so the pickup is added there alone.
+"""
+
+[[step]]
+kind = "make"
+id = "pickup"
+tool = "song"
+text = "In the section before the first hook, make the Melody clip unique and draw a two- or three-note pickup in its last beats, stepping into the hook's first note. Check confirms the hook still sits above the verse in energy."
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line for each of the three tools: where you used it, and what it did to the moment."
+targets = ["items:3"]

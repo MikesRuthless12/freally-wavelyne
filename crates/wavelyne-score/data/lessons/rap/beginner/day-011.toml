@@ -1,0 +1,66 @@
+day = 11
+title = "Hold it back"
+minutes = 25
+gate = "xaxa-four"
+
+[[step]]
+kind = "review"
+item = "day-010/weave"
+text = "Warm up: the ABAB bars, *rain on the roof, I can hear it drum*."
+
+[[step]]
+kind = "read"
+text = """
+In **XAXA** only bars 2 and 4 rhyme; bars 1 and 3 run free. So the rhyme comes once every two bars, and each pair of bars reads as one long phrase: a free bar that tells, then a bar that lands. It sounds conversational, like someone telling you a story, and it leaves room for a busy first bar.
+
+*Grand-dad KEPT a RA-di-o BY the KIT-chen SINK*
+*MATCH is ON, the VOL-ume LOW*
+*EV-ery SAT-ur-day he'd SIT in the SAME blue CHAIR*
+*CALL-ing SCORES be-FORE they SHOW*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-bar-phrase"
+text = "A busy bar that runs, then a roomy bar that lands on four, twice."
+
+[[step]]
+kind = "try"
+exercise = "two-bar-phrase"
+text = "Tap it at your own pace first; the busy bars are all sixteenths and eighths."
+
+[[step]]
+kind = "timed"
+exercise = "two-bar-phrase"
+text = "Now in time, saying the words."
+
+[[step]]
+kind = "make"
+id = "xaxa-four"
+tool = "flow"
+text = "Clear the verse and write four bars about an older relative or neighbour, rhyming XAXA, with the free bars busier than the rhyming ones; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["scheme:verse:XAXA", "on-four:2", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your neck slowly one way, then the other."
+
+[[step]]
+kind = "make"
+id = "xaxa-eight"
+tool = "flow"
+text = "Carry the story on for four more bars in the same shape, on a new rhyme sound, and tap all eight."
+targets = ["lines:verse:8", "on-four:4", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid's beat-four marks: they light up every other row. Compare that with R10's verse, where every row was marked. XAXA spends fewer rhymes and gets more room for detail in return. Save a version called *R11*.
+"""
+
+[[exercise]]
+id = "two-bar-phrase"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s e e s s s s e e | e e e e e e q | s s s s e e s s s s e e | e e e e e e q" }

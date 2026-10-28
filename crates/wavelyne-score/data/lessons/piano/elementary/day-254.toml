@@ -1,0 +1,58 @@
+day = 254
+title = "Arpeggios at ♩ = 63"
+minutes = 25
+gate = "arps-63"
+
+[[step]]
+kind = "review"
+item = "day-253/g-63"
+text = "Warm up: G major hands together."
+
+[[step]]
+kind = "read"
+text = "Today the two-octave arpeggios, hands separately, towards ♩ = 63. If a crossing bumps, slow it to the last rung that was smooth."
+
+[[step]]
+kind = "timed"
+exercise = "arp-c-63"
+text = "C major, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "arp-g-63"
+text = "G major, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arps-63"
+text = "A minor, right hand."
+
+[[step]]
+kind = "review"
+item = "day-236/arp2-dm-lh"
+text = "D minor, left hand."
+
+[[exercise]]
+id = "arp-c-63"
+tempo = 54
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 54, to = 63, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-g-63"
+tempo = 54
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "left", span = "octave" }
+ladder = { from = 54, to = 63, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arps-63"
+tempo = 54
+arpeggio = { key = "A", mode = "minor", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 54, to = 63, step = 3 }
+check = { window = 80, touch = "legato" }

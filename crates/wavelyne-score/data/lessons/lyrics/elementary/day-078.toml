@@ -1,0 +1,40 @@
+day = 78
+title = "A story in a song"
+minutes = 25
+gate = "outline"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a kitchen drawer of odds and ends. Rubber bands, a dead battery, a key to nothing, a birthday candle — and who put each one there."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+For the next two weeks you write a **story lyric**: a song that tells what happened to someone. A narrator tells it in the third person — *she*, *he*, *they* — so the listener watches the character the way you'd watch a film.
+
+A story needs a character, a place, a problem and a change. Two shapes serve songs well. **Problem, then solution**: something goes wrong, something is done about it. And **past, present, future**: a verse for each, the same life seen at three times.
+
+Each verse is a scene. The chorus is the line that stays still while the story moves around it.
+"""
+
+[[step]]
+kind = "make"
+id = "outline"
+tool = "notebook"
+text = "Your story in six lines, one to a line: who, where, when, what goes wrong, what changes, and how it ends. A drawer like today's may hold a story already."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "scenes"
+tool = "notebook"
+text = "Now three scenes, one line each: what the listener sees in Verse 1, Verse 2 and Verse 3."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Read the three scenes in order. If you could swap two of them and the story would still make sense, they aren't moving yet: give each one a time or a turn that only it can have."

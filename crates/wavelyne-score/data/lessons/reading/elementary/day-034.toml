@@ -1,0 +1,96 @@
+day = 34
+title = "Eighths in the left hand"
+minutes = 25
+gate = "bass-eighths"
+
+[[step]]
+kind = "review"
+item = "day-033/f-scale"
+text = "Warm up: the scale of F, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Eighth notes look the same on the bass staff, but the left hand is often slower to read them. Today it catches up. Count "one and two and" just as before; the beams still show you where each beat begins.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bass-eighths"
+text = "Left hand, C position, with eighths. Read slowly and count the \"and\"s."
+
+[[step]]
+kind = "timed"
+exercise = "bass-eighths"
+text = "In time. Even eighths, every one the same length."
+
+[[step]]
+kind = "try"
+exercise = "bass-eighths-f"
+text = "Now in F position: little finger on bass F, and every B is B♭."
+
+[[step]]
+kind = "timed"
+exercise = "bass-eighths-f"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Shake out the left hand and roll the wrist."
+
+[[step]]
+kind = "try"
+exercise = "answer-piece"
+text = "The right hand plays a phrase, and the left answers in eighths. Read both staves in turn."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading for the left hand, a little easier: C position, no eighths. The look, then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Back to F for the right hand. Key first in your look."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "One more in F."
+
+[[exercise]]
+id = "bass-eighths"
+tempo = 63
+meter = [4, 4]
+left = "C3 e 5, D3 e 4, E3 e 3, F3 e 2, G3 h 1 | F3 e 2, E3 e 3, D3 q 4, E3 h 3 | G3 q 1, E3 e 3, F3 e 2, G3 q 1, E3 q 3 | D3 e 4, E3 e 3, D3 e 4, C3 e 5, C3 h 5"
+
+[[exercise]]
+id = "bass-eighths-f"
+tempo = 63
+meter = [4, 4]
+left = "F3 q 5, G3 e 4, A3 e 3, Bb3 q 2, A3 q 3 | G3 e 4, A3 e 3, G3 e 4, F3 e 5, G3 h 4 | A3 q 3, Bb3 e 2, C4 e 1, Bb3 q 2, G3 q 4 | A3 e 3, G3 e 4, A3 e 3, G3 e 4, F3 h 5"
+
+[[exercise]]
+id = "answer-piece"
+tempo = 63
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 h 5 | r w | F4 q 4, D4 q 2, E4 h 3 | r w"
+left = "r w | G3 e 1, F3 e 2, E3 e 3, D3 e 4, C3 h 5 | r w | D3 e 4, E3 e 3, F3 e 2, D3 e 4, C3 h 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { level = 2, seed = 341 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 342 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 60
+sight = { seed = 343 }
+check = { notes = 0.85, window = 120 }

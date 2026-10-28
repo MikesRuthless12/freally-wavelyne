@@ -1,0 +1,84 @@
+day = 44
+title = "Two kicks in a row"
+minutes = 25
+gate = "kick-doubles"
+
+[[step]]
+kind = "review"
+item = "day-043/syncopated-kicks"
+text = "Warm up with yesterday's kicks between the hats."
+
+[[step]]
+kind = "read"
+text = """
+In the rock beat the right foot played two kicks an eighth apart. Today they come **a sixteenth apart**, twice as close: a **kick double**. It's one of the most useful sounds in funk and in heavier grooves, a quick "ba-dum" from the bass drum.
+
+A kick double is like a double stroke with the hands. The first kick is a normal press from the ankle; let the beater bounce back off the head, and as it does, press again, a little quicker and smaller. Keep the heel down and the motion short. If the second kick is weak or late, slow down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-pairs"
+view = "side"
+text = "From the side: two quick presses from the ankle, on “one-e” and “three-e”."
+
+[[step]]
+kind = "try"
+exercise = "kick-pairs"
+text = "Wait mode: each double, one kick at a time."
+
+[[step]]
+kind = "timed"
+exercise = "kick-pairs"
+text = "In time over the hats: “one-e, three-e”, both kicks equally strong."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your right ankle in slow circles both ways, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the doubles move round a four-bar phrase, with the snare back on two and four: "three-e" in bar one, then "a" of two into "three" in bar two, then "and-a" of three in bar three, and in bar four the "a" of two and "three" with one more kick on the "and".
+
+The doubles that end on a beat, like "a-three", are the easiest to feel: the second kick lands with a hat. The ones in between, like "and-a", need your count.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-doubles"
+view = "front"
+text = "Four bars, a kick double in a new place each bar."
+
+[[step]]
+kind = "timed"
+exercise = "kick-doubles"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "kick-doubles"
+text = "One take, start to finish, every double crisp and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 44: kick doubles a sixteenth apart. Tomorrow the hats go back to sixteenths over these kicks, for your first funk groove.
+"""
+
+[[exercise]]
+id = "kick-pairs"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", kick = "xx.. .... xx.. .... | xx.. .... xx.. ...." }
+check = { window = 100 }
+
+[[exercise]]
+id = "kick-doubles"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", kick = "x... .... xx.. .... | x... ...x x... .... | x... .... ..xx .... | x... ...x x.x. ...." }
+check = { window = 100 }

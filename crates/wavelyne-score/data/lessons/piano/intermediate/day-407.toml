@@ -1,0 +1,73 @@
+day = 407
+title = "Chords turned upside down"
+minutes = 25
+gate = "inv-c-rh"
+
+[[step]]
+kind = "review"
+item = "day-406/sw-406"
+text = "Warm up: Spinning Wheel, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+A **triad** is three notes stacked in thirds: C, E and G make C major. With the root at the bottom it is in **root position**. Move the C to the top — E, G, C — and you have the **first inversion**; move the E up too — G, C, E — and it is the **second inversion**. The same three letters and the same chord, with a different note in the bass and a slightly different colour.
+
+The right hand plays root position and the second inversion with 1, 3 and 5. The first inversion takes 1, 2 and 5, because its wider gap, a fourth, is at the top.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "inv-c-rh"
+view = "front"
+text = "Watch the hand take the shape of the next chord in the air, before it lands."
+
+[[step]]
+kind = "try"
+exercise = "inv-c-rh"
+text = "Up through the three positions and back down. Name each chord's bottom note as you play it."
+
+[[step]]
+kind = "timed"
+exercise = "inv-c-rh"
+text = "In time: the three notes of each chord exactly together, one sound."
+
+[[step]]
+kind = "break"
+text = "A short break. Let your arms hang and swing."
+
+[[step]]
+kind = "try"
+exercise = "inv-g-rh"
+text = "The same journey in G major."
+
+[[step]]
+kind = "try"
+exercise = "inv-f-rh"
+text = "And in F major."
+
+[[step]]
+kind = "timed"
+exercise = "inv-f-rh"
+text = "F major in time."
+
+[[exercise]]
+id = "inv-c-rh"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, E4+G4+C5 h 1+2+5 | G4+C5+E5 h 1+3+5, C5+E5+G5 h 1+3+5 | G4+C5+E5 h 1+3+5, E4+G4+C5 h 1+2+5 | C4+E4+G4 w 1+3+5"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "inv-g-rh"
+tempo = 60
+meter = [4, 4]
+right = "G3+B3+D4 h 1+3+5, B3+D4+G4 h 1+2+5 | D4+G4+B4 h 1+3+5, G4+B4+D5 h 1+3+5 | D4+G4+B4 h 1+3+5, B3+D4+G4 h 1+2+5 | G3+B3+D4 w 1+3+5"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "inv-f-rh"
+tempo = 60
+meter = [4, 4]
+right = "F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | C5+F5+A5 h 1+3+5, F5+A5+C6 h 1+3+5 | C5+F5+A5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+A4+C5 w 1+3+5"
+check = { window = 80, spread = 50 }

@@ -1,0 +1,54 @@
+day = 57
+title = "Pad or rhythm"
+minutes = 25
+gate = "pad-rhythm"
+
+[[step]]
+kind = "read"
+text = """
+This week is the chords, the third member of the rhythm section. The same chords can be played two ways. Held for a bar or more, they make a **pad**: a soft cushion of harmony that fills the space without drawing the ear. Played in short, repeated shapes, they become **rhythm**: they join the drums in pushing the groove along.
+
+A common plan is a pad in the verse and rhythm in the hook. The reverse can work too, on purpose: a busy verse that opens into wide, held chords in the hook can make the hook feel huge and slow.
+"""
+
+[[step]]
+kind = "make"
+id = "hear"
+tool = "song"
+text = "Carry on with your R&B song. Solo the Chords row and play verse 1 into the first hook: are they a pad, rhythm, or something between?"
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "pad-rhythm"
+tool = "song"
+text = "Make verse 1's Chords unique and turn them into a pad, long held chords, while the hook's chords play short, repeated rhythm. Check wants the first hook above the first verse in energy, and the grade's Section contrast."
+minutes = 10
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now try the reverse, just to hear it: a verse with rhythm chords and a hook with a pad. Save first, so you can come back. Listen to what each pairing does to the melody: a pad under a busy melody gives it room, and rhythm under a slow one keeps it moving.
+"""
+
+[[step]]
+kind = "make"
+id = "reverse"
+tool = "song"
+text = "Save a version called 'Pad verse', then try the reverse, rhythm in the verse and a pad in the hook, and play each version's verse into its hook."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which way round suits this song's melody, and why? Leave the song that way."
+targets = ["items:1"]

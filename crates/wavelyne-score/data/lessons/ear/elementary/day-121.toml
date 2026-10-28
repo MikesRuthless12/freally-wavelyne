@@ -1,0 +1,50 @@
+day = 121
+title = "Quick notes in three"
+minutes = 20
+gate = "clap-three-quick"
+
+[[step]]
+kind = "review"
+item = "day-120/chord-all-inv"
+text = "Warm up: every chord, upside down."
+
+[[step]]
+kind = "read"
+text = """
+Rhythms in 3/4 with sixteenths and dotted notes. The bar is shorter, so the quick figures arrive sooner and the strong *ONE* comes round faster.
+
+Keep counting in three, and let each beat be plain, split in two, split in four or skipping. A quick figure at the start of the bar gives it a kick; at the end, it pushes towards the next *ONE*.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-three-quick"
+memory = true
+text = "Listen to a few quick rhythms in three."
+
+[[step]]
+kind = "ask"
+exercise = "clap-three-quick"
+text = "Tap each rhythm back, three beats a bar."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists, then rest them."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all-inv-b"
+text = "Every chord in every position, on a lit bass note."
+
+[[exercise]]
+id = "clap-three-quick"
+tempo = 80
+meter = [3, 4]
+given = "first"
+ear = { kind = "rhythm", seed = 1211, count = 6, rhythms = ["s s s s q q", "q. e q", "e e s s s s q", "h e e", "q e. s q", "e. s e. s q", "s s e q q"] }
+
+[[exercise]]
+id = "chord-all-inv-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1212, count = 8, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }

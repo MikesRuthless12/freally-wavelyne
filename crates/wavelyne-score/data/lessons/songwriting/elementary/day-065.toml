@@ -1,0 +1,53 @@
+day = 65
+title = "Upside down"
+minutes = 30
+gate = "invert"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes, on a mirror — any mirror you know."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+Turn a motif **upside down** and you get its **inversion**: where it stepped up, step down; where it leapt down a third, leap up a third. Keep the rhythm, and the ear still hears the family likeness, while the direction feels new.
+
+Inversion is useful where a song needs contrast without a new idea. A chorus motif that rises can appear falling in the verse — the same thought, turned over. Or the other way round: a verse that sinks, a chorus that lifts the same shape.
+"""
+
+[[step]]
+kind = "make"
+id = "invert"
+tool = "lyrics"
+text = "Write the chorus motif upside down and use it as the verse's third phrase: same rhythm, mirrored direction, fitted to the chords under it."
+minutes = 12
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["chord-tones:75", "grade:contrast", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms out wide."
+
+[[step]]
+kind = "read"
+text = """
+Play the verse into the chorus. Can you hear the chorus answering its own mirror image? If the inversion is so well hidden that nothing connects, keep its rhythm exactly and start it on the same note as the chorus motif.
+"""
+
+[[step]]
+kind = "make"
+id = "invert-2"
+tool = "lyrics"
+text = "Play verse into chorus three times, and make the mirror easier to hear if it's hidden."
+targets = ["grade:melodyContour", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: the chorus motif and its inversion, described in words — up, down, step, leap."
+targets = ["items:1"]

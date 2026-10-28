@@ -1,0 +1,73 @@
+day = 1024
+title = "The keys of Cello Song"
+minutes = 25
+gate = "gm3-1024"
+
+[[step]]
+kind = "read"
+text = """
+A technique Day in the keys of Cello Song: G minor and its relative, B♭ major. Scales hands together and a third apart, the arpeggio, and the diminished seventh on F♯ — the chord that pulls so strongly towards G minor.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "gm1024"
+text = "G harmonic minor, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "gm3-1024"
+text = "G harmonic minor, a third apart: listen for the tenths ringing together."
+
+[[step]]
+kind = "break"
+text = "A short break. Shake out the hands."
+
+[[step]]
+kind = "timed"
+exercise = "gmarp1024"
+text = "The G minor arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "dim1024"
+text = "The diminished seventh on F♯, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "read1024"
+text = "Sight-reading in B♭, in three."
+
+[[exercise]]
+id = "gm1024"
+tempo = 100
+ladder = { from = 88, to = 104, step = 4 }
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "gm3-1024"
+tempo = 84
+ladder = { from = 72, to = 88, step = 4 }
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "gmarp1024"
+tempo = 84
+ladder = { from = 76, to = 88, step = 4 }
+arpeggio = { key = "G", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dim1024"
+tempo = 80
+arpeggio = { key = "F#", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40 }
+
+[[exercise]]
+id = "read1024"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 10241, marks = true }
+check = { window = 90 }

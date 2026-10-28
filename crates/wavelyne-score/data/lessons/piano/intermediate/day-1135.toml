@@ -1,0 +1,62 @@
+day = 1135
+title = "Sixths apart: a sampler"
+minutes = 25
+gate = "gm6-1135"
+
+[[step]]
+kind = "read"
+text = """
+A sampler of keys a sixth apart at ♩ = 80: A♭ major, E major, G minor and B minor. Before each, say the two starting notes: in A♭ the left hand begins on C; in G minor, on B♭.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "ab6-1135"
+text = "A♭ major."
+
+[[step]]
+kind = "timed"
+exercise = "e6-1135"
+text = "E major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "gm6-1135"
+text = "G harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "bm6-1135"
+text = "B harmonic minor."
+
+[[exercise]]
+id = "ab6-1135"
+tempo = 80
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "e6-1135"
+tempo = 80
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "gm6-1135"
+tempo = 80
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bm6-1135"
+tempo = 80
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "B", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }

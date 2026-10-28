@@ -1,0 +1,78 @@
+day = 1152
+title = "Pushing a chord"
+minutes = 30
+gate = "lamp-a"
+
+[[step]]
+kind = "review"
+item = "day-1151/lamp-lh"
+text = "Yesterday's voicings, bars 1 to 8."
+
+[[step]]
+kind = "read"
+text = """
+Two chords in Night Window arrive early. At the end of bar 4 the left hand plays bar 5's chord on beat four and holds it over the bar line — a **push**, or anticipation. Bar 12 does the same. Jazz players push chords to keep a slow tune moving.
+
+Play the pushed chord firmly, then simply hold it: it is not played again on beat one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lamp-a"
+text = "Bars 1 to 8, hands together, in Wait mode. Find the pushed chord before you reach it."
+
+[[step]]
+kind = "timed"
+exercise = "lamp-a"
+text = "In time now, swung, the tune above the chords."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "read"
+text = """
+Today also starts **two voices in one hand**. In the Stillwater Chorale the right hand plays the tune and an alto line beneath it, both at once.
+
+The tune is on top, and it must sound above the alto. Lean a little more weight into the top finger of each pair — usually 4 or 5 — and keep the thumb light.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chorale-rh"
+text = "The chorale's right hand. Listen for the top line singing over the lower one."
+
+[[step]]
+kind = "try"
+exercise = "chorale-rh"
+text = "Right hand alone: the top note of every pair a little louder."
+
+[[step]]
+kind = "timed"
+exercise = "sixth-cm"
+text = "C harmonic minor a sixth apart: the left hand from E flat, the right from C. The B naturals arrive together."
+
+[[exercise]]
+id = "lamp-a"
+tempo = 52
+meter = [4, 4]
+swing = true
+ladder = { from = 52, to = 60, step = 4 }
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1"
+check = { window = 70, balance = 8 }
+
+[[exercise]]
+id = "chorale-rh"
+tempo = 66
+meter = [4, 4]
+right = "B4+D5 q 1+3, C5+E5 q 2+4, A4+F#5 q 1+5, B4+G5 q 1+5 | G4+E5 q 1+5, G4+D5 q 1+4, E4+C5 q 1+5, D4+B4 q 1+4 | F#4+A4 q 1+2, G4+B4 q 1+3, E4+C5 q 1+4, F#4+D5 q 1+5 | G4+B4 q 2+4, F#4+A4 q 1+3, D4+G4 h 1+3 | G4+B4 q 1+3, G4+C5 q 1+4, B4+D5 q 2+4, C5+E5 q 3+5 | B4+D5 q 3+5, A4+C5 q 2+4, G4+B4 q 1+3, F#4+A4 q 1+2 | G4+B4 q 1+3, B4+D5 q 2+4, A4+C5 q 1+3, F#4+A4 q 1+2 | D4+G4 w 1+3"
+check = { window = 70, top = 10 }
+
+[[exercise]]
+id = "sixth-cm"
+tempo = 66
+ladder = { from = 66, to = 80, step = 7 }
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }

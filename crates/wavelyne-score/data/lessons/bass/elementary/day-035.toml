@@ -1,0 +1,80 @@
+day = 35
+title = "Review: up the neck"
+minutes = 25
+review = true
+gate = "week-five-line"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the hand left the first position: one finger a fret, the notes of the E and A strings, roots on two strings, and root–fifth–octave anywhere. Each comes back once, then a new line in D uses them all.
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/chromatic-eighths"
+text = "One finger a fret, in eighths."
+
+[[step]]
+kind = "review"
+item = "day-032/e-string-roots"
+text = "Roots along the E string."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the bass down and walk around the room."
+
+[[step]]
+kind = "review"
+item = "day-033/cycle-roots"
+text = "Round the cycle in A minor."
+
+[[step]]
+kind = "review"
+item = "day-034/r58-rock"
+text = "The rock line from root, fifth and octave."
+
+[[step]]
+kind = "read"
+text = """
+The new line is in **D**: **D, Bm, G, A**, twice, then D. The roots: D at the A string's fret 5, B at the E string's fret 7, G at the E string's fret 3, A at the E string's fret 5.
+
+Each bar has the same rhythm and shape: the root, the root again with the octave, the fifth, the root, “**one, two-and, three, four**”. The rhythm stays; only the hand moves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-five-line"
+view = "front"
+text = "D, Bm, G, A: one shape, four places."
+
+[[step]]
+kind = "try"
+exercise = "week-five-line"
+text = "Wait mode first: find each root by name."
+
+[[step]]
+kind = "timed"
+exercise = "week-five-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-five-line"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Next week: the **scale shapes**, major and minor, that you can move anywhere on the neck, key signatures on the staff, and lines that walk down a scale step by step.
+"""
+
+[[exercise]]
+id = "week-five-line"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "3:5 q 1, 3:5 e 1, 1:7 e 4, 2:7 q 3, 3:5 q 1 | 4:7 q 1, 4:7 e 1, 2:9 e 4, 3:9 q 3, 4:7 q 1 | 4:3 q 1, 4:3 e 1, 2:5 e 4, 3:5 q 3, 4:3 q 1 | 4:5 q 1, 4:5 e 1, 2:7 e 4, 3:7 q 3, 4:5 q 1 | 3:5 q 1, 3:5 e 1, 1:7 e 4, 2:7 q 3, 3:5 q 1 | 4:7 q 1, 4:7 e 1, 2:9 e 4, 3:9 q 3, 4:7 q 1 | 4:3 q 1, 4:3 e 1, 2:5 e 4, 3:5 q 3, 4:3 q 1 | 4:5 q 1, 4:5 e 1, 2:7 e 4, 3:7 q 3, 4:5 q 1 | 3:5 w 1"
+check = { window = 120 }

@@ -1,0 +1,39 @@
+day = 357
+title = "Review: the three pieces"
+minutes = 25
+review = true
+gate = "rev357"
+
+[[step]]
+kind = "read"
+text = "Review Day: the three pieces' hardest places, then technique."
+
+[[step]]
+kind = "review"
+item = "day-352/gav-ornaments"
+text = "The Gavotte's ornament bars."
+
+[[step]]
+kind = "review"
+item = "day-353/elise-line"
+text = "Für Elise's line."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "rev357"
+text = "G major hands together."
+
+[[exercise]]
+id = "rev357"
+tempo = 63
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }

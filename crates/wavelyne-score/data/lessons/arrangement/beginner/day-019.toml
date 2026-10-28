@@ -1,0 +1,45 @@
+day = 19
+title = "Verse 2 is not verse 1"
+minutes = 25
+gate = "verse-two"
+
+[[step]]
+kind = "read"
+text = """
+Second verses are easy to neglect. The generated song gives verse 2 the same clips as verse 1, and the listener hears a rerun.
+
+But by verse 2 the listener knows the song, and the arrangement can carry a little more: the counter answering between lines, the drums borrowing the pre-chorus's busier pattern, the bass moving where it used to hold. Verse 2 sits a little above verse 1, and still below the hook.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "song"
+text = "Carry on with this week's song: press Make unique in verse 2's menu, then give it one thing verse 1 doesn't have. Check looks for the grade's *Repetition and variety* (three kinds of section, and a clip that comes back somewhere), and more parts in the first hook than in verse 1."
+start = { style = "pop-2020s", seed = 15, song = true }
+minutes = 10
+targets = ["grade:variety", "more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and rest your eyes for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Repetition and change pull against each other. Too much repetition and the song stands still; too much change and it stops sounding like one song. Keeping the melody and chords while changing what surrounds them gives you both.
+"""
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "song"
+text = "Play verse 1 and verse 2 back to back and read their energy readouts: verse 2 level with verse 1 or one step above, and still under the hook."
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what did you give verse 2, and where in the verse do you first hear it?"
+targets = ["items:1"]

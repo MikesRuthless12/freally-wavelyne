@@ -1,0 +1,40 @@
+day = 349
+title = "Nerves"
+minutes = 25
+gate = "calm"
+
+[[step]]
+kind = "read"
+text = """
+Nervousness before playing is normal — even for professionals. The body gets ready for a challenge: the heart speeds up, hands may shake or feel cold.
+
+What helps: **breathe slowly** — in for four counts, out for six — before you begin. **Start a little slower** than in practice; nerves make us rush. **Focus on the music** — the sound you want — not on what might go wrong. And **practise performing** often, so it becomes familiar.
+"""
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Breathe: in for four, out for six, five times. Then play the first piece in your head."
+
+[[step]]
+kind = "perform"
+exercise = "calm"
+text = "Für Elise, a little slower than usual."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[exercise]]
+id = "calm"
+tempo = 56
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

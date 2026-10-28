@@ -1,0 +1,77 @@
+day = 70
+title = "Review: the Minuet, the round and the swell"
+minutes = 25
+review = true
+gate = "evening-bells"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the Minuet in G, from its first half to both voices, a round with the stage, crescendo and diminuendo, and playing from memory. Today each comes back once, then a new piece in three with a bass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-064/minuet-first"
+text = "The Minuet's first half."
+
+[[step]]
+kind = "review"
+item = "day-065/minuet"
+text = "The whole Minuet melody."
+
+[[step]]
+kind = "review"
+item = "day-066/minuet-bass"
+text = "The Minuet with its thumb bass."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake both hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-067/frere-round"
+text = "The round with the stage."
+
+[[step]]
+kind = "review"
+item = "day-068/swell-song"
+text = "The swell."
+
+[[step]]
+kind = "review"
+item = "day-069/memory-lightly"
+text = "Lightly Row, from memory if you can."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Evening Bells**, eight bars of our own in G major and in three. A pinch opens every bar, a bass under the melody, and the long notes ring like bells across a valley. Let each one sound its full length, and shape the phrase: growing toward the long E in bar four, settling to the low G at the end.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "evening-bells"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "evening-bells"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "evening-bells"
+text = "One take, start to finish, every bell ringing."
+
+[[exercise]]
+id = "evening-bells"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "G"
+ladder = { from = 64, to = 80, step = 4 }
+right = "G2+B3 h, D4 q | D3+A3 h, C4 q | G2+B3 q, D4 q, G4 q | C3+E4 h. | A2+C4 h, E4 q | D3+D4 h, F#4 q | D3+C4 q, B3 q, A3 q | G2+G3 h."
+check = { window = 100 }

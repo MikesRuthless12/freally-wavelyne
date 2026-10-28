@@ -1,0 +1,41 @@
+day = 308
+title = "Review: three styles"
+minutes = 25
+review = true
+gate = "pont-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: three pieces from three worlds."
+
+[[step]]
+kind = "review"
+item = "day-303/swing"
+text = "Sunday Swing."
+
+[[step]]
+kind = "review"
+item = "day-305/shen"
+text = "Shenandoah."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "pont-review"
+text = "Sur le Pont d'Avignon."
+
+[[exercise]]
+id = "pont-review"
+tempo = 108
+classic = "sur-le-pont-d-avignon"
+bars = [1, 8]
+hands = "both"
+check = { window = 80, balance = 10 }

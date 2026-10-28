@@ -1,0 +1,40 @@
+day = 258
+title = "The Entertainer, polished"
+minutes = 25
+gate = "ent-polish"
+
+[[step]]
+kind = "review"
+item = "day-248/ent-lh"
+text = "Warm up: The Entertainer's left hand."
+
+[[step]]
+kind = "read"
+text = "Play The Entertainer once; the course marks the shakiest bars. Practise those alone, slowly, then play the whole rag again."
+
+[[step]]
+kind = "perform"
+exercise = "ent-polish"
+text = "Once through, to find the shaky bars."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "ent-polish"
+text = "Once more, after the fixing."
+
+[[exercise]]
+id = "ent-polish"
+tempo = 88
+classic = "the-entertainer"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 8 }

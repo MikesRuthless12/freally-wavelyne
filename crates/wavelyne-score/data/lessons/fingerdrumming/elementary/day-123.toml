@@ -1,0 +1,91 @@
+day = 123
+title = "The hat's own dynamics"
+minutes = 25
+gate = "hat-shape-groove"
+
+[[step]]
+kind = "read"
+text = """
+The hats carry a groove's feel more than any other piece, and drummers shape them constantly. Today they play sixteenths, with a shape inside every beat: an accent on the beat, a ghost on the “e”, an ordinary hit on the “and”, a ghost on the “a”.
+
+Loud, soft, middle, soft. Say it as you play it, and let the two hat fingers share the work.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-shape"
+view = "top"
+slow = true
+text = "Slowly: the hats alone over the kick, with their shape."
+
+[[step]]
+kind = "try"
+exercise = "hat-shape"
+text = "Wait mode: say “loud, soft, middle, soft” and match each hit to its word."
+
+[[step]]
+kind = "timed"
+exercise = "hat-shape"
+text = "In time, the click on two and four."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and wiggle your fingers loosely."
+
+[[step]]
+kind = "read"
+text = """
+Now put the shaped hats into a groove: the kick on one, the “and” of two and three, the snare on two and four at an ordinary level. The hats keep their shape all the way through, even where a drum lands with them.
+
+If the shape slips, it's usually the ghost right after the snare. Keep that finger low.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-shape-groove"
+view = "top"
+text = "The whole groove, the hats shaped all the way through."
+
+[[step]]
+kind = "timed"
+exercise = "hat-shape-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "hat-shape-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Shaped hats make even a plain groove sound played rather than programmed. Tomorrow the whole groove gets a volume of its own: soft, then loud.
+"""
+
+[[exercise]]
+id = "hat-shape"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...."
+hat  = "Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg"
+
+[[exercise]]
+id = "hat-shape-groove"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 72, to = 80, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg"

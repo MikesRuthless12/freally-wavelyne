@@ -1,0 +1,55 @@
+day = 200
+title = "Checkpoint: the Elementary portfolio"
+minutes = 30
+checkpoint = true
+gate = "portfolio"
+
+[[step]]
+kind = "read"
+text = """
+R200: the end of the Elementary section of Rap & Flow. Today is a portfolio review. Nothing new is written; you gather what you've made, play some of it, and look at it as a whole.
+
+The section asks for three things: at least **ten finished rap songs**, a **concept song** among them, and a **feature verse** written into someone else's song. Each song should have all its sections, words wherever they belong, every rapped bar tapped, and a saved version.
+"""
+
+[[step]]
+kind = "make"
+id = "portfolio"
+tool = "notebook"
+minutes = 8
+text = "Write the portfolio: one line per finished song — at least ten — with its title, style and form. Mark the concept songs, and give the feature verse its own line."
+targets = ["items:11", "timer"]
+
+[[step]]
+kind = "make"
+id = "concept-play"
+tool = "flow"
+text = "Play one of your concept songs from the top, start to finish, and run the Check."
+targets = ["form:verse-chorus-bridge", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break between songs."
+
+[[step]]
+kind = "make"
+id = "feature-play"
+tool = "flow"
+text = "Play the host's song with your feature verse, start to finish, and run the Check."
+targets = ["bars:verse:16", "grade:tempo", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Look at the portfolio as a whole. Count the styles: boom-bap, trap, lo-fi, G-funk, Jersey club, rage, UK drill, NY drill. Count the forms: verse and hook, hook first, a bridge and its breakdown. Count the hooks that call and answer, and the one that sings. Count the versions. That's the shape of what you can do now.
+
+If anyone hears your songs — a friend, a teacher, another writer — ask what they noticed before asking what they thought. The Check describes craft; only people can tell you what a song made them feel.
+"""
+
+[[step]]
+kind = "make"
+id = "self-portrait"
+tool = "notebook"
+minutes = 6
+text = "Write a short portrait of your portfolio: how many songs, styles and forms, what you're proudest of making, and what you want to make next."
+targets = ["words:80", "timer"]

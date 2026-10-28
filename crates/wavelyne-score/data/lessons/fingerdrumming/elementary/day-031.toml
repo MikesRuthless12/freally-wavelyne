@@ -1,0 +1,88 @@
+day = 31
+title = "Sixteenth notes on the hat"
+minutes = 25
+gate = "sixteenth-hats"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. So far the beat has split in two: eighth notes, a hit on the count and a hit on the "and". Today it splits in four. These are **sixteenth notes**, and they are what make a groove feel busy and driving.
+
+Count them "1-e-and-a, 2-e-and-a, 3-e-and-a, 4-e-and-a", said quickly and evenly: "one-ee-and-uh". The numbers and the "and"s are the eighths you already know. The "e" and the "a" are the new hits in between.
+"""
+
+[[step]]
+kind = "read"
+text = """
+One finger can't play sixteenths for long at a steady speed, so from today two fingers share the hat: the **index and middle fingers of your right hand**, taking turns. The index finger plays every number and every "and"; the middle finger plays every "e" and every "a".
+
+The sheet shows this as the **sticking**: R for the right hand and a number for the finger, so **R2** is the right index and **R3** the right middle (1 is the thumb). Your thumbs stay on the kick, as before.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-stair"
+view = "top"
+text = "A staircase: quarters, then eighths with the index finger alone, then sixteenths with the middle finger joining in between."
+
+[[step]]
+kind = "try"
+exercise = "hat-stair"
+text = "Your turn, at your own pace. Watch the stage's hands and let the two fingers take turns on the sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "hat-stair"
+text = "With the click on every beat. Count out loud: “one, two, three, four”, then “one-and”, then “one-e-and-a”."
+
+[[step]]
+kind = "break"
+text = "Let your hands drop into your lap and wiggle your fingers loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The middle finger is longer than the index, so if both fingers keep the same curve, the middle one lands harder. Curl it a little more, so both fingertips meet the pad from the same height.
+
+Listen for an even stream: four hits to every click, all alike. If you hear a limp, long-short, long-short, one finger is lazier than the other. Slow down until the limp goes, then build back up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-hats"
+text = "Four bars of sixteenths, index and middle taking turns all the way."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-hats"
+text = "Four bars of sixteenths, a little faster each time you pass. Keep both fingers low and the hits even."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenth-hats"
+text = "One take, start to finish. Say “one-e-and-a” under your breath the whole way."
+
+[[step]]
+kind = "read"
+text = """
+That's sixteenth notes: the beat split in four, and two fingers of one hand sharing the hat. Tomorrow some of those sixteenths get louder than the rest.
+"""
+
+[[exercise]]
+id = "hat-stair"
+tempo = 70
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, hat = "x... x... x... x... | x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "R2 R2 R2 R2  R2 R2 R2 R2 R2 R2 R2 R2  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "sixteenth-hats"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3  R2R3R2R3 R2R3R2R3 R2R3R2R3 R2R3R2R3" }
+check = { window = 100 }

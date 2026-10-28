@@ -1,0 +1,56 @@
+day = 142
+title = "The handover"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "read"
+text = """
+The moment one voice gives way to the other is the **handover**. A strong handover sounds like listening: the second voice picks up something the first just said — its last word, its rhyme sound, its picture — and turns it.
+
+*You said you'd be back by the end of the year —*
+
+*the year's not over, and look, I'm here.*
+
+The second voice takes *year* and *here* and answers with them. It is the same move a feature verse makes when it arrives after someone else's hook.
+"""
+
+[[step]]
+kind = "make"
+id = "handover-lines"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: take the last line of each voice's block so far and write three answers to it in the other voice, each picking up a word or a sound."
+targets = ["items:6", "timer"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "flow"
+text = "Finish Verse 1: bars 9 to 12 in the first voice, 13 to 16 in the second, with a handover that picks up the other voice at bars 5, 9 and 13. Tap them."
+start = { style = "boom-bap", seed = 141, song = true }
+targets = ["lines:verse:16", "fits", "on-four:6", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "A minute's break. Then read the three handovers aloud, one after another."
+
+[[step]]
+kind = "read"
+text = """
+Read each handover as a pair of bars. Does the second bar sound like an answer, or like a new speech that happened to start? If it's a new speech, borrow one word from the bar before and put it in the answer's first half.
+"""
+
+[[step]]
+kind = "make"
+id = "sharpen-handover"
+tool = "flow"
+text = "Rewrite the weakest of the three handovers so the answering bar picks up a word or a sound from the bar before. Tap it."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "handover-note"
+tool = "notebook"
+text = "Save a version called 'verse one'. Write the word or sound each handover picks up."
+targets = ["items:3"]

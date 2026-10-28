@@ -1,0 +1,77 @@
+day = 408
+title = "Inversions in the left hand"
+minutes = 25
+gate = "inv-c-lh"
+
+[[step]]
+kind = "review"
+item = "day-407/inv-c-rh"
+text = "Warm up: C major's three positions, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand plays the same three positions with its own fingers: root position and the first inversion with 5, 3 and 1, the second inversion with 5, 2 and 1. The thumb is always on the top note.
+
+In the bass clef, find each chord's lowest note first. That one note tells you the position before you have read the rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "inv-c-lh"
+text = "Watch the little finger: it leads each new shape down onto its key."
+
+[[step]]
+kind = "try"
+exercise = "inv-c-lh"
+text = "C major, left hand, up and back."
+
+[[step]]
+kind = "timed"
+exercise = "inv-c-lh"
+text = "In time, the chords firm and together."
+
+[[step]]
+kind = "try"
+exercise = "inv-g-lh"
+text = "G major, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "read"
+text = "Back to Spinning Wheel for its last four bars. They begin like bars 1–4, then turn towards a new ending — read from bar 10 carefully, where the changes begin."
+
+[[step]]
+kind = "try"
+exercise = "sw-c-rh"
+text = "Bars 9–12, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "sw-c-rh"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "inv-c-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3+E3+G3 h 5+3+1, E3+G3+C4 h 5+3+1 | G3+C4+E4 h 5+2+1, C4+E4+G4 h 5+3+1 | G3+C4+E4 h 5+2+1, E3+G3+C4 h 5+3+1 | C3+E3+G3 w 5+3+1"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "inv-g-lh"
+tempo = 60
+meter = [4, 4]
+left = "G2+B2+D3 h 5+3+1, B2+D3+G3 h 5+3+1 | D3+G3+B3 h 5+2+1, G3+B3+D4 h 5+3+1 | D3+G3+B3 h 5+2+1, B2+D3+G3 h 5+3+1 | G2+B2+D3 w 5+3+1"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "sw-c-rh"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 48, to = 64, step = 4 }
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 s 3, F4 s 4, D4 s 2, C4 q 1 | G4 s 5, F4 s 4, E4 s 3, D4 s 2, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 h 2 | C4 s 1, E4 s 3, G4 s 5, E4 s 3, C4 h. 1"
+check = { window = 80 }

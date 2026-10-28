@@ -1,0 +1,54 @@
+day = 121
+title = "The switch-up"
+minutes = 25
+gate = "switch"
+
+[[step]]
+kind = "make"
+id = "same"
+tool = "song"
+text = "Carry on with your garage track. Solo the Drums in verse 1, then in the first hook: are they playing the same pattern?"
+start = { style = "uk-garage", seed = 120, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A **switch-up** changes the drum pattern between sections. It's not more parts, it's a different groove: a skipping two-step in the verse, then something straighter and busier in the hook, or the other way round. The body notices a new groove before the ear can say what changed.
+
+A smaller version is a **switch bar**: one bar at the end of a section played with a different pattern, pointing at what comes next.
+"""
+
+[[step]]
+kind = "make"
+id = "switch"
+tool = "song"
+text = "Make the first hook's Drums unique, lock the other rows, and take new takes of the hook until its drums play a different pattern from the verse's. Check wants the hook above the verse in energy, and the grade's Section contrast."
+minutes = 10
+targets = ["grade:contrast", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now the switch bar. Make verse 1's Drums unique and open them in the part editor. Rewrite only the last bar: kicks on every beat, say, or the snare dropped for a gap. One bar is enough to say "something's coming".
+"""
+
+[[step]]
+kind = "make"
+id = "bar"
+tool = "song"
+text = "Rewrite the last bar of verse 1's Drums as a switch bar, then play it into the hook."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: the verse's groove and the hook's, described in a few words each."
+targets = ["items:1"]

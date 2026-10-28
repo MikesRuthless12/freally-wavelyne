@@ -1,0 +1,48 @@
+day = 75
+title = "The rhythm-section chart"
+minutes = 30
+gate = "match"
+
+[[step]]
+kind = "read"
+text = """
+A band learning a new song often works from a **rhythm-section chart**: one line per section saying what the drums, the bass and the keys do there. It's short on purpose. 'Verse — drums light, ghost notes; bass roots and fifths; keys held.' Everyone can see the plan at a glance.
+
+Writing the chart first and then making the song match it is arranging from the top down: decide, then do.
+"""
+
+[[step]]
+kind = "make"
+id = "chart"
+tool = "notebook"
+text = "Write the rhythm-section chart you want for this song: one line per section with what the drums, bass and chords should do there."
+minutes = 10
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "check-it"
+tool = "song"
+text = "Carry on with your neo-soul song. Play it through with the chart beside you and mark each section that doesn't yet match."
+start = { style = "neo-soul", seed = 71, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your back."
+
+[[step]]
+kind = "make"
+id = "match"
+tool = "song"
+text = "Work through the marked sections until the song matches your chart, one part at a time. Check wants the first hook above the first verse in energy, and every section a multiple of four bars."
+minutes = 10
+targets = ["energy:hook:verse", "fours"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which line of the chart was hardest to make true, and what did it take?"
+targets = ["items:1"]

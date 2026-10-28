@@ -1,0 +1,94 @@
+day = 129
+title = "Variations: moving the kick"
+minutes = 25
+gate = "kick-variations"
+
+[[step]]
+kind = "read"
+text = """
+A groove played the same way for eight bars can start to feel stiff. Drummers keep it moving with **variations**: small changes that leave the groove recognisable. The simplest is to move a kick.
+
+Today's groove has a basic bar and an answering bar. In the answering bar the kick on three moves a sixteenth early, onto the “a” of two, and a new kick lands on the “and” of four, pushing into the next bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-answer"
+view = "top"
+slow = true
+text = "Slowly: the basic bar, then the answer."
+
+[[step]]
+kind = "try"
+exercise = "kick-answer"
+text = "Wait mode: feel the kick come early in the second bar."
+
+[[step]]
+kind = "timed"
+exercise = "kick-answer"
+text = "The click on one. Basic, answer, basic, answer."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let them hang by your sides for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Across eight bars: a crash on bar one, the answer in bars two and six, the small fill in bar four and the big fill in bar eight. Basic, answer, basic, small fill, basic, answer, basic, big fill. Count the bars, and let the answering bars lean forward.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-variations"
+view = "top"
+text = "Eight bars with the kick moving, and the landing."
+
+[[step]]
+kind = "timed"
+exercise = "kick-variations"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "kick-variations"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+One kick moved, and the groove talks back to itself. Tomorrow the variations move to the cymbals.
+"""
+
+[[exercise]]
+id = "kick-answer"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... ...x ..x. ..x."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+
+[[exercise]]
+id = "kick-variations"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

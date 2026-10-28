@@ -1,0 +1,88 @@
+day = 110
+title = "Up high, and 8va"
+minutes = 25
+gate = "high-six"
+
+[[step]]
+kind = "review"
+item = "day-104/high-ledger-drill"
+text = "Warm up: the notes above the treble staff."
+
+[[step]]
+kind = "read"
+text = """
+The six-eight sight-reading lives between treble C and high C. Today you'll read up there with extra care, and meet the 8va sign in use.
+
+Remember the ladder above the staff: F on the top line, A on the first ledger line, C on the second. And when a passage climbs higher still, it may drop onto the staff under a dotted **8va** line — read it where it's written, play it an octave up.
+"""
+
+[[step]]
+kind = "try"
+exercise = "high-six"
+text = "Eight bars high in 6/8, right hand from treble C. Count ledger lines from the top-line F."
+
+[[step]]
+kind = "timed"
+exercise = "high-six"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Rest the right arm by your side for a moment."
+
+[[step]]
+kind = "try"
+exercise = "octave-up-six"
+text = "This tune is printed under 8va. Read the notes as written; play each one an octave higher."
+
+[[step]]
+kind = "timed"
+exercise = "octave-up-six"
+text = "In time, still an octave up."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight, up high. In your look, find the highest note first."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And a third."
+
+[[exercise]]
+id = "high-six"
+tempo = 63
+meter = [6, 8]
+right = "C5 q, E5 e, G5 q, E5 e | A5 q., G5 q. | F5 e, G5 e, A5 e, G5 q, E5 e | F5 q., D5 q. | E5 q, G5 e, B5 q, G5 e | C6 q., B5 q. | A5 q, G5 e, F5 q, D5 e | C5 h."
+left = "C3 h. | F3 h. | F3 h. | G3 h. | E3 h. | A3 h. | F3 q., G3 q. | C3 h."
+
+[[exercise]]
+id = "octave-up-six"
+tempo = 63
+meter = [6, 8]
+ottava = true
+right = "G5 q 1, A5 e 2, B5 q 3, C6 e 4 | D6 q. 5, B5 q. 3 | C6 q 4, B5 e 3, A5 q 2, B5 e 3 | G5 h. 1"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 1101 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 1102 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 63
+sight = { seed = 1103 }
+check = { notes = 0.85, window = 100 }

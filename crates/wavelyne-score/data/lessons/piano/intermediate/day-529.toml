@@ -1,0 +1,55 @@
+day = 529
+title = "Pairs in both hands: a reading session"
+minutes = 25
+gate = "read529b"
+
+[[step]]
+kind = "review"
+item = "day-528/fsm-69"
+text = "Warm up: F♯ minor."
+
+[[step]]
+kind = "read"
+text = "A reading session with pairs in both hands: thirds in the right hand, sixths and fifths in the left. Then eight bars with a dynamic marked at the start — play the whole piece at that level, soft, middle or loud."
+
+[[step]]
+kind = "try"
+exercise = "read529a"
+text = "Four bars in F: thirds above, sixths below."
+
+[[step]]
+kind = "perform"
+exercise = "read529b"
+text = "Four bars in A major — first time through, keep going."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "read529c"
+text = "Eight bars in G, both hands, at the marked dynamic."
+
+[[exercise]]
+id = "read529a"
+tempo = 60
+meter = [4, 4]
+right = "A4+C5 h 1+3, Bb4+D5 q 2+4, C5+E5 q 3+5 | Bb4+D5 h 2+4, A4+C5 h 1+3 | Bb4+D5 q 2+4, C5+E5 q 3+5, Bb4+D5 q 2+4, A4+C5 q 1+3 | G4+Bb4 h 1+3, A4+C5 h 2+4"
+left = "A2+F3 w 5+1 | D3+Bb3 h 5+1, C3+A3 h 5+1 | E2+C3 w 5+1 | E2+C3 h 5+1, F2+C3 h 5+1"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "read529b"
+tempo = 60
+meter = [4, 4]
+right = "C#5+E5 q 3+5, B4+D5 q 2+4, A4+C#5 h 1+3 | B4+D5 q 2+4, C#5+E5 q 3+5, B4+D5 h 2+4 | A4+C#5 q 1+3, B4+D5 q 2+4, C#5+E5 q 3+5, B4+D5 q 2+4 | A4+C#5 w 1+3"
+left = "A2+E3 w 5+1 | E2+B2 h 5+1, E2+D3 h 5+1 | A2+E3 h 5+1, E2+B2 h 5+1 | A2+E3 w 5+1"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "read529c"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "G", bars = 8, lengths = ["q", "h", "e"], range = 7, marks = true, seed = 5291 }
+check = { window = 90 }

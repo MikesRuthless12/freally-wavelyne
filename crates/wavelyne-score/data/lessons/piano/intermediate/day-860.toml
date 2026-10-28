@@ -1,0 +1,65 @@
+day = 860
+title = "The end of a block"
+minutes = 25
+gate = "lan-860"
+
+[[step]]
+kind = "review"
+item = "day-859/gig-859"
+text = "Warm up: the whole Gigue."
+
+[[step]]
+kind = "read"
+text = """
+The last Day of this block. Look how far it reaches: keys up to four sharps and four flats, dominant sevenths broken and blocked, music in 6/8, notes tied across the beat, ornaments written out, and a tune voiced on top of its own chords.
+
+The next sixty Days prepare a checkpoint at Day 920: three contrasting pieces — the Gigue, Lantern Song and a blues still to come — with technique, sight-reading and listening.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g7b-860"
+text = "The G seventh, hands together, two octaves."
+
+[[step]]
+kind = "try"
+exercise = "lan-860"
+text = "Lantern Song, bars 1–8, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "lan-860"
+text = "In time: let bar 4 breathe before the second phrase."
+
+[[step]]
+kind = "perform"
+exercise = "rd-860"
+text = "Sight-reading: eight bars. First find the key, the meter, and the lowest and highest notes."
+
+[[exercise]]
+id = "g7b-860"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 70, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lan-860"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 64, step = 4 }
+breathe = [4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, Ab5 q 4, Eb5+C6 h 1+5 | Bb5 q. 4, G5 e 2, Eb5 q 1, G5 q 3 | Ab4+F5 h. 1+5, r q | Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2 | Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2 | Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2"
+check = { window = 70, pedal = "legato", balance = 8 }
+
+[[exercise]]
+id = "rd-860"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8601 }
+check = { window = 80 }

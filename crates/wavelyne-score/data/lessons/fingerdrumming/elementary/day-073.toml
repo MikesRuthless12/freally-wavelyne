@@ -1,0 +1,104 @@
+day = 73
+title = "Loud and soft in single strokes"
+minutes = 25
+gate = "accent-hands"
+
+[[step]]
+kind = "review"
+item = "day-072/singles-sixteenths"
+text = "Warm up: four bars of single strokes in sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+Leading with the right hand is a habit. Today, first, the other way round: **L R L R**, the left hand on every click. It feels odd for a minute. It's also the quickest way to find out which hand is really in charge, and to train the other one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "left-lead"
+text = "In Wait mode: the left hand on every click."
+
+[[step]]
+kind = "timed"
+exercise = "left-lead"
+text = "In time. Now listen to the right hand: is it as even as the left?"
+
+[[step]]
+kind = "read"
+text = """
+An **accent** (a big X on the grid) is a hit clearly louder than the rest. In single strokes the trick is two heights: the accented hit drops from higher up, and every other hit stays low and small.
+
+First an accent on each click. The sticking is R L R L again, so every accent falls on the right hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-beats"
+text = "Listen: “ONE e and a, TWO e and a”, an accent on each click."
+
+[[step]]
+kind = "timed"
+exercise = "accent-beats"
+text = "Accents on the clicks, every other hit low."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your arms out from the shoulders, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the accents move. In the first bar every right-hand hit is accented; in the second, every left-hand hit. The sticking never changes, only which hand plays loud.
+
+This is the real test of evenness: each hand has to play loud and soft in turn, without the timing wobbling.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-hands"
+slow = true
+text = "At half speed: loud on the right, then loud on the left."
+
+[[step]]
+kind = "try"
+exercise = "accent-hands"
+text = "In Wait mode, to get the two heights into your fingers."
+
+[[step]]
+kind = "timed"
+exercise = "accent-hands"
+text = "In time, faster as you pass. Loud or soft, never late."
+
+[[step]]
+kind = "perform"
+exercise = "accent-hands"
+text = "One take: four bars, two heights, two hands."
+
+[[exercise]]
+id = "left-lead"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "LRLR LRLR LRLR LRLR LRLR LRLR LRLR LRLR" }
+check = { window = 80 }
+
+[[exercise]]
+id = "accent-beats"
+tempo = 70
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "accent-hands"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 72, step = 4 }
+pads = { steps = 16, snare = "XxXx XxXx XxXx XxXx | xXxX xXxX xXxX xXxX | XxXx XxXx XxXx XxXx | xXxX xXxX xXxX xXxX", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80, accents = "written" }

@@ -1,0 +1,66 @@
+day = 109
+title = "Verse two in new flows"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "watch"
+exercise = "late-starts"
+text = "Each bar starts half a beat late: a rest on beat one, then the words."
+
+[[step]]
+kind = "timed"
+exercise = "late-starts"
+reps = 2
+text = "Tap it. Let beat one go by in silence, then come in on the 'and'."
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 should not borrow Verse 1's flows. The listener has heard those; new ground keeps them listening. Three flows Verse 1 probably didn't use, the first one familiar from Song 2:
+
+**The late start.** Each line begins after beat one — on the 'and', or on beat two — so the bar's first word feels like it was held back.
+
+**The stretch.** One syllable to a beat, words drawn out over trap's slow pulse. It sounds calm and heavy, and it makes the next busy bar hit harder.
+
+**The stop-start.** A quick burst of syllables, then a rest, then another burst. The gaps let the drums answer you.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "flow"
+text = "Write and tap Verse 2: sixteen bars in two flows that Verse 1 didn't use, switching between them once."
+start = { style = "trap", seed = 106, song = true }
+targets = ["bars:verse:16", "fits", "multis:4"]
+
+[[step]]
+kind = "break"
+text = "A minute's break. Shake out both wrists."
+
+[[step]]
+kind = "read"
+text = """
+Put the two verses side by side on the grid. You are looking for shape, not words: where the first syllable of each bar sits, how full the bars are, where the colours cluster. If the two verses make the same picture, the flows are the same, whatever the words say.
+"""
+
+[[step]]
+kind = "make"
+id = "first-bar"
+tool = "flow"
+text = "Rewrite the first bar of Verse 2 so its first syllable lands somewhere Verse 1's never did. Tap it again."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "map-verse-two"
+tool = "notebook"
+text = "Save a version called 'verse two'. Add Verse 2's two flows to your song map, and the bar where it switches."
+targets = ["items:2"]
+
+[[exercise]]
+id = "late-starts"
+tempo = 140
+meter = [4, 4]
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "re e e e e e q | re e e e e e q | re e e e e e e e | rq e e e e q" }

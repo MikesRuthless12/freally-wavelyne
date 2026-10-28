@@ -1,0 +1,130 @@
+day = 102
+title = "Colours in the form"
+minutes = 25
+gate = "colour-form"
+
+[[step]]
+kind = "review"
+item = "day-101/groove-first"
+text = "Warm up: four bars after the count-in."
+
+[[step]]
+kind = "read"
+text = """
+You know the splash and the china. Today they get a job: telling the listener which part of the song this is. The verse stays on the hats, the **splash** and the kick pushing the “and” of four now and then; the chorus rides the **china**, loud and trashy, with the right crash to open it.
+
+When one sound belongs to the verse and another to the chorus, the form can be heard even with your eyes shut. That's **marking the form**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "splash-push"
+view = "front"
+text = "The groove, and in bars two and four the splash and the kick together on the “and” of four."
+
+[[step]]
+kind = "timed"
+exercise = "splash-push"
+text = "The click on one. The splash and the kick exactly together, then straight back to the hats."
+
+[[step]]
+kind = "read"
+text = """
+The china chorus: the right hand rides the china on every beat, the left hand plays the backbeat, and the kick doubles up on the “and” of one and three. It's loud by nature, so you don't need to hit it hard. Let the cymbal do the shouting; on the stage the drummer plays it with the shoulder of the stick, the arm relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "china-chorus"
+view = "front"
+text = "Quarter notes on the china over the backbeat."
+
+[[step]]
+kind = "timed"
+exercise = "china-chorus"
+text = "The click on one. Keep the china notes even, all four the same."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and roll your shoulders back a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now both colours in the eight-bar form, after the count-in only. The verse on the hats, the splash pushing the end of bar two, a one-beat fill on the snare closing bar four. The chorus opens on the right crash and rides the china, and its last bar is the two-beat fill round the toms, landing on the right crash with the kick.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "colour-form"
+view = "top"
+text = "Verse on the hats, chorus on the china. Count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "colour-form"
+text = "The count-in only, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "colour-form"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+A sound for each part of the form. Tomorrow, a fill that changes gear halfway through.
+"""
+
+[[exercise]]
+id = "splash-push"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash  = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+splash = ".... .... .... .... | .... .... .... ..X. | .... .... .... .... | .... .... .... ..X."
+hat    = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x..."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick   = "x... .... x.x. .... | x... .... x.x. ..x. | x... .... x.x. .... | x... .... x.x. ..x."
+
+[[exercise]]
+id = "china-chorus"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash2 = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+china  = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick   = "x.x. .... x.x. .... | x.x. .... x.x. .... | x.x. .... x.x. .... | x.x. .... x.x. ...."
+
+[[exercise]]
+id = "colour-form"
+tempo = 88
+meter = [4, 4]
+click = "first"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash  = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+splash = ".... .... .... .... | .... .... .... ..X. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+china  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | .... .... .... .... | .... .... .... ...."
+hat    = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x.x. x.x. .... .... | .... .... .... ...."
+tom1   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... ...."
+tom2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom3   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom4   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... ...."
+kick   = "x... .... x.x. .... | x... .... x.x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x.x. .... x.x. .... | x.x. .... x.x. .... | x.x. .... x.x. .... | x... .... .... .... | x... .... .... ...."

@@ -1,0 +1,97 @@
+day = 82
+title = "The thumb alternates: C and G7"
+minutes = 25
+gate = "c-g7"
+
+[[step]]
+kind = "review"
+item = "day-081/am-e-waltz"
+text = "Warm up: the A minor waltz."
+
+[[step]]
+kind = "read"
+text = """
+Today the thumb plays **two basses in one chord**. On **C major** it plays the C on the fifth string at the 3rd fret on beat one, and the E on the fourth string at the 2nd fret on beat three; i, m and a play the top three strings after each.
+
+The C shape: the **3rd finger** on the fifth string at the 3rd fret, the **2nd** on the fourth string at the 2nd fret, the **1st** on the second string at the 1st fret. Hold it all through; both basses are already under your fingers, so only the thumb moves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-alt"
+view = "front"
+text = "C major: the thumb on the fifth string, then the fourth, the fingers after each."
+
+[[step]]
+kind = "timed"
+exercise = "c-alt"
+text = "With the click. The two basses equally full."
+
+[[step]]
+kind = "read"
+text = """
+**G7**: the **3rd finger** on the low E at the 3rd fret, the **2nd** on the fifth string at the 2nd fret, the **1st** on the first string at the 1st fret. The thumb alternates between the low G and the open D string.
+
+Look at the move from C to G7: the 3rd and 2nd fingers keep their shape and slide together one string toward the bass, and the 1st finger hops from the second string to the first.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g7-alt"
+text = "G7: the thumb on the low G, then the open D."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar. Make a loose fist with each hand, open it wide, and repeat a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now the two in turn: two bars of C, two of G7, a bar of each, and C to finish, held with p, i, m and a together. The change from C to G7 and back is one of the most useful in all of guitar music; it's worth making smooth.
+"""
+
+[[step]]
+kind = "try"
+exercise = "c-g7"
+text = "In Wait mode: move the 3rd and 2nd fingers as a pair."
+
+[[step]]
+kind = "timed"
+exercise = "c-g7"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "c-g7"
+text = "One take: the thumb alternating, the changes on time."
+
+[[exercise]]
+id = "c-alt"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free"
+check = { window = 100 }
+
+[[exercise]]
+id = "g7-alt"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free"
+check = { window = 100 }
+
+[[exercise]]
+id = "c-g7"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:1 e 1 a free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 4:2 e 2 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:3+3:0+2:1+1:0 w 3+0+1+0"
+check = { window = 100 }

@@ -1,0 +1,46 @@
+day = 178
+title = "Room to breathe"
+minutes = 30
+gate = "breaths"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a cat asleep in a patch of sun. The slow rise and fall of its side, the twitch of an ear, the warm fur, the sun moving off it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A singer has to breathe, and a listener needs a moment to take in each line. So a melody falls into **phrases**, with a short rest between them.
+
+A rest of a beat or more is enough. It usually comes at the end of a line, where a comma or a full stop would be in speech. Four lines, four phrases, four breaths.
+
+A new target: **phrases:hook:4** checks that the first Hook's melody falls into four phrases, each parted from the next by a rest of at least a beat.
+"""
+
+[[step]]
+kind = "make"
+id = "breaths"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and give the first Hook's melody a rest of at least a beat at the end of each line, shortening the last note before it if you need to."
+targets = ["phrases:hook:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Breathe in slowly through your nose, out through your mouth. Three times."
+
+[[step]]
+kind = "read"
+text = "Sing the Hook aloud to yourself with the melody playing. If you run out of breath before a rest, the line is too long for one breath, or the rest is in the wrong place."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Breaths*. One line: the rest that was hardest to fit, and how you made room for it."
+targets = ["words:12"]

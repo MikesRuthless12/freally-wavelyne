@@ -1,0 +1,129 @@
+day = 128
+title = "The nine-stroke roll"
+minutes = 25
+gate = "nine-stroke-fill"
+
+[[step]]
+kind = "review"
+item = "day-127/boom-bap"
+text = "Warm up: boom-bap."
+
+[[step]]
+kind = "read"
+text = """
+The **nine-stroke roll** is four doubles and an accent: R R L L R R L L **R**. In sixteenths the doubles fill two whole beats and the accent lands on the third: “**one**-e-and-a **two**-e-and-a **three**”. From the left: L L R R L L R R **L**.
+
+Now you have a ladder of rolls. Five strokes, seven, nine: each one adds a double, and each one aims its accent at a beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "nine-stroke"
+view = "front"
+slow = true
+text = "At half speed: two beats of doubles, the accent on three. Then from the left."
+
+[[step]]
+kind = "try"
+exercise = "nine-stroke"
+text = "In Wait mode. Count the pairs: one, two, three, four, accent."
+
+[[step]]
+kind = "timed"
+exercise = "nine-stroke"
+text = "In time, the click on every beat."
+
+[[step]]
+kind = "read"
+text = """
+The **ladder of rolls**: two five-stroke rolls, a seven-stroke roll, a nine-stroke roll from the right and one from the left. Feel how each one's run-up grows while its accent still lands on a beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rolls-ladder"
+view = "front"
+text = "Five, five, seven, nine, nine."
+
+[[step]]
+kind = "timed"
+exercise = "rolls-ladder"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your arms, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+As a fill: the doubles fill the last two beats of the fourth bar, and the crash on the next beat one is the roll's accent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "nine-stroke-fill"
+view = "top"
+text = "Three bars of rock, two beats of doubles, the crash as the accent."
+
+[[step]]
+kind = "timed"
+exercise = "nine-stroke-fill"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "nine-stroke-fill"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Five, seven, nine: the rolls ladder is yours. Tomorrow, R&B and a groove full of ghost notes.
+"""
+
+[[exercise]]
+id = "nine-stroke"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+snare    = "xxxx xxxx X... .... | xxxx xxxx X... ...."
+kick     = "x... .... x... .... | x... .... x... ...."
+pedalhat = ".... x... .... x... | .... x... .... x..."
+sticking = "RRLLRRLLR  LLRRLLRRL"
+
+[[exercise]]
+id = "rolls-ladder"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+snare    = "xxxx X... xxxx X... | ..xx xxxx X... .... | xxxx xxxx X... .... | xxxx xxxx X... ...."
+kick     = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...."
+pedalhat = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+sticking = "RRLLR LLRRL  LLRRLLR  RRLLRRLLR  LLRRLLRRL"
+
+[[exercise]]
+id = "nine-stroke-fill"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xxxx xxxx | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  ----- RRLLRRLL  R"

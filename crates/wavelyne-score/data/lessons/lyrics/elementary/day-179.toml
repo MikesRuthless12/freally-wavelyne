@@ -1,0 +1,46 @@
+day = 179
+title = "Coming home"
+minutes = 30
+gate = "home"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a lantern in a window. The flicker on the glass, the warm circle it throws, the dark around it, who it's lit for."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Every key has a **home note**: the one that sounds finished, like the full stop at the end of a sentence. A melody that ends on it settles. A melody that ends elsewhere hangs in the air, the way an open rhyme does.
+
+To find home, play the song's chords and hum a note that sounds like the end of a story. Then test it on the keys under the last chord of the Hook.
+
+A new target: **ends-home:hook** checks the first Hook's melody ends on the key's home note. A Hook that ends open on purpose can mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "home"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and make the first Hook's last note the key's home note, so its last word lands home. Adjust the notes just before it so the way home is a step or two, not a jump."
+targets = ["ends-home:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Hum the home note, long and low, then stand and stretch."
+
+[[step]]
+kind = "read"
+text = "Play the Hook twice: once ending home, once with the last note moved one step away. One sounds like a door closing, one like a door left open. Lyric fourteen did that with words; here the melody does it."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Home*. One line: the word that lands on the home note."
+targets = ["words:12"]

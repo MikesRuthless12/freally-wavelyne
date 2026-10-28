@@ -1,0 +1,54 @@
+day = 60
+title = "Broken chords under a tune"
+minutes = 25
+gate = "broken-under"
+
+[[step]]
+kind = "review"
+item = "day-059/tune-over-chords"
+text = "Warm up: yesterday's tune over the chords."
+
+[[step]]
+kind = "read"
+text = """
+Blocked chords are solid; **broken** chords make the left hand move. Instead of playing C–E–G together, play them one at a time: bottom, middle, top, middle — C, E, G, E — in eighth notes. The harmony is the same; the music flows.
+
+Keep the broken chord soft and even, like water under a boat. The tune on top stays a little louder.
+"""
+
+[[step]]
+kind = "try"
+exercise = "broken-lh"
+text = "The left hand alone: C, F, G7, C, broken."
+
+[[step]]
+kind = "watch"
+exercise = "broken-under"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "broken-under"
+text = "Together: long notes on top, eighths underneath."
+
+[[step]]
+kind = "timed"
+exercise = "broken-under"
+text = "In time, the tune singing over the left hand."
+
+[[exercise]]
+id = "broken-lh"
+tempo = 60
+chords = { key = "C", progression = "I IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 120, soft_loud = "soft" }
+
+[[exercise]]
+id = "broken-under"
+tempo = 60
+meter = [4, 4]
+right = "E4 w 3 | F4 w 4 | D4 h 2, F4 h 4 | E4 w 3 | G4 h 5, E4 h 3 | F4 h 4, C4 h 1 | D4 h 2, G4 h 5 | C4 w 1"
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 120, balance = 10 }

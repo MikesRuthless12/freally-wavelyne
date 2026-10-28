@@ -1,0 +1,39 @@
+day = 158
+title = "The middle section: the left hand"
+minutes = 25
+gate = "son-b-lh"
+
+[[step]]
+kind = "review"
+item = "day-157/son-b-rh"
+text = "Warm up: bars 9–16, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand's new shapes: **G** (B–G–D–G) and **D7** (C–F♯–D–F♯), with plain **D** in bar 12 (A–F♯–D–F♯). Bar 16 is G7 again — the chord that leads home to C.
+
+Feel the F♯: it's what tells the ear we've moved to G major.
+"""
+
+[[step]]
+kind = "try"
+exercise = "son-b-lh"
+text = "Bars 9–16, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "son-b-lh"
+text = "On the ladder."
+
+[[exercise]]
+id = "son-b-lh"
+tempo = 76
+ladder = { from = 66, to = 100, step = 6 }
+meter = [4, 4]
+left = "B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | A2 e 5, F#3 e 1, D3 e 3, F#3 e 1, A2 e 5, F#3 e 1, D3 e 3, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1"
+check = { window = 80, soft_loud = "soft" }

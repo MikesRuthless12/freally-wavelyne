@@ -1,0 +1,50 @@
+day = 1084
+title = "Evening Hymn: two voices in each hand"
+minutes = 25
+gate = "ch-r"
+
+[[step]]
+kind = "review"
+item = "day-1083/f6-1083"
+text = "Warm up: F major a sixth apart."
+
+[[step]]
+kind = "read"
+text = """
+A **chorale** is a hymn in four voices — soprano, alto, tenor and bass — moving together chord by chord. On the piano the right hand takes the upper two and the left hand the lower two. **Evening Hymn** is one in G major.
+
+Each hand is a pair of singers. In the right hand the soprano has the tune: let it sound above the alto. Right hand alone first, then the left.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ch-r"
+text = "Right hand: soprano and alto, the soprano on top."
+
+[[step]]
+kind = "timed"
+exercise = "ch-r"
+text = "In time, the tune clearly above."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "ch-l"
+text = "Left hand: tenor and bass, even and joined."
+
+[[exercise]]
+id = "ch-r"
+tempo = 66
+meter = [4, 4]
+right = "D4+G4 q, D4+A4 q, D4+B4 q, E4+G4 q | E4+C5 q, D4+B4 q, D4+A4 h | D4+B4 q, E4+C5 q, F#4+D5 q, E4+B4 q | E4+A4 q, C4+A4 q, B3+G4 h | B4+D5 q, A4+D5 q, C5+E5 q, A4+D5 q | E4+C5 q, D4+B4 q, D4+A4 h | D4+B4 q, E4+G4 q, E4+A4 q, C4+F#4 q | B3+G4 w"
+check = { window = 70, top = 10 }
+
+[[exercise]]
+id = "ch-l"
+tempo = 66
+meter = [4, 4]
+left = "G2+B3 q, F#2+A3 q, G2+G3 q, C3+G3 q | A2+A3 q, B2+D3 q, D3+F#3 h | G2+G3 q, E3+G3 q, D3+A3 q, E3+G3 q | C3+A3 q, D3+F#3 q, G2+G3 h | G2+G3 q, F#2+A3 q, C3+G3 q, D3+F#3 q | A2+E3 q, B2+G3 q, D3+F#3 h | G2+G3 q, C3+G3 q, C3+A3 q, D3+A3 q | G2+G3 w"
+check = { window = 70, pedal = "legato" }

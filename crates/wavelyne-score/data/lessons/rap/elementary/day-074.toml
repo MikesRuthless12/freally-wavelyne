@@ -1,0 +1,62 @@
+day = 74
+title = "Words in a character's mouth"
+minutes = 30
+gate = "story-voice"
+
+[[step]]
+kind = "review"
+item = "day-073/narrator"
+text = "Warm up: *she counts the change with her gloves still on*."
+
+[[step]]
+kind = "read"
+text = """
+A story comes alive when a character speaks. **Dialogue** in a verse is a quoted line, typed in quotation marks so it reads clearly in the words box.
+
+The listener cannot see the quotation marks, so the flow has to show them. Give the quoted line a different shape from the narration around it: a rest before it, a change of gear, or a new rhyme sound. Here the narration walks in eighths, stops, and the letter speaks in triplets:
+
+*THEN the LET-ter CAME.*
+*'ALL the STALLS have to GO by the SPRING.'*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dialogue"
+text = "Narration in eighths and a rest; then the quoted line in triplets, landing *spring* on four."
+
+[[step]]
+kind = "timed"
+exercise = "dialogue"
+text = "Tap it with the click; feel the change of gear where the voice changes."
+
+[[step]]
+kind = "make"
+id = "verse-two-plan"
+tool = "notebook"
+text = "Plan Song 5's second verse in four lines, one per block: what happens next, later in time than verse 1."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "story-voice"
+tool = "flow"
+text = "Write bars 1 to 8 of Song 5's second verse with one line of dialogue set apart by its flow, and tap them in."
+start = { style = "g-funk", seed = 71, song = true }
+targets = ["bars:verse:16", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Play the eight bars with your eyes closed. Can you hear where the character starts and stops speaking? If not, widen the gap: a longer rest, or a sharper change of gear. Save a version called *Song 5, verse 2 front*.
+"""
+
+[[exercise]]
+id = "dialogue"
+tempo = 95
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e q rq | t t t t t t e e q" }
+check = { window = 70 }

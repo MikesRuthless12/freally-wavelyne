@@ -1,0 +1,63 @@
+day = 62
+title = "Hold the word back"
+minutes = 30
+gate = "payoff-two"
+
+[[step]]
+kind = "review"
+item = "day-061/setup-payoff"
+text = "Warm up: *my teacher said my head was always in the clouds*."
+
+[[step]]
+kind = "read"
+text = """
+A payoff turns on one word or phrase: the **turn word**. Put it anywhere but last and the listener hears the joke before the line ends; the rest of the bar is just tidying up. So writers reorder the payoff line until the turn word is the final stressed syllable, on beat four.
+
+A **rest** just before the turn word helps too. A beat of silence makes the listener lean in, the same way a comedian pauses before the last word.
+
+*MUM al-WAYS SAID I'd for-GET my own HEAD*
+*so I WROTE my NAME in my* (rest) *HAT*
+
+The rest on beat three holds *hat* back for one beat, and the whole couplet turns on it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hold-back"
+text = "The setup bar, then a quick payoff that stops on beat three and drops *hat* on four."
+
+[[step]]
+kind = "timed"
+exercise = "hold-back"
+text = "Tap it and keep perfectly still through the rest."
+
+[[step]]
+kind = "make"
+id = "payoff-two"
+tool = "flow"
+text = "Write bars 5 to 8 of Song 4's verse with a setup at bar 7 and a payoff at bar 8 whose turn word comes last, on four, after a short rest; tap all eight."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["lines:verse:8", "on-four:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back and let your arms hang loose."
+
+[[step]]
+kind = "read"
+text = """
+Look at bars 4 and 8 on the grid: is each turn word the last coloured cell of its row? If not, try reordering the payoff line. *Now I fly planes, so I guess I'm allowed* could not end on *planes* without losing the rhyme, but most lines have several orders that still rhyme.
+"""
+
+[[step]]
+kind = "make"
+id = "reorder"
+tool = "flow"
+text = "Reorder whichever payoff line hides its turn word earliest so the turn comes last, and retake it."
+targets = ["on-four:4", "fits", "pocket:40"]
+
+[[exercise]]
+id = "hold-back"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e s s q | s s s s s s e rq q" }

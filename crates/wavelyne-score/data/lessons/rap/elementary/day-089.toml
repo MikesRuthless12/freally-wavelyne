@@ -1,0 +1,51 @@
+day = 89
+title = "Verse one turns"
+minutes = 30
+gate = "frame-back"
+
+[[step]]
+kind = "review"
+item = "day-088/frame-open"
+text = "Warm up: *ten: the alarm and the room's still dark*."
+
+[[step]]
+kind = "read"
+text = """
+Bar 9 turns, as it did in every sixteen you have written. In a concept song the turn happens *inside* the frame: the rules stay, but the frame shows something new. The countdown reaches the hour that matters. The key opens a door it has never opened. The route reaches the stop where someone gets on.
+
+A flow change at bar 9 tells the listener's body that something has shifted before their mind catches up: a roomy landing at bar 8, then a run.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turn-nine"
+text = "Bar 8's long landing, then two running bars: the turn felt in the rhythm."
+
+[[step]]
+kind = "timed"
+exercise = "turn-nine"
+text = "Tap it with the click; make the change at the second bar sudden."
+
+[[step]]
+kind = "make"
+id = "frame-back"
+tool = "flow"
+text = "Write bars 9 to 16 of the concept song's first verse, turning inside the frame at bar 9 with a flow change, and landing at 16; tap the whole verse."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["lines:verse:16", "bars:verse:16", "multis:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and come back to listen."
+
+[[step]]
+kind = "read"
+text = """
+Read the verse against your frame's rules. Did any bar break one? If it did on purpose, keep it and know why; if not, bring it back inside. Save a version called *Concept, verse 1*.
+"""
+
+[[exercise]]
+id = "turn-nine"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e h | s s s s s s s s e e q | s s s s e e s s s s q" }

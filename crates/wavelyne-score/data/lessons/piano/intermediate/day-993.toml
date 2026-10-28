@@ -1,0 +1,69 @@
+day = 993
+title = "A third apart, at tempo"
+minutes = 25
+gate = "g3-993"
+
+[[step]]
+kind = "review"
+item = "day-991/fs-991"
+text = "Warm up: F sharp major."
+
+[[step]]
+kind = "read"
+text = """
+Four scales a third apart, now nearer their final tempo: C, G, D and F. At speed, listen for the two hands as one sound — the tenths should ring together, neither hand ahead.
+
+If they come apart, slow down a rung and listen again.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "c3-993"
+text = "C major a third apart, from ♩ = 76."
+
+[[step]]
+kind = "timed"
+exercise = "g3-993"
+text = "G major."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "d3-993"
+text = "D major."
+
+[[step]]
+kind = "timed"
+exercise = "f3-993"
+text = "F major."
+
+[[exercise]]
+id = "c3-993"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "g3-993"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d3-993"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "f3-993"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }

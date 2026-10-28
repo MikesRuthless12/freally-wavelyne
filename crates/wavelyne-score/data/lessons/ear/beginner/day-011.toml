@@ -1,0 +1,60 @@
+day = 11
+title = "Two to a beat"
+minutes = 20
+gate = "clap-eighths"
+
+[[step]]
+kind = "review"
+item = "day-010/third-on-g"
+text = "Warm up: major or minor on G."
+
+[[step]]
+kind = "read"
+text = """
+An **eighth note** lasts half a beat, so two of them fill one beat. They usually come in pairs, joined by a beam.
+
+Say the rhythm as you hear it: *ta* for a quarter note, *ta-te* for a pair of eighths, *ta-a* for a half note. A pair of eighths feels like a quick little run squeezed into a single beat — the beat itself doesn't get any faster.
+"""
+
+[[step]]
+kind = "try"
+exercise = "eighth-taps"
+text = "Tap these bars on Middle C, saying ta and ta-te as you go."
+
+[[step]]
+kind = "watch"
+exercise = "clap-eighths"
+memory = true
+text = "Listen for where the pairs of eighths fall."
+
+[[step]]
+kind = "ask"
+exercise = "clap-eighths"
+text = "Tap each rhythm back, eighths even and the beat steady."
+
+[[step]]
+kind = "break"
+text = "Stand up for a moment and march a few steps on the spot: one step a beat."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-c-again"
+text = "Major or minor on C: E or E flat."
+
+[[exercise]]
+id = "eighth-taps"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q e e q | e e e e h | e e q e e q | q q h" }
+check = { window = 150 }
+
+[[exercise]]
+id = "clap-eighths"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 111, count = 6, rhythms = ["e e q h", "q e e q q", "e e e e h", "q q e e q", "e e q e e q", "h e e q"] }
+
+[[exercise]]
+id = "third-on-c-again"
+tempo = 72
+ear = { kind = "third", seed = 112, count = 6, qualities = ["major", "minor"], range = ["C4", "G5"] }

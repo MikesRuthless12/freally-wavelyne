@@ -1,0 +1,53 @@
+day = 663
+title = "Technique: E and A♭, hands together"
+minutes = 25
+gate = "t663-ab"
+
+[[step]]
+kind = "review"
+item = "day-662/bells-perf662"
+text = "Warm up: Bell Tower."
+
+[[step]]
+kind = "read"
+text = "The new major keys up the ladder, hands together, aiming for ♩ = 76. At Grade 4 a steady, even scale matters more than a fast one, so climb only when three takes in a row are clean."
+
+[[step]]
+kind = "timed"
+exercise = "t663-e"
+text = "E major, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t663-ab"
+text = "A♭ major, two octaves, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t663-con-ab"
+text = "A♭ major in contrary motion."
+
+[[exercise]]
+id = "t663-e"
+tempo = 64
+ladder = { from = 64, to = 76, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t663-ab"
+tempo = 64
+ladder = { from = 64, to = 76, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t663-con-ab"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }

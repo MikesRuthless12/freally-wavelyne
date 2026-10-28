@@ -1,0 +1,53 @@
+day = 123
+title = "The hand-off"
+minutes = 30
+gate = "hand-off"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a diving board. The rough grip under your feet, the spring, the drop below, the second before you go."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The most important join in a verse–chorus song is the one between the Pre-Chorus and the Hook. The last words of the climb hand the song over to the first words of the landing.
+
+Three hand-offs teachers often point to. A **question and answer**: the Pre-Chorus asks, the Hook replies. A **sentence completed**: the Pre-Chorus stops mid-thought and the Hook's first line finishes it. A **held breath**: the Pre-Chorus's last syllable is held, the band drops for a moment, and the Hook arrives into the gap.
+
+Whatever the hand-off, the Hook's first stressed word belongs on its first downbeat.
+"""
+
+[[step]]
+kind = "make"
+id = "hand-off"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and rewrite the Pre-Chorus's last line so the Hook's first line answers it or completes it. Play the join over and over until it feels like one movement."
+targets = ["fits", "stress:85", "title:last"]
+
+[[step]]
+kind = "break"
+text = "Take a deep breath, hold it for three counts, and let it go with a sigh."
+
+[[step]]
+kind = "read"
+text = "A held syllable before the Hook gives the listener a breath. Hold the last syllable of the Pre-Chorus over its final notes with underscores, as in *stay__*, and listen to the Hook arrive into the space."
+
+[[step]]
+kind = "make"
+id = "held"
+tool = "lyrics"
+text = "Hold the Pre-Chorus's last syllable over its final notes with underscores. Keep the hold if the Hook lands harder after it."
+targets = ["lines:pre-chorus:3", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Hand-off*. One line: which kind of hand-off your song uses."
+targets = ["words:12"]

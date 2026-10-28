@@ -1,0 +1,81 @@
+day = 91
+title = "Review: thirteen weeks"
+minutes = 25
+review = true
+gate = "thirteen-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: growing and fading, inverted chords, both hands in F, the eighth rest, twelve bars in F, and a whole day of reading. Today, a look back and one new piece that uses the dynamics.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/cresc-line"
+text = "Growing from p to f."
+
+[[step]]
+kind = "review"
+item = "day-086/inversions-lh"
+text = "Chords with a gap."
+
+[[step]]
+kind = "review"
+item = "day-088/offbeat-bass"
+text = "Offbeats in the bass."
+
+[[step]]
+kind = "review"
+item = "day-089/f-twelve"
+text = "Twelve bars in F."
+
+[[step]]
+kind = "try"
+exercise = "thirteen-week-piece"
+text = "A new piece in G that begins p and grows to f by the last line. Read the notes slowly first."
+
+[[step]]
+kind = "timed"
+exercise = "thirteen-week-piece"
+text = "In time, growing all the way."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "thirteen-week-piece"
+text = "Perform it: from a whisper to full voice."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Along with the stage's left hand: read the right, in G."
+
+[[exercise]]
+id = "thirteen-week-piece"
+tempo = 76
+meter = [4, 4]
+right = "B4 q 3, A4 q 2, G4 q 1, A4 q 2 | B4 q 3, r e, C5 e 4, D5 h 5 | C5 q 4, B4 q 3, A4 q 2, B4 q 3 | G4 w 1 | B4 q 3, C5 e 4, D5 e 5, E5 q 5, D5 q 4 | C5 q 3, A4 q 1, B4 h 2 | A4 q 2, G4 e 1, A4 e 2, B4 q 3, F#4 q 1 | G4 w 1"
+left = "G2+D3 w 5+1 | G2+B2 w 5+3 | C3+E3 w 2+1 | G2+D3 w 5+1 | G2+B2 w 5+3 | C3+E3 w 2+1 | D3+A3 w 5+1 | G2+B2+D3 w 5+3+1"
+check = { dynamics = "crescendo" }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { level = 8, seed = 911 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+along = "left"
+sight = { level = 6, seed = 912 }
+check = { notes = 0.85, window = 100 }

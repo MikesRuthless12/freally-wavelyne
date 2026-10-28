@@ -1,0 +1,65 @@
+day = 101
+title = "Three against four in a beat"
+minutes = 25
+gate = "three-four-beat"
+
+[[step]]
+kind = "review"
+item = "day-094/two-three-beat"
+text = "Warm up: two against three inside a beat, triplets above, eighths below."
+
+[[step]]
+kind = "read"
+text = """
+Three against four, squeezed into one beat. The right hand plays a triplet; the left hand plays four sixteenths. It goes by fast, so the tempo is the slowest of the course.
+
+Here is the order inside the beat. Both hands play together on the beat. Then the hands alternate: left, right, left, right, left. Count the left hand's "one e and a" aloud; the right hand's second note comes just after "e", and its third just after "and".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-beat-three-four"
+slow = true
+text = "One beat of three against four, then a quarter note to reset, then another."
+
+[[step]]
+kind = "timed"
+exercise = "one-beat-three-four"
+text = "Together, then left, right, left, right, left. Use the quarter notes to breathe."
+
+[[step]]
+kind = "break"
+text = "Let your forearms rest on your thighs and your hands hang loose for a few breaths."
+
+[[step]]
+kind = "watch"
+exercise = "three-four-beat"
+slow = true
+text = "Now beat after beat: triplets above, sixteenths below."
+
+[[step]]
+kind = "timed"
+exercise = "three-four-beat"
+text = "Slow and even. If it tangles, stop thinking about the right hand and let it ride on the beat."
+
+[[step]]
+kind = "perform"
+exercise = "three-four-beat"
+text = "One take without stopping: four even notes below, three even notes above."
+
+[[exercise]]
+id = "one-beat-three-four"
+tempo = 44
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "t t t q t t t q | t t t q t t t q | t t t q t t t q | h h", left = "s s s s q s s s s q | s s s s q s s s s q | s s s s q s s s s q | h h", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "three-four-beat"
+tempo = 44
+meter = [4, 4]
+click = "all"
+ladder = { from = 36, to = 44, step = 4 }
+rhythm = { key = "C4", pattern = "t t t t t t t t t t t t | t t t t t t t t t t t t | t t t t t t t t t t t t | t t t t t t h", left = "s s s s s s s s s s s s s s s s | s s s s s s s s s s s s s s s s | s s s s s s s s s s s s s s s s | s s s s s s s s h", left_key = "C3" }
+check = { window = 100 }

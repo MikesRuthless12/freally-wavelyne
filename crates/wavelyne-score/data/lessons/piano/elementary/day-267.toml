@@ -1,0 +1,46 @@
+day = 267
+title = "Lead sheets: root and fifth"
+minutes = 25
+gate = "fifths-c"
+
+[[step]]
+kind = "review"
+item = "day-261/blues-lh"
+text = "Warm up: the shuffle."
+
+[[step]]
+kind = "read"
+text = """
+On Day 61 you read a lead sheet with blocked chords. An easier, open-sounding left hand for any chord is just its **root and fifth**: C chord — C and G; A minor — A and E; F — F and C; G7 — G and D. Major, minor or seventh, the root and fifth are the same.
+
+It means your left hand can play from any chord symbol at once. Fingers 5 and 1, a fifth apart; move the whole hand to each new root.
+"""
+
+[[step]]
+kind = "try"
+exercise = "fifths-c"
+text = "Root and fifth: C, Am, F, G7 — two bars each."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lead-fifths"
+text = "A lead sheet: the tune and the symbols. Left hand: root and fifth."
+
+[[exercise]]
+id = "fifths-c"
+tempo = 72
+chords = { key = "C", progression = "I I vi vi IV IV V7 V7", hand = "left", pattern = "fifths" }
+check = { window = 80, spread = 40 }
+
+[[exercise]]
+id = "lead-fifths"
+tempo = 72
+meter = [4, 4]
+lead = true
+chords = { key = "C", progression = "I vi IV V7 I vi V7 I", hand = "left", pattern = "fifths" }
+right = "E4 h 3, G4 h 5 | E4 q 3, D4 q 2, C4 h 1 | F4 h 4, A4 h 5 | G4 w 5 | E4 q 3, F4 q 4, G4 h 5 | A4 q 5, G4 q 4, E4 h 3 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | C4 w 1"
+check = { window = 80, spread = 50 }

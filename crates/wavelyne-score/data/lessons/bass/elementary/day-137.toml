@@ -1,0 +1,82 @@
+day = 137
+title = "A jazz chorus"
+minutes = 30
+gate = "jazz-chorus"
+
+[[step]]
+kind = "review"
+item = "day-136/rock-song"
+text = "Warm up: the rock song."
+
+[[step]]
+kind = "read"
+text = """
+Today, a whole **jazz chorus** to walk: sixteen bars in **F**, in the shape of many standards. The first eight: **Fmaj7, Fmaj7, Gm7, C7, Am7, D7, Gm7, C7**. The second eight go somewhere new: **Fmaj7, F7, B♭maj7, B♭maj7, Am7, D7**, then **Gm7 C7** in one bar, and home to **F**.
+
+Chord tones on one and three, and on four a lead into the next root, a half step wherever it can. Learn the first eight bars first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jazz-chorus-a"
+view = "front"
+text = "The first eight bars, walked."
+
+[[step]]
+kind = "timed"
+exercise = "jazz-chorus-a"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and walk around the room, four steps a bar."
+
+[[step]]
+kind = "read"
+text = """
+The second half: F7's E♭ is the first sign of the move to B♭. The two B♭ bars climb up the D and G strings, then the line comes back down through Am7 and D7 into the last two–five–one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jazz-chorus"
+view = "front"
+text = "The whole chorus."
+
+[[step]]
+kind = "timed"
+exercise = "jazz-chorus"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "jazz-chorus"
+text = "One chorus, walking."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 137: a whole jazz chorus. Tomorrow, a bossa nova song.
+"""
+
+[[exercise]]
+id = "jazz-chorus-a"
+tempo = 108
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 100, to = 140, step = 4 }
+bass = "3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 4:8 q, 4:10 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 4:6 q | 4:5 q, 4:8 q, 3:7 q, 3:6 q | 3:5 q, 2:4 q, 2:7 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "jazz-chorus"
+tempo = 112
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 104, to = 144, step = 4 }
+bass = "3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 4:8 q, 4:10 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 4:6 q | 4:5 q, 4:8 q, 3:7 q, 3:6 q | 3:5 q, 2:4 q, 2:7 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 2:7 q, 3:6 q, 2:9 q | 2:8 q, 1:7 q, 1:10 q, 1:7 q | 2:8 q, 1:7 q, 2:10 q, 2:8 q | 2:7 q, 2:10 q, 1:9 q, 1:8 q | 1:7 q, 1:5 q, 2:7 q, 2:4 q | 3:10 q, 2:8 q, 4:8 q, 3:7 q | 3:8 w"
+check = { window = 90 }

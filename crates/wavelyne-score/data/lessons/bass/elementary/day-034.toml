@@ -1,0 +1,86 @@
+day = 34
+title = "Root, fifth and octave anywhere"
+minutes = 25
+gate = "r58-rock"
+
+[[step]]
+kind = "review"
+item = "day-033/cycle-roots"
+text = "Warm up: round the cycle in A minor."
+
+[[step]]
+kind = "read"
+text = """
+The shapes you learned near the nut work anywhere on the neck. From a root on the E or A string: the **fifth** one string up and two frets higher, the **octave** two strings up and two frets higher. Index on the root, ring finger on the fifth, little finger on the octave.
+
+Higher up the neck the frets are closer, so the shape is more comfortable there. Today: **A** at the E string's fret 5, **D** at the A string's fret 5, and **E** at the A string's fret 7.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "r58-moveable"
+view = "side"
+text = "Root, fifth, octave, fifth on A, D and E."
+
+[[step]]
+kind = "timed"
+exercise = "r58-moveable"
+text = "In time. The shape never changes: only the root moves."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a rock line in eighths built from the shape: **root, root, octave, root, fifth, root, octave, fifth**. The root keeps coming back, the octave and fifth give it a lift. The chords: **A, A, D, E**, twice, then A.
+
+Keep the plucking hand relaxed as it rocks across three strings, and let the thumb rest on the E string while the fingers play higher.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "r58-rock"
+view = "front"
+text = "The rock line through A, D and E."
+
+[[step]]
+kind = "try"
+exercise = "r58-rock"
+text = "Wait mode once, slowly, to set the pattern in the hands."
+
+[[step]]
+kind = "timed"
+exercise = "r58-rock"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "r58-rock"
+text = "One take, the pattern steady through every chord."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 34: root, fifth and octave anywhere on the neck. Tomorrow is the review Day for this first Elementary week.
+"""
+
+[[exercise]]
+id = "r58-moveable"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q 1, 3:7 q 3, 2:7 q 4, 3:7 q 3 | 3:5 q 1, 2:7 q 3, 1:7 q 4, 2:7 q 3 | 3:7 q 1, 2:9 q 3, 1:9 q 4, 2:9 q 3 | 4:5 q 1, 3:7 q 3, 2:7 q 4, 3:7 q 3 | 3:5 q 1, 2:7 q 3, 1:7 q 4, 2:7 q 3 | 3:7 q 1, 2:9 q 3, 1:9 q 4, 2:9 q 3 | 4:5 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "r58-rock"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 104, step = 4 }
+bass = "4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 3:7 e 3, 4:5 e 1, 2:7 e 4, 3:7 e 3 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 3:7 e 3, 4:5 e 1, 2:7 e 4, 3:7 e 3 | 3:5 e 1, 3:5 e 1, 1:7 e 4, 3:5 e 1, 2:7 e 3, 3:5 e 1, 1:7 e 4, 2:7 e 3 | 3:7 e 1, 3:7 e 1, 1:9 e 4, 3:7 e 1, 2:9 e 3, 3:7 e 1, 1:9 e 4, 2:9 e 3 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 3:7 e 3, 4:5 e 1, 2:7 e 4, 3:7 e 3 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 3:7 e 3, 4:5 e 1, 2:7 e 4, 3:7 e 3 | 3:5 e 1, 3:5 e 1, 1:7 e 4, 3:5 e 1, 2:7 e 3, 3:5 e 1, 1:7 e 4, 2:7 e 3 | 3:7 e 1, 3:7 e 1, 1:9 e 4, 3:7 e 1, 2:9 e 3, 3:7 e 1, 1:9 e 4, 2:9 e 3 | 4:5 w 1"
+check = { window = 120 }

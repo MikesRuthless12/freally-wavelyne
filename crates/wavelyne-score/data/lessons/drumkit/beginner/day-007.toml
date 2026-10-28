@@ -1,0 +1,77 @@
+day = 7
+title = "Review: the first week"
+minutes = 25
+review = true
+gate = "week-one-groove"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day. Coming back to what you learned a few days ago, after a little time away, is what makes it stick. Today: the week's exercises one by one, then a short performance that strings them together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-001/snare-pulse"
+text = "The pulse in the right hand."
+
+[[step]]
+kind = "review"
+item = "day-002/singles-eighths"
+text = "Single strokes in eighths."
+
+[[step]]
+kind = "review"
+item = "day-003/accent-eighths"
+text = "Full strokes and taps."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand, stretch, and sit back down tall, feet on the pedals."
+
+[[step]]
+kind = "review"
+item = "day-004/kick-under-singles"
+text = "The kick with every right-hand stroke."
+
+[[step]]
+kind = "review"
+item = "day-005/hat-backbeat"
+text = "The hats and the snare, right over left."
+
+[[step]]
+kind = "review"
+item = "day-006/first-beat"
+text = "Your first beat."
+
+[[step]]
+kind = "read"
+text = """
+In a performance you keep going, whatever happens. If a stroke lands early or late, don't stop to fix it: keep counting and put the next one on its beat. Listeners notice a stopped beat far more than one stray note.
+
+Today's eight bars build up the way the week did: two bars of single strokes on the snare with the kick on every beat, two bars of the hats and the snare, then four bars of the full beat. When the hands move from the snare to the hats in bar three, the right one crosses over the left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-one-groove"
+view = "front"
+text = "Eight bars: single strokes with the kick, the hats and the snare, then the beat."
+
+[[step]]
+kind = "timed"
+exercise = "week-one-groove"
+text = "Play it through once, counting out loud."
+
+[[step]]
+kind = "perform"
+exercise = "week-one-groove"
+text = "Your first performance on the kit: start to finish, without stopping."
+
+[[exercise]]
+id = "week-one-groove"
+tempo = 76
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "xxxxxxxx xxxxxxxx ..x...x. ..x...x. ..x...x. ..x...x. ..x...x. ..x...x.", hat = "........ ........ xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", kick = "x.x.x.x. x.x.x.x. ........ ........ x...x... x...x... x...x... x...x..." }
+check = { window = 120 }

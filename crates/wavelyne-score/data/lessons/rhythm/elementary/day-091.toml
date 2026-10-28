@@ -1,0 +1,64 @@
+day = 91
+title = "Review: two hands, two jobs"
+minutes = 25
+review = true
+gate = "week-thirteen-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week each hand had its own job: taking turns, sharing sixteenths, holding while the other moved, and the left hand syncopating on its own. Today you bring them back, then play a piece that uses all of them with only the count-in to start you.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/hands-in-turn"
+text = "Hands in turn."
+
+[[step]]
+kind = "review"
+item = "day-086/split-sixteenths"
+text = "Sixteenths shared between the hands."
+
+[[step]]
+kind = "review"
+item = "day-087/hold-and-move"
+text = "One hand holds, the other moves."
+
+[[step]]
+kind = "review"
+item = "day-088/left-syncopates"
+text = "The left hand syncopates."
+
+[[step]]
+kind = "review"
+item = "day-090/two-hand-echo"
+text = "Two hands from memory."
+
+[[step]]
+kind = "break"
+text = "A short rest before the piece. Stand, stretch, sit."
+
+[[step]]
+kind = "read"
+text = """
+The piece changes job every bar or two. Before you start, look through it and name each bar to yourself: *turns*, *hold*, *left off the beat*. After the count-in there is no click at all, so fix the tempo firmly in your head before the first note.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "week-thirteen-piece"
+text = "Count-in only. Keep the count going out loud if it helps."
+
+[[step]]
+kind = "perform"
+exercise = "week-thirteen-piece"
+text = "One take without stopping: every bar its own job, one steady count beneath them all."
+
+[[exercise]]
+id = "week-thirteen-piece"
+tempo = 72
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "re e re e re e re e | q. e q q | q q q q | e q e h | re e re e re e re e | s s e q h | q q q q | q rh.", left = "q q q q | w | e q e q q | h h | q q q q | w | re e re e q q | q rh.", left_key = "C3" }
+check = { held = 0.8 }

@@ -1,0 +1,91 @@
+day = 1216
+title = "Scales at a hundred and twelve"
+minutes = 30
+gate = "eb-ht"
+
+[[step]]
+kind = "review"
+item = "day-1215/arp-bb"
+text = "The B flat arpeggio."
+
+[[step]]
+kind = "read"
+text = """
+A technique set at today's top speeds: major scales to ♩ = 116, minor and chromatic scales to ♩ = 112, contrary motion and an arpeggio. Play the set in this order without long gaps, as you would in a test: it trains the hands to switch keys quickly.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "eb-ht"
+text = "E flat major, hands together, from ♩ = 108."
+
+[[step]]
+kind = "timed"
+exercise = "csm-ht"
+text = "C sharp harmonic minor, from ♩ = 104."
+
+[[step]]
+kind = "timed"
+exercise = "chrom-ht"
+text = "The chromatic scale from C, hands together, from ♩ = 104."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "d-contrary"
+text = "D major in contrary motion, from ♩ = 108."
+
+[[step]]
+kind = "timed"
+exercise = "arp-d"
+text = "The D major arpeggio, hands together, from ♩ = 92."
+
+[[step]]
+kind = "perform"
+exercise = "read1216"
+text = "Sight-reading: E flat minor — six flats."
+
+[[exercise]]
+id = "eb-ht"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "csm-ht"
+tempo = 104
+ladder = { from = 104, to = 112, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "chrom-ht"
+tempo = 104
+ladder = { from = 104, to = 112, step = 4 }
+scale = { key = "C", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d-contrary"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arp-d"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1216"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "Ebm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12161, marks = true }
+check = { window = 90 }

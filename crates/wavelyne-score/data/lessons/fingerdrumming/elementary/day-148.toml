@@ -1,0 +1,108 @@
+day = 148
+title = "Getting ready: the grooves"
+minutes = 25
+gate = "prep-linear"
+
+[[step]]
+kind = "read"
+text = """
+Two Days to the end of the Elementary section. The final checkpoint has four parts: a linear groove, a style groove, a rudiment fill, and sixteen bars with no click after the count-in. Today, the grooves; tomorrow, the fill and the long take.
+
+Warm up with the styles first.
+"""
+
+[[step]]
+kind = "review"
+item = "day-116/dembow-phrase"
+text = "The dembow phrase."
+
+[[step]]
+kind = "review"
+item = "day-118/trap-groove"
+text = "Trap, with sixteenth hats."
+
+[[step]]
+kind = "timed"
+exercise = "prep-two-step"
+text = "Drum & bass, count-in only, counted in half."
+
+[[step]]
+kind = "timed"
+exercise = "prep-afrobeats"
+text = "Afrobeats, count-in only."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The linear groove for the checkpoint is eight bars: the groove with ghost notes, the linear fill at bar four, a crash on bar five, the fill again at bar eight, and a crash to land. You played it at the last checkpoint. This time it's a little faster, with no click at all after the count-in.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "prep-linear"
+text = "No click after the count-in, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "prep-linear"
+text = "One take: one line round the kit, steady and centred."
+
+[[step]]
+kind = "read"
+text = """
+The grooves are ready. Tomorrow, the paradiddle fill and sixteen bars on your own.
+"""
+
+[[exercise]]
+id = "prep-two-step"
+tempo = 85
+meter = [4, 4]
+click = "first"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.."
+snare = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "prep-afrobeats"
+tempo = 104
+meter = [4, 4]
+click = "first"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick      = "x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... .... .... ...."
+sidestick = ".... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... xxxx | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... xxxx | .... .... .... ...."
+hat       = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | .... .... .... ...."
+crash     = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "prep-linear"
+tempo = 88
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 80, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

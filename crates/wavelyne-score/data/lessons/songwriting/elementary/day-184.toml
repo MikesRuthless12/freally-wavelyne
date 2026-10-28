@@ -1,0 +1,46 @@
+day = 184
+title = "The stripped bridge"
+minutes = 30
+gate = "rnb-bridge"
+
+[[step]]
+kind = "make"
+id = "rnb-untold"
+tool = "notebook"
+minutes = 4
+text = "Three things the singer has never told the person in the song."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+R&B bridges often strip down to almost nothing — chords alone, or chords and bass — and the words get more honest than anywhere else in the song. It is the moment the singer stops performing. Then the last chorus comes back full, and the contrast does the lifting.
+
+New chords help. Start the bridge on a chord other than home, so that even before the words, the listener hears something has changed.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-bridge"
+tool = "lyrics"
+minutes = 10
+text = "Back in your R&B song — inserting an eight-bar Bridge before the last chorus if it has none — write a four-line bridge from your list and strip it to the melody and one other part."
+targets = ["lines:bridge:4", "parts:bridge:2", "energy:hook:bridge", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Play the second chorus into the bridge. The drop in energy should feel like a room going quiet, not like the song ending. If it sounds like an ending, keep the bass moving, or let the bridge's last bar build back towards the chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-bridge-lead"
+tool = "song"
+minutes = 5
+text = "Make the bridge's last bar lead back in — a held chord, a fill, or the melody climbing — and play it into the last chorus."
+targets = ["form:verse-chorus-bridge"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *bridge*."

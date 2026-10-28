@@ -1,0 +1,59 @@
+day = 99
+title = "Two–five–one in two keys"
+minutes = 25
+gate = "two-five-one-keys"
+
+[[step]]
+kind = "review"
+item = "day-098/week-fourteen-walk"
+text = "Warm up with the walk in C."
+
+[[step]]
+kind = "read"
+text = """
+Jazz tunes change key often, and they usually do it with a two–five–one into the new key. A walking bassist has to hear where each one lands.
+
+Today, two of them in a row, low on the neck: **Dm7, G7, Cmaj7** in C, then **Gm7, C7, Fmaj7** in F. The last bar of C walks down, C, B, A, then G# into the G of Gm7: the new key's ii chord. Listen for the moment the key changes: the B♭ in Gm7 is the first note that doesn't belong to C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-five-one-keys"
+view = "front"
+text = "Two–five–one in C, then in F."
+
+[[step]]
+kind = "try"
+exercise = "two-five-one-keys"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "two-five-one-keys"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "two-five-one-keys"
+text = "One take, through both keys."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 99. Tomorrow is Day 100, and you'll walk a whole blues in B♭ to mark it.
+"""
+
+[[exercise]]
+id = "two-five-one-keys"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "3:5 q, 3:8 q, 2:7 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 3:4 q | 3:3 q, 2:2 q, 2:5 q, 2:2 q | 3:3 q, 3:2 q, 3:0 q, 4:4 q | 4:3 q, 3:1 q, 3:0 q, 3:4 q | 3:3 q, 2:2 q, 2:5 q, 2:2 q | 2:3 q, 1:2 q, 1:5 q, 1:2 q | 2:3 q, 3:3 q, 2:0 q, 2:2 q | 2:3 w"
+check = { window = 100 }

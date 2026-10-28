@@ -1,0 +1,64 @@
+day = 759
+title = "Sarabande: the second half, plain"
+minutes = 25
+gate = "sara759-b"
+
+[[step]]
+kind = "review"
+item = "day-758/sara758-a"
+text = "Warm up: the decorated first half."
+
+[[step]]
+kind = "read"
+text = """
+The second half opens in B flat major, G minor's relative major — the same notes, a sunnier home. Bars 9 to 12 stay there. Then bar 13 turns to C minor, bar 14 to D major, and the last two bars bring the music home to G minor.
+
+As before: plain first. Learn the tune and the bass of bars 9–16 alone, then together.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sara759-rh"
+text = "Bars 9–16, the plain tune."
+
+[[step]]
+kind = "try"
+exercise = "sara759-lh"
+text = "Bars 9–16, the bass."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "sara759-b"
+text = "Bars 9–16, both voices, plain."
+
+[[step]]
+kind = "timed"
+exercise = "sara759-b"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "sara759-rh"
+tempo = 60
+meter = [3, 4]
+right = "D5 q, F5 h | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 h | Eb5 q, G5 h | D5 q, C5 h | Bb4 q, A4 h | G4 h."
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "sara759-lh"
+tempo = 60
+meter = [3, 4]
+left = "Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 70 }
+
+[[exercise]]
+id = "sara759-b"
+tempo = 56
+meter = [3, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "D5 q, F5 h | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 h | Eb5 q, G5 h | D5 q, C5 h | Bb4 q, A4 h | G4 h."
+left = "Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 60, touch = "legato" }

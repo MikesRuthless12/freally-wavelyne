@@ -1,0 +1,44 @@
+day = 181
+title = "A hook in the style's own voice"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "read"
+text = """
+Every style you've written in this section has its own kind of hook. Boom-bap and lo-fi hooks are often spoken and roomy. Trap hooks ride the slow pulse with a few repeated words. Jersey club hooks call and answer. Rage hooks are shouted. Drill hooks bounce, often chanted, sometimes half-sung.
+
+Write this song's hook in its style's voice — then, if you like, bend it with something from another style, the way a drill hook might borrow a club answer. Knowing the habit is what lets you choose to break it.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "flow"
+text = "Set the song's title and write an 8-bar Hook in your chosen style's voice, with the title in it and a line that repeats. Tap it."
+start = { style = "ny-drill", seed = 180, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A short break. Say the hook's title in the voice the style suggests."
+
+[[step]]
+kind = "read"
+text = """
+Now begin Verse 2: new ground after the hook, in a flow Verse 1 didn't use, starting calmer and climbing past it by the end. Today, its first eight bars.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two-open"
+tool = "flow"
+text = "Write and tap bars 1 to 8 of Verse 2 in a flow Verse 1 didn't use."
+targets = ["fits", "pocket:50"]
+
+[[step]]
+kind = "make"
+id = "hook-voice"
+tool = "notebook"
+text = "Save a version called 'hook'. Write what makes your Hook belong to its style — and anything it borrows from another."
+targets = ["items:1"]

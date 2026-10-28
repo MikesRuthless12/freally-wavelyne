@@ -1,0 +1,58 @@
+day = 117
+title = "Styles are sets of habits"
+minutes = 30
+gate = "style-notes"
+
+[[step]]
+kind = "read"
+text = """
+After the next few Days you'll write a song in each of several styles. It helps to hear a style as a set of habits a writer can learn: how fast it moves, how long its sections are, where its hook sits, how many words it fits in a bar, what its chords do.
+
+Today, three loops through the Mixer — your song stays untouched — and a habit or two noted from each. Listen as a writer: not "do I like it?" but "what is it doing?"
+"""
+
+[[step]]
+kind = "make"
+id = "boom-bap"
+tool = "mixer"
+text = "A boom-bap loop: solo the Drums, then add the Bass. Where would a voice go, and how many syllables would fit in a bar?"
+minutes = 4
+start = { style = "boom-bap", seed = 1171, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "country"
+tool = "mixer"
+text = "A country-pop loop: solo the Chords and count how often they change, then listen to everything."
+minutes = 4
+start = { style = "country-pop", seed = 1172, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "rnb"
+tool = "mixer"
+text = "An R&B loop from the 2000s. Solo the Chords and listen for richer chords than pop's."
+minutes = 4
+start = { style = "rnb-2000s", seed = 1173, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you write."
+
+[[step]]
+kind = "make"
+id = "style-notes"
+tool = "notebook"
+text = "A line per loop: its speed, what the chords do, and where a hook might sit."
+minutes = 5
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "borrow-habit"
+tool = "notebook"
+text = "One line: a habit from one of the three you could try in your next song."
+targets = ["items:1"]

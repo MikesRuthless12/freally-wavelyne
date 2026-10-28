@@ -1,0 +1,89 @@
+day = 84
+title = "Review: two shapes, every key"
+minutes = 25
+review = true
+gate = "review-shapes"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week brought the two movable shapes: the **E shape**, rooted on string 6, in minor and major; and the **A shape**, rooted on string 5, in both. With them came F at the first fret, and the notes of strings 6 and 5 that name every barre. Each comes back now, then a piece that uses both shapes.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/minor-major"
+text = "A minor to A major at the fifth fret, one finger moving."
+
+[[step]]
+kind = "review"
+item = "day-079/c-and-f"
+text = "C, F and G, the ring finger as a pivot."
+
+[[step]]
+kind = "review"
+item = "day-080/string6-notes"
+text = "The natural notes up string 6, named out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-081/minor-moves"
+text = "The A shape in minor: B minor, C minor, D minor."
+
+[[step]]
+kind = "review"
+item = "day-082/f-bb-c"
+text = "F, B♭ and C, all barres."
+
+[[step]]
+kind = "review"
+item = "day-083/string5-notes"
+text = "The natural notes up string 5."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is **C, Am, F, G**, a progression you have heard in countless songs, here all barres: **C** from the A shape at the third fret, **Am** from the E shape at the fifth, then **F** at the first and **G** at the third, both E shapes.
+
+The click is on beats two and four. Change on time even if a chord isn't quite clean yet: the music keeps going.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-shapes"
+text = "Listen once, following the chords on the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "review-shapes"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-shapes"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's a week of barres. Next: barre chords with a seventh in them, the sound of soul and funk.
+"""
+
+[[exercise]]
+id = "review-shapes"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+picking = "strum"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "5:3+4:5+3:5+2:5+1:3 q 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 q 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1 | 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1 | 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1 | 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1 | 5:3+4:5+3:5+2:5+1:3 q 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 q 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1, 5:3+4:5+3:5+2:5+1:3 e 1+2+3+4+1 | 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1 | 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1 | 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1 | 5:3+4:5+3:5+2:5+1:3 w 1+2+3+4+1"
+check = { window = 100 }

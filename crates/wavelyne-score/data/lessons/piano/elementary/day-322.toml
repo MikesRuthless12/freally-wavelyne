@@ -1,0 +1,42 @@
+day = 322
+title = "Review: memory"
+minutes = 25
+review = true
+gate = "memory-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: memory maps, landmarks, starting anywhere."
+
+[[step]]
+kind = "review"
+item = "day-319/garden-from-13"
+text = "Garden Minuet from bar 13."
+
+[[step]]
+kind = "review"
+item = "day-305/shen"
+text = "Shenandoah."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "memory-review"
+memory = true
+text = "Garden Minuet from memory."
+
+[[exercise]]
+id = "memory-review"
+tempo = 100
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1 | D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5 | D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80 }

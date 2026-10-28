@@ -1,0 +1,53 @@
+day = 800
+title = "Day 800: the long A"
+minutes = 25
+gate = "kite800-lh"
+
+[[step]]
+kind = "review"
+item = "day-799/kite799-rh"
+text = "Warm up: the development, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Day 800. Eight hundred days of practice, a few minutes at a time — and here you are inside a sonatina's development.
+
+The left hand's development starts with four Alberti shapes: B minor, F sharp seventh with A sharp at the bottom, E minor, B seventh with D sharp at the bottom. Then from bar 21 the bass settles on A and stays there for four bars while the harmony above it shifts. A long bass note like this is a **pedal point** — here a dominant pedal, the music standing on the doorstep of home, waiting to be let in. The pattern changes too: A, E, G, E with fingers 5, 2, 1, 2.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite800-lh"
+text = "Bars 17–24, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "kite800-lh"
+text = "In time, up the ladder. The long A steady and soft."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite800-along"
+text = "The stage plays the right hand; you hold the bass together under it."
+
+[[exercise]]
+id = "kite800-lh"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 76, step = 4 }
+left = "D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | A#2 e 5, E3 e 1, C#3 e 3, E3 e 1, A#2 e 5, E3 e 1, C#3 e 3, E3 e 1 | E3 e 5, B3 e 1, G3 e 3, B3 e 1, E3 e 5, B3 e 1, G3 e 3, B3 e 1 | D#3 e 5, A3 e 1, F#3 e 3, A3 e 1, D#3 e 5, A3 e 1, F#3 e 3, A3 e 1 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5"
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "kite800-along"
+tempo = 64
+meter = [4, 4]
+along = "right"
+right = "F#4 q 1, B4 q 2, D5 q 3, F#5 q 5 | E5 e 5, D5 e 4, C#5 e 3, B4 e 2, A#4 q 1, C#5 q 3 | G4 q 1, B4 q 2, E5 q 4, G5 q 5 | A5 e 5, G5 e 4, F#5 e 3, E5 e 2, D#5 q 1, F#5 q 3 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 e 1 | F#5 e 3, A5 e 5, F#5 e 3, D5 e 1, F#5 e 3, A5 e 5, F#5 e 3, D5 e 1 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h"
+left = "D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | A#2 e 5, E3 e 1, C#3 e 3, E3 e 1, A#2 e 5, E3 e 1, C#3 e 3, E3 e 1 | E3 e 5, B3 e 1, G3 e 3, B3 e 1, E3 e 5, B3 e 1, G3 e 3, B3 e 1 | D#3 e 5, A3 e 1, F#3 e 3, A3 e 1, D#3 e 5, A3 e 1, F#3 e 3, A3 e 1 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5"
+check = { window = 60, hand = "left" }

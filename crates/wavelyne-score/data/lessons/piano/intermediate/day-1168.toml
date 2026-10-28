@@ -1,0 +1,75 @@
+day = 1168
+title = "Bars 5 to 8, and chords on the page"
+minutes = 30
+gate = "q18"
+
+[[step]]
+kind = "review"
+item = "day-1167/q14"
+text = "Quicksilver bars 1 to 4."
+
+[[step]]
+kind = "read"
+text = """
+Bars 5 to 8 finish the toccata's first part: the same drumming thumb, the tune falling and rising to the cadence in bar 8, which stops on a single eighth. Learn them as you learned bars 1 to 4: tune, then thumb, then the left hand.
+
+Sight-reading starts a new chapter today: **two-note chords**. When two notes sit one above the other, read the lower one, then read the *distance*. A third is two notes on neighbouring lines or neighbouring spaces. A fifth is line to line with one line between. A sixth is a line and a space, wide apart. Your hand learns these shapes faster than it learns note names.
+"""
+
+[[step]]
+kind = "try"
+exercise = "q58-rh"
+text = "Right hand, bars 5 to 8, with the stage's left hand."
+
+[[step]]
+kind = "try"
+exercise = "q58"
+text = "Hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "q18"
+text = "Bars 1 to 8, hands together, from ♩ = 48."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card1"
+text = "Sight-reading: four bars, two-note chords in the left hand. Look for 30 seconds first — find the F sharps — then play without stopping."
+
+[[exercise]]
+id = "q58-rh"
+tempo = 50
+meter = [2, 4]
+along = "left"
+right = "E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }
+
+[[exercise]]
+id = "q58"
+tempo = 46
+meter = [2, 4]
+right = "E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }
+
+[[exercise]]
+id = "q18"
+tempo = 48
+meter = [2, 4]
+ladder = { from = 48, to = 56, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }
+
+[[exercise]]
+id = "card1"
+tempo = 60
+meter = [4, 4]
+right = "E4 q, G4 q, C5 q, B4 q | A4 q, F#4 q, G4 h | B4 q, A4 q, G4 q, F#4 q | E4 q, F#4 q, G4 h"
+left = "C3+G3 h, E3+G3 h | D3+A3 h, G2+D3 h | G2+D3 h, D3+A3 h | C3+G3 h, G2+D3 h"
+check = { window = 90 }

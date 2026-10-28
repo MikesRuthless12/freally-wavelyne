@@ -1,0 +1,48 @@
+day = 96
+title = "The lick that ties it together"
+minutes = 25
+gate = "glue"
+
+[[step]]
+kind = "read"
+text = """
+A single figure heard in several places becomes the song's glue. In country it's often a short lick from the hook's counter: it opens the song, comes back in a short turnaround between hook and verse, and closes the song in the outro.
+
+Each time the listener hears it, they recognise where they are.
+"""
+
+[[step]]
+kind = "make"
+id = "glue"
+tool = "song"
+text = "Carry on with your country song: copy the hook's counter figure into the intro, into a four-bar turnaround after the first hook (Duplicate the intro and move the copy), and into the outro. Check wants an intro of eight bars or fewer."
+start = { style = "country-pop", seed = 92, song = true }
+minutes = 12
+targets = ["intro:8"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and rest your eyes."
+
+[[step]]
+kind = "read"
+text = """
+Play the song and listen for the lick each time. The same figure can sound different in each place: hopeful in the intro, like a breath in the turnaround, like a farewell in the outro. The arrangement around it changes its meaning.
+
+If the outro has no figure yet, a shortened version of the lick, its first half only, often ends a song well.
+"""
+
+[[step]]
+kind = "make"
+id = "places"
+tool = "song"
+text = "Play the intro, the turnaround and the outro one after another, and adjust the lick in any place where it doesn't fit its chords."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Lick'. Write one line for each place the lick plays, with what it does there."
+targets = ["items:3"]

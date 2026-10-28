@@ -255,8 +255,14 @@ describe('⛔⛔ IT1 — an answer that is not a plain edit still lands', () => 
     await addTrack('audio', 'Kick');
     expect(useProject.getState().summary?.canUndo).toBe(true);
 
-    callBackend.mockImplementation(() =>
-      Promise.resolve(answer({ canUndo: false, canRedo: true, trackCount: 0 })),
+    // ⚠ The clip window answers with clips: an undo fetches it now
+    // (`projectChanged`), and a seam answer there is a shape no backend sends.
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'arrangement_clips'
+          ? []
+          : answer({ canUndo: false, canRedo: true, trackCount: 0 }),
+      ),
     );
     await undo();
 
@@ -275,7 +281,10 @@ describe('⛔⛔ IT1 — an answer that is not a plain edit still lands', () => 
       skipped: 0,
       fromUnsavedSession: false,
     };
-    callBackend.mockImplementation(() => Promise.resolve(answer({ recovery })));
+    // ⚠ The clip window answers with clips, as for the undo above.
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(command === 'arrangement_clips' ? [] : answer({ recovery })),
+    );
 
     await openProject('C:/songs/crashed.wavelyne');
 

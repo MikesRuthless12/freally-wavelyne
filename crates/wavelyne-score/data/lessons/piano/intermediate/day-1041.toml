@@ -1,0 +1,73 @@
+day = 1041
+title = "Technique in flat keys"
+minutes = 25
+gate = "bbm1041"
+
+[[step]]
+kind = "read"
+text = """
+A technique Day in this month's flat keys: D♭ major and B♭ minor, scales and arpeggios hands together, and the diminished seventh on C — the chord that leans into D♭.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "db1041"
+text = "D♭ major, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "dbarp1041"
+text = "The D♭ major arpeggio, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bbm1041"
+text = "B♭ melodic minor, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "dim1041"
+text = "The diminished seventh on C, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "read1041"
+text = "Sight-reading in D♭."
+
+[[exercise]]
+id = "db1041"
+tempo = 104
+ladder = { from = 92, to = 104, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dbarp1041"
+tempo = 88
+ladder = { from = 76, to = 88, step = 4 }
+arpeggio = { key = "Db", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bbm1041"
+tempo = 100
+ladder = { from = 88, to = 100, step = 4 }
+scale = { key = "Bb", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dim1041"
+tempo = 84
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40 }
+
+[[exercise]]
+id = "read1041"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Db", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10411, marks = true }
+check = { window = 90 }

@@ -1,0 +1,51 @@
+day = 297
+title = "Accompanying"
+minutes = 25
+gate = "accompany"
+
+[[step]]
+kind = "review"
+item = "day-296/ships-lead"
+text = "Warm up: I Saw Three Ships."
+
+[[step]]
+kind = "read"
+text = """
+Pianists often **accompany**: someone else has the tune — a singer, a violin — and the piano plays the chords. The job is to keep the beat steady, follow the other player, and never cover them.
+
+Today the stage plays the tune, and you accompany from the symbols: left hand alone first, then both hands making chords.
+"""
+
+[[step]]
+kind = "try"
+exercise = "accompany"
+text = "The stage plays the tune; your left hand accompanies."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "accompany-full"
+text = "Now with fuller chords: the left hand's root, the right hand's chord."
+
+[[exercise]]
+id = "accompany"
+tempo = 92
+classic = "red-river-valley"
+bars = [1, 17]
+hands = "left"
+along = "right"
+check = { window = 80, spread = 40, balance = -5 }
+
+[[exercise]]
+id = "accompany-full"
+tempo = 92
+classic = "red-river-valley"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "blocked"
+along = "right"
+check = { window = 80, spread = 50 }

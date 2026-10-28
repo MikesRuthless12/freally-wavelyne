@@ -1,0 +1,40 @@
+day = 68
+title = "Quieter on purpose"
+minutes = 25
+gate = "soft-print"
+
+[[step]]
+kind = "read"
+text = """
+Not every style wants to be at the streaming reference. Gentle, spacious music, like a lo-fi hip-hop loop, often sounds best a little quieter, with its soft moments soft and its hits allowed to breathe. Pushing it up to match a loud pop record would mean squeezing out the very dynamics that give it its mood.
+
+Remember how normalisation works: loud tracks are turned down, and quiet ones are turned up only by some services, and only so far. A track at −16 LUFS may simply play a little quieter than the one before it. Many listeners will never notice; some will hear it as calm. It is a choice, and today you make it on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "soft-print"
+tool = "mixer"
+text = "Mix the loop for warmth and space, compressing gently if at all, then set the Master so the print measures −16 LUFS within 1 LU, its true peak at −1 dBTP or under."
+start = { style = "lofi-hiphop", seed = 68, bars = 8 }
+targets = ["lufs:-16:1", "true-peak:-1", "send:chords:room"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "at-fourteen"
+tool = "mixer"
+text = "For comparison only, bring the same mix to −14 LUFS for a few loops, then return it to −16. Listen for what the extra loudness cost."
+minutes = 3
+start = { style = "lofi-hiphop", seed = 68, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "quiet-note"
+tool = "notebook"
+text = "One line: which loudness suited this loop, and why in your own words."
+targets = ["words:10"]

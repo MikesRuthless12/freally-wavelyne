@@ -1,0 +1,99 @@
+day = 67
+title = "Seventh chords: E7 and A7"
+minutes = 20
+gate = "e7-a7"
+
+[[step]]
+kind = "review"
+item = "day-066/am-dm-e"
+text = "Warm up: Am, Dm, E, Am."
+
+[[step]]
+kind = "read"
+text = """
+A **seventh chord** — written with a 7: **E7**, **A7** — is a major chord with one more note, its seventh. That note gives it a restless, bluesy pull, as if it wants to move on. Seventh chords are the sound of the blues, of rock and roll and of a great deal of country.
+
+**E7** is E with the **third finger lifted**: the D string rings open. The first finger stays on the G string at fret 1, the second on the A string at fret 2.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-e7"
+view = "side"
+text = "E and E7: one finger lifts."
+
+[[step]]
+kind = "timed"
+exercise = "e-e7"
+text = "In time. Hear the seventh's pull."
+
+[[step]]
+kind = "read"
+text = """
+**A7** has a shape of its own: the **second finger** on the D string at fret 2 and the **third** on the B string at fret 2, with the G string ringing open between them. It's A with its middle note left open.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-a7"
+view = "side"
+text = "A and A7: the G string opens."
+
+[[step]]
+kind = "timed"
+exercise = "a-a7"
+text = "In time. Keep the open G ringing in A7."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake both hands out."
+
+[[step]]
+kind = "watch"
+exercise = "e7-a7"
+view = "front"
+text = "E7 to A7 in the pattern."
+
+[[step]]
+kind = "timed"
+exercise = "e7-a7"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e7-a7"
+text = "One take: E7 and A7, back and forth."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 67: E7 and A7. Tomorrow, D7, and the form at the heart of the blues: twelve bars.
+"""
+
+[[exercise]]
+id = "e-e7"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0 | 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0 | 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "a-a7"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "e7-a7"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0 | 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0 | 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0, 6:0+5:2+4:0+3:1+2:0+1:0 e 0+2+0+1+0+0 | 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 q 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0, 5:0+4:2+3:0+2:2+1:0 e 0+2+0+3+0"
+check = { window = 100 }

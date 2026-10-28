@@ -1,0 +1,50 @@
+day = 1292
+title = "Listening, a last look"
+minutes = 30
+gate = "cad1292"
+
+[[step]]
+kind = "review"
+item = "day-1291/lamp-slow"
+text = "Night Window, slowly."
+
+[[step]]
+kind = "read"
+text = """
+A last look at the listening tests: cadences and melodies, plus the four kinds of triad for good measure. Listen to the whole question before you answer.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "cad1292"
+text = "Cadences in A: the bass line, and the cadence's name."
+
+[[step]]
+kind = "ask"
+exercise = "mel1292"
+text = "Melodies in E flat: listen, hum, play."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "triads1292"
+text = "Triads: major, minor, diminished or augmented. Play back the bass note, then the chord."
+
+[[exercise]]
+id = "cad1292"
+tempo = 80
+ear = { kind = "progression", seed = 12921, count = 4, key = "A", progressions = ["I IV V I", "I vi ii V", "I ii V vi", "I V IV I"], range = ["C3", "C5"] }
+
+[[exercise]]
+id = "mel1292"
+tempo = 69
+given = "first"
+ear = { kind = "melody", seed = 12922, count = 3, key = "Eb", bars = 2, span = 6, lengths = ["q", "e", "h"], range = ["C4", "C6"] }
+
+[[exercise]]
+id = "triads1292"
+tempo = 72
+ear = { kind = "chord", seed = 12923, count = 6, qualities = ["major", "minor", "diminished", "augmented"], range = ["C3", "C5"] }

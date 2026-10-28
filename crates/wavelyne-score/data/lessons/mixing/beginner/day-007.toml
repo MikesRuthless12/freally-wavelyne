@@ -1,0 +1,52 @@
+day = 7
+title = "Week one, heard again"
+minutes = 20
+review = true
+gate = "staged-again"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: lighter, and just as important. Coming back to something a few days later is what makes it stay. Today you return to the very first loop, describe it again, and give it the headroom you have learned to leave.
+"""
+
+[[step]]
+kind = "make"
+id = "first-loop"
+tool = "mixer"
+text = "Day 1's loop, at your listening level. Listen for three minutes and touch nothing."
+minutes = 3
+start = { style = "pop-2020s", seed = 1, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "describe-again"
+tool = "notebook"
+text = "Three lines again, without looking back: the low end, the width, and the melody's level. Then compare them with what you wrote on Day 1."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "staged-again"
+tool = "mixer"
+text = "Gain-stage the same loop: the Master at 0 dB, every strip down by the same amount, until the print peaks at −6 dBFS or under."
+start = { style = "pop-2020s", seed = 1, bars = 8 }
+targets = ["peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "week-note"
+tool = "notebook"
+text = "One line: something you hear in this loop today that you did not notice on Day 1."
+targets = ["words:8"]
+
+[[step]]
+kind = "read"
+text = """
+You can now listen at a steady level, describe a mix in plain words, read the meters and leave headroom. Next week you start shaping the mix itself, with faders alone.
+"""

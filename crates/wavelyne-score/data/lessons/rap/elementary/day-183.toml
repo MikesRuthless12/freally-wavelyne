@@ -1,0 +1,45 @@
+day = 183
+title = "The whole toolkit"
+minutes = 30
+gate = "toolkit-shape"
+
+[[step]]
+kind = "read"
+text = """
+Look at what you can do now that you couldn't at R101. Build a verse to its end in four blocks. Map a song's flows and switch them, inside bars and between them. Group syllables in threes against four. Run rhyme chains, stack them, close them. Choose a pocket and hold it, and switch it on purpose. Write hooks that call and answer. Break a song down for a bridge. Carry one idea through every verse. Fit someone else's song. Finish to a deadline. Rewrite with versions.
+
+This week's song uses as many of those tools as it can hold — and adds one more: a hook with a melody.
+"""
+
+[[step]]
+kind = "make"
+id = "toolkit-plan"
+tool = "notebook"
+minutes = 6
+text = "Plan the song: its title idea, its style, the hook's kind, Verse 1's flows, Verse 2's flows, a pocket plan, the bridge's breakdown and a chain sound. One line each."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the plan before you start the song."
+
+[[step]]
+kind = "make"
+id = "toolkit-shape"
+tool = "flow"
+text = "Start a new song in your chosen style — or from today's G-funk example — and shape it: Intro, Verse, Hook, Verse, Hook, Bridge, Hook, Outro, with a 4-bar Bridge."
+start = { style = "g-funk", seed = 183, song = true }
+targets = ["form:verse-chorus-bridge", "bars:bridge:4", "intro:8"]
+
+[[step]]
+kind = "read"
+text = """
+Before tomorrow, listen to the beat on its own — mute the Melody row if the example has a tune in it. Hum along to the hook's music. A melody might already be waiting in the chords; tomorrow you'll play it.
+"""
+
+[[step]]
+kind = "make"
+id = "hum-note"
+tool = "notebook"
+text = "Save a version called 'shape'. Write the title, and the first few words of the hook if any came to you while humming."
+targets = ["items:1"]

@@ -1,0 +1,67 @@
+day = 961
+title = "Contrary motion in the new keys"
+minutes = 25
+gate = "bc-961"
+
+[[step]]
+kind = "review"
+item = "day-960/b3-960"
+text = "Warm up: B major a third apart."
+
+[[step]]
+kind = "read"
+text = """
+Contrary motion again, now in the new keys. Both hands start on the same note and move apart as mirror images, so their fingers match: thumb with thumb, 3 with 3.
+
+In B major the mirror is easy. In D flat major it is a puzzle at first, because the left hand going down meets different black keys from the right hand going up. Go slowly; let the matching fingers guide you.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bc-961"
+text = "B major in contrary motion."
+
+[[step]]
+kind = "timed"
+exercise = "bc-961"
+text = "In time from ♩ = 72."
+
+[[step]]
+kind = "try"
+exercise = "dbc-961"
+text = "D flat major in contrary motion, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "dbc-961"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "perform"
+exercise = "rd-961"
+text = "Sight-reading in F sharp major, in three."
+
+[[exercise]]
+id = "bc-961"
+tempo = 72
+ladder = { from = 72, to = 84, step = 4 }
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dbc-961"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-961"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "F#", bars = 6, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9611 }
+check = { window = 80 }

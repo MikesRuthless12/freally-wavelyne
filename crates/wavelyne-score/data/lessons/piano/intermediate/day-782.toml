@@ -1,0 +1,55 @@
+day = 782
+title = "The left hand's seventh"
+minutes = 25
+gate = "d7-782-c"
+
+[[step]]
+kind = "review"
+item = "day-781/d7-781-g2"
+text = "Warm up: the G seventh arpeggio, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand climbs the same notes with fingers 5, 4, 3, 2 on G, B, D, F and the thumb on the next G. For a second octave, the fourth finger crosses over the thumb to B — the mirror of the right hand's thumb passing under.
+
+Then a new key for the right hand: the C seventh, C–E–G–B flat. It's the dominant seventh that leads home to F major. Same fingers, same thumb, one black key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d7-782-g-lh"
+text = "The G seventh, two octaves, left hand. Fourth finger over the thumb."
+
+[[step]]
+kind = "timed"
+exercise = "d7-782-g-lh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "d7-782-c"
+text = "The C seventh, two octaves, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "d7-782-c"
+text = "In time. The B flat is played with the fourth finger each octave."
+
+[[exercise]]
+id = "d7-782-g-lh"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "left", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "d7-782-c"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }

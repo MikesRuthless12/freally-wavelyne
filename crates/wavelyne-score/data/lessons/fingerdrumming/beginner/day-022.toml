@@ -1,0 +1,91 @@
+day = 22
+title = "The open hat"
+minutes = 25
+gate = "open-close"
+
+[[step]]
+kind = "review"
+item = "day-018/thumbs-beat"
+text = "Warm up with the basic beat on the thumb."
+
+[[step]]
+kind = "read"
+text = """
+Struck with its cymbals apart, the hi-hat rings: a long, splashy *tsss*. That's the **open hat**. On a kit the drummer's foot opens and closes it; on the pads it has a pad of its own, and the closed hat after it cuts it short, just as the foot closing the cymbals would.
+
+In the Default layout it's the third pad of the third row, right above the closed hat. In Performance there's one at each end of the hats' row, and your right index finger takes the one on the right.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Its classic place is the **"and" of four**: the last hat of the bar played open, ringing over the bar line until the closed hat on "one" shuts it. *Tick-tick-tick-tick-tick-tick-tick-tsss*, and closed again.
+
+The open hat takes the closed hat's place there; it doesn't join it. One finger, a small step sideways and back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-hat-four"
+view = "top"
+text = "Listen to the open hat ring across the bar line, and the hat on “one” close it."
+
+[[step]]
+kind = "try"
+exercise = "open-hat-four"
+text = "Wait mode: seven closed hats, one open, and back."
+
+[[step]]
+kind = "timed"
+exercise = "open-hat-four"
+text = "In time, counting “one-and-two-and”, the open hat on the last “and”."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole beat underneath: the thumb on the kick, the left index on the snare. The open hat is easy to rush, because it's a bigger sound and it pulls you toward it. Keep it right on its "and", no earlier, and the closed hat right on the next "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-close"
+text = "The basic beat, with the open hat at the end of every bar."
+
+[[step]]
+kind = "timed"
+exercise = "open-close"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "open-close"
+text = "One take, every open hat closed right on “one”."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 22: the open hat, and the closed hat that shuts it. Tomorrow it finds new places in the bar.
+"""
+
+[[exercise]]
+id = "open-hat-four"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "one-index"
+pads = { steps = 8, hat = "xxxxxxx. xxxxxxx.", openhat = ".......x .......x" }
+check = { window = 120 }
+
+[[exercise]]
+id = "open-close"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxx. xxxxxxx. xxxxxxx. xxxxxxx.", openhat = ".......x .......x .......x .......x", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 120 }

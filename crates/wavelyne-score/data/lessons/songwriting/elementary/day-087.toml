@@ -1,0 +1,55 @@
+day = 87
+title = "Chords first"
+minutes = 30
+gate = "chords-first"
+
+[[step]]
+kind = "read"
+text = """
+Song 7 starts from its chords. Many songs begin this way: a progression played over and over until its mood suggests a melody, and the melody suggests words.
+
+There's a choice to make straight away. In a **simple** verse–chorus, the chorus uses the verse's chords and lifts by melody and parts alone. In a **contrasting** one, the chorus moves to new chords — often starting on 4 or 6- rather than home — and the change of ground is part of the lift. Song 7's chorus will be contrasting.
+"""
+
+[[step]]
+kind = "make"
+id = "load7"
+tool = "song"
+text = "Save your current song as a named version, then load today's example in an older pop style. Play its verse, then its chorus."
+minutes = 4
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "chart"
+style = "pop-60s-70s"
+seed = 787
+text = "Today's example as a chart. Read the verse's numbers, then the chorus's."
+
+[[step]]
+kind = "make"
+id = "mood"
+tool = "notebook"
+text = "Five words for the mood of the verse's chords, then five for the chorus's, a word a line."
+minutes = 4
+targets = ["items:10"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and hum whatever the chords left in your head."
+
+[[step]]
+kind = "make"
+id = "chords-first"
+tool = "song"
+text = "Make the chorus contrasting: start it on 4 or 6- — record new chords into the Hook's Chords cell, or move the first chord's notes in the part editor. Then record a chorus melody over them: four phrases, chord tones on the strong beats, ending home."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["chord-tones:80", "phrases:hook:4", "ends-home:hook"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – chorus chords'. One line: the chorus's numbers, and the first chord you chose."
+targets = ["items:1"]

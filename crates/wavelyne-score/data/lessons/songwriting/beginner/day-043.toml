@@ -1,0 +1,59 @@
+day = 43
+title = "Kinds of hook"
+minutes = 30
+gate = "counter-hook"
+
+[[step]]
+kind = "read"
+text = """
+This week is about hooks: the parts a listener takes away. There are several kinds, and a strong chorus often stacks two or three.
+
+- A **lyric hook**: the title, or a phrase repeated until it sticks.
+- A **melodic hook**: a figure of notes, like the one you built for song 2.
+- A **rhythmic hook**: a rhythm you could clap back after one hearing.
+- An **instrumental hook**: a riff or counter-melody, played rather than sung.
+- A **sound hook**: a striking noise or texture — the producer's territory more than the writer's.
+
+This week works on song 2. Bring it back from its last named version, 'Song 2 – v2'.
+"""
+
+[[step]]
+kind = "make"
+id = "inventory"
+tool = "notebook"
+text = "List song 2's hooks by kind, a line each: what it is, and where it sits."
+minutes = 5
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "counter-hook"
+tool = "song"
+text = "Give song 2's chorus an instrumental hook: a short Counter figure that plays in the gaps between the sung phrases, the same figure each time."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["more-parts:hook:verse", "grade:hookStrength"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = """
+An instrumental hook that plays everywhere stops being special. Keep the Counter figure for the choruses, and the verses will make room for it — when it comes in, the chorus has arrived.
+"""
+
+[[step]]
+kind = "make"
+id = "counter-2"
+tool = "song"
+text = "Switch the Counter off in the verses, so it belongs to the chorus."
+targets = ["more-parts:hook:verse", "drop-out"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – counter hook'. One line: what the counter figure answers."
+targets = ["items:1"]

@@ -1,0 +1,38 @@
+day = 57
+title = "AABA: a bridge in the middle"
+minutes = 30
+gate = "shape"
+
+[[step]]
+kind = "read"
+text = """
+The second form is **AABA**. Three sections share a melody — the A's — and a fourth, the B, comes third and sounds different. The title usually sits in the first or the last line of every A. The B is a **bridge**: a new tune and a new angle on the idea, often restless, ending as if it's leaning back towards home. Many AABA songs give each section eight bars, thirty-two in all.
+
+AABA shaped a great many older popular songs and stage songs, and it's still heard today. The bridge in the middle gives the listener one big change of view; the last A brings them home.
+"""
+
+[[step]]
+kind = "make"
+id = "titles"
+tool = "notebook"
+minutes = 8
+text = "Ten titles that could open or close a section — short, easy to say, and still true the third time you hear them."
+targets = ["timer", "items:10"]
+
+[[step]]
+kind = "read"
+text = """
+In the Song view the A's are Verses and the B is the Bridge. The check reads the form as AABA when the sections run Verse, Verse, Bridge, Verse.
+"""
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 57, song = true }
+text = "Start a new song from today's example and shape it into Verse, Verse, Bridge, Verse: delete the Intro, Hooks and Outro, insert or re-kind sections as you need, and resize the Bridge to eight bars. Record the Verse tune into the last Verse's Melody cell if it has none."
+targets = ["form:aaba", "bars:bridge:8"]
+
+[[step]]
+kind = "read"
+text = "Pick a title from today's list and type it into the title field. Tomorrow it opens the first A."

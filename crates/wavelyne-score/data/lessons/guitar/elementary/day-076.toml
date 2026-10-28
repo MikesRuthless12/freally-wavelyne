@@ -1,0 +1,116 @@
+day = 76
+title = "The barre: a nut you can move"
+minutes = 25
+gate = "am-barre"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: one piece from before the checkpoint, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+Every chord you know so far leans on the open strings: the nut at the top of the neck holds them, and your fingers fret the rest. Today you take the nut with you. A **barre** is your index finger laid flat across all six strings, pressing them at one fret, so it works like a new nut you can put anywhere on the neck.
+
+That changes everything. An open shape played in front of a barre becomes **movable**: one shape, a chord in every key. The next few weeks are about two such shapes.
+"""
+
+[[step]]
+kind = "read"
+text = """
+How to lay the barre. Keep the index finger straight and put it just behind the fret, rolled a little onto its bony side (the side toward the headstock), so the firm edge of the finger meets the strings, not its soft middle. Let your thumb drop low behind the neck, about opposite your middle finger. Don't squeeze harder and harder: let the weight of your arm draw the neck gently back toward you, and the strings go down.
+
+Start at the **fifth fret**. The strings sit lower there than at the first fret, and they are easier to hold.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "barre-check"
+view = "front"
+text = "The index lies across all six strings at the fifth fret, and each string is picked on its own, low to high and back."
+
+[[step]]
+kind = "try"
+exercise = "barre-check"
+text = "Your turn. If a string buzzes or thuds, roll the finger a little or slide it closer to the fret, then play that string again."
+
+[[step]]
+kind = "read"
+text = """
+Now the first barre chord. Play the open **Em**, but finger it with your **ring finger on string 5 and your little finger on string 4**, both at the second fret. Keep that shape, move it up to the seventh fret, and lay the barre across the fifth. It is the open Em, with the index finger standing in for the nut.
+
+Its lowest note, on string 6 under the barre, is **A**. This is **A minor** as a barre chord: the barre's fret on string 6 names the chord.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "am-barre"
+view = "front"
+text = "The A minor barre: the index across the fifth fret, the ring and little fingers two frets above it on strings 5 and 4."
+
+[[step]]
+kind = "try"
+exercise = "am-barre"
+text = "Set the shape and strum once a beat. Before each strum, check that all six strings ring."
+
+[[step]]
+kind = "timed"
+exercise = "am-barre"
+text = "With the click: a down-strum on every beat, the barre held all the way through."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, let your fretting hand hang loose, and shake it out. A barre tires a new hand quickly; that's normal."
+
+[[step]]
+kind = "read"
+text = """
+Last, the change. From the open Em, fingered with the ring and little fingers, keep the two fingers in their shape and move the whole hand up, the barre landing at the fifth fret as the fingers land at the seventh. **Move it as one shape**, not finger by finger.
+
+A bar of Em, a bar of the barre, and back.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "em-to-am"
+text = "Em and the A minor barre, a bar each. Move the shape as one piece."
+
+[[step]]
+kind = "perform"
+exercise = "am-barre"
+text = "One take of the barre, every string ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's the barre and your first barre chord. Expect a buzz or two for a while: the strength and the angle come with a few minutes a day. Tomorrow is review day.
+"""
+
+[[exercise]]
+id = "barre-check"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:5 q 1, 5:5 q 1, 4:5 q 1, 3:5 q 1 | 2:5 q 1, 1:5 q 1, 2:5 q 1, 3:5 q 1 | 4:5 q 1, 5:5 q 1, 6:5 h 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "am-barre"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+shape = { chord = "Am", kind = "barre", string = 6, strum = "D . D . D . D .", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "em-to-am"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 68, step = 4 }
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0 | 6:5+5:7+4:7+3:5+2:5+1:5 h 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 h 1+3+4+1+1+1 | 6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0 | 6:5+5:7+4:7+3:5+2:5+1:5 h 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 h 1+3+4+1+1+1 | 6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0 | 6:5+5:7+4:7+3:5+2:5+1:5 h 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 h 1+3+4+1+1+1 | 6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 h 0+3+4+0+0+0 | 6:5+5:7+4:7+3:5+2:5+1:5 w 1+3+4+1+1+1"
+check = { window = 100 }

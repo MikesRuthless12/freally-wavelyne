@@ -9,8 +9,6 @@
 resolver = "2"
 members = [
   "src-tauri",
-  "synth",
-  "factory",
   "crates/wavelyne-app",
   "crates/wavelyne-project",
   "crates/wavelyne-audio",
@@ -20,10 +18,15 @@ members = [
   "crates/wavelyne-explorer",
   "crates/wavelyne-link",
   "crates/wavelyne-ledger",
+  "crates/wavelyne-amp",
+  "crates/wavelyne-studio",
+  "crates/wavelyne-score",
+  "tools/drumsynth",
+  "tools/listensynth",
 ]
 
 [workspace.package]
-version = "1.0.0"
+version = "0.7.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
@@ -67,6 +70,12 @@ png = "0.18"
 # it — the drift `scripts/check-bindings.mjs` exists to make impossible.
 ts-rs = "11"
 
+# The lessons' Days and the drum and listening recipes are TOML (Phase M1,
+# TASK-315 and TASK-318, from Freally Handscore). ⚠ **Already in the graph**:
+# 0.8 is in `Cargo.lock` through `system-deps` (the Linux webview's build
+# probe), so naming it costs no new crate. MIT OR Apache-2.0.
+toml = "0.8"
+
 # ⛔ **The extractor every Freally product shares** — consume, never fork
 # (owner, 2026-10-25: *"use whichever extractor is better between flipcopy and
 # midi master"*; Flipcopy's line, the newer and the better on the corpus). It
@@ -74,7 +83,45 @@ ts-rs = "11"
 # found 0.40 of the true notes where Wavelyne's own `wavelyne-midiex` found
 # one. Proprietary, the owner's own repository; MPL-2.0 `symphonia` beneath it,
 # as here already.
-freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v24", package = "freally-extract" }
+#
+# ⛔⛔ **EVERY SHARED CRATE AT ONE TAG, `shared-v25`** (TASK-312, 2026-10-28).
+# The four lines below move together or not at all: they are one repository at
+# one commit, and `scripts/ci-linux.mjs` checks out the tag on `freally-extract`'s
+# line once for all of them. ⚠ `shared-v25` is the first tag with both of MIDI
+# Master's lines in it — the shared v16–v24 and the `v1` line Wavelyne's
+# vendored copy came from (the 2026-10-12 piano ring-out) — which is why the
+# move waited for it (TASK-310).
+freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "freally-extract" }
+
+# ⛔ **MIDI Master's shared engine and instrument library, at the same tag** —
+# Phase M1 (TASK-315), for `wavelyne-score` (Freally Handscore's core, which
+# pinned them at `shared-v19`), and since TASK-312 for `wavelyne-dsp`, whose
+# factory library is `freally-library`'s `presets` module. The engine is already
+# in the graph beneath `freally-extract` and `freally-library`. ⛔ **Linked as a
+# library, never as a generator**: nothing in this workspace calls
+# `engine::compose`'s writers, `engine::generators` or `engine::dataset`, and no
+# style dataset is compiled in (owner, 2026-10-28: MIDI Master ships with
+# Wavelyne as its generator).
+engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "engine" }
+freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "freally-library" }
+
+# ⛔⛔ **THE SYNTH — MIDI MASTER'S OWN, CONSUMED, NEVER COPIED** (TASK-312).
+# Every Crucible sound, every Muster player and every factory preset is a pure
+# function of this crate, so a second copy is a second set of instruments under
+# the same names. ▶ It was vendored as `synth/` (TASK-077) and its catalogue as
+# `factory/` (TASK-195), each held to the upstream by a byte-for-byte fork gate;
+# both left the workspace with this line, and so did the gates — there is
+# nothing left to fork. ⚠ What holds the sound now is
+# `crates/wavelyne-dsp/tests/the_factory_sounds_the_same.rs`: a hash of every
+# factory preset's note, chord and release, recorded on the vendored code
+# before the move and identical after it. A tag bump that moves a sound fails
+# there, by name. ⛔ A DSP fix goes to MIDI Master and comes back with a tag —
+# never a patch here.
+synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "synth" }
+
+# The lessons' Days, the classics and CMUdict compiled into `wavelyne-score`
+# (TASK-315), so it relies on no install layout. MIT.
+include_dir = "0.7"
 
 # Workspace-internal
 wavelyne-app = { path = "crates/wavelyne-app" }
@@ -85,8 +132,7 @@ wavelyne-host = { path = "crates/wavelyne-host" }
 wavelyne-explorer = { path = "crates/wavelyne-explorer" }
 wavelyne-link = { path = "crates/wavelyne-link" }
 wavelyne-ledger = { path = "crates/wavelyne-ledger" }
-wavelyne-synth = { path = "synth" }
-wavelyne-factory = { path = "factory" }
+wavelyne-score = { path = "crates/wavelyne-score" }
 
 # ── Lints ──────────────────────────────────────────────────────────────────
 # Set once here and inherited by every member with `[lints] workspace = true`,

@@ -1,0 +1,46 @@
+day = 105
+title = "Review: the R&B song's lines"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the backing found its places: a stripped bridge, harmony on the key words, echoes at the line ends, an ad-lib vamp, a lifted last chorus, and a trim where it all got too much. Today it gets finished.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your R&B song and play it from the top without stopping, following the backing behind the melody."
+start = { style = "rnb-2000s", seed = 99, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes, then save the song as 'R&B lines — finished'. Check wants the hook above verse 1 and the bridge, a part sitting out between two sections it plays in, and the grade's Section contrast."
+minutes = 10
+targets = ["energy:hook:verse", "energy:hook:bridge", "drop-out", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, the backing you planned beside the backing that plays now."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "backing"
+tool = "notebook"
+text = "Two or three sentences: how does the backing in this song tell the listener which words matter?"
+targets = ["words:30"]

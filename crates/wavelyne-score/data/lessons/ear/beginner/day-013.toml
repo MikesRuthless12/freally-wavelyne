@@ -1,0 +1,60 @@
+day = 13
+title = "A skip: the major third"
+minutes = 20
+gate = "skip-or-step"
+
+[[step]]
+kind = "review"
+item = "day-012/step-up"
+text = "Warm up: steps up from a lit note."
+
+[[step]]
+kind = "read"
+text = """
+Skip a white key and you have a **major third**: C to E, F to A, G to B. It is the bottom of a major chord, and it sounds brighter and more open than a step. Not a walk now, but a small, cheerful hop.
+
+Today the questions mix the two: a step (major second) or a skip (major third), always upwards from the lit note. Listen to the gap. Are the two notes close and joined, or is there air between them?
+"""
+
+[[step]]
+kind = "try"
+exercise = "skips"
+text = "A skip, then a step, from the same note. Listen to the extra space in the skip."
+
+[[step]]
+kind = "watch"
+exercise = "skip-or-step"
+memory = true
+text = "Listen to a few steps and skips."
+
+[[step]]
+kind = "ask"
+exercise = "skip-or-step"
+text = "Play the lit note, then the note you heard: a step or a skip above it."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and listen for any sound that is steady, like a fridge or the wind. Notice its pitch."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-g-again"
+text = "Major or minor on G: B or B flat."
+
+[[exercise]]
+id = "skips"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, E4 h | C4 h, D4 h | F4 h, A4 h | F4 h, G4 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "skip-or-step"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 131, count = 8, intervals = ["M2", "M3"], direction = "up", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "third-on-g-again"
+tempo = 72
+ear = { kind = "third", seed = 132, count = 6, qualities = ["major", "minor"], range = ["G3", "D5"] }

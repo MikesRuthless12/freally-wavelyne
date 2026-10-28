@@ -1,0 +1,80 @@
+day = 138
+title = "Fills without the click"
+minutes = 25
+gate = "fills-alone"
+
+[[step]]
+kind = "read"
+text = """
+Fills are where time goes wrong. Excitement makes a fill rush; a hard one can make it drag. Either way the crash lands in the wrong place, and the band has to come and find you. With the click you'd hear it at once. Without it, the summary shows it: a fill that rushes pulls the average early.
+
+The cure is simple to say: play the fill at the groove's tempo, as if it were just more groove. Keep counting the beats out loud right through it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "fill-pairs"
+text = "Count-in only: a bar of groove, a half-bar fill, a bar, a whole-bar fill. Count out loud through the fills."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees. Breathe out slowly, twice."
+
+[[step]]
+kind = "read"
+text = """
+Now two four-bar phrases with no click: the half-bar fill at bar four, the whole-bar fill at bar eight. The whole-bar fill is the biggest test, four beats with no groove to lean on. Feel the backbeat carry on inside your head while your hands go round the toms.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "fills-alone"
+text = "No click, a little faster each time you pass. Fills at the groove's tempo."
+
+[[step]]
+kind = "perform"
+exercise = "fills-alone"
+text = "One take, counting out loud through every fill."
+
+[[step]]
+kind = "read"
+text = """
+When your fills sit with the groove, the band trusts you. Tomorrow: sixteen bars on your own.
+"""
+
+[[exercise]]
+id = "fill-pairs"
+tempo = 96
+meter = [4, 4]
+click = "first"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... xx.. .... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+hat   = "x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "fills-alone"
+tempo = 96
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

@@ -1,0 +1,61 @@
+day = 1081
+title = "Scales a sixth apart"
+minutes = 25
+gate = "c6-1081"
+
+[[step]]
+kind = "timed"
+exercise = "c3-1081"
+text = "Warm up: C major a third apart, as you know it."
+
+[[step]]
+kind = "read"
+text = """
+Scales a third apart put the hands a tenth apart. Now **a sixth apart**: the left hand starts on the third of the scale, the right hand on the keynote above it, and both climb together, always a sixth apart. In C major: the left hand from E, the right hand from the C above.
+
+Sixths sound sweet and full. The hands are close together now, and each keeps its own fingering, so the thumbs pass under at different moments. Go slowly, and listen for each pair ringing together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c6a-1081"
+slow = true
+text = "One octave, at half speed."
+
+[[step]]
+kind = "try"
+exercise = "c6a-1081"
+text = "One octave a sixth apart, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "c6a-1081"
+text = "One octave in time from ♩ = 52."
+
+[[step]]
+kind = "timed"
+exercise = "c6-1081"
+text = "Two octaves, in time."
+
+[[exercise]]
+id = "c3-1081"
+tempo = 88
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "c6a-1081"
+tempo = 60
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "C", mode = "major", octaves = 1, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "c6-1081"
+tempo = 60
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }

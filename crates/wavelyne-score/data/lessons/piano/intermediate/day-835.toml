@@ -1,0 +1,72 @@
+day = 835
+title = "Technique at ♩ = 100"
+minutes = 25
+gate = "sc835-eb"
+
+[[step]]
+kind = "read"
+text = "The technique set at the top of this stretch's ladder: legato scales at ♩ = 100, a staccato one at ♩ = 88, and the A seventh hands together. Between items, shake out your hands. If anything tightens, drop a rung — tension is the enemy of speed."
+
+[[step]]
+kind = "timed"
+exercise = "sc835-d"
+text = "D major, hands together, legato."
+
+[[step]]
+kind = "timed"
+exercise = "sc835-eb"
+text = "E flat major, hands together, legato."
+
+[[step]]
+kind = "timed"
+exercise = "sc835-fsm"
+text = "F sharp harmonic minor, hands together, legato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sc835-ab-stac"
+text = "A flat major, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "d7-835-a"
+text = "The A seventh arpeggio, two octaves, hands together."
+
+[[exercise]]
+id = "sc835-d"
+tempo = 96
+ladder = { from = 96, to = 100, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc835-eb"
+tempo = 96
+ladder = { from = 96, to = 100, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc835-fsm"
+tempo = 96
+ladder = { from = 96, to = 100, step = 4 }
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc835-ab-stac"
+tempo = 84
+ladder = { from = 84, to = 88, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "d7-835-a"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+arpeggio = { key = "A", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 55, spread = 40, touch = "legato" }

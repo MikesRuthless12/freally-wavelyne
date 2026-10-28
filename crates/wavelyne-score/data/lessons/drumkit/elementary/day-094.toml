@@ -1,0 +1,91 @@
+day = 94
+title = "A bar-long fill and both crashes"
+minutes = 25
+gate = "bar-fill"
+
+[[step]]
+kind = "review"
+item = "day-093/tom-fills-two"
+text = "Warm up: two-beat fills, one to each crash."
+
+[[step]]
+kind = "read"
+text = """
+You've played a whole bar of fill in eighths. In sixteenths, a **four-beat fill** is sixteen notes, hand to hand. Today's goes all round the kit: four on the snare, four on the high tom, four on the second tom, then two on the floor tom and two on the low floor tom. The kick plays every beat underneath, keeping the bar's shape while the hands travel.
+
+It's the biggest fill yet, and it gets the biggest landing: **both crashes at once**, with the kick.
+"""
+
+[[step]]
+kind = "read"
+text = """
+For the double landing each hand takes the crash on its own side: the **left hand the left crash**, the **right hand the right crash**. The fill ends with the left hand on the low floor tom, so the left has the furthest to go: let it start moving up and over as soon as its last note is played.
+
+On the stage both arms open wide for the landing, like a conductor's at the end of a piece.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bar-fill-alone"
+view = "front"
+text = "The bar-long fill around the kit, the kick on every beat, and both crashes."
+
+[[step]]
+kind = "try"
+exercise = "bar-fill-alone"
+text = "In Wait mode, slowly round the kit, then both arms out."
+
+[[step]]
+kind = "timed"
+exercise = "bar-fill-alone"
+text = "With the click. Four on each drum until the floor toms, two on each of those."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, stretch both arms out to the sides, and shake them loose."
+
+[[step]]
+kind = "read"
+text = """
+Now in its place: three bars of the groove and the fill as bar four, landing on both crashes on the 1 of bar five.
+
+The click is on beat one only. A bar of fill is long enough to rush, and the faster it gets, the earlier the landing. Count the sixteenths all the way through: "1-e-and-a, 2-e-and-a …"
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bar-fill"
+text = "Three bars of groove, the bar-long fill, both crashes."
+
+[[step]]
+kind = "timed"
+exercise = "bar-fill"
+text = "Faster as you pass. Count through the fill."
+
+[[step]]
+kind = "perform"
+exercise = "bar-fill"
+text = "One take, a big landing."
+
+[[step]]
+kind = "read"
+text = """
+That's a bar-long fill round the whole kit. Tomorrow the fills go into triplets again, this time inside a straight groove.
+"""
+
+[[exercise]]
+id = "bar-fill-alone"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, snare = "xxxx .... .... .... | .... .... .... ....", tom1 = ".... xxxx .... .... | .... .... .... ....", tom2 = ".... .... xxxx .... | .... .... .... ....", tom3 = ".... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... ..xx | .... .... .... ....", crash = ".... .... .... .... | x... .... .... ....", crash2 = ".... .... .... .... | x... .... .... ....", kick = "x... x... x... x... | x... .... .... ....", sticking = "RLRL RLRL RLRL RLRL  LR" }
+check = { window = 100 }
+
+[[exercise]]
+id = "bar-fill"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 76, to = 88, step = 4 }
+kit = { steps = 16, hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x... .... | x... ..x. x... .... | x... .... x... .... | x... x... x... x... | x... .... .... ....", sticking = "----------  ----------  ----------  RLRLRLRLRLRLRLRL  LR" }
+check = { window = 80 }

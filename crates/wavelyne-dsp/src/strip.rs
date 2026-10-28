@@ -24,10 +24,10 @@
 //! is that order, so a part moved from MIDI Master into Wavelyne keeps the
 //! shape of its sound.
 //!
-//! - **Pitch Mod** is `wavelyne_synth::pitch_fx::PitchFx` itself — Lift, Grain
-//!   and Air — imported byte for byte. It already processes a stereo pair of
-//!   samples, so it runs on audio as it stands, and its own zero hands its
-//!   input back bit for bit.
+//! - **Pitch Mod** is `synth::pitch_fx::PitchFx` itself — Lift, Grain
+//!   and Air — MIDI Master's own, at the shared tag. It already processes a
+//!   stereo pair of samples, so it runs on audio as it stands, and its own zero
+//!   hands its input back bit for bit.
 //! - **Echo** is a tempo-synced ping-pong delay on this crate's own
 //!   [`crate::delay::DelayLine`] (fractional, so a tempo change glides rather
 //!   than clicks), a dotted eighth long, with a darkened feedback path.
@@ -63,7 +63,7 @@
 //! thread (`wavelyne_audio::rack`), and `tests/audio_thread.rs` holds it to zero
 //! allocations. Every knob glides over ~30 ms, so a jump is never a click.
 
-use wavelyne_synth::pitch_fx::PitchFx;
+use synth::pitch_fx::PitchFx;
 
 use crate::delay::DelayLine;
 use crate::device::{

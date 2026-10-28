@@ -1,0 +1,46 @@
+day = 130
+title = "Subtracting at the peak"
+minutes = 25
+gate = "peak"
+
+[[step]]
+kind = "read"
+text = """
+The peak of a track doesn't have to be its fullest moment. Sometimes it's a removal: in the middle of the biggest section, one familiar part vanishes, and the gap it leaves becomes the event. When it comes back eight bars later, it hits like a second drop.
+
+Take away something the ear has been leaning on, such as the hi-hats, and the listener suddenly hears everything else.
+"""
+
+[[step]]
+kind = "make"
+id = "peak"
+tool = "song"
+text = "Carry on with your techno track: split the last hook into two 8-bar hooks, then make the second one's Drums unique and delete its hi-hats. Check wants fours, and the hook three times or more."
+start = { style = "techno", seed = 127, song = true }
+minutes = 10
+targets = ["fours", "grade:hookReturns"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and rest your ears."
+
+[[step]]
+kind = "read"
+text = """
+Now listen past the gap. If the track ends straight after the hatless hook, the hats never return. Give them their return: one more 8-bar hook with the hats back, or let them come back in the outro.
+"""
+
+[[step]]
+kind = "make"
+id = "return"
+tool = "song"
+text = "Give the hats a return after the gap: Duplicate the first half of the split hook to follow the hatless half, or bring the hats back in the outro."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what do you hear for the first time when the hats disappear?"
+targets = ["items:1"]

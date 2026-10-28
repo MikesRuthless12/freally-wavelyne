@@ -1,0 +1,70 @@
+day = 45
+title = "The push"
+minutes = 25
+gate = "push-across-bar"
+
+[[step]]
+kind = "review"
+item = "day-044/tie-across-beat"
+text = "Warm up: ties across the beat, one press for each tied pair."
+
+[[step]]
+kind = "read"
+text = """
+A tie can cross the bar line too. When the last eighth of a bar is tied into the next bar's beat one, the note arrives half a beat early and nothing new happens on "one". That is the **push**, sometimes called an anticipation. Pop choruses, funk and Latin music lean on it all the time.
+
+Count "four-AND (one)": press on the "and" of four, hold the key over the bar line, and let "one" go by in your count without pressing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "push-feel"
+slow = true
+text = "Listen at the bar lines: the note comes early, and beat one goes by in silence."
+
+[[step]]
+kind = "timed"
+exercise = "push-feel"
+text = "Say “one” out loud as you hold over the bar line. The next press is on “two”."
+
+[[step]]
+kind = "read"
+text = """
+A push only works against a beat you can feel. If you lose "one", the push turns into an ordinary note on the beat and its energy is gone. So the count carries on even where nothing is pressed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "push-across-bar"
+text = "Eight bars, with four pushes over the bar line and one tie inside a bar."
+
+[[step]]
+kind = "timed"
+exercise = "push-across-bar"
+text = "Each time you pass, the tempo rises a little. Keep the pushes early and the beat steady."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk to the window and back, then sit down tall."
+
+[[step]]
+kind = "perform"
+exercise = "push-across-bar"
+text = "One take without stopping, every push held over its bar line."
+
+[[exercise]]
+id = "push-feel"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C4 h, C4 q, C4 e, C4 e ~ | C4 q, C4 q, C4 h | C4 h, C4 q, C4 e, C4 e ~ | C4 w"
+check = { held = 0.8 }
+
+[[exercise]]
+id = "push-across-bar"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 76, step = 4 }
+right = "C4 q, C4 q, C4 q, C4 e, C4 e ~ | C4 q, C4 e, C4 e, C4 h | C4 e, C4 q, C4 e, C4 q, C4 e, C4 e ~ | C4 h, C4 q, C4 q | C4 q, C4 q, C4 e, C4 e, C4 e, C4 e ~ | C4 q, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 h, C4 q, C4 e, C4 e ~ | C4 w"
+check = { held = 0.8 }

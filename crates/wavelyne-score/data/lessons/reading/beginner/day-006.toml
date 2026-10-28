@@ -1,0 +1,106 @@
+day = 6
+title = "The staff and the treble clef"
+minutes = 25
+gate = "treble-drill"
+
+[[step]]
+kind = "review"
+item = "day-005/letter-drill"
+text = "Warm up: the letter drill. Say each name as you play it."
+
+[[step]]
+kind = "read"
+text = """
+Music is written on a **staff**: five lines with four spaces between them. Count them from the bottom up — the bottom line is line 1, the top line is line 5, and the spaces are numbered the same way.
+
+The curly sign at the start is the **treble clef**. It curls around line 2 and fixes that line as G, the G above Middle C. The treble staff holds the higher notes, mostly for the right hand.
+"""
+
+[[step]]
+kind = "read"
+text = """
+**Middle C** sits just below the treble staff, on a short line of its own called a **ledger line**. From there your hand climbs: C on its ledger line, D hanging just under the staff, E on line 1, F in space 1, and G on line 2 — the clef's own line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "treble-five"
+view = "front"
+text = "Watch the notes climb from Middle C's ledger line to the G line, and come back down."
+
+[[step]]
+kind = "try"
+exercise = "treble-five"
+text = "Play it, following each note's place on the staff as you go."
+
+[[step]]
+kind = "try"
+exercise = "treble-drill"
+text = "One note at a time on the treble staff: play it. Find it by its line or space, not by guessing."
+
+[[step]]
+kind = "timed"
+exercise = "treble-drill"
+text = "The same drill with the click: one note on each beat."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen at something far off for a few seconds, then shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "treble-read"
+text = "A four-bar tune you haven't heard. Read it first, slowly; the music waits for you."
+
+[[step]]
+kind = "watch"
+exercise = "treble-read"
+text = "Now listen to it. Did it sound the way you played it?"
+
+[[step]]
+kind = "timed"
+exercise = "treble-read"
+text = "Read it once more, in time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading on the treble staff: first check whether the opening note is on a line or in a space. Then play without stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another fresh line. Keep the beat going even if a note slips."
+
+[[exercise]]
+id = "treble-five"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 w 5 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 w 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "treble-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["C4", "D4", "E4", "F4", "G4"], hand = "right", count = 10 }
+check = { window = 200 }
+
+[[exercise]]
+id = "treble-read"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, G4 q 5, F4 q 4, E4 q 3 | D4 h 2, C4 h 1 | D4 q 2, F4 q 4, E4 q 3, G4 q 5 | E4 h 3, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 58
+sight = { seed = 61 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 58
+sight = { seed = 62 }
+check = { notes = 0.8, window = 150 }

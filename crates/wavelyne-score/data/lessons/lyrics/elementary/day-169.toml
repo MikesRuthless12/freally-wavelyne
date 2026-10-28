@@ -1,0 +1,60 @@
+day = 169
+title = "Map the melody first"
+minutes = 30
+gate = "dummy"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a paper fan on a hot day. The folds, the click as it opens, the small breeze on your neck, the picture printed across it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+You have written to given melodies since your first lyrics. Lyric seventeen's melody moves more than those did: notes that arrive ahead of the beat, runs of several notes on one sound, rests in unexpected places. So today the words wait; first you map the tune.
+
+Solo the Melody and loop one section. For each bar, count its notes, find the long ones and the high ones, and notice where it rests. Then write a **dummy lyric**: words that are easy to sing and sit right on every note, chosen for their rhythm, not their sense. *On a Tuesday in a yellow car* is a fine dummy. The dummy finds the shape; real words replace it later.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "lyrics"
+minutes = 4
+start = { style = "rnb-2000s", seed = 169, song = true }
+text = "Start a new song from today's example. Solo the Melody, loop the first Hook, and listen to it at least five times before you write a word."
+targets = ["timer", "song"]
+
+[[step]]
+kind = "make"
+id = "melody-map"
+tool = "notebook"
+minutes = 5
+text = "From what you heard, one line per bar of the Hook: how many notes, which are long, where it rests."
+targets = ["timer", "items:8"]
+
+[[step]]
+kind = "make"
+id = "dummy"
+tool = "lyrics"
+minutes = 10
+text = "Write a dummy lyric under the first Hook: sayable words that fit every note, stressed syllables on the strong ones, sense not needed yet."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Sing the dummy lyric aloud to yourself once with the melody, then stretch."
+
+[[step]]
+kind = "read"
+text = "Look at the stress check's notes on your dummy. Because a dummy cares only about rhythm, it shows you where this melody wants its stresses. Those places are where your real title and strongest words will go."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric seventeen, dummy*. One line: the bar of the Hook where the melody leans hardest."
+targets = ["words:12"]

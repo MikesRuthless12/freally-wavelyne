@@ -1,0 +1,50 @@
+day = 648
+title = "Hilltop Jig"
+minutes = 25
+gate = "jig-1-4-rh"
+
+[[step]]
+kind = "review"
+item = "day-647/chain647"
+text = "Warm up: the minor cadences."
+
+[[step]]
+kind = "read"
+text = """
+**Hilltop Jig** is a quick dance in 6/8 and E major. A jig bounces: each beat is three quick eighths, or a quarter and an eighth — long, short — and the first note of each group is a little stronger.
+
+The left hand plays a root on the first beat and a chord on the second, light and crisp.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jig-listen"
+text = "Listen to the whole jig."
+
+[[step]]
+kind = "try"
+exercise = "jig-1-4-rh"
+text = "Bars 1–4, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "jig-1-4-rh"
+text = "Bars 1–4, right hand, in time."
+
+[[exercise]]
+id = "jig-listen"
+tempo = 112
+meter = [6, 8]
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "I IV I V7 I IV V7 I vi IV ii V7 I IV V7 I" }
+right = "B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1 | B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | C#6 q 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 e 3, D#5 e 2, B4 e 1 | E5 q 2, B4 e 1, E5 q. 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+
+[[exercise]]
+id = "jig-1-4-rh"
+tempo = 72
+meter = [6, 8]
+right = "B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1"
+check = { window = 80 }

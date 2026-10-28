@@ -1,0 +1,39 @@
+day = 159
+title = "Gathering the portfolio"
+minutes = 25
+gate = "list"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint. Today you gather what you've made. The Elementary section's work falls into four groups: rhythm sections arranged section by section, songs whose lines you doubled, harmonised and answered, club tracks and songs built with breakdowns, builds and drops, and mixes with depth. Then the final arrangement and its re-arrangement.
+
+Look back through your saved versions and your notebook as you go.
+"""
+
+[[step]]
+kind = "make"
+id = "list"
+tool = "notebook"
+text = "List every finished piece, one per line: its genre, its saved version's name, and how many of its sections ended within one step of the plan."
+minutes = 12
+targets = ["items:10"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "three"
+tool = "notebook"
+text = "Choose three pieces you'd play to someone to show what you can do, one per line, each with the one thing it shows."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "play"
+tool = "song"
+text = "Play your final arrangement from the top: the piece the whole section led to."
+start = { style = "pop-2020s", seed = 148, song = true }
+targets = ["song"]

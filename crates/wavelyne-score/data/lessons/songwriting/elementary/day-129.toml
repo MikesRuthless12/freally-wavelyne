@@ -1,0 +1,50 @@
+day = 129
+title = "Three levers between sections"
+minutes = 30
+gate = "chorus-lift"
+
+[[step]]
+kind = "free"
+exercise = "loop"
+seconds = 90
+text = "Doodle over the loop for ninety seconds: play a phrase low and busy, then answer it high and slow. Nothing is checked."
+
+[[step]]
+kind = "read"
+text = """
+A melody can change from section to section in three ways. **Range** is where it sits: verses often low and narrow, choruses higher and wider. **Rhythm** is the length of its notes: verses often quick and close to speech, choruses with longer notes that ring. **Density** is how many notes fill a bar: a busy verse makes a sparse chorus feel bigger, and the other way round.
+
+The hit-readiness check **contrast** compares the choruses with the verses three ways: energy, register (the average pitch, at least two semitones apart) and density (at least fifteen per cent busier or sparer). Two of the three pass it. The **peak** target asks which section holds the song's highest melody note.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-lift"
+tool = "song"
+minutes = 10
+text = "Record your own chorus melody into the chorus cell from the keyboard: higher than the verse, with long notes under the title. Put the song's highest note somewhere in the chorus."
+targets = ["melody:hook", "peak:hook", "grade:contrast"]
+
+[[step]]
+kind = "read"
+text = """
+Your words were written for the old melody, so the lane may now show lines that run long or leave notes free. That's normal after a new take. Fit the words back: change a word, split a syllable across two notes, or hold one with an underscore. If the melody should change instead, open the cell in the part editor and move a note.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-fit"
+tool = "lyrics"
+minutes = 6
+text = "Fit the chorus words to the new melody, keeping the title as the first line."
+targets = ["fits", "title:first"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *chorus lifted*, then open the diff against *chorus*: the notes you changed are listed section by section."
+
+[[exercise]]
+id = "loop"
+tempo = 100
+meter = [4, 4]
+chords = { key = "C", progression = "vi IV I V", hand = "left", pattern = "blocked" }

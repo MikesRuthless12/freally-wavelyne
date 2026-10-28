@@ -1,0 +1,53 @@
+day = 72
+title = "The opening shot"
+minutes = 30
+gate = "verse6"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, six minutes, on the place of your first scene. Stay in it: the light, the smell, the sound through the wall, what's on the table."
+minutes = 6
+targets = ["timer", "words:80"]
+
+[[step]]
+kind = "read"
+text = """
+Think of verse 1 as a film's opening shot. A place, a time, a person doing something. The camera can't film a feeling, so the verse doesn't name one: not "she was nervous", but "she folds the letter twice and puts it back".
+
+Concrete nouns and active verbs do the work. Every line should be something a listener could see or hear.
+
+A narrator who says *she*, *he* or *they* — the **third person** — keeps a storyteller's distance and lets the listener watch. Check's point-of-view target reads which person a section mostly speaks in; today, the first verse in the third person.
+"""
+
+[[step]]
+kind = "make"
+id = "verse6"
+tool = "lyrics"
+text = "Write verse 1 as scene one, 8 bars, a line a bar, in the third person: the person doing something in the place, and no feeling named. Fit the words to the verse's melody, or record your own."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["bars:verse:8", "pov:verse:third", "cliches:1", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and look at something far away."
+
+[[step]]
+kind = "read"
+text = "Read the verse and underline every word that names a feeling: sad, happy, lonely, scared. Each is a place to put an action or an object instead."
+
+[[step]]
+kind = "make"
+id = "verse6-2"
+tool = "lyrics"
+text = "Replace every named feeling with something the camera would see."
+targets = ["cliches:1", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 6 – scene one'. One line: the feeling your verse never names, and the image that carries it."
+targets = ["items:1"]

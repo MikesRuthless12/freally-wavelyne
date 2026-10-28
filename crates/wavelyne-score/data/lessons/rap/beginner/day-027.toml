@@ -1,0 +1,59 @@
+day = 27
+title = "Turn at nine, land at sixteen"
+minutes = 30
+gate = "back-half"
+
+[[step]]
+kind = "make"
+id = "nine-ideas"
+tool = "notebook"
+text = "Warm up: write three different ways bar 9 of Song 1 could turn: a new angle, a new moment in time, or a new person in the scene."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+After the landing at bar 8, the verse needs fresh air. Bar 9 is where writers change something so the listener's ear wakes up again: the subject turns, the rhythm gets busier or sparser, a new rhyme sound starts. Then bars 13 to 16 build towards the verse's last word.
+
+Changing the rhythm at bar 9 is called a **flow change**. Today, keep it simple: if bars 5 to 8 were roomy, make 9 to 12 busier, or the other way round. The drill below goes from a roomy landing straight into a run.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gear-change"
+text = "A walking bar, a long landing, then the gear change: two bars that run."
+
+[[step]]
+kind = "timed"
+exercise = "gear-change"
+text = "Tap it with the click; feel the change at the third bar."
+
+[[step]]
+kind = "read"
+text = """
+A new check: *verse bars 16*, every verse in the song is sixteen bars long. The generated song's verses already are, unless you resized one; if a verse is shorter, resize it to sixteen.
+"""
+
+[[step]]
+kind = "make"
+id = "back-half"
+tool = "flow"
+text = "Write bars 9 to 16 of Song 1's verse with a turn and a flow change at bar 9 and the verse's strongest line at bar 16, then tap the whole verse."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:16", "bars:verse:16", "on-four:8", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your back, and shake out your tapping hand."
+
+[[step]]
+kind = "read"
+text = """
+Read the whole verse aloud from your notebook plan's four lines. Does each block do its job? Is bar 16 the line the verse was heading for? Save a version called *Song 1, verse 1 draft*: tomorrow you tap it whole.
+"""
+
+[[exercise]]
+id = "gear-change"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e e e q | e e e e h | s s s s s s s s e e q | s s s s e e s s s s q" }

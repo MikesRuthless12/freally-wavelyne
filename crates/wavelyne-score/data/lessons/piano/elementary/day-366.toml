@@ -1,0 +1,55 @@
+day = 366
+title = "Ears: echoes in a minor key"
+minutes = 25
+gate = "echo366"
+
+[[step]]
+kind = "review"
+item = "day-365/echo365"
+text = "Warm up: an echo."
+
+[[step]]
+kind = "read"
+text = "The same in minor keys. Listen for the minor third — the darker step — at the start."
+
+[[step]]
+kind = "watch"
+exercise = "echo366"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "echo366"
+memory = true
+text = "Play it back. In A minor; starts on A."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "echo366b"
+memory = true
+text = "Another."
+
+[[step]]
+kind = "try"
+exercise = "echo366b"
+memory = true
+text = "Play it back. In D minor; starts on D."
+
+[[exercise]]
+id = "echo366"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "Am", bars = 2, lengths = ["q", "h"], seed = 3661 }
+check = { window = 200 }
+
+[[exercise]]
+id = "echo366b"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "Dm", bars = 2, lengths = ["q", "h"], seed = 3662 }
+check = { window = 200 }

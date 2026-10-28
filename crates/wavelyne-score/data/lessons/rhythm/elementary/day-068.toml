@@ -1,0 +1,95 @@
+day = 68
+title = "Six-eight echoes"
+minutes = 20
+gate = "six-eight-echo"
+
+[[step]]
+kind = "review"
+item = "day-067/six-eight-on-one"
+text = "Warm up: the lilt, with the click on one."
+
+[[step]]
+kind = "read"
+text = """
+Call and response in 6/8. Listen for the two big beats first, then for the shape of each: three eighths, quarter–eighth, or one long dotted quarter. A bar of 6/8 is just two of those shapes side by side.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-jig-a"
+memory = true
+text = "Listen: two shapes, both the same."
+
+[[step]]
+kind = "timed"
+exercise = "echo-jig-a"
+memory = true
+text = "Play it back, long–short, long–short."
+
+[[step]]
+kind = "watch"
+exercise = "echo-jig-b"
+memory = true
+text = "Listen: is the first big beat busy or long?"
+
+[[step]]
+kind = "timed"
+exercise = "echo-jig-b"
+memory = true
+text = "Your answer: three eighths, then one long note held to the bar line."
+
+[[step]]
+kind = "watch"
+exercise = "echo-jig-c"
+memory = true
+text = "Now the other way round."
+
+[[step]]
+kind = "timed"
+exercise = "echo-jig-c"
+memory = true
+text = "Hold the first note for the whole big beat, then three even eighths."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths and let your hands rest."
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-echo"
+memory = true
+text = "Two bars: four big beats, four shapes. Listen to them all before you start."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-echo"
+memory = true
+text = "Both bars back from memory, swaying in two."
+
+[[exercise]]
+id = "echo-jig-a"
+tempo = 84
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e q e" }
+
+[[exercise]]
+id = "echo-jig-b"
+tempo = 84
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e q." }
+
+[[exercise]]
+id = "echo-jig-c"
+tempo = 84
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q. e e e" }
+
+[[exercise]]
+id = "six-eight-echo"
+tempo = 84
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e e e | q e q." }

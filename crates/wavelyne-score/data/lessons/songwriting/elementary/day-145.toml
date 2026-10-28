@@ -1,0 +1,46 @@
+day = 145
+title = "Bars that count"
+minutes = 30
+gate = "hh-verse-one"
+
+[[step]]
+kind = "make"
+id = "hh-chain"
+tool = "notebook"
+minutes = 4
+text = "A rhyme chain: choose one vowel sound from your verse and list ten words or short phrases that carry it."
+targets = ["items:10"]
+
+[[step]]
+kind = "read"
+text = """
+In a rapped verse each bar is a line, and the bars count. At a boom-bap tempo about eight to fourteen syllables sit comfortably in a bar; fewer leaves space, more starts to rush. The **syllables** target checks that every bar of words falls inside a range — today four to fourteen, so the hook's short lines pass too.
+
+Where the rhymes land matters as much as what they are. The classic place is **beat four**, the last beat of the bar, so each line ends on its rhyme just before the next bar begins. The **on-four** target counts the bars that end on a rhyme sung on beat four.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-verse-one"
+tool = "flow"
+minutes = 12
+text = "Finish verse 1: tap and write the other twelve bars, keeping your four blocks, no bar over fourteen syllables, and at least four bars ending on a rhyme on beat four."
+targets = ["syllables:4:14", "on-four:4", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+The flow grid marks every rhyme that lands on beat four. If a line's rhyme lands half a beat early, the line ends too soon: add a syllable before it, or tap the last word a little later.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-v1-fix"
+tool = "flow"
+minutes = 5
+text = "Move one more rhyme onto beat four."
+targets = ["on-four:5"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse 1* and play it into the hook."

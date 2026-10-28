@@ -1,0 +1,45 @@
+day = 102
+title = "Space: Room and Echo"
+minutes = 30
+gate = "space"
+
+[[step]]
+kind = "read"
+text = """
+A dry mix sounds like everyone playing in a cupboard. **Room** adds the sound of a space around a part; **Echo** adds repeats of it. Both also push a part *back*: the more of either, the further away it sounds.
+
+That gives you depth to work with. The Melody usually gets a little Room — enough to sound like a voice in a space, not so much that it drifts behind the band. A Counter can take more, and some Echo, so it sits behind the voice and answers from a distance.
+"""
+
+[[step]]
+kind = "make"
+id = "space"
+tool = "mixer"
+text = "Give the Melody a little Room, and the Counter more Room plus some Echo. Turn each up until you hear it, then back a touch."
+minutes = 10
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["send:melody:room", "send:counter:echo", "lead:melody:2"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and rest your ears."
+
+[[step]]
+kind = "read"
+text = "Solo the Melody with its Room, then play it in the full loop. Effects that sound lovely soloed often blur in the mix; judge them with everything playing."
+
+[[step]]
+kind = "make"
+id = "space-check"
+tool = "mixer"
+text = "Listen with everything playing, and pull back any effect that blurs the words or the rhythm."
+minutes = 4
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: front to back, the order the parts sit in now."
+targets = ["items:1"]

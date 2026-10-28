@@ -29,8 +29,23 @@ docs/
 .reticle/
 
 # ⛔ Held byte for byte to their sources (`sync-fader-art.mjs --check`,
-# `check-ui-kit.mjs`, `sync-ui-sfx.mjs`): never reformatted here.
+# `check-ui-kit.mjs`, `check-cursor-kit.mjs`, `sync-ui-sfx.mjs`): never
+# reformatted here.
 public/ui/fader/
 public/ui/sfx/
 src/ui-kit/
+src/cursor-kit/
+# ⚠ The cursor kit's gate is the kit's file too (its `sync-kit.mjs` writes it
+# here), formatted at the fleet's 96 columns: at this repository's 100,
+# Prettier joins one of its lines, and the next sync would undo the edit.
+scripts/check-cursor-kit.mjs
 src/components/motion/motion.json
+
+# ⛔ `wavelyne-score`'s data and goldens (Phase M1, TASK-315, from Freally
+# Handscore): the classics are compiled in as they were written, a note an array
+# of four on one line, and Prettier would put every number on a line of its own;
+# the goldens are compared byte for byte with what the crate writes
+# (`UPDATE_GOLDENS=1`), so a reformat is a red test on a tree nobody changed.
+crates/wavelyne-score/src/classics/
+crates/wavelyne-score/tests/golden_plans/
+crates/wavelyne-score/tests/page/

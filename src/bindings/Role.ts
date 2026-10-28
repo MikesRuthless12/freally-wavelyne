@@ -4,7 +4,8 @@
  * ⛔ **What a part NEEDS — Wavelyne's axis.**
  *
  * ⚠ **Five, and `Percussion` is the one that is not upstream's.** The other
- * four map one-for-one onto `wavelyne_factory::Role`, so a producer filtering
- * here and a generator asking there cannot mean different things by *Bassline*.
+ * four map one-for-one onto `freally_library::presets::Role`, so a producer
+ * filtering here and a generator asking there cannot mean different things by
+ * *Bassline*.
  */
 export type Role = "melody" | "counter" | "bassline" | "chords" | "percussion";

@@ -1,0 +1,92 @@
+day = 31
+title = "One finger a fret, from the fifth fret up"
+minutes = 25
+gate = "chromatic-eighths"
+
+[[step]]
+kind = "review"
+item = "day-030/checkpoint-song"
+text = "Warm up with the checkpoint song: intro, verse, chorus and ending."
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. Until now you've stayed near the nut, where the frets are wide and the hand uses three fingers, 1-2-4. From today the hand travels up the neck.
+
+From about the **fifth fret** up, the frets are close enough for **one finger a fret**: the index on one fret, the middle on the next, the ring on the next, the little finger on the fourth. With the index at fret 5, the hand covers frets 5, 6, 7 and 8 without moving. This is the **fifth position**.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's drill climbs every fret of the fifth position: 1-2-3-4 on each string, up to the G, and 4-3-2-1 back down. It isn't music, but it teaches the fingers their places.
+
+Three things to watch. Keep each finger **down** until the next one lands, then lift it only a little. Keep the **thumb** behind the middle finger. And keep the plucking fingers taking turns, i m i m, right across the strings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chromatic-five"
+view = "side"
+text = "One finger a fret at the fifth position: up the strings and back down."
+
+[[step]]
+kind = "try"
+exercise = "chromatic-five"
+text = "Wait mode: each finger on its own fret."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-five"
+text = "In time. Quiet hands: the fingers stay close to the strings."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Spread your fretting hand wide, then make a loose fist, a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now in eighth notes, two strings to a bar. Don't chase speed: aim for evenness, every note the same length and loudness. The tempo ladder will take you up a few beats a minute each time you pass three times in a row.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chromatic-eighths"
+view = "side"
+text = "The same drill in eighths."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-eighths"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "chromatic-eighths"
+text = "One take, even and relaxed."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 31: the fifth position and one finger a fret. Keep this drill as a warm-up: a minute a day is plenty. Tomorrow, the names of the notes all along the E string.
+"""
+
+[[exercise]]
+id = "chromatic-five"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q 1, 4:6 q 2, 4:7 q 3, 4:8 q 4 | 3:5 q 1, 3:6 q 2, 3:7 q 3, 3:8 q 4 | 2:5 q 1, 2:6 q 2, 2:7 q 3, 2:8 q 4 | 1:5 q 1, 1:6 q 2, 1:7 q 3, 1:8 q 4 | 1:8 q 4, 1:7 q 3, 1:6 q 2, 1:5 q 1 | 2:8 q 4, 2:7 q 3, 2:6 q 2, 2:5 q 1 | 3:8 q 4, 3:7 q 3, 3:6 q 2, 3:5 q 1 | 4:8 q 4, 4:7 q 3, 4:6 q 2, 4:5 q 1 | 4:5 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "chromatic-eighths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 92, step = 4 }
+bass = "4:5 e 1, 4:6 e 2, 4:7 e 3, 4:8 e 4, 3:5 e 1, 3:6 e 2, 3:7 e 3, 3:8 e 4 | 2:5 e 1, 2:6 e 2, 2:7 e 3, 2:8 e 4, 1:5 e 1, 1:6 e 2, 1:7 e 3, 1:8 e 4 | 1:8 e 4, 1:7 e 3, 1:6 e 2, 1:5 e 1, 2:8 e 4, 2:7 e 3, 2:6 e 2, 2:5 e 1 | 3:8 e 4, 3:7 e 3, 3:6 e 2, 3:5 e 1, 4:8 e 4, 4:7 e 3, 4:6 e 2, 4:5 e 1 | 4:5 w 1"
+check = { window = 120 }

@@ -1,0 +1,70 @@
+day = 1170
+title = "Flat keys at speed"
+minutes = 30
+gate = "bb-ht"
+
+[[step]]
+kind = "review"
+item = "day-1168/q18"
+text = "Quicksilver bars 1 to 8."
+
+[[step]]
+kind = "read"
+text = """
+Flat keys are kind to fast hands. The long middle fingers sit on the black keys and the thumb tucks under onto the white keys between them, so the hand hardly has to turn.
+
+Today F, B flat and E flat climb from ♩ = 100. In B flat and E flat the right hand starts on its fourth or third finger, not its thumb: check the first finger before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "f-ht"
+text = "F major, hands together: the right hand's fourth finger on B flat."
+
+[[step]]
+kind = "timed"
+exercise = "bb-ht"
+text = "B flat major: the right hand starts on 4, the left on 3."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "eb-ht"
+text = "E flat major: the right hand starts on 3."
+
+[[step]]
+kind = "perform"
+exercise = "card2"
+text = "Eight bars in A minor, in three. Look first for the G sharps, the F sharp, and the left hand's sixths."
+
+[[exercise]]
+id = "f-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bb-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "eb-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "card2"
+tempo = 66
+meter = [3, 4]
+right = "A4 q, C5 q, E5 q | E5 q, D5 q, B4 q | C5 q, B4 q, A4 q | F#4 q, A4 q, D5 q | B4 q, G#4 q, E4 q | A4 q, C5 q, E5 q | D5 q, B4 q, G#4 q | A4 h."
+left = "A2+E3 h. | G#2+E3 h. | A2+E3 h. | F#2+D3 h. | E2+B2 h. | A2+C3 h. | E2+B2 h. | A2+E3 h."
+check = { window = 90 }

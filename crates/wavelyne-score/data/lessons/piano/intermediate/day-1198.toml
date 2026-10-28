@@ -1,0 +1,78 @@
+day = 1198
+title = "Pedal with every harmony"
+minutes = 30
+gate = "ll18"
+
+[[step]]
+kind = "review"
+item = "day-1196/ll14"
+text = "Last Light, bars 1 to 4."
+
+[[step]]
+kind = "read"
+text = """
+In Last Light the pedal changes with every bar — with every new harmony. Use **legato pedalling**: the pedal comes **up** as the new bass note goes down, and goes **down again just after** it.
+
+Done well, the old chord vanishes and the new one arrives with no gap and no blur. Practise it with the left hand alone first, listening to each bass note: it should be clean, then rich.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ll58-lh"
+text = "Left hand, bars 5 to 8, with the pedal changing on each first beat."
+
+[[step]]
+kind = "try"
+exercise = "ll58-rh"
+text = "The right hand over the stage's left: bars 5 to 8 climb to A flat, then settle."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "ll18"
+text = "Bars 1 to 8, hands together and with the pedal, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "ll18"
+text = "In time, from ♩ = 52."
+
+[[step]]
+kind = "perform"
+exercise = "read1198"
+text = "Sight-reading: eight bars in E major."
+
+[[exercise]]
+id = "ll58-lh"
+tempo = 54
+meter = [3, 4]
+left = "C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, Ab2 e, D3 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 q"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "ll58-rh"
+tempo = 54
+meter = [3, 4]
+along = "left"
+right = "(G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 e 3, D5 e 1 | Eb5 h. 2)"
+left = "C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, Ab2 e, D3 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 q"
+check = { window = 70 }
+
+[[exercise]]
+id = "ll18"
+tempo = 52
+meter = [3, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "(Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4) | (G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 e 3, D5 e 1 | Eb5 h. 2)"
+left = "Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, Ab2 e, D3 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 q"
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "read1198"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 11981, marks = true }
+check = { window = 90 }

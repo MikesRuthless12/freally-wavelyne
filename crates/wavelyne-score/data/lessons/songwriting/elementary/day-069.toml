@@ -1,0 +1,41 @@
+day = 69
+title = "Song 5 takes its shape"
+minutes = 30
+gate = "song5"
+
+[[step]]
+kind = "read"
+text = """
+On Day 61 you wrote three questions your title raises. The chorus answered one; the verses took on another. The bridge can take the last and biggest — the one the song has been circling — and answer it, or ask it from the other side.
+
+Then the song gets its full shape: verse, pre-chorus, chorus, twice, then bridge and the last chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge5"
+tool = "lyrics"
+text = "Write an 8-bar Bridge that takes on the biggest of your three questions: four lines, a melody unlike the verse's."
+minutes = 10
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["has:bridge", "bars:bridge:8", "lines:bridge:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you assemble."
+
+[[step]]
+kind = "make"
+id = "song5"
+tool = "lyrics"
+text = "Arrange the whole song — Verse, Pre-Chorus, Hook, Verse, Pre-Chorus, Hook, Bridge, Hook — with verse 2's new words over verse 1's tune. Play it through."
+minutes = 12
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["form:verse-chorus-bridge", "grade:hookReturns", "grade:chorusEarly", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 5 – v1'. One line: the question the bridge takes on."
+targets = ["items:1"]

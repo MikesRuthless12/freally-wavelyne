@@ -1,0 +1,60 @@
+day = 33
+title = "The minor third"
+minutes = 20
+gate = "int-thirds"
+
+[[step]]
+kind = "review"
+item = "day-032/chord-maj-min"
+text = "Warm up: whole chords, major or minor."
+
+[[step]]
+kind = "read"
+text = """
+The **minor third** is one key smaller than the major third: C to E flat, A to C, E to G. It is the bottom of a minor chord, and it carries that chord's colour — a shaded, slightly wistful leap, like a sigh turned upwards.
+
+You have heard the difference between major and minor in chords for weeks. Now hear it in two notes alone. The major third is bright and wide; the minor third is a touch narrower and darker.
+"""
+
+[[step]]
+kind = "try"
+exercise = "thirds-side"
+text = "A major third, then a minor third, from the same note. One key's difference, and a different mood."
+
+[[step]]
+kind = "watch"
+exercise = "int-thirds"
+memory = true
+text = "Listen to a few thirds of both kinds."
+
+[[step]]
+kind = "ask"
+exercise = "int-thirds"
+text = "Play the lit note, then the third above it: major or minor."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and listen for the furthest sound you can hear."
+
+[[step]]
+kind = "ask"
+exercise = "chord-maj-min-b"
+text = "Whole chords on a lit note: major or minor."
+
+[[exercise]]
+id = "thirds-side"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, E4 h | C4 h, Eb4 h | A3 h, C#4 h | A3 h, C4 h"
+
+[[exercise]]
+id = "int-thirds"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 331, count = 8, intervals = ["M3", "m3"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "chord-maj-min-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 332, count = 6, qualities = ["major", "minor"], range = ["G3", "C6"] }

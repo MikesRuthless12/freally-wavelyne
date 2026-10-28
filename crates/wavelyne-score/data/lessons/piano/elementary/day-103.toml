@@ -1,0 +1,53 @@
+day = 103
+title = "G major, hands together"
+minutes = 25
+gate = "g-together"
+
+[[step]]
+kind = "review"
+item = "day-102/c-together"
+text = "Warm up: C major hands together."
+
+[[step]]
+kind = "read"
+text = """
+G major uses the same fingering as C, so hands together works the same way: the right thumb crosses on the fourth note (C), the left 3 on the sixth (E). One black key — F♯ — is finger 4 in the right hand and finger 2 in the left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-together"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "g-together"
+text = "G major one octave, hands together, in quarters."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g-together"
+text = "On the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "c-together-eighths"
+text = "C major hands together — now in eighths."
+
+[[exercise]]
+id = "g-together"
+tempo = 50
+ladder = { from = 46, to = 66, step = 4 }
+scale = { key = "G", mode = "major", octaves = 1, hand = "both", length = "q" }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "c-together-eighths"
+tempo = 46
+scale = { key = "C", mode = "major", octaves = 1, hand = "both", length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }

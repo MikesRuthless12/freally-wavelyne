@@ -1,0 +1,37 @@
+day = 380
+title = "Für Elise, polished"
+minutes = 25
+gate = "pol380"
+
+[[step]]
+kind = "review"
+item = "day-375/t375-am"
+text = "Warm up: the A minor arpeggio."
+
+[[step]]
+kind = "read"
+text = "Für Elise: very soft, one line, the pedal clean, a breath before bar 9 and a gentle rit. at the end."
+
+[[step]]
+kind = "perform"
+exercise = "pol380"
+text = "Für Elise."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "pol380"
+text = "Once more."
+
+[[exercise]]
+id = "pol380"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+breathe = [8]
+check = { window = 70, balance = 10, pedal = "legato" }

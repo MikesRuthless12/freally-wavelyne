@@ -1,0 +1,49 @@
+day = 208
+title = "Molly Malone with both hands"
+minutes = 25
+gate = "molly"
+
+[[step]]
+kind = "review"
+item = "day-207/molly-rh"
+text = "Warm up: Molly Malone's tune."
+
+[[step]]
+kind = "read"
+text = "The left hand holds a chord a bar — G, D and C, with two chords in bars 15 and 16. Light and short, like a waltz's accompaniment, so the tune's lilt stays clear."
+
+[[step]]
+kind = "try"
+exercise = "molly-lh"
+text = "The left hand alone."
+
+[[step]]
+kind = "try"
+exercise = "molly"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "molly"
+text = "On the ladder."
+
+[[exercise]]
+id = "molly-lh"
+tempo = 96
+classic = "molly-malone"
+bars = [1, 16]
+hands = "left"
+check = { window = 80, spread = 40 }
+
+[[exercise]]
+id = "molly"
+tempo = 96
+classic = "molly-malone"
+bars = [1, 16]
+hands = "both"
+ladder = { from = 88, to = 120, step = 8 }
+check = { window = 80, balance = 10 }

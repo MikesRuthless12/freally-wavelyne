@@ -1,0 +1,79 @@
+day = 122
+title = "Planting to stop: rests and short notes"
+minutes = 25
+gate = "march"
+
+[[step]]
+kind = "review"
+item = "day-121/thumb-plant"
+text = "Warm up: the thumb planting its basses."
+
+[[step]]
+kind = "read"
+text = """
+A guitar string rings on until something stops it, so a written **rest** asks you to stop the sound. Planting does it: a finger or the thumb lands back on the ringing string, and it falls silent. The same small movement that prepares a stroke also ends a note.
+
+- To stop a **chord** on the treble strings, **i, m and a** plant back on the strings they just played.
+- To stop a **bass**, the **thumb** comes back onto its string.
+
+Today, first: a bass, a rest, a chord, a rest, slowly. Every rest silent, every stop exactly on its beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stop-notes"
+view = "front"
+text = "Played, then stopped: the fingers and thumb planting on each rest."
+
+[[step]]
+kind = "timed"
+exercise = "stop-notes"
+text = "With the click. The rests as exact as the notes."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and let both hands hang loosely for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Now a **march**: every note an eighth followed by an eighth rest, short and crisp, the thumb alternating its basses and i m a plucking the chord between. **C, G7, C, G7, A minor, D minor, G7, C**.
+
+Short notes are called *staccato*. On the guitar they're made by the stopping, so play each note full and then plant at once. Don't pluck timidly to make it short.
+"""
+
+[[step]]
+kind = "try"
+exercise = "march"
+text = "In Wait mode first: play, stop, play, stop."
+
+[[step]]
+kind = "timed"
+exercise = "march"
+text = "With the click, faster as you pass. Crisp and even."
+
+[[step]]
+kind = "perform"
+exercise = "march"
+text = "One take, marching."
+
+[[exercise]]
+id = "stop-notes"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "5:3 q, r q, 3:0+2:1+1:0 q, r q | 4:2 q, r q, 3:0+2:1+1:0 q, r q | 6:3 q, r q, 3:0+2:0+1:1 q, r q | 4:0 q, r q, 3:0+2:0+1:1 q, r q | 5:3+3:0+2:1+1:0 q, r q, r h"
+check = { window = 100 }
+
+[[exercise]]
+id = "march"
+tempo = 80
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 64, to = 80, step = 4 }
+tab = "5:3 e, r e, 3:0+2:1+1:0 e, r e, 4:2 e, r e, 3:0+2:1+1:0 e, r e | 6:3 e, r e, 3:0+2:0+1:1 e, r e, 4:0 e, r e, 3:0+2:0+1:1 e, r e | 5:3 e, r e, 3:0+2:1+1:0 e, r e, 4:2 e, r e, 3:0+2:1+1:0 e, r e | 6:3 e, r e, 3:0+2:0+1:1 e, r e, 4:0 e, r e, 3:0+2:0+1:1 e, r e | 5:0 e, r e, 3:2+2:1+1:0 e, r e, 4:2 e, r e, 3:2+2:1+1:0 e, r e | 4:0 e, r e, 3:2+2:3+1:1 e, r e, 5:0 e, r e, 3:2+2:3+1:1 e, r e | 6:3 e, r e, 3:0+2:0+1:1 e, r e, 4:0 e, r e, 3:0+2:0+1:1 e, r e | 5:3+3:0+2:1+1:0 q, r q, r h"
+check = { window = 100 }

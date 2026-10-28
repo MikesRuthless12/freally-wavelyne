@@ -1,0 +1,39 @@
+day = 677
+title = "Ears: cadences with sevenths"
+minutes = 25
+gate = "ear677-cad"
+
+[[step]]
+kind = "review"
+item = "day-676/t676-fm"
+text = "Warm up: F harmonic minor."
+
+[[step]]
+kind = "read"
+text = "The progressions now have dominant sevenths in them. The stage plays four chords at a time in A major; play the bass line back. Listen for the V7: it's the chord that leans forward."
+
+[[step]]
+kind = "ask"
+exercise = "ear677-cad"
+text = "Four chords: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear677-mel"
+text = "Two-bar tunes in 6/8, in E minor: play each back."
+
+[[exercise]]
+id = "ear677-cad"
+tempo = 66
+ear = { kind = "progression", seed = 6771, count = 4, key = "A", progressions = ["I IV V7 I", "I ii V7 I", "I vi IV V7", "I IV I V7"] }
+
+[[exercise]]
+id = "ear677-mel"
+tempo = 84
+meter = [6, 8]
+given = "first"
+ear = { kind = "melody", seed = 6772, count = 3, key = "Em", bars = 2, span = 5, lengths = ["q", "e", "q."] }

@@ -1,0 +1,57 @@
+day = 11
+title = "The pre-chorus ramp"
+minutes = 30
+gate = "pre"
+
+[[step]]
+kind = "make"
+id = "rising"
+tool = "notebook"
+text = "Warm up: list five things that build, rise or come closer — a kettle, a queue, footsteps on the stairs. Quick and concrete."
+minutes = 3
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Some songs put a short section between verse and chorus: the **pre-chorus**. Its job is to lift you from the one into the other, like a ramp.
+
+It usually does three things. It leaves the home chord, often for the chords built on the fourth and fifth notes of the key (in C, those are F and G). Its phrases get shorter and its chords change faster. And its melody climbs toward the chorus's first note. Four bars is common.
+
+Its words feel unsettled on purpose: short lines, a question, a sentence that isn't finished until the title arrives.
+
+Check today: a Pre-Chorus in the song, every one 4 bars, its melody in four short phrases with a breath after each, and every line fitting.
+"""
+
+[[step]]
+kind = "make"
+id = "pre"
+tool = "lyrics"
+text = "Put a 4-bar Pre-Chorus between each Verse and the Hook — resize one if your song has it, or insert one and record its chords. Write four short lines, a line a bar with a breath after each, climbing toward the chorus."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["has:pre-chorus", "bars:pre-chorus:4", "phrases:pre-chorus:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, reach up high, then let your arms drop loosely."
+
+[[step]]
+kind = "read"
+text = """
+Play the pre-chorus into the chorus. Listen to its last line: does it lean into the title, or does it finish its own thought and leave the chorus to start again from nothing? A last line that ends on a question, or stops short, hands over more strongly.
+"""
+
+[[step]]
+kind = "make"
+id = "pre-2"
+tool = "lyrics"
+text = "Rewrite the pre-chorus's last line so it points at the title: a question the chorus answers, or a sentence the chorus finishes."
+targets = ["fits", "phrases:pre-chorus:4"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – pre-chorus'. One line: how the last pre-chorus line hands over to the title."
+targets = ["items:1"]

@@ -1,0 +1,53 @@
+day = 22
+title = "Study a boom-bap beat"
+minutes = 30
+gate = "shape"
+
+[[step]]
+kind = "read"
+text = """
+Your second arrangement is hip-hop. Here the arrangement serves the voice above everything. The beat loops, and the arranging happens in what drops in and out around the rapper.
+
+The usual shape: four to eight bars of beat, then 16-bar verses and 8-bar hooks taking turns, with a bridge only now and then. In this song the Melody row stands in for the rapper's voice.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the boom-bap beat you'll arrange this week, and play it through once."
+start = { style = "boom-bap", seed = 22, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing and the energy readout."
+minutes = 8
+targets = ["items:7"]
+
+[[step]]
+kind = "read"
+text = """
+Hold your notes up against your pop study from Day 15. In hip-hop the steps between sections are usually smaller: the hook may differ from the verse by a layer or two, and the drums rarely stop for long. The groove is the constant; the changes are around it.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up, and nod along to the beat in your head for a moment."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your energy plan for this beat: one line per section with a number and the reason for it."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "song"
+text = "Shape the form to the hip-hop habit: every verse 16 bars and every hook 8. Resize any section that doesn't fit."
+minutes = 5
+targets = ["bars:verse:16", "bars:hook:8"]

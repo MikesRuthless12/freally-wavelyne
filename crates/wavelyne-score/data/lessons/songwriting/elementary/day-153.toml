@@ -1,0 +1,38 @@
+day = 153
+title = "Finishing the hip-hop song"
+minutes = 30
+gate = "hh-finish"
+
+[[step]]
+kind = "read"
+text = """
+Today the hip-hop song gets finished: every hook typed in, every verse tapped and fitted, the intro and the outro in place. Then read the hit-readiness grade, check by check.
+
+**Rhyme** is a check you haven't met yet. It passes when at least half the lines rhyme with one of the two lines before or after them, read by their spelling. A rapped song usually passes easily; a sung one sometimes doesn't, and that can be a choice.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-finish"
+tool = "song"
+minutes = 12
+text = "Fill every gap, then play the song from the first bar to the last."
+targets = ["grade:hookReturns", "grade:tempo", "grade:rhyme", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Read the checks that miss. For each one, ask: did I mean this? If yes, mark it intended. If not, it is the first thing to fix on the review Day.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-diff"
+tool = "notebook"
+minutes = 6
+text = "Open the diff between *beat* and the song now. Note three changes, and why you made each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*."

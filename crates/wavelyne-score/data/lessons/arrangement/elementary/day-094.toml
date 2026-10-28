@@ -1,0 +1,48 @@
+day = 94
+title = "Contrary motion"
+minutes = 25
+gate = "fan"
+
+[[step]]
+kind = "read"
+text = """
+In **contrary motion** two lines move in opposite directions: one climbs while the other falls. The space between them opens out like a fan, and the ear hears both lines clearly, because they never travel together.
+
+It's strongest at the end of a phrase. As the melody climbs to the hook's last note, the counter falls to meet the chord's lowest note, and the hook seems to spread across the whole range.
+"""
+
+[[step]]
+kind = "make"
+id = "fan"
+tool = "song"
+text = "Carry on with your country song: on the hook's last line, redraw its unique Counter so it falls step by step while the melody climbs. Check wants the grade's Section contrast."
+start = { style = "country-pop", seed = 92, song = true }
+minutes = 10
+targets = ["grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+There are four ways two lines can move together. **Parallel**: the same direction at the same distance. **Similar**: the same direction, the distance changing. **Oblique**: one holds, one moves. **Contrary**: opposite directions.
+
+A counter that uses only one of them can sound mechanical. Mix them: parallel for a stretch, oblique under a busy bar, contrary at the end.
+"""
+
+[[step]]
+kind = "make"
+id = "mix"
+tool = "song"
+text = "Play the hook with only the Melody and Counter soloed, and name to yourself which motion each bar uses."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "motions"
+tool = "notebook"
+text = "Save a version called 'Contrary'. Write one line per motion you can hear in your hook, with the bar where it happens."
+targets = ["items:2"]

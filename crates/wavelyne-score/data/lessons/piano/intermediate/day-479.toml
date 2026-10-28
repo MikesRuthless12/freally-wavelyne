@@ -1,0 +1,64 @@
+day = 479
+title = "Sonatina: the middle"
+minutes = 25
+gate = "so-b"
+
+[[step]]
+kind = "review"
+item = "day-478/ts-b"
+text = "Warm up: Tiptoe Serenade, the second half."
+
+[[step]]
+kind = "read"
+text = """
+Bars 13–16 are the sonatina's **development**: the music wanders. E minor in bar 13, A minor in bar 14, then a run up a D major scale with C natural — the notes of D7 — to a pause on that chord in bar 16.
+
+A D7 chord in G major is a signpost: it says the opening is about to come back. Let the last bar of the middle hang in the air a moment.
+"""
+
+[[step]]
+kind = "try"
+exercise = "so-b2-rh"
+text = "Bars 13–16, right hand. Watch the D♯ in bar 13 and the C natural in the run."
+
+[[step]]
+kind = "try"
+exercise = "so-b2-lh"
+text = "Bars 13–16, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "so-b"
+text = "Bars 9–16, both hands, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "so-b"
+text = "Bars 9–16 in time, up the ladder."
+
+[[exercise]]
+id = "so-b2-rh"
+tempo = 56
+meter = [4, 4]
+right = "E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-b2-lh"
+tempo = 60
+meter = [4, 4]
+left = "G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-b"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 72, step = 4 }
+right = "F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1 | G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5"
+check = { window = 70 }

@@ -1,0 +1,70 @@
+day = 73
+title = "R&B and neo-soul charts"
+minutes = 30
+gate = "rnb-chart"
+
+[[step]]
+kind = "review"
+item = "day-072/country-chart"
+text = "Warm up: the country chart in G."
+
+[[step]]
+kind = "read"
+text = """
+R&B and neo-soul charts: sevenths almost everywhere (2-7, 6-7, 3-7, 57), major sevenths on 1 and 4, two-five-ones, chords that change on beat three, slow tempos and plenty of pushes. The harmony is rich, so the voicings matter: close, smooth, with the sevenths falling into the next chord.
+"""
+
+[[step]]
+kind = "chart"
+style = "rnb-2000s"
+seed = 73
+text = "Read the chart and count the chords with a 7 after them. Where are the split bars?"
+
+[[step]]
+kind = "try"
+exercise = "rnb-chart"
+text = "In E♭: 6-7 2-7 57 1, then 6-7 2-7, a split 3-7_6-7, and a split 2-7_57 to turn it round."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-chart"
+text = "In time, slow and smooth."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths and let your shoulders drop."
+
+[[step]]
+kind = "chart"
+style = "neo-soul"
+seed = 73
+text = "Neo-soul: find the slowest-changing row, and say each chord's full name, sevenths and all."
+
+[[step]]
+kind = "read"
+text = """
+The neo-soul way to voice it: root low in the left hand, three upper notes in the right, chosen so each moves by a step or not at all. Here in F: 2-7 (G minor seven), 57 (C seven), one major seven (F), 6-7 (D minor seven).
+"""
+
+[[step]]
+kind = "try"
+exercise = "neo-voicing"
+text = "Left hand the roots, G, C, F, D; right hand the upper notes. Listen to the top voice: F, G, E, F."
+
+[[step]]
+kind = "timed"
+exercise = "neo-voicing"
+text = "In time. Hold each chord full length; no gaps between them."
+
+[[exercise]]
+id = "rnb-chart"
+tempo = 72
+chords = { key = "Eb", numbers = "6-7 2-7 57 1 6-7 2-7 3-7_6-7 2-7_57", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "neo-voicing"
+tempo = 66
+meter = [4, 4]
+right = "Bb3+D4+F4 w | Bb3+E4+G4 w | A3+C4+E4 w | A3+C4+F4 w"
+left = "G2 w | C3 w | F2 w | D3 w"
+check = { held = 0.85 }

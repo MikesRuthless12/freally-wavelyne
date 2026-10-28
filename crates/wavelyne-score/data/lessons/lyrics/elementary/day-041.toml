@@ -1,0 +1,45 @@
+day = 41
+title = "The oldest form"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. Over the coming Days you'll write ten more lyrics, in three forms — AAA with a refrain, AABA, and verse–chorus — and in three points of view, and one of them will tell a story. Everything from the first forty Days comes with you; now it gets sharper.
+
+The first form is the oldest: **AAA**. There's no chorus. Verse follows verse on the same melody, and a **refrain** — one line, usually the title — closes (or opens) every verse. Folk songs, hymns, early blues and country story songs are built this way. The refrain does a chorus's job in a single line: it's what the listener waits for, and what they sing back.
+"""
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a place where you waited for someone. The seat, the clock, the people who weren't them, what your hands did while you waited."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+A refrain has to work every time it comes round. Short, easy to say, and open enough to mean a little more after each verse: *I kept the porch light on*, *the river doesn't wait*. Either could sound hopeful after a first verse and sadder, or braver, by the last.
+"""
+
+[[step]]
+kind = "make"
+id = "refrains"
+tool = "notebook"
+text = "Eight refrain lines, each able to close a verse. Pick the one you'd most like to hear three times and type it into the title field."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Start a new song from today's example. Write the first Verse in the first person — eight lines, a line to a bar, your refrain as the eighth; the check reads which person the Verse mostly speaks in."
+targets = ["lines:verse:8", "pov:verse:first", "fits", "stress:80"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse and listen to the refrain arrive. If it comes too suddenly, the line before it can set it up: a line that asks a question, or one that rhymes with it."

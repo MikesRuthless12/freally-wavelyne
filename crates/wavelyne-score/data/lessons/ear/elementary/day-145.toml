@@ -1,0 +1,50 @@
+day = 145
+title = "Six-eight tunes in minor"
+minutes = 20
+gate = "tune-six-eight-am"
+
+[[step]]
+kind = "review"
+item = "day-144/clap-three-two"
+text = "Warm up: two-bar rhythms in three."
+
+[[step]]
+kind = "read"
+text = """
+Six-eight tunes in A minor, from home A up to F. A minor key and a rocking six-eight together make one of music's oldest moods: the lullaby, the lament, the slow folk ballad.
+
+Let the lilt carry the tune. The long-short figures sit on the big beats; the minor colour sits in the notes. Listen to both at once — the swing and the shading.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-six-eight-am"
+memory = true
+text = "Listen to a few six-eight tunes in A minor."
+
+[[step]]
+kind = "ask"
+exercise = "tune-six-eight-am"
+text = "Play each tune back with its lilt. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Hum the last tune softly, rocking in two, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "int-low-c"
+text = "Intervals down in the bass, rising or falling."
+
+[[exercise]]
+id = "tune-six-eight-am"
+tempo = 96
+meter = [6, 8]
+given = "first"
+ear = { kind = "melody", seed = 1451, count = 5, bars = 2, span = 6, lengths = ["q", "e", "q."], key = "Am" }
+
+[[exercise]]
+id = "int-low-c"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 1452, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C2", "C4"] }

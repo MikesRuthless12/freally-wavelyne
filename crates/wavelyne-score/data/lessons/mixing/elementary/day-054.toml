@@ -1,0 +1,40 @@
+day = 54
+title = "Warmth"
+minutes = 25
+gate = "warm-chords"
+
+[[step]]
+kind = "read"
+text = """
+Lo-fi music often sounds as though it was recorded long ago: soft at the top, thick in the middle, slightly worn. Mixers get there with two moves together. Heat thickens and warms; the High knob turned down takes away the crisp modern top. Add a little room and the part sounds as if it lives in an old, small space.
+
+Done to every part, it turns to mush. Done to the chords, with the drums and bass left clearer, it gives the whole loop its colour while keeping its groove.
+"""
+
+[[step]]
+kind = "make"
+id = "warm-chords"
+tool = "mixer"
+text = "Balance the loop, then warm the chords: a little Heat, High turned down, and some Room. Rebalance their fader so the melody still leads, and keep the print at −6 dBFS or under."
+start = { style = "lofi-hiphop", seed = 54, bars = 8 }
+targets = ["eq:chords:high-cut", "send:chords:room", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "make"
+id = "too-far"
+tool = "mixer"
+text = "For contrast, give every part the same warmth for a loop, then Undo back. Listen to what the groove lost."
+minutes = 3
+start = { style = "lofi-hiphop", seed = 54, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "warmth-note"
+tool = "notebook"
+text = "Two lines: what each of your three moves did to the chords, and what happened when every part had them."
+targets = ["items:2"]

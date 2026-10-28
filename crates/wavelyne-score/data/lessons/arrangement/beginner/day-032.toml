@@ -1,0 +1,47 @@
+day = 32
+title = "The solo slot"
+minutes = 30
+gate = "solo"
+
+[[step]]
+kind = "read"
+text = """
+In country and rock the bridge is often a **solo**: eight bars where an instrument takes the lead and the voice rests. It usually plays over chords the listener already knows, from the verse or the hook, so the new line is the only new thing.
+
+In your song the Counter takes the solo, and the Melody sits out.
+"""
+
+[[step]]
+kind = "read"
+text = """
+You can play the solo yourself. In a section's menu, choose the Counter row under 'Record into' and press **Record a take**: after the count-in, play on your MIDI keyboard and your notes fill the cell. Open the clip in the part editor afterwards to tidy any note.
+
+No keyboard to hand? Paste the hook's counter in, make it unique, and redraw a few of its notes.
+"""
+
+[[step]]
+kind = "make"
+id = "solo"
+tool = "song"
+text = "Carry on with your country song: insert an 8-bar Bridge before the last hook (or use the bridge it has), name it 'Solo', switch its Melody off and give the Counter a solo of your own. Check looks for a bridge, and a part sitting out between two sections it plays in."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 12
+targets = ["has:bridge", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out after playing."
+
+[[step]]
+kind = "make"
+id = "under"
+tool = "song"
+text = "Play from the second hook through the solo into the last hook. The solo should sit a little under the hook, so the hook's return still lifts."
+targets = ["energy:hook:bridge"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: whose chords does your solo play over, the verse's or the hook's, and why?"
+targets = ["items:1"]

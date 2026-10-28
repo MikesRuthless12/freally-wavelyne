@@ -1,0 +1,76 @@
+day = 93
+title = "Three against two"
+minutes = 25
+gate = "three-two-swapped"
+
+[[step]]
+kind = "review"
+item = "day-092/two-three-bar"
+text = "Warm up: yesterday's two against three. Cold cup of tea."
+
+[[step]]
+kind = "read"
+text = """
+Now swap the hands. The left hand plays the three quarter notes, and the right hand plays the two dotted quarters. The combined rhythm is exactly the same, "cold cup of tea", but the parts have changed places: "cup" and "tea" are now low, and "of" is high.
+
+It's harder than it sounds, because your hands have just learnt the other way round. Learn the right hand's two on its own first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "right-dotted"
+text = "The right hand alone: two even dotted quarters in every bar of three."
+
+[[step]]
+kind = "timed"
+exercise = "right-dotted"
+text = "Count “one and two and three and”: press on “one” and on the “and” of two."
+
+[[step]]
+kind = "watch"
+exercise = "three-two-swapped"
+slow = true
+text = "Both hands, swapped: three below, two above. Listen for “cold cup of tea”."
+
+[[step]]
+kind = "timed"
+exercise = "three-two-swapped"
+text = "The left hand's three must stay even; the right hand's second note sits exactly between beats two and three."
+
+[[step]]
+kind = "break"
+text = "Stand up and tap it on your thighs the new way round: left hand three, right hand two."
+
+[[step]]
+kind = "timed"
+exercise = "swap-every-bar"
+text = "A challenge: the hands swap jobs at every bar line. Read ahead to the next bar."
+
+[[step]]
+kind = "perform"
+exercise = "three-two-swapped"
+text = "One take of the swapped version without stopping."
+
+[[exercise]]
+id = "right-dotted"
+tempo = 60
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q. q. | q. q. | q. q. | h." }
+
+[[exercise]]
+id = "three-two-swapped"
+tempo = 60
+meter = [3, 4]
+click = "all"
+ladder = { from = 48, to = 60, step = 4 }
+rhythm = { key = "C4", pattern = "q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | h.", left = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "swap-every-bar"
+tempo = 52
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q | q. q. | q q q | q. q. | q q q | q. q. | q q q | h.", left = "q. q. | q q q | q. q. | q q q | q. q. | q q q | q. q. | h.", left_key = "C3" }
+check = { window = 100 }

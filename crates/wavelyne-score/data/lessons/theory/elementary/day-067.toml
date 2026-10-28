@@ -1,0 +1,69 @@
+day = 67
+title = "Walk-ups, walk-downs and the map of a song"
+minutes = 25
+gate = "walk-up"
+
+[[step]]
+kind = "review"
+item = "day-066/key-change"
+text = "Warm up: the whole-step lift."
+
+[[step]]
+kind = "read"
+text = """
+A few more marks you'll meet on charts.
+
+A **walk-up** (an arrow up after a number, like 1↗) or **walk-down** (1↘): the bass walks by step into the next chord. **First and second endings**: play the passage, take ending 1, go back, then skip to ending 2. **D.S. al Coda**: jump back to the sign, play to the coda mark, then jump to the coda. **x3** means play it three times.
+
+And some section names: a **channel** is a pre-chorus; **TA** is a turnaround; a **tag** is a closing line repeated at the end.
+"""
+
+[[step]]
+kind = "try"
+exercise = "walk-up"
+text = "The stage plays the chords; your left hand walks between them. Up to the 4, down to the 1, down to the 5, and up home."
+
+[[step]]
+kind = "timed"
+exercise = "walk-up"
+text = "In time. Each walk lands the new root exactly on beat one."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Reading a whole chart is reading a map. Before the count-in, session players scan it once from top to bottom: the sections, the repeats, the endings, the jumps, the last bar. Only then do they play.
+"""
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 67
+text = "Scan the whole chart before anything else: the sections, any repeats or endings, the last bar. Then read it through once in time, tapping the beat."
+
+[[step]]
+kind = "try"
+exercise = "map-chart"
+text = "A sixteen-bar map in A: verse 1 4 1 5, 1 4 5 1; channel 4 5 6- 5; chorus 1 4 5 1."
+
+[[step]]
+kind = "timed"
+exercise = "map-chart"
+text = "The whole map in time, without stopping between sections."
+
+[[exercise]]
+id = "walk-up"
+tempo = 80
+meter = [4, 4]
+along = "right"
+right = "C4+E4+G4 w | C4+F4+A4 w | C4+E4+G4 w | B3+D4+G4 w | C4+E4+G4 w"
+left = "C3 h, D3 q, E3 q | F3 h, E3 q, D3 q | C3 h, B2 q, A2 q | G2 h, A2 q, B2 q | C3 w"
+check = { hand = "left" }
+
+[[exercise]]
+id = "map-chart"
+tempo = 84
+chords = { key = "A", numbers = "1 4 1 5 1 4 5 1 4 5 6- 5 1 4 5 1", hand = "left", pattern = "blocked" }

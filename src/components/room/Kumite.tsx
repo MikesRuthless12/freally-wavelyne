@@ -24,18 +24,20 @@ import { useTranslation } from 'react-i18next';
 
 import { displayName, peerColour } from '../../lib/room/cursor';
 import { barBeatAt } from '../../lib/bars';
-import { useArrangement } from '../../state/arrangement';
+import { projectChanged, useArrangement } from '../../state/arrangement';
 import { startBattle, stopBattle, useKumite, whenBattleAnswers } from '../../state/kumite';
 import { useRoom } from '../../state/room';
-import { absorb } from '../../state/seam';
 
 import type { Member } from '../../state/room';
 import { HardButton } from '../hardware/HardButton';
 
 // ⚠ A battle command answers with the whole seam, like every other edit —
 // `state/kumite.ts` cannot import the seam, so the landing is handed to it here.
+// ⛔ **Through `projectChanged`, like every other edit** (`/code-review`,
+// 2026-10-28): a battle command is an operation on the project, and a bare
+// `absorb` fetched no clip window and told no open editor that it had moved.
 whenBattleAnswers((state) => {
-  absorb(state);
+  void projectChanged(state);
 });
 
 /** ⚠ A new project's metre, for a view that has not loaded yet. */

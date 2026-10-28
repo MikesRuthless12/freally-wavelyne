@@ -1,0 +1,46 @@
+day = 160
+title = "Long notes, long vowels"
+minutes = 30
+gate = "cty-prosody"
+
+[[step]]
+kind = "make"
+id = "cty-vowels"
+tool = "notebook"
+minutes = 4
+text = "Six words from your story with long, open vowels you could hold: *home*, *stay*, *road*, *slow*."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Prosody has a second rule: a note's length should suit its vowel. Long, open vowels — the sounds in *home*, *stay*, *road* — can be held on a long note. Short vowels — the sounds in *it*, *back*, *up* — sound clipped on a long note and are happier on quick ones.
+
+The title's stressed syllable usually wants the chorus's longest or highest note. Put an important word with an open vowel there and the line will ring.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-prosody"
+tool = "lyrics"
+minutes = 10
+text = "In the chorus, give every long note a long, open vowel — change the word or move the note — and keep at least three quarters of the stresses strong."
+targets = ["stress:75", "fits", "title:last"]
+
+[[step]]
+kind = "read"
+text = """
+Hold each long note in your head as you read the word on it. If it comes out as *iiit* or *baaack*, swap the word for one with an open vowel, or shorten the note and give the time to the next word.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-long"
+tool = "song"
+minutes = 5
+text = "In the part editor, lengthen the note under the title's stressed syllable."
+targets = ["stress:80"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *long notes*. Play the chorus and listen to the title ring."

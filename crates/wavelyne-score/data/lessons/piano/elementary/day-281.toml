@@ -1,0 +1,38 @@
+day = 281
+title = "Six-eight time"
+minutes = 25
+gate = "sixeight-rhythm"
+
+[[step]]
+kind = "review"
+item = "day-273/michael-review"
+text = "Warm up: a lead sheet."
+
+[[step]]
+kind = "read"
+text = """
+In **6/8** there are six eighth notes in a bar — but they're felt as **two** beats, each split in three: "**one**-two-three **four**-five-six". It's the rocking, rolling feel of jigs, boating songs and lullabies.
+
+A dotted quarter fills one beat (three eighths); a quarter and an eighth make the common long–short "**one**-(two) three". Count six at first, then feel just the two.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sixeight-rhythm"
+text = "The 6/8 rhythms on one key: count six, feel two."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sixeight-rhythm"
+text = "In time."
+
+[[exercise]]
+id = "sixeight-rhythm"
+tempo = 108
+meter = [6, 8]
+rhythm = { key = "C4", pattern = "q. q. | q e q e | e e e q. | h." }
+check = { window = 80, accents = "one" }

@@ -1,0 +1,89 @@
+day = 128
+title = "The eight-bar phrase"
+minutes = 25
+gate = "eight-bar-phrase"
+
+[[step]]
+kind = "read"
+text = """
+Eight bars is the commonest phrase length in pop, rock and dance music. Drummers mark it with fills of two sizes: a **small fill** halfway, at bar four, to keep things moving, and a **big fill** at bar eight to announce what's next.
+
+The small fill is just one beat: four sixteenths on the snare at the end of bar four, with no crash after it. The big fill is yesterday's, taking the last two beats of bar eight, and the crash follows it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "small-fill"
+view = "top"
+text = "Eight bars: four snares on the last beat of every fourth bar."
+
+[[step]]
+kind = "timed"
+exercise = "small-fill"
+text = "The click on one. The small fill tucked neatly into beat four."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room once."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole eight bars. Count them aloud, one to eight. Bar four: the small fill. Bar eight: the big one, and the crash to land.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eight-bar-phrase"
+view = "top"
+text = "Eight bars and a landing."
+
+[[step]]
+kind = "timed"
+exercise = "eight-bar-phrase"
+text = "The click on one, a little faster each time you pass. Count the bars."
+
+[[step]]
+kind = "perform"
+exercise = "eight-bar-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Small fill, big fill: the size of a fill tells the listener how big the change is. Tomorrow, keeping the groove itself alive across a phrase.
+"""
+
+[[exercise]]
+id = "small-fill"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx"
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "eight-bar-phrase"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

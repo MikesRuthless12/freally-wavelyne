@@ -1,0 +1,63 @@
+day = 1029
+title = "Review: a small concert"
+minutes = 30
+review = true
+gate = "c1029-cs"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: a small concert of three pieces — Evening Song, Lantern Walk with the stage, and Cello Song. Take a moment of silence before each one, and let the last sound die away before you move.
+"""
+
+[[step]]
+kind = "review"
+item = "due"
+text = "First, whatever is due."
+
+[[step]]
+kind = "perform"
+exercise = "c1029-es"
+text = "Evening Song."
+
+[[step]]
+kind = "perform"
+exercise = "c1029-lw"
+text = "Lantern Walk: the primo, with the stage."
+
+[[step]]
+kind = "break"
+text = "A short pause between pieces."
+
+[[step]]
+kind = "perform"
+exercise = "c1029-cs"
+text = "Cello Song."
+
+[[exercise]]
+id = "c1029-es"
+tempo = 66
+meter = [4, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { balance = 10, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "c1029-lw"
+tempo = 100
+meter = [4, 4]
+along = "left"
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"
+
+[[exercise]]
+id = "c1029-cs"
+tempo = 80
+meter = [3, 4]
+rit = 2
+breathe = [8]
+right = "r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+Eb4+G4 q, Bb3+Eb4+G4 q | r q, C4+Eb4+G4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+Eb4 q, A3+C4+Eb4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 h"
+left = "D2 h, G2 q | Bb2 h. | C3 h, Bb2 q | A2 q, F#2 q, D2 q | D3 h, G3 q | G3 q., F3 e, Eb3 q | Eb3 q, C3 q, A2 q | G2 h. | F2 q, Bb2 q, D3 q | Eb3 h, C3 q | D3 q., C3 e, Bb2 q | A2 q, F#2 q, D2 q | G2 q, Bb2 q, D3 q | Eb3 q, D3 q, C3 q | Bb2 q, A2 q, F#2 q | G2 h."
+check = { balance = -8 }

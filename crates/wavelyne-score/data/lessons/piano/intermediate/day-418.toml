@@ -1,0 +1,64 @@
+day = 418
+title = "Lamplight Minuet: bars 9–16"
+minutes = 25
+gate = "lm-b-rh"
+
+[[step]]
+kind = "review"
+item = "day-417/gm-two-ht-e"
+text = "Warm up: G minor in eighths, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The second half starts in F major, where the first half ended, and works its way home to D minor. Watch for C♯: in bar 11 in the right hand and bar 15 in the left. It is the **leading note**, the note that leans up into D and tells the ear that home is near.
+
+The right hand reaches its highest note, a long D, in bar 12. Let it ring.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lm-b-rh"
+text = "Bars 9–16, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "lm-b-rh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "try"
+exercise = "lm-b-lh"
+text = "Bars 9–16, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lm-b"
+text = "Bars 9–16 together, slowly."
+
+[[exercise]]
+id = "lm-b-rh"
+tempo = 76
+meter = [3, 4]
+ladder = { from = 72, to = 96, step = 6 }
+right = "C5 q 5, A4 q 3, F4 q 1 | G4 e 2, A4 e 3, Bb4 e 4, A4 e 3, G4 q 2 | A4 e 3, Bb4 e 4, C#5 q 5, A4 q 3 | D5 h. 5 | Bb4 q 4, G4 e 2, A4 e 3, Bb4 q 4 | A4 q 3, F4 e 1, G4 e 2, A4 q 3 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, E4 q 3 | D4 h. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "lm-b-lh"
+tempo = 76
+meter = [3, 4]
+left = "A2 q 5, C3 q 4, F3 q 1 | Bb2 h 3, G2 q 5 | A2 q 4, E3 q 1, C#3 q 2 | D3 h. 1 | G2 h 5, Bb2 q 3 | D3 h 2, F3 q 1 | E3 q 2, C#3 q 4, A2 q 5 | D3 h. 1"
+check = { window = 80, held = 0.8 }
+
+[[exercise]]
+id = "lm-b"
+tempo = 66
+meter = [3, 4]
+right = "C5 q 5, A4 q 3, F4 q 1 | G4 e 2, A4 e 3, Bb4 e 4, A4 e 3, G4 q 2 | A4 e 3, Bb4 e 4, C#5 q 5, A4 q 3 | D5 h. 5 | Bb4 q 4, G4 e 2, A4 e 3, Bb4 q 4 | A4 q 3, F4 e 1, G4 e 2, A4 q 3 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, E4 q 3 | D4 h. 1"
+left = "A2 q 5, C3 q 4, F3 q 1 | Bb2 h 3, G2 q 5 | A2 q 4, E3 q 1, C#3 q 2 | D3 h. 1 | G2 h 5, Bb2 q 3 | D3 h 2, F3 q 1 | E3 q 2, C#3 q 4, A2 q 5 | D3 h. 1"
+check = { window = 80, held = 0.8 }

@@ -1,0 +1,32 @@
+day = 97
+title = "Reading the grade"
+minutes = 30
+gate = "grade"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a scoreboard. The bulbs, the numbers clunking over, the crowd below it, the score nobody expected."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Beside the Song view's timeline sits the **hit-readiness grade**: twelve craft checks on the song's form, its parts and its words. It isn't a prediction, and it isn't a chance of anything. It's a list of facts about the song, each with its reasons.
+
+Three of the checks read the words. **Syllables**: the sung lines fill their bars. **Rhyme**: at least half the line ends rhyme with a line just before or after. **Refrain**: a line comes back word for word. Use the grade as a finder, not a judge: it shows you where to look, and you decide what to do there.
+"""
+
+[[step]]
+kind = "make"
+id = "grade"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 92, song = true }
+text = "Open Lyric ten and read the reasons of the grade's three word checks. Act on any that point at something you didn't mean; where the song is as you mean it — an open, unrhymed verse, say — mark it intended."
+targets = ["grade:syllables", "grade:rhyme", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = "A restless verse may fail the rhyme check on purpose, and that's exactly what marking it intended is for. The grade counts; you choose."

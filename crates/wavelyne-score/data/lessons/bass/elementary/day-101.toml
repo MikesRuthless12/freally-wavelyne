@@ -1,0 +1,81 @@
+day = 101
+title = "Enclosures"
+minutes = 25
+gate = "enclosure-walk"
+
+[[step]]
+kind = "review"
+item = "day-100/bb-blues-walk"
+text = "Warm up: the walking blues in B♭."
+
+[[step]]
+kind = "read"
+text = """
+An **enclosure** approaches a note from **both sides**: a half step above it on beat three, a half step below it on beat four, and then the note itself on the next beat one. The ear hears the target circled, and it lands twice as strongly.
+
+First the enclosures alone: B♭, G#, then A; E♭, C#, then D; G#, F#, then G; C#, B, then C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "enclosure-drill"
+view = "side"
+text = "Above, below, land: four targets enclosed."
+
+[[step]]
+kind = "timed"
+exercise = "enclosure-drill"
+text = "In time. Lean into each landing."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now a walk with an enclosure into every chord: **Cmaj7, A7, Dm7, G7**, twice. Beats one and two are the chord, the root and its third; beats three and four enclose the next root.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "enclosure-walk"
+view = "front"
+text = "Walking with enclosures."
+
+[[step]]
+kind = "timed"
+exercise = "enclosure-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "enclosure-walk"
+text = "One take, every target circled."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 101: enclosures. Tomorrow, walking in a minor key.
+"""
+
+[[exercise]]
+id = "enclosure-drill"
+tempo = 96
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+bass = "4:6 q, 4:4 q, 4:5 h | 3:6 q, 3:4 q, 3:5 h | 4:4 q, 4:2 q, 4:3 h | 3:4 q, 3:2 q, 3:3 h"
+check = { window = 90 }
+
+[[exercise]]
+id = "enclosure-walk"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "4:8 q, 3:7 q, 4:6 q, 4:4 q | 4:5 q, 3:4 q, 3:6 q, 3:4 q | 3:5 q, 3:8 q, 4:4 q, 4:2 q | 4:3 q, 3:2 q, 3:4 q, 3:2 q | 3:3 q, 2:2 q, 3:1 q, 4:4 q | 4:5 q, 3:4 q, 3:6 q, 3:4 q | 3:5 q, 3:8 q, 4:4 q, 4:2 q | 4:3 q, 3:2 q, 3:4 q, 3:2 q | 3:3 w"
+check = { window = 90 }

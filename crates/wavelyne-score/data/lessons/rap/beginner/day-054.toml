@@ -1,0 +1,44 @@
+day = 54
+title = "Cut the filler"
+minutes = 30
+gate = "song-three-v2-back"
+
+[[step]]
+kind = "review"
+item = "day-053/answer-flow"
+text = "Warm up: *found your letter in a box by the door*."
+
+[[step]]
+kind = "read"
+text = """
+**Filler** is a word that fills a cell without saying anything: *just*, *really*, *like*, *so*, *kind of*, *you know*, an extra *yeah*. In a busy verse filler hides; in a slow song every syllable is heard, and filler sounds like the writer stalling.
+
+There are three cures. Replace the filler with a **detail** (*I was just tired* becomes *tired since the clocks went back*). Replace it with a sharper **verb**. Or delete it and leave a **rest**: silence is never filler.
+
+The cliché scan from Lyric Writing helps too. It flags stock phrases and stock rhyme pairs as common, never as wrong. Today's check, *clichés 1*, passes when the scan finds at most one; anything you kept on purpose can be marked intended.
+"""
+
+[[step]]
+kind = "make"
+id = "song-three-v2-back"
+tool = "flow"
+text = "Write bars 9 to 16 of Song 3's second verse, then go through the whole song and cut every filler word you can, replacing it with a detail, a verb or a rest; retake the changed bars."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["bars:verse:16", "cliches:1", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and shake out your hands before the second pass."
+
+[[step]]
+kind = "read"
+text = """
+Open the diff between *Song 3, verse 2 front* and now. Count the words you cut. Then play the song: did any bar get too empty to follow? Bring a word back only if the bar needs it to make sense.
+"""
+
+[[step]]
+kind = "make"
+id = "filler-list"
+tool = "notebook"
+text = "List the filler words you cut most often; these are your habits to watch in every song from now on."
+targets = ["items:3"]

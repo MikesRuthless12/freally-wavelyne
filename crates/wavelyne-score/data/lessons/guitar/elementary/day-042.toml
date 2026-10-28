@@ -1,0 +1,90 @@
+day = 42
+title = "Review: the box"
+minutes = 25
+review = true
+gate = "a-minor-phrase"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the hand moved up to 5th position: the A minor box, in fours, in licks, in two places, in questions and answers, and in a melody. Today each comes back once, then a short phrase with a new rhythm.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/box-eighths"
+text = "The box in eighths."
+
+[[step]]
+kind = "review"
+item = "day-037/box-fours-up"
+text = "Fours up the box."
+
+[[step]]
+kind = "review"
+item = "day-038/a-licks"
+text = "The falling and turning licks."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-039/two-places"
+text = "One lick in two places."
+
+[[step]]
+kind = "review"
+item = "day-040/question-answer"
+text = "Question and answer."
+
+[[step]]
+kind = "review"
+item = "day-041/melody-am"
+text = "The melody over the chords."
+
+[[step]]
+kind = "read"
+text = """
+Today's phrase brings a new rhythm: the **dotted quarter note**, a beat and a half, followed by an eighth that fills the gap — "**one, (and), two-and**". It gives a line a lilt, a little lean forward into the next beat.
+
+The phrase is four bars: A, C and G on the top strings, the dotted rhythm on E and G, then down through D and C to the A on the D string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-minor-phrase"
+view = "front"
+text = "Four bars, with a dotted quarter in bar 2."
+
+[[step]]
+kind = "try"
+exercise = "a-minor-phrase"
+text = "Wait mode first, to learn the notes."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-phrase"
+text = "In time. Hold the dotted quarter through the “and”."
+
+[[step]]
+kind = "perform"
+exercise = "a-minor-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next week: the scale in threes, A minor down by the nut, and a whole solo.
+"""
+
+[[exercise]]
+id = "a-minor-phrase"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 76, step = 4 }
+tab = "1:5 q 1, 1:5 e 1, 1:8 e 4, 1:5 q 1, 2:8 q 4 | 2:5 q. 1, 2:8 e 4, 2:5 h 1 | 3:7 e 3, 2:5 e 1, 3:7 e 3, 3:5 e 1, 4:7 q 3, 3:5 q 1 | 4:7 w 3"
+check = { window = 100 }

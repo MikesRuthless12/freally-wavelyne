@@ -1,0 +1,78 @@
+day = 111
+title = "Far apart"
+minutes = 25
+gate = "far-apart"
+
+[[step]]
+kind = "review"
+item = "day-081/low-bass-drill"
+text = "Warm up: below the bass staff, from Day 81."
+
+[[step]]
+kind = "read"
+text = """
+Today the hands sit at the two ends of the grand staff at once: the right hand above the treble staff, the left below the bass. Both are on ledger lines, and the page looks crowded at the edges and empty in the middle.
+
+Read each hand from its own nearest landmark: high C for the right hand, low C — two ledger lines under the bass staff — for the left. Never count all the way from the middle.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "far-apart"
+view = "front"
+text = "Listen and watch: the hands four octaves apart, high bells over a deep bass."
+
+[[step]]
+kind = "try"
+exercise = "far-apart"
+text = "Read it slowly, each hand from its own landmark."
+
+[[step]]
+kind = "timed"
+exercise = "far-apart"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stretch both arms wide, then bring them back to your lap."
+
+[[step]]
+kind = "perform"
+exercise = "low-six-sight"
+text = "Fresh reading for the left hand, very low, in four. The look, then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight, up high."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "far-apart"
+tempo = 60
+meter = [6, 8]
+right = "C6 q, B5 e, A5 q, G5 e | A5 q., F5 q. | G5 q, A5 e, B5 q, G5 e | C6 h."
+left = "C2 q., G2 q. | F2 q., A2 q. | G2 q., D2 q. | C2 h."
+
+[[exercise]]
+id = "low-six-sight"
+tempo = 69
+shift = -12
+read = { hand = "left", position = "G", bars = 4, lengths = ["q", "h"], seed = 1113 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 1111 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 1112 }
+check = { notes = 0.85, window = 100 }

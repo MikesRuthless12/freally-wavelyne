@@ -1,0 +1,78 @@
+day = 90
+title = "A day of reading"
+minutes = 25
+gate = "sight-5"
+
+[[step]]
+kind = "read"
+text = """
+Today is nothing but sight-reading: five fresh pieces, from easier to harder, one after another. Lots of reading at a comfortable level is how fluency grows — more than a few hard pieces ever could.
+
+Give every one the full look, choose a tempo for its hardest bar, and keep going to the end. Then move straight on to the next.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Right hand, in F, four bars."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Both hands, in G, in three."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, sit back down."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "Right hand, A minor, six bars."
+
+[[step]]
+kind = "perform"
+exercise = "sight-4"
+text = "Along with the stage: it plays the left hand, you read the right."
+
+[[step]]
+kind = "perform"
+exercise = "sight-5"
+text = "Left hand, in F, six bars — today's level."
+
+[[step]]
+kind = "read"
+text = """
+Five pieces, never seen before, all played through. Think back: which kept going best? Usually it's the ones where the look was careful and the tempo was honest.
+"""
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { level = 5, seed = 901 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { level = 6, seed = 902 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 76
+sight = { level = 7, seed = 903 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-4"
+tempo = 76
+along = "left"
+sight = { level = 6, seed = 904 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-5"
+tempo = 76
+sight = { seed = 905 }
+check = { notes = 0.85, window = 100 }

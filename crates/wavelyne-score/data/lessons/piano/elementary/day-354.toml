@@ -1,0 +1,41 @@
+day = 354
+title = "Für Elise: time to breathe"
+minutes = 25
+gate = "elise-breath"
+
+[[step]]
+kind = "review"
+item = "day-353/elise-line"
+text = "Warm up: Für Elise's line."
+
+[[step]]
+kind = "read"
+text = """
+In lyrical music the tempo may *breathe* — a fraction slower at the top of a phrase, or before the return of the opening — and then return. It's called **rubato** ("robbed time"). At this stage, use it only where the music naturally pauses: the end of bar 8 before the theme returns, and the final bars.
+
+The course allows a little give at those places, but the beat must come back.
+"""
+
+[[step]]
+kind = "try"
+exercise = "elise-breath"
+text = "Für Elise with a breath before bar 9 and a rit. at the end."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "elise-breath"
+text = "In time."
+
+[[exercise]]
+id = "elise-breath"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+breathe = [8]
+check = { window = 70, balance = 10, pedal = "legato" }

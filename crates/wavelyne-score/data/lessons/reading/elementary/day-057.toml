@@ -1,0 +1,80 @@
+day = 57
+title = "The tune in the bass"
+minutes = 25
+gate = "bass-tune-piece"
+
+[[step]]
+kind = "review"
+item = "day-054/staccato-tune"
+text = "Warm up: the staccato tune."
+
+[[step]]
+kind = "read"
+text = """
+The tune doesn't always live on top. Sometimes the left hand sings and the right hand accompanies — here with short chords after each first beat: the "oom" in the bass, the "pah-pah" above.
+
+Read the bass staff as your main line today, note by note. The treble chords repeat; one glance per bar is enough.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bass-tune-piece"
+text = "Listen: the tune in the left hand, the chords answering above."
+
+[[step]]
+kind = "timed"
+exercise = "bass-tune-piece-along"
+text = "The stage plays the chords; you read and play the bass tune."
+
+[[step]]
+kind = "try"
+exercise = "bass-tune-piece"
+text = "Now both hands, slowly. The left hand a little louder than the right."
+
+[[step]]
+kind = "timed"
+exercise = "bass-tune-piece"
+text = "In time. Let the bass tune carry."
+
+[[step]]
+kind = "break"
+text = "Shake out the left hand. It led today."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading along: the stage plays the right hand, you read the bass."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Both hands now, on your own."
+
+[[exercise]]
+id = "bass-tune-piece"
+tempo = 72
+meter = [3, 4]
+left = "G2 q 5, A2 q 4, B2 q 3 | C3 h 2, A2 q 4 | B2 q 3, C3 q 2, D3 q 1 | B2 h. 3 | D3 q 1, C3 q 2, B2 q 3 | A2 h 4, C3 q 2 | B2 q 3, A2 q 4, A2 q 4 | G2 h. 5"
+right = "r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, A4+C5 q 2+4, A4+C5 q 2+4 | r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, A4+C5 q 2+4, A4+C5 q 2+4 | r q, A4+C5 q 2+4, A4+C5 q 2+4 | r q, B4+D5 q 3+5, B4+D5 q 3+5"
+check = { balance = -5 }
+
+[[exercise]]
+id = "bass-tune-piece-along"
+tempo = 72
+meter = [3, 4]
+along = "right"
+left = "G2 q 5, A2 q 4, B2 q 3 | C3 h 2, A2 q 4 | B2 q 3, C3 q 2, D3 q 1 | B2 h. 3 | D3 q 1, C3 q 2, B2 q 3 | A2 h 4, C3 q 2 | B2 q 3, A2 q 4, A2 q 4 | G2 h. 5"
+right = "r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, A4+C5 q 2+4, A4+C5 q 2+4 | r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, B4+D5 q 3+5, B4+D5 q 3+5 | r q, A4+C5 q 2+4, A4+C5 q 2+4 | r q, A4+C5 q 2+4, A4+C5 q 2+4 | r q, B4+D5 q 3+5, B4+D5 q 3+5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+along = "right"
+sight = { seed = 571 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 572 }
+check = { notes = 0.85, window = 120 }

@@ -1,9 +1,9 @@
 /**
  * ⛔⛔ **DRIVING THE SHIPPED BINARY, WRITTEN ONCE.**
  *
- * ▶ Eight scripts launch `target/release/freally-wavelyne.exe` and attach to it
+ * ▶ Nine scripts launch `target/release/freally-wavelyne.exe` and attach to it
  * over the Chrome DevTools Protocol: `scripts/live-to-do.mjs`, which photographs
- * it, and the seven `scripts/probe-*.mjs`, which interrogate it. ⚠ The probes
+ * it, and the eight `scripts/probe-*.mjs`, which interrogate it. ⚠ The probes
  * were written by copying the first, and the copied part is **the load-bearing
  * detail**: the debugger poll, the `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`
  * spawn, and the `contexts()[0] → pages()[0] ?? waitForEvent` dance that gets a
@@ -23,7 +23,7 @@
  */
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // ⚠ `@playwright/test`, which `package.json` declares, rather than bare
@@ -42,6 +42,128 @@ const TRANSPORT_PLAY = '[data-testid="transport-play"]';
 /** Where the built application is, for every caller. */
 export function shippedExe() {
   return join(ROOT, 'target', 'release', 'freally-wavelyne.exe');
+}
+
+/** ⚠ The bundle identifier, as `src-tauri/tauri.conf.json` names it. */
+const IDENTIFIER = 'com.freally.wavelyne';
+
+/**
+ * ⛔⛔ **WHERE A SCRATCH PROFILE PUTS WHAT THE APPLICATION REMEMBERS.**
+ *
+ * ▶ Wavelyne keeps two folders per machine, and each is found a different
+ * way, so each needs its own redirect:
+ *
+ * - **its own store** (`preferences.json`, the EULA, recent projects, takes,
+ *   crash reports): `%APPDATA%\Freally Wavelyne`, read from the variable by
+ *   `crates/wavelyne-app/src/store.rs`, so `APPDATA` moves it;
+ * - **WebView2's profile** (`EBWebView`: cookies, cache, saved permissions):
+ *   Tauri forces it to `app_local_data_dir()`, which is `dirs` asking Windows
+ *   for the *known folder*, **not** `%LOCALAPPDATA%`. ⚠ So `LOCALAPPDATA`
+ *   alone does not move it. WebView2 reads `WEBVIEW2_USER_DATA_FOLDER` ahead
+ *   of the folder the application passes, and that is what moves it.
+ *
+ * ▶ Both measured on 2026-10-28 by launching the debug build with
+ * `WEBVIEW2_USER_DATA_FOLDER` aimed somewhere else: `EBWebView` landed there,
+ * nothing landed under the scratch `LOCALAPPDATA`, and the owner's own
+ * `EBWebView\Local State` was not touched. ⚠ Tauri still runs
+ * `create_dir_all` on the known folder's `com.freally.wavelyne`, so on a
+ * machine that has never run Wavelyne an empty folder appears there.
+ *
+ * `LOCALAPPDATA` is pointed at the scratch folder too, for what reads the
+ * variable (the per-user CLAP folder in `wavelyne-host`'s scan) and for
+ * whatever reads it next.
+ *
+ * @param {string} root the scratch folder
+ */
+export function scratchProfile(root) {
+  return {
+    roaming: join(root, 'Roaming'),
+    local: join(root, 'Local'),
+    webview: join(root, 'Local', IDENTIFIER),
+  };
+}
+
+/**
+ * The owner's own two folders, the ones a scratch profile must leave alone.
+ * `null` where the variable is not set.
+ */
+export function ownersProfile(env = process.env) {
+  return {
+    store: env.APPDATA ? join(env.APPDATA, 'Freally Wavelyne') : null,
+    webview: env.LOCALAPPDATA ? join(env.LOCALAPPDATA, IDENTIFIER) : null,
+  };
+}
+
+/**
+ * Sets `key` in `env`, dropping every other spelling of it first.
+ *
+ * ⚠ **Windows' variables ignore case and a JavaScript object does not.** A
+ * parent with `AppData` set would hand the child both `AppData` and `APPDATA`,
+ * and which of the two the child then reads is up to the order Windows meets
+ * them in — the owner's folder half the time.
+ */
+function setVar(env, key, value) {
+  for (const name of Object.keys(env)) {
+    if (name.toUpperCase() === key.toUpperCase()) delete env[name];
+  }
+  env[key] = value;
+}
+
+/**
+ * ⛔ **Everything `spawn` is handed: the executable, its argv, its environment.**
+ *
+ * ⚠ Its own function so a test reads exactly what a launch does, and
+ * `driveShippedApp` calls it rather than building a second copy beside it.
+ *
+ * ⛔ `alone` is whether the launch must be the only Wavelyne running: a
+ * profile or a project is what a running one would be handed (see
+ * {@link wavelyneIsRunning}). `folders` is the scratch profile's, or `null`.
+ *
+ * @param {number} port the port WebView2 opens its debugger on
+ * @param {{ exe?: string, args?: string[], profile?: string | null }} [options]
+ * @param {NodeJS.ProcessEnv} [base] the environment the child inherits
+ */
+export function launchPlan(
+  port,
+  { exe = shippedExe(), args = [], profile = null } = {},
+  base = process.env,
+) {
+  const env = { ...base };
+  setVar(env, 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', `--remote-debugging-port=${port}`);
+  const folders = profile === null ? null : scratchProfile(profile);
+  if (folders !== null) {
+    setVar(env, 'APPDATA', folders.roaming);
+    setVar(env, 'LOCALAPPDATA', folders.local);
+    setVar(env, 'WEBVIEW2_USER_DATA_FOLDER', folders.webview);
+  }
+  return { exe, args: [...args], env, folders, alone: folders !== null || args.length > 0 };
+}
+
+/**
+ * ⚠ The release exe's name, and the installed one's, as `tasklist` prints
+ * them (`"name","pid",…`, one a line). Spelled out rather than as a class, so
+ * the product-name gate reads both names.
+ */
+const INSTANCE = /^"(?:freally-wavelyne|Freally Wavelyne)\.exe"/im;
+
+/**
+ * Whether an Wavelyne is already running on this machine.
+ *
+ * ⛔ **Asked before a launch that carries a profile or a project**, because
+ * Wavelyne is single-instance (`tauri_plugin_single_instance`, keyed on the
+ * identifier and blind to the environment): a second launch hands its argv to
+ * the first and exits. The first is the owner's, on the owner's profile, so a
+ * probe's scratch project would open in the owner's session and land in their
+ * recent list — the one thing a scratch profile exists to prevent.
+ */
+export function wavelyneIsRunning() {
+  if (process.platform !== 'win32') return false;
+  return listsWavelyne(execFileSync('tasklist', ['/FO', 'CSV', '/NH'], { encoding: 'utf8' }));
+}
+
+/** Whether a `tasklist /FO CSV /NH` listing has an Wavelyne in it. */
+export function listsWavelyne(listing) {
+  return INSTANCE.test(listing);
 }
 
 /**
@@ -105,28 +227,47 @@ function killTree(child) {
  *   while it was starting is held until then.
  * @param {string | null} [options.readySelector] what proves the application is
  *   up; the transport by default. ⛔ `null` on a genuine first run, where the
- *   transport is behind the EULA and waiting for it would time out.
+ *   transport is behind the EULA and waiting for it would time out — which a
+ *   fresh `profile` always is.
+ * @param {string[]} [options.args] extra argv for the executable: a `.wavelyne`
+ *   path opens that project, as a double-click does (`open_from_argv`).
+ * @param {string | null} [options.profile] ⛔ a scratch folder the application
+ *   keeps everything in, so the owner's settings and projects are never
+ *   touched (see `scratchProfile`). Created if it is not there.
+ * @param {string} [options.exe] another build to launch. ⚠ Only for proving a
+ *   probe against a debug build; a verdict about the product comes from
+ *   `shippedExe()`, the default.
  * @returns `{ page, child, kill }` — call `kill()` in a `finally`, always. It is
  *   also called here if attaching fails, so a launch that never answers does not
  *   leave a window behind.
  */
 export async function driveShippedApp(
   port,
-  { stdio = 'ignore', readySelector = TRANSPORT_PLAY } = {},
+  {
+    stdio = 'ignore',
+    readySelector = TRANSPORT_PLAY,
+    args = [],
+    profile = null,
+    exe = shippedExe(),
+  } = {},
 ) {
-  const exe = shippedExe();
   if (!existsSync(exe)) {
     throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
   }
+  const plan = launchPlan(port, { exe, args, profile });
+  if (plan.alone && wavelyneIsRunning()) {
+    throw new Error(
+      'an Wavelyne is already running, and a second launch would hand its argv to that one ' +
+        "(single instance) — on the owner's profile. Close it first.",
+    );
+  }
+  if (plan.folders !== null) {
+    for (const dir of Object.values(plan.folders)) mkdirSync(dir, { recursive: true });
+  }
 
-  console.log(`▶ launching ${exe}`);
-  const child = spawn(exe, [], {
-    env: {
-      ...process.env,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
-    },
-    stdio,
-  });
+  console.log(`▶ launching ${[exe, ...plan.args].join(' ')}`);
+  if (profile !== null) console.log(`  on the scratch profile ${profile}`);
+  const child = spawn(plan.exe, plan.args, { env: plan.env, stdio });
   const kill = () => killTree(child);
 
   try {

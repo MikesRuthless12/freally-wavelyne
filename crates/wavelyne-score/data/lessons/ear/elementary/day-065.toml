@@ -1,0 +1,62 @@
+day = 65
+title = "Chords upside down"
+minutes = 25
+gate = "chord-major-inv"
+
+[[step]]
+kind = "review"
+item = "day-064/cad-half"
+text = "Warm up: phrases that finish, and phrases that wait."
+
+[[step]]
+kind = "read"
+text = """
+A chord's notes can be stacked in any order. With the root at the bottom — C, E, G — it is in **root position**. Move the C up an octave and you have E, G, C: **first inversion**, with the third in the bass. Move the E up too and you get G, C, E: **second inversion**, with the fifth in the bass.
+
+Each one sounds different. Root position is solid and grounded. First inversion is lighter and a little less settled. Second inversion hangs, as if it were waiting to move.
+
+Today every chord is major. The lowest note is lit. Decide which note of the chord it is — root, third or fifth — and build the rest above it, close together.
+"""
+
+[[step]]
+kind = "try"
+exercise = "inversions"
+text = "C major in root position, first inversion and second inversion, then F major in second inversion. Listen to the bass change the feel."
+
+[[step]]
+kind = "watch"
+exercise = "chord-major-inv"
+memory = true
+text = "Listen to major chords in all three positions."
+
+[[step]]
+kind = "ask"
+exercise = "chord-major-inv"
+text = "Play the lit note, then the major chord above it, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Spread your fingers, then let them curl. Twice, slowly."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sixteenths-c"
+text = "Rhythms with sixteenths, eighths and dotted notes."
+
+[[exercise]]
+id = "inversions"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | E4+G4+C5 w 1+2+5 | G4+C5+E5 w 1+3+5 | C4+F4+A4 w 1+3+5"
+
+[[exercise]]
+id = "chord-major-inv"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 651, count = 8, qualities = ["major"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "clap-sixteenths-c"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 652, count = 6, rhythms = ["s s s s q. e q", "q s s s s h", "e e s s s s q q", "h. s s s s", "q. e s s s s q", "s s s s s s s s q q"] }

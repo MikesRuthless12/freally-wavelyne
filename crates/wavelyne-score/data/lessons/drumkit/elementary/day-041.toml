@@ -1,0 +1,89 @@
+day = 41
+title = "Flams around the kit"
+minutes = 25
+gate = "flam-fill"
+
+[[step]]
+kind = "review"
+item = "day-036/alternating-flams"
+text = "Warm up with alternating flams on the snare."
+
+[[step]]
+kind = "read"
+text = """
+On the toms a flam sounds enormous: two sticks on one big drum, a single wide boom. Drummers use flams to make a fill sound heavier, often on its last notes, right before the crash.
+
+When a flam moves to a new drum, **both** sticks move: the grace hand and the main hand land on the same drum, the grace a hair ahead. Today's tour plays right-hand flams, the left on the grace notes, one a beat: down from the snare to the floor tom, then back up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "flam-tour"
+view = "top"
+text = "From above: both sticks travelling together, a flam on every drum."
+
+[[step]]
+kind = "try"
+exercise = "flam-tour"
+text = "Wait mode: the left stick low for the grace, the right high, on every drum."
+
+[[step]]
+kind = "timed"
+exercise = "flam-tour"
+text = "In time: snare, high, middle, floor, and back up, a flam on each beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, twist gently from the waist, and shake your arms out."
+
+[[step]]
+kind = "read"
+text = """
+Now a fill. After two beats of the groove, the fill plays **flam-tap, flam-tap**: a flam on "three" on the high tom with a left-hand tap on its "and", then a flam on "four" on the floor tom with another tap. The last note is the left hand's, so the right is free to reach the crash on "one", and the groove comes straight back.
+
+Keep the taps soft and the flams wide. The check listens for the grace notes, softer than everything around them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "flam-fill"
+view = "front"
+text = "Half a bar of the groove, flam-tap on the high tom, flam-tap on the floor tom, and the crash."
+
+[[step]]
+kind = "try"
+exercise = "flam-fill"
+text = "Wait mode: find each grace note before its flam."
+
+[[step]]
+kind = "timed"
+exercise = "flam-fill"
+text = "Two bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "flam-fill"
+text = "One take, start to finish: a heavy fill and a clean landing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 41: flams around the kit and in a fill. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "flam-tour"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 64, snare = "...............g x............... ................ ................ | ................ ................ ...............g x...............", tom1 = "................ ...............g x............... ................ | ................ ...............g x............... ................", tom2 = "................ ................ ...............g x............... | ...............g x............... ................ ................", tom3 = "................ ................ ................ ...............g | x............... ................ ................ ................", sticking = "LR LR LR LR LR LR LR" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "flam-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+kit = { steps = 64, hat = "x.......x....... x.......x....... ................ ................ | ........x....... x.......x....... x.......x....... x.......x.......", snare = "................ x............... ................ ................ | ................ x............... ................ x...............", tom1 = "................ ...............g x.......x....... ................ | ................ ................ ................ ................", tom3 = "................ ................ ...............g x.......x....... | ................ ................ ................ ................", crash = "................ ................ ................ ................ | x............... ................ ................ ................", kick = "x............... ................ ................ ................ | x............... ................ x............... ................", sticking = "- - - - -  LRL LRL  R - - - - - - - - -" }
+check = { window = 100, accents = "written" }

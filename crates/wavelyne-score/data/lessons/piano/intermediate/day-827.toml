@@ -1,0 +1,55 @@
+day = 827
+title = "The opening from memory"
+minutes = 25
+gate = "kite827-a"
+
+[[step]]
+kind = "review"
+item = "day-825/kite825"
+text = "Warm up: the whole movement, with the music."
+
+[[step]]
+kind = "read"
+text = """
+Your hands already half-know the opening by heart. Hand memory alone is fragile, though — one slip and it can vanish. Give it a second support: know the chords. Bars 1–8 go D, D, A seventh, D; then D, B minor, E seventh, E seventh to A. If you lose the notes, the chord names lead you back.
+
+Today bars 1–8 from memory, then the recapitulation's version, bars 25–32 — the same until bar 31, where the G stays natural.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite827-a"
+memory = true
+text = "Bars 1–8 from memory. Say the chord names in your head as you go."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "kite827-a"
+memory = true
+text = "Bars 1–8 from memory, as a performance."
+
+[[step]]
+kind = "try"
+exercise = "kite827-b"
+memory = true
+text = "Bars 25–32 from memory. Watch for the G natural in bar 31."
+
+[[exercise]]
+id = "kite827-a"
+tempo = 72
+meter = [4, 4]
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | D5 e 5, B4 e 3, G#4 e 1, B4 e 3, D5 e 5, C#5 e 4, B4 e 3, A4 e 2 | G#4 e 1, A4 e 2, B4 e 3, G#4 e 1, A4 h 2"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "kite827-b"
+tempo = 72
+meter = [4, 4]
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D5 e 2 | C#5 e 1, D5 e 2, E5 e 3, C#5 e 1, D5 h 2"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1"
+check = { window = 60, balance = 8 }

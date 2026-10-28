@@ -1,0 +1,88 @@
+day = 2
+title = "Kick and snare"
+minutes = 20
+gate = "backbeat"
+
+[[step]]
+kind = "review"
+item = "day-001/kick-pulse"
+text = "Warm up with yesterday's kicks: one on every click, wrists up, fingertip down."
+
+[[step]]
+kind = "read"
+text = """
+Today the **snare** joins the kick. The kick is the low thump you feel; the snare is the sharp crack on top of it. Between them they make the backbone of almost every beat you've ever heard.
+
+The pattern is called the **backbeat**: the kick on beats one and three, the snare on beats two and four. Boom, crack, boom, crack. Count it out loud and the drums answer every number, the kick on the odd ones and the snare on the even ones.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Two drums, two fingers. Your **left index finger** takes the kick and your **right index finger** the snare, each hand on its own side of the pads, as the stage shows.
+
+Keep both wrists up and both fingers curved, and let each one hover just above its pad between hits, ready for the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-snare"
+view = "top"
+text = "Watch and listen: kick, snare, kick, snare, one finger for each drum."
+
+[[step]]
+kind = "try"
+exercise = "kick-snare"
+text = "Now you, in Wait mode: hit each pad as it lights. No hurry; let each finger find its pad."
+
+[[step]]
+kind = "timed"
+exercise = "kick-snare"
+text = "With the click: the kick on “one” and “three”, the snare on “two” and “four”."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and wiggle your fingers loosely for a few seconds."
+
+[[step]]
+kind = "read"
+text = """
+The snare on two and four is where people clap along, nod their heads and step on the dance floor. That's why it's called the backbeat: it answers the beat.
+
+Keep the two fingers alike. It's tempting to hit the snare harder because it sounds exciting; for now, the same small drop on both, and let the drums' own sounds do the rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "backbeat"
+text = "Four bars of the backbeat, a little faster each time you pass. Count out loud."
+
+[[step]]
+kind = "perform"
+exercise = "backbeat"
+text = "One take from start to finish: boom, crack, boom, crack, counting all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 2: two drums, two fingers, and the backbeat. Tomorrow you'll count it out loud while the click steps back to two and four.
+"""
+
+[[exercise]]
+id = "kick-snare"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 4, kick = "x.x. x.x.", snare = ".x.x .x.x", sticking = "L R L R  L R L R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "backbeat"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 4, kick = "x.x. x.x. x.x. x.x.", snare = ".x.x .x.x .x.x .x.x", sticking = "L R L R  L R L R  L R L R  L R L R" }
+check = { window = 120 }

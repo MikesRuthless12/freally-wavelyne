@@ -1,0 +1,60 @@
+day = 61
+title = "Setup and payoff"
+minutes = 30
+gate = "first-payoff"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. The next stretch is about what a verse *says* as much as how it moves: punchlines and wordplay, verses that tell stories, beats in many styles, and a song built round one idea.
+
+A **punchline** is a two-part move. The **setup** says something plain and believable, and the listener forms an expectation. The **payoff** turns it: the last word or phrase shows the setup in a new light.
+
+*My TEACH-er SAID my HEAD was AL-ways IN the CLOUDS*
+*NOW I fly PLANES, so I GUESS I'm al-LOWED*
+
+The setup uses a common saying about daydreaming; the payoff takes it literally. Nothing here is clever by accident: the plain setup, the turn held back until the end, the rhyme landing the turn on four.
+
+The app cannot tell whether a payoff works; that judgement is yours, and your listeners'. What it can show is where your turn lands.
+"""
+
+[[step]]
+kind = "make"
+id = "setups"
+tool = "notebook"
+text = "Choose Song 4's subject, then list six things people often say or expect about it: each one is a possible setup."
+targets = ["items:6"]
+
+[[step]]
+kind = "watch"
+exercise = "setup-payoff"
+text = "A busy setup bar landing *clouds* on four, then the payoff bar landing *allowed*."
+
+[[step]]
+kind = "timed"
+exercise = "setup-payoff"
+text = "Tap it and say it; give the payoff's last word a clear, firm tap."
+
+[[step]]
+kind = "make"
+id = "first-payoff"
+tool = "flow"
+text = "Start Song 4 by asking for today's example, a generated boom-bap song, then write the first four bars of its verse with a setup in bar 3 and its payoff landing on four in bar 4; tap them in."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["lines:verse:4", "on-four:2", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the payoff aloud once, as if to a friend."
+
+[[step]]
+kind = "read"
+text = """
+Read bar 3 on its own. Does it sound like an ordinary line, with no hint of what is coming? If the setup already gives the joke away, the payoff has nothing to turn. Plain setups make strong payoffs. Save a version called *Song 4, block 1*.
+"""
+
+[[exercise]]
+id = "setup-payoff"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s s s s s e s s q | e s s e e s s s s q" }

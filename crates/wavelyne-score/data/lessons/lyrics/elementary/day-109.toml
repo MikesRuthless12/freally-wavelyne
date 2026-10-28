@@ -1,0 +1,53 @@
+day = 109
+title = "The narrator turns"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pedestrian crossing seen from a top-floor window. The beeping, the little green figure, the people who wait and the ones who don't."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A Bridge is a change of view, and a change of person is the sharpest one there is.
+
+In Lyric twelve the narrator has watched her from close by for two As. In the Bridge the narrator turns and speaks to her directly: *you don't have to answer it at all*. Suddenly the listener knows the narrator isn't a camera but someone with a stake in her story.
+
+Make the Bridge restless too, as Bridges usually are: rhymed ABBA, the first line ending with the fourth and the second with the third, so it leans towards the last A.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "lyrics"
+minutes = 12
+start = { style = "jazz", seed = 107, song = true }
+text = "Open Lyric twelve and write the Bridge as the narrator speaking to the character: four lines, two bars each, in the second person, without the title, rhymed ABBA."
+targets = ["lines:bridge:4", "pov:bridge:second", "scheme:bridge:ABBA", "fits"]
+
+[[step]]
+kind = "break"
+text = "Turn your chair, or yourself, to face a different wall for a minute."
+
+[[step]]
+kind = "read"
+text = "The check counts pronouns, so it will say the Bridge speaks in the second person while the As speak in the third. That is the point. A change of person that marks a section reads as a choice; one that drifts in mid-line reads as a slip."
+
+[[step]]
+kind = "make"
+id = "first-words"
+tool = "lyrics"
+text = "Read the Bridge's first line on its own. Rewrite it so the listener knows from its first few words that the narrator has turned to speak to her."
+targets = ["pov:bridge:second", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Bridge*. One line: who the narrator turns out to be, as far as the Bridge tells us."
+targets = ["words:12"]

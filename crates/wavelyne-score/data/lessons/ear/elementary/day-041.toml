@@ -1,0 +1,60 @@
+day = 41
+title = "The major sixth"
+minutes = 20
+gate = "int-sixth"
+
+[[step]]
+kind = "review"
+item = "day-040/clap-dotted-quarter"
+text = "Warm up: dotted quarters and eighths."
+
+[[step]]
+kind = "read"
+text = """
+Count six notes up the major scale — C up to A — and you have a **major sixth**. It is a wide, warm, hopeful leap: the sound of calling out to someone across a valley.
+
+Between the fifth and the octave, the sixth is the one with colour. The fifth is plain and open. The octave is a blend. The major sixth is bright and sweet, and it reaches.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sixths"
+text = "A sixth, a fifth, another sixth and one more. Listen to the sixth's warmth against the fifth's plainness."
+
+[[step]]
+kind = "watch"
+exercise = "int-sixth"
+memory = true
+text = "Listen to sixths, fifths and octaves, mixed."
+
+[[step]]
+kind = "ask"
+exercise = "int-sixth"
+text = "Play the lit note, then the sixth, fifth or octave above it."
+
+[[step]]
+kind = "break"
+text = "Hum a low note, then leap up to a higher one. Notice how your voice measures the distance."
+
+[[step]]
+kind = "ask"
+exercise = "tune-two-g"
+text = "Two-bar tunes in G position. The first note of each bar is lit."
+
+[[exercise]]
+id = "sixths"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, A4 h | C4 h, G4 h | F4 h, D5 h | G3 h, E4 h"
+
+[[exercise]]
+id = "int-sixth"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 411, count = 8, intervals = ["M6", "P5", "P8"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-two-g"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 412, count = 5, bars = 2, span = 5, lengths = ["q", "h"], key = "G" }

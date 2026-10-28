@@ -1,0 +1,54 @@
+day = 509
+title = "Thirds and sixths at sight"
+minutes = 25
+gate = "read509b"
+
+[[step]]
+kind = "review"
+item = "day-508/ec-pedal"
+text = "Warm up: Evening Chorale."
+
+[[step]]
+kind = "read"
+text = "Two new pieces with pairs in the right hand. The shapes tell you what to expect: a tight pair is a third, fingered 1 and 3 or 2 and 4; a wide one is a sixth, fingered 1 and 5. In the first piece they are mixed — look for where the shape changes before you begin."
+
+[[step]]
+kind = "try"
+exercise = "read509a"
+text = "Four bars in G: sixths, then thirds."
+
+[[step]]
+kind = "perform"
+exercise = "read509b"
+text = "Four bars of thirds in E♭ — first time through, keep going."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "ask"
+exercise = "ear509"
+text = "Ears: a sixth or a third, both notes together. Play back each pair."
+
+[[exercise]]
+id = "read509a"
+tempo = 60
+meter = [4, 4]
+right = "B4+G5 q 1+5, A4+F#5 q 1+5, G4+E5 q 1+5, A4+F#5 q 1+5 | G4+B4 h 1+3, B4+D5 h 3+5 | A4+C5 h 2+4, F#4+A4 h 1+3 | G4+B4 w 1+3"
+left = "G2 w 5 | B2 h 3, G2 h 5 | D3 h 1, C3 h 2 | B2 w 3"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "read509b"
+tempo = 60
+meter = [4, 4]
+right = "Eb4+G4 q 1+3, F4+Ab4 q 2+4, G4+Bb4 h 3+5 | F4+Ab4 q 2+4, Eb4+G4 q 1+3, D4+F4 h 1+3 | Eb4+G4 q 1+3, G4+Bb4 q 3+5, F4+Ab4 q 2+4, D4+F4 q 1+3 | Eb4+G4 w 1+3"
+left = "Eb3+Bb3 w 5+1 | Bb2+F3 w 5+1 | Eb3+Bb3 h 5+1, Bb2+F3 h 5+1 | Eb3+Bb3 w 5+1"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "ear509"
+tempo = 60
+meter = [4, 4]
+ear = { kind = "interval", intervals = ["m3", "M3", "m6", "M6"], direction = "together", count = 6, seed = 5091, range = ["G3", "G5"] }

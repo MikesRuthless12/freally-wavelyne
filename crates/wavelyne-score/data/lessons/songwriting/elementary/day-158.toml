@@ -1,0 +1,46 @@
+day = 158
+title = "Time moves on"
+minutes = 30
+gate = "cty-verse-two"
+
+[[step]]
+kind = "make"
+id = "cty-jumps"
+tool = "notebook"
+minutes = 4
+text = "Five time jumps — *the next morning*, *that spring*, *ten years on* — then star the one that lets the title mean something new."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+In a story song, verse 2 moves time or place on — the next morning, the next year, the next town — and the chorus comes back with the same words and a new meaning. This is where the twist can begin: the title the listener heard one way starts to sound another way.
+
+Keep the same person and the same camera as verse 1, so the listener knows whose story it still is.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-verse-two"
+tool = "lyrics"
+minutes = 10
+text = "Write verse 2 after the starred time jump: four lines, the same person, a new place or time. Type the chorus again after it."
+targets = ["fits", "cliches:0", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = """
+Read verse 1 and verse 2 aloud with no chorus between them. Do they tell a story in order? Now put the chorus after each: does the title mean something slightly different the second time round?
+"""
+
+[[step]]
+kind = "make"
+id = "cty-twist"
+tool = "notebook"
+minutes = 3
+text = "One line: what the title means after verse 1, and what it means after verse 2."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse 2*."

@@ -1,0 +1,53 @@
+day = 96
+title = "A line that moves when the melody rests"
+minutes = 30
+gate = "counter7"
+
+[[step]]
+kind = "make"
+id = "gaps"
+tool = "song"
+text = "Play song 7's chorus and watch the Melody row: where does the voice hold a long note, or rest? Count the places."
+minutes = 3
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A **counter-melody** is a second tune that lives alongside the first without fighting it. The rule of thumb is simple: it moves when the melody holds, and holds — or rests — when the melody moves. The two take turns, like two people in conversation.
+
+Two more habits keep it out of the way. It sits in a different register — above the voice, or below it — so the ear can tell them apart. And it often plays in the chorus only, so its arrival is part of the lift.
+"""
+
+[[step]]
+kind = "make"
+id = "counter7"
+tool = "song"
+text = "Record a counter-melody into song 7's chorus Counter cell: short moving figures in the melody's long notes and rests, sitting above or below the voice. Switch the Counter off in the verses."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["more-parts:hook:verse", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your hands."
+
+[[step]]
+kind = "read"
+text = "Solo the Melody and the Counter together. If they ever move at the same moment in the same register, one of them should give way."
+
+[[step]]
+kind = "make"
+id = "counter7-2"
+tool = "song"
+text = "Play the Melody and Counter soloed together, and move or cut any counter note that collides with the voice."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – counter'. One line: where the counter moves, and where it waits."
+targets = ["items:1"]

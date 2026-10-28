@@ -1,0 +1,52 @@
+day = 138
+title = "The bridge's words"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "held-back"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: write five things your song's speaker knows but hasn't said yet. One of them will become the Bridge."
+targets = ["items:5", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+When the beat breaks down, the words change too. A rap bridge often does one of four things. It **reveals** something the verses held back. It **zooms out** to the whole picture. It **confesses** — the loud speaker goes quiet and honest. Or it **speaks to one person**, directly, as if the crowd had gone home.
+
+The flow changes with it. Half-time — one syllable a beat, stretched — is common. So is speech without rhyme, or a single line chanted four times. Whatever you choose, use a flow the song hasn't used yet; the bridge should sound like a door opening onto another room.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "flow"
+text = "Write the 4-line Bridge in a flow the song hasn't used — half-time, spoken or chanted — saying one thing from your list. Tap it."
+start = { style = "rage", seed = 134, song = true }
+targets = ["lines:bridge:4", "bars:bridge:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Then come back and play from Verse 2 to the end."
+
+[[step]]
+kind = "read"
+text = """
+Listen from the middle of Verse 2, through the last Hook. The Bridge should sound strange for a moment and right a moment later. If it sounds like a fourth verse, the flow is probably too close to the verses'. If the last Hook feels like it arrives from nowhere, the Bridge's last line may need to lean into it — the same handoffs as a verse's bar 16: a stop, a run-on or an echo.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-handoff"
+tool = "flow"
+text = "Rewrite the Bridge's last line as a handoff into the last Hook. Tap it again."
+targets = ["fits", "lines:bridge:4"]
+
+[[step]]
+kind = "make"
+id = "reveal-note"
+tool = "notebook"
+text = "Save a version called 'bridge'. In one line: what does the Bridge tell the listener that the verses didn't?"
+targets = ["items:1"]

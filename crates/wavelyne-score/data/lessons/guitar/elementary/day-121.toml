@@ -1,0 +1,84 @@
+day = 121
+title = "Fingers instead of a pick"
+minutes = 25
+gate = "pima-c"
+
+[[step]]
+kind = "review"
+item = "day-120/legato-solo"
+text = "Warm up: the legato solo, with the pick, one last time for now."
+
+[[step]]
+kind = "read"
+text = """
+Now put the pick down. For the next weeks the fingers of your picking hand play the strings themselves: **fingerpicking**, the sound of folk, of acoustic ballads, of country and of a great deal of singer-songwriter music. It sounds its best on an acoustic guitar, so use one if you have it.
+
+The fingers have letters: **p** the thumb, **i** the index, **m** the middle and **a** the ring finger. The little finger rests or stays out of the way.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Each has its own strings. The **thumb** plays the bass strings, 6, 5 and 4, whichever is the chord's lowest note. The fingers take one string each: **i on string 3, m on string 2, a on string 1**.
+
+Let your hand hang over the sound hole, the wrist gently arched, the thumb reaching a little ahead of the fingers toward the neck. The thumb pushes **down** through its string; the fingers pull **up** toward your palm, each from the fingertip, without the whole hand bouncing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-fingers"
+view = "front"
+text = "Em, one note a beat: the thumb on string 6, then i, m and a on strings 3, 2 and 1."
+
+[[step]]
+kind = "try"
+exercise = "thumb-fingers"
+text = "Your turn. Check each finger plays its own string, and nothing else moves."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-fingers"
+text = "With the click: thumb, index, middle, ring, a note on every beat."
+
+[[step]]
+kind = "break"
+text = "Shake out your picking hand, then rest it on the guitar for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Now twice as fast, in eighths, over **C**: p, i, m, a, p, i, m, a. On C the thumb moves to **string 5**, the chord's root, at the third fret; the fingers stay on 3, 2 and 1. Let every note ring: hold the chord down the whole time, and let the strings sound over each other.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "pima-c"
+text = "p i m a, twice a bar, over C."
+
+[[step]]
+kind = "perform"
+exercise = "pima-c"
+text = "One take, every note even and ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's p, i, m and a. Tomorrow the pattern goes up and comes back down, and changes chords.
+"""
+
+[[exercise]]
+id = "thumb-fingers"
+tempo = 60
+meter = [4, 4]
+click = "all"
+shape = { chord = "Em", pattern = "p . i . m . a .", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "pima-c"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+shape = { chord = "C", pattern = "p i m a p i m a", bars = 4 }
+check = { window = 100 }

@@ -1,0 +1,41 @@
+day = 5
+title = "Perfect rhyme"
+minutes = 30
+gate = "couplets"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a bicycle. The chain, the bell, the saddle in the rain, the push uphill, the free-wheel tick on the way down."
+targets = ["timer", "words:110"]
+
+[[step]]
+kind = "read"
+text = """
+Rhyme is sound, not spelling. A **perfect rhyme** has the same stressed vowel and every sound after it the same, with a different sound before it: *stone / bone*, *wait / late*, *ladder / sadder*. Spelling fools the eye: *love* and *move* look alike and don't rhyme; *though* and *snow* look nothing alike and do.
+
+A word doesn't rhyme with itself, and nor do two words that sound the same (*night* and *knight*): with nothing different before the vowel, the ear hears a repeat, not a rhyme.
+
+In a word of two syllables or more, the rhyme starts at the stressed vowel. *BREAK-ing / TAK-ing* rhyme. *BREAK-ing / CALL-ing* share only their weak *-ing*, and the ear barely notices it.
+"""
+
+[[step]]
+kind = "make"
+id = "couplets"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 5, song = true }
+text = "Write four couplets, each pair a perfect rhyme: two as four lines under the first Verse, two as four lines under the first Hook. The lane colours each line end by the kind of rhyme it makes."
+targets = ["scheme:verse:AABB", "scheme:hook:AABB", "rhyme:perfect", "fits"]
+
+[[step]]
+kind = "read"
+text = "If the check calls a pair something other than perfect, say both words slowly. Is the stressed vowel the same? Is everything after it the same? Is the sound before it different? One of the three is why."
+
+[[step]]
+kind = "make"
+id = "two-more"
+tool = "notebook"
+text = "Two more couplets in your notebook, this time ending on words of two syllables with the stress first, like *TAK-ing / BREAK-ing*."
+targets = ["items:4"]

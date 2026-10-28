@@ -1,0 +1,42 @@
+day = 151
+title = "A third verse closes the story"
+minutes = 30
+gate = "hh-verse-three"
+
+[[step]]
+kind = "make"
+id = "hh-endings"
+tool = "notebook"
+minutes = 4
+text = "Five ways the story could end: a win, a loss, a draw, a question, a return to where it began."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Many hip-hop songs have a third verse, and it has the hardest job: closing the story without explaining it. It can be shorter — eight or twelve bars — and still land, especially if it brings back an image from verse 1, changed. After it, the hook comes back for the third time.
+
+If your song has a bridge between its second and third hooks, a third verse can take its place: re-kind the Bridge as a Verse, or insert a new one.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-verse-three"
+tool = "flow"
+minutes = 12
+text = "Add a third verse of eight, twelve or sixteen bars before the last hook, bringing back one image from verse 1, changed."
+targets = ["grade:hookReturns", "fits", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = """
+Read the three verses in order, without the hooks. Do they make a story with a beginning, a middle and an end? If verse 3 could sit anywhere, give it something only an ending can say.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-close"
+tool = "notebook"
+minutes = 3
+text = "One line: how verse 3 closes the story. Then save a named version called *verse 3*."
+targets = ["items:1"]

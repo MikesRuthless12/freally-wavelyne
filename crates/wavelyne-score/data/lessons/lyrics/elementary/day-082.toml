@@ -1,0 +1,32 @@
+day = 82
+title = "Scene two: time passes"
+minutes = 30
+gate = "scene-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write about the place of Verse 1, ten years on: what's been painted over, what's closed, what's still exactly where it was."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The simplest way to move a story is to jump in time, and to say so in a line: *by June*, *ten winters on*, *the night the letter came*. One short phrase, and the listener has crossed the gap with you.
+
+The jump happens in the story, not in the grammar. If Verse 1 was told in the present tense, Verse 2 can be ten years later and still be told in the present: *now she's forty, and the forecourt's gone*.
+"""
+
+[[step]]
+kind = "make"
+id = "scene-two"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine. Write Verse 2 as a second scene, a clear jump later, with the jump said in its first line or two, in the same tense as Verse 1."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Play Verse 2 into the Hook. Listen to the title: what does it mean after this scene that it didn't mean after the first?"

@@ -1,0 +1,44 @@
+day = 282
+title = "Row, Row, Row Your Boat"
+minutes = 25
+gate = "row-rh"
+
+[[step]]
+kind = "review"
+item = "day-281/sixeight-rhythm"
+text = "Warm up: 6/8 rhythms."
+
+[[step]]
+kind = "read"
+text = "**Row, Row, Row Your Boat** is an English round printed in the 1850s, in 6/8 — two rocking beats a bar, like oars. Its third line has triplets of eighths: \"mer-ri-ly, mer-ri-ly\"."
+
+[[step]]
+kind = "try"
+exercise = "row-rh"
+text = "The tune, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "row-round"
+text = "As a round: the stage starts, and you come in two bars later."
+
+[[exercise]]
+id = "row-rh"
+tempo = 100
+classic = "row-row-row-your-boat"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "row-round"
+tempo = 100
+classic = "row-row-row-your-boat"
+bars = [1, 8]
+hands = "right"
+round = 2
+check = { window = 80 }

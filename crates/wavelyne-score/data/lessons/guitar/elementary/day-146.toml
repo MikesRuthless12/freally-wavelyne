@@ -1,0 +1,79 @@
+day = 146
+title = "A song-form study: the verse and the chorus"
+minutes = 25
+gate = "homeward-chorus"
+
+[[step]]
+kind = "review"
+item = "day-145/greensleeves"
+text = "Warm up: Greensleeves, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+The section's last study is a song of our own, **Homeward**, written out the way a song's guitar part is: an **intro**, a **verse**, a **chorus** and an **outro**, in **G major**, with the F♯ in the key signature. Today you read the intro, the verse and the chorus; on Day 148 the whole song.
+
+The **intro** is two bars climbing through the G chord's notes. The **verse** is eight bars that stay low, mostly on strings 3 and 2, with a little skip of two eighths in its odd-numbered bars and a dotted quarter in bar seven, ending on a long G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "homeward-verse"
+view = "front"
+text = "The intro and the verse."
+
+[[step]]
+kind = "try"
+exercise = "homeward-verse"
+text = "Your turn, in Wait mode, reading a bar ahead."
+
+[[step]]
+kind = "timed"
+exercise = "homeward-verse"
+text = "The intro and the verse with the click."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen, stand up, and stretch."
+
+[[step]]
+kind = "read"
+text = """
+The **chorus** lifts: it climbs onto string 1, up to the G above the staff, with F♯ on the way. It has a dotted quarter in bars two and six, a long D and a breath in bar four, and in bar seven a quick turn of two sixteenths and an eighth before it lands on G. Higher and busier than the verse: that's what makes it sound like a chorus.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "homeward-chorus"
+text = "The chorus with the click."
+
+[[step]]
+kind = "perform"
+exercise = "homeward-chorus"
+text = "One take of the chorus, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's the verse and the chorus of Homeward. Tomorrow is review day; the day after, the whole song.
+"""
+
+[[exercise]]
+id = "homeward-verse"
+tempo = 72
+meter = [4, 4]
+click = "all"
+key = "G"
+ladder = { from = 64, to = 84, step = 4 }
+right = "G3 q, B3 q, D4 q, B3 q | C4 q, A3 q, D4 h | G3 q, G3 e, A3 e, B3 q, G3 q | C4 q, B3 q, A3 h | A3 q, A3 e, B3 e, C4 q, A3 q | D4 q, C4 q, B3 h | G3 q, G3 e, A3 e, B3 q, D4 q | E4 q, D4 q, C4 q, B3 q | A3 q., B3 e, C4 q, A3 q | G3 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "homeward-chorus"
+tempo = 72
+meter = [4, 4]
+click = "all"
+key = "G"
+ladder = { from = 64, to = 84, step = 4 }
+right = "D4 q, E4 q, F#4 q, G4 q | G4 q., F#4 e, E4 h | C4 q, D4 q, E4 q, C4 q | D4 h., r q | D4 q, E4 q, F#4 q, G4 q | G4 q., F#4 e, E4 q, D4 q | E4 s, D4 s, C4 e, B3 q, A3 q, D4 q | G3 w"
+check = { window = 100 }

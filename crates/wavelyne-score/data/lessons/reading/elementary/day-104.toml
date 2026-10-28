@@ -1,0 +1,95 @@
+day = 104
+title = "Above the treble staff"
+minutes = 25
+gate = "high-ledger-read"
+
+[[step]]
+kind = "review"
+item = "day-064/high-drill"
+text = "Warm up: high on the treble staff, from Day 64."
+
+[[step]]
+kind = "read"
+text = """
+Now above the treble staff. The top line is F. G sits just above it. **A** is on the first ledger line, B above that, and **C** on the second ledger line — two octaves above Middle C.
+
+Count in thirds again: F on the top line, A on the first ledger, C on the second. High C is worth knowing at a glance — make it a landmark.
+"""
+
+[[step]]
+kind = "try"
+exercise = "high-ledger-drill"
+text = "Notes above the treble staff. Top-line F, then count the ledger lines up: A, then C."
+
+[[step]]
+kind = "timed"
+exercise = "high-ledger-drill"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Rest the right hand for a moment."
+
+[[step]]
+kind = "try"
+exercise = "high-ledger-read"
+text = "A tune that climbs from treble C to high C. Right thumb on treble C, and let the hand travel up."
+
+[[step]]
+kind = "timed"
+exercise = "high-ledger-read"
+text = "In time."
+
+[[step]]
+kind = "read"
+text = """
+When music goes higher still, the ledger lines pile up and become hard to read. So it's often written an octave lower under a dotted line marked **8va** — "play these an octave higher than written." When the dotted line ends, you're back where the notes say.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ottava-read"
+text = "This line is written under 8va: read the notes as printed, then play them an octave higher."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "high-ledger-drill"
+tempo = 60
+meter = [4, 4]
+drill = { find = ["F5", "G5", "A5", "B5", "C6"], hand = "right", count = 12 }
+check = { window = 150 }
+
+[[exercise]]
+id = "high-ledger-read"
+tempo = 72
+meter = [4, 4]
+right = "C5 q 1, E5 q 3, G5 q 5, E5 q 3 | F5 q 4, A5 q 5, G5 h 4 | E5 q 1, G5 q 3, A5 q 4, B5 q 5 | C6 w 5 | B5 q 5, A5 q 4, G5 q 3, F5 q 2 | E5 q 1, G5 q 3, F5 h 2 | E5 q 3, D5 q 2, E5 q 3, D5 q 2 | C5 w 1"
+left = "C3 w | F3 w | C3 h, G3 h | C3 w | G3 w | C3 h, A3 h | G3 w | C3 w"
+
+[[exercise]]
+id = "ottava-read"
+tempo = 66
+meter = [4, 4]
+ottava = true
+right = "C6 q 1, D6 q 2, E6 q 3, G6 q 5 | F6 q 4, E6 q 3, D6 h 2 | E6 q 3, F6 q 4, G6 q 5, E6 q 3 | C6 w 1"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1041 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1042 }
+check = { notes = 0.85, window = 100 }

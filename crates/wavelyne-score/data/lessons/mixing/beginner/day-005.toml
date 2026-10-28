@@ -1,0 +1,45 @@
+day = 5
+title = "Gain staging"
+minutes = 25
+gate = "staged"
+
+[[step]]
+kind = "read"
+text = """
+**Gain staging** means a sensible level at every stage a sound passes through, so it is never too hot or too faint on the way. In a large studio each track's input is trimmed before any fader moves, so its everyday level sits well below the ceiling; many engineers aim for an average around −18 dBFS. It matters because the tools on a strip, such as a compressor or saturation, react to how loud the sound coming into them is.
+
+On this Mixer each strip's fader is where its level is set. A good habit: put the Master at 0 dB, then bring every strip down by the same amount until the mix has its headroom. The balance between the parts stays as it was; only the overall level drops.
+"""
+
+[[step]]
+kind = "make"
+id = "staged"
+tool = "mixer"
+text = "Double-click the Master fader to put it at 0 dB, then lower every strip's fader by the same amount until the print peaks at −6 dBFS or under."
+start = { style = "rnb-2000s", seed = 5, bars = 8 }
+targets = ["peak-db:-6"]
+
+[[step]]
+kind = "read"
+text = """
+Look at the strips' meters as the loop plays. One part almost always reaches higher than the rest, and often it is the drums: their short hits are the loudest single moments in most loops, even when they do not sound the loudest overall.
+"""
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute before the second pass."
+
+[[step]]
+kind = "make"
+id = "more-room"
+tool = "mixer"
+text = "Give the same mix two decibels more room: every strip down by another 2 dB, until it peaks at −8 dBFS or under. At your fixed listening level it is a little quieter, and nothing else has changed."
+start = { style = "rnb-2000s", seed = 5, bars = 8 }
+targets = ["peak-db:-8"]
+
+[[step]]
+kind = "make"
+id = "highest"
+tool = "notebook"
+text = "Write which strip's meter reached highest, and why you think it did."
+targets = ["words:12"]

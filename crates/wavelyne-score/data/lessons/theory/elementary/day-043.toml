@@ -1,0 +1,79 @@
+day = 43
+title = "Minor keys: the relative minor"
+minutes = 25
+gate = "a-minor-scale"
+
+[[step]]
+kind = "review"
+item = "day-042/review-42"
+text = "Warm up: the falling bass in D."
+
+[[step]]
+kind = "read"
+text = """
+Play the white keys from A up to A and you hear a **minor** scale: A minor. It has exactly the same notes as C major — only the home has moved. A minor is the **relative minor** of C major, and C major is A minor's **relative major**. Every major key has one, and it's always on the major key's 6.
+
+The **natural minor** scale's recipe is W H W W H W W. The half step comes second, so the third above home is minor — and so is the home chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-minor-scale"
+text = "A natural minor, up and down. White keys only, but A is home: start there, end there, and hear it as the place to rest."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-scale"
+text = "E natural minor: the relative minor of G major, so it has G's one sharp, F♯."
+
+[[step]]
+kind = "read"
+text = """
+In a minor key the home chord is the minor chord on its own first note: A minor. The key's chords are the same seven as C major's, but heard from A: A minor, B diminished, C, D minor, E minor, F, G — and A minor again.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-home"
+text = "The seven triads from A: minor, diminished, major, minor, minor, major, major, then home. C major's chords, starting on A."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch and breathe out slowly."
+
+[[step]]
+kind = "ask"
+exercise = "minor-echo"
+text = "Short tunes in A minor, each ending home on A. Listen, then play each one back."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-scale"
+text = "A minor in time. Lean a little on the last A: that's home now."
+
+[[step]]
+kind = "read"
+text = """
+Same notes, different home. Tomorrow: how a Nashville chart numbers a song in a minor key.
+"""
+
+[[exercise]]
+id = "a-minor-scale"
+tempo = 66
+scale = { key = "A", mode = "natural-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "e-minor-scale"
+tempo = 66
+scale = { key = "E", mode = "natural-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "minor-home"
+tempo = 63
+meter = [4, 4]
+right = "A3+C4+E4 h 1+3+5, B3+D4+F4 h 1+3+5 | C4+E4+G4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+B4 h 1+3+5, F4+A4+C5 h 1+3+5 | G4+B4+D5 h 1+3+5, A4+C5+E5 h 1+3+5"
+
+[[exercise]]
+id = "minor-echo"
+tempo = 72
+ear = { kind = "melody", key = "Am", bars = 2, span = 5, lengths = ["q", "h"], seed = 43, count = 4 }

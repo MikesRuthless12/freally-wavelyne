@@ -1,0 +1,56 @@
+day = 1093
+title = "The B section: a change of character"
+minutes = 25
+gate = "wg-br"
+
+[[step]]
+kind = "timed"
+exercise = "f1093"
+text = "Warm up: F major, two octaves hands together, staccato."
+
+[[step]]
+kind = "read"
+text = """
+The B section is everything A is not: F major instead of D minor, short notes instead of long ones, a dance instead of a song. Play it **staccato** — short and bright — with an accent on beat three of its first, second, fifth and sixth bars.
+
+A strong contrast makes the return of A all the more beautiful.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wg-br"
+text = "The B section, right hand: short and bright."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "wg-br"
+text = "In time, the accents clear."
+
+[[step]]
+kind = "try"
+exercise = "wg-bl"
+text = "The B section's left hand: bass and chord, all short."
+
+[[exercise]]
+id = "f1093"
+tempo = 92
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "wg-br"
+tempo = 72
+meter = [4, 4]
+right = "C5 e, A4 e, C5 e, F5 e, A5 q >, F5 q | G5 e, E5 e, C5 e, E5 e, Bb5 q >, G5 q | A5 e, F5 e, C5 e, F5 e, A5 e, C6 e, A5 q | Bb5 e, F5 e, D5 e, F5 e, E5 e, G5 e, Bb5 q | F5 e, D5 e, A4 e, D5 e, F5 q >, A5 q | D6 e, Bb5 e, F5 e, Bb5 e, D6 q >, Bb5 q | Bb5 e, G5 e, D5 e, G5 e, Bb5 q, G5 q | A5 e, G5 e, E5 e, C#5 e, A4 q, r q"
+check = { window = 70, touch = "staccato" }
+
+[[exercise]]
+id = "wg-bl"
+tempo = 72
+meter = [4, 4]
+left = "F2 q, F3+A3 q, C3 q, F3+A3 q | C3 q, E3+Bb3 q, G2 q, E3+Bb3 q | F2 q, F3+A3 q, C3 q, F3+A3 q | Bb2 q, D3+F3 q, C3 q, E3+Bb3 q | D3 q, F3+A3 q, A2 q, F3+A3 q | Bb2 q, D3+F3 q, F2 q, D3+F3 q | G2 q, G3+Bb3 q, D3 q, G3+Bb3 q | A2 q, C#3+G3 q, A1 q, r q"
+check = { window = 70, touch = "staccato" }

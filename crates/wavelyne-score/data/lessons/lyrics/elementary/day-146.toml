@@ -1,0 +1,46 @@
+day = 146
+title = "Through the whole song"
+minutes = 30
+gate = "polish"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a church bell on a Sunday morning. The first stroke over the rooftops, the pigeons lifting, who is walking towards it and who is turning over in bed."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Today is a sound pass over the whole of Lyric fifteen, the kind you have done on single sections, now from the first word to the last.
+
+Three things to listen for. Stressed syllables on strong spots: beat one or three, a long note, a high note. Open vowels on the long notes, where a singer will sit. Small words (*the*, *of*, *to*, *and*) kept off the peaks.
+
+**grade:syllables** asks that at least eight in ten sung lines fill their bars' notes, or leave at most two free, and that no word is split by a rest.
+"""
+
+[[step]]
+kind = "make"
+id = "polish"
+tool = "lyrics"
+minutes = 14
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and make a sound pass over every section in order, fixing what the check names and anything your ear catches."
+targets = ["stress:90", "grade:syllables", "fits"]
+
+[[step]]
+kind = "break"
+text = "Hum one long note for as long as is comfortable, then breathe normally and stretch."
+
+[[step]]
+kind = "read"
+text = "Play the song once more, listening only to the long notes. Each should carry a word worth holding."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Sound pass*. One line: the long note you changed, and the word it carries now."
+targets = ["words:12"]

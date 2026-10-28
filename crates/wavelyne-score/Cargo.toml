@@ -1,0 +1,59 @@
+[package]
+name = "wavelyne-score"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The lessons and the planners: the hands, the frets, the drums and their sticking, the song, the lesson engine and its fifteen courses, the listening DSP, the grade, the lyrics, the classics, SMF and import. No plugin or GUI types, no network, no AI/ML, no generator."
+
+# ⛔ **Imported from Freally Handscore's `core/`** (`handscore-core`, `v0.15.0`,
+# commit `7949472`, taken from git rather than the working tree) in Phase M1
+# (TASK-315). Wired to nothing yet: M2–M5 bring its page, its stage and its
+# lessons.
+#
+# ⛔⛔ **NO GENERATOR CAME WITH IT** (owner, 2026-10-28: *"keep the generators
+# out of Wavelyne"*; MIDI Master ships with Wavelyne as its generator). Left
+# out of the import: `generate` (the four-part loop), `roster` (MIDI Master's
+# style dataset, compiled in), `dream` (Re-Dream), the Song view's song
+# generation (`song::{generate, generate_section, reroll_section, forms}`), and
+# the `build.rs` that staged the dataset. What the lessons and the planners
+# still needed of `generate` — the four parts' engine names and lanes, folding
+# onto the keyboard, numbering — is `parts` now. `src/lib.rs` says module by
+# module what stayed and why.
+
+[dependencies]
+# MIDI Master's shared engine, at the workspace's one shared tag: the pattern and
+# song types (`engine::pattern`), the SMF reader and writer, theory, the
+# 808 slides, and the melody check's novelty table. ⛔ **Not its generators**:
+# nothing here calls `engine::compose`, `engine::generators` or
+# `engine::dataset`, and no dataset is compiled in.
+engine = { workspace = true }
+# The real instruments' identities (`Instrument::GrandPiano` …), their audition
+# notes and the drum machines a song's drums play on.
+freally-library = { workspace = true }
+# The lesson Days, the classics and CMUdict are compiled in: nothing here can
+# rely on an install layout.
+include_dir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The lesson Days (`data/lessons/<course>/<section>/day-NNN.toml`).
+toml = { workspace = true }
+ts-rs = { workspace = true }
+# An imported drum file read as it came, every note row kept, and the MIDI files
+# the drag and Export write read back in `tests/smf.rs` — the engine's own
+# reader, already in the tree.
+midly = "0.5.3"
+
+[dev-dependencies]
+# The listening fixtures, synthesized from their recipes, never recorded.
+wavelyne-listensynth = { path = "../../tools/listensynth" }
+
+# ⚠ **`unsafe` stays forbidden** (`#![forbid(unsafe_code)]` in `src/lib.rs`):
+# Handscore said it with `[lints.rust] unsafe_code = "forbid"`, which cannot sit
+# beside `workspace = true`, and the workspace's lints are the ones a new member
+# may not opt out of.
+[lints]
+workspace = true

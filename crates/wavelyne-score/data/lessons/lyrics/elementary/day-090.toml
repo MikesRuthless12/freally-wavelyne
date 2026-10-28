@@ -1,0 +1,32 @@
+day = 90
+title = "Last pass on clichés"
+minutes = 30
+gate = "swap"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a vending machine. The hum, the glow, the coil turning, the thud of the can, the coin that keeps coming back."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Stories have their own stock phrases, and they creep in at the joints, where one scene hands over to the next: *as time went by*, *little did she know*, *in the blink of an eye*, *and the rest is history*. Each one stands in for something that actually happened.
+
+The fix is the same as ever: replace the phrase with the specific thing. Not *as time went by* but *three Christmases*; not *little did she know* but what she didn't know.
+"""
+
+[[step]]
+kind = "make"
+id = "swap"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and save a named version. Run the scan over the whole story and swap every stock phrase it finds — and any joint phrase like those above — for the specific thing. Mark any you keep on purpose as intended."
+targets = ["cliches:0", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Read the joins between the Verses aloud. Each should tell the listener exactly how far the story has moved, in words only this story could use."

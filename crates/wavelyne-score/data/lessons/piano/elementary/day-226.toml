@@ -1,0 +1,55 @@
+day = 226
+title = "A major"
+minutes = 25
+gate = "a-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-225/d-scale-rh"
+text = "Warm up: D major."
+
+[[step]]
+kind = "read"
+text = """
+**A major** has three sharps: F♯, C♯ and G♯ — and C major's fingering again. Right hand: C♯ is finger 3, F♯ is 3, G♯ is 4. Left hand: C♯ is 3, F♯ is 3, G♯ is 2.
+
+The three black keys make a clear shape: one in the right hand's first group of three (A, B, C♯), two in its second (D, E, F♯, G♯, A).
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-scale-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "a-scale-rh"
+text = "A major, one octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "a-scale-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "a-scale-rh"
+text = "Right hand on the ladder."
+
+[[exercise]]
+id = "a-scale-rh"
+tempo = 56
+scale = { key = "A", mode = "major", octaves = 1, hand = "right", length = "e" }
+ladder = { from = 52, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "a-scale-lh"
+tempo = 56
+scale = { key = "A", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }

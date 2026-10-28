@@ -1,0 +1,48 @@
+day = 136
+title = "The hook comes back"
+minutes = 30
+gate = "post-chorus"
+
+[[step]]
+kind = "make"
+id = "chants"
+tool = "notebook"
+minutes = 4
+text = "Six chants of two or three words that a crowd could shout back. One word repeated counts."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+In pop, the hook doesn't wait to be asked twice. Many songs add a **post-chorus**: a short section straight after the chorus with one small repeated idea — a word, a chant, a figure. Handscore has no post-chorus kind of section, so use a Hook section and rename it *Post-chorus*.
+
+Two hit-readiness checks read the hook. **Hook returns** asks for the hook three times in the song; twice is half. **Hook strength** asks for a figure that repeats — half or more of the first chorus's bars share a rhythm with another of its bars — and a lift: the hook's top note at least as high as anything else in the melody.
+"""
+
+[[step]]
+kind = "make"
+id = "post-chorus"
+tool = "song"
+minutes = 10
+text = "Insert a four-bar Hook section after each chorus, rename it Post-chorus, and record a short figure into its melody that repeats bar after bar."
+targets = ["grade:hookReturns", "grade:hookStrength", "fours"]
+
+[[step]]
+kind = "read"
+text = """
+**Fours** checks that every section is a multiple of four bars. Pop is built in four-bar blocks, and a stray five-bar section is usually an accident; if one is on purpose, mark it intended.
+
+If hook strength misses on its figure, the first chorus changes rhythm every bar. Give two of its bars the same rhythm — the same notes can change pitch — and the chorus starts to sound like something you could whistle.
+"""
+
+[[step]]
+kind = "make"
+id = "post-words"
+tool = "lyrics"
+minutes = 6
+text = "Give each post-chorus one chant from your list, repeated. If you'd rather it carried no words at all, mark these intended."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *post-chorus* and play from the first chorus through the first post-chorus."

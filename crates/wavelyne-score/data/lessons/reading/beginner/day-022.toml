@@ -1,0 +1,78 @@
+day = 22
+title = "Keep going"
+minutes = 25
+gate = "drop-piece"
+
+[[step]]
+kind = "review"
+item = "day-021/three-week-piece"
+text = "Warm up: yesterday's performance piece."
+
+[[step]]
+kind = "read"
+text = """
+The sight-reader's first rule: **keep going**. A wrong note lasts a moment and is gone. A stop breaks the music, and listeners remember it.
+
+So when something slips, let it go and land on the next beat. Rhythm and the steady beat come first; the right notes come second.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drop-piece"
+text = "Hear the piece once through first."
+
+[[step]]
+kind = "timed"
+exercise = "drop-piece"
+text = "Now play it. Somewhere the music will stop on you: come straight back in at the next bar line, as if nothing happened."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and take a slow breath."
+
+[[step]]
+kind = "read"
+text = """
+The second habit: **eyes ahead**. While one note sounds, your eyes are already on the next. Try it today by thinking "next" each time you play — and moving your eyes on as you do.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "The look first. Then play, eyes always one note ahead, and never stop."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Again: if a note slips, the next beat is where you land."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "One more. Steady, eyes ahead, all the way to the end."
+
+[[exercise]]
+id = "drop-piece"
+tempo = 66
+meter = [3, 4]
+drop = true
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 h 4, B4 q 3 | A4 q 2, B4 q 3, C5 q 4 | B4 h. 3 | D5 q 5, C5 q 4, B4 q 3 | A4 h 2, B4 q 3 | A4 q 2, G4 q 1, A4 q 2 | G4 h. 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 221 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 222 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 66
+sight = { seed = 223 }
+check = { notes = 0.8, window = 150 }

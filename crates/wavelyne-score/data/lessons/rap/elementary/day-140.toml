@@ -1,0 +1,46 @@
+day = 140
+title = "Review: the rage song and its breakdown"
+minutes = 30
+review = true
+gate = "rage-final"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you shaped a song around a breakdown: bursts and chants in the verses, a shouted hook, parts taken away for the Bridge, the Bridge's own words and flow, and a last hook changed to land harder. Today: the drills, the whole song, and its energy as a picture.
+"""
+
+[[step]]
+kind = "review"
+item = "day-134/bursts"
+text = "Bursts and space."
+
+[[step]]
+kind = "review"
+item = "day-110/threes-on-four"
+text = "Threes against four, from the trap song — still in your hand?"
+
+[[step]]
+kind = "make"
+id = "rage-final"
+tool = "flow"
+text = "Play the rage song from the top and fix one thing the Check finds, or mark it intended."
+start = { style = "rage", seed = 134, song = true }
+targets = ["form:verse-chorus-bridge", "parts:bridge:2", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+Read the energy readout from the first section to the last and write the numbers down in order. Together they draw the song's shape: where it rises, where it falls, and how far it drops at the Bridge before the last Hook climbs out of it.
+"""
+
+[[step]]
+kind = "make"
+id = "energy-line"
+tool = "notebook"
+text = "Save a version called 'finished'. Write each section's name and its energy number, in order, one to a line."
+targets = ["items:8"]

@@ -1,0 +1,65 @@
+day = 824
+title = "Scales at ♩ = 100"
+minutes = 25
+gate = "sc824-ab"
+
+[[step]]
+kind = "review"
+item = "day-815/sc815-d"
+text = "Warm up: D major at ♩ = 96."
+
+[[step]]
+kind = "read"
+text = "The top of this stretch's ladder: ♩ = 100 in eighths. Four keys from the last months — E and A flat major, C sharp and F minor. At this speed, the hands must stay quiet: no bouncing elbows, no lifting wrists, the thumb already travelling before it's needed. Listen for evenness above everything."
+
+[[step]]
+kind = "timed"
+exercise = "sc824-e"
+text = "E major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc824-ab"
+text = "A flat major, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break. Shake your arms out."
+
+[[step]]
+kind = "timed"
+exercise = "sc824-csm"
+text = "C sharp harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc824-fm"
+text = "F harmonic minor, hands together."
+
+[[exercise]]
+id = "sc824-e"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc824-ab"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc824-csm"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc824-fm"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

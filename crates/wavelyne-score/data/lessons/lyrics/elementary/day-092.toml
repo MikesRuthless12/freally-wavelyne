@@ -1,0 +1,41 @@
+day = 92
+title = "Structure that feels"
+minutes = 30
+gate = "restless"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write a feeling you know well as if it were weather — its temperature, its light, its wind, what it does to the streets — without naming the feeling once."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A lyric's shape carries feeling before a single word is understood. Line count, line length, rhyme type, rhyme scheme, where the phrases start: you've met each of these on its own. This week they work together.
+
+A restless feeling suits a restless shape: an odd number of lines, lengths that don't match, open rhymes that never quite close. A settled feeling suits even lines, matched lengths and closed rhymes. When the shape and the meaning agree, the listener feels it without knowing why. That agreement between words, music and feeling is called **prosody**.
+
+This week begins Lyric ten: a song whose verses are restless and whose chorus lands.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Five lines: the feeling at the heart of Lyric ten, then your choice for each of the four levers — how many lines, how long, which rhymes, where the phrases start."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "restless"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 92, song = true }
+text = "Start a new song from today's example — this is Lyric ten. Write Verse 1 in seven lines, an odd count, of uneven lengths, rhyming openly so nothing quite settles."
+targets = ["lines:verse:7", "rhyme:assonance", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse. Its eighth bar has no words: listen to that empty bar as part of the shape, a space where the listener expects a line and doesn't get one."

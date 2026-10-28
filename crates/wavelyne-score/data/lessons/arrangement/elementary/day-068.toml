@@ -1,0 +1,46 @@
+day = 68
+title = "Solo, then bridge"
+minutes = 30
+gate = "solo"
+
+[[step]]
+kind = "read"
+text = """
+Rock songs often save two sections for late in the song: a **solo** and a **bridge**. The rock solo usually plays at full strength: the whole band pushes behind it, and the lead line takes the voice's place. Then the bridge drops away, and the last hook comes back, often twice.
+
+That makes a different curve from the country song's: the solo is a peak, not a rest, and the dip comes after it.
+"""
+
+[[step]]
+kind = "make"
+id = "solo"
+tool = "song"
+text = "Carry on with your rock song: insert an 8-bar Bridge after the second hook, name it 'Solo', paste the hook's clips in, switch the Melody off and record a take of your own solo into the Counter. Check looks for a bridge, and a part sitting out between two sections it plays in."
+start = { style = "rock", seed = 64, song = true }
+minutes = 12
+targets = ["has:bridge", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands after playing."
+
+[[step]]
+kind = "read"
+text = """
+Now the dip. If the song has a bridge after the solo, strip it back; if not, insert an 8-bar bridge between the solo and the last hook with only two or three parts. Then Duplicate the last hook, so the song ends on two.
+"""
+
+[[step]]
+kind = "make"
+id = "dip"
+tool = "song"
+text = "Give the song its dip after the solo with a stripped bridge, and double the last hook with Duplicate. Check counts the hooks: three or more passes."
+minutes = 8
+targets = ["grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Solo and bridge'. Write the last five sections in order with their readouts, one per line."
+targets = ["items:5"]

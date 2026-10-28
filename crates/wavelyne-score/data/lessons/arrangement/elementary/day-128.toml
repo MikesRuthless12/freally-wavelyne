@@ -1,0 +1,46 @@
+day = 128
+title = "Repetition as tension"
+minutes = 30
+gate = "stretch"
+
+[[step]]
+kind = "read"
+text = """
+Hold a groove long enough and the listener starts waiting for it to change. That waiting is **tension**, and techno builds whole tracks from it. The craft is in the small moves: every eight bars, add one thing or take one away, and never both at once.
+
+Today you shape a 32-bar stretch: four 8-bar sections, each one move away from the last.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your techno track. Play verse 1 into the first hook and count how many bars pass before anything changes."
+start = { style = "techno", seed = 127, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "stretch"
+tool = "song"
+text = "Split verse 1 and the first hook into two 8-bar sections each (resize, then Duplicate), and make each of the four differ from the one before by a single part switched on or off, or one new take on a unique clip. Check wants every section a multiple of four bars, and eight sections or more."
+minutes = 12
+targets = ["fours", "sections:8"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Play the 32 bars from the top. Each turn should be small enough that the groove survives, and clear enough that you hear it happen. If a turn passes unnoticed, make it a little bolder; if it jolts you out of the groove, make it gentler.
+"""
+
+[[step]]
+kind = "make"
+id = "changes"
+tool = "notebook"
+text = "List the four sections of the stretch, one per line, each with the one thing that changes as it starts."
+targets = ["items:4"]

@@ -1,0 +1,82 @@
+day = 40
+title = "Walking down the scale: ballad lines"
+minutes = 25
+gate = "stepwise-ballad"
+
+[[step]]
+kind = "review"
+item = "day-039/read-in-f"
+text = "Warm up: the line in F, from the staff."
+
+[[step]]
+kind = "read"
+text = """
+The bass doesn't have to play the root of every chord. Sometimes the most beautiful line is one that **walks down the scale**, a step at a time, while the chords change above it. Under some chords that means playing a note other than the root, and the chord takes on a new colour.
+
+The oldest example is a three-hundred-year-old **ground bass**, a line that repeats under everything else: D, A, B, F#, G, D, G, A. Today in D, with open strings and the second position.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "canon-bass"
+view = "front"
+text = "The old ground bass, two notes to a bar."
+
+[[step]]
+kind = "timed"
+exercise = "canon-bass"
+text = "In time. Let each half note sing its full length."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now a ballad line that walks straight down the D major scale: **D, C#, B, A, G, F#, E**, then A, and a walk back up to D. A bar each, in the rhythm “**one (two) and three**”: a dotted quarter, an eighth, a half note.
+
+The hand starts in the third position and moves down to the second after C#. Keep every note smooth, joined to the next: in a ballad the bass sings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stepwise-ballad"
+view = "front"
+text = "A ballad line walking down the scale."
+
+[[step]]
+kind = "timed"
+exercise = "stepwise-ballad"
+text = "In time, a little faster each time you pass, but never hurried."
+
+[[step]]
+kind = "perform"
+exercise = "stepwise-ballad"
+text = "One take, singing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 40: lines that walk down the scale. Tomorrow, octaves again, faster, for the dance floor.
+"""
+
+[[exercise]]
+id = "canon-bass"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "2:0 h, 3:0 h | 3:2 h 1, 4:2 h 1 | 4:3 h 2, 2:0 h | 4:3 h 2, 3:0 h | 2:0 h, 3:0 h | 3:2 h 1, 4:2 h 1 | 4:3 h 2, 2:0 h | 4:3 h 2, 3:0 h | 2:0 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "stepwise-ballad"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 64, to = 84, step = 4 }
+bass = "3:5 q., 3:5 e, 3:5 h | 3:4 q., 3:4 e, 3:4 h | 3:2 q., 3:2 e, 3:2 h | 3:0 q., 3:0 e, 3:0 h | 4:3 q., 4:3 e, 4:3 h | 4:2 q., 4:2 e, 4:2 h | 4:0 q., 4:0 e, 4:0 h | 3:0 q., 3:0 e, 3:2 q, 3:4 q | 3:5 w"
+check = { window = 120 }

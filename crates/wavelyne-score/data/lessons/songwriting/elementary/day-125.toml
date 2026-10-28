@@ -1,0 +1,46 @@
+day = 125
+title = "Close-up, then wide"
+minutes = 30
+gate = "zoom"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 5
+text = "Five minutes on one object from your verses: its weight, its colour, its sound, its smell, where it has been."
+targets = ["words:60"]
+
+[[step]]
+kind = "read"
+text = """
+Strong verses move between the **close-up** and the **wide shot**. A close-up is one detail you could photograph: *a ring of tea on the table*. A wide shot steps back and says something about it: *nobody's sat here since you left*. The detail earns the statement; the statement tells us why the detail matters.
+
+Try a pattern: lines 1 and 3 close up, lines 2 and 4 wide, and lines 2 and 4 rhyming. That rhyme scheme is **XAXA** — the A lines rhyme with each other, the X lines rhyme with nothing. The chorus, when it comes, is the widest shot of all.
+"""
+
+[[step]]
+kind = "make"
+id = "zoom"
+tool = "lyrics"
+minutes = 10
+text = "Rewrite verse 1 with lines 1 and 3 as close-ups and lines 2 and 4 as wide shots that rhyme. Keep the person and the place."
+targets = ["scheme:verse:XAXA", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+The lane colours each line end by its rhyme and labels the verse with its scheme. If it reads XAXX, the dictionary doesn't hear lines 2 and 4 as a rhyme. Try a word with the same vowel sound even if its last consonant differs: *road* and *home* share a vowel, and a loose rhyme like that still counts in the scheme.
+"""
+
+[[step]]
+kind = "make"
+id = "zoom-two"
+tool = "lyrics"
+minutes = 6
+text = "Give verse 2 the same pattern: close, wide, close, wide."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *close-ups* and play both verses. Notice which lines you can picture."

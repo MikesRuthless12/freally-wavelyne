@@ -1,0 +1,58 @@
+day = 635
+title = "Barcarolle: a cloud passes"
+minutes = 25
+gate = "barc-9-12"
+
+[[step]]
+kind = "review"
+item = "day-634/barc-1-8"
+text = "Warm up: the first half."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–12 cloud over into **F minor**, the relative minor of A♭. Bar 12's chord is C major, with an E♮: it sounds as if the music will stay in F minor — and then bar 13 slips quietly home to A♭.
+
+Let the minor bars be a little softer and more inward.
+"""
+
+[[step]]
+kind = "try"
+exercise = "barc-9-12-rh"
+text = "Bars 9–12, right hand."
+
+[[step]]
+kind = "try"
+exercise = "barc-9-12-lh"
+text = "Bars 9–12, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-9-12"
+text = "Bars 9–12, both hands."
+
+[[exercise]]
+id = "barc-9-12-rh"
+tempo = 60
+meter = [6, 8]
+right = "C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "barc-9-12-lh"
+tempo = 60
+meter = [6, 8]
+left = "F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "barc-9-12"
+tempo = 56
+meter = [6, 8]
+right = "C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e"
+left = "F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1"
+check = { window = 75, balance = 8, pedal = "legato" }

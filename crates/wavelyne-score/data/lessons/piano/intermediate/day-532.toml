@@ -1,0 +1,47 @@
+day = 532
+title = "Review: a programme"
+minutes = 25
+review = true
+gate = "pc-532"
+
+[[step]]
+kind = "read"
+text = "Review Day: the newest keys at speed, a reading, the two dances — and Pachelbel's Canon as a performance."
+
+[[step]]
+kind = "review"
+item = "day-528/eb-72"
+text = "E♭ major at ♩ = 72."
+
+[[step]]
+kind = "review"
+item = "day-529/read529a"
+text = "Pairs in F."
+
+[[step]]
+kind = "review"
+item = "day-526/lm-526"
+text = "Lamplight Minuet."
+
+[[step]]
+kind = "review"
+item = "day-524/ts-524p"
+text = "Tiptoe Serenade."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "pc-532"
+text = "Pachelbel's Canon: calm, then flowing and growing to bar 7, then easing home."
+
+[[exercise]]
+id = "pc-532"
+tempo = 66
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "both"
+rit = 1
+check = { balance = 10, pedal = "legato" }

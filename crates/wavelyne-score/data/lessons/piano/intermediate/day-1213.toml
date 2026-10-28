@@ -1,0 +1,71 @@
+day = 1213
+title = "Sixteenths at sixty"
+minutes = 30
+gate = "c-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-1212/open-quick"
+text = "Quicksilver's opening."
+
+[[step]]
+kind = "read"
+text = """
+Sixteenths at ♩ = 60 are four notes to every beat — the same speed as eighths at ♩ = 120. Thinking in sixteenths helps: the beat is slower and calmer, and each beat holds one smooth group of four.
+
+Group the notes in fours in your head, with the faintest lean on the first of each group. Today the bursts warm up the speed, then two scales run in sixteenths.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "burst-ht"
+text = "The bursts in C, hands together, from ♩ = 68."
+
+[[step]]
+kind = "timed"
+exercise = "c-sixteenths"
+text = "C major in sixteenths, hands together, from ♩ = 52."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g-sixteenths"
+text = "G major in sixteenths, from ♩ = 52."
+
+[[step]]
+kind = "perform"
+exercise = "read1213"
+text = "Sight-reading in six-eight: F sharp major — six sharps, so name them before you start."
+
+[[exercise]]
+id = "burst-ht"
+tempo = 68
+meter = [4, 4]
+ladder = { from = 68, to = 76, step = 4 }
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 1, G4 q 2, G4 s 2, A4 s 3, B4 s 4, C5 s 1, D5 q 2 | D5 s 2, E5 s 3, F5 s 1, G5 s 2, A5 q 3, A5 s 3, B5 s 4, C6 s 5, B5 s 4, A5 q 3 | A5 s 3, G5 s 2, F5 s 1, E5 s 3, D5 q 2, D5 s 2, C5 s 1, B4 s 4, A4 s 3, G4 q 2 | G4 s 2, F4 s 1, E4 s 3, D4 s 2, C4 h 1, r q"
+left = "C2 s 5, D2 s 4, E2 s 3, F2 s 2, G2 q 1, G2 s 1, A2 s 3, B2 s 2, C3 s 1, D3 q 4 | D3 s 4, E3 s 3, F3 s 2, G3 s 1, A3 q 3, A3 s 3, B3 s 2, C4 s 1, B3 s 2, A3 q 3 | A3 s 3, G3 s 1, F3 s 2, E3 s 3, D3 q 4, D3 s 4, C3 s 1, B2 s 2, A2 s 3, G2 q 1 | G2 s 1, F2 s 2, E2 s 3, D2 s 4, C2 h 5, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "c-sixteenths"
+tempo = 52
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "g-sixteenths"
+tempo = 52
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1213"
+tempo = 60
+meter = [6, 8]
+read = { hand = "both", position = "F#", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 12131, marks = true }
+check = { window = 90 }

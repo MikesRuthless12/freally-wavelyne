@@ -1,0 +1,71 @@
+day = 823
+title = "Sevenths that lead to minor keys"
+minutes = 25
+gate = "d7-823-e"
+
+[[step]]
+kind = "review"
+item = "day-811/d7-811-d"
+text = "Warm up: the D seventh, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A minor key borrows its dominant seventh from the harmonic minor, with the raised seventh note. So A minor's dominant is E seventh, with G sharp; E minor's is B seventh, with D sharp; F minor's is C seventh, with E natural; C sharp minor's is G sharp seventh, with B sharp — the white key C.
+
+You've met two of these in the sonatina: E seventh in the exposition, B seventh in the development. Today, all four as arpeggios. Play each, then hear in your head the minor chord it leads to.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d7-823-e"
+text = "The E seventh, two octaves, right hand. It leads to A minor."
+
+[[step]]
+kind = "try"
+exercise = "d7-823-b"
+text = "The B seventh, two octaves, left hand. It leads to E minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "d7-823-c"
+text = "The C seventh, hands together, one octave. It leads to F minor."
+
+[[step]]
+kind = "try"
+exercise = "d7-823-gs"
+text = "The G sharp seventh, right hand. It leads to C sharp minor."
+
+[[step]]
+kind = "timed"
+exercise = "d7-823-e"
+text = "The E seventh in time, up the ladder."
+
+[[exercise]]
+id = "d7-823-e"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+arpeggio = { key = "E", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 55, touch = "legato" }
+
+[[exercise]]
+id = "d7-823-b"
+tempo = 60
+arpeggio = { key = "B", mode = "major", octaves = 2, hand = "left", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "d7-823-c"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-823-gs"
+tempo = 56
+arpeggio = { key = "G#", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }

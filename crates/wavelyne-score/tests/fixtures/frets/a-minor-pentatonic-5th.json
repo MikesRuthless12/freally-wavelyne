@@ -1,0 +1,7 @@
+{
+  "about": "A minor pentatonic, the box at the 5th fret: index on the 5th fret, ring on the 7th, little finger on the 8th, no open string",
+  "instrument": "electricGuitar",
+  "style": "rock",
+  "slices": "45 48 50 52 55 57 60 62 64 67 69 72",
+  "want": "0:5:1 0:8:4 1:5:1 1:7:3 2:5:1 2:7:3 3:5:1 3:7:3 4:5:1 4:8:4 5:5:1 5:8:4"
+}

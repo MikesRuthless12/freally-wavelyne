@@ -1,0 +1,60 @@
+day = 50
+title = "Sixteenth notes"
+minutes = 20
+gate = "clap-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-049/int-all-up"
+text = "Warm up: all twelve intervals, upwards."
+
+[[step]]
+kind = "read"
+text = """
+A **sixteenth note** is a quarter of a beat: four of them fill one beat. They come in quick runs, a little flurry inside a single count. Say them *ta-ka-te-ka*, one syllable each.
+
+The beat doesn't speed up; the notes inside it just get smaller. Keep the beat steady in your body and let the four sixteenths fit inside it, like four quick footsteps between two heartbeats. Two sixteenths can also share a beat with an eighth — but that comes later.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sixteenth-taps"
+text = "Tap these bars slowly, saying ta-ka-te-ka for each run of four."
+
+[[step]]
+kind = "watch"
+exercise = "clap-sixteenths"
+memory = true
+text = "Listen for the quick runs of four."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sixteenths"
+text = "Tap each rhythm back: the runs even, the beat steady."
+
+[[step]]
+kind = "break"
+text = "Drum your fingertips lightly on your knee, four to each slow beat, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-up-b"
+text = "All twelve intervals again, upwards."
+
+[[exercise]]
+id = "sixteenth-taps"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "s s s s q h | q s s s s q q | e e s s s s h | s s s s s s s s h" }
+
+[[exercise]]
+id = "clap-sixteenths"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 501, count = 6, rhythms = ["s s s s q h", "q s s s s q q", "e e s s s s h", "s s s s s s s s h", "q q s s s s q", "h s s s s q"] }
+
+[[exercise]]
+id = "int-all-up-b"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 502, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "up", range = ["C3", "C5"] }

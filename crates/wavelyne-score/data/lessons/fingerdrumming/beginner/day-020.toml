@@ -1,0 +1,108 @@
+day = 20
+title = "Half-time and the big hit"
+minutes = 25
+gate = "thumb-feels"
+
+[[step]]
+kind = "review"
+item = "day-019/thumb-phrase"
+text = "Warm up with the thumb's kick phrase."
+
+[[step]]
+kind = "read"
+text = """
+Half-time comes back on the thumbs today: the kick on "one", the snare alone on "three", the hats unchanged above. With the thumb on the kick, your left index finger can stay right over the snare and wait for its one big moment in the bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-half"
+view = "top"
+text = "Half-time on three fingers."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-half"
+text = "In time, the snare right on “three”."
+
+[[step]]
+kind = "break"
+text = "Shake both hands out loosely, then rest them on your knees."
+
+[[step]]
+kind = "read"
+text = """
+Something new that the thumbs make possible: the **hit**. The kick, the snare and the crash all at the same moment, three fingers landing as one, and then silence. Bands use it to end a song or to punch a gap into one.
+
+The thumb, the left index and the right index all drop together, from the same small height. Then lift them and leave the silence alone, counting through it out loud.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "big-hit"
+text = "A bar of the beat, then the hit on “one” and silence."
+
+[[step]]
+kind = "try"
+exercise = "big-hit"
+text = "Wait mode: on the hit, the stage waits for all three pads."
+
+[[step]]
+kind = "timed"
+exercise = "big-hit"
+text = "In time: three fingers as one, then count the silence."
+
+[[step]]
+kind = "read"
+text = """
+The phrase puts it together: two bars of the beat with the crash on top, two of half-time, three more of the beat, and the hit to finish.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-feels"
+text = "Eight bars, ending on the hit."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-feels"
+text = "A little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-feels"
+text = "One take, and let the final hit ring into silence."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 20: half-time on the thumbs, and the big hit. Tomorrow is a review Day: accents, the crash and the thumbs.
+"""
+
+[[exercise]]
+id = "thumb-half"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x....... x......x", snare = "....x... ....x...", hat = "xxxxxxxx xxxxxxxx", sticking = "L1R2 R2 R2 R2 L2R2 R2 R2 R2  L1R2 R2 R2 R2 L2R2 R2 R2 L1R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "big-hit"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x.......", snare = "..x...x. x.......", hat = "xxxxxxxx ........", crash = "........ x.......", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1L2R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "thumb-feels"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x....... x......x x...x... x....x.. x...x..x x.......", snare = "..x...x. ..x...x. ....x... ....x... ..x...x. ..x...x. ..x...x. x.......", hat = ".xxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx ........", crash = "x....... ........ ........ ........ ........ ........ ........ x.......", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 R2 R2 L2R2 R2 R2 R2  L1R2 R2 R2 R2 L2R2 R2 R2 L1R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2  L1L2R2" }
+check = { window = 120 }

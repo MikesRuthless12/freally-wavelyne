@@ -1,0 +1,86 @@
+day = 33
+title = "The notes on the A string, and roots on two strings"
+minutes = 25
+gate = "cycle-roots"
+
+[[step]]
+kind = "review"
+item = "day-032/e-string-roots"
+text = "Warm up: Am, C, D and G on the E string."
+
+[[step]]
+kind = "read"
+text = """
+The A string works the same way, starting from A: **A** open, **B** fret 2, **C** fret 3, **D** fret 5, **E** fret 7, **F** fret 8, **G** fret 10, and **A** at fret 12.
+
+Notice the pattern between the two strings: the note at any fret on the A string is the note **five frets higher** on the E string. A at the E string's fret 5 is the open A; D at the A string's fret 5 is the note above A at the E string's fret 10.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-string-walk"
+view = "side"
+text = "Up the A string to the octave and back."
+
+[[step]]
+kind = "timed"
+exercise = "a-string-walk"
+text = "In time, naming the notes in your head."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and roll your shoulders back a few times."
+
+[[step]]
+kind = "read"
+text = """
+With roots on two strings the hand hardly needs to travel: most roots are within a few frets of each other. Today's progression goes round a cycle in A minor: **Am, Dm, G, C, F, Dm, E, Am**.
+
+Am at the E string's fret 5, Dm right across from it at the A string's fret 5; G and C at fret 3 on the E and A strings; F at the A string's fret 8; E at the A string's fret 7. Three roots, then the chord's **fifth** on beat four, one string up and two frets higher.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cycle-roots"
+view = "front"
+text = "Eight chords round the cycle, roots on two strings."
+
+[[step]]
+kind = "try"
+exercise = "cycle-roots"
+text = "Wait mode first: find the shortest move to each root."
+
+[[step]]
+kind = "timed"
+exercise = "cycle-roots"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cycle-roots"
+text = "One take round the cycle."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 33: the A string's notes, and roots found on two strings near one another. Tomorrow, root, fifth and octave anywhere on the neck.
+"""
+
+[[exercise]]
+id = "a-string-walk"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:0 q, 3:2 q, 3:3 q, 3:5 q | 3:7 q, 3:8 q, 3:10 q, 3:12 q | 3:12 q, 3:10 q, 3:8 q, 3:7 q | 3:5 q, 3:3 q, 3:2 q, 3:0 q | 3:0 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "cycle-roots"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "4:5 q, 4:5 q, 4:5 q, 3:7 q | 3:5 q, 3:5 q, 3:5 q, 2:7 q | 4:3 q, 4:3 q, 4:3 q, 3:5 q | 3:3 q, 3:3 q, 3:3 q, 2:5 q | 3:8 q, 3:8 q, 3:8 q, 2:10 q | 3:5 q, 3:5 q, 3:5 q, 2:7 q | 3:7 q, 3:7 q, 3:7 q, 2:9 q | 4:5 w"
+check = { window = 120 }

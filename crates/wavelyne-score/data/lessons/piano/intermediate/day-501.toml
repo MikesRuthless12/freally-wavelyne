@@ -1,0 +1,46 @@
+day = 501
+title = "Chromatic, hands together"
+minutes = 25
+gate = "chr-two-ht"
+
+[[step]]
+kind = "review"
+item = "day-500/c500-ts"
+text = "Warm up: Tiptoe Serenade."
+
+[[step]]
+kind = "read"
+text = "The chromatic scale with both hands, an octave apart. The 3s land together on every black key. On the white keys the right hand's 2s (on F and C) and the left hand's 2s (on E and B) come at different moments — that is the part to watch."
+
+[[step]]
+kind = "watch"
+exercise = "chr-two-ht"
+view = "top"
+slow = true
+text = "Watch slowly: the 3s together on the black keys, the 2s taking turns."
+
+[[step]]
+kind = "try"
+exercise = "chr-two-ht"
+text = "Both hands, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "chr-two-ht"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-499/pc-rh"
+text = "Pachelbel's Canon, the right hand's tune."
+
+[[exercise]]
+id = "chr-two-ht"
+tempo = 48
+scale = { key = "C", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 48, to = 60, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

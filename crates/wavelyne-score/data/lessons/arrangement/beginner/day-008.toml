@@ -1,0 +1,54 @@
+day = 8
+title = "Intros"
+minutes = 30
+gate = "intro-four"
+
+[[step]]
+kind = "read"
+text = """
+An intro has a small job: set the groove, the key and the mood, then get out of the way. There are three common kinds. The **instrumental hook**: the band plays the hook's music without the melody, so the listener half-knows the chorus before it arrives. The **groove alone**: the drums and bass, or the chords, on their own. The **cold start**: no intro at all, straight in on the melody.
+
+Lengths follow the genre. Pop intros are short, a few seconds. Hip-hop intros often run four to eight bars of beat. Club tracks open with sixteen bars or more, so a DJ has room to mix in.
+"""
+
+[[step]]
+kind = "make"
+id = "intro-four"
+tool = "song"
+text = "Carry on with this week's song and make a four-bar instrumental-hook intro: paste the hook's Chords and Counter clips into the intro, switch its Melody off, resize it to four bars and save it as 'Intro 4'. Check looks for an intro of four bars or fewer, with fewer parts than the hook."
+start = { style = "pop-2020s", seed = 4, song = true }
+minutes = 8
+targets = ["intro:4", "more-parts:hook:intro"]
+
+[[step]]
+kind = "make"
+id = "intro-long"
+tool = "song"
+text = "Now a DJ intro: lengthen the intro to sixteen bars, paste the hook's Drums clip in and let only the drums play, then save it as 'Intro 16'. Check measures every intro: each must be sixteen bars."
+targets = ["bars:intro:16"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and count ten slow breaths."
+
+[[step]]
+kind = "make"
+id = "intro-cold"
+tool = "song"
+text = "Last, the cold start: delete the intro so the song begins on verse 1's first note, and save it as 'Cold start'. Check looks for no intro at all, and for the grade's *A short intro*, which passes under about fifteen seconds."
+targets = ["intro:0", "grade:introLength"]
+
+[[step]]
+kind = "read"
+text = """
+Play the opening of each version. Each does something different to the first thirty seconds: the instrumental hook promises the chorus, the long groove settles the listener into the beat, the cold start grabs attention at once.
+
+Which suits a pop single, a hip-hop track, a club track? There's no single answer, but each genre has a habit, and now you can hear why.
+"""
+
+[[step]]
+kind = "make"
+id = "choose"
+tool = "notebook"
+text = "Write three lines: the intro you'd give a pop single, a hip-hop track and a club track, and why. Then set this song's intro the way you want it."
+targets = ["items:3"]

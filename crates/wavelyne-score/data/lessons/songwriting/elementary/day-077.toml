@@ -1,0 +1,45 @@
+day = 77
+title = "Review: two scenes and a chorus"
+minutes = 25
+review = true
+gate = "story-so-far"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Song 6 has a story map, an opening shot, a voice chosen from three, a chorus that turns, a second scene, and a tune that makes room for words. Today you hear the first half of the story as a listener would — once, from the top.
+"""
+
+[[step]]
+kind = "make"
+id = "story-so-far"
+tool = "lyrics"
+text = "Arrange Verse, Hook, Verse, Hook, and play it through once without stopping."
+minutes = 8
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["form:verse-chorus", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and don't look at the lyric for a minute."
+
+[[step]]
+kind = "make"
+id = "retell"
+tool = "notebook"
+text = "From the song alone, retell the story so far in three plain sentences."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "gap"
+tool = "notebook"
+text = "Now compare with your story map. One line: what a listener can't know yet that they need to."
+targets = ["items:1"]
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "Five titles for the bank, each one a place."
+targets = ["items:5"]

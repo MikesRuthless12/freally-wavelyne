@@ -1,0 +1,97 @@
+day = 43
+title = "Ghost notes"
+minutes = 25
+gate = "ghost-on-the-a"
+
+[[step]]
+kind = "review"
+item = "day-041/boom-bap"
+text = "Warm up with boom-bap: swung hats and a laid-back snare."
+
+[[step]]
+kind = "read"
+text = """
+A **ghost note** is a snare hit played so softly it's felt more than heard: a little "tk" between the big backbeats. Ghost notes fill the gaps in a groove and give it a shuffle and a murmur underneath. Without them a beat can sound stiff; with them it starts to breathe.
+
+The sheet shows you which hits are ghosts, as it shows the accents. From today the check listens to both: every accent clearly louder than the plain hits, every ghost clearly softer. As with accents, you'll only hear the difference on a pad controller that feels how hard you strike.
+"""
+
+[[step]]
+kind = "read"
+text = """
+You now have three heights, and they all come from how far the finger falls, not how hard you push:
+
+- an **accent**: the finger rises two or three centimetres and drops;
+- a **plain hit**: about a centimetre, as you've played all along;
+- a **ghost note**: a few millimetres, barely lifting at all, the fingertip almost resting on the pad.
+
+Today's first exercise is the snare alone, all three heights in turn, with your left index.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-heights"
+view = "side"
+text = "From the side: high for the accents, middle for the plain hits, and hardly a lift for the ghosts."
+
+[[step]]
+kind = "try"
+exercise = "three-heights"
+text = "At your own pace. Make the ghost notes so soft you can barely hear them."
+
+[[step]]
+kind = "timed"
+exercise = "three-heights"
+text = "With the click. Accent, ghost, plain, ghost: three clearly different levels."
+
+[[step]]
+kind = "break"
+text = "Rest your left hand on your knee and let the fingers go completely slack for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the ghosts go into a groove. The backbeat on 2 and 4 is accented, and a ghost note falls on the "a" of 2 and the "a" of 4, the last sixteenth before beats 3 and 1. The hats and the kick stay plain.
+
+The ghost is a whisper before the next beat. If it comes out as loud as the hats, it isn't a ghost yet: lower the finger and let it fall from almost nothing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-on-the-a"
+text = "Four bars with the click on two and four. Listen closely for the ghosts: they're meant to be quiet."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-on-the-a"
+text = "Four bars, a little faster each time you pass. Loud backbeat, soft ghost, plain everything else."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-on-the-a"
+text = "One take, start to finish, all three heights in their places."
+
+[[step]]
+kind = "read"
+text = """
+That's the ghost note: the softest hit you play, and one of the most useful. Tomorrow a ghost that comes from the backbeat itself, on the bounce.
+"""
+
+[[exercise]]
+id = "three-heights"
+tempo = 70
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, snare = "X.g. x.g. X.g. x.g. | X.g. x.g. X.g. x.g.", sticking = "L2 L2 L2 L2 L2 L2 L2 L2  L2 L2 L2 L2 L2 L2 L2 L2" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "ghost-on-the-a"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x.", snare = ".... X..g .... X..g | .... X..g .... X..g | .... X..g .... X..g | .... X..g .... X..g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 R2 L2 L1R2 R2 L2R2 L1R2 L2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 R2 L2 L1R2 R2 L2R2 L1R2 L2" }
+check = { window = 100, accents = "written" }

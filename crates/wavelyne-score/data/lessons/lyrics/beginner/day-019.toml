@@ -1,0 +1,41 @@
+day = 19
+title = "Where the rhymes land"
+minutes = 30
+gate = "landing"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a puddle. What it reflects, the splash, the oil rainbow, the cold through a shoe, how long it lasts after the rain."
+targets = ["timer", "words:130"]
+
+[[step]]
+kind = "read"
+text = """
+A rhyme rings loudest on a stressed syllable sitting on a strong note, and the strongest note of a line is usually its last long one. So two things matter at once.
+
+Rhyme the stressed syllables. *WAIT-ing / GRAT-ing* is a rhyme the ear catches; *WAIT-ing / CALL-ing* matches only the weak *-ing*, and slips by.
+
+Land the rhyme on the strong note. If the melody puts the line's last word on a quick, weak note, the rhyme is lost. End the line on a word whose stressed syllable meets the line's last strong note.
+"""
+
+[[step]]
+kind = "make"
+id = "landing"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 19, song = true }
+text = "Start a new practice song from today's example. Write four lines under the first Hook in AABB, each rhyme on a stressed syllable that meets a strong note."
+targets = ["lines:hook:4", "scheme:hook:AABB", "stress:75", "fits"]
+
+[[step]]
+kind = "make"
+id = "landing-verse"
+tool = "lyrics"
+text = "Now four lines under the first Verse in ABAB, the rhymes landing the same way."
+targets = ["lines:verse:4", "scheme:verse:ABAB", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse into the Hook. Listen to where the rhymes ring: the alternating rhymes of the Verse keep you waiting a line; the couplets of the Hook pay off at once."

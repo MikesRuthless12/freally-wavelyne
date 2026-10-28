@@ -1,0 +1,79 @@
+day = 173
+title = "Latin funk slap"
+minutes = 25
+gate = "latin-slap"
+
+[[step]]
+kind = "review"
+item = "day-172/rock-slap"
+text = "Warm up: the rock slap groove."
+
+[[step]]
+kind = "read"
+text = """
+Latin funk crosses the Afro-Cuban feel of the tumbao (Day 109) with slap: the notes dance around the beat, landing on the “and”s, with a hole where you'd expect a note. Today's bar: the root and a ghost, the octave popped, a rest; the root on the “and” of two, a rest; the octave on the “and” of three; the root on four, and a pop leading on.
+
+The rests carry as much of the rhythm as the notes. Count the eighths out loud until the bar feels like a dance step.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "latin-slap-cell"
+view = "front"
+text = "The Latin funk figure on Am and D7."
+
+[[step]]
+kind = "timed"
+exercise = "latin-slap-cell"
+text = "In time. Every rest in its place."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Clap the rhythm while counting all the eighths."
+
+[[step]]
+kind = "read"
+text = """
+The groove: **Am, D7**, three times, then **E7** twice, and home to Am. On E7 the last pop is G#, a half step under A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "latin-slap"
+view = "front"
+text = "The Latin funk slap groove."
+
+[[step]]
+kind = "timed"
+exercise = "latin-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "latin-slap"
+text = "One take, dancing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 173: Latin funk. Tomorrow, a song that starts fingerstyle and breaks into slap.
+"""
+
+[[exercise]]
+id = "latin-slap-cell"
+tempo = 84
+meter = [4, 4]
+click = "all"
+picking = "slap"
+bass = "4:5 e T, 4:5 s x T, 2:7 s pop, r e, 4:5 e T, r e, 2:7 e pop, 4:5 e T, 2:5 e pop | 3:5 e T, 3:5 s x T, 1:7 s pop, r e, 3:5 e T, r e, 1:7 e pop, 3:5 e T, 1:5 e pop | 4:5 e T, 4:5 s x T, 2:7 s pop, r e, 4:5 e T, r e, 2:7 e pop, 4:5 e T, 2:5 e pop | 3:5 e T, 3:5 s x T, 1:7 s pop, r e, 3:5 e T, r e, 1:7 e pop, 3:5 e T, 1:5 e pop | 4:5 w T"
+check = { window = 80 }
+
+[[exercise]]
+id = "latin-slap"
+tempo = 92
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 84, to = 112, step = 4 }
+bass = "4:5 e T, 4:5 s x T, 2:7 s pop, r e, 4:5 e T, r e, 2:7 e pop, 4:5 e T, 2:5 e pop | 3:5 e T, 3:5 s x T, 1:7 s pop, r e, 3:5 e T, r e, 1:7 e pop, 3:5 e T, 1:5 e pop | 4:5 e T, 4:5 s x T, 2:7 s pop, r e, 4:5 e T, r e, 2:7 e pop, 4:5 e T, 2:5 e pop | 3:5 e T, 3:5 s x T, 1:7 s pop, r e, 3:5 e T, r e, 1:7 e pop, 3:5 e T, 1:5 e pop | 4:5 e T, 4:5 s x T, 2:7 s pop, r e, 4:5 e T, r e, 2:7 e pop, 4:5 e T, 2:5 e pop | 3:5 e T, 3:5 s x T, 1:7 s pop, r e, 3:5 e T, r e, 1:7 e pop, 3:5 e T, 1:5 e pop | 3:7 e T, 3:7 s x T, 1:9 s pop, r e, 3:7 e T, r e, 1:9 e pop, 3:7 e T, 2:6 e pop | 3:7 e T, 3:7 s x T, 1:9 s pop, r e, 3:7 e T, r e, 1:9 e pop, 3:7 e T, 2:6 e pop | 4:5 w T"
+check = { window = 80 }

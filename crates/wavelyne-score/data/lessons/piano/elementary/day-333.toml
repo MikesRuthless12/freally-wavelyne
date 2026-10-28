@@ -1,0 +1,52 @@
+day = 333
+title = "Für Elise"
+minutes = 25
+gate = "elise-a"
+
+[[step]]
+kind = "review"
+item = "day-332/night"
+text = "Warm up: Night Walk."
+
+[[step]]
+kind = "read"
+text = """
+Beethoven wrote **Für Elise** ("For Elise") in 1810, though it was only published long after his death. Its opening is perhaps the most famous piano music in the world.
+
+It's in 3/8 — three quick eighth beats a bar, felt as one — and it begins with a rocking figure on E and D♯. Keep the hand loose and close to the keys; the rocking comes from a gentle rotation of the forearm.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "elise"
+
+[[step]]
+kind = "try"
+exercise = "elise-a"
+text = "Bars 1–9, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "elise-a"
+text = "In time."
+
+[[exercise]]
+id = "elise-a"
+tempo = 56
+classic = "fur-elise"
+bars = [1, 9]
+hands = "right"
+ladder = { from = 50, to = 69, step = 4 }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "elise"
+tempo = 69
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+check = { window = 70, balance = 10, pedal = "legato" }

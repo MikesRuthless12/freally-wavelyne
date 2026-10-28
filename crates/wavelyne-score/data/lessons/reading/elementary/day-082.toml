@@ -1,0 +1,97 @@
+day = 82
+title = "Soft and loud"
+minutes = 25
+gate = "echo-tune"
+
+[[step]]
+kind = "review"
+item = "day-081/low-bass-drill"
+text = "Warm up: below the bass staff."
+
+[[step]]
+kind = "read"
+text = """
+Music isn't only which notes and when — it's how loud. Listen to this tune: it says each phrase twice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-tune"
+memory = true
+text = "Listen: each phrase strong, then answered softly, like an echo."
+
+[[step]]
+kind = "read"
+text = """
+How loud to play is written with Italian words, shortened to letters under the staff. **f** is *forte*: loud, strong. **p** is *piano*: soft, gentle — the same word the instrument is named after.
+
+A mark lasts until the next one. So when you see an f, everything is loud until a p arrives. In your look, the dynamics are part of the plan: find the first mark and every change.
+"""
+
+[[step]]
+kind = "try"
+exercise = "loud-phrase"
+text = "Play this phrase f: full, round tone — firm, never hard."
+
+[[step]]
+kind = "try"
+exercise = "soft-phrase"
+text = "The same phrase p: soft, but every note still sounding clearly."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang and shake out the tension."
+
+[[step]]
+kind = "try"
+exercise = "echo-tune"
+text = "The echo tune: each first phrase f, each answer p. Read the change before it arrives."
+
+[[step]]
+kind = "timed"
+exercise = "echo-tune"
+text = "In time, loud and soft clearly different."
+
+[[step]]
+kind = "perform"
+exercise = "marked-read"
+text = "Fresh reading with a dynamic printed at the start. Find it in your look, and play at that level throughout."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F."
+
+[[exercise]]
+id = "loud-phrase"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, C4 h 1"
+check = { soft_loud = "loud" }
+
+[[exercise]]
+id = "soft-phrase"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, C4 h 1"
+check = { soft_loud = "soft" }
+
+[[exercise]]
+id = "echo-tune"
+tempo = 72
+meter = [4, 4]
+right = "G4 q 5, E4 q 3, F4 q 4, D4 q 2 | E4 h 3, C4 h 1 | D4 q 2, F4 q 4, E4 q 3, G4 q 5 | C4 w 1 | G4 q 5, E4 q 3, F4 q 4, D4 q 2 | E4 h 3, C4 h 1 | D4 q 2, F4 q 4, E4 q 3, G4 q 5 | C4 w 1"
+left = "C3 w 5 | C3 w 5 | G3 w 1 | C3 w 5 | C3 w 5 | C3 w 5 | G3 w 1 | C3 w 5"
+check = { dynamics = "echo" }
+
+[[exercise]]
+id = "marked-read"
+tempo = 69
+read = { hand = "both", position = "G", bars = 4, lengths = ["q", "h"], seed = 823, marks = true }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 821 }
+check = { notes = 0.85, window = 100 }

@@ -1,0 +1,84 @@
+day = 47
+title = "Open hats in funk"
+minutes = 25
+gate = "funk-open-hat"
+
+[[step]]
+kind = "review"
+item = "day-025/open-hat-beat"
+text = "Warm up with the open hat on the “and” of four, from Day 25."
+
+[[step]]
+kind = "read"
+text = """
+The open hat is funk's exclamation mark. Opened on the **"and" of two** and the **"and" of four**, right after each backbeat, it makes a "crack-tsss" that pulls the groove forward; the foot shuts it again exactly on the next beat, as the stick plays the closed hat there.
+
+With the ghost notes still in, a lot happens around each backbeat: the snare cracks, the hat opens on the "and", a ghost slips in on the "a", and the foot closes the hat on the next number. Take it slowly first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-on-two-and-four"
+view = "side"
+text = "From the side: the left foot lifting on the “and” of two and four, and shutting on three and one."
+
+[[step]]
+kind = "try"
+exercise = "open-on-two-and-four"
+text = "Wait mode: open, ghost, close, one at a time."
+
+[[step]]
+kind = "timed"
+exercise = "open-on-two-and-four"
+text = "In time: “two-and”, open; “three”, shut."
+
+[[step]]
+kind = "break"
+text = "Stand up, flex both ankles a few times, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+The open hat can also go on the **"a" of four**, the very last sixteenth of the bar. There it's a short, quick splash of sound that throws the groove into the next "one", where the foot shuts it.
+
+Today's four bars use all three: the open hat on the "and" of four, then on the "and" of two and four, then a bar without it, then the quick open hat on the "a". The ghosts and the syncopated kick from yesterday carry on underneath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-open-hat"
+view = "front"
+text = "Four bars of funk, the open hat in a different place each time."
+
+[[step]]
+kind = "timed"
+exercise = "funk-open-hat"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "funk-open-hat"
+text = "One take, start to finish, every open hat shut right on the beat."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 47: open hats in funk, on the "and" and on the "a". Tomorrow, a groove where no two limbs ever play at once.
+"""
+
+[[exercise]]
+id = "open-on-two-and-four"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x... x.x. x... | x.x. x... x.x. x...", openhat = ".... ..x. .... ..x. | .... ..x. .... ..x.", snare = ".... X..g .... X..g | .... X..g .... X..g", kick = "x... .... x.x. .... | x... .... x.x. ...." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "funk-open-hat"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x... | x.x. x... x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", openhat = ".... .... .... ..x. | .... ..x. .... ..x. | .... .... .... .... | .... .... .... ...x", snare = ".... X..g .g.. X..g | .... X..g .... X..g | .... X..g .g.. X..g | .... X... .g.. X...", kick = "x... .... ..x. .... | x... .... x.x. .... | x... .... ..x. .... | x.x. ...x ..x. ...." }
+check = { window = 100, accents = "written" }

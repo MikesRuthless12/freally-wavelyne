@@ -1,0 +1,130 @@
+day = 122
+title = "The five-stroke roll"
+minutes = 25
+gate = "five-stroke-fill"
+
+[[step]]
+kind = "review"
+item = "day-121/rock-groove"
+text = "Warm up: the rock groove, the accents on the beat."
+
+[[step]]
+kind = "read"
+text = """
+The rolls in this section are built from double strokes, words first. The **five-stroke roll** is two doubles and an accented single: R R L L **R**. Say it as you count: “**one**-e-and-a **two**” — the four strokes of the doubles on the sixteenths of one beat, the accent landing on the next.
+
+Then from the other hand, so the rolls alternate: L L R R **L**. The doubles are soft and even; the accent comes from a higher stick and is clearly louder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-stroke"
+view = "front"
+slow = true
+text = "At half speed: R R L L and the accent, then L L R R and the accent. The kick on one and three, the hi-hat foot on two and four."
+
+[[step]]
+kind = "try"
+exercise = "five-stroke"
+text = "In Wait mode. Say the sticking as you play it."
+
+[[step]]
+kind = "timed"
+exercise = "five-stroke"
+text = "In time, the click on every beat. The accents clearly louder than the doubles."
+
+[[step]]
+kind = "read"
+text = """
+At speed, the doubles become **thirty-seconds**, twice as fast, and the five-stroke roll turns into what it's named for: a short, smooth roll that blooms into the accent. Here the doubles start on the “and” and the accent lands on the backbeat, two and four. Same strokes, twice as quick, so the tempo is slow.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-stroke-fast"
+view = "front"
+text = "Thirty-second doubles rolling into the accent on two and on four."
+
+[[step]]
+kind = "timed"
+exercise = "five-stroke-fast"
+text = "In time, faster as you pass. Let the sticks bounce for the second stroke of each pair."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, shake your hands out, and stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+In a fill: three bars of rock, then a fourth whose last two beats are a five-stroke roll on the snare, its accent on the high tom; and the crash on the next beat one. The accent on a tom makes the roll sound like it's going somewhere.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-stroke-fill"
+view = "top"
+text = "Three bars of groove, the roll into the high tom, the crash."
+
+[[step]]
+kind = "timed"
+exercise = "five-stroke-fill"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "five-stroke-fill"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Five strokes: two doubles and an accent. Tomorrow, pop, and the five-stroke roll leading it into its chorus.
+"""
+
+[[exercise]]
+id = "five-stroke"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+snare    = "xxxx X... xxxx X... | xxxx X... xxxx X..."
+kick     = "x... .... x... .... | x... .... x... ...."
+pedalhat = ".... x... .... x... | .... x... .... x..."
+sticking = "RRLLR LLRRL  RRLLR LLRRL"
+
+[[exercise]]
+id = "five-stroke-fast"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 60, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 32
+snare    = "....xxxx X....... ....xxxx X....... | ....xxxx X....... ....xxxx X......."
+kick     = "x....... ........ x....... ........ | x....... ........ x....... ........"
+pedalhat = "........ x....... ........ x....... | ........ x....... ........ x......."
+sticking = "RRLLR LLRRL  RRLLR LLRRL"
+
+[[exercise]]
+id = "five-stroke-fill"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X... | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xxxx .... | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  ----- RRLL R  R"

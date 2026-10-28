@@ -1,0 +1,56 @@
+day = 117
+title = "The build"
+minutes = 30
+gate = "build"
+
+[[step]]
+kind = "make"
+id = "jump"
+tool = "song"
+text = "Carry on with your house track. Play the last four bars of the breakdown into whatever follows it, and notice how sudden the change feels."
+start = { style = "house", seed = 113, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A **build** climbs from the breakdown back to the drop. A common shape: the kick returns first, on every beat. A snare roll starts slowly and speeds up: quarter notes, then eighths, then sixteenths. And at the very top, just before the drop, everything stops for a beat or two.
+
+Producers often add rising noise and filter sweeps here. Those are effects; your build climbs with parts, speed and silence, and the speeding-up roll does the same job.
+"""
+
+[[step]]
+kind = "make"
+id = "build"
+tool = "song"
+text = "After the breakdown, insert an 8-bar Pre-Chorus named 'Build', paste in the hook's Drums, make them unique and keep only the kick, on every beat. Check looks for a pre-chorus, and the first hook above it in energy."
+minutes = 8
+targets = ["has:pre-chorus", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands and ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now draw the roll in the Build's Drums, on the snare: quarter notes through the first four bars, eighths through bars five and six, sixteenths through bars seven and eight. Then set the Build's Drop-out to one or two beats, so the climb ends in silence.
+
+Play it from the breakdown. The roll should feel like a staircase getting steeper.
+"""
+
+[[step]]
+kind = "make"
+id = "roll"
+tool = "song"
+text = "Draw the snare roll from quarters to eighths to sixteenths, and give the Build a one- or two-beat Drop-out at its end."
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Build'. One line: which moment of the build pulls you forward most?"
+targets = ["items:1"]

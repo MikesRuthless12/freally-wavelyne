@@ -1,0 +1,53 @@
+day = 1047
+title = "A new duet: Bells over the Harbour"
+minutes = 25
+gate = "bh-s1"
+
+[[step]]
+kind = "timed"
+exercise = "f1047"
+text = "Warm up: F major, two octaves, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A second duet: **Bells over the Harbour**, a boat song in 6/8. This time you start with the **secondo**, the rocking left-hand part, and the stage plays the bells of the tune high above.
+
+In a duet the secondo sets the tempo. Count yourself in, and keep the rocking even — long, short, long, short — so the tune can ride on it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bh-s1"
+text = "Listen to both parts."
+
+[[step]]
+kind = "try"
+exercise = "bh-s1"
+text = "The secondo, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bh-s1"
+text = "With the stage, rocking evenly."
+
+[[exercise]]
+id = "f1047"
+tempo = 104
+ladder = { from = 92, to = 108, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bh-s1"
+tempo = 92
+meter = [6, 8]
+ladder = { from = 72, to = 92, step = 10 }
+along = "right"
+right = "C6 q, A5 e, F5 q, A5 e | D6 q, Bb5 e, F5 q. | E5 q, G5 e, Bb5 q, G5 e | A5 q., F5 q. | C6 q, A5 e, F5 q, A5 e | D6 q, C6 e, A5 q, F5 e | Bb5 q, G5 e, E5 q, C5 e | F5 h. | F5 q, Bb5 e, D6 q, Bb5 e | C6 q, A5 e, F5 q, C6 e | Bb5 q, G5 e, D6 q. | C6 q, Bb5 e, G5 q, E5 e | F5 q, A5 e, D6 q, A5 e | Bb5 q, D6 e, F6 q. | E6 q, D6 e, C6 q, Bb5 e | A5 q, C6 e, F5 q."
+left = "F2 q, C3 e, A3 q, C3 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, A3 q, C3 e | F2 q, C3 e, A3 q, C3 e | D2 q, A2 e, F3 q, A2 e | G2 q, D3 e, C3 q, Bb2 e | F2 q, C3 e, F3 q. | Bb1 q, F2 e, D3 q, F2 e | F2 q, C3 e, A3 q, C3 e | G2 q, D3 e, Bb3 q, D3 e | C2 q, G2 e, E3 q, Bb2 e | D2 q, A2 e, F3 q, A2 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, F2 q."
+check = { window = 70 }

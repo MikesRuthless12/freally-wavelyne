@@ -1,0 +1,62 @@
+day = 111
+title = "A beat of silence"
+minutes = 30
+gate = "whole-trap"
+
+[[step]]
+kind = "watch"
+exercise = "half-and-half"
+text = "Each bar changes halfway: two beats of triplets into two beats of sixteenths, then the other way round."
+
+[[step]]
+kind = "timed"
+exercise = "half-and-half"
+reps = 2
+text = "Tap it, starting at the slowest rung. Keep beat three steady where the change happens."
+
+[[step]]
+kind = "read"
+text = """
+You switched gears inside the bar in Song 2. This song has its switches mostly at bar lines, so today adds the sharpest switch of all: a whole beat of silence. Busy words, then nothing, then words again — the ear leans in to the gap.
+
+Switches inside the bar, silences included, are spice. One or two in a verse, placed where you want the ear to lean in — just before a punchline, or at the top of block four — do more than one in every bar.
+"""
+
+[[step]]
+kind = "make"
+id = "rest-beat"
+tool = "flow"
+text = "Find one bar in Verse 1 where a beat of silence would set up the words after it, and make that space. Tap the bar again."
+start = { style = "trap", seed = 106, song = true }
+targets = ["fits"]
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then make a loose fist, three times."
+
+[[step]]
+kind = "read"
+text = """
+Now hear the song as a whole. Your song map says which flow goes where; the song should agree with it. When two sections in a row share a flow — say the end of Verse 1 and the start of the Hook — the join can sound like one long section. Change one side of the join and the hook arrives.
+"""
+
+[[step]]
+kind = "make"
+id = "whole-trap"
+tool = "flow"
+text = "Shape the song as Intro, Verse, Hook, Verse, Hook, Hook, with the hook's words in every Hook, and tap anything not yet tapped."
+targets = ["form:verse-chorus", "grade:hookReturns", "grade:contrast", "fits"]
+
+[[step]]
+kind = "make"
+id = "flows-heard"
+tool = "notebook"
+text = "Play the song through. Under your song map, list the flows the song really uses, section by section, and save a version called 'whole'."
+targets = ["items:5"]
+
+[[exercise]]
+id = "half-and-half"
+tempo = 120
+meter = [4, 4]
+ladder = { from = 90, to = 120, step = 10 }
+rhythm = { key = "C4", pattern = "t t t t t t s s s s s s s s | s s s s s s s s t t t t t t | t t t t t t s s s s s s s s | s s s s s s s s q rq" }

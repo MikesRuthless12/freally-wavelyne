@@ -1,0 +1,55 @@
+day = 365
+title = "Ears: echoes in a major key"
+minutes = 25
+gate = "echo365"
+
+[[step]]
+kind = "review"
+item = "day-361/perf361-a"
+text = "Warm up: the Gavotte."
+
+[[step]]
+kind = "read"
+text = "Grade 2 listening: echoes are a little longer — two bars in a major key — and you play them back with the music hidden. The course gives you the key and the first note."
+
+[[step]]
+kind = "watch"
+exercise = "echo365"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "echo365"
+memory = true
+text = "Play it back. It's in G; it starts on G."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "echo365b"
+memory = true
+text = "Another: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo365b"
+memory = true
+text = "Play it back. In F; starts on C."
+
+[[exercise]]
+id = "echo365"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "G", bars = 2, lengths = ["q", "h", "e"], seed = 3651 }
+check = { window = 200 }
+
+[[exercise]]
+id = "echo365b"
+tempo = 66
+meter = [3, 4]
+read = { hand = "right", position = "F", bars = 2, lengths = ["q", "h"], start = "C5", seed = 3652 }
+check = { window = 200 }

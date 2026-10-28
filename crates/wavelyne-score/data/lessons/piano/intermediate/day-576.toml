@@ -1,0 +1,54 @@
+day = 576
+title = "Evening Lake: shaping the line"
+minutes = 25
+gate = "lake-cresc576"
+
+[[step]]
+kind = "review"
+item = "day-575/bourree-ladder575"
+text = "Warm up: Lantern Bourrée."
+
+[[step]]
+kind = "read"
+text = """
+A melody rises and falls in loudness as well as in pitch. From the dark C minor of bar 9 to the high C of bar 14, Evening Lake makes one long crescendo, and the check listens for it: softer at the start, fuller at the top.
+
+Grow gradually. The left hand grows with the tune but always stays beneath it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lake-cresc576"
+text = "Bars 9–14: one long crescendo."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lake-cresc576"
+text = "In time, with the same shape."
+
+[[step]]
+kind = "perform"
+exercise = "lake-whole576"
+text = "The whole piece, with the crescendo in its place."
+
+[[exercise]]
+id = "lake-cresc576"
+tempo = 60
+meter = [4, 4]
+right = "Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2"
+left = "C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1"
+check = { window = 75, balance = 8, pedal = "legato", dynamics = "crescendo" }
+
+[[exercise]]
+id = "lake-whole576"
+tempo = 62
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q | Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1 | C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 70, balance = 10, pedal = "legato" }

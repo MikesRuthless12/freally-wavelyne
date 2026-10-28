@@ -1,0 +1,55 @@
+day = 124
+title = "A pocket that builds"
+minutes = 30
+gate = "pocket-build"
+
+[[step]]
+kind = "read"
+text = """
+On R101 you built a verse with what it says, how much it rhymes and how busy it is. The pocket is a fourth way.
+
+Lay back through block one and block two. Sit dead on the beat for block three, the turn. Push ahead through block four. Without changing a word, the verse now leans forward as it goes, and the listener feels the pressure rise.
+
+The reverse works too: push through the first half and settle back for the end, like someone talking themselves calm. What matters is that you choose it.
+"""
+
+[[step]]
+kind = "make"
+id = "pocket-plan"
+tool = "notebook"
+text = "Write a pocket plan for Verse 1: one line per block, saying behind, on or ahead."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "pocket-build"
+tool = "flow"
+text = "Tap Verse 1 again following your plan, one pocket per block, without changing any words."
+start = { style = "g-funk", seed = 120, song = true }
+targets = ["fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Rest your tapping hand flat on the desk for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Switching pocket every four bars is hard; a first take often blurs two blocks together. If block three still leans, say 'on' to yourself on its first syllable. If block four rushes, anchor its first downbeat and push only after it.
+
+Then listen back with your eyes closed. Does the verse lean forward towards bar 16? That's the build.
+"""
+
+[[step]]
+kind = "make"
+id = "pocket-retake"
+tool = "flow"
+text = "Tap Verse 1 once more, with your attention on the change between block three and block four."
+targets = ["pocket:45"]
+
+[[step]]
+kind = "make"
+id = "plan-check"
+tool = "notebook"
+text = "Save a version called 'pocket build'. Beside each line of your plan, write whether the take matched it."
+targets = ["items:4"]

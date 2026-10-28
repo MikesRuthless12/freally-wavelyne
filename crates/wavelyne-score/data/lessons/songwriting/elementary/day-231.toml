@@ -1,0 +1,29 @@
+day = 231
+title = "Review: the finished pile"
+minutes = 25
+review = true
+gate = "finish-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. This week you finished two sketches, balanced a demo, read your songs as sheets and sharpened their openings. Bring your list up to date."
+
+[[step]]
+kind = "make"
+id = "finish-review"
+tool = "notebook"
+minutes = 8
+text = "Update your portfolio list: every song, one to a line, marked *finished* or *sketch*, with its genre."
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "finish-review-play"
+tool = "song"
+minutes = 10
+text = "Play a finished song you haven't heard for a while, from start to end, without stopping."
+targets = ["fits", "grade:hookReturns"]
+
+[[step]]
+kind = "read"
+text = "Next week: a song in one sitting, a last rewrite or two, and getting the portfolio ready for the checkpoint."

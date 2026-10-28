@@ -1,0 +1,63 @@
+day = 558
+title = "Evening Lake: the high point"
+minutes = 25
+gate = "lake-13-16-ht"
+
+[[step]]
+kind = "review"
+item = "day-557/lake-9-12-ht"
+text = "Warm up: bars 9–12, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Bars 13–16 bring back the opening tune an octave higher. It reaches the top C in bar 14 — the high point of the whole piece — so make that the fullest moment, then let the last two bars fall away.
+
+Under it, the low A♭ in bar 14 is the deepest note in the piece. Give it time to sound.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lake-13-16-rh"
+text = "Bars 13–16, right hand."
+
+[[step]]
+kind = "try"
+exercise = "lake-13-16-lh"
+text = "Bars 13–16, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "Stand up and shake out your arms."
+
+[[step]]
+kind = "try"
+exercise = "lake-13-16-ht"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "lake-13-16-ht"
+text = "In time, with the high C as the peak."
+
+[[exercise]]
+id = "lake-13-16-rh"
+tempo = 60
+meter = [4, 4]
+right = "G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "lake-13-16-lh"
+tempo = 60
+meter = [4, 4]
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "lake-13-16-ht"
+tempo = 56
+meter = [4, 4]
+right = "G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }

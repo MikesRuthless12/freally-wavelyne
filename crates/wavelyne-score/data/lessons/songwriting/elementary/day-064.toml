@@ -1,0 +1,58 @@
+day = 64
+title = "Develop, don't just repeat"
+minutes = 30
+gate = "fragment"
+
+[[step]]
+kind = "make"
+id = "pieces"
+tool = "song"
+text = "Play song 5's chorus melody, then play only its first two or three notes, over and over, against the verse's chords."
+minutes = 3
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+In the Beginner Days a motif was repeated and moved up a step. There are more ways to develop one:
+
+- **Fragment** it: use just a piece — its first two notes, or only its rhythm.
+- **Lengthen** it: the same notes in values twice as long, slowing the moment down.
+- **Shorten** it: twice as fast, more urgent.
+
+A verse built from a fragment of the chorus motif makes the song feel of a piece: when the chorus arrives, it sounds as if it grew out of the verse.
+"""
+
+[[step]]
+kind = "make"
+id = "fragment"
+tool = "lyrics"
+text = "Build song 5's verse melody from a fragment of the chorus motif — its first notes, or just its rhythm — fitted to the verse's chords. Write verse 1's words to it."
+minutes = 12
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["bars:verse:8", "phrases:verse:4", "chord-tones:75", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, roll your shoulders, and come back to the last phrase."
+
+[[step]]
+kind = "read"
+text = """
+Now slow it down once. In the verse's last phrase, play the fragment in notes twice as long. The listener feels the verse taking a breath before the pre-chorus or the chorus — the music changing gear without a single new idea.
+"""
+
+[[step]]
+kind = "make"
+id = "lengthen"
+tool = "lyrics"
+text = "In the verse's last phrase, play the fragment in notes twice as long, and fit its words to them."
+targets = ["grade:melodyContour", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 5 – verse 1'. One line: which piece of the chorus motif the verse grew from."
+targets = ["items:1"]

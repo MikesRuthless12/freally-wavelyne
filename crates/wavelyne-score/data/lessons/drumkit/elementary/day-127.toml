@@ -1,0 +1,99 @@
+day = 127
+title = "Hip-hop on the kit: boom-bap"
+minutes = 25
+gate = "boom-bap-phrase"
+
+[[step]]
+kind = "review"
+item = "day-125/funk-groove"
+text = "Warm up: the funk groove."
+
+[[step]]
+kind = "read"
+text = """
+**Boom-bap** is hip-hop's classic beat: a heavy kick, the “boom”, and a fat snare on two and four, the “bap”, slow and nodding. Played on a kit it wants a relaxed body and a big, round sound: let the sticks fall from a good height and sink into the snare.
+
+The kick talks in a two-bar pattern: in the first bar on one, the “a” of two and the “and” of three; in the second on one, three, the “and” of three and the “a” of four, leaning into the next bar.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The feel sits a hair **behind the beat**: relaxed, never rushing, as if the snare were leaning back in its chair. Lean back only a little, though: the check still wants every hit inside its window.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "boom-bap"
+view = "front"
+text = "Four bars of boom-bap: the two-bar kick pattern, twice."
+
+[[step]]
+kind = "timed"
+exercise = "boom-bap"
+text = "In time, the click on two and four. Big backbeats, relaxed hands."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and nod along to the click for a few bars."
+
+[[step]]
+kind = "read"
+text = """
+Hip-hop fills are small. In bar four the kick **drops out** for beats three and four, the hat opens on the “and” of four, and two ghost notes on the snare pick up into the next bar. In bar eight the fill is a little bigger: a “boom, ba-da” rhythm on the floor tom, then on the snare, R, R L, and the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "boom-bap-phrase"
+view = "top"
+text = "Eight bars, the drop in bar four, the fill in bar eight."
+
+[[step]]
+kind = "timed"
+exercise = "boom-bap-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "boom-bap-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Boom and bap: few notes, big sounds, and patience. Tomorrow the rolls go one step further: the nine-stroke roll.
+"""
+
+[[exercise]]
+id = "boom-bap"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+snare = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... X..."
+kick  = "x... ...x ..x. .... | x... .... x.x. ...x | x... ...x ..x. .... | x... .... x.x. ...x"
+
+[[exercise]]
+id = "boom-bap-phrase"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+openhat  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... x.xx .... | .... .... .... ...."
+snare    = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... X.gg | .... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... x.xx | .... .... .... ...."
+kick     = "x... ...x ..x. .... | x... .... x.x. ...x | x... ...x ..x. .... | x... ...x .... .... | x... ...x ..x. .... | x... .... x.x. ...x | x... ...x ..x. .... | x... ...x .... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  ------------  ----------  ----------  ----------  ----- RRL RRL  R"

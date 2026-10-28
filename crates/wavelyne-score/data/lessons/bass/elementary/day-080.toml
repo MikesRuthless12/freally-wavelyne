@@ -1,0 +1,64 @@
+day = 80
+title = "Funk: the one"
+minutes = 25
+gate = "funk-one"
+
+[[step]]
+kind = "review"
+item = "day-079/ghost-groove"
+text = "Warm up: the ghost-note groove."
+
+[[step]]
+kind = "read"
+text = """
+In funk, everything revolves around **the one**: the first beat of the bar. The bass lands on it hard and on time, every bar, and everything else, the rests, the ghosts, the little runs, dances around it. Get the one right and the groove feels solid however busy it gets.
+
+Today the one is **accented**, marked **>**: play it clearly louder than the notes around it. Then lots of **space**: a funk line is as much rests as notes.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The groove is in **E**, in the seventh position, E at the A string's fret 7. The first bar: the accented E, a rest, E again, a rest, a ghost, then E, its octave, D, a rest, and G, F#, E falling back. The second bar answers with a run a string lower. Then the same idea on **A**, from the E string's fret 5.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-one"
+view = "front"
+text = "Funk in E, every one accented."
+
+[[step]]
+kind = "try"
+exercise = "funk-one"
+text = "Wait mode once, for the notes and rests."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Clap the first bar's rhythm, loud on one, soft on everything else."
+
+[[step]]
+kind = "timed"
+exercise = "funk-one"
+text = "In time, a little faster each time you pass. Hit the one, then lay back."
+
+[[step]]
+kind = "perform"
+exercise = "funk-one"
+text = "One take: the one solid, the rests silent."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 80: the one, and space. Tomorrow, octaves with sixteenths, the sound of disco-funk.
+"""
+
+[[exercise]]
+id = "funk-one"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "3:7 e >, r s, 3:7 s, r e, 3:7 s x, 3:7 s, 1:9 s, 1:7 s, r e, 3:10 s, 3:9 s, 3:7 e | 3:7 e >, r s, 3:7 s, r e, 3:7 s x, 3:7 s, 2:9 s, 2:7 s, 3:10 s, 3:9 s, 3:7 s, r s, 2:7 e | 3:7 e >, r s, 3:7 s, r e, 3:7 s x, 3:7 s, 1:9 s, 1:7 s, r e, 3:10 s, 3:9 s, 3:7 e | 3:7 e >, r s, 3:7 s, r e, 3:7 s x, 3:7 s, 2:9 s, 2:7 s, 3:10 s, 3:9 s, 3:7 s, r s, 2:7 e | 4:5 e >, r s, 4:5 s, r e, 4:5 s x, 4:5 s, 2:7 s, 2:5 s, r e, 4:8 s, 4:7 s, 4:5 e | 4:5 e >, r s, 4:5 s, r e, 4:5 s x, 4:5 s, 2:7 s, 2:5 s, r e, 4:8 s, 4:7 s, 4:5 e | 3:7 e >, r s, 3:7 s, r e, 3:7 s x, 3:7 s, 1:9 s, 1:7 s, r e, 3:10 s, 3:9 s, 3:7 e | 3:7 e >, r s, 3:7 s, r e, 3:7 s x, 3:7 s, 2:9 s, 2:7 s, 3:10 s, 3:9 s, 3:7 s, r s, 2:7 e | 3:7 q >, r q, r h"
+check = { window = 100 }

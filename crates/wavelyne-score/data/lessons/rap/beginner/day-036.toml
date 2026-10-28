@@ -1,0 +1,54 @@
+day = 36
+title = "Eighths at trap speed"
+minutes = 30
+gate = "eighth-bars"
+
+[[step]]
+kind = "read"
+text = """
+Song 1 stays in your portfolio, finished. Today Song 2 begins, in a different style: **trap**. Trap's tempo reads fast, around 140 beats a minute, but its snare usually lands once a bar, on beat three, so it feels half as fast. That gives a rapper a wide choice of speeds over the same beat.
+
+This week is about **subdivision**: how finely a flow cuts the beat. **Eighths** split each beat in two. **Triplets** split it in three. **Sixteenths** split it in four. At trap's tempo, eighths sound relaxed and conversational, triplets bounce, and sixteenths sprint. The flow grid shows which one each bar is using.
+
+Today: eighths.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "trap-eighths"
+text = "Eighths at 140: two even taps to every beat, with a gap before the last tap of the first and third bars."
+
+[[step]]
+kind = "timed"
+exercise = "trap-eighths"
+text = "Tap it with the click; at this tempo the eighths feel calm."
+
+[[step]]
+kind = "make"
+id = "eighth-bars"
+tool = "flow"
+text = "Start Song 2 by asking for today's example, a generated trap song, then write four bars on eighths about a place that is busy at night, six to eight syllables each, and tap them in."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:verse:4", "syllables:6:8", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and nod along to the trap beat: feel the snare once a bar."
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid: your syllables should sit on every other cell, with the beats on cells 1, 5, 9 and 13. At this tempo the cells are short, about 107 milliseconds each, so the same pocket number means tighter playing than it did at 85.
+"""
+
+[[step]]
+kind = "make"
+id = "eighths-pocket"
+tool = "flow"
+text = "Say the four bars through twice, then retake them for a steadier pocket."
+targets = ["fits", "pocket:40"]
+
+[[exercise]]
+id = "trap-eighths"
+tempo = 140
+rhythm = { key = "C4", pattern = "e e e e e e re e | e e e e q rq | e e e e e e re e | e e e e h" }

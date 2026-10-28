@@ -1,0 +1,85 @@
+day = 26
+title = "Reading down the page"
+minutes = 25
+gate = "column-piece"
+
+[[step]]
+kind = "review"
+item = "day-025/contrary-piece"
+text = "Warm up: the hands in mirror."
+
+[[step]]
+kind = "read"
+text = """
+When the hands play different rhythms, read the grand staff in **columns**, beat by beat. On each beat, look down the page: does the right hand play, the left, or both?
+
+A note lined up above another means play them together. A note with nothing new under it means only that hand moves; the other is holding or resting.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "column-piece"
+slow = true
+text = "Watch beat by beat: sometimes both hands strike, sometimes only one."
+
+[[step]]
+kind = "try"
+exercise = "column-piece"
+text = "Your turn. On each beat, glance down the column before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "column-piece"
+text = "In time. Keep counting four, so each hand knows when its beat comes."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders and let your arms hang for a moment."
+
+[[step]]
+kind = "try"
+exercise = "column-piece-2"
+text = "The same kind of reading in three. Column by column, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "column-piece-2"
+text = "In time with the click."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: in your look, find a beat where only one hand plays. Then go, and keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more for two hands."
+
+[[exercise]]
+id = "column-piece"
+tempo = 60
+meter = [4, 4]
+right = "E4 h 3, F4 q 4, G4 q 5 | E4 q 3, D4 q 2, C4 h 1 | D4 q 2, E4 q 3, F4 h 4 | E4 w 3"
+left = "C3 q 5, D3 q 4, E3 h 3 | G3 h 1, E3 q 3, D3 q 4 | G3 w 1 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "column-piece-2"
+tempo = 63
+meter = [3, 4]
+right = "G4 h 5, E4 q 3 | F4 q 4, D4 h 2 | E4 q 3, F4 q 4, D4 q 2 | C4 h. 1"
+left = "C3 q 5, E3 h 3 | D3 h 4, G3 q 1 | C3 h 5, G3 q 1 | C3 h. 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 261 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 56
+sight = { seed = 262 }
+check = { notes = 0.8, window = 150 }

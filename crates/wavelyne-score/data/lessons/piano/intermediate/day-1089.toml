@@ -1,0 +1,50 @@
+day = 1089
+title = "Sixths apart in minor keys"
+minutes = 25
+gate = "dm6-1089"
+
+[[step]]
+kind = "read"
+text = """
+Minor keys a sixth apart, in the harmonic form. In A minor the left hand starts on C and the right hand on A, and both hands meet the raised seventh, G♯. Listen for the wide step from F to G♯ sounding in both hands at once — it gives the harmonic minor its colour.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "am6-1089"
+text = "A harmonic minor, a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "em6-1089"
+text = "E harmonic minor, a sixth apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "dm6-1089"
+text = "D harmonic minor, a sixth apart."
+
+[[exercise]]
+id = "am6-1089"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "em6-1089"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "dm6-1089"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }

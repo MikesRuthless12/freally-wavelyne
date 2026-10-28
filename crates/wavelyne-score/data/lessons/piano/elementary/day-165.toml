@@ -1,0 +1,45 @@
+day = 165
+title = "Intervals: which one?"
+minutes = 25
+gate = "echo-mixed"
+
+[[step]]
+kind = "review"
+item = "day-164/sonatina"
+text = "Warm up: the sonatina."
+
+[[step]]
+kind = "read"
+text = """
+Now the intervals come in any order, up or down, from different starting notes. Listen for the character first — step, sweet, bold, hollow, warm, same — then find it.
+
+A trick many musicians use: link each interval to the start of a tune you know. Your own tunes work best, so make your own list.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-mixed"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "echo-mixed"
+memory = true
+text = "Play them back. The first note is shown; the second is up to your ear."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Play any two notes and name the interval out loud before you check it on the keys."
+
+[[exercise]]
+id = "echo-mixed"
+tempo = 60
+meter = [4, 4]
+right = "G4 h 1, D5 h 5 | E4 h 1, G4 h 3 | A4 h 2, B4 h 3 | D5 h 5, A4 h 2 | F4 h 1, D5 h 5 | B4 h 5, B3 h 1"
+check = { window = 200 }

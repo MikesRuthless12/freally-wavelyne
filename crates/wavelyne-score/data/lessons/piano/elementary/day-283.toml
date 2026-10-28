@@ -1,0 +1,48 @@
+day = 283
+title = "I Saw Three Ships"
+minutes = 25
+gate = "ships-rh"
+
+[[step]]
+kind = "review"
+item = "day-282/row-rh"
+text = "Warm up: Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = "**I Saw Three Ships** is an English carol in 6/8 with an upbeat. Its long–short pattern (quarter, eighth) runs all through it — let it lilt."
+
+[[step]]
+kind = "watch"
+exercise = "ships"
+
+[[step]]
+kind = "try"
+exercise = "ships-rh"
+text = "The tune, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ships-rh"
+text = "In time."
+
+[[exercise]]
+id = "ships-rh"
+tempo = 96
+classic = "i-saw-three-ships"
+bars = [1, 9]
+hands = "right"
+ladder = { from = 88, to = 116, step = 6 }
+check = { window = 80 }
+
+[[exercise]]
+id = "ships"
+tempo = 108
+classic = "i-saw-three-ships"
+bars = [1, 9]
+hands = "both"
+check = { window = 80, balance = 10 }

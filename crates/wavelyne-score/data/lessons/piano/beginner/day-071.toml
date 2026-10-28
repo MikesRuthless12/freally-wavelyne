@@ -1,0 +1,46 @@
+day = 71
+title = "The legato pedal"
+minutes = 25
+gate = "pedal-legato"
+
+[[step]]
+kind = "review"
+item = "day-069/three-keys"
+text = "Warm up: I–IV–V7–I in three keys."
+
+[[step]]
+kind = "read"
+text = """
+So far you've pressed the pedal with each chord and lifted it before the next. That leaves a tiny silence between them. The **legato pedal** joins them with no gap at all.
+
+Play the new chord first. *Then*, while your fingers hold it, lift the pedal and press it straight back down. The foot comes up just as the hand goes down — like a see-saw. The old sound is cleared, and the new chord is caught.
+
+It feels backwards at first. Go slowly; listen for smoothness with no blur.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pedal-legato"
+view = "side"
+slow = true
+text = "From the side: the hand goes down, then the foot comes up and straight back down."
+
+[[step]]
+kind = "try"
+exercise = "pedal-legato"
+text = "C, F, G7, C with the legato pedal. Hands down first, then the foot."
+
+[[step]]
+kind = "break"
+text = "A short break. Roll your ankle."
+
+[[step]]
+kind = "timed"
+exercise = "pedal-legato"
+text = "In time: smooth, no gaps, no blur."
+
+[[exercise]]
+id = "pedal-legato"
+tempo = 54
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40, pedal = "legato" }

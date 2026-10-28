@@ -1,0 +1,58 @@
+day = 94
+title = "Moving the hand inside a piece"
+minutes = 25
+gate = "shift-piece"
+
+[[step]]
+kind = "review"
+item = "day-093/g-two-lh"
+text = "Warm up: G major two octaves, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Real music doesn't stay in one position. The hand has to **shift** — lift and land in a new place — and the trick is to do it at the right moment: during a rest, at the end of a long note, or at the end of a phrase, never in the middle of a run.
+
+In today's piece the right hand plays four bars in C position, rests, and moves up to G position for the next four. Use the rest: look at the new place *before* you get there, then move the whole hand at once, so all five fingers land together over their keys.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shift-piece"
+view = "top"
+text = "Watch bar 4: the hand lifts during the rest and lands over G."
+
+[[step]]
+kind = "try"
+exercise = "shift-rh"
+text = "The right hand alone. Practise the shift by itself: bar 4 into bar 5, three times."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "shift-piece"
+text = "Hands together."
+
+[[step]]
+kind = "timed"
+exercise = "shift-piece"
+text = "In time: the shift lands right on the beat."
+
+[[exercise]]
+id = "shift-rh"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, C4 h 1 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 h 2, r h | G4 q 1, B4 q 3, D5 q 5, B4 q 3 | C5 q 4, A4 q 2, G4 h 1 | B4 q 3, A4 q 2, B4 q 3, D5 q 5 | C5 w 4"
+check = { window = 80 }
+
+[[exercise]]
+id = "shift-piece"
+tempo = 72
+ladder = { from = 66, to = 84, step = 6 }
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, C4 h 1 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 h 2, r h | G4 q 1, B4 q 3, D5 q 5, B4 q 3 | C5 q 4, A4 q 2, G4 h 1 | B4 q 3, A4 q 2, B4 q 3, D5 q 5 | C5 w 4"
+chords = { key = "C", progression = "I IV I V7 V7 IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 80, balance = 8 }

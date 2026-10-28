@@ -1,0 +1,57 @@
+day = 682
+title = "Weak bars: the jig"
+minutes = 25
+gate = "jig-fix682"
+
+[[step]]
+kind = "read"
+text = "The jig's tricky corners are bar 2's run down to A, the B7 in bar 4, and the move from bar 12 into bar 13. Slowly first, then together, then back into the whole."
+
+[[step]]
+kind = "try"
+exercise = "jig-2-4"
+text = "Bars 2–4, hands together, slowly."
+
+[[step]]
+kind = "try"
+exercise = "jig-12-13"
+text = "Bars 12–13, hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "jig-fix682"
+text = "The whole jig, up the ladder."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "An item the review has picked."
+
+[[exercise]]
+id = "jig-2-4"
+tempo = 72
+meter = [6, 8]
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "IV I V7" }
+right = "A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1"
+check = { window = 75 }
+
+[[exercise]]
+id = "jig-12-13"
+tempo = 72
+meter = [6, 8]
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "V7 I" }
+right = "D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3"
+check = { window = 75 }
+
+[[exercise]]
+id = "jig-fix682"
+tempo = 96
+meter = [6, 8]
+ladder = { from = 96, to = 108, step = 4 }
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "I IV I V7 I IV V7 I vi IV ii V7 I IV V7 I" }
+right = "B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1 | B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | C#6 q 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 e 3, D#5 e 2, B4 e 1 | E5 q 2, B4 e 1, E5 q. 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+check = { window = 65 }

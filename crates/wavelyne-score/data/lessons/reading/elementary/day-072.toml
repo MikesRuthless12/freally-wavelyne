@@ -1,0 +1,84 @@
+day = 72
+title = "Patterns under a tune"
+minutes = 25
+gate = "waltz-acc"
+
+[[step]]
+kind = "review"
+item = "day-066/triads-am"
+text = "Warm up: the four chords of A minor."
+
+[[step]]
+kind = "read"
+text = """
+Left-hand parts often repeat a **pattern**: in a waltz, a low note on beat one, then the chord twice. Once you've read the pattern in the first bar, you don't read every note again — you read only what changes: which chord.
+
+The letters printed above the staff help. They're **chord symbols**: Am is A minor, Dm is D minor, E is E major. They name the chord of each bar at a glance.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-acc"
+text = "Listen: the oom-pah-pah in the left hand, the tune above."
+
+[[step]]
+kind = "try"
+exercise = "waltz-acc"
+text = "Read the pattern in bar 1. After that, read only each bar's chord change — the symbols help."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-acc"
+text = "In time. The left hand light; the tune on top."
+
+[[step]]
+kind = "break"
+text = "Shake out the left hand."
+
+[[step]]
+kind = "try"
+exercise = "broken-acc"
+text = "Another pattern in four: the chord broken into low, middle, high, middle. Read the shape once, then the changes."
+
+[[step]]
+kind = "timed"
+exercise = "broken-acc"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "waltz-acc"
+tempo = 76
+meter = [3, 4]
+right = "E5 h 5, C5 q 3 | D5 q 4, C5 q 3, B4 q 2 | C5 h 3, A4 q 1 | B4 h. 2 | C5 q 3, D5 q 4, E5 q 5 | F5 h 5, D5 q 3 | D5 q 4, B4 q 2, G#4 q 1 | A4 h. 2"
+chords = { key = "A", mode = "minor", progression = "i iv i V i iv V i", hand = "left", pattern = "waltz" }
+check = { balance = 5 }
+
+[[exercise]]
+id = "broken-acc"
+tempo = 72
+meter = [4, 4]
+right = "A4 h 1, C5 h 3 | B4 q 2, C5 q 3, D5 h 4 | C5 q 3, B4 q 2, A4 q 1, B4 q 2 | A4 w 1"
+chords = { key = "A", mode = "minor", progression = "i iv V i", hand = "left", pattern = "broken" }
+check = { balance = 5 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 721 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 722 }
+check = { notes = 0.85, window = 100 }

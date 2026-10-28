@@ -1,0 +1,61 @@
+day = 531
+title = "A programme of three"
+minutes = 30
+gate = "p531-so"
+
+[[step]]
+kind = "review"
+item = "day-530/ec-530p"
+text = "Warm up: Evening Chorale."
+
+[[step]]
+kind = "read"
+text = """
+Three pieces, as different from one another as possible: the Sonatina — quick, bright and Classical; Lantern Procession — slow, dark and singing; Drum and Fife — a march with snap.
+
+Contrast is the point of a programme. Between pieces, change your whole mood: sit still, think of the next piece's character and tempo, and only then begin.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "p531-so"
+text = "Sonatina in G."
+
+[[step]]
+kind = "perform"
+exercise = "p531-lp"
+text = "Lantern Procession."
+
+[[step]]
+kind = "break"
+text = "An interval: stand, stretch, sit again."
+
+[[step]]
+kind = "perform"
+exercise = "p531-df"
+text = "Drum and Fife."
+
+[[exercise]]
+id = "p531-so"
+tempo = 80
+meter = [4, 4]
+breathe = [16]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2 | F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1 | D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | B4 q. 3, A4 e 2, G4 h 1 | A4 e. 2, B4 s 3, C5 e. 4, A4 s 2, F#4 h 1 | G4 e. 2, A4 s 3, B4 e. 4, C5 s 5, B4 q 4, G4 q 2 | A4 s 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1, G4 s 2, A4 s 3, F#4 s 1, G4 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1 | G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, G2+B2+D3 h 5+3+1"
+
+[[exercise]]
+id = "p531-lp"
+tempo = 63
+meter = [4, 4]
+rit = 1
+right = "G5 q 5, Eb5 q 3, C5 h 1 | D5 e. 2, Eb5 s 3, F5 q 4, D5 h 2 | Eb5 e. 3, F5 s 4, G5 q 5, Eb5 q 3, C5 q 2 | B4 h 1, D5 h 3 | G5 q 5, Eb5 q 3, C5 h 1 | C5 e. 1, D5 s 2, Eb5 q 3, F5 h 4 | Eb5 q 3, D5 q 2, B4 h 1 | C5 w 2"
+left = "C3 h 1, Bb2 h 2 | Ab2 h 3, G2 h 5 | C3 h 1, Ab2 h 3 | G2 w 5 | C3 h 1, Bb2 h 2 | Ab2 h 3, F2 h 5 | G2 w 4 | C3 w 1"
+check = { pedal = "legato" }
+
+[[exercise]]
+id = "p531-df"
+tempo = 104
+meter = [2, 4]
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { touch = { left = "staccato" } }

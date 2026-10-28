@@ -1,0 +1,65 @@
+day = 88
+title = "Playing from memory"
+minutes = 25
+gate = "march-memory"
+
+[[step]]
+kind = "review"
+item = "day-087/minuet-both"
+text = "Warm up: the minuet."
+
+[[step]]
+kind = "read"
+text = """
+Playing without the music lets you listen to yourself completely. Memory works best when you know a piece in more than one way:
+
+- by **ear** — you can sing it;
+- by **hand** — your fingers know the moves;
+- by **eye** — you can picture the page and the keys;
+- by **understanding** — you know its chords and where each phrase goes.
+
+Hand memory alone is fragile; it vanishes under nerves. So today, learn the march in all four ways. Say its chords out loud (G, G, D7, G …); sing the tune; picture the keys; then play it with the sheet hidden.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "march-memory"
+text = "Watch the march once more. Say the chord names as it plays."
+
+[[step]]
+kind = "try"
+exercise = "march-memory"
+memory = true
+text = "The march from memory: the sheet and the key guides are hidden. If you get lost, keep the beat and come back in at the next bar."
+
+[[step]]
+kind = "break"
+text = "A short break. Picture the march's first bar while you rest."
+
+[[step]]
+kind = "try"
+exercise = "grace-memory"
+memory = true
+text = "Amazing Grace from memory. Sing it in your head first."
+
+[[step]]
+kind = "timed"
+exercise = "march-memory"
+memory = true
+text = "The march from memory, in time."
+
+[[exercise]]
+id = "march-memory"
+tempo = 88
+meter = [2, 4]
+right = "G4 e 1, B4 e 3, D5 q 5 | D5 e 5, C5 e 4, B4 q 3 | A4 e 2, B4 e 3, C5 e 4, A4 e 2 | B4 q 3, G4 q 1 | G4 e 1, B4 e 3, D5 q 5 | C5 e 4, B4 e 3, A4 q 2 | A4 e 2, C5 e 4, B4 e 3, A4 e 2 | G4 q 1, r q"
+left = "G2+D3 q 5+1, r q | G2+D3 q 5+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q | G2+D3 q 5+1, r q | G2+C3+E3 q 5+2+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q"
+check = { window = 100, touch = "staccato", spread = 60 }
+
+[[exercise]]
+id = "grace-memory"
+tempo = 66
+classic = "amazing-grace"
+bars = [1, 15]
+hands = "right"
+check = { window = 120, touch = "legato" }

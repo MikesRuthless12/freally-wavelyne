@@ -1,0 +1,64 @@
+day = 3
+title = "Stresses on the beats"
+minutes = 25
+gate = "on-the-beats"
+
+[[step]]
+kind = "review"
+item = "day-002/roomy"
+text = "Warm up: the roomy bars, with the click on two and four."
+
+[[step]]
+kind = "read"
+text = """
+Look closer at the flow grid. Cells 1, 5, 9 and 13 are the beats. Cells 3, 7, 11 and 15 are the *ands* between them. The rest are the quick spots in between: the *e* and the *a* of *one-e-and-a*.
+
+In Lyric Writing you put stressed syllables on strong beats. Rap does the same on every beat: a stressed syllable on a beat sounds locked to the drums, and the little words (*the*, *a*, *and*, *to*) squeeze into the cells between. Say this and feel the four stresses fall on the four beats: *COUNT it OFF and TAKE it to the TOP*.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "grid-line"
+text = "Watch where the stresses fall: *COUNT*, *OFF*, *TAKE* and *TOP*, one on each beat, then the same shape for *PICK a LANE and KEEP it on the BEAT*."
+
+[[step]]
+kind = "timed"
+exercise = "grid-line"
+text = "Tap it and say it, leaning on the four stresses in each bar."
+
+[[step]]
+kind = "read"
+text = """
+A new check today: *stress 60*. At least 60 per cent of your stressed syllables land on strong spots: a strong beat, or a tap held longer than the ones around it. You met this check in Lyric Writing; here it reads your taps.
+"""
+
+[[step]]
+kind = "make"
+id = "on-the-beats"
+tool = "flow"
+text = "On a cleared verse, write two bars of your own with four stressed syllables each, aim one stress at each beat as in the example, and tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["stress:60", "fits", "pocket:60"]
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now break the pattern on purpose. Move one stressed syllable off its beat and onto an *and*. The bar lurches: the stress pulls against the drums, and the line sounds pushed or tripped. Sometimes that is exactly the effect a writer wants. Knowing where the stresses sit is what lets you choose.
+"""
+
+[[step]]
+kind = "make"
+id = "off-the-beat"
+tool = "flow"
+text = "Rewrite one of your two bars so a stressed syllable lands on an *and* (cell 3, 7, 11 or 15), then tap it again and listen to the lurch."
+targets = ["fits", "pocket:60"]
+
+[[exercise]]
+id = "grid-line"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e s s s s q | e e e e s s s s q" }

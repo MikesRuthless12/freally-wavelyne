@@ -1,0 +1,44 @@
+day = 188
+title = "Every syllable on its note"
+minutes = 30
+gate = "set"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a bunch of supermarket flowers in crackling cellophane. The price sticker, the water sachet, the stems cut at an angle, who they're for."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A take recorded by hand is never quite on the grid: a note a hair early, a held note cut short, two notes where you meant one. Most of that is life and worth keeping. Some of it trips the words.
+
+Go through the song bar by bar with the words lit. Where a syllable lands on a note that sounds awkward, nudge the note in the part editor, or quantise that clip if a bar is loose all over. Where a long vowel sits on a short note, lengthen it. Where a word has more notes than syllables, hold the syllable with an underscore or give the note away.
+"""
+
+[[step]]
+kind = "make"
+id = "set"
+tool = "lyrics"
+minutes = 14
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and go through it bar by bar, fixing every syllable that sits awkwardly on its note, in the notes or in the words."
+targets = ["grade:syllables", "stress:90", "fits"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes and listen to the song with no lane in front of you."
+
+[[step]]
+kind = "read"
+text = "Listen once more without looking. Where you still wince, the fix isn't finished. Where nothing catches your ear, leave it alone, even if the grid says it isn't perfect."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Set*. One line: the bar you fixed in the notes, and the one you fixed in the words."
+targets = ["words:12"]

@@ -1,0 +1,84 @@
+day = 915
+title = "Technique, calmly"
+minutes = 25
+gate = "tq-csm-915"
+
+[[step]]
+kind = "review"
+item = "day-914/blu-914"
+text = "Warm up: the blues."
+
+[[step]]
+kind = "read"
+text = "Five days to go. The technique once more, a touch under tempo and very calm: listen for evenness rather than speed."
+
+[[step]]
+kind = "timed"
+exercise = "tq-e-915"
+text = "E major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "tq-csm-915"
+text = "C sharp harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "tq-abc-915"
+text = "A flat major, contrary motion."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "tq-bbs-915"
+text = "B flat major, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "tq-eb7-915"
+text = "The E flat seventh."
+
+[[step]]
+kind = "perform"
+exercise = "rd-915"
+text = "Sight-reading in A flat, in three."
+
+[[exercise]]
+id = "tq-e-915"
+tempo = 96
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "tq-csm-915"
+tempo = 96
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "tq-abc-915"
+tempo = 96
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "tq-bbs-915"
+tempo = 92
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "tq-eb7-915"
+tempo = 80
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-915"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9151 }
+check = { window = 80 }

@@ -1,0 +1,86 @@
+day = 48
+title = "The open hat on the \"a\""
+minutes = 25
+gate = "open-on-the-a"
+
+[[step]]
+kind = "review"
+item = "day-047/open-and-close"
+text = "Warm up: open hats on the “and” of 2 and 4."
+
+[[step]]
+kind = "read"
+text = """
+Yesterday the hat opened on an "and", an eighth before the beat. Today it opens on an **"a"**, only a sixteenth before the beat. The open hat has hardly started to ring before the closed hat shuts it, so it sounds like a quick "tsk" that flicks into the next beat.
+
+Start with the "a" of 4, flicking into the next bar's 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-on-a-of-four"
+slow = true
+view = "top"
+text = "Slowly: eighth hats, and an open hat on the “a” of 4, closed on the next 1."
+
+[[step]]
+kind = "try"
+exercise = "open-on-a-of-four"
+text = "At your own pace. The open hat comes after the last closed hat of the bar, not instead of it."
+
+[[step]]
+kind = "timed"
+exercise = "open-on-a-of-four"
+text = "With the click. Count “4-e-and-A”, and flick the open hat on the “A”."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms out wide, and let them fall."
+
+[[step]]
+kind = "read"
+text = """
+Now the open hat goes into sixteenth hats. The right hand keeps its index-and-middle stream, and on the "a" the middle finger moves across to the open hat pad for that one hit, then comes straight back.
+
+In the first bar it opens on the "a" of 2, flicking into 3; in the second, on the "a" of 4, flicking into the next 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-on-the-a"
+text = "Four bars with the click on two and four. Watch the middle finger step across and back."
+
+[[step]]
+kind = "timed"
+exercise = "open-on-the-a"
+text = "Four bars, a little faster each time you pass. The stream never pauses for the open hat."
+
+[[step]]
+kind = "perform"
+exercise = "open-on-the-a"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the open hat on the "a". Tomorrow is a review Day: ghost notes and open hats, together in one groove.
+"""
+
+[[exercise]]
+id = "open-on-a-of-four"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... ....", snare = ".... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", openhat = ".... .... .... ...x | .... .... .... ...x", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2 R3  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2 R3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "open-on-the-a"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | x... .... x... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "xxxx xxx. xxxx xxxx | xxxx xxxx xxxx xxx. | xxxx xxx. xxxx xxxx | xxxx xxxx xxxx xxx.", openhat = ".... ...x .... .... | .... .... .... ...x | .... ...x .... .... | .... .... .... ...x", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3" }
+check = { window = 100 }

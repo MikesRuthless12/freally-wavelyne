@@ -1,0 +1,61 @@
+day = 66
+title = "Flip the saying"
+minutes = 30
+gate = "flip-bars"
+
+[[step]]
+kind = "review"
+item = "day-065/sound-alike"
+text = "Warm up: *sole on my shoe's worn through*."
+
+[[step]]
+kind = "read"
+text = """
+Everyone knows the common sayings, so everyone finishes them in their head. That makes a saying a ready-made setup: start it, and the listener expects the usual ending. **Flip** the end and the payoff is the gap between what they expected and what you said.
+
+*DON'T count your CHICK-ens, I'm COUNT-ing the EGGS*
+*ONE at a TIME and I'm STEAD-y on my LEGS*
+
+The cliché scan will flag a saying, because it is a stock phrase. When you have flipped it on purpose, mark the flag intended: the scan describes what it finds, and you decide what it means.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "flip"
+text = "*Don't count your chickens* sets it up; *I'm counting the eggs* flips it on four."
+
+[[step]]
+kind = "timed"
+exercise = "flip"
+text = "Tap it with the click; *eggs* and *legs* both land on four."
+
+[[step]]
+kind = "make"
+id = "saying-list"
+tool = "notebook"
+text = "List five common sayings that touch Song 4's subject, and beside each a flipped ending."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "flip-bars"
+tool = "flow"
+text = "Write bars 1 to 8 of Song 4's second verse with at least one flipped saying as a payoff, marking its cliché flag intended; tap them in."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["bars:verse:16", "cliches:1", "fits"]
+
+[[step]]
+kind = "break"
+text = "Look out of a window, or at the far wall, for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+A flip only works if the saying is truly common: the listener must finish it before you do. Read your flip to yourself and pause after the saying's first half. Did the usual ending pop into your head? If not, the setup needs a better-known saying. Save a version called *Song 4, verse 2 front*.
+"""
+
+[[exercise]]
+id = "flip"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e s s e s s s s q | s s e s s e s s s s q" }

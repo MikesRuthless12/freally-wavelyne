@@ -1,0 +1,86 @@
+day = 140
+title = "Review: first reading"
+minutes = 25
+review = true
+gate = "review-reading"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the staff arrived: the lines and spaces, the open strings on it, the fretted notes of strings 1 to 4 in first position, and the rhythms of eighths, dots and rests. Each comes back now, with a lick and a strum from earlier weeks so they stay fresh, then a new eight-bar melody to read.
+"""
+
+[[step]]
+kind = "review"
+item = "day-136/open-staff"
+text = "The open strings on the staff."
+
+[[step]]
+kind = "review"
+item = "day-137/top-notes"
+text = "Strings 1 and 2, read from the staff."
+
+[[step]]
+kind = "review"
+item = "day-138/middle-notes"
+text = "Strings 3 and 4, read from the staff."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen, stand up, and stretch."
+
+[[step]]
+kind = "review"
+item = "day-139/rhythm-read"
+text = "Rhythms on the open strings."
+
+[[step]]
+kind = "review"
+item = "day-110/box-climb"
+text = "From earlier: up into the second box and back."
+
+[[step]]
+kind = "review"
+item = "day-096/f-song"
+text = "From earlier: the song in F, all barres."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is a new eight-bar melody in C, from the G on string 3 to the G above the staff. It has a dotted quarter in bars two and seven and a run of eighths in bar six. Before you play, read it through once in your head: find the highest and lowest notes, and the bars with eighths.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-reading"
+text = "Listen once, following the staff."
+
+[[step]]
+kind = "timed"
+exercise = "review-reading"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-reading"
+text = "One take, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next, the bass strings on the staff, where the ledger lines begin.
+"""
+
+[[exercise]]
+id = "review-reading"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 60, to = 76, step = 4 }
+right = "E4 q, G4 q, E4 q, C4 q | D4 q., E4 e, D4 h | C4 q, E4 q, D4 q, B3 q | C4 h., r q | G3 q, A3 q, B3 q, C4 q | D4 e, E4 e, F4 e, E4 e, D4 h | E4 q., D4 e, C4 q, B3 q | C4 w"
+check = { window = 100 }

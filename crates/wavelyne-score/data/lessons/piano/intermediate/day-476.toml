@@ -1,0 +1,46 @@
+day = 476
+title = "Review: the sonatina begins"
+minutes = 25
+review = true
+gate = "so-476"
+
+[[step]]
+kind = "read"
+text = "Review Day: the new keys and arpeggios, a little reading, and a take of the Sonatina's first twelve bars."
+
+[[step]]
+kind = "review"
+item = "day-473/eb-two-ht-q"
+text = "E♭ major, hands together."
+
+[[step]]
+kind = "review"
+item = "day-466/arp-g-ht"
+text = "The G arpeggio, both hands."
+
+[[step]]
+kind = "review"
+item = "day-474/read474a"
+text = "Thirds in C."
+
+[[step]]
+kind = "review"
+item = "day-475/so-b1-rh"
+text = "The second theme, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "so-476"
+text = "The Sonatina, bars 1–12: the first theme, the run into D major, and the second theme singing."
+
+[[exercise]]
+id = "so-476"
+tempo = 66
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2 | F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1"
+check = { window = 60 }

@@ -1,0 +1,43 @@
+day = 156
+title = "The chromatic scale: left hand"
+minutes = 25
+gate = "chromatic-lh"
+
+[[step]]
+kind = "review"
+item = "day-155/chromatic-rh"
+text = "Warm up: the chromatic scale, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Left hand going up from C: again 3 on every black key and the thumb on the white keys — but now the pairs of white keys (E–F and B–C) take finger 2 on the first: 1–3–1–3–**2**–1–3–1–3–1–3–**2**–1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chromatic-lh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "chromatic-lh"
+text = "One octave up and down from C, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-lh"
+text = "On the ladder."
+
+[[exercise]]
+id = "chromatic-lh"
+tempo = 60
+ladder = { from = 54, to = 72, step = 6 }
+meter = [4, 4]
+scale = { key = "C", mode = "chromatic", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }

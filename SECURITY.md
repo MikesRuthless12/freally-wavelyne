@@ -351,6 +351,13 @@ somebody else can write to.
   ⛔ A source-level gate proves it: a command that takes a `path` and reaches the
   disk or the shell with it fails the build unless it is on a list, and that list
   is three commands long.
+- **Freally's shared crates come in at one tag, never a branch.** The audio
+  engine's instruments and their library, the extractor and the note engine
+  (`synth`, `freally-library`, `freally-extract`, `engine`) are Freally MIDI
+  Master's, taken as a git dependency on one annotated tag (`shared-v25` from
+  `v0.7.0`), and `Cargo.lock` records the commit that tag named. A tag moved
+  upstream changes nothing here until the lock is updated, and `cargo tree -d`
+  shows no second copy of any of them.
 - **Every downloaded executable in CI is pinned to a release *and* checked
   against a SHA256.** A tag can be moved and a release asset can be replaced in
   place; a checksum cannot.

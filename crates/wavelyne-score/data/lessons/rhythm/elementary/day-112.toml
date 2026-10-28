@@ -1,0 +1,64 @@
+day = 112
+title = "Review: the long haul"
+minutes = 25
+review = true
+gate = "week-sixteen-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was about lasting the distance: a sixteen-bar reading, four bars from memory, recovery in seven, twelve bars with no click, a swung twelve bars and a longer twelve-eight. Today a few of them return, then a two-hand piece with only the count-in.
+"""
+
+[[step]]
+kind = "review"
+item = "day-106/long-reading"
+text = "Sixteen bars of reading."
+
+[[step]]
+kind = "review"
+item = "day-107/long-echo"
+text = "Four bars from memory."
+
+[[step]]
+kind = "review"
+item = "day-108/odd-recovery"
+text = "Recovering in seven."
+
+[[step]]
+kind = "review"
+item = "day-110/swing-long"
+text = "The swung twelve bars."
+
+[[step]]
+kind = "review"
+item = "day-111/compound-long"
+text = "Twelve-eight, eight bars."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake your hands out and sit down tall."
+
+[[step]]
+kind = "read"
+text = """
+The piece brings back two hands: a dotted figure over halves, triplets over quarters, sixteenths, hands in turn, and a left hand off the beat. Look it through first and find the bar where the hands take turns.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "week-sixteen-piece"
+text = "Count-in only. Both hands steady, and each long note held to its end."
+
+[[step]]
+kind = "perform"
+exercise = "week-sixteen-piece"
+text = "One take without stopping, two hands, one count."
+
+[[exercise]]
+id = "week-sixteen-piece"
+tempo = 72
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | t t t q t t t q | s s e q h | re e re e re e re e | q q q q | e. s q e. s q | q rh.", left = "h h | w | q q q q | h h | q q q q | e q e q q | h h | q rh.", left_key = "C3" }
+check = { held = 0.8 }

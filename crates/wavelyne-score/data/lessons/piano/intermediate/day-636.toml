@@ -1,0 +1,54 @@
+day = 636
+title = "Barcarolle: the way home"
+minutes = 25
+gate = "barc-13-16"
+
+[[step]]
+kind = "review"
+item = "day-635/barc-9-12"
+text = "Warm up: bars 9–12."
+
+[[step]]
+kind = "read"
+text = "Bars 13–16: the opening tune once more, rising to the high D♭ in bar 14 — the top of the piece — then settling on C, the third of the chord. It's a soft ending, more a sigh than a full stop."
+
+[[step]]
+kind = "try"
+exercise = "barc-13-16-rh"
+text = "Bars 13–16, right hand."
+
+[[step]]
+kind = "try"
+exercise = "barc-13-16-lh"
+text = "Bars 13–16, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-13-16"
+text = "Bars 13–16, both hands."
+
+[[exercise]]
+id = "barc-13-16-rh"
+tempo = 60
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "barc-13-16-lh"
+tempo = 60
+meter = [6, 8]
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "barc-13-16"
+tempo = 56
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }

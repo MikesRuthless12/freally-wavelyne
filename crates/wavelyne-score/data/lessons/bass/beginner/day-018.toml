@@ -1,0 +1,87 @@
+day = 18
+title = "Rock eighths and stops"
+minutes = 20
+gate = "rock-stops"
+
+[[step]]
+kind = "review"
+item = "day-017/waltz-song"
+text = "Warm up: the gospel waltz in G."
+
+[[step]]
+kind = "read"
+text = """
+Back to four, and to rock. Today's chords are **A, G** and **D**: the open A, G at the E string's fret 3 with the index, and D at the A string's fret 5 with the little finger, all in the third position.
+
+Rock bass lives on even, driving eighths. The secret is in the plucking hand: the **same strength on every note**, i and m matched, so no note jumps out. Play a little lighter than you think, and let the amplifier do the work.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-eighths"
+view = "front"
+text = "Eight bars of driving eighths: A, A, G, D, A, A, G and D, A."
+
+[[step]]
+kind = "timed"
+exercise = "rock-eighths"
+text = "In time. Listen for evenness: every eighth the same."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your plucking hand."
+
+[[step]]
+kind = "read"
+text = """
+A **stop** is a moment when the whole band falls silent together. It only works if the bass stops **exactly** on time, so muting is everything: at the rest, the plucking fingers land on the string and the fretting finger eases off, at the same instant.
+
+Today, six eighths and a quarter rest in each bar, then a last bar of short notes and rests. Make every rest as clean as the notes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-stops"
+view = "front"
+text = "Eighths, then a stop at the end of every bar."
+
+[[step]]
+kind = "try"
+exercise = "rock-stops"
+text = "Wait mode first, to feel where each stop falls."
+
+[[step]]
+kind = "timed"
+exercise = "rock-stops"
+text = "In time, a little faster each time you pass. Stop on the beat, not after it."
+
+[[step]]
+kind = "perform"
+exercise = "rock-stops"
+text = "One take: tight eighths, clean stops."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 18: rock eighths and stops. Tomorrow, the staff again: eighth notes and rests, read.
+"""
+
+[[exercise]]
+id = "rock-eighths"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 64, to = 92, step = 4 }
+bass = "3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e | 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1 | 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4 | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e | 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4 | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "rock-stops"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 64, to = 92, step = 4 }
+bass = "3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, r q | 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, r q | 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, r q | 3:0 q, r q, 3:0 q, r q | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, r q | 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, r q | 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, r q | 3:0 q, r q, r h"
+check = { window = 150 }

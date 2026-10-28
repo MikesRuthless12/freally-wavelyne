@@ -1,0 +1,106 @@
+day = 907
+title = "The technique set at ♩ = 100"
+minutes = 30
+gate = "t-e-907"
+
+[[step]]
+kind = "review"
+item = "day-906/blu-906"
+text = "Warm up: the blues."
+
+[[step]]
+kind = "read"
+text = "Every technique item at its checkpoint tempo, once each. Breathe between items, and set the hands before each one starts."
+
+[[step]]
+kind = "timed"
+exercise = "t-e-907"
+text = "E major, hands together, ♩ = 100."
+
+[[step]]
+kind = "timed"
+exercise = "t-csm-907"
+text = "C sharp harmonic minor, ♩ = 100."
+
+[[step]]
+kind = "timed"
+exercise = "t-abc-907"
+text = "A flat major, contrary motion, ♩ = 100."
+
+[[step]]
+kind = "timed"
+exercise = "t-bbs-907"
+text = "B flat major, staccato, ♩ = 96."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "t-chr-907"
+text = "Chromatic from E, ♩ = 92."
+
+[[step]]
+kind = "timed"
+exercise = "t-arpe-907"
+text = "E major arpeggio, ♩ = 88."
+
+[[step]]
+kind = "timed"
+exercise = "t-eb7-907"
+text = "The E flat seventh, ♩ = 84."
+
+[[step]]
+kind = "perform"
+exercise = "rd-907"
+text = "Sight-reading in A, in three."
+
+[[exercise]]
+id = "t-e-907"
+tempo = 100
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-csm-907"
+tempo = 100
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-abc-907"
+tempo = 100
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-bbs-907"
+tempo = 96
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "t-chr-907"
+tempo = 92
+scale = { key = "E", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-arpe-907"
+tempo = 88
+arpeggio = { key = "E", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-eb7-907"
+tempo = 84
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-907"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9071 }
+check = { window = 80 }

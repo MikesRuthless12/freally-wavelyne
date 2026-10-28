@@ -1,0 +1,55 @@
+day = 1083
+title = "Sixths apart in G and F"
+minutes = 25
+gate = "g6-1083"
+
+[[step]]
+kind = "review"
+item = "day-1082/tv6-r"
+text = "Warm up: Sixths Song, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Two more keys a sixth apart. In G major the left hand starts on B and the right hand on G; in F major the left hand starts on A and the right hand on F. Say the two starting notes aloud before you begin — finding them is half the work.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g6a-1083"
+text = "G major, one octave."
+
+[[step]]
+kind = "timed"
+exercise = "g6-1083"
+text = "G major, two octaves."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f6-1083"
+text = "F major, two octaves."
+
+[[exercise]]
+id = "g6a-1083"
+tempo = 63
+ladder = { from = 55, to = 63, step = 4 }
+scale = { key = "G", mode = "major", octaves = 1, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "g6-1083"
+tempo = 63
+ladder = { from = 55, to = 63, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "f6-1083"
+tempo = 63
+ladder = { from = 55, to = 63, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }

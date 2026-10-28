@@ -1,0 +1,76 @@
+# sine-sweep — the plainest test of pitch (PRD FR-166): one sine at a time,
+# its frequency known at every sample. Rendered by `tools/listensynth`.
+#
+# `[sweep]`: an exponential sweep from `from` to `to` hertz between `at` and
+# `until`. `[[tone]]`: a steady sine at `midi` (A4 = 440 Hz), `cents` off it,
+# from `at` for `len`. Every sine fades in and out over `fade`, all at one
+# level. `level` is the loudest sample (dBFS), `noise` a white floor under it
+# (dBFS RMS); `seed` seeds the floor. Times in seconds.
+
+seed = 1
+length = 17.5
+level = -6.0
+noise = -80.0
+fade = 0.01
+
+[sweep]
+from = 40.0
+to = 2000.0
+at = 0.5
+until = 8.5
+
+# A2 in tune
+[[tone]]
+at = 9.0
+len = 0.8
+midi = 45
+cents = 0.0
+
+# C4, 15 cents flat
+[[tone]]
+at = 10.0
+len = 0.8
+midi = 60
+cents = -15.0
+
+# E5, 23 cents sharp
+[[tone]]
+at = 11.0
+len = 0.8
+midi = 76
+cents = 23.0
+
+# B1, 30 cents flat
+[[tone]]
+at = 12.0
+len = 0.8
+midi = 35
+cents = -30.0
+
+# F#3, 8 cents sharp
+[[tone]]
+at = 13.0
+len = 0.8
+midi = 54
+cents = 8.0
+
+# G6, 40 cents sharp
+[[tone]]
+at = 14.0
+len = 0.8
+midi = 91
+cents = 40.0
+
+# D#2, 40 cents flat
+[[tone]]
+at = 15.0
+len = 0.8
+midi = 39
+cents = -40.0
+
+# A4 in tune
+[[tone]]
+at = 16.0
+len = 0.8
+midi = 69
+cents = 0.0

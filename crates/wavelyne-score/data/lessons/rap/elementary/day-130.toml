@@ -1,0 +1,52 @@
+day = 130
+title = "Two voices in one song"
+minutes = 30
+gate = "two-voices"
+
+[[step]]
+kind = "make"
+id = "who-answers"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: list six people who could answer your calls — a crowd, a friend, a younger you, a doubter, a parent, the city itself."
+targets = ["items:6", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+An answer can be a second **voice**: an ad-lib, a crowd, a friend, the narrator arguing with themselves. Choose who it is, and the answers start to have a character. A crowd answers big and together. A doubter answers short and flat. A younger you answers with something you used to believe.
+
+You still type the answer as its own line and tap it on the same key. But tap it like a different person: shorter, sharper, later, or dead on the beat when the call leaned back. The pocket readout can't tell voices apart — your ears can.
+"""
+
+[[step]]
+kind = "make"
+id = "two-voices"
+tool = "flow"
+text = "In Verse 1, turn bars 7 and 8 into a call and an answer: bar 7 your line, bar 8 a short reply in the second voice. Tap them, making the reply sound like someone else."
+start = { style = "jersey-club", seed = 127, song = true }
+targets = ["fits", "bars:verse:8"]
+
+[[step]]
+kind = "break"
+text = "A short break. Say bar 8 in the second voice once more, out loud."
+
+[[step]]
+kind = "read"
+text = """
+Now look back at the Hook's answer. Does it sound like the same second voice? It doesn't have to — but if it does, the song has a cast of two, and the listener starts to hear a relationship between them.
+"""
+
+[[step]]
+kind = "make"
+id = "same-voice"
+tool = "flow"
+text = "If the Hook's answer and bar 8 come from different voices, rewrite one so they match, or mark it intended. Tap any changed line."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "voice-note"
+tool = "notebook"
+text = "Save a version called 'two voices'. Write one line about the second voice: who it is, and how it sounds."
+targets = ["items:1"]

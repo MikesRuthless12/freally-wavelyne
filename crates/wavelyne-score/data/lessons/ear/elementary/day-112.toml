@@ -1,0 +1,54 @@
+day = 112
+title = "Review: chords, waltzes and wide tunes"
+minutes = 25
+review = true
+gate = "int-low"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought syncopated sixteenths, minor leading notes, all seven chords, minor waltzes, ii–V–I in F and octave-wide tunes. Visit each, then hear intervals down in the bass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-106/clap-sync-sixteenths"
+text = "Syncopated sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-108/chord-all"
+text = "Seven kinds of chord."
+
+[[step]]
+kind = "review"
+item = "day-110/prog-two-five-f"
+text = "ii–V–I in F."
+
+[[step]]
+kind = "review"
+item = "day-111/tune-octave"
+text = "Octave-wide tunes."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "read"
+text = """
+Low notes are harder to judge than middle ones: they rumble, and their pitch feels less sharp. Bass players learn to hear intervals down there by listening to the *movement* rather than the notes themselves.
+
+Today the notes sit between the C two octaves below Middle C and Middle C itself. If an interval is hard to place, imagine it an octave or two higher, where you know it well.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "int-low"
+text = "Any interval, rising or falling, down in the bass."
+
+[[exercise]]
+id = "int-low"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 1121, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C2", "C4"] }

@@ -1,0 +1,64 @@
+day = 148
+title = "Homeward, the whole song"
+minutes = 25
+gate = "homeward"
+
+[[step]]
+kind = "review"
+item = "day-146/homeward-chorus"
+text = "Warm up: the chorus of Homeward."
+
+[[step]]
+kind = "read"
+text = """
+Today the whole of **Homeward**, from the intro to the last chord: two bars of intro, eight of verse, eight of chorus, and a two-bar **outro** that steps down to the open D and ends on a full **G chord**, four notes plucked together. On the staff a chord is its notes stacked up on one stem; the TAB under it shows each string's fret.
+
+Twenty bars is a full page of music. Before you start, look through it once: find where each section begins, the bars with sixteenths and dotted notes, and the high G in the chorus.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "homeward"
+view = "front"
+text = "The whole song once, your eyes on the staff."
+
+[[step]]
+kind = "try"
+exercise = "homeward"
+text = "Your turn, in Wait mode first, reading ahead of where you play."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen, stand up, and stretch for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now in time. The secret of reading in time is to **keep your eyes a little ahead** of your fingers: while you play one bar, look at the next. If you miss a note, keep going; a reader never goes back.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "homeward"
+text = "The whole song with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "homeward"
+text = "One take, start to finish, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's a whole song, read from notation. Tomorrow you get ready for the checkpoint, and the day after is Day 150.
+"""
+
+[[exercise]]
+id = "homeward"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+key = "G"
+ladder = { from = 64, to = 84, step = 4 }
+right = "G3 q, B3 q, D4 q, B3 q | C4 q, A3 q, D4 h | G3 q, G3 e, A3 e, B3 q, G3 q | C4 q, B3 q, A3 h | A3 q, A3 e, B3 e, C4 q, A3 q | D4 q, C4 q, B3 h | G3 q, G3 e, A3 e, B3 q, D4 q | E4 q, D4 q, C4 q, B3 q | A3 q., B3 e, C4 q, A3 q | G3 w | D4 q, E4 q, F#4 q, G4 q | G4 q., F#4 e, E4 h | C4 q, D4 q, E4 q, C4 q | D4 h., r q | D4 q, E4 q, F#4 q, G4 q | G4 q., F#4 e, E4 q, D4 q | E4 s, D4 s, C4 e, B3 q, A3 q, D4 q | G3 w | B3 q, A3 q, G3 q, D3 q | G2+D3+G3+B3 w"
+check = { window = 100 }

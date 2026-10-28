@@ -1,0 +1,57 @@
+day = 40
+title = "The riff answers"
+minutes = 30
+gate = "riff"
+
+[[step]]
+kind = "read"
+text = """
+A **riff** is a short instrumental figure, repeated: a bar or two you could hum straight back. In much rock music the riff *is* the hook — the song is built on it, the verse sung over it, and it returns between every line.
+
+The blues invites one. Each sung line leaves two bars of space, and an instrument can answer there: the voice calls, the riff responds. That **call and response** runs through blues, gospel, soul and rock.
+"""
+
+[[step]]
+kind = "free"
+exercise = "blues"
+seconds = 120
+text = "Over the twelve bars, play two-bar answers in the gaps: short, repeated, with a rhythm you could clap. Low notes often work best."
+
+[[step]]
+kind = "make"
+id = "riff"
+tool = "song"
+text = "Write a 2-bar riff and record it into the Counter row of each verse, in bars 3–4, 7–8 and 11–12 — the gaps your voice leaves. The same riff each time, or the same rhythm on new notes where the chord changes."
+minutes = 12
+targets = ["form:blues", "bars:verse:12", "timer"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and clap your riff's rhythm once."
+
+[[step]]
+kind = "read"
+text = """
+A riff can do more than answer. In a riff-led rock song it often opens the song alone, comes back between the verses, and plays under the chorus. Play your blues with the Counter row muted, then unmuted, and listen to what the answers add to the lines they follow.
+"""
+
+[[step]]
+kind = "make"
+id = "riff-listen"
+tool = "song"
+text = "Play song 4 with the Counter muted, then unmuted."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 4 – riff'. One line: what the riff's answers add to the lines before them."
+targets = ["items:1"]
+
+[[exercise]]
+id = "blues"
+tempo = 80
+meter = [4, 4]
+chords = { key = "C", progression = "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 I7", hand = "left", pattern = "blocked" }

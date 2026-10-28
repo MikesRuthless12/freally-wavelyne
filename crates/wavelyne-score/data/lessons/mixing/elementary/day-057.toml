@@ -1,0 +1,47 @@
+day = 57
+title = "What a part adds"
+minutes = 25
+gate = "without-counter"
+
+[[step]]
+kind = "read"
+text = """
+The biggest mix move is often not a knob at all: it is whether a part plays. Mute each part in turn and listen to what goes missing. Some parts leave a hole the moment they stop. Others you hardly miss, and the loop may even sound bigger without them, because the parts that remain have more room.
+
+This is arrangement as much as mixing, and mixers do it all the time: a busy part muted for a section, a layer dropped so the chorus can open up. Today's loop is busy. Listen to it with the counter muted, and decide whether it earns its place. If you keep it, unmute it and mark today's target intended: that is a decision, too.
+"""
+
+[[step]]
+kind = "make"
+id = "mute-each"
+tool = "mixer"
+text = "Balance the loop, then mute each part in turn with its M key for two loops, and unmute it. Listen to what disappears each time."
+minutes = 5
+start = { style = "rnb-2000s", seed = 57, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "missing"
+tool = "notebook"
+text = "One line per part: what the loop lost when it was muted."
+targets = ["items:5"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "without-counter"
+tool = "mixer"
+text = "Mute the counter and rebalance what remains so the melody leads by at least 2 LU. The Check reads whether the counter is muted."
+start = { style = "rnb-2000s", seed = 57, bars = 8 }
+targets = ["muted:counter", "lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "decision"
+tool = "notebook"
+text = "One line: did the counter stay muted or come back, and why?"
+targets = ["words:8"]

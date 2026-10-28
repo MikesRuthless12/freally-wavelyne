@@ -1,0 +1,46 @@
+day = 84
+title = "Review: the pop song's lines"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you gave the counter room, doubled a rhythm, doubled a line at the octave, wrote a harmony in thirds, placed the doubling in the hooks and stacked the last hook. Today you hear the whole song's lines together and set them against Day 78's plan.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your pop song and play it from the top without stopping, following only the melody and the counter."
+start = { style = "pop-2020s", seed = 78, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes so every section's lines follow your plan, then save the song as 'Pop lines — finished'. Check runs four of the week's checks together."
+minutes = 10
+targets = ["more-parts:hook:verse", "energy:hook:verse", "drop-out", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, what you planned for its lines beside what they do now."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "three"
+tool = "notebook"
+text = "Two or three sentences: what doubling, harmonising and answering each did to this song."
+targets = ["words:30"]

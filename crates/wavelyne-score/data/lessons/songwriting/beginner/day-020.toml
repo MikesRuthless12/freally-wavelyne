@@ -1,0 +1,47 @@
+day = 20
+title = "Song 2 takes shape"
+minutes = 30
+gate = "shape2"
+
+[[step]]
+kind = "read"
+text = """
+Song 2 has a hook and a verse. Today it becomes a song: Verse, Hook, Verse, Hook, with an intro if you keep one.
+
+A track-first song has an advantage here: the parts are already built, so you can shape the song by taking them away. A part that sits out one section and comes back in the next makes both moments matter — the gap, and the return. Check calls this a **drop-out**: a part silent in a section between two it plays in.
+
+Today Check also asks for more parts in the first Hook than in the first Verse.
+"""
+
+[[step]]
+kind = "make"
+id = "shape2"
+tool = "lyrics"
+text = "Arrange Verse, Hook, Verse, Hook, and write verse 2's words over verse 1's tune. Switch one part off in verse 2 that plays in both choruses around it."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["form:verse-chorus", "drop-out", "more-parts:hook:verse", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your neck gently, sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Writers call it the **second verse problem**: verse 2 often just says verse 1 again in other words. A second verse should move on — a later time, a new place, a consequence, the other person's view. If you could swap verse 1 and verse 2 without anyone noticing, verse 2 isn't doing its job yet.
+"""
+
+[[step]]
+kind = "make"
+id = "verse2"
+tool = "lyrics"
+text = "Read both verses. If they could swap places, rewrite verse 2's first two lines so it starts later in time, or somewhere new."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – v1'. One line: what verse 2 tells the listener that verse 1 didn't."
+targets = ["items:1"]

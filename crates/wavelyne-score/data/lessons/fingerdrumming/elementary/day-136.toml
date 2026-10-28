@@ -1,0 +1,77 @@
+day = 136
+title = "Linear grooves alone"
+minutes = 25
+gate = "linear-alone"
+
+[[step]]
+kind = "read"
+text = """
+A linear groove is the hardest test of time there is, because every hit stands alone and nothing covers for an uneven one. That also makes it the best: the spread shows exactly how even your line is.
+
+Two takes to compare today: the linear groove with ghost notes, first with the click on beat one, then with no click at all after the count-in.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "linear-click"
+text = "The click on one. Remember the spread."
+
+[[step]]
+kind = "timed"
+exercise = "linear-alone"
+text = "No click after the count-in. Aim for the same spread as with it."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap. Wiggle your thumbs, then your fingers."
+
+[[step]]
+kind = "read"
+text = """
+Where does a linear groove come apart? Often at the kick. The thumb is a little slower than a finger, and a late kick drags everything after it late. If your average says late, listen to the kicks first. If the spread is large, listen to the ghost notes, which tend to wander.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "linear-alone"
+text = "One take, no click: one line, one piece at a time."
+
+[[step]]
+kind = "read"
+text = """
+Every hit alone, and the time still yours. Tomorrow, afrobeats and trap with no click.
+"""
+
+[[exercise]]
+id = "linear-click"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x"
+
+[[exercise]]
+id = "linear-alone"
+tempo = 84
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 76, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

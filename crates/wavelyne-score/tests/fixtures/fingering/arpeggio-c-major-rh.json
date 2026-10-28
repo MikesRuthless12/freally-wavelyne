@@ -1,0 +1,6 @@
+{
+  "about": "C major arpeggio, right hand, two octaves ascending",
+  "hand": "right",
+  "slices": [[60], [64], [67], [72], [76], [79], [84]],
+  "fingers": [[1], [2], [3], [1], [2], [3], [5]]
+}

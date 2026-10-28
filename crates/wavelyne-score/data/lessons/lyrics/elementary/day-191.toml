@@ -1,0 +1,44 @@
+day = 191
+title = "The title's home"
+minutes = 30
+gate = "title-section"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a canal lock filling. The water rising up the slimy walls, the gates groaning, the boat lifting, the beam you lean on to open it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Every form you know has a home for the title. In verse–chorus it lives in the Hook, first line or last. In AABA it is the first or last line of each A. In AAA it is the refrain, closing or opening each verse.
+
+Write the part of Lyric nineteen that holds the title today, whatever your form. Put the title's stressed syllable on a strong note: beat one or three, a long note, the section's highest note. Make it easy to say ten times.
+"""
+
+[[step]]
+kind = "make"
+id = "title-section"
+tool = "lyrics"
+minutes = 14
+start = { style = "neo-soul", seed = 190, song = true }
+text = "Open Lyric nineteen and write the section that holds the title, as your form needs it. Type the title in the title field and check where its stress lands."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Say your title ten times, quickly. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Play from the start through the title's first arrival. If the title lands as the most memorable moment so far, it's home. If something before it outshines it, ask whether that line should be the title instead."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Title home*. One line: where the title lives in your form, and the note it lands on."
+targets = ["words:12"]

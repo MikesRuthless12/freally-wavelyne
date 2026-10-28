@@ -1,0 +1,40 @@
+day = 133
+title = "Review: the club song"
+minutes = 25
+review = true
+gate = "club-final"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the song learned to talk: calls and answers in the hook, a ladder of calls that climbs, gaps for the beat to answer, a second voice, the hook first and often, and a verse that talks back.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/bounce"
+text = "The bounce."
+
+[[step]]
+kind = "review"
+item = "day-129/call-gaps"
+text = "Calls and gaps."
+
+[[step]]
+kind = "make"
+id = "club-final"
+tool = "flow"
+text = "Play the club song from the top. Fix one bar that doesn't fit, or mark it intended, and check the shape."
+start = { style = "jersey-club", seed = 127, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "grade:chorusEarly", "fits"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "conversation"
+tool = "notebook"
+text = "Save a version called 'finished'. Write the song's conversation as a list: every call and answer you can find, in order, with who speaks each."
+targets = ["items:6"]

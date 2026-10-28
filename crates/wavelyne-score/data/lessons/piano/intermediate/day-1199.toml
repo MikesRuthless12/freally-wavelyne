@@ -1,0 +1,71 @@
+day = 1199
+title = "The storm in the middle"
+minutes = 30
+gate = "ll912-lh"
+
+[[step]]
+kind = "review"
+item = "day-1198/ll18"
+text = "Last Light, bars 1 to 8."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 16 move to C minor, and the left hand changes from eighths to **triplets**: three notes to each beat. The rocking triplets make the middle restless.
+
+Count them "one-and-a, two-and-a, three-and-a", evenly, with the first of each three a little deeper. Let the lowest note of each bar ring on under the pedal.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ll912-lh"
+text = "Left hand alone, bars 9 to 12: even triplets, the pedal changing each bar."
+
+[[step]]
+kind = "try"
+exercise = "ll912-rh"
+text = "The right hand over the stage's triplets, bars 9 to 12."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g7-arp"
+text = "The dominant seventh on G — G, B, D, F — hands together, from ♩ = 80."
+
+[[step]]
+kind = "perform"
+exercise = "read1199"
+text = "Sight-reading: C minor, eight bars."
+
+[[exercise]]
+id = "ll912-lh"
+tempo = 54
+meter = [3, 4]
+left = "C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "ll912-rh"
+tempo = 54
+meter = [3, 4]
+along = "left"
+right = "(Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2)"
+left = "C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t"
+check = { window = 70 }
+
+[[exercise]]
+id = "g7-arp"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1199"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 11991, marks = true }
+check = { window = 90 }

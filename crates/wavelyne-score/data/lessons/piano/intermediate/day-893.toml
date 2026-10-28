@@ -1,0 +1,54 @@
+day = 893
+title = "Listening: melodies and endings"
+minutes = 25
+gate = "mel-893"
+
+[[step]]
+kind = "review"
+item = "day-892/e-892"
+text = "Warm up: E major, the click on beat one."
+
+[[step]]
+kind = "read"
+text = """
+Echoing a melody gets easier with a routine. Listen to all of it first. Sing it back inside your head. Find the first note — it is shown — then play the shape: does it go up or down, by step or by skip?
+
+Then four more endings. For each, play the bass line back and name the ending: finished, unfinished or a surprise.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "mel-893"
+text = "Echo: two bars at a time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "cad-893"
+text = "Endings, in F."
+
+[[step]]
+kind = "perform"
+exercise = "rd-893"
+text = "Sight-reading in E flat."
+
+[[exercise]]
+id = "mel-893"
+tempo = 72
+given = "first"
+ear = { kind = "melody", key = "F", bars = 2, span = 6, lengths = ["q", "e", "h"], seed = 8931, count = 3 }
+
+[[exercise]]
+id = "cad-893"
+tempo = 72
+ear = { kind = "progression", key = "F", progressions = ["I IV V I", "I ii V I", "I vi IV V", "I IV V vi"], seed = 8932, count = 4 }
+
+[[exercise]]
+id = "rd-893"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8933 }
+check = { window = 80 }

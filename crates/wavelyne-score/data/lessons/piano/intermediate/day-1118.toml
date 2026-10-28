@@ -1,0 +1,49 @@
+day = 1118
+title = "The Winter Garden from memory: B and the return"
+minutes = 25
+gate = "m-wg"
+
+[[step]]
+kind = "review"
+item = "day-1117/m-wga"
+text = "Warm up: the A section from memory."
+
+[[step]]
+kind = "read"
+text = """
+B from memory. Its left hand walks a simple pattern — bass note, chord, bass note, chord — through F, C seven, F, B♭ and C seven, D minor, B♭, G minor, and A seven to lead home. Then the return, which you already know: only bar 23 is different.
+"""
+
+[[step]]
+kind = "try"
+exercise = "m-wgb"
+memory = true
+text = "The B section from memory."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "m-wg"
+memory = true
+text = "The whole piece from memory."
+
+[[exercise]]
+id = "m-wgb"
+tempo = 72
+meter = [4, 4]
+right = "C5 e, A4 e, C5 e, F5 e, A5 q >, F5 q | G5 e, E5 e, C5 e, E5 e, Bb5 q >, G5 q | A5 e, F5 e, C5 e, F5 e, A5 e, C6 e, A5 q | Bb5 e, F5 e, D5 e, F5 e, E5 e, G5 e, Bb5 q | F5 e, D5 e, A4 e, D5 e, F5 q >, A5 q | D6 e, Bb5 e, F5 e, Bb5 e, D6 q >, Bb5 q | Bb5 e, G5 e, D5 e, G5 e, Bb5 q, G5 q | A5 e, G5 e, E5 e, C#5 e, A4 q, r q"
+left = "F2 q, F3+A3 q, C3 q, F3+A3 q | C3 q, E3+Bb3 q, G2 q, E3+Bb3 q | F2 q, F3+A3 q, C3 q, F3+A3 q | Bb2 q, D3+F3 q, C3 q, E3+Bb3 q | D3 q, F3+A3 q, A2 q, F3+A3 q | Bb2 q, D3+F3 q, F2 q, D3+F3 q | G2 q, G3+Bb3 q, D3 q, G3+Bb3 q | A2 q, C#3+G3 q, A1 q, r q"
+check = { window = 70, touch = "staccato" }
+
+[[exercise]]
+id = "m-wg"
+tempo = 72
+meter = [4, 4]
+rit = 2
+breathe = [8, 16]
+right = "A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, C#5 q | D5 w | C5 e, A4 e, C5 e, F5 e, A5 q >, F5 q | G5 e, E5 e, C5 e, E5 e, Bb5 q >, G5 q | A5 e, F5 e, C5 e, F5 e, A5 e, C6 e, A5 q | Bb5 e, F5 e, D5 e, F5 e, E5 e, G5 e, Bb5 q | F5 e, D5 e, A4 e, D5 e, F5 q >, A5 q | D6 e, Bb5 e, F5 e, Bb5 e, D6 q >, Bb5 q | Bb5 e, G5 e, D5 e, G5 e, Bb5 q, G5 q | A5 e, G5 e, E5 e, C#5 e, A4 q, r q | A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, G5 q | D5 w"
+left = "D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w | F2 q, F3+A3 q, C3 q, F3+A3 q | C3 q, E3+Bb3 q, G2 q, E3+Bb3 q | F2 q, F3+A3 q, C3 q, F3+A3 q | Bb2 q, D3+F3 q, C3 q, E3+Bb3 q | D3 q, F3+A3 q, A2 q, F3+A3 q | Bb2 q, D3+F3 q, F2 q, D3+F3 q | G2 q, G3+Bb3 q, D3 q, G3+Bb3 q | A2 q, C#3+G3 q, A1 q, r q | D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w"
+check = { window = 70, balance = 8 }

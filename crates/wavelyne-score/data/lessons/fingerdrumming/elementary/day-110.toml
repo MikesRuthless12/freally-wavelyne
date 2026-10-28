@@ -1,0 +1,151 @@
+day = 110
+title = "Checkpoint: the rudiments"
+minutes = 40
+checkpoint = true
+gate = "cp-groove-fill"
+
+[[step]]
+kind = "read"
+text = """
+A hundred and ten Days, and the last Day of the rudiments. Today's checkpoint comes in three parts: the rudiments on one pad; the rudiments around the kit and in the grooves; and the ghost-note groove with its fills, the click on the count-in only.
+
+Rest between the parts, and take each one calmly. Everything here you've played before.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-singles-doubles"
+reps = 2
+text = "Singles with their accents, then doubles. The click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "cp-paradiddles"
+reps = 2
+text = "Paradiddles in eighths and sixteenths, the click on beat one of every other bar."
+
+[[step]]
+kind = "timed"
+exercise = "cp-triplets"
+reps = 2
+text = "Triplets in single strokes, then double paradiddles. The click on beat one."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the next part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-around"
+reps = 2
+text = "Around the toms: singles, doubles, paradiddles, the accents on the toms, then the crash."
+
+[[step]]
+kind = "timed"
+exercise = "cp-para-groove"
+reps = 2
+text = "The paradiddle groove with the kick, the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "cp-shuffle"
+reps = 2
+text = "The shuffle with a triplet fill, the click on two and four."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The last part is the ghost-note groove: a half-bar fill of singles in bar four, the paradiddle down the toms in bar eight, and the crash. After the count-in, there's only you.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-groove-fill"
+view = "top"
+text = "Follow the pads, and count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "cp-groove-fill"
+text = "The count-in, then only you. Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-groove-fill"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Think back to Day 71: single strokes in eighths on one pad, the right hand, then the left. Since then you've added doubles, paradiddles and double paradiddles, moved them round the kit, played them in threes, turned them into grooves and fills, and shaped eight-bar phrases with a fill every fourth bar, until the click went quiet.
+
+Keep a few minutes of rudiments at the start of every practice: singles, doubles and paradiddles, slowly and evenly, then a little faster. It's the warm-up that never stops paying you back.
+"""
+
+[[exercise]]
+id = "cp-singles-doubles"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index"
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | xXxX xXxX xXxX xXxX | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-paradiddles"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+fingers = "index"
+pads = { steps = 16, snare = "X.x. x.x. X.x. x.x. | Xxxx Xxxx Xxxx Xxxx | X.x. x.x. X.x. x.x. | Xxxx Xxxx Xxxx Xxxx", sticking = "RL RR LR LL RLRR LRLL RLRR LRLL RL RR LR LL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-triplets"
+tempo = 72
+meter = [4, 4]
+click = "one"
+fingers = "index"
+pads = { steps = 12, snare = "Xxx Xxx Xxx Xxx | Xxx Xxx Xxx Xxx | Xxx xxx Xxx xxx | Xxx xxx Xxx xxx", sticking = "RLR LRL RLR LRL RLR LRL RLR LRL RLR LRR LRL RLL RLR LRR LRL RLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-around"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index"
+pads = { steps = 16, snare = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .xxx .xxx .xxx .xxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = "xxxx .... .... .... | xx.. .... xx.. .... | Xxxx .... .... .... | X... .... .... .... | .... .... .... ....", tom2 = ".... xxxx .... .... | ..xx .... ..xx .... | .... Xxxx .... .... | .... X... .... .... | .... .... .... ....", tom3 = ".... .... xxxx .... | .... xx.. .... xx.. | .... .... Xxxx .... | .... .... X... .... | .... .... .... ....", floor = ".... .... .... xxxx | .... ..xx .... ..xx | .... .... .... Xxxx | .... .... .... X... | .... .... .... ....", sticking = "RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL R" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-para-groove"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "thumbs"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. ....", snare = ".g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg", hat = "x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x..", sticking = "-RLRR LRLL -RLRR LRLL -RLRR LRLL -RL-RR LRLL -RLRR LRLL -RLRR LRLL -RLRR LRLL -RL-RR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-shuffle"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "thumbs"
+pads = { steps = 12, kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | ... ... ... ... | x.. ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... ... ... ... | ... ... ... ...", hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", tom1 = "... ... ... ... | ... ... ... ... | ... ... ... ... | xxx ... ... ... | ... ... ... ...", tom2 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... xxx ... ... | ... ... ... ...", tom3 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xxx ... | ... ... ... ...", floor = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xxx | ... ... ... ...", sticking = "-RR LRR -RR LRR -RR LR-R -RR LRR -RR LRR -RR LRR RLR LRL RLR LRL -R" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-groove-fill"
+tempo = 88
+meter = [4, 4]
+click = "first"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | .... .... .... .... | x... .... .... ....", snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .... .... | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | Xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... Xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... ....", sticking = "-RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL -RR LRRL RLRL RLRL -RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL RLRR LRLL RLRR LRLL -R" }
+check = { window = 80, accents = "written" }

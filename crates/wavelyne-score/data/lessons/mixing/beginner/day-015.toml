@@ -1,0 +1,42 @@
+day = 15
+title = "Left, right and centre"
+minutes = 25
+gate = "first-picture"
+
+[[step]]
+kind = "read"
+text = """
+With two speakers, each part can be placed anywhere from hard left to hard right. That is **panning**, and the Pan knob above each fader does it: C is the centre, L50 is halfway left, R100 is all the way right. A double-click puts it back in the centre.
+
+Some parts belong in the middle almost always: the kick drum, the bass and the lead. The deep notes carry most of a mix's energy, and sharing them equally between both speakers keeps the low end solid and even. The lead sits in the middle because that is where a listener looks, as if at a singer standing centre stage.
+
+The supporting parts, here the chords and the counter, are free to move out to the sides, and moving them makes room in the middle for the parts that matter most.
+"""
+
+[[step]]
+kind = "make"
+id = "first-picture"
+tool = "mixer"
+text = "Balance the loop with faders first. Then keep the bass and melody in the centre and pan the chords to about L50 and the counter to about R50; the Check reads each part's pan."
+start = { style = "pop-2020s", seed = 15, bars = 8 }
+targets = ["pan:bass:centre", "pan:melody:centre", "pan:chords:left", "pan:counter:right"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet, then listen again."
+
+[[step]]
+kind = "make"
+id = "swap-sides"
+tool = "mixer"
+text = "Swap the two: chords right, counter left. Listen for a few loops, then put them back the way you prefer."
+minutes = 2
+start = { style = "pop-2020s", seed = 15, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "pan-note"
+tool = "notebook"
+text = "Two lines: what changed in the middle of the mix when the chords and counter moved out, and which side you chose for each."
+targets = ["items:2"]

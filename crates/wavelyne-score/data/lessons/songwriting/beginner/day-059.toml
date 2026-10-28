@@ -1,0 +1,40 @@
+day = 59
+title = "Rewrite week: the blues"
+minutes = 30
+gate = "blues-3"
+
+[[step]]
+kind = "read"
+text = """
+Song 4 today. A blues has fewer words than most songs, so each one carries more weight. Three passes:
+
+- **The answers.** Read only the third line of each verse, in order. Together they should tell the song's story on their own.
+- **The riff.** Does it answer every line, or has it become wallpaper? Try it in two of the three gaps instead of all three.
+- **The last verse.** It's where the song is left. Does it end on the title with the most weight of the three?
+"""
+
+[[step]]
+kind = "make"
+id = "blues-3"
+tool = "lyrics"
+text = "Bring back 'Song 4 – v2' and make its next version with the three passes."
+minutes = 15
+targets = ["form:blues", "grade:refrain", "stress:80", "cliches:0"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "answers"
+tool = "notebook"
+text = "Copy out the three answer lines, in order, a line each. Read them aloud: is that the story?"
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "reasons4"
+tool = "notebook"
+text = "A line on each change, and why. Save 'Song 4 – v3'."
+targets = ["items:3"]

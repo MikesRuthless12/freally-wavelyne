@@ -1,0 +1,63 @@
+day = 92
+title = "One word, two sentences"
+minutes = 30
+gate = "pivot-bars"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whichever drill your review list says is due."
+
+[[step]]
+kind = "read"
+text = """
+You have run sentences over the bar line. Now use the bar line itself. A **pivot** is a word that sits right at the join between two bars and belongs to both sentences: the listener hears it end the first, then realises it starts the second.
+
+*EV-ery MORN-ing I WAIT for the BUS to COME*
+*HOME is a WORD that I'm STILL LEARN-ing*
+
+Across the bar line the ear hears *the bus to come home*. Then the second bar reveals that *home* begins a new sentence, and the line means something sadder. Both readings stay in the air. That kind of **ambiguity** is not a mistake; it is a way of saying two things in the space of one.
+
+Type the punctuation the way you mean it. The listener cannot see it, which is exactly why the trick works.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pivot"
+text = "*Come* lands on four, and *home* is held on beat one of the next bar, belonging to both."
+
+[[step]]
+kind = "timed"
+exercise = "pivot"
+text = "Tap it with the click, holding *home* for the whole first beat."
+
+[[step]]
+kind = "make"
+id = "verse-two-plan"
+tool = "notebook"
+text = "Plan the concept song's second verse: one line per block, each going a step deeper into the frame than verse 1."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "pivot-bars"
+tool = "flow"
+text = "Write bars 1 to 4 of the concept song's second verse with one pivot word at a bar line, belonging to both sentences; tap them in."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms wide."
+
+[[step]]
+kind = "read"
+text = """
+Play the two bars around your pivot. Do you hear both readings? If only one comes through, look at the word before the pivot: it should make the first reading natural, so the second arrives as a surprise. Save a version called *Concept, verse 2 front*.
+"""
+
+[[exercise]]
+id = "pivot"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s e s s e s s s s q | q s s e s s e e e" }

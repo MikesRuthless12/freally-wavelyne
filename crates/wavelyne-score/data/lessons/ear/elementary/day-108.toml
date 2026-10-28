@@ -1,0 +1,49 @@
+day = 108
+title = "Seven kinds of chord"
+minutes = 25
+gate = "chord-all"
+
+[[step]]
+kind = "review"
+item = "day-107/tune-wide-am"
+text = "Warm up: wide tunes in A minor."
+
+[[step]]
+kind = "read"
+text = """
+Every chord you know, in one drill: four triads and three sevenths. It sounds like a lot, but you can sort them in two quick steps.
+
+First: three notes or four? A fourth note on top adds a richer, thicker sound. Three notes: settled or not? Settled is major or minor, bright or dark; unsettled is diminished (squeezed) or augmented (stretched). Four notes: does it pull, glow or relax? Dominant, major or minor seventh.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-all"
+memory = true
+text = "Listen to all seven kinds."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all"
+text = "Play the lit note, then the chord you heard."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sync-sixteenths-b"
+text = "Syncopated sixteenths: short, long, short inside the beat."
+
+[[exercise]]
+id = "chord-all"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1081, count = 10, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "clap-sync-sixteenths-b"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1082, count = 6, rhythms = ["s e s q h", "q s e s q q", "s e s s e s h", "h s e s q", "e s s s e s q q", "s e s e q q"] }

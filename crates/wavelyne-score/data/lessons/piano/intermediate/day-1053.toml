@@ -1,0 +1,64 @@
+day = 1053
+title = "Spinning Song: the middle"
+minutes = 25
+gate = "ss-2"
+
+[[step]]
+kind = "timed"
+exercise = "c1053"
+text = "Warm up: C major in sixteenths, hands together, at a gentle ♩ = 48."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–16 move to C major, the relative major, before the opening returns. The pattern is the same as at the start — a turn around the first note, then a run up the chord — so your hand already knows the shape. Only the notes are new.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ss-r2"
+text = "Right hand, bars 9–16."
+
+[[step]]
+kind = "try"
+exercise = "ss-l2"
+text = "Left hand, bars 9–16."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ss-2"
+text = "Together, bars 9–16, in time from ♩ = 48."
+
+[[exercise]]
+id = "c1053"
+tempo = 48
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ss-r2"
+tempo = 60
+meter = [2, 4]
+right = "G5 s, F#5 s, G5 s, E5 s, C5 s, E5 s, G5 s, C6 s | B5 s, C6 s, B5 s, G5 s, F5 s, D5 s, B4 s, D5 s | E5 s, D5 s, E5 s, G5 s, C6 s, G5 s, E5 s, G5 s | D5 s, C5 s, B4 s, C5 s, D5 e, G4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C6 s, B5 s, A5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | A4 q, r q"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "ss-l2"
+tempo = 60
+meter = [2, 4]
+left = "C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+F3 e, D2 e, B2+F3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+D3 e, D2 e, B2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, G#2+D3 e | A1+A2 q, r q"
+check = { window = 70, touch = "staccato" }
+
+[[exercise]]
+id = "ss-2"
+tempo = 60
+meter = [2, 4]
+ladder = { from = 48, to = 60, step = 4 }
+rit = 1
+right = "G5 s, F#5 s, G5 s, E5 s, C5 s, E5 s, G5 s, C6 s | B5 s, C6 s, B5 s, G5 s, F5 s, D5 s, B4 s, D5 s | E5 s, D5 s, E5 s, G5 s, C6 s, G5 s, E5 s, G5 s | D5 s, C5 s, B4 s, C5 s, D5 e, G4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C6 s, B5 s, A5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | A4 q, r q"
+left = "C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+F3 e, D2 e, B2+F3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+D3 e, D2 e, B2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, G#2+D3 e | A1+A2 q, r q"
+check = { window = 70, touch = { right = "legato", left = "staccato" } }

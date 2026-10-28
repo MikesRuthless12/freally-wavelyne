@@ -1,0 +1,41 @@
+day = 376
+title = "♩ = 66: contrary motion and chromatic"
+minutes = 25
+gate = "t376-chr"
+
+[[step]]
+kind = "review"
+item = "day-375/t375-c"
+text = "Warm up: the C arpeggio."
+
+[[step]]
+kind = "read"
+text = "C major in contrary motion over two octaves, and the chromatic scale from D in contrary motion."
+
+[[step]]
+kind = "timed"
+exercise = "t376-c"
+text = "C contrary motion."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t376-chr"
+text = "The chromatic scale from D, contrary motion."
+
+[[exercise]]
+id = "t376-c"
+tempo = 60
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t376-chr"
+tempo = 60
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "both", contrary = true, length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }

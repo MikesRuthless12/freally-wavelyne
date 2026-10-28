@@ -1,0 +1,42 @@
+day = 1122
+title = "Blue Hour from memory, hands together"
+minutes = 25
+gate = "m-bl"
+
+[[step]]
+kind = "review"
+item = "day-1121/m-bll"
+text = "Warm up: the voicings from memory."
+
+[[step]]
+kind = "read"
+text = """
+Both hands from memory. The ii–V–I pattern is your map: wherever you are, the next voicing is only a small step away. Breathe after bar 8 and slow down at the end.
+"""
+
+[[step]]
+kind = "try"
+exercise = "m-bl"
+memory = true
+text = "Both hands from memory, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "m-bl"
+memory = true
+text = "From memory, in time."
+
+[[exercise]]
+id = "m-bl"
+tempo = 63
+meter = [4, 4]
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 70, balance = 10, pedal = "legato" }

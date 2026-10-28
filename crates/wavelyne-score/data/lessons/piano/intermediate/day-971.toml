@@ -1,0 +1,41 @@
+day = 971
+title = "Listening: intervals and minor endings"
+minutes = 25
+gate = "int-971"
+
+[[step]]
+kind = "review"
+item = "day-970/lig-970"
+text = "Warm up: Lighthouse from memory."
+
+[[step]]
+kind = "read"
+text = """
+Every interval has its own colour. The minor second rubs; the major third is warm; the perfect fifth is open and hollow; the minor sixth is bittersweet; the minor seventh leans and wants to move. Today they go up and down.
+
+Then endings in a minor key. They work the same way as in major: V to i is finished, stopping on V is unfinished, and V to VI is the surprise.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "int-971"
+text = "Intervals: play both notes back."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "cadm-971"
+text = "Minor endings: play the bass line back, then name the ending."
+
+[[exercise]]
+id = "int-971"
+tempo = 72
+ear = { kind = "interval", intervals = ["m2", "M2", "m3", "M3", "P4", "P5", "m6", "M6", "m7", "P8"], direction = "both", seed = 9711, count = 8 }
+
+[[exercise]]
+id = "cadm-971"
+tempo = 72
+ear = { kind = "progression", key = "Am", progressions = ["i iv V i", "i VI iv V", "i iv V VI"], seed = 9712, count = 4 }

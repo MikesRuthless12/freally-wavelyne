@@ -1,0 +1,90 @@
+day = 16
+title = "Root, fifth and octave"
+minutes = 20
+gate = "r58-song"
+
+[[step]]
+kind = "review"
+item = "day-015/octave-groove"
+text = "Warm up: octaves in eighths on G, C, F and G."
+
+[[step]]
+kind = "read"
+text = """
+Put the fifth and the octave together and you have a three-note shape: the **root**, the **fifth** one string up and two frets higher, and the **octave** one more string up at the same fret as the fifth.
+
+Fingers: the **index** on the root, the **ring** finger on the fifth, the **little** finger on the octave. The ring and little finger sit side by side at the same fret, one string apart. From an open root, the fifth and octave are both at fret 2.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today the shape goes round four chords: **C, G, Am** and **Em**, root, fifth, octave, fifth, one note a beat. C and G are fretted in the third position; Am and Em start on open strings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "r58-shapes"
+view = "side"
+text = "Root, fifth, octave, fifth: on C, G, Am and Em."
+
+[[step]]
+kind = "try"
+exercise = "r58-shapes"
+text = "Wait mode: let the shape settle under the fingers."
+
+[[step]]
+kind = "timed"
+exercise = "r58-shapes"
+text = "In time. Each note rings until the next, and the strings you're not playing stay quiet."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and roll your wrists slowly, both directions."
+
+[[step]]
+kind = "read"
+text = """
+Now a whole song with the shape: **C, G, Am, Em, F, C, F, G**, and C to end. F is in the first position: index on the E string's fret 1, ring and little finger on fret 3. The hand moves down for F and back up for C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "r58-song"
+view = "front"
+text = "Eight bars of root, fifth and octave."
+
+[[step]]
+kind = "timed"
+exercise = "r58-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "r58-song"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 16: root, fifth and octave, the frame of every chord. Tomorrow you count to three: the waltz.
+"""
+
+[[exercise]]
+id = "r58-shapes"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:3 q 1, 2:5 q 3, 1:5 q 4, 2:5 q 3 | 4:3 q 1, 3:5 q 3, 2:5 q 4, 3:5 q 3 | 3:0 q, 2:2 q, 1:2 q, 2:2 q | 4:0 q, 3:2 q, 2:2 q, 3:2 q | 3:3 w 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "r58-song"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:3 q 1, 2:5 q 3, 1:5 q 4, 2:5 q 3 | 4:3 q 1, 3:5 q 3, 2:5 q 4, 3:5 q 3 | 3:0 q, 2:2 q, 1:2 q, 2:2 q | 4:0 q, 3:2 q, 2:2 q, 3:2 q | 4:1 q 1, 3:3 q 3, 2:3 q 4, 3:3 q 3 | 3:3 q 1, 2:5 q 3, 1:5 q 4, 2:5 q 3 | 4:1 q 1, 3:3 q 3, 2:3 q 4, 3:3 q 3 | 4:3 q 1, 3:5 q 3, 2:5 q 4, 3:5 q 3 | 3:3 w 1"
+check = { window = 150 }

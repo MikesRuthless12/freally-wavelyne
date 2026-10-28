@@ -1,0 +1,72 @@
+day = 28
+title = "Review: sixteenths, the ride and fills"
+minutes = 25
+review = true
+gate = "week-four-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the hats played sixteenths, first in one hand and then hand to hand, the right hand found the ride, the hats opened and the foot closed them, and your fills moved into sixteenths. Today each comes back once, then a nine-bar performance that moves from the hats to the ride.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/sixteenth-hat-beat"
+text = "Sixteenth hats in one hand, over the backbeat."
+
+[[step]]
+kind = "review"
+item = "day-023/hand-to-hand-beat"
+text = "Sixteenths hand to hand, the right hand on the backbeat."
+
+[[step]]
+kind = "review"
+item = "day-024/ride-beat"
+text = "The ride in quarters, the hi-hat foot on two and four."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms wide, and shake out your hands and legs."
+
+[[step]]
+kind = "review"
+item = "day-025/open-hat-beat"
+text = "The open hat on the “and” of four."
+
+[[step]]
+kind = "review"
+item = "day-026/two-beat-fill-phrase"
+text = "The two-beat fill in sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-027/fill-every-four"
+text = "A fill every four bars."
+
+[[step]]
+kind = "read"
+text = """
+The performance has two halves. In the first, the right hand is on the hats: two bars of sixteenths, a bar of eighths with the hat opening on the "and" of four, then the sixteenth fill down the kit. In the second, the crash takes you to the **ride** in quarter notes, the hi-hat foot on two and four, for three bars, with the mixed fill at the end of bar eight and the crash to finish.
+
+Moving from the hats to the ride means uncrossing your arms after the crash. Let the right hand come down from the crash straight onto the ride.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-four-groove"
+view = "front"
+text = "Nine bars: the hats, a fill, the ride, a fill, and the crash."
+
+[[step]]
+kind = "perform"
+exercise = "week-four-groove"
+text = "Start to finish, counting the bars, without stopping."
+
+[[exercise]]
+id = "week-four-groove"
+tempo = 68
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 16, hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | x.x. x.x. x.x. x... | x.x. x.x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", openhat = ".... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... x... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..x. .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", pedalhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... ....", kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... .... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ...." }
+check = { window = 120 }

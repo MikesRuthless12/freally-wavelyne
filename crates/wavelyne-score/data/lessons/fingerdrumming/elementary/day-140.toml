@@ -1,0 +1,82 @@
+day = 140
+title = "Review: time without the click"
+minutes = 25
+review = true
+gate = "review-alone"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the click left: steady first, then centred, with the summary's two numbers as your guide. Linear grooves, two styles, fills and sixteen bars, all on your own. Today they come back, then a phrase with no click at all.
+"""
+
+[[step]]
+kind = "review"
+item = "day-134/steady-first"
+text = "Steady first."
+
+[[step]]
+kind = "review"
+item = "day-135/centred-dembow"
+text = "Centred: the dembow."
+
+[[step]]
+kind = "review"
+item = "day-136/linear-alone"
+text = "The linear groove, no click."
+
+[[step]]
+kind = "review"
+item = "day-137/trap-alone"
+text = "Trap, no click."
+
+[[step]]
+kind = "review"
+item = "day-138/fills-alone"
+text = "Fills at the groove's tempo."
+
+[[step]]
+kind = "break"
+text = "A short rest. Hands in your lap, a slow breath out."
+
+[[step]]
+kind = "read"
+text = """
+The phrase: four bars of linear groove with its fill, then a crash and three bars of the accent-and-ghost groove, the fill growing down the toms, and the crash to land. Two different grooves at one tempo, no click after the count-in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-alone"
+view = "top"
+text = "Watch it once through."
+
+[[step]]
+kind = "timed"
+exercise = "review-alone"
+text = "No click after the count-in, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-alone"
+text = "One take without stopping."
+
+[[exercise]]
+id = "review-alone"
+tempo = 84
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 76, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | gggg .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | ..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... XXXX | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

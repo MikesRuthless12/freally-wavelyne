@@ -1,0 +1,49 @@
+day = 1064
+title = "Review: the duets"
+minutes = 25
+review = true
+gate = "rev1064-bh"
+
+[[step]]
+kind = "read"
+text = "Review Day: duets. Two reviews, then both duets with the stage — the primo of one, the secondo of the other."
+
+[[step]]
+kind = "review"
+item = "day-1059/lw-drop-s"
+text = "Lantern Walk's secondo, coming back in."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whatever is due."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "rev1064-lw"
+text = "Lantern Walk: the primo."
+
+[[step]]
+kind = "perform"
+exercise = "rev1064-bh"
+text = "Bells over the Harbour: the secondo."
+
+[[exercise]]
+id = "rev1064-lw"
+tempo = 104
+meter = [4, 4]
+along = "left"
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"
+
+[[exercise]]
+id = "rev1064-bh"
+tempo = 100
+meter = [6, 8]
+along = "right"
+right = "C6 q, A5 e, F5 q, A5 e | D6 q, Bb5 e, F5 q. | E5 q, G5 e, Bb5 q, G5 e | A5 q., F5 q. | C6 q, A5 e, F5 q, A5 e | D6 q, C6 e, A5 q, F5 e | Bb5 q, G5 e, E5 q, C5 e | F5 h. | F5 q, Bb5 e, D6 q, Bb5 e | C6 q, A5 e, F5 q, C6 e | Bb5 q, G5 e, D6 q. | C6 q, Bb5 e, G5 q, E5 e | F5 q, A5 e, D6 q, A5 e | Bb5 q, D6 e, F6 q. | E6 q, D6 e, C6 q, Bb5 e | A5 q, C6 e, F5 q."
+left = "F2 q, C3 e, A3 q, C3 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, A3 q, C3 e | F2 q, C3 e, A3 q, C3 e | D2 q, A2 e, F3 q, A2 e | G2 q, D3 e, C3 q, Bb2 e | F2 q, C3 e, F3 q. | Bb1 q, F2 e, D3 q, F2 e | F2 q, C3 e, A3 q, C3 e | G2 q, D3 e, Bb3 q, D3 e | C2 q, G2 e, E3 q, Bb2 e | D2 q, A2 e, F3 q, A2 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, F2 q."

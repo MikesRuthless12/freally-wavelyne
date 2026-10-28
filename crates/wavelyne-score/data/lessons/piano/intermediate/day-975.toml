@@ -1,0 +1,88 @@
+day = 975
+title = "Six keys, a semitone apart"
+minutes = 25
+gate = "fs-975"
+
+[[step]]
+kind = "review"
+item = "day-974/dim-c-974"
+text = "Warm up: the diminished seventh on C."
+
+[[step]]
+kind = "read"
+text = """
+Six major scales, each a semitone above the last: D flat, D, E flat, E, F, F sharp. Neighbouring keys feel completely different under the hand — that contrast is the exercise.
+
+Before each one, set the hand on its first notes and think of the thumbs' places. Then play without stopping.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "db-975"
+text = "D flat major."
+
+[[step]]
+kind = "timed"
+exercise = "d-975"
+text = "D major."
+
+[[step]]
+kind = "timed"
+exercise = "eb-975"
+text = "E flat major."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "e-975"
+text = "E major."
+
+[[step]]
+kind = "timed"
+exercise = "f-975"
+text = "F major."
+
+[[step]]
+kind = "timed"
+exercise = "fs-975"
+text = "F sharp major."
+
+[[exercise]]
+id = "db-975"
+tempo = 88
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d-975"
+tempo = 92
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "eb-975"
+tempo = 92
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "e-975"
+tempo = 92
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "f-975"
+tempo = 92
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fs-975"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

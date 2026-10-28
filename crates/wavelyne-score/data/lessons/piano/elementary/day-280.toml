@@ -1,0 +1,52 @@
+day = 280
+title = "Review: improvising"
+minutes = 25
+review = true
+gate = "penta-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: the pentatonic scales, call and response, the blues, shape, and chord tones."
+
+[[step]]
+kind = "review"
+item = "day-274/penta-c"
+text = "C major pentatonic."
+
+[[step]]
+kind = "review"
+item = "day-275/penta-am"
+text = "A minor pentatonic."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "penta-review"
+text = "C minor pentatonic, in time."
+
+[[step]]
+kind = "free"
+exercise = "blues-backing"
+seconds = 120
+text = "A last improvisation: two choruses of the blues."
+
+[[exercise]]
+id = "penta-review"
+tempo = 72
+scale = { key = "C", mode = "minor-pentatonic", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "blues-backing"
+tempo = 100
+meter = [4, 4]
+swing = true
+left = "C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1"

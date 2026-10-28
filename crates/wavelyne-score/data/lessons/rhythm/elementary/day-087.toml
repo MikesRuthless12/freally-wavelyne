@@ -1,0 +1,63 @@
+day = 87
+title = "Hold and move"
+minutes = 25
+gate = "hold-and-move"
+
+[[step]]
+kind = "review"
+item = "day-086/split-sixteenths"
+text = "Warm up: sixteenths shared between the hands, slow and even."
+
+[[step]]
+kind = "read"
+text = """
+Now one hand holds while the other moves. The left hand plays long notes, whole notes and halves, and keeps each key down for its full length. Over it, the right hand plays dotted rhythms, syncopations and sixteenths.
+
+The trap is a quiet one: when the right hand gets busy, the left hand lets go early without your noticing. Keep the left key down until the very moment its next note begins. The count tells you when that is, not the right hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hold-all"
+view = "front"
+text = "Four bars: the left hand holds, the right hand plays off the beat. Watch the left key stay down."
+
+[[step]]
+kind = "timed"
+exercise = "hold-all"
+text = "Count out loud. The left key comes up only when the left hand plays again."
+
+[[step]]
+kind = "break"
+text = "Stand up, let your arms swing gently by your sides, then sit down again."
+
+[[step]]
+kind = "watch"
+exercise = "hold-and-move"
+text = "Eight bars of hold and move, with the click now on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "hold-and-move"
+text = "Supply beats one and three yourself. The left hand's long notes help: most of them start on “one”."
+
+[[step]]
+kind = "perform"
+exercise = "hold-and-move"
+text = "One take without stopping: the left hand still, the right hand free."
+
+[[exercise]]
+id = "hold-all"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | q e q e q | e e q h", left = "w | w | h h | w", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "hold-and-move"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q. e q q | e q e q q | q e q e q | s s e q h | e q e e q e | q. e q. e | e e e e q q | q rq h", left = "w | w | h h | w | w | h. q | h h | w", left_key = "C3" }
+check = { held = 0.8 }

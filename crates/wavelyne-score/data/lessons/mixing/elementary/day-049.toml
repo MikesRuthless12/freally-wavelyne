@@ -1,0 +1,45 @@
+day = 49
+title = "A stage with rows"
+minutes = 30
+review = true
+gate = "depth-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. You have been placing parts in two directions: left and right with Pan, near and far with level, brightness, Room and Echo. Today, a fresh loop with a full stage plan, then a mix that follows it, with the compressor wherever a part needs steadying.
+"""
+
+[[step]]
+kind = "make"
+id = "stage-plan"
+tool = "notebook"
+text = "Write a stage plan for the loop, one line per part: its side, and its row (front, middle or back)."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "depth-mix"
+tool = "mixer"
+text = "Mix the loop to your plan: the melody in front, leading by at least 2 LU, Room on the chords, and the counter at the back with Room and its High turned down."
+start = { style = "pop-2020s", seed = 49, bars = 8 }
+targets = ["lead:melody:2", "send:chords:room", "send:counter:room", "eq:counter:high-cut"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "check-plan"
+tool = "mixer"
+text = "Eyes closed, compare what you hear with your plan, and move whatever stands in the wrong place."
+start = { style = "pop-2020s", seed = 49, bars = 8 }
+targets = ["lead:melody:2", "send:chords:room", "send:counter:room", "eq:counter:high-cut"]
+
+[[step]]
+kind = "make"
+id = "week-note"
+tool = "notebook"
+text = "One line: the depth cue you found most useful this week, level, brightness or space."
+targets = ["words:8"]

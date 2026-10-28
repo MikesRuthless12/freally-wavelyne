@@ -1,0 +1,50 @@
+day = 720
+title = "Hailstones at speed"
+minutes = 25
+gate = "hail720"
+
+[[step]]
+kind = "review"
+item = "day-719/hail719"
+text = "Warm up: Hailstones, hands together, slowly."
+
+[[step]]
+kind = "read"
+text = "Today Hailstones climbs the tempo ladder. As the tempo rises, make the bounce *smaller*, not bigger — fast staccato lives close to the keys. If the hands start to tighten, step back down a rung and shake them out."
+
+[[step]]
+kind = "timed"
+exercise = "hail720"
+text = "Hailstones in time, up the ladder. Both hands land together."
+
+[[step]]
+kind = "break"
+text = "A short break. Let your arms hang and swing them gently."
+
+[[step]]
+kind = "timed"
+exercise = "mk720"
+text = "The Mountain King, a little faster than before."
+
+[[step]]
+kind = "perform"
+exercise = "hail720"
+text = "A performance of Hailstones at the tempo you reached. Finish with the accent."
+
+[[exercise]]
+id = "hail720"
+tempo = 64
+meter = [2, 4]
+ladder = { from = 64, to = 84, step = 4 }
+right = "E4 e 1, G4 e 3, B4 e 5, G4 e 3 | F#4 e 2, A4 e 4, B4 q 5 | G4 e 3, B4 e 5, A4 e 4, F#4 e 2 | G4 e 3, F#4 e 2, E4 q 1 | B4 e 5, B4 e 5, A4 e 4, A4 e 4 | G4 e 3, G4 e 3, F#4 e 2, F#4 e 2 | F#4 e 2, A4 e 4, G4 e 3, F#4 e 2 | E4 q 1 >, r q"
+left = "B3 e 1, G3 e 3, E3 e 5, G3 e 3 | A3 e 2, F#3 e 4, E3 q 5 | G3 e 3, E3 e 5, F#3 e 4, A3 e 2 | G3 e 3, A3 e 2, B3 q 1 | E3 e 5, E3 e 5, F#3 e 4, F#3 e 4 | G3 e 3, G3 e 3, A3 e 2, A3 e 2 | A3 e 2, F#3 e 4, G3 e 3, A3 e 2 | E3 q 5 >, r q"
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "mk720"
+tempo = 96
+ladder = { from = 92, to = 108, step = 4 }
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "both"
+check = { window = 60, touch = { right = "staccato" } }

@@ -1,0 +1,33 @@
+day = 232
+title = "A song in one sitting"
+minutes = 30
+gate = "quick-song"
+
+[[step]]
+kind = "read"
+text = """
+Today's deadline is today. A short brief: *a song for a friend who is starting something new — verse, chorus, verse, chorus — finished by the end of this Day.* No bridge, no polish. The skill is getting from nothing to a whole song while the idea is still warm.
+
+Work in this order: title, chorus, verse 1, verse 2, play it through. Stop when the time is up.
+"""
+
+[[step]]
+kind = "make"
+id = "quick-title"
+tool = "notebook"
+minutes = 3
+text = "Five titles for your friend's new start, then the one you choose written again on a sixth line."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "quick-song"
+tool = "lyrics"
+minutes = 20
+start = { style = "dance-pop", seed = 232, song = true }
+text = "Start a new song from today's dance-pop example, set the title, and write a chorus and two verses in verse–chorus form with the title in every chorus."
+targets = ["form:verse-chorus", "title:hook", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play it through once. It is finished: rough, but finished. Save a named version called *one sitting*."

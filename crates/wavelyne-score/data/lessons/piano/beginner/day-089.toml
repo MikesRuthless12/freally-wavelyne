@@ -1,0 +1,61 @@
+day = 89
+title = "Eyes, ears and your own tunes"
+minutes = 25
+gate = "echo"
+
+[[step]]
+kind = "review"
+item = "day-088/march-memory"
+text = "Warm up: the march from memory."
+
+[[step]]
+kind = "read"
+text = """
+Three skills today that every musician keeps working on all their life.
+
+**Reading:** new music, a little harder than before. **Listening:** the stage plays a short phrase in C position — with the sheet hidden — and you play it back. Listen for the shape first: up or down, steps or skips. **Making things up:** the left hand's chords play on their own, and your right hand invents a tune over them. Nothing is wrong in this part — if a note sounds odd, move one key and it will fit.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-final"
+text = "Sight-reading: look first, then keep going."
+
+[[step]]
+kind = "watch"
+exercise = "echo"
+memory = true
+text = "Listen to the phrase. Close your eyes if it helps."
+
+[[step]]
+kind = "try"
+exercise = "echo"
+memory = true
+text = "Now play it back. It starts on C."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "backing-c"
+seconds = 120
+text = "Improvise over C, F, G7, C. Try using only C, E and G at first; then let the tune wander."
+
+[[exercise]]
+id = "sight-final"
+tempo = 60
+read = { hand = "right", position = "G", bars = 6, lengths = ["q", "h", "e", "q."], range = 8, seed = 891 }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo"
+tempo = 66
+read = { hand = "right", position = "C", bars = 2, lengths = ["q", "h"], seed = 892 }
+check = { window = 200 }
+
+[[exercise]]
+id = "backing-c"
+tempo = 80
+chords = { key = "C", progression = "I IV V7 I", hand = "left", pattern = "broken" }

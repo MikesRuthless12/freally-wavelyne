@@ -1,0 +1,38 @@
+day = 112
+title = "Review: a song in a week"
+minutes = 25
+review = true
+gate = "song8"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Song 8 took a week: a chorus, two verses, a shape and a bridge, a fix list, a demo and a rewrite. Today it gets its final play-through, and you compare writing fast with writing slowly.
+"""
+
+[[step]]
+kind = "make"
+id = "song8"
+tool = "lyrics"
+text = "Play song 8 through and Check it. Fix the first note Check gives."
+minutes = 8
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["form:verse-chorus-bridge", "grade:hookReturns", "grade:contrast", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "self8"
+tool = "notebook"
+text = "Three lines: does it suit what it's for; is it crafted; does it do what it set out to do. Save 'Song 8 – finished'."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "fast-slow"
+tool = "notebook"
+text = "Two lines: one thing that came easier writing fast, one that suffered."
+targets = ["items:2"]

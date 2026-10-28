@@ -1,0 +1,37 @@
+day = 168
+title = "Review: before and after"
+minutes = 30
+review = true
+gate = "after"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, at the end of a week of rewriting. Choose the lyric that changed most and hear the distance it has travelled.
+
+Play its *Before* version through, then the song as it is now. Listen as a stranger would, not as the writer who knows every change.
+"""
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "notebook"
+minutes = 8
+text = "A few sentences describing the difference between *Before* and now, in craft terms only: what moved, what was cut, how the sound or the shape changed."
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen. Think of something you've improved by doing it again."
+
+[[step]]
+kind = "make"
+id = "after"
+tool = "lyrics"
+minutes = 12
+text = "Open that lyric for one last tidy: clear any stock phrase the scan finds, fix any stress it names, and make sure every bar fits."
+targets = ["fits", "cliches:0", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Save it as a named version, *After*. Next week a new song starts, written to a melody that moves more than any you've met."

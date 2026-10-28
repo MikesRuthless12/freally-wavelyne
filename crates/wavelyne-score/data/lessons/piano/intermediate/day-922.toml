@@ -1,0 +1,57 @@
+day = 922
+title = "B major, hands together, and a tune in B"
+minutes = 25
+gate = "b-922"
+
+[[step]]
+kind = "review"
+item = "day-921/b-l-921"
+text = "Warm up: B major, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Hands together in B major is kinder than it looks: going up, both thumbs land together on every E and on the B in the middle. Listen for the moments the thumbs meet.
+
+Then a familiar tune moved into the new key. Amazing Grace, in B: the same notes as ever, but under the hands every one is now a different key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "b-922"
+text = "B major, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "b-922"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "ag-922"
+text = "Amazing Grace in B, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "ag-922"
+text = "In time."
+
+[[exercise]]
+id = "b-922"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ag-922"
+tempo = 84
+shift = 4
+classic = "amazing-grace"
+bars = [1, 15]
+hands = "both"
+check = { window = 70 }

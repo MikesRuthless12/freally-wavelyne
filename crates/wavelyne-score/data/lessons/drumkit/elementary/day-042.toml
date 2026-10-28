@@ -1,0 +1,72 @@
+day = 42
+title = "Review: flams, triplets and fills"
+minutes = 25
+review = true
+gate = "week-six-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the flam, the beat split in three, the flam accent, the double paradiddle, and fills in triplets and with flams. Today each comes back once, then a five-bar performance with two of those fills in it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/alternating-flams"
+text = "Alternating flams."
+
+[[step]]
+kind = "review"
+item = "day-037/triplet-accents"
+text = "Accented triplets, the lead changing hands every beat."
+
+[[step]]
+kind = "review"
+item = "day-038/flam-accent"
+text = "The flam accent: flam-tap-tap."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake your hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-039/double-paradiddle"
+text = "The double paradiddle in triplets."
+
+[[step]]
+kind = "review"
+item = "day-040/triplet-fill-phrase"
+text = "Fills in triplets inside a phrase."
+
+[[step]]
+kind = "review"
+item = "day-041/flam-fill"
+text = "Flam-tap, flam-tap, and the crash."
+
+[[step]]
+kind = "read"
+text = """
+The performance is the rock beat with two fills. At the end of bar two, single strokes in triplets roll down the toms; the crash brings the beat back in bar three. At the end of bar four comes a **flam accent fill**: flam-tap-tap on the high tom on "three", flam-tap-tap on the snare on "four", and the crash to finish.
+
+The click is on one only. Count the switch into triplets out loud each time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-six-groove"
+view = "front"
+text = "Five bars: the beat, the triplet fill, the beat, the flam accent fill, and the crash."
+
+[[step]]
+kind = "perform"
+exercise = "week-six-groove"
+text = "One take, start to finish, without stopping."
+
+[[exercise]]
+id = "week-six-groove"
+tempo = 66
+meter = [4, 4]
+click = "one"
+kit = { steps = 48, hat = "x.....x..... x.....x..... x.....x..... x.....x..... | x.....x..... x.....x..... ............ ............ | ......x..... x.....x..... x.....x..... x.....x..... | x.....x..... x.....x..... ............ ............ | ............ ............ ............ ............", snare = "............ x........... ............ x........... | ............ x........... ............ ............ | ............ x........... ............ x........... | ............ x........... ...........g X...x...x... | ............ ............ ............ ............", tom1 = "............ ............ ............ ............ | ............ ............ x...x....... ............ | ............ ............ ............ ............ | ............ ...........g X...x...x... ............ | ............ ............ ............ ............", tom2 = "............ ............ ............ ............ | ............ ............ ........x... x........... | ............ ............ ............ ............ | ............ ............ ............ ............ | ............ ............ ............ ............", tom3 = "............ ............ ............ ............ | ............ ............ ............ ....x...x... | ............ ............ ............ ............ | ............ ............ ............ ............ | ............ ............ ............ ............", crash = "............ ............ ............ ............ | ............ ............ ............ ............ | x........... ............ ............ ............ | ............ ............ ............ ............ | x........... ............ ............ ............", kick = "x........... ............ x.....x..... ............ | x........... ............ ............ ............ | x........... ............ x.....x..... ............ | x........... ............ ............ ............ | x........... ............ ............ ............", sticking = "- - - - - - - - - -  - - - - - RLR LRL  - - - - - - - - - -  - - - - - L RLR R LRL  R" }
+check = { window = 100 }

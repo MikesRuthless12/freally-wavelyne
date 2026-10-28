@@ -1,0 +1,64 @@
+day = 712
+title = "Syncopation by ear"
+minutes = 25
+gate = "rag712"
+
+[[step]]
+kind = "review"
+item = "day-711/rag711"
+text = "Warm up: Tram Stop Rag, slowly."
+
+[[step]]
+kind = "read"
+text = """
+Reading a syncopation and hearing one are different skills. Today the stage taps a one-bar rhythm on a single key and you tap it straight back, with no music to look at. The rhythms are the ones from the last two weeks: ties across the beat, notes on the "and", long notes starting in odd places.
+
+Listen for where the long notes *start*. If a long note begins between two clicks, it's a syncopation.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ear712"
+memory = true
+text = "Listen to the whole set once, just to get the feel."
+
+[[step]]
+kind = "ask"
+exercise = "ear712"
+text = "Now one at a time: listen, then tap it back on the same key."
+
+[[step]]
+kind = "break"
+text = "A short break. Clap one of the rhythms from memory."
+
+[[step]]
+kind = "timed"
+exercise = "rag712"
+text = "Tram Stop Rag in time, up the ladder from where you reached."
+
+[[step]]
+kind = "perform"
+exercise = "read712"
+text = "Sight-reading: eight bars in E major, in six-eight."
+
+[[exercise]]
+id = "ear712"
+tempo = 72
+meter = [4, 4]
+ear = { kind = "rhythm", rhythms = ["e q e q q", "q e q e q", "e q. q q", "q q e q e", "e q e h"], seed = 7121, count = 6 }
+
+[[exercise]]
+id = "rag712"
+tempo = 56
+meter = [2, 4]
+ladder = { from = 56, to = 72, step = 4 }
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1 | B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, D5 s 5 ~, D5 q 5 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | Eb5 s 5, C5 e 3, Eb5 s 5 ~, Eb5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | B4 s 2, D5 e 4, B4 s 2 ~, B4 e 2, G#4 e 1 | C#5 s 3, A4 e 1, C5 s 3 ~, C5 e 3, A4 e 1 | G4+B4+D5 q 1+3+5, r q"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | G2 q 5, B2+D3+F3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | C3 q 5, Eb3+G3+C4 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | E2 q 5, G#2+B2+D3 q 3+2+1 | A2+G3 q 5+1, D3+C4 q 5+1 | G2+G3 q 5+1, r q"
+check = { window = 60, spread = 50 }
+
+[[exercise]]
+id = "read712"
+tempo = 96
+meter = [6, 8]
+read = { hand = "right", position = "E", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 7122 }
+check = { window = 90 }

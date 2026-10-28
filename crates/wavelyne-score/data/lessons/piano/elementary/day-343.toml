@@ -1,0 +1,40 @@
+day = 343
+title = "Review: reading"
+minutes = 25
+review = true
+gate = "g2-read-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: Grade 2 reading in its keys and meters."
+
+[[step]]
+kind = "review"
+item = "day-336/elise-review"
+text = "Für Elise."
+
+[[step]]
+kind = "review"
+item = "day-329/gavotte-review"
+text = "The Gavotte."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-review"
+text = "Sight-reading: eight new bars."
+
+[[exercise]]
+id = "g2-read-review"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 3431 }
+check = { window = 100 }

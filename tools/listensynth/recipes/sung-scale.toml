@@ -1,0 +1,82 @@
+# sung-scale — a major scale up and down, sung on "ah" (PRD FR-166): two
+# formant voices, a woman's (A3 to A4) and a man's (A2 to A3), one take each,
+# `sung-scale-<id>`. Rendered by `tools/listensynth` (`src/voice.rs`).
+#
+# Each take: its `notes` (`at` the moment the pitch is reached, `len`, `midi`;
+# a note starting where the one before ends is sung legato, gliding into it),
+# its `level` (the loudest sample, dBFS) and its pink `noise` floor (dBFS RMS).
+#
+# `[take.voice]`: the vowel's `formants` (`[hz, bandwidth]`), the `vibrato`
+# (`[rate Hz, depth ± cents, delay s]` — easing in after each phrase starts),
+# each glottal period's `jitter` and `shimmer` (± fractions), the `breath`
+# noise (dB against the voice), the portamento `glide` into a legato note
+# (seconds, ending on its start) and each phrase's `attack` and `release`.
+# Times in seconds.
+
+seed = 2
+
+[[take]]
+id = "female"
+length = 9.0
+level = -6.0
+noise = -66.0
+notes = [
+  { at = 0.50, len = 0.45, midi = 57 }, # A3
+  { at = 0.95, len = 0.45, midi = 59 }, # B3
+  { at = 1.40, len = 0.45, midi = 61 }, # C#4
+  { at = 1.85, len = 0.45, midi = 62 }, # D4
+  { at = 2.30, len = 0.45, midi = 64 }, # E4
+  { at = 2.75, len = 0.45, midi = 66 }, # F#4
+  { at = 3.20, len = 0.45, midi = 68 }, # G#4
+  { at = 3.65, len = 0.60, midi = 69 }, # A4, then a breath
+  { at = 4.60, len = 0.45, midi = 68 }, # G#4
+  { at = 5.05, len = 0.45, midi = 66 }, # F#4
+  { at = 5.50, len = 0.45, midi = 64 }, # E4
+  { at = 5.95, len = 0.45, midi = 62 }, # D4
+  { at = 6.40, len = 0.45, midi = 61 }, # C#4
+  { at = 6.85, len = 0.45, midi = 59 }, # B3
+  { at = 7.30, len = 0.70, midi = 57 }, # A3
+]
+
+[take.voice]
+formants = [[850, 90], [1220, 100], [2810, 120], [3900, 150], [4600, 200]]
+vibrato = [5.5, 30.0, 0.15]
+jitter = 0.004
+shimmer = 0.04
+breath = -24.0
+glide = 0.04
+attack = 0.015
+release = 0.08
+
+[[take]]
+id = "male"
+length = 9.0
+level = -6.0
+noise = -66.0
+notes = [
+  { at = 0.50, len = 0.45, midi = 45 }, # A2
+  { at = 0.95, len = 0.45, midi = 47 }, # B2
+  { at = 1.40, len = 0.45, midi = 49 }, # C#3
+  { at = 1.85, len = 0.45, midi = 50 }, # D3
+  { at = 2.30, len = 0.45, midi = 52 }, # E3
+  { at = 2.75, len = 0.45, midi = 54 }, # F#3
+  { at = 3.20, len = 0.45, midi = 56 }, # G#3
+  { at = 3.65, len = 0.60, midi = 57 }, # A3, then a breath
+  { at = 4.60, len = 0.45, midi = 56 }, # G#3
+  { at = 5.05, len = 0.45, midi = 54 }, # F#3
+  { at = 5.50, len = 0.45, midi = 52 }, # E3
+  { at = 5.95, len = 0.45, midi = 50 }, # D3
+  { at = 6.40, len = 0.45, midi = 49 }, # C#3
+  { at = 6.85, len = 0.45, midi = 47 }, # B2
+  { at = 7.30, len = 0.70, midi = 45 }, # A2
+]
+
+[take.voice]
+formants = [[730, 80], [1090, 90], [2440, 120], [3400, 150], [3900, 200]]
+vibrato = [5.2, 30.0, 0.18]
+jitter = 0.005
+shimmer = 0.05
+breath = -26.0
+glide = 0.04
+attack = 0.015
+release = 0.09

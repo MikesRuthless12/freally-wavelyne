@@ -1,0 +1,74 @@
+day = 77
+title = "Review: single strokes"
+minutes = 25
+review = true
+gate = "week-singles"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the first rudiment, the single stroke: eighths and sixteenths, the left hand leading, loud and soft, changing gears, two pads and all four toms. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-072/singles-sixteenths"
+text = "Single strokes in sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-073/accent-hands"
+text = "Loud on one hand, then the other."
+
+[[step]]
+kind = "review"
+item = "day-074/gears"
+text = "Up through the gears."
+
+[[step]]
+kind = "review"
+item = "day-075/split-hands"
+text = "Each hand on its own pad."
+
+[[step]]
+kind = "review"
+item = "day-076/toms-sixteenths"
+text = "Around the toms."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars of single strokes and then the crash: the gears, accents on the snare, the two pads, and a run down the toms to finish. The click sounds on beats two and four only.
+
+The sticking never changes, so let the hands run R L R L and put your attention on the pads.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-singles"
+view = "top"
+text = "Follow the pads as it plays."
+
+[[step]]
+kind = "timed"
+exercise = "week-singles"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-singles"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "week-singles"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index"
+ladder = { from = 68, to = 80, step = 4 }
+pads = { steps = 16, snare = "x... x... x... x... | x.x. x.x. x.x. x.x. | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | .x.x .x.x .x.x .x.x | xxxx .... xxxx .... | Xxxx Xxxx Xxxx Xxxx | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x.x. x.x. x.x. x.x. | .... xxxx .... xxxx | .... .... .... .... | xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "R L R L RL RL RL RL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL R" }
+check = { window = 80, accents = "written" }

@@ -1,0 +1,76 @@
+day = 873
+title = "Gigue: the bass has a tune too"
+minutes = 25
+gate = "gig-873"
+
+[[step]]
+kind = "review"
+item = "day-872/lan-872"
+text = "Warm up: Lantern Song."
+
+[[step]]
+kind = "read"
+text = """
+In Baroque music the bass is never just accompaniment: it is a second melody. Today you play the Gigue's left hand while the stage plays the right, so you hear how your line fits under the tune.
+
+Shape the bass like a tune of its own — the falling line in bars 9 to 13, the quick quarter-eighth steps in bars 2, 4 and 14.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gig-l-873"
+text = "The left hand alone."
+
+[[step]]
+kind = "try"
+exercise = "gig-al-873"
+text = "Your left hand, the stage's right hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gig-873"
+text = "Both hands, from ♩ = 88."
+
+[[step]]
+kind = "perform"
+exercise = "rd-873"
+text = "Sight-reading in F minor."
+
+[[exercise]]
+id = "gig-l-873"
+tempo = 88
+meter = [6, 8]
+pickup = 1
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60, held = 0.85 }
+
+[[exercise]]
+id = "gig-al-873"
+tempo = 88
+meter = [6, 8]
+pickup = 1
+along = "right"
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q, E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60, hand = "left" }
+
+[[exercise]]
+id = "gig-873"
+tempo = 88
+meter = [6, 8]
+pickup = 1
+ladder = { from = 88, to = 100, step = 4 }
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q, E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60 }
+
+[[exercise]]
+id = "rd-873"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Fm", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8731 }
+check = { window = 80 }

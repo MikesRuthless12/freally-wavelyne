@@ -1,0 +1,57 @@
+day = 53
+title = "Endings"
+minutes = 30
+gate = "ending"
+
+[[step]]
+kind = "make"
+id = "last-words"
+tool = "notebook"
+text = "Warm up: write five last lines a person might say before leaving a room. A line each."
+minutes = 3
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Songs end in a handful of ways:
+
+- **The last chorus repeated**, sometimes with its final line sung again as a **tag**.
+- **An outro** that thins out, parts dropping away one by one, until a single part is left.
+- **A cold ending**: everything stops together on the home chord.
+- **A return to the intro**, closing the circle.
+
+The outro is a section of its own in the Song view. It can be short; four bars is enough for a song of this size.
+"""
+
+[[step]]
+kind = "make"
+id = "ending"
+tool = "song"
+text = "Give song 1 an ending: a short Outro with parts dropping away, or a tag of the last line, or a return to the intro. Keep every section a multiple of four bars."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["has:outro", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = "Play the last minute of the song three times. An ending is heard as a whole: the last chorus, what comes after it, and the silence after that."
+
+[[step]]
+kind = "make"
+id = "ending-2"
+tool = "song"
+text = "Play the song's last minute three times, and change one thing about the ending if it doesn't come to rest."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – ending'. One line: how the song ends now."
+targets = ["items:1"]

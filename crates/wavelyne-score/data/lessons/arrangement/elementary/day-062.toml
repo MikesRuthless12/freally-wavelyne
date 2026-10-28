@@ -1,0 +1,56 @@
+day = 62
+title = "The vamp"
+minutes = 30
+gate = "vamp"
+
+[[step]]
+kind = "read"
+text = """
+Many R&B songs end with a **vamp**: a short phrase of two or four bars that repeats again and again while the band slowly builds. The song stops travelling and starts circling, and the energy comes from what changes each time round.
+
+In the Song view, a vamp is an outro whose clips loop a short phrase. Set a clip's loop length to two or four bars and it repeats for the whole section. Today the rhythm section does the building; the singer's improvised lines over the top come later in Elementary.
+"""
+
+[[step]]
+kind = "make"
+id = "end"
+tool = "song"
+text = "Carry on with your R&B song. Play the last hook and whatever follows it; if there's no outro, insert one after the last hook and paste the hook's clips in."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 4
+targets = ["has:outro"]
+
+[[step]]
+kind = "make"
+id = "vamp"
+tool = "song"
+text = "Make the outro 8 bars, make its clips unique, and set the Chords and Bass to loop a two- or four-bar phrase; then Duplicate it, so the vamp runs twice. Check looks for an outro, and every section a multiple of four bars."
+minutes = 10
+targets = ["has:outro", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms."
+
+[[step]]
+kind = "read"
+text = """
+Now the build, from the bottom up. The phrase stays the same; the playing grows. In the second outro, make its Drums unique and let the hats get busier or open up; let the bass add a passing note or an octave jump; let the chords push in shorter, repeated shapes instead of holding.
+
+Change one part at a time and play the two outros back to back after each change.
+"""
+
+[[step]]
+kind = "make"
+id = "grow"
+tool = "song"
+text = "Make the second outro's Drums, Bass and Chords unique and give each a little more to do than in the first, keeping the phrase itself unchanged."
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Rhythm vamp'. One line: which part's growth do you hear first in the second outro?"
+targets = ["items:1"]

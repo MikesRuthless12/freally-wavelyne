@@ -1,0 +1,68 @@
+day = 61
+title = "A title first, on purpose"
+minutes = 30
+gate = "chorus5"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to Elementary. The Beginner portfolio showed you can finish songs in three forms. The next sixty Days add new ways into a song, and the craft to deepen one: a song built from its title on purpose, a song that tells a story, a song that starts from its chords, and a song written in a week. Along the way: how melodies develop, how chords do their work, and how to make a demo that shows a song clearly.
+
+Song 5 starts from a title — chosen because it raises a question the song has to answer.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Some titles do more work than others. Four kinds worth collecting:
+
+- **A common phrase with a twist**: something people say, bent a little — "Out of office" for someone who's there but not really there.
+- **A question**: "Who locks up?"
+- **An instruction**: "Keep the change."
+- **An image**: "Paper lanterns."
+
+A strong title makes the listener ask something: who, why, what happened? The song is the answer. Writing title-first means asking those questions before you write a line.
+"""
+
+[[step]]
+kind = "make"
+id = "titles"
+tool = "notebook"
+text = "Fifteen titles in six minutes, a few of each kind."
+minutes = 6
+targets = ["items:15", "timer"]
+
+[[step]]
+kind = "make"
+id = "questions"
+tool = "notebook"
+text = "Choose one. Write the three questions a listener might ask on hearing it — the questions your song will answer."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and say your title aloud as a question, then as an answer."
+
+[[step]]
+kind = "read"
+text = """
+This time the title goes last in the chorus. The first three lines build toward it, and it lands as the answer — a **payoff**. A title placed last is heard as a conclusion; everything before it is the reasoning.
+
+Check today: four lines of words in the Hook, the title as its last line, and at most one stock phrase.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus5"
+tool = "lyrics"
+text = "Save your current song as a named version, then load today's example, in a 2000s pop style. Set your title, and write the Hook's four lines so the first three lead up to it."
+minutes = 10
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["lines:hook:4", "title:last", "cliches:1"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: which of your three questions the chorus answers, and which it leaves for the verses."
+targets = ["items:1"]

@@ -1,0 +1,54 @@
+day = 75
+title = "Later that night"
+minutes = 30
+gate = "story-later"
+
+[[step]]
+kind = "review"
+item = "day-074/dialogue"
+text = "Warm up: the letter speaks."
+
+[[step]]
+kind = "read"
+text = """
+Stories skip. A **time jump** moves the listener forward in a few words: *that night*, *three months on*, *by the spring*. In a verse a time jump works best at the start of a block, often on its own with space after it, so the listener feels the gap.
+
+Watch the **tense** as you jump. A story told in the past stays in the past, and one told in the present stays there, unless you change on purpose. A switch into the present for the most important moment can bring it right up close: *she's standing in the rain now*.
+
+*THREE months ON* (rest)
+*and the ROW's HALF EMP-ty NOW*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "time-jump"
+text = "*Three months on*, a beat of silence, then the new scene."
+
+[[step]]
+kind = "timed"
+exercise = "time-jump"
+text = "Tap it with the click, and let the rest after *on* be heard."
+
+[[step]]
+kind = "make"
+id = "story-later"
+tool = "flow"
+text = "Write bars 9 to 16 of Song 5's second verse, opening with a time jump and keeping the tense steady unless you change it on purpose; tap the whole verse."
+start = { style = "g-funk", seed = 71, song = true }
+targets = ["bars:verse:16", "on-four:12", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and look out of a window, or at the far wall, for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Read both verses in order and mark every verb's tense in your head. A tense change you did not choose is easy to miss when writing bar by bar and easy to hear when listening. Fix any you did not mean. Save a version called *Song 5, two verses*.
+"""
+
+[[exercise]]
+id = "time-jump"
+tempo = 95
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q q rq | e e e e e e q" }

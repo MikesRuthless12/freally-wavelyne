@@ -1,0 +1,55 @@
+day = 26
+title = "Range and the voice"
+minutes = 30
+gate = "range"
+
+[[step]]
+kind = "make"
+id = "my-range"
+tool = "notebook"
+text = "Warm up: hum (to yourself) the lowest note you can hold comfortably, then the highest. Find each on the keyboard and write both down, with the distance between them in keys."
+minutes = 4
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = """
+A melody has to fit a voice. Most voices, without training, are comfortable across about an octave to an octave and a half. A song's **range** is the distance from its lowest melody note to its highest, counted in **semitones** — one key to the very next, black or white. Twelve semitones make an octave.
+
+Too narrow a range and the song can't lift; too wide, and most people can't sing it. The grade's **range** check passes a melody spanning 10 to 19 semitones.
+
+Where the top note falls matters too. With the song's highest note in the chorus, the chorus is the summit.
+"""
+
+[[step]]
+kind = "make"
+id = "range"
+tool = "song"
+text = "Check song 2's range, then fit the melody between the lowest and highest notes you wrote down, keeping the highest in the Hook. Moving a whole phrase in the part editor is often simplest."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:melodyRange", "peak:hook"]
+
+[[step]]
+kind = "break"
+text = "Stand, breathe in slowly through your nose, and out through your mouth, three times."
+
+[[step]]
+kind = "read"
+text = """
+Squeezing the range can bring the verse up close to the chorus and blur the difference between them. If that happens, move the verse down a step or two rather than pulling the chorus down, and settle its strong beats back on chord tones.
+"""
+
+[[step]]
+kind = "make"
+id = "range-2"
+tool = "song"
+text = "If the verse now sits close to the chorus, move it down and fix its strong beats onto chord tones."
+targets = ["grade:contrast", "chord-tones:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: song 2's range in semitones, and its lowest and highest notes."
+targets = ["items:1"]

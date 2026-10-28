@@ -1,0 +1,46 @@
+day = 151
+title = "Final project: down and up again"
+minutes = 30
+gate = "down"
+
+[[step]]
+kind = "read"
+text = """
+Before the last hook, the song dips and climbs again. In a song that's a stripped bridge and a ramp; in a club track it's a breakdown and a build. Either way: take the foundation away, keep something moving, bring parts back one by one, and leave a moment of silence before the return.
+
+The last hook is only as big as the dip before it lets it be.
+"""
+
+[[step]]
+kind = "make"
+id = "down"
+tool = "song"
+text = "Carry on with your final song: before the last hook, strip a bridge to three parts or fewer, keeping one line moving (insert an 8-bar one if there's none). Check allows three parts in each bridge, and wants the first hook above the first bridge."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 10
+targets = ["parts:bridge:3", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "up"
+tool = "song"
+text = "Between the bridge and the last hook, add a Pre-Chorus (a 'Build' in a club style) with busier drums, a part returning and a one- or two-beat Drop-out at its end. Check looks for a pre-chorus and the hook above it."
+minutes = 8
+targets = ["has:pre-chorus", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "read"
+text = """
+Play from the end of the second hook to the end of the song. Listen to the foundation leave, the line that keeps going, the parts coming back, the silence, and the return. If the return doesn't land, look first at the silence before it, then at which part comes back first.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: the part that returns first after the dip, and the part that returns last."
+targets = ["items:1"]

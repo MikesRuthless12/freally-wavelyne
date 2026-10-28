@@ -1,0 +1,56 @@
+day = 18
+title = "Ties: notes that hold across the bar"
+minutes = 25
+gate = "tied-tune"
+
+[[step]]
+kind = "review"
+item = "day-017/intervals-tune"
+text = "Warm up: the interval tune — name each distance as you play."
+
+[[step]]
+kind = "read"
+text = """
+A curved line joining two notes of the **same** pitch is a **tie**. Play the first note only, and keep holding it through the length of the second. Ties let a note ring across a bar line, where one note on its own couldn't.
+
+Don't confuse it with a slur, which joins *different* notes to be played smoothly. A tie joins the same note — and you only play it once.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tied-tune"
+text = "Watch the held notes: the key stays down across the bar line."
+
+[[step]]
+kind = "try"
+exercise = "tied-tune"
+text = "Play it, holding each tied note for its full length."
+
+[[step]]
+kind = "timed"
+exercise = "tied-tune"
+text = "In time — count through the tie without playing again."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch."
+
+[[step]]
+kind = "try"
+exercise = "tied-lh"
+text = "Ties in the left hand, under a simple right-hand line."
+
+[[exercise]]
+id = "tied-tune"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 h 5 ~ | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 h. 1, D4 q 2 | E4 w 3"
+check = { window = 120, held = 0.85 }
+
+[[exercise]]
+id = "tied-lh"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, E4 q 3, F4 q 4 | G4 h 5, E4 h 3 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | C4 w 1"
+left = "C3 w 5 ~ | C3 h 5, G3 h 1 ~ | G3 w 1 | C3 w 5"
+check = { window = 120, held = 0.85 }

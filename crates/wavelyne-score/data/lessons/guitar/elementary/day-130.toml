@@ -1,0 +1,83 @@
+day = 130
+title = "A melody on top: Red River Valley"
+minutes = 25
+gate = "valley-half"
+
+[[step]]
+kind = "review"
+item = "day-129/falling-bass"
+text = "Warm up: the arpeggios over the falling bass."
+
+[[step]]
+kind = "read"
+text = """
+Fingerpicking can do more than accompany: it can play a **tune and its bass at once**. Today's tune is **Red River Valley**, an old American folk song, in our own arrangement in G.
+
+First the melody alone. It lies on strings 4, 3 and 2 in first position. Pluck it the way a melody is plucked: the **index and middle fingers taking turns**, i, m, i, m, on strings 3 and 2, each finger coming to rest on the string below, and the thumb taking the notes on string 4. It starts **before the first full bar**, with two notes, D and G, on beats three and four: an upbeat. The count-in gives you the first two beats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "valley-melody"
+view = "front"
+text = "The whole melody once. Some notes are held a long time: let them ring their full length."
+
+[[step]]
+kind = "try"
+exercise = "valley-melody"
+text = "Your turn, in Wait mode, a note at a time."
+
+[[step]]
+kind = "timed"
+exercise = "valley-melody"
+text = "The melody with the click."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stand, and stretch for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Now the bass goes in, under the **first beat of every bar**: the thumb plays the chord's root together with the melody note, a pinch. Under G it's string 6 at the third fret, which your middle or ring finger can hold while the others play the tune; under D, the open string 4.
+
+Today the first half, up to the long A over D. Let the thumb's notes be a little softer than the tune, so the melody sings out on top.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "valley-half"
+text = "The first half with the bass on every first beat."
+
+[[step]]
+kind = "perform"
+exercise = "valley-half"
+text = "One take of the first half, the melody singing."
+
+[[step]]
+kind = "read"
+text = """
+That's a melody with its bass, the beginning of real fingerstyle playing. Tomorrow the second half, and the whole song.
+"""
+
+[[exercise]]
+id = "valley-melody"
+tempo = 80
+meter = [4, 4]
+pickup = 2
+click = "all"
+picking = "fingers"
+ladder = { from = 72, to = 92, step = 4 }
+tab = "4:0 q p, 3:0 q i | 2:0 h m, 2:0 h i | 2:0 h m, 3:2 q. i, 2:0 e m | 3:2 q i, 3:0 h. m ~ | 3:0 h, 4:0 q p, 3:0 q i | 2:0 h m, 3:0 q i, 2:0 q m | 2:3 h i, 2:1 q m, 2:0 q i | 3:2 w m ~ | 3:2 h, 2:3 q i, 2:1 q m | 2:0 h i, 2:0 q m, 3:2 q i | 3:0 h m, 3:2 q i, 2:0 q m | 2:3 q i, 2:1 h. m ~ | 2:1 h, 4:2 q p, 4:2 q p | 4:0 h p, 4:4 q p, 3:0 q i | 3:2 h m, 2:0 q i, 3:2 q m | 3:0 w i"
+check = { window = 100 }
+
+[[exercise]]
+id = "valley-half"
+tempo = 76
+meter = [4, 4]
+pickup = 2
+click = "all"
+picking = "fingers"
+ladder = { from = 68, to = 88, step = 4 }
+tab = "4:0 q p, 3:0 q i | 6:3+2:0 h p+m, 2:0 h i | 6:3+2:0 h p+m, 3:2 q. i, 2:0 e m | 6:3+3:2 q p+i, 3:0 h. m | 6:3+3:0 h p+i, 4:0 q p, 3:0 q m | 6:3+2:0 h p+i, 3:0 q m, 2:0 q i | 6:3+2:3 h p+m, 2:1 q i, 2:0 q m | 4:0+3:2 w p+i"
+check = { window = 100 }

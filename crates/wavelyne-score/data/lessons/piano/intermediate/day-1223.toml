@@ -1,0 +1,68 @@
+day = 1223
+title = "Sixteenths in more keys"
+minutes = 30
+gate = "d-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-1222/ll-mem"
+text = "Last Light."
+
+[[step]]
+kind = "read"
+text = """
+More scales in sixteenths. In sharp keys the thumb crosses under onto a white key after a black one; at speed the hand must already be moving towards the crossing a note early. Let the elbow lead the hand sideways, smoothly, so the thumb arrives without a jerk.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "d-sixteenths"
+text = "D major in sixteenths, hands together, from ♩ = 52."
+
+[[step]]
+kind = "timed"
+exercise = "a-sixteenths"
+text = "A major in sixteenths, from ♩ = 52."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "e-sixteenths"
+text = "E major in sixteenths, from ♩ = 52."
+
+[[step]]
+kind = "perform"
+exercise = "card24"
+text = "Six-eight in A major, moving to E: the D sharp shows the way."
+
+[[exercise]]
+id = "d-sixteenths"
+tempo = 52
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "a-sixteenths"
+tempo = 52
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "e-sixteenths"
+tempo = 52
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "card24"
+tempo = 60
+meter = [6, 8]
+right = "E5 q, C#5 e, A4 q, C#5 e | D5 q, B4 e, G#4 q. | A4 q, C#5 e, E5 q, A5 e | G#5 q, F#5 e, E5 q. | D#5 q, F#5 e, B4 q, D#5 e | E5 q, G#5 e, B5 q. | A5 q, F#5 e, D5 q, B4 e | A4+C#5 h."
+left = "A2+E3 q., A2+C#3 q. | E2+B2 q., E2+G#2 q. | A2+E3 q., A2+C#3 q. | E2+B2 q., E2+G#2 q. | B2+F#3 q., B2+A3 q. | E2+B2 q., E2+G#2 q. | D3+A3 q., B2+F#3 q. | A2+E3 h."
+check = { window = 90 }

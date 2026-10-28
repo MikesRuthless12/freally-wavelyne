@@ -1,0 +1,83 @@
+day = 147
+title = "Review: songs and sections"
+minutes = 25
+review = true
+gate = "review-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the grooves became songs: verse and chorus, a fill sized to every change, intros and endings, a short song, and a climb up the tempo ladder. Today they come back, then a new short song.
+"""
+
+[[step]]
+kind = "review"
+item = "day-141/verse-chorus"
+text = "Verse into chorus."
+
+[[step]]
+kind = "review"
+item = "day-142/section-fills"
+text = "A fill into every section."
+
+[[step]]
+kind = "review"
+item = "day-143/intro-ending"
+text = "The build, and the stop."
+
+[[step]]
+kind = "review"
+item = "day-145/chorus-ladder"
+text = "The chorus, climbing."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more, chosen from your earlier Days."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+The new song is short: a two-bar intro, the kick and hats and then the snare crescendo; a four-bar verse in the linear groove with its fill; a four-bar chorus on the ride with its fill round the toms; the crash to end. The count-in, then no click.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-song"
+view = "top"
+text = "Watch it once through."
+
+[[step]]
+kind = "timed"
+exercise = "review-song"
+text = "Count-in only, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-song"
+text = "One take without stopping."
+
+[[exercise]]
+id = "review-song"
+tempo = 92
+meter = [4, 4]
+click = "first"
+fingers = "full"
+ladder = { from = 84, to = 92, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... x... x... x... | .... .... .... .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... .... | x... .... .... ...."
+snare = ".... .... .... .... | gggg xxxx xxxx XXXX | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat   = "x.x. x.x. x.x. x.x. | .... .... .... .... | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = ".... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

@@ -1,0 +1,101 @@
+day = 16
+title = "Thumb on the G"
+minutes = 25
+gate = "g-read"
+
+[[step]]
+kind = "review"
+item = "day-015/waltz-tune"
+text = "Warm up: yesterday's tune in three."
+
+[[step]]
+kind = "read"
+text = """
+Your right hand can live anywhere, and today it moves up to a landmark. Put your thumb on **treble G**, and let fingers 2 to 5 fall on A, B, C and D. This is **G position**.
+
+On the staff: G on line 2, A in space 2, B on line 3, C in space 3 — that's treble C, another landmark — and D on line 4. Two landmarks under one hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-five"
+view = "top"
+text = "The hand in G position, up and back, in three."
+
+[[step]]
+kind = "try"
+exercise = "g-five"
+text = "Your turn. Thumb on the G line, little finger on D, line 4."
+
+[[step]]
+kind = "try"
+exercise = "g-drill"
+text = "Single notes in G position. Use treble G and treble C to find each one."
+
+[[step]]
+kind = "timed"
+exercise = "g-drill"
+text = "In time now."
+
+[[step]]
+kind = "break"
+text = "Let the right arm hang loose by your side and swing it gently."
+
+[[step]]
+kind = "try"
+exercise = "g-read"
+text = "Eight bars in three, in G position. Read it slowly the first time."
+
+[[step]]
+kind = "timed"
+exercise = "g-read"
+text = "In time, a gentle lean on each first beat."
+
+[[step]]
+kind = "read"
+text = """
+From today your sight-reading is in G position, and in three. So the look begins with the time signature, then the first note.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Look: three beats in a bar, thumb on G. Then play it through without stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another one in G."
+
+[[exercise]]
+id = "g-five"
+tempo = 66
+meter = [3, 4]
+right = "G4 q 1, A4 q 2, B4 q 3 | C5 q 4, D5 h 5 | D5 q 5, C5 q 4, B4 q 3 | A4 q 2, G4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "g-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["G4", "A4", "B4", "C5", "D5"], hand = "right", count = 10 }
+check = { window = 200 }
+
+[[exercise]]
+id = "g-read"
+tempo = 66
+meter = [3, 4]
+right = "B4 q 3, A4 q 2, G4 q 1 | D5 h. 5 | C5 q 4, B4 q 3, A4 q 2 | B4 h. 3 | G4 q 1, B4 q 3, D5 q 5 | C5 h 4, A4 q 2 | B4 q 3, A4 q 2, A4 q 2 | G4 h. 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 161 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 162 }
+check = { notes = 0.8, window = 150 }

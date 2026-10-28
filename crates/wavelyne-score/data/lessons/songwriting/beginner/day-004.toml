@@ -1,0 +1,59 @@
+day = 4
+title = "Question and answer"
+minutes = 30
+gate = "chorus-tune"
+
+[[step]]
+kind = "make"
+id = "lean"
+tool = "notebook"
+text = "Warm up: say your title line three times, leaning on a different word each time. Write each one down with the leaned-on word in capitals."
+minutes = 3
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+Melodies talk in pairs of phrases. The first, the **question**, ends away from home, on a note that leaves you waiting. The second, the **answer**, ends on the **home note** — the key's own first note — and sounds finished. Hum almost any nursery tune and you'll hear it: ask, answer, ask, answer.
+
+An 8-bar chorus is often four 2-bar phrases: question, answer, question, answer. The title goes in the first question or the last answer, where it's heard most clearly.
+
+For now, keep each phrase's notes in its first bar, hold the last note into the second bar, and leave at least the last beat of that bar empty. That gap is a **breath**, and it's how Check tells one phrase from the next.
+
+Check today: every Hook 8 bars long, the Hook's melody in four phrases parted by rests of a beat or more, and its last note the home note.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-tune"
+tool = "song"
+text = "Build an 8-bar Hook melody around your title line: four phrases with a breath after each, phrases one and three ending away from home, the last one ending on the home note. Resize the Hooks to 8 bars if they aren't already."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["bars:hook:8", "phrases:hook:4", "ends-home:hook"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+If Check finds three phrases, one of your breaths is too short: make the rest a full beat. If it finds five, a rest has split a phrase in two.
+
+One move worth trying: give the fourth phrase the second phrase's rhythm. The pitches can change, but the matching rhythm tells the ear "here is the answer again", and that kind of repetition is what makes a chorus stick.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-echo"
+tool = "song"
+text = "Give phrase four the rhythm of phrase two, then play the chorus through twice."
+targets = ["phrases:hook:4", "ends-home:hook"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – chorus tune'. One line: what your answers do that your questions don't."
+targets = ["items:1"]

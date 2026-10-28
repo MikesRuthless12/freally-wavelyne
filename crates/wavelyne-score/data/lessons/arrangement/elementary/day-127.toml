@@ -1,0 +1,55 @@
+day = 127
+title = "Study a techno track"
+minutes = 30
+gate = "in-out"
+
+[[step]]
+kind = "read"
+text = """
+This week: techno. Techno thinks in long arcs. A groove repeats for minutes, and the arrangement is the slow business of changing one thing at a time, every eight or sixteen bars. Repetition isn't a lack of ideas here; it's the idea. The longer something repeats, the more any change means.
+
+In this style the low end lives in the Drums row: there's no separate Bass clip.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the techno track you'll arrange this week, and play it through once."
+start = { style = "techno", seed = 127, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing and the energy readout."
+minutes = 8
+targets = ["items:7"]
+
+[[step]]
+kind = "read"
+text = """
+Look at how long the sections are, and how little the readout moves between them. A techno track can sit on one energy level for a long time, then shift by a single step, and that step feels huge.
+
+For your plan, think in eight-bar steps: what is the one thing that changes next?
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and nod along to the pulse for a minute."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your plan: one line per section with its bars, an energy number, and the one thing that changes as it starts."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "in-out"
+tool = "song"
+text = "Make verse 2 differ from verse 1 by exactly one thing in and one thing out: switch the Chords off in verse 2 and let the Counter play there instead. Check wants a part sitting out between two sections it plays in, and fours."
+minutes = 6
+targets = ["drop-out", "fours"]

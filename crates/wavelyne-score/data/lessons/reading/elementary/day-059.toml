@@ -1,0 +1,99 @@
+day = 59
+title = "A minuet at sight"
+minutes = 30
+gate = "minuet-a"
+
+[[step]]
+kind = "review"
+item = "day-058/sharp-read"
+text = "Warm up: C♯ leading to D."
+
+[[step]]
+kind = "read"
+text = """
+A well-known minuet in G, read at sight. It moves in three, with running eighths, and the right hand travels: from D down to G and back up to the top of the staff, with an F♯ on the top line.
+
+Give it the full look. The hardest bars are the ones where the eighths run upwards — choose your tempo for those.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "minuet-sight"
+text = "Four bars at sight, right hand. Look first, then keep going."
+
+[[step]]
+kind = "try"
+exercise = "minuet-a"
+text = "Now eight bars, slowly. Let the hand move with the music."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-a"
+text = "In time."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-along"
+text = "Along with the stage's bass: you read the tune."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "perform"
+exercise = "king-sight"
+text = "Another tune in G at sight, in four this time. Quarters and halves — and one F♯."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in G, both hands."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "minuet-sight"
+tempo = 72
+classic = "minuet-in-g"
+bars = [1, 4]
+hands = "right"
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "minuet-a"
+tempo = 76
+classic = "minuet-in-g"
+bars = [1, 8]
+hands = "right"
+
+[[exercise]]
+id = "minuet-along"
+tempo = 76
+classic = "minuet-in-g"
+bars = [1, 8]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "king-sight"
+tempo = 80
+classic = "good-king-wenceslas"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 591 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 592 }
+check = { notes = 0.85, window = 120 }

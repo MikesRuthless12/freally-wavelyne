@@ -1,0 +1,55 @@
+day = 143
+title = "Height: low and high"
+minutes = 30
+gate = "clear"
+
+[[step]]
+kind = "read"
+text = """
+Every part has a register, and every register has a band of frequencies. The Mixer's **EQ** turns those bands up or down: **Low** (a shelf below 120 Hz), **Mid** (a bell around 1 kHz) and **High** (a shelf above 6 kHz). At 0 dB a band is flat. Turned down, it's a **cut**.
+
+The low end is crowded ground. The chords and the counter carry some low energy they don't need, and it gets in the bass's way. A low cut on them leaves the floor to the bass and the kick.
+"""
+
+[[step]]
+kind = "make"
+id = "hear"
+tool = "mixer"
+text = "Load today's loop, a boom-bap groove, and solo the Bass with the Chords, then the Bass with the Counter: listen to the bottom of each pair."
+start = { style = "boom-bap", seed = 143, bars = 8 }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "clear"
+tool = "mixer"
+text = "Cut the Low band on the Chords and the Counter until the bass sounds clear underneath them. Check looks for the Low band turned down on both strips."
+minutes = 8
+targets = ["eq:chords:low-cut", "eq:counter:low-cut"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+The top end works the same way. A little less High on the chords lets the melody's brightness come through, and the melody seems to step forward without getting louder.
+
+One habit before any EQ: arrange first. If two parts clash, moving one of them an octave in the Song view often does more than any EQ can. The Mixer finishes what the arrangement starts.
+"""
+
+[[step]]
+kind = "make"
+id = "top"
+tool = "mixer"
+text = "Cut the Chords' High band a little and listen to the Melody step forward, then set the faders so it leads. Check wants the High band down on the Chords and the Melody at least 2 LU above every other strip."
+targets = ["eq:chords:high-cut", "lead:melody:2"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which cut made the biggest difference, and to which part?"
+targets = ["items:1"]

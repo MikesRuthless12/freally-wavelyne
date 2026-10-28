@@ -1,0 +1,114 @@
+day = 1212
+title = "Beginnings and endings"
+minutes = 30
+gate = "open-quick"
+
+[[step]]
+kind = "review"
+item = "day-1211/gigue-take"
+text = "The Gigue."
+
+[[step]]
+kind = "read"
+text = """
+Listeners remember the first and last moments of a piece most. They are also where nerves strike: the first notes before the hands have settled, the last bars when the mind runs ahead to "nearly done".
+
+So practise them on their own. For each opening: sit, breathe, hear the speed, and begin — no warm-up notes. For each ending: play it through to silence, hands still on the keys until the sound has gone.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "open-gigue"
+text = "The Gigue's opening, bars 1 and 2, from cold."
+
+[[step]]
+kind = "perform"
+exercise = "open-ll"
+text = "Last Light's first phrase, from cold."
+
+[[step]]
+kind = "perform"
+exercise = "open-lamp"
+text = "Night Window's first three bars."
+
+[[step]]
+kind = "perform"
+exercise = "open-quick"
+text = "Quicksilver's first two bars, at speed."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "end-gigue"
+text = "The Gigue's last two bars, to silence."
+
+[[step]]
+kind = "perform"
+exercise = "end-ll"
+text = "Last Light's last phrase, slowing to the end."
+
+[[step]]
+kind = "perform"
+exercise = "end-quick"
+text = "Quicksilver's last four bars, the chords from the arm."
+
+[[exercise]]
+id = "open-gigue"
+tempo = 80
+meter = [6, 8]
+right = "G4 e 1, B4 e 2, D5 e 3, G5 q 5, D5 e 2 | E5 e 3, C5 e 2, A4 e 1, F#4 q 3, D4 e 1"
+left = "G2 q. 5, G3 q. 1 | C3 q. 4, D3 q. 3"
+check = { window = 50 }
+
+[[exercise]]
+id = "open-ll"
+tempo = 63
+meter = [3, 4]
+right = "(Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4)"
+left = "Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "open-lamp"
+tempo = 63
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "open-quick"
+tempo = 76
+meter = [2, 4]
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2"
+check = { window = 50 }
+
+[[exercise]]
+id = "end-gigue"
+tempo = 80
+meter = [6, 8]
+right = "E5 e 5, C5 e 3, A4 e 2, F#4 e 1, A4 e 2, D5 e 5 | G4+B4 h. 1+3"
+left = "C3 q. 4, D3 q. 3 | G2 h. 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "end-ll"
+tempo = 63
+meter = [3, 4]
+rit = 2
+right = "(G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 q 3 | Eb5 h. 2)"
+left = "C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 h"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "end-quick"
+tempo = 76
+meter = [2, 4]
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }

@@ -1,0 +1,39 @@
+day = 11
+title = "Images and clichés"
+minutes = 30
+gate = "swap"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a coin in your pocket. Its weight, its edge, the warmth it takes from you, where it's been before you."
+targets = ["timer", "words:120"]
+
+[[step]]
+kind = "read"
+text = """
+*I was lonely* tells the listener what to feel. *Two cups on the drainer, one of them dry* shows them something and lets them feel it. Showing beats telling because the listener does the last step themselves. Use **concrete nouns** (things you could photograph) and **active verbs** (things you could film).
+
+A **cliché** is a stock phrase (*a heart of stone*, *tears like rain*) or a stock rhyme pair (*fire / desire*, *heart / apart*) heard so often the listener stops listening. The cure isn't cleverness: it's a sense detail only you would notice. The lane's **cliché scan** flags stock phrases and stock pairs as *common*. It never calls them bad, and you can keep any of them on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "swap"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 7, song = true }
+text = "Open your mini-lyric from Day 7 and save a named version first. Replace three lines — those the scan flags, or those that tell instead of show — with details from your object writing."
+targets = ["cliches:0", "fits"]
+
+[[step]]
+kind = "read"
+text = "The check can find stock phrases; it can't tell whether your new line is better. Play the old version and the new one back to back and listen for yourself."
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "List your three swaps, one to a line: the old words, an arrow, the new ones."
+targets = ["items:3"]

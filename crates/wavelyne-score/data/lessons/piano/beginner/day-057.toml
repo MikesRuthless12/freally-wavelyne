@@ -1,0 +1,49 @@
+day = 57
+title = "A third chord: IV"
+minutes = 25
+gate = "one-four"
+
+[[step]]
+kind = "review"
+item = "day-056/scales-mix"
+text = "Warm up: three major scales in a row."
+
+[[step]]
+kind = "read"
+text = """
+You know two chords in C: **I** (C–E–G) and **V7**. Today, a third: **IV**, built on the fourth note, F. Its notes are F, A and C.
+
+In the left hand's C position, the easiest way to reach it is to keep the little finger on C and move the other two up: C–F–A, with fingers 5, 2 and 1. Only two fingers move. Going back to I, they slide back down to E and G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-four"
+view = "top"
+text = "From above: the little finger stays on C; fingers 2 and 1 step up and back."
+
+[[step]]
+kind = "try"
+exercise = "one-four"
+text = "I, IV, I, IV, I — the little finger never leaves C."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "one-four"
+text = "In time: change chords right on the beat."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play I and IV back and forth, slowly, with the pedal. Listen: IV feels like stepping out the door, I like coming home."
+
+[[exercise]]
+id = "one-four"
+tempo = 60
+meter = [4, 4]
+left = "C3+E3+G3 w 5+3+1 | C3+F3+A3 w 5+2+1 | C3+E3+G3 w 5+3+1 | C3+F3+A3 w 5+2+1 | C3+E3+G3 w 5+3+1"
+check = { spread = 40, held = 0.8 }

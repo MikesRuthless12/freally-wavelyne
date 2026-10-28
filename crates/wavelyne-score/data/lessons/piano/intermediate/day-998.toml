@@ -1,0 +1,83 @@
+day = 998
+title = "Technique across the keys"
+minutes = 25
+gate = "t-fs-998"
+
+[[step]]
+kind = "review"
+item = "day-997/lig-997"
+text = "Warm up: Lighthouse."
+
+[[step]]
+kind = "read"
+text = "A sampler of the block's technique, each item once at its best tempo: a minor, a major, a melodic minor, a diminished seventh, a scale a third apart and an arpeggio."
+
+[[step]]
+kind = "timed"
+exercise = "t-ebm-998"
+text = "E flat harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t-fs-998"
+text = "F sharp major."
+
+[[step]]
+kind = "timed"
+exercise = "t-bbmm-998"
+text = "B flat melodic minor."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "t-dim-998"
+text = "The diminished seventh on D."
+
+[[step]]
+kind = "timed"
+exercise = "t-b3-998"
+text = "B major a third apart."
+
+[[step]]
+kind = "timed"
+exercise = "t-arpdb-998"
+text = "The D flat arpeggio, hands together."
+
+[[exercise]]
+id = "t-ebm-998"
+tempo = 92
+scale = { key = "Eb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-fs-998"
+tempo = 96
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-bbmm-998"
+tempo = 92
+scale = { key = "Bb", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-dim-998"
+tempo = 88
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-b3-998"
+tempo = 80
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-arpdb-998"
+tempo = 84
+arpeggio = { key = "Db", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }

@@ -1,0 +1,46 @@
+day = 118
+title = "One song, once more"
+minutes = 30
+gate = "polish"
+
+[[step]]
+kind = "read"
+text = """
+Choose one song from your eight — the one you'd play to someone first — and give it one more careful pass. Not a rebuild: a polish.
+
+Play it through and Check it. Read the grade. Then take the three notes that matter most and work through them, playing the section again after each. Anything you broke on purpose, mark intended; anything you didn't notice before, fix.
+"""
+
+[[step]]
+kind = "make"
+id = "choose"
+tool = "notebook"
+text = "One line: the song you chose, and why it's the one you'd play first."
+targets = ["items:1"]
+
+[[step]]
+kind = "make"
+id = "polish"
+tool = "lyrics"
+text = "Bring back its latest version, Check it, and work through the three notes that matter most."
+minutes = 15
+targets = ["fits", "stress:80", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and rest your ears."
+
+[[step]]
+kind = "make"
+id = "play-it"
+tool = "song"
+text = "Play it through once more, start to finish, as if for the person you'd play it to."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save it as a new named version. One line: the three notes you worked on."
+targets = ["items:1"]

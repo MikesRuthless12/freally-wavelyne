@@ -1,0 +1,65 @@
+day = 684
+title = "Contrary motion in all four keys"
+minutes = 25
+gate = "con684-ab"
+
+[[step]]
+kind = "review"
+item = "day-683/bells-fix683"
+text = "Warm up: Bell Tower."
+
+[[step]]
+kind = "read"
+text = "All four new keys in contrary motion, two octaves. Before each one, set both hands on the first note with the same finger. The fingers mirror each other all the way, so wherever one thumb passes under, so does the other."
+
+[[step]]
+kind = "timed"
+exercise = "con684-e"
+text = "E major."
+
+[[step]]
+kind = "timed"
+exercise = "con684-ab"
+text = "A♭ major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "con684-csm"
+text = "C♯ harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "con684-fm"
+text = "F harmonic minor."
+
+[[exercise]]
+id = "con684-e"
+tempo = 64
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "con684-ab"
+tempo = 64
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "con684-csm"
+tempo = 64
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "con684-fm"
+tempo = 64
+ladder = { from = 64, to = 72, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }

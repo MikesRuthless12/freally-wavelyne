@@ -1,0 +1,48 @@
+day = 136
+title = "The drop after the hook"
+minutes = 30
+gate = "drop"
+
+[[step]]
+kind = "read"
+text = """
+In dance-pop the sung hook is often followed by a **drop**: an instrumental section where the voice steps aside and a riff takes over, with the full beat and bass underneath. It's the peak of each half of the song, as big as the hook or bigger.
+
+On Day 18 you made a post-chorus that softened the fall back into the verse. This is its louder cousin: no easing down, the energy goes up once more before it falls.
+"""
+
+[[step]]
+kind = "make"
+id = "drop"
+tool = "song"
+text = "Carry on with your dance-pop song: after the first hook, insert an 8-bar Hook named 'Drop', paste the hook's clips in, switch its Melody off and let the Counter's riff lead over the full drums and bass. Check wants a part sitting out between two sections it plays in, fours, and the hook three times or more."
+start = { style = "dance-pop", seed = 134, song = true }
+minutes = 10
+targets = ["drop-out", "fours", "grade:hookReturns"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "read"
+text = """
+A drop's riff has to carry the section alone, so give it room and weight. Make the Drop's Counter unique and move it an octave down into the space the melody left, or repeat its strongest figure so it's easy to catch.
+
+Then give the second hook a drop of its own: Duplicate the first and move the copy after the second hook.
+"""
+
+[[step]]
+kind = "make"
+id = "second"
+tool = "song"
+text = "Shape the Drop's riff so it carries the section on its own, then Duplicate the Drop to follow the second hook."
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Drops'. One line: what does the drop give the song that the hook alone didn't?"
+targets = ["items:1"]

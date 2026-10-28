@@ -1,0 +1,52 @@
+day = 125
+title = "Locking to the snare"
+minutes = 30
+gate = "snare-lock"
+
+[[step]]
+kind = "read"
+text = """
+The pocket isn't only early and late; it's also which drum you hold on to. In G-funk the snare cracks on two and four. Put a stressed syllable right on each snare and the voice is tied to the beat at those points — and everything between them is free to float, lean and slide.
+
+Say this over a slow count, hitting the capitals on two and four:
+
+*Roll the window DOWN, let the evening IN,*
+
+*one arm on the DOOR and the day wearing THIN.*
+
+The capitals lock; the rest can lag behind as far as you like and the line still sits.
+"""
+
+[[step]]
+kind = "make"
+id = "snare-lock"
+tool = "flow"
+text = "Rewrite four bars of Verse 2 so a stressed syllable lands on the snare on beats two and four, and let the rest of each bar float. Tap them."
+start = { style = "g-funk", seed = 120, song = true }
+targets = ["fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Stand up and nod along to the beat for a few bars, the nod landing on two and four."
+
+[[step]]
+kind = "read"
+text = """
+Look at the stressed syllables on the grid. Each locked one should sit on the cell at beat two or beat four. If a locked word sits a cell or two early, it's pushing; that might be fine elsewhere, but here it loosens the knot.
+
+Then finish the song's shape. An **intro** of at most eight bars, or none at all, gets the listener to the words quickly.
+"""
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "flow"
+text = "Shape the song as Intro, Verse, Hook, Verse, Hook, Hook, with an intro of eight bars or fewer and the hook's words in every Hook."
+targets = ["form:verse-chorus", "intro:8", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "make"
+id = "lock-note"
+tool = "notebook"
+text = "Save a version called 'locked'. Write the four words you locked to the snare."
+targets = ["items:4"]

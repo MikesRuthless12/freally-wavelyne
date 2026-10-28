@@ -1,0 +1,54 @@
+day = 29
+title = "AABA: the shape"
+minutes = 30
+gate = "aaba"
+
+[[step]]
+kind = "read"
+text = """
+Song 3 takes an older shape: **AABA**. Four sections, 8 bars each, 32 bars in all. The three A sections share one tune. There's no separate chorus: the title sits in the first or last line of every A, and that returning line is the song's hook — a **refrain**. The B section, the bridge, goes somewhere new, and the last A brings you home.
+
+It's a compact form that rewards economy: every A has to say something with the same tune, and the bridge gets one chance to turn things around.
+
+Save song 2 as a named version, then load today's example.
+"""
+
+[[step]]
+kind = "make"
+id = "listen3"
+tool = "song"
+text = "Load today's example, a song in an older pop style, and play it through once. Listen for which section has the most different chords."
+minutes = 4
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "aaba"
+tool = "song"
+text = "Reshape it into AABA: keep a Verse and the Bridge, delete the other sections, and arrange Verse, Verse, Bridge, Verse, each 8 bars. Check looks at the order and the lengths."
+minutes = 10
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["form:aaba", "bars:verse:8", "bars:bridge:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = """
+Where the title sits in an AABA changes its weight. As the first line of each A it announces: every A begins by naming the song. As the last line it pays off: each A builds toward it, and the title lands as a conclusion. Here's an A ending on its title:
+
+*The radio's on in the kitchen, the kettle's beginning to sing*
+*You've left me a note on the table, I'll read it, but not everything*
+*The window is wet with the morning, the street is still grey as a gull*
+*Leave the light on*
+"""
+
+[[step]]
+kind = "make"
+id = "aaba-titles"
+tool = "notebook"
+text = "List eight titles that could end an A: short, sayable, something a person might say as their last word on a subject."
+targets = ["items:8"]

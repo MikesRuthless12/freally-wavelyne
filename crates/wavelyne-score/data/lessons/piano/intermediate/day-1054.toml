@@ -1,0 +1,39 @@
+day = 1054
+title = "The whole Spinning Song"
+minutes = 25
+gate = "ss-all"
+
+[[step]]
+kind = "review"
+item = "day-1053/ss-2"
+text = "Warm up: bars 9–16."
+
+[[step]]
+kind = "read"
+text = """
+All sixteen bars. The wheel shouldn't stop: if a note slips, keep spinning and meet the left hand on the next beat. Aim for evenness first. Speed grows out of evenness, never the other way round.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ss-all"
+text = "The whole piece, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ss-all"
+text = "In time from ♩ = 50."
+
+[[exercise]]
+id = "ss-all"
+tempo = 66
+meter = [2, 4]
+ladder = { from = 50, to = 66, step = 4 }
+rit = 1
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, B5 s, C6 s, A5 s | F5 s, E5 s, D5 s, F5 s, E5 s, D5 s, C5 s, B4 s | G5 s, F#5 s, G5 s, E5 s, C5 s, E5 s, G5 s, C6 s | B5 s, C6 s, B5 s, G5 s, F5 s, D5 s, B4 s, D5 s | E5 s, D5 s, E5 s, G5 s, C6 s, G5 s, E5 s, G5 s | D5 s, C5 s, B4 s, C5 s, D5 e, G4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C6 s, B5 s, A5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | A4 q, r q"
+left = "A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+B2 e, E2 e, r e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | D2 e, F2+A2 e, E2 e, G#2+D3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+F3 e, D2 e, B2+F3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+D3 e, D2 e, B2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, G#2+D3 e | A1+A2 q, r q"
+check = { window = 70, touch = { right = "legato", left = "staccato" } }

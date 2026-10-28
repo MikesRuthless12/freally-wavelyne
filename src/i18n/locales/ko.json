@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Freally Wavelyne",
-    "noDownloads": "개발 중입니다. 버전 1.0.0 전에는 다운로드가 없습니다.",
+    "noDownloads": "개발 중입니다. 아직 다운로드가 없습니다.",
     "subtitle": "피어 투 피어 협업이 내장된 DAW.",
     "tagline": "네 명의 프로듀서, 하나의 세션, 주인 없음."
   },

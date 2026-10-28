@@ -1,0 +1,42 @@
+day = 221
+title = "The brief's bridge and lift"
+minutes = 30
+gate = "brief-bridge"
+
+[[step]]
+kind = "make"
+id = "brief-edge"
+tool = "notebook"
+minutes = 3
+text = "Three things she might think at the city's edge that she could never have thought at home."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+The bridge is where the film's feeling can turn: the sadness of leaving gives way to the hope of arriving, or the other way round. Musically, strip it back, then let the last chorus open wide — it will play over the film's last shot and its credits.
+
+Today also make sure the chorus lifts clearly above the verses, by register, by density or by energy.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-bridge"
+tool = "lyrics"
+minutes = 14
+text = "Write a four-line bridge in which the feeling turns, strip it to three parts or fewer with the melody among them, and make the chorus lift clearly above the verses."
+targets = ["lines:bridge:4", "parts:bridge:3", "grade:contrast", "peak:hook"]
+
+[[step]]
+kind = "read"
+text = """
+If contrast misses, choose one lever and move it: record a new chorus melody higher up, or switch a part off in the verses. One Day to go, so choose the quickest fix that works.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-day3"
+tool = "notebook"
+minutes = 2
+text = "One line: what is left for delivery day."
+targets = ["items:1"]

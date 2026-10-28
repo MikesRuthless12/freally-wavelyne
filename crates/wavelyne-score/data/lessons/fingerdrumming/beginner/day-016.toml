@@ -1,0 +1,80 @@
+day = 16
+title = "Strong beats, light ands"
+minutes = 25
+gate = "on-beat-groove"
+
+[[step]]
+kind = "review"
+item = "day-015/accent-groove"
+text = "Warm up with yesterday's accented backbeat."
+
+[[step]]
+kind = "read"
+text = """
+Listen closely to a good drummer's hats and you'll hear they're not all the same. The hats on the beats are a little stronger, the ones on the "and"s a little lighter: *strong*-light, *strong*-light. It's what makes eighth notes sound like a groove rather than a machine.
+
+Today the hats on the beats are accented and the ones on the "and"s stay light. Your right index finger alternates between a higher, quicker drop and a low, easy one, while the hand stays still.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-accents"
+view = "top"
+text = "The hats alone: strong on the numbers, light on the “and”s."
+
+[[step]]
+kind = "timed"
+exercise = "hat-accents"
+text = "Your turn. Say the numbers a little louder than the “and”s, and let the finger follow your voice."
+
+[[step]]
+kind = "break"
+text = "Let your hands hang by your sides and shake them out gently."
+
+[[step]]
+kind = "read"
+text = """
+Now with the kick and the snare. Everything on a beat is strong, the kick and the snare included, and only the hats on the "and"s stay light. Two levels, and your right finger keeps both.
+
+Your left finger has the easier job today: every one of its hits falls on a beat, so every one is strong.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "on-beat-groove"
+text = "Strong on every beat, light on every “and”."
+
+[[step]]
+kind = "timed"
+exercise = "on-beat-groove"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "on-beat-groove"
+text = "One take. Listen for the lilt: strong-light, strong-light."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 16: two levels in the hats, strong beats and light "and"s. Tomorrow an accent with a much bigger voice: the crash.
+"""
+
+[[exercise]]
+id = "hat-accents"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "one-index"
+pads = { steps = 8, hat = "XxXxXxXx XxXxXxXx" }
+check = { window = 120, accents = "written" }
+
+[[exercise]]
+id = "on-beat-groove"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "X...X... X...X... X...X... X...X...", snare = "..X...X. ..X...X. ..X...X. ..X...X.", hat = "XxXxXxXx XxXxXxXx XxXxXxXx XxXxXxXx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R" }
+check = { window = 120, accents = "written" }

@@ -1,0 +1,92 @@
+day = 24
+title = "The E minor scale and a rock line"
+minutes = 20
+gate = "e-minor-groove"
+
+[[step]]
+kind = "review"
+item = "day-023/dotted-groove"
+text = "Warm up: the dotted groove through C, Am, F and G."
+
+[[step]]
+kind = "read"
+text = """
+**E minor** starts on the lowest note of the bass, the open E, which makes it a favourite key for rock. Its notes: **E F# G A B C D E**, one sharp, like G major.
+
+In the first position it has the same pattern on every string: the **open string**, the **middle finger** at fret 2, the **little finger** at fret 3, all the way up to E at the D string's fret 2.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-minor-scale"
+view = "side"
+text = "E minor, up and down: open, middle, little finger on each string."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-scale"
+text = "Wait mode: the same pattern, string after string."
+
+[[step]]
+kind = "timed"
+exercise = "e-minor-scale"
+text = "In time, even and steady."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a rock line in E minor, all eighth notes. The first two bars move around the open E, jumping up to G, A and B and back: let the open E ring full each time you return to it. Then **C** for a bar, and **D** and **B** to lead back to the start.
+
+The open E sits under your thumb's usual resting place, so for this line rest the thumb on the pickup, and mute the E with the fretting fingers when you play higher.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-minor-groove"
+view = "front"
+text = "Eight bars of E minor rock."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-groove"
+text = "Wait mode first, for the notes of the first two bars."
+
+[[step]]
+kind = "timed"
+exercise = "e-minor-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-minor-groove"
+text = "One take: tight eighths, the open E ringing full."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 24: E minor and your first riff-like line. Tomorrow, the bassist's closest partner: the drummer's kick drum.
+"""
+
+[[exercise]]
+id = "e-minor-scale"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 76, step = 4 }
+bass = "4:0 q, 4:2 q 2, 4:3 q 4, 3:0 q | 3:2 q 2, 3:3 q 4, 2:0 q, 2:2 q 2 | 2:2 q 2, 2:0 q, 3:3 q 4, 3:2 q 2 | 3:0 q, 4:3 q 4, 4:2 q 2, 4:0 q | 4:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "e-minor-groove"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 64, to = 92, step = 4 }
+bass = "4:0 e, 4:0 e, 4:3 e 4, 4:0 e, 3:0 e, 4:0 e, 3:2 e 2, 4:3 e 4 | 4:0 e, 4:0 e, 4:3 e 4, 4:0 e, 3:0 e, 3:2 e 2, 2:0 q | 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:2 e 2, 3:0 e | 2:0 e, 2:0 e, 2:0 e, 2:0 e, 3:2 e 2, 3:2 e 2, 3:2 e 2, 3:2 e 2 | 4:0 e, 4:0 e, 4:3 e 4, 4:0 e, 3:0 e, 4:0 e, 3:2 e 2, 4:3 e 4 | 4:0 e, 4:0 e, 4:3 e 4, 4:0 e, 3:0 e, 3:2 e 2, 2:0 q | 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:2 e 2, 3:0 e | 2:0 e, 2:0 e, 2:0 e, 2:0 e, 3:2 e 2, 3:2 e 2, 4:2 e 2, 4:3 e 4 | 4:0 w"
+check = { window = 150 }

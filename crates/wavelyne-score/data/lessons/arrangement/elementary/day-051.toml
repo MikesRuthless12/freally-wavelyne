@@ -1,0 +1,54 @@
+day = 51
+title = "Held roots, moving lines"
+minutes = 25
+gate = "roots"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your R&B song. Solo the Bass and play verse 1 into the first hook: count roughly how many bass notes there are in a bar of each."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A bass line can **hold** or **move**. Held roots, one long note per chord, give a section calm and space: the floor is there, but nothing on it draws the ear. A moving line, eighths that walk between the root and the notes around it, gives a section drive.
+
+So a common plan: the verse bass holds, and the hook bass moves. The listener may not notice the bass at all, but they feel the verse settle and the hook get going.
+"""
+
+[[step]]
+kind = "make"
+id = "roots"
+tool = "song"
+text = "Make verse 1's Bass unique and turn it into held roots, one long note per chord, while the hook's bass keeps moving. Check wants the first hook above the first verse in energy, and the grade's Section contrast."
+minutes = 10
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up and roll your shoulders back."
+
+[[step]]
+kind = "read"
+text = """
+If the hook's bass doesn't move much either, lock every row except the Bass and ask for a new take of the hook, until its bass walks. Or draw it: between two roots, add a note a step away on the last eighth of the bar, leading into the next chord.
+"""
+
+[[step]]
+kind = "make"
+id = "move"
+tool = "song"
+text = "Give the hook's bass movement, with a new take or a few drawn eighths between the roots, and play verse 1 into it."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what does the verse feel like with held roots, against the moving hook?"
+targets = ["items:1"]

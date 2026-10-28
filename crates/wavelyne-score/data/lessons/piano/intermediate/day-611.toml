@@ -1,0 +1,101 @@
+day = 611
+title = "Technique: the last full run"
+minutes = 25
+gate = "t611-chr"
+
+[[step]]
+kind = "review"
+item = "day-609/bourree609"
+text = "Warm up: the Bourrée."
+
+[[step]]
+kind = "read"
+text = "The whole technique set once more, each item twice: the first time to wake it up, the second as a performance. After today, the scales only need keeping warm."
+
+[[step]]
+kind = "timed"
+exercise = "t611-a"
+reps = 2
+text = "A major."
+
+[[step]]
+kind = "timed"
+exercise = "t611-eb"
+reps = 2
+text = "E♭ major."
+
+[[step]]
+kind = "timed"
+exercise = "t611-fsm"
+reps = 2
+text = "F♯ harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t611-gm"
+reps = 2
+text = "G melodic minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t611-arp-g"
+reps = 2
+text = "The G major arpeggio."
+
+[[step]]
+kind = "timed"
+exercise = "t611-arp-dm"
+reps = 2
+text = "The D minor arpeggio."
+
+[[step]]
+kind = "timed"
+exercise = "t611-chr"
+reps = 2
+text = "The chromatic scale from A♭."
+
+[[exercise]]
+id = "t611-a"
+tempo = 80
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t611-eb"
+tempo = 80
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t611-fsm"
+tempo = 80
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t611-gm"
+tempo = 80
+scale = { key = "G", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t611-arp-g"
+tempo = 72
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t611-arp-dm"
+tempo = 72
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t611-chr"
+tempo = 80
+scale = { key = "Ab", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

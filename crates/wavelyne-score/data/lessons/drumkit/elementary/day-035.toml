@@ -1,0 +1,72 @@
+day = 35
+title = "Review: accents and ghost notes"
+minutes = 25
+review = true
+gate = "week-five-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week every note found its height: accents that move through the beat, then ghost notes before the backbeat, after it and around the kick, and a two-bar groove with the kick moving under them. Today each comes back once, then an eight-bar performance that goes from the snare alone into the grooves.
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/moving-accents"
+text = "The accent moving through the sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-032/three-heights"
+text = "Three heights in the left hand."
+
+[[step]]
+kind = "review"
+item = "day-032/ghost-on-the-a"
+text = "Ghosts on the “a” before three and one."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake both hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-033/ghost-after"
+text = "The ghost on the bounce after the backbeat."
+
+[[step]]
+kind = "review"
+item = "day-033/ghost-between"
+text = "Ghosts around the kick on three."
+
+[[step]]
+kind = "review"
+item = "day-034/ghost-two-bar"
+text = "Ghosts and the moving kick, question and answer."
+
+[[step]]
+kind = "read"
+text = """
+The performance opens with two bars of sixteenths on the snare, hand to hand: the accents on the numbers, then on the "and"s. Then the right hand crosses to the hats for six bars of ghost-note grooves, one of each kind you've learned, ending with the two-bar question and answer.
+
+The click is on one only. Count the bar numbers, and listen for the three heights all the way through.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-five-groove"
+view = "front"
+text = "Follow the sheet once and count the bar numbers along with it."
+
+[[step]]
+kind = "perform"
+exercise = "week-five-groove"
+text = "One take, all eight bars, without stopping."
+
+[[exercise]]
+id = "week-five-groove"
+tempo = 76
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | xxXx xxXx xxXx xxXx | .... X..g .... X..g | .... Xg.. .... Xg.. | .... X..g .g.. X..g | .... X..g .g.. X... | .... X..g .... X..g | .... X..g .g.. X...", hat = ".... .... .... .... | .... .... .... .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", kick = ".... .... .... .... | .... .... .... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x.x. .... ..x. .... | x... .... x.x. .... | x.x. .... ..x. ...." }
+check = { window = 100, accents = "written" }

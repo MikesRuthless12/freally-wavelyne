@@ -13,10 +13,10 @@ use wavelyne_dsp::device::{key_for, Status};
 use wavelyne_dsp::registry;
 
 // ⚠ Named rather than the lint weakened — a gate binary has no use for these.
-use wavelyne_factory as _;
-use wavelyne_synth as _;
+use freally_library as _;
 use serde as _;
 use serde_json as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 

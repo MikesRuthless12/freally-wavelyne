@@ -1,0 +1,54 @@
+day = 183
+title = "Below the bass and between the staves"
+minutes = 25
+gate = "find-low"
+
+[[step]]
+kind = "review"
+item = "day-182/danny"
+text = "Warm up: Danny Boy."
+
+[[step]]
+kind = "read"
+text = """
+The bass staff's bottom line is G. Below it come ledger lines again: F just under the staff, E on the first ledger line, D below, C on the second.
+
+**Between the staves** live the notes around Middle C. They can be written on either staff: Middle C is on a ledger line *below* the treble or *above* the bass. The D above it can be on the treble's first space below — or above the bass on its own ledger line. Which staff shows the note tells you which hand plays it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "find-low"
+text = "Find the low notes: E2, D2, C2, F2."
+
+[[step]]
+kind = "try"
+exercise = "find-middle"
+text = "Find the notes between the staves, with the hand each staff names."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "middle-tune"
+text = "A tune that crosses between the staves: the hands share Middle C."
+
+[[exercise]]
+id = "find-low"
+tempo = 60
+drill = { find = ["E2", "D2", "C2", "F2"], range = ["C2", "G2"], hand = "left", count = 12 }
+
+[[exercise]]
+id = "find-middle"
+tempo = 60
+drill = { find = ["A3", "B3", "C4", "D4", "E4"], range = ["A3", "E4"], hand = "any", count = 12 }
+
+[[exercise]]
+id = "middle-tune"
+tempo = 66
+meter = [4, 4]
+right = "r w | C4 q 1, D4 q 2, E4 h 3 | r w | D4 q 2, C4 h. 1"
+left = "G3 q 1, F3 q 2, E3 q 3, D3 q 4 | C3 w 5 | A3 q 3, B3 q 2, C4 h 1 | r w"
+check = { window = 80 }

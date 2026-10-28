@@ -1,0 +1,113 @@
+day = 38
+title = "Licks in A minor"
+minutes = 20
+gate = "a-licks"
+
+[[step]]
+kind = "review"
+item = "day-037/box-fours-down"
+text = "Warm up: fours down the box."
+
+[[step]]
+kind = "read"
+text = """
+Two licks from the box. The first **falls**: from the C at the high E's fret 8 down through A, G, E, D and C, to land on the A at the D string's fret 7. Then two beats of silence before the next phrase.
+
+Silence belongs to a solo as much as notes do. Let the A ring through its two beats, then stop it by easing the finger's pressure, without lifting it off the string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lick-fall"
+view = "front"
+text = "The falling lick, landing on A."
+
+[[step]]
+kind = "timed"
+exercise = "lick-fall"
+text = "In time, alternate picking. Let the A ring, then stop it."
+
+[[step]]
+kind = "read"
+text = """
+The second **turns**: it climbs from the G on the D string up to the E on the B string, then turns back down and lands on A. It starts from the box's lower strings, where the first lick ended, so the two fit together as one longer phrase.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lick-turn"
+view = "front"
+text = "The turning lick: up, round and home."
+
+[[step]]
+kind = "timed"
+exercise = "lick-turn"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake out your hands."
+
+[[step]]
+kind = "watch"
+exercise = "a-licks"
+view = "front"
+text = "Both licks together: the fall, a breath, and the turn."
+
+[[step]]
+kind = "timed"
+exercise = "a-licks"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "a-licks"
+text = "One take: both licks, and the silence between them."
+
+[[step]]
+kind = "free"
+seconds = 90
+exercise = "am-backing"
+text = "Your turn. The stage strums Am; use the two licks, change them, mix the box's notes in your own order, and end your phrases on an A."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 38: two licks in A minor. Tomorrow you'll find out why the box and the shape by the nut feel so alike.
+"""
+
+[[exercise]]
+id = "lick-fall"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "1:8 e 4, 1:5 e 1, 2:8 e 4, 2:5 e 1, 3:7 q 3, 3:5 q 1 | 4:7 h 3, r h"
+check = { window = 100 }
+
+[[exercise]]
+id = "lick-turn"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "4:5 e 1, 4:7 e 3, 3:5 e 1, 3:7 e 3, 2:5 q 1, 3:7 q 3 | 3:5 e 1, 4:7 e 3, 4:5 q 1, 4:7 h 3"
+check = { window = 100 }
+
+[[exercise]]
+id = "a-licks"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 76, step = 4 }
+tab = "1:8 e 4, 1:5 e 1, 2:8 e 4, 2:5 e 1, 3:7 q 3, 3:5 q 1 | 4:7 h 3, r h | 4:5 e 1, 4:7 e 3, 3:5 e 1, 3:7 e 3, 2:5 q 1, 3:7 q 3 | 3:5 e 1, 4:7 e 3, 4:5 q 1, 4:7 h 3"
+check = { window = 100 }
+
+[[exercise]]
+id = "am-backing"
+tempo = 72
+meter = [4, 4]
+picking = "strum"
+shape = { chord = "Am", strum = "D . D U . U D U", bars = 4 }

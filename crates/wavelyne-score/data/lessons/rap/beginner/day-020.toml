@@ -1,0 +1,66 @@
+day = 20
+title = "Swap the single"
+minutes = 25
+gate = "swapped-multis"
+
+[[step]]
+kind = "review"
+item = "day-018/stack"
+text = "Warm up: the stack of oh-uh endings."
+
+[[step]]
+kind = "read"
+text = """
+Today is a rewrite move you will use for the rest of the course: find a single-syllable end rhyme and swap it for a multi that says the same thing.
+
+*BAG on my BACK and I'm GOOD to GO*
+*OUT of the DOOR but I'm WALK-ing SLOW*
+
+becomes
+
+*BAG on my BACK and I'm READ-y to GO*
+*OUT of the DOOR and I'm STEAD-y and SLOW*
+
+The meaning barely moved, but *ready to go* and *steady and slow* match on four vowels (eh-ee-uh-oh), and the couplet suddenly has weight. The trick is to look at the two or three syllables *before* the old rhyme: that is where a multi grows.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swap-pair"
+text = "The swapped couplet: *ready to go*, *steady and slow*, the four vowels landing on beats three and four."
+
+[[step]]
+kind = "timed"
+exercise = "swap-pair"
+text = "Tap it with the click, both bars the same shape."
+
+[[step]]
+kind = "make"
+id = "swapped-multis"
+tool = "flow"
+text = "Put your *Week 2* verse back in the first verse (its version shows every word), swap at least three single-syllable end rhymes for multis that keep the meaning, and tap the changed bars."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:8", "multis:3", "on-four:6", "fits"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Open the diff between *Week 2* and now. It lists every word you changed, line by line. Read the old and new bars aloud in pairs. Some swaps add weight; some trade a plain word for a forced one. Keep the ones that still sound like you talking.
+"""
+
+[[step]]
+kind = "make"
+id = "swap-note"
+tool = "notebook"
+text = "List the swaps you kept and the one you undid, with a few words on why."
+targets = ["items:3"]
+
+[[exercise]]
+id = "swap-pair"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e s s q | e s s e s s e s s q" }

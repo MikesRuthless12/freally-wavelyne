@@ -1,0 +1,56 @@
+day = 85
+title = "Chords by number"
+minutes = 30
+gate = "numbers6"
+
+[[step]]
+kind = "read"
+text = """
+The next stretch is about chords: what they are, what they do, and how to choose them for a song.
+
+Chords can be named by **number**: the note of the key they're built on, from 1 to 7. In any major key, 1, 4 and 5 are major chords, and 2, 3 and 6 are minor, written 2-, 3- and 6-. The chord on 7 is rarely used in pop. Numbers let you think about a progression in any key at once: 1 5 6- 4 is the same shape in C as in G.
+
+Writers and session players use number charts because they show what a progression *does*, not just which notes it happens to use.
+"""
+
+[[step]]
+kind = "chart"
+style = "pop-2020s"
+seed = 673
+text = "Here is the chart of the song you built song 6 on, a number a bar, its sections boxed. Find the chorus and read its numbers."
+
+[[step]]
+kind = "watch"
+exercise = "one-five-six-four"
+text = "1, 5, 6-, 4 in G: G, D, E minor, C."
+
+[[step]]
+kind = "free"
+exercise = "one-five-six-four"
+seconds = 90
+text = "Hum or play over it. Then, in your head, name each chord's number as it arrives."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "numbers6"
+tool = "notebook"
+text = "Write the chart of song 6's verse and chorus in numbers, a line per section, as the chart shows them — or as you've changed them since."
+minutes = 6
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "same-or-not"
+tool = "notebook"
+text = "One line: do the verse and chorus use the same chords, or different ones?"
+targets = ["items:1"]
+
+[[exercise]]
+id = "one-five-six-four"
+tempo = 88
+meter = [4, 4]
+chords = { key = "G", numbers = "1 5 6- 4", hand = "left", pattern = "blocked" }

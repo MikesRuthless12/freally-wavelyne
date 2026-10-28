@@ -1,0 +1,63 @@
+day = 39
+title = "Getting louder, getting softer"
+minutes = 25
+gate = "swell"
+
+[[step]]
+kind = "review"
+item = "day-038/phrase-tune"
+text = "Warm up: the two phrases."
+
+[[step]]
+kind = "read"
+text = """
+A **crescendo** — written *cresc.* or as a widening wedge — means grow gradually louder. A **diminuendo** — *dim.* or a closing wedge — means grow gradually softer.
+
+The secret is *gradually*. Plan where you start and where you arrive: begin a crescendo softly enough that there's room to grow, and add a little weight with each note rather than all at once.
+"""
+
+[[step]]
+kind = "try"
+exercise = "swell-up"
+text = "Up the five-finger pattern, growing louder note by note."
+
+[[step]]
+kind = "try"
+exercise = "swell-down"
+text = "And back down, growing softer."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "swell"
+text = "A melody that swells to its high point and fades away."
+
+[[step]]
+kind = "timed"
+exercise = "swell"
+text = "In time, shaping the swell."
+
+[[exercise]]
+id = "swell-up"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 w 5"
+check = { dynamics = "crescendo" }
+
+[[exercise]]
+id = "swell-down"
+tempo = 60
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 w 1"
+check = { dynamics = "diminuendo" }
+
+[[exercise]]
+id = "swell"
+tempo = 63
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 h 5, F4 q 4, E4 q 3 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | C4 w 1"
+left = "C3 w 5 | E3 w 3 | G3 w 1 | C3 w 5"
+check = { dynamics = "swell", window = 120 }

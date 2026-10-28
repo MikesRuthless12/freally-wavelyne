@@ -1,0 +1,35 @@
+day = 248
+title = "The Entertainer: the left hand"
+minutes = 25
+gate = "ent-lh"
+
+[[step]]
+kind = "review"
+item = "day-247/ent-rh-a"
+text = "Warm up: bars 1–9, right hand."
+
+[[step]]
+kind = "read"
+text = "In this arrangement the left hand plays a chord on each half bar, steady as a clock. It's the floor the syncopation dances on: never let it shift towards the right hand's off-beats."
+
+[[step]]
+kind = "try"
+exercise = "ent-lh"
+text = "Bars 1–9, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ent-lh"
+text = "In time: strictly on the beat."
+
+[[exercise]]
+id = "ent-lh"
+tempo = 72
+classic = "the-entertainer"
+bars = [1, 9]
+hands = "left"
+check = { window = 60, spread = 40 }

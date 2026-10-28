@@ -1,0 +1,73 @@
+day = 852
+title = "Gigue in D: the first half"
+minutes = 25
+gate = "gig-a-852"
+
+[[step]]
+kind = "review"
+item = "day-851/g7r-851"
+text = "Warm up: the G seventh, right hand."
+
+[[step]]
+kind = "read"
+text = """
+A **gigue** is a quick dance in 6/8, often the last movement of a Baroque suite. Feel two beats in a bar, each a dotted quarter, and let the long-short pairs — a quarter, then an eighth — skip.
+
+The texture is two voices: the right hand's tune and the left hand's bass, each a line of its own. In bar 5 the first beat is a **mordent** written out — E, D, E in a flash — so play it lightly from the fingers, not the arm. Today: the upbeat and bars 1 to 8.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gig-a-852"
+slow = true
+text = "Listen for two beats in a bar."
+
+[[step]]
+kind = "try"
+exercise = "gig-ar-852"
+text = "The right hand alone. Keep the eighths light and even."
+
+[[step]]
+kind = "try"
+exercise = "gig-al-852"
+text = "The left hand alone: long notes, held their full value."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "gig-a-852"
+text = "Hands together, slowly: two voices, both heard."
+
+[[step]]
+kind = "timed"
+exercise = "gig-a-852"
+text = "In time from ♩ = 69. Two in a bar."
+
+[[exercise]]
+id = "gig-ar-852"
+tempo = 72
+meter = [6, 8]
+pickup = 1
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q."
+check = { window = 70 }
+
+[[exercise]]
+id = "gig-al-852"
+tempo = 72
+meter = [6, 8]
+pickup = 1
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q."
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "gig-a-852"
+tempo = 69
+meter = [6, 8]
+pickup = 1
+ladder = { from = 69, to = 81, step = 4 }
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q."
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q."
+check = { window = 80 }

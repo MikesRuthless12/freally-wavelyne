@@ -1,0 +1,55 @@
+day = 146
+title = "Reading two voices"
+minutes = 25
+gate = "sight-two"
+
+[[step]]
+kind = "review"
+item = "day-145/bourree"
+text = "Warm up: the bourrée."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading with both hands at once. Your eyes have to take in two staves. A useful habit: read **upwards**, bass first, the way the harmony is built — the bass note tells you where you are, the top tells you what's sung.
+
+In your look first, check where each hand starts, and whether the hands ever move at the same time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-two"
+text = "Four bars, both hands, in C. Slowly — keep going."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "try"
+exercise = "sight-two-g"
+text = "Four bars, both hands, in G."
+
+[[step]]
+kind = "perform"
+exercise = "sight-two-3"
+text = "A performance take: four new bars in three."
+
+[[exercise]]
+id = "sight-two"
+tempo = 56
+read = { hand = "both", position = "C", bars = 4, lengths = ["h", "q"], seed = 1461 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-two-g"
+tempo = 56
+read = { hand = "both", position = "G", bars = 4, lengths = ["h", "q"], seed = 1462 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-two-3"
+tempo = 60
+meter = [3, 4]
+read = { hand = "both", position = "C", bars = 4, lengths = ["h", "q", "h."], seed = 1463 }
+check = { window = 100 }

@@ -1,0 +1,87 @@
+day = 147
+title = "Review: reading in every rhythm"
+minutes = 25
+review = true
+gate = "review-em"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week's reading went down to the ledger lines, up through sixteenths and dotted eighths, into sharps and key signatures, and through a whole old tune and half of a new song. Each comes back now, then a short melody in E minor that uses a little of everything.
+"""
+
+[[step]]
+kind = "review"
+item = "day-141/bass-notes"
+text = "The bass strings on the ledger lines."
+
+[[step]]
+kind = "review"
+item = "day-142/sixteenth-count"
+text = "Sixteenth rhythms on the open E."
+
+[[step]]
+kind = "review"
+item = "day-143/sharp-notes"
+text = "F sharp, and one F natural."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen, stand up, and stretch."
+
+[[step]]
+kind = "review"
+item = "day-144/dotted-drill"
+text = "The dotted eighth and sixteenth."
+
+[[step]]
+kind = "review"
+item = "day-145/greensleeves-half"
+text = "Greensleeves, the first half."
+
+[[step]]
+kind = "review"
+item = "day-146/homeward-verse"
+text = "Homeward: the intro and the verse."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars in **E minor**, whose key signature has one sharp, F♯, just like G major's: the two keys share their notes, and E minor is G major's relative minor. The melody has eighths in bar two, a dotted quarter in bars three and seven, sixteenths in bar six, and it ends on the E on the bottom line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-em"
+text = "Listen once, following the staff."
+
+[[step]]
+kind = "timed"
+exercise = "review-em"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-em"
+text = "One take, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Tomorrow, the whole of Homeward.
+"""
+
+[[exercise]]
+id = "review-em"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+key = "Em"
+ladder = { from = 60, to = 76, step = 4 }
+right = "E3 q, G3 q, B3 q, G3 q | A3 e, B3 e, C4 e, B3 e, A3 h | G3 q., F#3 e, E3 q, G3 q | B3 h., r q | E4 q, D4 q, B3 q, G3 q | A3 s, B3 s, A3 e, G3 q, F#3 h | E3 q, G3 q, F#3 q., D3 e | E3 w"
+check = { window = 100 }

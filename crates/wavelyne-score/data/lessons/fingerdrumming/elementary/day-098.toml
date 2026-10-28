@@ -1,0 +1,72 @@
+day = 98
+title = "Review: paradiddle grooves and triplets"
+minutes = 25
+review = true
+gate = "week-shuffle"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the paradiddle left the snare, onto the hats as a groove, with the kick, and onto the toms; then the beat split into three: triplets, the double paradiddle, triplet hats and the shuffle. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/para-groove-hands"
+text = "The paradiddle groove, hands only."
+
+[[step]]
+kind = "review"
+item = "day-093/para-groove-four"
+text = "The paradiddle groove with the kick."
+
+[[step]]
+kind = "review"
+item = "day-095/triplet-singles"
+text = "Accented triplets."
+
+[[step]]
+kind = "review"
+item = "day-096/double-paradiddle"
+text = "Double paradiddles."
+
+[[step]]
+kind = "review"
+item = "day-097/triplet-hats"
+text = "Triplet hats over the backbeat."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is the shuffle with a fill: three bars of shuffle, a bar of double paradiddles on the snare, and the crash. In the fill the accents fall on one and three, right where the shuffle's kick was. The click is on two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-shuffle"
+view = "top"
+text = "Follow the pads as it plays."
+
+[[step]]
+kind = "timed"
+exercise = "week-shuffle"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-shuffle"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "week-shuffle"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "thumbs"
+ladder = { from = 68, to = 80, step = 4 }
+pads = { steps = 12, kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | ... ... ... ... | x.. ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | Xxx xxx Xxx xxx | ... ... ... ...", hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", sticking = "-RR LRR -RR LRR -RR LR-R -RR LRR -RR LRR -RR LRR RLR LRR LRL RLL -R" }
+check = { window = 80, accents = "written" }

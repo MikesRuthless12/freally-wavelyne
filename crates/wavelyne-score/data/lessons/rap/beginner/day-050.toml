@@ -1,0 +1,63 @@
+day = 50
+title = "Hook first"
+minutes = 30
+gate = "hook-first"
+
+[[step]]
+kind = "read"
+text = """
+Song 3 is slower: **lo-fi hip-hop**, around 80 beats a minute, soft drums and warm chords. At that tempo every word is heard, so the song can afford to be quiet and close.
+
+It is also written the other way round. Songs 1 and 2 started with a verse; Song 3 starts with its **hook**. You did title-first writing in Lyric Writing: when the hook comes first, the verses know what they are pointing at.
+
+Song 3 is addressed to someone: a thing you would say to a person if you could. A friend who moved away, someone older, your younger self. Choose before you write.
+"""
+
+[[step]]
+kind = "make"
+id = "object-write"
+tool = "notebook"
+text = "Object writing, five minutes: one object that belongs to the person Song 3 speaks to, through every sense."
+minutes = 5
+targets = ["words:60", "timer"]
+
+[[step]]
+kind = "make"
+id = "song-three-titles"
+tool = "notebook"
+text = "List eight titles for Song 3, several taken from your object writing."
+targets = ["items:8"]
+
+[[step]]
+kind = "watch"
+exercise = "slow-hook"
+text = "A slow hook: a long first word, a held note and a whole bar's rest, then a closing line."
+
+[[step]]
+kind = "timed"
+exercise = "slow-hook"
+text = "Tap it with the click on two and four; let the held taps ring."
+
+[[step]]
+kind = "make"
+id = "hook-first"
+tool = "flow"
+text = "Start Song 3 by asking for today's example, a generated lo-fi hip-hop song; type your title, then write an eight-bar hook with the title in it and a line that returns, and tap it."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and let the lo-fi beat play while you stretch."
+
+[[step]]
+kind = "read"
+text = """
+Read the hook and ask: what would a verse have to say for this hook to land? Write the answer as two or three words at the top of your notebook page. That is what verse 1 points at. Save a version called *Song 3, hook*.
+"""
+
+[[exercise]]
+id = "slow-hook"
+tempo = 80
+click = "two-four"
+rhythm = { key = "C4", pattern = "q. e q q | h rh | q. e q q | e e e e h" }

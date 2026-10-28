@@ -1,0 +1,72 @@
+day = 377
+title = "The full technique set"
+minutes = 25
+gate = "t377-chr"
+
+[[step]]
+kind = "read"
+text = "Everything in one run, at ♩ = 66: as the checkpoint will ask, one of each kind. Rest briefly between them."
+
+[[step]]
+kind = "timed"
+exercise = "t377-f"
+text = "F major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t377-dm"
+text = "D minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t377-a"
+text = "A major, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t377-arp"
+text = "The G arpeggio, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "t377-chr"
+text = "The chromatic scale from D, contrary motion."
+
+[[exercise]]
+id = "t377-f"
+tempo = 60
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t377-dm"
+tempo = 60
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t377-a"
+tempo = 60
+scale = { key = "A", mode = "major", octaves = 1, hand = "right", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t377-arp"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t377-chr"
+tempo = 60
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "both", contrary = true, length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }

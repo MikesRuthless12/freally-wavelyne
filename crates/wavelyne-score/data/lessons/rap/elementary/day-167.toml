@@ -1,0 +1,40 @@
+day = 167
+title = "A song in one session"
+minutes = 30
+gate = "one-session"
+
+[[step]]
+kind = "read"
+text = """
+Today's deadline is the hardest yet: a whole short song in one sitting. Two 8-bar verses and an 8-bar hook, written and tapped, in twenty-two minutes.
+
+Everything from this week helps. Plan in a breath. Write the hook first so the verses have somewhere to go. Use placeholders and keep moving. Give the last few minutes to a tap pass, not to perfect words. And the beat is a slow one today — **lo-fi** — so the tapping is easier and the bars are roomy.
+"""
+
+[[step]]
+kind = "make"
+id = "breath-plan"
+tool = "notebook"
+minutes = 2
+text = "Two minutes: a title, and one line each for what Verse 1, the Hook and Verse 2 will say."
+targets = ["items:4", "timer"]
+
+[[step]]
+kind = "make"
+id = "one-session"
+tool = "flow"
+minutes = 22
+text = "Start a new song from today's lo-fi example. Twenty-two minutes: shape it as Intro, Verse, Hook, Verse, Hook with 8-bar verses, write the Hook and both verses, and tap them."
+start = { style = "lofi-hiphop", seed = 167, song = true }
+targets = ["timer", "form:verse-chorus", "bars:verse:8", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Time. Stand up, stretch, and let the song sit for a minute."
+
+[[step]]
+kind = "make"
+id = "session-note"
+tool = "notebook"
+text = "Save a version called 'one session'. Write one thing you'd fix with more time — and leave it unfixed for now."
+targets = ["items:1"]

@@ -1,0 +1,42 @@
+day = 90
+title = "Every bar on the frame"
+minutes = 25
+gate = "on-concept"
+
+[[step]]
+kind = "review"
+item = "day-089/turn-nine"
+text = "Warm up: the turn at bar 9."
+
+[[step]]
+kind = "read"
+text = """
+A concept song is only as strong as its weakest bar. One bar that could belong to any song (a general boast, a filler line about the beat) and the listener stops hearing the frame and starts hearing a verse.
+
+Audit the song bar by bar. For each, ask: does this bar belong to the frame? If not, there are two fixes. **Cut** it and let a neighbour expand. Or **bend** it: keep what it says but say it through the frame (*I worked so hard* becomes, in a countdown, *six: still at the desk, the lamp still on*).
+"""
+
+[[step]]
+kind = "make"
+id = "concept-audit"
+tool = "notebook"
+text = "List every bar number that steps outside the frame, with a note on how to cut or bend it; write *none* if every bar belongs."
+targets = ["items:1"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a few breaths."
+
+[[step]]
+kind = "make"
+id = "on-concept"
+tool = "flow"
+text = "Cut or bend every bar on your list, run the cliché scan, and retake the changed bars."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["cliches:1", "on-four:6", "fits", "pocket:35"]
+
+[[step]]
+kind = "read"
+text = """
+Open the diff between *Concept, verse 1* and now. Each change should make the frame tighter, not just the words different. Save a version called *Concept, audited*.
+"""

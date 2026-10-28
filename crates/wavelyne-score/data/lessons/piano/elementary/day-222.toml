@@ -1,0 +1,49 @@
+day = 222
+title = "Drunken Sailor with both hands"
+minutes = 25
+gate = "sailor"
+
+[[step]]
+kind = "review"
+item = "day-221/sailor-rh"
+text = "Warm up: Drunken Sailor's tune."
+
+[[step]]
+kind = "read"
+text = "The left hand alternates two chords — D minor and C major — a bar or two each. Play them short and strong, like boots on a deck."
+
+[[step]]
+kind = "try"
+exercise = "sailor-lh"
+text = "The left hand alone."
+
+[[step]]
+kind = "try"
+exercise = "sailor"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sailor"
+text = "On the ladder."
+
+[[exercise]]
+id = "sailor-lh"
+tempo = 96
+classic = "drunken-sailor"
+bars = [1, 16]
+hands = "left"
+check = { window = 80, spread = 40 }
+
+[[exercise]]
+id = "sailor"
+tempo = 96
+classic = "drunken-sailor"
+bars = [1, 16]
+hands = "both"
+ladder = { from = 88, to = 120, step = 8 }
+check = { window = 80, balance = 10 }

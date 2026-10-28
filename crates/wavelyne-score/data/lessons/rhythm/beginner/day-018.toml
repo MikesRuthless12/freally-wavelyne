@@ -1,0 +1,71 @@
+day = 18
+title = "Only beat one"
+minutes = 20
+gate = "march-on-one"
+
+[[step]]
+kind = "review"
+item = "day-009/two-four-march"
+text = "Warm up: the march in two, with the click on every beat."
+
+[[step]]
+kind = "read"
+text = """
+The click takes another step back. Today it sounds only on **beat one** of every bar, and every other beat is yours to keep.
+
+The click becomes a check at the start of each bar. If your count has drifted, you'll hear it: the click arrives before your "one" when you've dragged, after it when you've rushed. Count every beat aloud, and aim to meet the click exactly on "one".
+"""
+
+[[step]]
+kind = "timed"
+exercise = "quarters-on-one"
+text = "Day 1's quarter notes, with the click on beat one only. Count “ONE, two, three, four” and keep the gaps even."
+
+[[step]]
+kind = "timed"
+exercise = "beat-one-on-one"
+text = "Day 8's rhythm: lean on each “one”, and let it land right with the click."
+
+[[step]]
+kind = "break"
+text = "Stand up and march on the spot, counting “one, two” out loud."
+
+[[step]]
+kind = "read"
+text = """
+In 2/4 a click on "one" sounds every other beat, which makes it a friendly place to practise. You fill in every "two" yourself, and the rests too.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "march-on-one"
+text = "The march with the click on “one” only: your “two” sits exactly halfway between clicks."
+
+[[step]]
+kind = "perform"
+exercise = "march-on-one"
+text = "One take through, the march as steady as before, with half the help."
+
+[[exercise]]
+id = "quarters-on-one"
+tempo = 72
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | w" }
+check = { window = 120 }
+
+[[exercise]]
+id = "beat-one-on-one"
+tempo = 76
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q q | h q q | q q h | w | h h | q q q q | h q q | w" }
+check = { window = 120, held = 0.8, accents = "one" }
+
+[[exercise]]
+id = "march-on-one"
+tempo = 84
+meter = [2, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q | h | q q | q rq | q q | h | q rq | h" }
+check = { window = 120, held = 0.8, accents = "one" }

@@ -1,0 +1,78 @@
+day = 74
+title = "Rock and funk charts"
+minutes = 30
+gate = "funk-chart"
+
+[[step]]
+kind = "review"
+item = "day-073/rnb-chart"
+text = "Warm up: the R&B chart in E♭."
+
+[[step]]
+kind = "read"
+text = """
+Rock: 1, 4 and 5, with the Mixolydian ♭7 borrowed in; riffs built on roots and fifths; **power chords** — a root and its fifth, no third — so the sound is neither major nor minor, just weight.
+
+Funk: one or two chords for a long time, dominant sevenths (the 17 of the blues) and minor sevenths (Dorian), short stabs on the offbeats. The harmony stays still so the groove can move.
+"""
+
+[[step]]
+kind = "chart"
+style = "rock"
+seed = 74
+text = "A rock chart. Find a ♭7 if there is one, and the chord the song returns to most."
+
+[[step]]
+kind = "try"
+exercise = "rock-riff"
+text = "Power chords in E, left hand: 1, ♭7, 4, 1 — E, D, A, E. Root and fifth only."
+
+[[step]]
+kind = "chart"
+style = "funk"
+seed = 74
+text = "A funk chart. How long does the first chord last before anything changes?"
+
+[[step]]
+kind = "try"
+exercise = "funk-chart"
+text = "A funk vamp in E: four bars of 17, two of 47, two of 17. E seven and A seven."
+
+[[step]]
+kind = "timed"
+exercise = "funk-chart"
+text = "In time. Steady and patient: the change to 47 should feel like an event."
+
+[[step]]
+kind = "break"
+text = "Stand up and loosen your wrists before the stabs."
+
+[[step]]
+kind = "try"
+exercise = "funk-stabs"
+text = "Right-hand stabs on the offbeats: the 17 with a 9 on top (G♯, D, F♯), then the 47 (C♯, G, B). Short and tight; the stage plays the bass."
+
+[[step]]
+kind = "timed"
+exercise = "funk-stabs"
+text = "The stabs in time. Let the rests do half the work."
+
+[[exercise]]
+id = "rock-riff"
+tempo = 104
+meter = [4, 4]
+left = "E2+B2 q, E2+B2 q, E2+B2 q, E2+B2 q | D2+A2 q, D2+A2 q, D2+A2 q, D2+A2 q | A2+E3 q, A2+E3 q, A2+E3 q, A2+E3 q | E2+B2 w"
+
+[[exercise]]
+id = "funk-chart"
+tempo = 96
+chords = { key = "E", numbers = "17 17 17 17 47 47 17 17", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "funk-stabs"
+tempo = 92
+meter = [4, 4]
+along = "left"
+right = "r e, G#3+D4+F#4 e, r e, G#3+D4+F#4 e, r q, r e, G#3+D4+F#4 e | r e, G#3+D4+F#4 e, r e, G#3+D4+F#4 e, r h | r e, C#4+G4+B4 e, r e, C#4+G4+B4 e, r q, r e, C#4+G4+B4 e | r e, G#3+D4+F#4 e, r e, G#3+D4+F#4 e, r h"
+left = "E2 q., E2 e, r h | E2 q., E2 e, r h | A2 q., A2 e, r h | E2 q., E2 e, r h"
+check = { hand = "right" }

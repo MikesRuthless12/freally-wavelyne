@@ -1,0 +1,78 @@
+day = 101
+title = "Fills from double strokes"
+minutes = 25
+gate = "phrase-doubles"
+
+[[step]]
+kind = "review"
+item = "day-100/phrase-singles"
+text = "Warm up: the eight-bar phrase with singles fills."
+
+[[step]]
+kind = "read"
+text = """
+The same eight-bar phrase, now with fills in doubles. Doubles fills sound smoother and rounder than singles, and when the pairs are spread over the toms, the run falls down the kit faster than your hands move.
+
+The first fill is the one you know: doubles on the snare, then down the toms. The second puts every pair on its own tom, all the way down twice: **R R** high, **L L** mid, **R R** low, **L L** floor.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-fill-two"
+view = "top"
+slow = true
+text = "At half speed: pairs down the toms, twice, then the crash."
+
+[[step]]
+kind = "try"
+exercise = "doubles-fill-two"
+text = "In Wait mode, your eyes a tom ahead."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-fill-two"
+text = "In time, every pair even."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole phrase, both doubles fills in their places. Count the bars out loud, and feel the crash at the top of bar five as a fresh start.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "phrase-doubles"
+text = "Eight bars, a doubles fill every fourth bar, and the crash."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-doubles"
+text = "Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "phrase-doubles"
+text = "One take of the whole phrase."
+
+[[exercise]]
+id = "doubles-fill-two"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, crash = ".... .... .... .... | x... .... .... ....", tom1 = "xx.. .... xx.. .... | .... .... .... ....", tom2 = "..xx .... ..xx .... | .... .... .... ....", tom3 = ".... xx.. .... xx.. | .... .... .... ....", floor = ".... ..xx .... ..xx | .... .... .... ....", sticking = "RRLL RRLL RRLL RRLL R" }
+check = { window = 80 }
+
+[[exercise]]
+id = "phrase-doubles"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | .... .... .... .... | x... .... x... .... | x... .... x.x. .... | x... .... x... .... | .... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx xxxx .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | xx.. .... xx.. .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..xx .... ..xx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... xx.. | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ..xx .... ..xx | .... .... .... ....", sticking = "-RR LRR -RR LRR -RR LRR -R-R LRR -RR LRR -RR LRR RRLL RRLL RRLL RRLL -RR LRR -RR LRR -RR LRR -R-R LRR -RR LRR -RR LRR RRLL RRLL RRLL RRLL -R" }
+check = { window = 80 }

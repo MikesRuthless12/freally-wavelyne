@@ -1,0 +1,83 @@
+day = 53
+title = "Lydian: major with a raised 4"
+minutes = 25
+gate = "lydian-float"
+
+[[step]]
+kind = "review"
+item = "day-052/mixo-loop"
+text = "Warm up: the Mixolydian loop."
+
+[[step]]
+kind = "read"
+text = """
+**Lydian** is the white keys from F: F G A B C D E F. Beside F major (which has B♭), one note differs: Lydian has **B** — a raised 4th.
+
+It's the brightest of all the modes: dreamy, floating, a little unreal. Film scores, dream-pop and ambient tracks reach for it when they want wonder rather than happiness.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lydian-scale"
+text = "F Lydian, up and down. The B where you'd expect B♭: that's the Lydian note."
+
+[[step]]
+kind = "read"
+text = """
+In chords, Lydian's home is major (F — the 4 of C), and the chord a whole step *above* home is major too (G — the 5 of C). Play G over an F in the bass and you hear the raised 4 right there in the chord. A major seven on home makes it glow even more.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lydian-float"
+text = "Over an F bass: F major seven, then a G chord over the same F, whose B is Lydian's raised 4. Float, don't push."
+
+[[step]]
+kind = "timed"
+exercise = "lydian-float"
+text = "In time, slow. Hold every chord its whole bar."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths and let your hands rest."
+
+[[step]]
+kind = "read"
+text = """
+Lydian on G: G A B C♯ D E F♯ G — the notes of D major, heard from G. Charted in D, home is the **4** (G) and its bright partner is the **5** (A).
+"""
+
+[[step]]
+kind = "try"
+exercise = "lydian-chart"
+text = "G Lydian, charted in D: 4 5 4 5, then 6- 5 4 4. Home is G, the 4; the A chord holds the C♯."
+
+[[step]]
+kind = "chart"
+style = "pop-2020s"
+seed = 53
+text = "Find this song's home: where do its sections begin and end? A song that keeps settling on 4 rather than 1 is leaning Lydian."
+
+[[step]]
+kind = "timed"
+exercise = "lydian-chart"
+text = "G Lydian in time."
+
+[[exercise]]
+id = "lydian-scale"
+tempo = 72
+meter = [4, 4]
+right = "F4 q, G4 q, A4 q, B4 q | C5 q, D5 q, E5 q, F5 q | E5 q, D5 q, C5 q, B4 q | A4 q, G4 q, F4 h"
+
+[[exercise]]
+id = "lydian-float"
+tempo = 60
+meter = [4, 4]
+right = "A3+C4+E4 w | B3+D4+G4 w | A3+C4+E4 w | B3+D4+G4 w"
+left = "F2+C3 w 5+1 | F2+C3 w 5+1 | F2+C3 w 5+1 | F2+C3 w 5+1"
+check = { held = 0.85 }
+
+[[exercise]]
+id = "lydian-chart"
+tempo = 72
+chords = { key = "D", numbers = "4 5 4 5 6- 5 4 4", hand = "left", pattern = "blocked" }

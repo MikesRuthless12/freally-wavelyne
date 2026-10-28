@@ -1,0 +1,44 @@
+day = 1130
+title = "Ears for jazz chords"
+minutes = 25
+gate = "ear1130b"
+
+[[step]]
+kind = "read"
+text = """
+A listening Day for jazz ears. First, seventh chords by their sound: the major seventh (dreamy), the minor seventh (soft) and the dominant seventh (restless). Then the ii–V–I and its relatives, heard as bass lines.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear1130a"
+text = "Seventh chords: the bass note, then the chord. Play both back."
+
+[[step]]
+kind = "ask"
+exercise = "ear1130b"
+text = "Progressions: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear1130c"
+text = "Intervals: two notes together, a seventh or a sixth. Play both back."
+
+[[exercise]]
+id = "ear1130a"
+tempo = 66
+ear = { kind = "chord", seed = 11301, count = 6, qualities = ["major-7", "minor-7", "dominant-7"], range = ["C3", "C5"] }
+
+[[exercise]]
+id = "ear1130b"
+tempo = 72
+ear = { kind = "progression", seed = 11302, count = 4, key = "F", progressions = ["ii7 V7 I I", "I vi7 ii7 V7", "iii7 VI7 ii7 V7", "I I7 IV iv"], range = ["C3", "C5"] }
+
+[[exercise]]
+id = "ear1130c"
+tempo = 66
+ear = { kind = "interval", seed = 11303, count = 6, intervals = ["m6", "M6", "m7", "M7"], direction = "together" }

@@ -1,0 +1,36 @@
+day = 39
+title = "Lyric four, finished"
+minutes = 35
+gate = "lyric-four"
+
+[[step]]
+kind = "read"
+text = """
+Today Lyric four comes together: a song whose rhymes move inside its sections and land at their ends. Before you assemble it, look at the lane's colours down the whole song — the line ends coloured by the kind of rhyme they make. You should be able to see the motion: open colours inside the sections, closed ones at their ends.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-four"
+tool = "lyrics"
+start = { style = "country-pop", seed = 36, song = true }
+text = "Put Lyric four together: Verse, Hook, Verse, Hook, with any Pre-Chorus or Bridge you've written, and the Hook's words under every Hook. Leave any other section without words, or delete it."
+targets = ["fits", "stress:80", "title:hook", "grade:refrain", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Read the rhyme colours section by section. Where a section ends on an open rhyme, ask whether you mean it to lean forward. Where a closed rhyme sits in the middle of a section, ask whether you mean it to stop there."
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric four, draft*. Make one revision: open or close one rhyme on purpose, so that section moves or lands the way you want."
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "One line: which rhyme you changed, and what it does now."
+targets = ["words:12"]

@@ -1,0 +1,97 @@
+day = 6
+title = "Stopping the notes: rests and muting"
+minutes = 20
+gate = "short-roots"
+
+[[step]]
+kind = "review"
+item = "day-005/roots-quarters"
+text = "Warm up: eight bars of roots in E, locked to the click."
+
+[[step]]
+kind = "read"
+text = """
+A bass note rings for a long time. Left alone, it rings straight through the next beat, and the next chord. So the bassist decides not only when a note starts, but also **when it stops**.
+
+A **rest** is a beat of silence, written on the sheet and in the TAB as a small sign instead of a note. A quarter rest is a beat long. Silence is part of the groove: a short note and a rest can make a line bounce where long notes would drag.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Two ways to stop a note. An **open string** is stopped by touching it: let the next plucking finger land on it, or lay the fretting fingers lightly across it. A **fretted note** is stopped by easing the finger's pressure: the finger stays on the string, just no longer pressing it down. Don't lift it off completely, or the open string under it will ring.
+
+The note stops right on the rest, not before and not after.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stop-open"
+view = "side"
+text = "A note, a rest: each open string stopped right on the rest."
+
+[[step]]
+kind = "try"
+exercise = "stop-open"
+text = "Wait mode: play each note, then stop it before the next."
+
+[[step]]
+kind = "timed"
+exercise = "stop-open"
+text = "In time. Say “rest” out loud on every silent beat, and make it silent."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch both arms out in front of you."
+
+[[step]]
+kind = "read"
+text = """
+Now roots with rests, through **A**, **D**, **E** and back to **A**. The E is the one on the D string, fret 2: stop it by easing the middle finger. Each bar has a root, a rest, then two more roots, a little rhythm that keeps coming back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "short-roots"
+view = "front"
+text = "A, D, E and A, a rest in every bar."
+
+[[step]]
+kind = "try"
+exercise = "short-roots"
+text = "Wait mode first, for the rhythm."
+
+[[step]]
+kind = "timed"
+exercise = "short-roots"
+text = "In time, a little faster each time you pass. The rest is exactly a beat."
+
+[[step]]
+kind = "perform"
+exercise = "short-roots"
+text = "One take: every rest silent, every note on its beat."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 6: rests, and stopping a note on purpose. Tomorrow is the first review Day: everything from this week, and a new line in A minor.
+"""
+
+[[exercise]]
+id = "stop-open"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 q i, r q, 4:0 q m, r q | 3:0 q i, r q, 3:0 q m, r q | 2:0 q i, r q, 2:0 q m, r q | 1:0 q i, r q, 1:0 q m, r q"
+check = { window = 150 }
+
+[[exercise]]
+id = "short-roots"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 76, step = 4 }
+bass = "3:0 q i, r q, 3:0 q m, 3:0 q i | 2:0 q m, r q, 2:0 q i, 2:0 q m | 2:2 q 2 i, r q, 2:2 q 2 m, 2:2 q 2 i | 3:0 q m, r q, 3:0 h i"
+check = { window = 150 }

@@ -1,0 +1,47 @@
+day = 155
+title = "Country: the story is the song"
+minutes = 30
+gate = "cty-start"
+
+[[step]]
+kind = "make"
+id = "cty-nouns"
+tool = "notebook"
+minutes = 5
+text = "Ten specific nouns from a real place you know well — a kitchen, a bus station, a car park. The more particular, the better."
+targets = ["items:10"]
+
+[[step]]
+kind = "read"
+text = """
+Country songs are often **story songs**: something happens to someone, somewhere, and the song tells it in order. The craft is in the detail — not *a car* but *a white pickup with one green door* — and in the title, which often lands at the end of the chorus as a **payoff**, sometimes with a twist that changes its meaning by the last chorus.
+
+The shape is verse–chorus with a bridge, often with short instrumental turnarounds between sections. Writers in the genre like to bring *you* into the lyric early, so the listener feels spoken to.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-start"
+tool = "song"
+minutes = 8
+start = { style = "country-pop", seed = 155, song = true }
+text = "Start a new song from today's country-pop example and shape it: an intro of four bars, eight-bar verses, and a bridge before the last chorus."
+targets = ["intro:4", "bars:verse:8", "form:verse-chorus-bridge"]
+
+[[step]]
+kind = "read"
+text = """
+A story needs a plot. Two shapes work well in a song. **Past, present, future**: what happened, where things stand now, what comes next. **Problem, struggle, answer**: what went wrong, what was tried, how it came out. Each verse takes one part, and the chorus says what it all means.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-plot"
+tool = "notebook"
+minutes = 5
+text = "The story in three lines — verse 1, verse 2, and the bridge or last verse — one line for what happens in each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *plot*. This is a story song; the next two weeks tell it."

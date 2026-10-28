@@ -1,0 +1,69 @@
+day = 874
+title = "Technique at tempo: the minors"
+minutes = 25
+gate = "chr-874"
+
+[[step]]
+kind = "review"
+item = "day-873/gig-873"
+text = "Warm up: the Gigue."
+
+[[step]]
+kind = "read"
+text = """
+The minor keys of the programme are C sharp minor and F minor, harmonic and melodic. In the harmonic minor, listen for the wide step near the top (an augmented second): it should sound smooth, not stretched. In the melodic minor the sixth and seventh rise going up and fall back coming down.
+
+Then the chromatic scale over two octaves, hands together: 3 on every black key, the thumb on the white ones.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "csmm-874"
+text = "C sharp melodic minor, hands together, ♩ = 92 to 100."
+
+[[step]]
+kind = "timed"
+exercise = "fh-874"
+text = "F harmonic minor."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "chr-874"
+text = "Chromatic from E, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "rd-874"
+text = "Sight-reading in D minor."
+
+[[exercise]]
+id = "csmm-874"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "C#", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fh-874"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "chr-874"
+tempo = 84
+ladder = { from = 84, to = 96, step = 4 }
+scale = { key = "E", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-874"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Dm", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8741 }
+check = { window = 80 }

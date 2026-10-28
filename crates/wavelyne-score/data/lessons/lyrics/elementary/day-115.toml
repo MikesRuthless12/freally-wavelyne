@@ -1,0 +1,53 @@
+day = 115
+title = "Rhymes of two syllables"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a typewriter. The clatter of the keys, the bell at the end of the line, the ribbon's ink on your fingers, the letter it's halfway through."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A rhyme can match more than one syllable. In *follow* and *hollow*, the stressed syllable rhymes and so does the weak one after it. In *kitchen* and *mission*, the vowels match across both syllables while the consonants only belong to the same family.
+
+A two-syllable rhyme lands later and softer than a one-syllable one, with a little bounce, because the line ends on a weak beat. It also widens your choice of words, since there are more ways to match two vowels than to match one sound exactly.
+
+A new target: **multis:1** asks for at least one pair of line ends that share their last two vowel sounds and rhyme. The stress must fall in the same place in both.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 12
+start = { style = "funk", seed = 113, song = true }
+text = "Open Lyric thirteen, make the second Verse eight bars, and write verse 2: four lines, two bars each, a step on from verse 1, with at least one pair of line ends that rhyme on two syllables."
+targets = ["multis:1", "fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Tap out the rhythm of follow, hollow, swallow on the desk, strong then weak each time."
+
+[[step]]
+kind = "read"
+text = "A two-syllable rhyme needs its stressed syllable on the stronger note and the weak syllable after it on a weaker one. If the melody puts the weak syllable on a long, high note, the rhyme falls over."
+
+[[step]]
+kind = "make"
+id = "second-multi"
+tool = "lyrics"
+text = "Find a one-syllable rhyme pair in verse 1 and try it as a two-syllable pair. Keep it only if both stresses still land."
+targets = ["multis:2", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Two verses*. One line: your two-syllable rhyme, and what it does to the end of its line."
+targets = ["words:12"]

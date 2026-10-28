@@ -1,0 +1,56 @@
+day = 31
+title = "Upbeats: starting before the bar"
+minutes = 25
+gate = "upbeat-tune"
+
+[[step]]
+kind = "review"
+item = "day-030/f-five-rh"
+text = "Warm up: F position."
+
+[[step]]
+kind = "read"
+text = """
+Not every tune starts on beat one. Many begin with a note or two *before* the first full bar — a little lift into the music, like taking a breath before speaking. That's an **upbeat** (its proper name is *anacrusis*).
+
+Count the bar the upbeat belongs to: if a tune in 4/4 starts on beat four, count "one, two, three" silently, and play on "four". Often the last bar of the piece is short by the same amount, so the two fit together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "upbeat-tune"
+
+[[step]]
+kind = "try"
+exercise = "upbeat-tune"
+text = "A tune with an upbeat: count in, and come in on beat four."
+
+[[step]]
+kind = "timed"
+exercise = "upbeat-tune"
+text = "In time, with the click counting you in."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "upbeat-lh"
+text = "Now in the left hand, from the bass staff."
+
+[[exercise]]
+id = "upbeat-tune"
+tempo = 72
+meter = [4, 4]
+pickup = 1
+right = "G4 q 5 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 h 2, r q, G4 q 5 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | C4 h. 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "upbeat-lh"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+left = "G3 q 1 | E3 q 3, F3 q 2, G3 q 1 | C3 h 5, G3 q 1 | F3 q 2, E3 q 3, D3 q 4 | C3 h 5"
+check = { window = 120 }

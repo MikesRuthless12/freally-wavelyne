@@ -1,0 +1,99 @@
+day = 131
+title = "The sixteen-bar phrase"
+minutes = 30
+gate = "sixteen-bar-phrase"
+
+[[step]]
+kind = "read"
+text = """
+Sixteen bars is often a whole verse or a whole chorus. It's two eight-bar phrases, and the drummer marks both: a crash on bar one and on bar nine, small fills at bars four and twelve, a half-bar fill at bar eight, and a whole bar of fill at bar sixteen, the biggest of all.
+
+Counting sixteen bars by number gets hard past ten, so count in eights: one to eight, the crash, then one to eight again.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the three fills on their own: the small one on beat four, the half-bar one round the toms, and the whole bar, a beat on each drum from the snare to the floor tom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-fills"
+view = "top"
+text = "Small, half, whole: each one after a bar of groove."
+
+[[step]]
+kind = "timed"
+exercise = "three-fills"
+text = "The click on one. Each fill in time with the groove around it."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the long one."
+
+[[step]]
+kind = "read"
+text = """
+Now the sixteen bars. The answering kick comes back in bars two, six, ten and fourteen. Keep counting; the fills are your signposts.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteen-bar-phrase"
+view = "top"
+text = "Sixteen bars and the landing, once through."
+
+[[step]]
+kind = "timed"
+exercise = "sixteen-bar-phrase"
+reps = 2
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sixteen-bar-phrase"
+text = "One take, start to finish, counting in eights."
+
+[[step]]
+kind = "read"
+text = """
+Sixteen bars, four signposts. That's the length of most of the sections you'll ever play. Tomorrow you'll play a phrase without the sheet.
+"""
+
+[[exercise]]
+id = "three-fills"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+hat   = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "sixteen-bar-phrase"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

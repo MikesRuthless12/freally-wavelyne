@@ -1,0 +1,76 @@
+day = 142
+title = "A full form: rock"
+minutes = 30
+gate = "rock-form"
+
+[[step]]
+kind = "review"
+item = "day-141/ending-stop"
+text = "Warm up: the stop."
+
+[[step]]
+kind = "read"
+text = """
+A song has a shape, and from today you'll play the whole of one: the **full form**. Groove, fill, chorus groove, fill, ending. It's the shape of the final checkpoint, so for the next few Days you'll play it in several styles.
+
+Rock first. The verse is the rock groove on the hats, the accents on the beat, the rimshot backbeat; a five-stroke roll in the last beat of bar four opens the chorus. The chorus rides the ride with the right crash to open it; its fill is the rock fill down the toms; and the ending is the hits.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-form"
+view = "top"
+text = "Verse, the roll, chorus, the fill, the hits."
+
+[[step]]
+kind = "try"
+exercise = "rock-form"
+text = "In Wait mode first, to walk through the whole shape."
+
+[[step]]
+kind = "timed"
+exercise = "rock-form"
+text = "The click on one, faster as you pass. Count the bars."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Before the performance, think of it as a song, not an exercise: the verse a little held back, the chorus opening up, the fills leading somewhere, and the hits tight and together. Then stillness.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rock-form"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+A whole song's shape in rock. Tomorrow, the same shape in funk.
+"""
+
+[[exercise]]
+id = "rock-form"
+tempo = 104
+meter = [4, 4]
+click = "one"
+ladder = { from = 88, to = 104, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... ..X. .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X..."
+ride     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+hat      = "..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... Xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... ...."
+snare    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... .... | .... .... .... .... | Xxxx .... .... .... | X... ..X. .... X..."
+rimshot  = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... .... | .... X... .... X... | .... X... .... X... | .... X... .... X... | .... .... .... .... | .... .... .... ...."
+kick     = "x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... x... x... x... | x... ..x. .... x..."
+sticking = "----------  ----------  ----------  ------- RRLL  ----------  ----------  ----------  RLRL RLRL RLRL RLRL  LR LR LR"

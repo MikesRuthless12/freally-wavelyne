@@ -1,0 +1,93 @@
+day = 51
+title = "A sixteenth fill on the snare"
+minutes = 25
+gate = "fill-on-four"
+
+[[step]]
+kind = "review"
+item = "day-049/review-groove"
+text = "Warm up with Review Day's groove: ghosts and open hats."
+
+[[step]]
+kind = "read"
+text = """
+A groove keeps a song moving; a **fill** tells the listener something is about to change. It's a short burst, usually at the end of a bar, where the hats stop and the drums take over, and it ends with a **crash** and a kick on the next bar's 1, the landing.
+
+You played quarter and eighth fills in the Beginner section. This week the fills are in sixteenths.
+"""
+
+[[step]]
+kind = "read"
+text = """
+In a sixteenth fill the hands take turns on the snare, **hand to hand**: the right index on the counts and the "and"s, the left index on the "e"s and the "a"s, "R L R L". Each finger plays only half the notes, so the fill stays even at speeds one finger couldn't manage.
+
+Keep both fingers at the same height so the right and the left sound alike.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hand-to-hand"
+view = "top"
+text = "Two bars of sixteenths on the snare, hand to hand."
+
+[[step]]
+kind = "try"
+exercise = "hand-to-hand"
+text = "At your own pace. Right, left, right, left, the same height every time."
+
+[[step]]
+kind = "timed"
+exercise = "hand-to-hand"
+text = "With the click. Count “1-e-and-a” and make all four hits alike."
+
+[[step]]
+kind = "break"
+text = "Shake both hands out loosely by your sides, then rest them on your knees."
+
+[[step]]
+kind = "read"
+text = """
+Now the fill goes into a groove, on beat 4 of every second bar. The hats stop after the "and" of 3; the snare on 4 is the first note of the fill, then "e-and-a"; and the next bar lands on a crash and a kick together.
+
+The landing matters most. A fill that rushes arrives early; one that drags makes the crash late. Count straight through the fill and put the crash exactly on 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fill-on-four"
+text = "Two-bar phrases with the click on two and four: a bar of groove, a bar with the fill on 4, then the landing."
+
+[[step]]
+kind = "timed"
+exercise = "fill-on-four"
+text = "A little faster each time you pass. Hand to hand through the fill, crash right on 1."
+
+[[step]]
+kind = "perform"
+exercise = "fill-on-four"
+text = "One take, start to finish, landing every fill."
+
+[[step]]
+kind = "read"
+text = """
+That's a sixteenth fill: one beat, hand to hand, and a landing on the crash. Tomorrow the fill grows to two beats and moves onto the toms.
+"""
+
+[[exercise]]
+id = "hand-to-hand"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2  R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2" }
+check = { window = 100 }
+
+[[exercise]]
+id = "fill-on-four"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... xxxx | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 R2 L2 R2 L2  L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 R2 L2 R2 L2  L1-" }
+check = { window = 100 }

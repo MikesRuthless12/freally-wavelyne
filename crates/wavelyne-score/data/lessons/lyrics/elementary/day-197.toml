@@ -1,0 +1,50 @@
+day = 197
+title = "Gathering the portfolio"
+minutes = 30
+gate = "ten"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a shelf of your own things. What's on it, what's been there longest, what you'd save first, what you'd let go."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Elementary began at Day 41 with an AAA song. Since then you have written Lyrics five to nineteen: fifteen songs, each one finished and revised.
+
+The checkpoint asks for **ten** of them, chosen so that together they show the range of this section:
+
+- three forms: **AAA** with a refrain, **AABA**, and **verse–chorus**;
+- three points of view: **first**, **second** and **third** person;
+- at least one **story** lyric.
+
+Choose the ten you would most like a listener to hear, then check that the set covers all three lists.
+"""
+
+[[step]]
+kind = "make"
+id = "all"
+tool = "notebook"
+minutes = 6
+text = "One line for each of Lyrics five to nineteen: its form, the person it speaks in, and whether it tells a story."
+targets = ["timer", "items:15"]
+
+[[step]]
+kind = "break"
+text = "Stand up and read your list from top to bottom, out loud, like a running order."
+
+[[step]]
+kind = "make"
+id = "ten"
+tool = "notebook"
+minutes = 6
+text = "Your ten, one to a line, each with its form, its person, and one thing it does in craft terms. Together they should cover three forms, three persons and a story."
+targets = ["timer", "items:10"]
+
+[[step]]
+kind = "read"
+text = "Look at your ten for a gap: a form, a person or the story missing, or one lyric you chose with a doubt. Tomorrow's rewrite can fill a gap, perhaps by moving a lyric into another person, or answer the doubt."

@@ -1,0 +1,32 @@
+day = 37
+title = "Closed at the end"
+minutes = 30
+gate = "closed-hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a door closing. The swing, the draught, the click of the latch, which side of it you're on."
+targets = ["timer", "words:150"]
+
+[[step]]
+kind = "read"
+text = """
+A chorus is where the song comes to rest, so let its last line carry its most closed rhyme — with the title on it, if you can. Each time the chorus ends, the listener hears the song click shut. Inside the chorus, looser rhymes can keep it rolling until that moment.
+
+Put the title on the last perfect rhyme and you've made it the most final sound in the song.
+"""
+
+[[step]]
+kind = "make"
+id = "closed-hook"
+tool = "lyrics"
+start = { style = "country-pop", seed = 36, song = true }
+text = "Open Lyric four and set its title. Write the first Hook: four lines sung twice, eight in all, ending on the title with a perfect rhyme."
+targets = ["lines:hook:8", "title:last", "rhyme:perfect", "fits", "stress:80"]
+
+[[step]]
+kind = "read"
+text = "An experiment: save a named version, swap the last rhyme for an open one, and play the Hook. It no longer quite ends. Then go back to the saved version — or keep the open ending, if that pull is what the song needs."

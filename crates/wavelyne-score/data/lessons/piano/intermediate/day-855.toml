@@ -1,0 +1,79 @@
+day = 855
+title = "Gigue: the second half"
+minutes = 25
+gate = "gig-b-855"
+
+[[step]]
+kind = "review"
+item = "day-854/hym-854"
+text = "Warm up: the hymn, top note singing."
+
+[[step]]
+kind = "read"
+text = """
+The second half starts on A, the key's fifth note, and works its way home. Listen to the bass: on the first beat of bars 9 to 13 it walks down a step at a time — A, G, F sharp, E, D. Learn the left hand first, so you can hear that line under everything.
+
+Bar 14 leaps about in the right hand: keep the wrist loose and look ahead to each landing. Bar 15 has another ornament written out — E, F sharp, E — just before the cadence.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gig-bl-855"
+text = "The left hand alone: hear the bass walk down."
+
+[[step]]
+kind = "try"
+exercise = "gig-br-855"
+text = "The right hand alone. In bar 14, look ahead to each landing."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "gig-b-855"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "gig-b-855"
+text = "In time from ♩ = 69."
+
+[[step]]
+kind = "timed"
+exercise = "ab-855"
+text = "A flat major, hands together, from ♩ = 92 towards 100."
+
+[[exercise]]
+id = "gig-bl-855"
+tempo = 72
+meter = [6, 8]
+pickup = 1
+left = "r e | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "gig-br-855"
+tempo = 72
+meter = [6, 8]
+pickup = 1
+right = "E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+check = { window = 70 }
+
+[[exercise]]
+id = "gig-b-855"
+tempo = 69
+meter = [6, 8]
+pickup = 1
+ladder = { from = 69, to = 81, step = 4 }
+right = "E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "ab-855"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

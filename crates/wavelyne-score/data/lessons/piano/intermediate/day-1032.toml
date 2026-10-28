@@ -1,0 +1,55 @@
+day = 1032
+title = "Still Water: the melody and its turn"
+minutes = 25
+gate = "no-r1"
+
+[[step]]
+kind = "review"
+item = "day-1031/no-l1"
+text = "Warm up: the waves, bars 1–4."
+
+[[step]]
+kind = "read"
+text = """
+The melody of bars 1–4 has a **turn** in bar 3: four quick notes circling the main note — on it, above it, on it, below it — then landing. Here the turn is written out in sixteenths. Play it lightly and evenly, as a decoration rather than an event, and land softly on the note after it.
+
+Keep the long notes long. In a nocturne the melody floats; it never hurries.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "no-r1"
+text = "Listen for the turn in bar 3."
+
+[[step]]
+kind = "try"
+exercise = "no-r1"
+text = "The melody, bars 1–4."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "no-r1"
+text = "In time, the turn light and even."
+
+[[step]]
+kind = "perform"
+exercise = "read1032"
+text = "Sight-reading in 12/8: four slow beats of three."
+
+[[exercise]]
+id = "no-r1"
+tempo = 56
+meter = [12, 8]
+right = "F5 q., Ab5 q, F5 e, Db5 h. | Db5 q., Gb5 q, Bb5 e, Ab5 q., Gb5 q. | F5 q., Gb5 e, F5 e, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, C5 q. | Db5 h., Ab4 q., Db5 e, Eb5 e, F5 e"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "read1032"
+tempo = 72
+meter = [12, 8]
+read = { hand = "both", position = "F", bars = 8, lengths = ["q.", "q", "e", "h."], range = 8, seed = 10321, marks = true }
+check = { window = 90 }

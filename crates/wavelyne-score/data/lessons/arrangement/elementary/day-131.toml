@@ -1,0 +1,46 @@
+day = 131
+title = "The long outro"
+minutes = 25
+gate = "outro"
+
+[[step]]
+kind = "read"
+text = """
+A techno outro is long, sixteen or thirty-two bars, and it does the intro's job in reverse. Every eight bars one part leaves, until the pulse stands alone for the next track to take over.
+
+It's the same peeling-away you used for a hip-hop ride-out, slowed right down.
+"""
+
+[[step]]
+kind = "make"
+id = "outro"
+tool = "song"
+text = "Carry on with your techno track: after the last hook, make the outro from two or more 8-bar Outros, each with one part fewer than the one before, ending on the drums alone. Check looks for an outro, fours, and fewer parts in the outro than in the first hook."
+start = { style = "techno", seed = 127, song = true }
+minutes = 10
+targets = ["has:outro", "fours", "more-parts:hook:outro"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and look out of a window if you can."
+
+[[step]]
+kind = "read"
+text = """
+Untick 'Fade across the section' on the outros if the style ticked it: a DJ wants the last bars at full level, not fading. Then play the whole ending. The order the parts leave in is a choice: last in, first out is the usual one.
+"""
+
+[[step]]
+kind = "make"
+id = "order"
+tool = "song"
+text = "Check the order the parts leave in, and switch off any fade so the last bars play at full level."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: list the parts in the order they leave."
+targets = ["items:1"]

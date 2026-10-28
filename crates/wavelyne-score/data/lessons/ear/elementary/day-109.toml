@@ -1,0 +1,50 @@
+day = 109
+title = "Minor waltzes"
+minutes = 20
+gate = "tune-waltz-am"
+
+[[step]]
+kind = "review"
+item = "day-108/chord-all"
+text = "Warm up: seven kinds of chord."
+
+[[step]]
+kind = "read"
+text = """
+Waltz tunes in A minor: three beats a bar, from home A up to E. A minor waltz has a particular mood — graceful but wistful, turning in circles.
+
+Keep the *ONE two three* moving while you listen. The bar's first beat is where the tune leans; the long dotted halves are where it breathes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-waltz-am"
+memory = true
+text = "Listen to a few minor waltz tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-waltz-am"
+text = "Play each tune back, three beats a bar. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Sway in three for a moment, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "int-together-wide-b"
+text = "Any interval together, high or low."
+
+[[exercise]]
+id = "tune-waltz-am"
+tempo = 88
+meter = [3, 4]
+given = "first"
+ear = { kind = "melody", seed = 1091, count = 5, bars = 2, span = 5, lengths = ["q", "h", "h."], key = "Am" }
+
+[[exercise]]
+id = "int-together-wide-b"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1092, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "together", range = ["C3", "C6"] }

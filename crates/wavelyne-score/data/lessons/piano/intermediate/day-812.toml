@@ -1,0 +1,41 @@
+day = 812
+title = "Review: from the clouds to home"
+minutes = 25
+review = true
+gate = "kite812"
+
+[[step]]
+kind = "read"
+text = "Review Day: the soft voicing, a seventh hands together, the staccato study for a change of touch — and a performance of the sonatina's second half, from the development to the final chord."
+
+[[step]]
+kind = "review"
+item = "day-810/six810"
+text = "Sixths in B flat, top note singing."
+
+[[step]]
+kind = "review"
+item = "day-811/d7-811-a"
+text = "The A seventh, hands together."
+
+[[step]]
+kind = "review"
+item = "day-776/rec776-hail"
+text = "Hailstones."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "kite812"
+text = "Kite Sonatina, bars 17–40: the development's clouds, then home."
+
+[[exercise]]
+id = "kite812"
+tempo = 60
+meter = [4, 4]
+right = "F#4 q 1, B4 q 2, D5 q 3, F#5 q 5 | E5 e 5, D5 e 4, C#5 e 3, B4 e 2, A#4 q 1, C#5 q 3 | G4 q 1, B4 q 2, E5 q 4, G5 q 5 | A5 e 5, G5 e 4, F#5 e 3, E5 e 2, D#5 q 1, F#5 q 3 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 e 1 | F#5 e 3, A5 e 5, F#5 e 3, D5 e 1, F#5 e 3, A5 e 5, F#5 e 3, D5 e 1 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h | F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D5 e 2 | C#5 e 1, D5 e 2, E5 e 3, C#5 e 1, D5 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | E4 q. 2, F#4 e 3, G4 q 4, E4 q 2 | D4 s 1, E4 s 2, F#4 s 3, G4 s 1, A4 s 2, B4 s 3, C#5 s 4, D5 s 5, A4 q 3, F#4 q 1 | G4 e 4, F#4 e 3, E4 e 2, F#4 e 3, E4 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | G4 q. 4, F#4 e 3, E4 q 2, G4 q 4 | F#4 s 3, G4 s 4, A4 s 5, G4 s 4, F#4 s 3, E4 s 2, D4 s 1, E4 s 2, G4 q 4, E4 q 2 | D4+F#4+A4+D5 h 1+2+3+5, r h"
+left = "D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | A#2 e 5, E3 e 1, C#3 e 3, E3 e 1, A#2 e 5, E3 e 1, C#3 e 3, E3 e 1 | E3 e 5, B3 e 1, G3 e 3, B3 e 1, E3 e 5, B3 e 1, G3 e 3, B3 e 1 | D#3 e 5, A3 e 1, F#3 e 3, A3 e 1, D#3 e 5, A3 e 1, F#3 e 3, A3 e 1 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, G3 e 2, B3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D2+D3 h 5+1, r h"
+check = { window = 55, balance = 8 }

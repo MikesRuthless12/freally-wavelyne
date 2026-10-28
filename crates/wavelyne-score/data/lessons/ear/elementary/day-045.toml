@@ -1,0 +1,60 @@
+day = 45
+title = "The major seventh"
+minutes = 20
+gate = "int-maj-seventh"
+
+[[step]]
+kind = "review"
+item = "day-044/chord-dim"
+text = "Warm up: major, minor or diminished chords."
+
+[[step]]
+kind = "read"
+text = """
+One key short of the octave is the **major seventh**: C up to B. It is a wide leap that lands just under the top — sharp, shimmering, a little startling — and it seems to want to rise that last key to the octave.
+
+Hear it against the octave. The octave's two notes blend into one; the major seventh's notes nearly share a name and grate against each other. Against the major sixth, it reaches further and sounds more striking.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sevenths-major"
+text = "A major seventh, then an octave, then two more sevenths. Feel the seventh reach for the note above it."
+
+[[step]]
+kind = "watch"
+exercise = "int-maj-seventh"
+memory = true
+text = "Listen to sevenths, octaves and sixths, mixed."
+
+[[step]]
+kind = "ask"
+exercise = "int-maj-seventh"
+text = "Play the lit note, then the major seventh, octave or major sixth above it."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms wide like a seventh, then fold them in."
+
+[[step]]
+kind = "ask"
+exercise = "clap-dotted-quarter-b"
+text = "Rhythms with dotted quarters: long, then short."
+
+[[exercise]]
+id = "sevenths-major"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, B4 h | C4 h, C5 h | F4 h, E5 h | G3 h, F#4 h"
+
+[[exercise]]
+id = "int-maj-seventh"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 451, count = 8, intervals = ["M7", "P8", "M6"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "clap-dotted-quarter-b"
+tempo = 80
+given = "first"
+ear = { kind = "rhythm", seed = 452, count = 6, rhythms = ["q. e h", "q. e q q", "h q. e", "q q q. e", "q. e q. e", "e e q. e q"] }

@@ -1,0 +1,80 @@
+day = 119
+title = "Review: seventeen weeks"
+minutes = 25
+review = true
+gate = "seventeen-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: far apart on the keyboard, long notes and rests in six-eight, a round and a play-along, a carol, eight-bar lines, accidentals at sight, and both hands in six-eight.
+"""
+
+[[step]]
+kind = "review"
+item = "day-111/far-apart"
+text = "The two ends of the keyboard."
+
+[[step]]
+kind = "review"
+item = "day-113/six-rests"
+text = "Rests in six-eight."
+
+[[step]]
+kind = "review"
+item = "day-117/chromatic-six"
+text = "Sliding neighbours."
+
+[[step]]
+kind = "review"
+item = "day-118/six-together"
+text = "Both hands in six-eight."
+
+[[step]]
+kind = "try"
+exercise = "seventeen-week-piece"
+text = "A new piece in six-eight: two halves, an accidental or two, a held ending. The look first."
+
+[[step]]
+kind = "timed"
+exercise = "seventeen-week-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "seventeen-week-piece"
+text = "Perform it, slowing gently into the last bar."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "seventeen-week-piece"
+tempo = 66
+meter = [6, 8]
+rit = 1
+right = "G5 q, F5 e, E5 q, D5 e | C5 q., G5 q. | A5 q, G5 e, F#5 q, G5 e | A5 h. | G5 q, F5 e, E5 q, D5 e | C5 q, E5 e, A5 q, G5 e | F5 q, D5 e, B4 q, D5 e | C5 h."
+left = "C3 h. | E3 q., C3 q. | D3 h. | D3 q., F#3 q. | G2 h. | A2 q., F3 q. | G2 q., G3 q. | C3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 1191 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 1192 }
+check = { notes = 0.85, window = 100 }

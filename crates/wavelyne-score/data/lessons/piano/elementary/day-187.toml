@@ -1,0 +1,36 @@
+day = 187
+title = "Danny Boy with a rit."
+minutes = 25
+gate = "danny-rit"
+
+[[step]]
+kind = "review"
+item = "day-186/evening-rit"
+text = "Warm up: Evening Song with its rit."
+
+[[step]]
+kind = "read"
+text = "Now Danny Boy, with a rit. over its final two bars. The last note is long: let it ring under the pedal until it fades."
+
+[[step]]
+kind = "try"
+exercise = "danny-rit"
+text = "Danny Boy with its rit."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "danny-rit"
+text = "In time."
+
+[[exercise]]
+id = "danny-rit"
+tempo = 66
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+rit = 2
+check = { window = 80, balance = 10, pedal = "legato" }

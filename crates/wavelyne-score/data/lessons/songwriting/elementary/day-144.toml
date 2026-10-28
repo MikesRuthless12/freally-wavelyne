@@ -1,0 +1,46 @@
+day = 144
+title = "Sixteen bars that go somewhere"
+minutes = 30
+gate = "hh-block"
+
+[[step]]
+kind = "make"
+id = "hh-freewrite"
+tool = "notebook"
+minutes = 6
+text = "Six minutes of free writing about your hook's subject, from your own life: where were you, who was there, what did it cost?"
+targets = ["words:80"]
+
+[[step]]
+kind = "read"
+text = """
+Sixteen bars is a lot of room, and a verse that only circles its subject wears thin by bar 9. Think of it as four blocks of four bars, each with a job. **Set-up**: who and where. **Build**: the details, coming closer. **Turn**: something changes — a surprise, a cost. **Land**: the thought that leads back into the hook.
+
+The plan works for any verse in any genre. It is verse development inside a single verse.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-plan"
+tool = "notebook"
+minutes = 4
+text = "Plan verse 1 in four lines, one for each block — set-up, build, turn, land — saying what that block does."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+For a rapped verse, the melody is a rhythm. Tap the line's rhythm on one key into the verse's Melody row, then type the words: the **flow grid** shows each syllable on a sixteenth grid, a row to a bar, coloured by rhyme. The key you tap becomes the verse's pitch, so choose one a little below the hook's notes; the hook should stay the highest part of the song. Look at where the words cluster and where the gaps fall. A gap just before a word makes it land harder.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-block"
+tool = "flow"
+minutes = 10
+text = "Tap the first block's rhythm on one key into verse 1's Melody row — four bars, a line each — and type its words under the notes, in the first person."
+targets = ["fits", "pov:verse:first"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse plan*. Tomorrow, the other twelve bars."

@@ -1,0 +1,66 @@
+day = 61
+title = "Gospel: arpeggios and chromatic climbs"
+minutes = 25
+gate = "gospel-line"
+
+[[step]]
+kind = "review"
+item = "day-060/rock-and-roll"
+text = "Warm up: the swung rock and roll tune."
+
+[[step]]
+kind = "read"
+text = """
+Gospel bass lines sing. They take the arpeggios you know and join them with **chromatic** steps, half steps that climb or fall into the next chord: E to F to F#, rising into G; E to E♭, falling into D.
+
+Today's line is in **C**, in the seventh position: **C, C to F, G, C, Am, Dm, G, C**. Most bars start with the root and a few chord notes; the last note of each bar is a step, often a half step, from the next root.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Listen especially to the second bar: E, F, then F# climbing into G. And to the fifth: A, C, E, then E♭ falling into D. Those half steps are what make a line sound like gospel.
+
+Play it with a full, warm tone: pluck between the pickups, firmly but not hard.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gospel-line"
+view = "front"
+text = "The gospel line, slowly."
+
+[[step]]
+kind = "try"
+exercise = "gospel-line"
+text = "Wait mode: find each half step."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, stand up, and stretch."
+
+[[step]]
+kind = "timed"
+exercise = "gospel-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "gospel-line"
+text = "One take, singing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 61: gospel lines and chromatic climbs. Tomorrow, arpeggios on the staff.
+"""
+
+[[exercise]]
+id = "gospel-line"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 92, step = 4 }
+bass = "4:8 q, 4:8 e, 3:7 e, 3:10 q, 3:7 q | 3:7 q, 3:7 e, 3:8 e ~, 3:8 q, 3:9 q | 3:10 q, 3:10 e, 2:9 e, 3:10 q, 4:7 q | 4:8 q, 3:7 e, 3:10 e, 2:10 q, 2:9 q | 2:7 q, 2:7 e, 2:10 e, 3:7 q, 3:6 q | 4:10 q, 4:10 e, 3:8 e, 2:7 q, 3:9 q | 3:10 q, 3:10 e, 2:9 e, 3:10 q, 4:7 q | 4:8 w"
+check = { window = 120 }

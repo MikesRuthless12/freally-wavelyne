@@ -1,0 +1,86 @@
+day = 100
+title = "Phrases and fills"
+minutes = 25
+gate = "phrase-singles"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due for review."
+
+[[step]]
+kind = "read"
+text = """
+Day 100. On Day 1 you played quarter notes on the kick with one finger.
+
+Music is built in **phrases**, most often four or eight bars long. A fill's real job is to mark the end of one, and the crash marks the start of the next. Listeners feel it even when they couldn't say why: the music takes a breath and starts again.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's groove is built in twos. The first bar of each pair is the rock beat; the second answers it with an extra kick on the “and” of three. Two bars, then two more, and the fourth bar becomes a fill.
+
+Count the bars as well as the beats: “**one** two three four, **two** two three four, **three** two three four, **fill** two three four”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "phrase-two-bar"
+view = "top"
+text = "The two-bar groove: the plain bar, then the answer with an extra kick."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-two-bar"
+text = "In time, counting the bars out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole phrase: a crash to open, the groove, a fill in bar four, a crash, the groove again, a different fill in bar eight, and the crash to finish. Both fills are single strokes; the second runs down all four toms.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "phrase-singles"
+text = "Eight bars, a fill every fourth bar, and the crash."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-singles"
+text = "Faster as you pass. Keep counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "phrase-singles"
+text = "One take of the whole phrase."
+
+[[step]]
+kind = "read"
+text = """
+A fill every fourth bar is one of the commonest shapes in all popular music. Over the next few Days each rudiment gets its own fill in this same phrase.
+"""
+
+[[exercise]]
+id = "phrase-two-bar"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "-RR LRR -RR LRR -RR LRR -R-R LRR -RR LRR -RR LRR -RR LRR -R-R LRR" }
+check = { window = 80 }
+
+[[exercise]]
+id = "phrase-singles"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | .... .... .... .... | x... .... x... .... | x... .... x.x. .... | x... .... x... .... | .... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx xxxx .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "-RR LRR -RR LRR -RR LRR -R-R LRR -RR LRR -RR LRR RLRL RLRL RLRL RLRL -RR LRR -RR LRR -RR LRR -R-R LRR -RR LRR -RR LRR RLRL RLRL RLRL RLRL -R" }
+check = { window = 80 }

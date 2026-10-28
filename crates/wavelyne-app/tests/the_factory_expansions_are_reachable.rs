@@ -5,10 +5,11 @@
 //! can test them in my DAW (Freally Wavelyne)"*, of *"those are Factory Expansions
 //! that I made last night"*.
 //!
-//! ## ⛔ Why this file exists at all, given the import already has a fork gate
+//! ## ⛔ Why this file exists at all, given the catalogue is the upstream's own
 //!
-//! `factory/tests/the_factory_library_is_not_forked.rs` proves the catalogue is
-//! the upstream's, byte for byte. It says **nothing** about whether a producer
+//! The catalogue is `freally_library::presets`, Freally MIDI Master's own crate
+//! pinned by tag (TASK-312; a vendored copy held to it by a byte-for-byte fork
+//! gate until then). That says **nothing** about whether a producer
 //! can reach one of the sounds, and this repository's single most repeated
 //! defect is exactly that gap:
 //!

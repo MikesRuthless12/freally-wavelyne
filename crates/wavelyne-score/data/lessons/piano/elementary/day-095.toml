@@ -1,0 +1,56 @@
+day = 95
+title = "High notes and the 8va sign"
+minutes = 25
+gate = "high-tune"
+
+[[step]]
+kind = "review"
+item = "day-094/shift-piece"
+text = "Warm up: yesterday's piece with its shift."
+
+[[step]]
+kind = "read"
+text = """
+Notes far above the treble staff need lots of **ledger lines**, which are hard to read quickly. So music often writes them an octave lower, under a dotted line marked **8va** — "play these an octave higher than written". When the dotted line ends, you're back at the written pitch.
+
+Below the bass staff, **8vb** means the opposite: an octave lower than written.
+
+Today's tune goes high in its second half. Read the notes as usual, then play them an octave up while the 8va line lasts.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "high-tune"
+text = "Listen to the second half sparkle, an octave up."
+
+[[step]]
+kind = "try"
+exercise = "high-tune"
+text = "The tune, right hand. Watch where the 8va line starts and stops."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "find-cs"
+text = "Find every C, then every G, from the lowest to the highest."
+
+[[step]]
+kind = "timed"
+exercise = "high-tune"
+text = "The tune, in time."
+
+[[exercise]]
+id = "high-tune"
+tempo = 76
+meter = [3, 4]
+ottava = true
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 h 4, B4 q 3 | A4 q 2, B4 q 3, C5 q 4 | B4 h. 3 | G5 q 1, B5 q 3, D6 q 5 | C6 h 4, B5 q 3 | A5 q 2, B5 q 3, A5 q 2 | G5 h. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "find-cs"
+tempo = 60
+drill = { find = ["C", "G"], range = ["A0", "C8"], hand = "any", count = 12 }

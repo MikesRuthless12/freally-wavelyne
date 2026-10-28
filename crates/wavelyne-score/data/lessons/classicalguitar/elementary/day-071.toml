@@ -1,0 +1,94 @@
+day = 71
+title = "Reading at sight in three and six-eight"
+minutes = 25
+gate = "little-jig"
+
+[[step]]
+kind = "review"
+item = "day-070/evening-bells"
+text = "Warm up with Evening Bells."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading in a new meter adds one more thing to look at first: the **time signature**. Before you play, say it to yourself: three beats to a bar, or two big beats of three eighths. Then the key signature, the first note, the highest and lowest, the long notes and rests, and go.
+
+Both lines are new each time you come back to this Day.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sight-three"
+text = "In three: look first, count a bar in your head, then play without stopping."
+
+[[step]]
+kind = "timed"
+exercise = "sight-six-eight"
+text = "In six-eight: feel the two big beats, then play without stopping."
+
+[[step]]
+kind = "break"
+text = "Look away at something far off for a few breaths, and let both hands rest."
+
+[[step]]
+kind = "read"
+text = """
+Now **Little Jig**, eight bars of our own. A jig is a quick old dance in six-eight, its eighths tumbling in threes. Ours is in G, mostly eighth notes, with a few long-short pairs to land on.
+
+Keep i and m taking turns through every run of eighths, and lean on the first eighth of each three: ONE two three FOUR five six.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "little-jig"
+view = "front"
+text = "Listen once: eighths tumbling in threes."
+
+[[step]]
+kind = "try"
+exercise = "little-jig"
+text = "Wait mode: read every eighth."
+
+[[step]]
+kind = "timed"
+exercise = "little-jig"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "little-jig"
+text = "One take from start to finish, light on your feet."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 71: reading at sight in three and six-eight, and a jig. Tomorrow you start learning the checkpoint's study.
+"""
+
+[[exercise]]
+id = "sight-three"
+tempo = 72
+meter = [3, 4]
+click = "all"
+shift = -12
+read = { hand = "right", position = "G", bars = 4, lengths = ["q", "h", "h."], range = 8, seed = 71 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-six-eight"
+tempo = 60
+meter = [6, 8]
+click = "all"
+shift = -12
+read = { hand = "right", position = "C", bars = 4, lengths = ["q.", "q", "e"], range = 8, seed = 72 }
+check = { window = 100 }
+
+[[exercise]]
+id = "little-jig"
+tempo = 60
+meter = [6, 8]
+click = "all"
+key = "G"
+ladder = { from = 52, to = 68, step = 4 }
+right = "D4 e, B3 e, G3 e, D4 e, B3 e, G3 e | E4 e, C4 e, A3 e, E4 e, C4 e, A3 e | D4 e, B3 e, G3 e, B3 q, D4 e | C4 q, B3 e, A3 q, F#3 e | G3 e, B3 e, D4 e, G4 e, F#4 e, E4 e | D4 e, C4 e, B3 e, C4 e, B3 e, A3 e | B3 q, G3 e, A3 q, F#3 e | G3 h."
+check = { window = 100 }

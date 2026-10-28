@@ -1,0 +1,54 @@
+day = 808
+title = "The last section, together"
+minutes = 30
+gate = "kite808"
+
+[[step]]
+kind = "review"
+item = "day-807/kite807-rh"
+text = "Warm up: bars 33–40, right hand."
+
+[[step]]
+kind = "read"
+text = "The left hand's last section alternates D and A seventh, with two shapes a bar in bars 38 and 39 — G, then A seventh; D, then A seventh — and finishes on a low D octave under the right hand's final chord. Both hands lift together after the chord, and the silence that follows is part of the ending."
+
+[[step]]
+kind = "try"
+exercise = "kite808-lh"
+text = "Bars 33–40, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "kite808-lh"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite808"
+text = "Bars 33–40, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "kite808"
+text = "In time, up the ladder. The last chord together and released together."
+
+[[exercise]]
+id = "kite808-lh"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 76, step = 4 }
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, G3 e 2, B3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D2+D3 h 5+1, r h"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite808"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 68, step = 4 }
+right = "A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | E4 q. 2, F#4 e 3, G4 q 4, E4 q 2 | D4 s 1, E4 s 2, F#4 s 3, G4 s 1, A4 s 2, B4 s 3, C#5 s 4, D5 s 5, A4 q 3, F#4 q 1 | G4 e 4, F#4 e 3, E4 e 2, F#4 e 3, E4 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | G4 q. 4, F#4 e 3, E4 q 2, G4 q 4 | F#4 s 3, G4 s 4, A4 s 5, G4 s 4, F#4 s 3, E4 s 2, D4 s 1, E4 s 2, G4 q 4, E4 q 2 | D4+F#4+A4+D5 h 1+2+3+5, r h"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, G3 e 2, B3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D2+D3 h 5+1, r h"
+check = { window = 60, balance = 8, spread = 40 }

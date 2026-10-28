@@ -1,0 +1,60 @@
+day = 34
+title = "The dotted half note"
+minutes = 20
+gate = "clap-dotted-half"
+
+[[step]]
+kind = "review"
+item = "day-033/int-thirds"
+text = "Warm up: major or minor thirds."
+
+[[step]]
+kind = "read"
+text = """
+A dot after a note adds half its length again. A half note lasts two beats, so a **dotted half note** lasts three: one long sound held through three counts. In a bar of four, it leaves room for one more beat — before it or after it.
+
+When you tap a dotted half back, keep the key down and count all three beats. The usual slip is letting go and coming in a beat early; the dot is a promise to wait.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dotted-half-taps"
+text = "Tap these bars on Middle C, holding each dotted half for its full three beats."
+
+[[step]]
+kind = "watch"
+exercise = "clap-dotted-half"
+memory = true
+text = "Listen for where the long note falls."
+
+[[step]]
+kind = "ask"
+exercise = "clap-dotted-half"
+text = "Tap each rhythm back, holding the long notes their full length."
+
+[[step]]
+kind = "break"
+text = "Count three slow beats in your head with your eyes closed, then open them."
+
+[[step]]
+kind = "ask"
+exercise = "int-four-up"
+text = "A fourth, a fifth, a major third or a minor third above the lit note."
+
+[[exercise]]
+id = "dotted-half-taps"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "h. q | q h. | h. e e | w" }
+
+[[exercise]]
+id = "clap-dotted-half"
+tempo = 80
+given = "first"
+ear = { kind = "rhythm", seed = 341, count = 6, rhythms = ["h. q", "q h.", "h. e e", "e e h.", "q q h", "h q q"] }
+
+[[exercise]]
+id = "int-four-up"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 342, count = 8, intervals = ["P5", "P4", "M3", "m3"], direction = "up", range = ["C3", "C5"] }

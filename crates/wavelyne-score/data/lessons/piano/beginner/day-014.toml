@@ -1,0 +1,102 @@
+day = 14
+title = "Checkpoint: two weeks in"
+minutes = 30
+review = true
+checkpoint = true
+gate = "checkpoint-piece"
+
+[[step]]
+kind = "read"
+text = """
+Two weeks ago you found the groups of black keys for the first time. Today is a checkpoint: a chance to show — mostly to yourself — how far you've come. It has five parts: technique, a piece, sight-reading, your ears, and how you sit.
+
+A checkpoint isn't an exam. If something isn't there yet, the course will give you a few extra Days on exactly that, and you'll come back to it stronger.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "c-five-check"
+text = "Technique: the C five-finger pattern, right hand then left, smooth and even at a brisker beat."
+
+[[step]]
+kind = "timed"
+exercise = "g-five-check"
+text = "The G pattern, both hands in turn."
+
+[[step]]
+kind = "timed"
+exercise = "one-five-one-check"
+text = "I–V7–I in C, left hand."
+
+[[step]]
+kind = "watch"
+exercise = "checkpoint-piece"
+text = "Your checkpoint piece: sixteen bars, hands together. Watch it once."
+
+[[step]]
+kind = "try"
+exercise = "checkpoint-piece"
+text = "Learn it at your own pace."
+
+[[step]]
+kind = "break"
+text = "A real break: stand, walk, have a sip of water."
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-piece"
+text = "Now perform it from beginning to end without stopping."
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-sight"
+text = "Sight-reading: four new bars, one hand. Look for thirty seconds, then keep going whatever happens."
+
+[[step]]
+kind = "try"
+exercise = "checkpoint-ears"
+text = "Ears: C major then C minor — play each and listen for the darker one."
+
+[[step]]
+kind = "read"
+text = """
+Last, a posture check. Turn the view to the side, and compare your hands with the ones on the stage: wrists level with the keys, knuckles making their bridge, fingers curved, thumbs on their corners, shoulders loose. If yours look different, adjust now — good habits are easiest to build early.
+"""
+
+[[exercise]]
+id = "c-five-check"
+tempo = 72
+five = { key = "C", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g-five-check"
+tempo = 72
+five = { key = "G", mode = "major", hand = "left", pattern = "up-down" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "one-five-one-check"
+tempo = 60
+chords = { key = "C", progression = "I V7 I V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40 }
+
+[[exercise]]
+id = "checkpoint-piece"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 q 2, E4 q 3, F4 h 4 | E4 q 3, D4 e 2, E4 e 3, F4 q 4, D4 q 2 | E4 w 3 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | E4 q 3, F4 q 4, D4 h 2 | E4 e 3, D4 e 2, C4 q 1, D4 q 2, E4 q 3 | D4 w 2 | E4 q 3, F4 q 4, G4 q 5, G4 q 5 | F4 q 4, E4 q 3, D4 h 2 | E4 q 3, D4 q 2, C4 q 1, D4 q 2 | E4 w 3 | G4 q 5, E4 q 3, F4 q 4, D4 q 2 | E4 q 3, C4 q 1, D4 h 2 | E4 e 3, F4 e 4, G4 q 5, F4 q 4, D4 q 2 | C4 w 1"
+left = "C3+E3+G3 w 5+3+1 | B2+F3+G3 w 5+2+1 | C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1 | B2+F3+G3 w 5+2+1 | C3+E3+G3 w 5+3+1 | B2+F3+G3 w 5+2+1 | C3+E3+G3 w 5+3+1 | B2+F3+G3 w 5+2+1 | C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1 | B2+F3+G3 w 5+2+1 | C3+E3+G3 h 5+3+1, B2+F3+G3 h 5+2+1 | C3+E3+G3 w 5+3+1"
+check = { notes = 0.9, window = 80, spread = 60 }
+
+[[exercise]]
+id = "checkpoint-sight"
+tempo = 60
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], seed = 141 }
+check = { window = 120 }
+
+[[exercise]]
+id = "checkpoint-ears"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 h 5, r h | C4 q 1, D4 q 2, Eb4 q 3, F4 q 4 | G4 h 5, r h"

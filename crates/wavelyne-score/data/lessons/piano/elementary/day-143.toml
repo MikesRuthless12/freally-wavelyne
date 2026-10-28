@@ -1,0 +1,53 @@
+day = 143
+title = "A technique Day"
+minutes = 25
+gate = "tech-g-together"
+
+[[step]]
+kind = "read"
+text = """
+Some Days are mostly technique. Scales and arpeggios are the exercises that keep the hands in shape for everything else — and they're best practised a little every day, not a lot once a week.
+
+Today: every scale and arpeggio from the last seven weeks, each on its ladder. Where one feels weaker than the rest, give it an extra go.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/g-two-rh"
+text = "G major, two octaves, right hand."
+
+[[step]]
+kind = "review"
+item = "day-100/f-two-lh"
+text = "F major, two octaves, left hand."
+
+[[step]]
+kind = "review"
+item = "day-107/am-two-lh"
+text = "A harmonic minor, two octaves, left hand."
+
+[[step]]
+kind = "review"
+item = "day-108/dm-two-rh"
+text = "D harmonic minor, two octaves, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-115/arps-four"
+text = "Four arpeggios in a row."
+
+[[step]]
+kind = "timed"
+exercise = "tech-g-together"
+text = "G major hands together, now in eighths."
+
+[[exercise]]
+id = "tech-g-together"
+tempo = 50
+ladder = { from = 46, to = 60, step = 4 }
+scale = { key = "G", mode = "major", octaves = 1, hand = "both", length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }

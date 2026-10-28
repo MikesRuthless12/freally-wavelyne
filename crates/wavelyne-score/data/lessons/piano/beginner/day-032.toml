@@ -1,0 +1,55 @@
+day = 32
+title = "Eighth notes on the move"
+minutes = 25
+gate = "jingle"
+
+[[step]]
+kind = "review"
+item = "day-031/upbeat-tune"
+text = "Warm up: the upbeat tune."
+
+[[step]]
+kind = "read"
+text = """
+Eighth notes in a row should be **even** — the same length, the same loudness. Count "one-and, two-and" and let the "and" fall exactly halfway. If the eighths lump together, slow down until they're even, then speed up a little at a time.
+
+Today's classic is the chorus of **Jingle Bells**: lots of repeated notes in C position, and a skip up to G at the end of the first line.
+"""
+
+[[step]]
+kind = "try"
+exercise = "even-eighths"
+text = "Even eighths up and down C position."
+
+[[step]]
+kind = "watch"
+exercise = "jingle"
+
+[[step]]
+kind = "try"
+exercise = "jingle"
+text = "Jingle Bells' chorus, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "jingle"
+text = "In time: bright and even."
+
+[[exercise]]
+id = "even-eighths"
+tempo = 66
+meter = [4, 4]
+right = "C4 e 1, D4 e 2, E4 e 3, F4 e 4, G4 e 5, F4 e 4, E4 e 3, D4 e 2 | C4 e 1, D4 e 2, E4 e 3, F4 e 4, G4 h 5"
+check = { window = 100 }
+
+[[exercise]]
+id = "jingle"
+tempo = 100
+classic = "jingle-bells"
+bars = [17, 24]
+hands = "right"
+check = { window = 120 }

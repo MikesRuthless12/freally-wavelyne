@@ -1,0 +1,61 @@
+day = 2
+title = "Parts and their jobs"
+minutes = 25
+gate = "jobs"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with yesterday's song, or load the example again. Play it once and, just before each section starts, say its energy number out loud."
+start = { style = "pop-2020s", seed = 1, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = """
+Every part in an arrangement has a job, and teachers often name four of them.
+
+The **foundation** is the drums and the bass: the floor the song stands on, its pulse and its low end. The **pad or rhythm** is the chords: long held chords make a pad, a soft carpet under everything, while chords played in short, repeated shapes add rhythm and motion. The **lead** is the melody, the line a singer would sing; the Melody row stands in for the voice. **Answers** fill the gaps the lead leaves: that's the Counter row, a second, smaller tune.
+"""
+
+[[step]]
+kind = "make"
+id = "solo"
+tool = "song"
+text = "Solo each row in turn, first during verse 1 and then during the first hook, and listen to what each part does on its own. Check confirms what you can see: no verse has more than four parts playing."
+targets = ["parts:verse:4"]
+
+[[step]]
+kind = "make"
+id = "jobs"
+tool = "notebook"
+text = "Write one line for each part: its row, its job, and how it behaves in the verse against the hook, such as 'Chords — pad: long chords in the verse, short stabs in the hook'."
+minutes = 8
+targets = ["items:5"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears: a minute away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+An **element** is one rhythm in the arrangement. Two parts playing the same rhythm, such as a bass that copies the kick drum, count as one element. About four elements at once is as much as a listener can follow; three is often plenty.
+
+That's why verses usually carry fewer parts than hooks. The verse leaves room for the words and the story; the hook brings everything in when the song wants to be remembered.
+"""
+
+[[step]]
+kind = "make"
+id = "holes"
+tool = "song"
+text = "In verse 1, switch one part off at a time, play the verse, then switch it back on before you try the next. Check compares the first hook with the first verse: the hook should have more parts playing."
+targets = ["more-parts:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "biggest-hole"
+tool = "notebook"
+text = "One line: which part left the biggest hole when it went, and what did the verse lose with it?"
+targets = ["items:1"]

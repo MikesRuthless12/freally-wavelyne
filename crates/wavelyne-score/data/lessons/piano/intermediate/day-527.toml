@@ -1,0 +1,62 @@
+day = 527
+title = "Ears: thirds and sixths, one after the other"
+minutes = 25
+gate = "ear527a"
+
+[[step]]
+kind = "review"
+item = "day-526/hb-526"
+text = "Warm up: Harbour Bourrée."
+
+[[step]]
+kind = "read"
+text = """
+You have heard thirds and sixths played together. Today they come one note after the other, rising or falling. Sing or hum the two notes after you hear them: a third is a small, close step up or down, a sixth a wide, warm leap.
+
+Then a short tune in A major by ear, and A major itself a little faster.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear527a"
+text = "Play back each pair: first note, then second."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "ear527b"
+memory = true
+text = "Listen to a few short tunes in A major."
+
+[[step]]
+kind = "ask"
+exercise = "ear527b"
+text = "Play back each tune. Its first note is shown."
+
+[[step]]
+kind = "timed"
+exercise = "a-69"
+text = "A major in eighths, hands together, up to ♩ = 69."
+
+[[exercise]]
+id = "ear527a"
+tempo = 60
+meter = [4, 4]
+ear = { kind = "interval", intervals = ["m3", "M3", "m6", "M6"], direction = "both", count = 6, seed = 5271, range = ["C4", "C6"] }
+
+[[exercise]]
+id = "ear527b"
+tempo = 72
+meter = [4, 4]
+given = "first"
+ear = { kind = "melody", key = "A", bars = 2, span = 5, lengths = ["q", "h", "e"], count = 4, seed = 5272 }
+
+[[exercise]]
+id = "a-69"
+tempo = 63
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }

@@ -1,0 +1,62 @@
+day = 67
+title = "Six-eight on one"
+minutes = 20
+gate = "six-eight-on-one"
+
+[[step]]
+kind = "review"
+item = "day-066/six-eight-hands"
+text = "Warm up: 6/8 with two hands."
+
+[[step]]
+kind = "read"
+text = """
+Today the click sounds only on "one" of each bar of 6/8: once every six eighths. That's a long way to travel alone, so don't think in six. Think in the two big beats: the click gives you "one", and you supply "four" yourself.
+
+Whisper the six eighths if you need to, but let "four" be as sure as the click.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "pulse-on-one"
+text = "Day 64's eight bars, with the click on one. Feel “four” in the middle of every bar."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway in two for a few bars, then sit down again."
+
+[[step]]
+kind = "read"
+text = """
+The lilting rhythm is a good test of the second big beat, because "four" so often starts a quarter–eighth. If "four" comes early, the whole bar tips forward. If it comes late, the bar limps.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-on-one"
+text = "Day 65's lilt with the click on one. Lean on “four” as clearly as on “one”."
+
+[[step]]
+kind = "perform"
+exercise = "six-eight-on-one"
+text = "One take without stopping, the two big beats steady in every bar."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Make up a two-bar rhythm in 6/8 from the shapes you know, and play it over and over, swaying in two."
+
+[[exercise]]
+id = "pulse-on-one"
+tempo = 84
+meter = [6, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "e e e e e e | q. q. | e e e q. | h. | q. e e e | q. q. | e e e e e e | h." }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "six-eight-on-one"
+tempo = 84
+meter = [6, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "q e q e | q. q e | e e e q e | q. q. | q e e e e | e q q e | q e q e | h." }

@@ -1,0 +1,48 @@
+day = 130
+title = "Long minor progressions"
+minutes = 25
+gate = "prog-long-minor"
+
+[[step]]
+kind = "review"
+item = "day-129/clap-four-bars"
+text = "Warm up: four-bar rhythms."
+
+[[step]]
+kind = "read"
+text = """
+Eight-chord progressions in A minor. As in major, they usually fall into two phrases of four. The first often ends on V, a question; the second answers it, closing on i — or leaving it open again.
+
+Listen for the middle: the fourth chord. If it is V, the first phrase was a question, and the second phrase will probably come home. That gives you the shape of the whole thing before you've heard the end.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-long-minor"
+memory = true
+text = "Listen to a few long minor progressions."
+
+[[step]]
+kind = "ask"
+exercise = "prog-long-minor"
+text = "Eight chords in A minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, then take a few slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "tune-wide-am-b"
+text = "Wide minor tunes, from A up to G sharp. The first note of each bar is lit."
+
+[[exercise]]
+id = "prog-long-minor"
+tempo = 76
+ear = { kind = "progression", seed = 1301, count = 3, key = "Am", progressions = ["i VI iv V i iv V i", "i iv VI V i VI iv V", "i iv i V i VI iv i"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "tune-wide-am-b"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1302, count = 5, bars = 2, span = 7, lengths = ["q", "e", "h"], key = "Am" }

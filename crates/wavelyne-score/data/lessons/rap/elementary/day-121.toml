@@ -1,0 +1,54 @@
+day = 121
+title = "Laying back without falling behind"
+minutes = 30
+gate = "laid-back-verse"
+
+[[step]]
+kind = "make"
+id = "slow-afternoon"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: five minutes of object writing on a slow afternoon. Every sense, including the weight of your own body, and no rhyme."
+targets = ["words:80", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Laying back has one danger: **drift**. Each bar comes a little later than the last, until the voice is a whole beat behind and the song falls apart. A good lean is steady — the same few milliseconds in bar 16 as in bar 1.
+
+The trick is to anchor. Land the first syllable of each four-bar block — bars 1, 5, 9 and 13 — right on the downbeat. Lean inside the block, then come home at the next one. The anchors stop the drift, and the listener hears both the ease and the control.
+"""
+
+[[step]]
+kind = "make"
+id = "laid-back-verse"
+tool = "flow"
+text = "Write bars 9 to 16 of Verse 1, then tap the whole verse laid back, landing the first syllable of bars 1, 5, 9 and 13 right on the beat."
+start = { style = "g-funk", seed = 120, song = true }
+targets = ["lines:verse:16", "fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Lean back in your chair, arms loose, for thirty seconds. Then sit up."
+
+[[step]]
+kind = "read"
+text = """
+If the readout shows the lean growing through the verse, the anchors slipped. Tap again and think only about the four anchor syllables; let everything else lean as it likes.
+
+If the readout is steady and behind, listen back and notice the feel. Nothing in the words changed between this take and a dead-on one. The pocket alone changed what the verse says about the speaker.
+"""
+
+[[step]]
+kind = "make"
+id = "anchors"
+tool = "flow"
+text = "Tap the whole verse once more with your attention on the four anchors, and compare the readout with your first take."
+targets = ["pocket:40"]
+
+[[step]]
+kind = "make"
+id = "anchor-note"
+tool = "notebook"
+text = "Save a version called 'laid back'. Write the readout of your steadiest take."
+targets = ["items:1"]

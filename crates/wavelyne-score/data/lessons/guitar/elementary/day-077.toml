@@ -1,0 +1,79 @@
+day = 77
+title = "Review: the checkpoint's music and the first barre"
+minutes = 25
+review = true
+gate = "review-barre"
+
+[[step]]
+kind = "read"
+text = """
+Review day. The checkpoint gathered everything from the open chords to the shuffle, and yesterday the barre arrived. A few of the older pieces come back first, chosen by what is due, then yesterday's barre, then a short new piece that puts the barre to a strum.
+"""
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One from before the checkpoint, chosen for you."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And another."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and open and close your fretting hand a few times."
+
+[[step]]
+kind = "review"
+item = "day-076/barre-check"
+text = "The barre at the fifth fret, every string on its own."
+
+[[step]]
+kind = "review"
+item = "day-076/em-to-am"
+text = "The open Em to the A minor barre, moved as one shape."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars of Em and the A minor barre, with the strum you know: **down, down-up, up-down-up**. A barre is harder to hold through the up-strums, because they catch the thin strings first. Keep the pressure steady while you strum, and ease it only in the moment you change chords.
+
+The click is on beats two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-barre"
+text = "Listen once and follow the sheet: a chord a bar, the same strum every bar."
+
+[[step]]
+kind = "timed"
+exercise = "review-barre"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-barre"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the review. Tomorrow the open E becomes a barre too, and the A minor barre gets a major brother.
+"""
+
+[[exercise]]
+id = "review-barre"
+tempo = 64
+meter = [4, 4]
+click = "two-four"
+picking = "strum"
+ladder = { from = 60, to = 72, step = 4 }
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0 | 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0 | 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+3+4+0+0+0 | 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 q 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1, 6:5+5:7+4:7+3:5+2:5+1:5 e 1+3+4+1+1+1 | 6:5+5:7+4:7+3:5+2:5+1:5 w 1+3+4+1+1+1"
+check = { window = 100 }

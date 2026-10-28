@@ -1,0 +1,86 @@
+day = 71
+title = "The shuffle through twelve bars"
+minutes = 25
+gate = "shuffle-blues"
+
+[[step]]
+kind = "review"
+item = "day-070/e-shuffle"
+text = "Warm up: the shuffle on the low E."
+
+[[step]]
+kind = "read"
+text = """
+In the twelve-bar blues, the shuffle moves with the chords. On **A** it is on the A and D strings, as on Day 69. On **D** it moves one string over, onto the D and G strings: the open D with the first finger at the G string's fret 2, the third reaching to fret 4. On **E** it is on the low E and A strings, as yesterday.
+
+The shape never changes; only the string under it does. Practise the moves first: A, D, A, E, a bar each.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-changes"
+view = "side"
+text = "The shuffle on A, D, A and E."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-changes"
+text = "In time, swung. Move the shape across at each bar line."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now the twelve bars, shuffled: four of A, two of D, two of A, then E, D, A and E — and a last A to end. Count the bars as you go, as on Day 68.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-blues"
+view = "front"
+text = "The twelve-bar blues in A, shuffled."
+
+[[step]]
+kind = "try"
+exercise = "shuffle-blues"
+text = "Wait mode first, counting the bars."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-blues"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "shuffle-blues"
+text = "One take: twelve bars and the last A."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 71: the shuffle through the twelve bars. Tomorrow, the box from the pentatonic weeks meets the blues.
+"""
+
+[[exercise]]
+id = "shuffle-changes"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "strum"
+tab = "5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3"
+check = { window = 100 }
+
+[[exercise]]
+id = "shuffle-blues"
+tempo = 76
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "strum"
+ladder = { from = 68, to = 92, step = 4 }
+tab = "5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3 | 5:0+4:2 h 0+1, r h"
+check = { window = 100 }

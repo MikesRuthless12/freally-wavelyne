@@ -1,0 +1,1576 @@
+{
+  "$comment": [
+    "TASK-319A (owner, 2026-10-28: \"i want every closeout to add the features that were added to coverage.json so that way when we get to v2.0.0 and v3.0.0 it will have them all as features to be tested\").",
+    "Every feature Freally Wavelyne has, Phase 0 through M1, one entry each: id <area>.<feature>, its name, specs (the app-leg spec files that drive it, tagged @<id>) and tasks (the roadmap tasks that built it).",
+    "specs stays empty until Phase MR builds the app leg (TASK-320 to TASK-334A); that is when scripts/check-app-coverage.mjs adds the rule that every feature has its spec. Until then it holds the shape: ids unique and well-formed, every entry named and with a task.",
+    "Every closeout adds its phase’s features here (THE DEFINITION OF DONE step 5a), before v1.0.0 and after it."
+  ],
+  "features": [
+    {
+      "id": "arrange.timeline",
+      "name": "The timeline: ruler, grid, zoom, scroll and snap",
+      "specs": [],
+      "tasks": ["TASK-045"]
+    },
+    {
+      "id": "arrange.playhead",
+      "name": "The playhead, over a timeline that runs to 120 minutes",
+      "specs": [],
+      "tasks": ["TASK-045A"]
+    },
+    {
+      "id": "arrange.transport",
+      "name": "The transport: play, stop, record and locate, each on the press",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-045F", "TASK-045G"]
+    },
+    {
+      "id": "arrange.playback",
+      "name": "The arrangement plays its clips (the scheduler reads the project)",
+      "specs": [],
+      "tasks": ["TASK-053A"]
+    },
+    {
+      "id": "arrange.tracks",
+      "name": "Audio and MIDI tracks: added, named, reordered, removed",
+      "specs": [],
+      "tasks": ["TASK-046"]
+    },
+    {
+      "id": "arrange.groups",
+      "name": "Track groups and folders, collapsed and opened",
+      "specs": [],
+      "tasks": ["TASK-050"]
+    },
+    {
+      "id": "arrange.markers",
+      "name": "Markers",
+      "specs": [],
+      "tasks": ["TASK-051"]
+    },
+    {
+      "id": "arrange.loop-brace",
+      "name": "The loop brace",
+      "specs": [],
+      "tasks": ["TASK-051"]
+    },
+    {
+      "id": "arrange.tempo-map",
+      "name": "The tempo map, edited",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-051"]
+    },
+    {
+      "id": "arrange.time-signature-map",
+      "name": "The time-signature map, edited",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-051"]
+    },
+    {
+      "id": "arrange.the-cut",
+      "name": "The Cut: a blade stroke splits every clip it crosses, its angle the crossfade",
+      "specs": [],
+      "tasks": ["TASK-061"]
+    },
+    {
+      "id": "arrange.session-rewind",
+      "name": "Session Rewind: the operation log scrubbed",
+      "specs": [],
+      "tasks": ["TASK-063"]
+    },
+    {
+      "id": "arrange.branch",
+      "name": "Branch: the project forked at a point in its history",
+      "specs": [],
+      "tasks": ["TASK-063"]
+    },
+    {
+      "id": "arrange.trim-cursors",
+      "name": "The trim cursors, [ and ], on a clip’s left and right edges",
+      "specs": [],
+      "tasks": ["OWNER-D2"]
+    },
+    {
+      "id": "arrange.pattern-rack",
+      "name": "The Pattern Rack: patterns built and placed as live references",
+      "specs": [],
+      "tasks": ["TASK-037A", "OWNER-B3"]
+    },
+    {
+      "id": "arrange.make-unique",
+      "name": "Make unique: a placement forked from its pattern",
+      "specs": [],
+      "tasks": ["TASK-037A", "OWNER-B3"]
+    },
+    {
+      "id": "clips.drawn",
+      "name": "Clips drawn from their own content: a waveform, the notes",
+      "specs": [],
+      "tasks": ["TASK-047"]
+    },
+    {
+      "id": "clips.move",
+      "name": "A clip moved",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.copy",
+      "name": "A clip copied (Ctrl/Cmd-drag)",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.trim",
+      "name": "A clip trimmed at either edge",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.split",
+      "name": "A clip split",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.fade",
+      "name": "A clip’s fades",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.gain",
+      "name": "A clip’s gain",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.loop",
+      "name": "A clip looped, and the loop plays",
+      "specs": [],
+      "tasks": ["TASK-048", "TASK-053A"]
+    },
+    {
+      "id": "clips.rename",
+      "name": "A clip renamed",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.colour",
+      "name": "A clip’s colour",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.play",
+      "name": "A clip plays: audio and MIDI",
+      "specs": [],
+      "tasks": ["TASK-053A"]
+    },
+    {
+      "id": "clips.convert-to-midi",
+      "name": "A right-clicked audio clip becomes its notes, heard through the shared extractor",
+      "specs": [],
+      "tasks": ["TASK-099A", "TASK-150C", "TASK-337"]
+    },
+    {
+      "id": "clips.convert-to-audio",
+      "name": "MIDI clips rendered to audio, every selected one at once, and back with Undo",
+      "specs": [],
+      "tasks": ["TASK-099A", "OWNER-D3"]
+    },
+    {
+      "id": "editors.gestures",
+      "name": "One gesture set across the piano roll, the drum grid and automation",
+      "specs": [],
+      "tasks": ["TASK-054"]
+    },
+    {
+      "id": "editors.routing",
+      "name": "A clip opens its own kind of editor: piano roll, drum grid or audio",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "editors.piano-roll",
+      "name": "The piano roll: notes drawn, selected, moved, resized, copied and deleted",
+      "specs": [],
+      "tasks": ["TASK-055"]
+    },
+    {
+      "id": "editors.scales",
+      "name": "Scale highlight and fold, and note fold",
+      "specs": [],
+      "tasks": ["TASK-055", "TASK-057", "OWNER-B5"]
+    },
+    {
+      "id": "editors.velocity-lane",
+      "name": "The velocity lane",
+      "specs": [],
+      "tasks": ["TASK-055", "OWNER-B5"]
+    },
+    {
+      "id": "editors.cc-lanes",
+      "name": "The CC lanes",
+      "specs": [],
+      "tasks": ["TASK-055", "OWNER-B5"]
+    },
+    {
+      "id": "editors.transforms",
+      "name": "Note transforms: quantize, humanize, legato, reverse, invert, stretch, to scale, nudge, duplicate",
+      "specs": [],
+      "tasks": ["TASK-056"]
+    },
+    {
+      "id": "editors.ghost-notes",
+      "name": "Ghost notes from the rack or another clip",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.chance",
+      "name": "Per-note chance and velocity deviation",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.arp-strum-flam-chop",
+      "name": "Arpeggiate, strum, flam and chop as roll tools",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.chord-stamp",
+      "name": "The chord stamp",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.glue",
+      "name": "Glue notes",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.audition",
+      "name": "A note auditioned on click",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.multi-clip",
+      "name": "One transform across every selected clip",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.scale-lock",
+      "name": "Scale lock: notes played or drawn only in the scale",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.drum-grid",
+      "name": "The drum grid, with the same gestures",
+      "specs": [],
+      "tasks": ["TASK-057"]
+    },
+    {
+      "id": "editors.automation",
+      "name": "Automation lanes on every parameter, hosted plugins’ too: draw, pencil, line, curve",
+      "specs": [],
+      "tasks": ["TASK-058"]
+    },
+    {
+      "id": "editors.automation-modes",
+      "name": "Automation read, write, latch and touch",
+      "specs": [],
+      "tasks": ["TASK-058"]
+    },
+    {
+      "id": "editors.kata",
+      "name": "Kata: named automation shapes, stamped, with amount and variance",
+      "specs": [],
+      "tasks": ["TASK-062"]
+    },
+    {
+      "id": "editors.virtual-keyboard",
+      "name": "The virtual keyboard",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "editors.macro-row",
+      "name": "The macro row: the six knobs above the keyboard",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "record.arm",
+      "name": "Record-arm, on the track header and the strip",
+      "specs": [],
+      "tasks": ["TASK-033", "TASK-045F"]
+    },
+    {
+      "id": "record.input",
+      "name": "The input chosen for a track",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "record.monitor",
+      "name": "Input monitoring",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "record.punch",
+      "name": "Punch in and out",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "record.metronome",
+      "name": "The metronome",
+      "specs": [],
+      "tasks": ["TASK-029"]
+    },
+    {
+      "id": "record.count-in",
+      "name": "The count-in: off by default, 3–5 seconds or 1–4 bars",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-033", "TASK-045H"]
+    },
+    {
+      "id": "record.midi-input",
+      "name": "MIDI keyboard input: channel filter, transpose, octave, pitch-bend range",
+      "specs": [],
+      "tasks": ["TASK-034"]
+    },
+    {
+      "id": "record.plugin-notes",
+      "name": "A hosted plugin’s notes recorded into a clip",
+      "specs": [],
+      "tasks": ["TASK-088C", "TASK-089"]
+    },
+    {
+      "id": "record.comping",
+      "name": "Comping with take lanes and crossfades",
+      "specs": [],
+      "tasks": ["TASK-059"]
+    },
+    {
+      "id": "record.shadow-takes",
+      "name": "Shadow Takes: unchosen takes kept, collapsed",
+      "specs": [],
+      "tasks": ["TASK-060"]
+    },
+    {
+      "id": "audioedit.clip-editor",
+      "name": "The audio clip editor: the waveform at its own zoom, down to the sample",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.gain-envelope",
+      "name": "The clip gain envelope",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.fades",
+      "name": "Fades with curve handles, and both edges",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.reverse",
+      "name": "Reverse",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.normalise",
+      "name": "Normalise",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.silence",
+      "name": "A selection silenced",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.dc-offset",
+      "name": "DC offset removed",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.transients",
+      "name": "Transient markers, detected and edited",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.sample-rate",
+      "name": "A file at another sample rate converted, never played sharp",
+      "specs": [],
+      "tasks": ["TASK-053A", "TASK-055A"]
+    },
+    {
+      "id": "audioedit.freeze",
+      "name": "A track frozen, its plugin sandboxes released",
+      "specs": [],
+      "tasks": ["TASK-074"]
+    },
+    {
+      "id": "audioedit.bounce-in-place",
+      "name": "Bounce in place",
+      "specs": [],
+      "tasks": ["TASK-074"]
+    },
+    {
+      "id": "mixer.rack",
+      "name": "The mixer rack: a strip per track",
+      "specs": [],
+      "tasks": ["TASK-032"]
+    },
+    {
+      "id": "mixer.fader",
+      "name": "The fader: dragged, Shift for fine, double-click to unity",
+      "specs": [],
+      "tasks": ["TASK-030", "TASK-045E"]
+    },
+    {
+      "id": "mixer.pan",
+      "name": "Pan",
+      "specs": [],
+      "tasks": ["TASK-030"]
+    },
+    {
+      "id": "mixer.mute-solo",
+      "name": "Mute and solo",
+      "specs": [],
+      "tasks": ["TASK-030", "TASK-045F"]
+    },
+    {
+      "id": "mixer.sends",
+      "name": "Sends",
+      "specs": [],
+      "tasks": ["TASK-030"]
+    },
+    {
+      "id": "mixer.groups",
+      "name": "A group’s bus, with its own chain",
+      "specs": [],
+      "tasks": ["TASK-030", "TASK-050"]
+    },
+    {
+      "id": "mixer.master",
+      "name": "The master strip",
+      "specs": [],
+      "tasks": ["TASK-030"]
+    },
+    {
+      "id": "mixer.meters",
+      "name": "Green, yellow, red meters, peak hold and a latched clip light",
+      "specs": [],
+      "tasks": ["TASK-031", "TASK-032"]
+    },
+    {
+      "id": "mixer.strip-knobs",
+      "name": "The strip’s knobs",
+      "specs": [],
+      "tasks": ["TASK-032"]
+    },
+    {
+      "id": "mixer.select-delete",
+      "name": "A strip selected, and Delete removes its track",
+      "specs": [],
+      "tasks": ["TASK-045C"]
+    },
+    {
+      "id": "mixer.reorder",
+      "name": "Strips reordered by dragging",
+      "specs": [],
+      "tasks": ["TASK-045D"]
+    },
+    {
+      "id": "mixer.pdc",
+      "name": "Plugin-delay compensation, graph-wide",
+      "specs": [],
+      "tasks": ["TASK-072"]
+    },
+    {
+      "id": "mixer.midi-from",
+      "name": "MIDI From: a track fed by another track’s plugin output",
+      "specs": [],
+      "tasks": ["TASK-088C"]
+    },
+    {
+      "id": "mixer.loudness",
+      "name": "True-peak, LUFS and the platform table on the master",
+      "specs": [],
+      "tasks": ["TASK-124"]
+    },
+    {
+      "id": "mixer.masking-radar",
+      "name": "The Masking Radar",
+      "specs": [],
+      "tasks": ["TASK-123"]
+    },
+    {
+      "id": "instruments.crucible",
+      "name": "Crucible, the modelled synth: Freally MIDI Master’s 248 instruments as factory instruments",
+      "specs": [],
+      "tasks": ["TASK-077", "TASK-192", "TASK-195", "TASK-312"]
+    },
+    {
+      "id": "instruments.flint",
+      "name": "One-Shot Sampler (Flint)",
+      "specs": [],
+      "tasks": ["TASK-078", "TASK-192"]
+    },
+    {
+      "id": "instruments.armory",
+      "name": "Multisampler (Armory)",
+      "specs": [],
+      "tasks": ["TASK-078", "TASK-192"]
+    },
+    {
+      "id": "instruments.bench",
+      "name": "Pad Grid (Bench)",
+      "specs": [],
+      "tasks": ["TASK-079", "TASK-192"]
+    },
+    {
+      "id": "instruments.hammer",
+      "name": "Percussion Sampler (Hammer)",
+      "specs": [],
+      "tasks": ["TASK-079", "TASK-192"]
+    },
+    {
+      "id": "instruments.skin",
+      "name": "Modelled Drums (Skin)",
+      "specs": [],
+      "tasks": ["TASK-079"]
+    },
+    {
+      "id": "instruments.bronze",
+      "name": "Modelled Cymbals (Bronze)",
+      "specs": [],
+      "tasks": ["TASK-079"]
+    },
+    {
+      "id": "instruments.sideband",
+      "name": "FM Percussion (Sideband)",
+      "specs": [],
+      "tasks": ["TASK-079"]
+    },
+    {
+      "id": "instruments.quiver",
+      "name": "Layer Rack (Quiver)",
+      "specs": [],
+      "tasks": ["TASK-192"]
+    },
+    {
+      "id": "instruments.filings",
+      "name": "Granular Player (Filings)",
+      "specs": [],
+      "tasks": ["TASK-192"]
+    },
+    {
+      "id": "instruments.muster",
+      "name": "Section Player (Muster)",
+      "specs": [],
+      "tasks": ["TASK-192"]
+    },
+    {
+      "id": "instruments.drum-kits",
+      "name": "The eleven drum kits and their one-shots",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "instruments.pitch-mod",
+      "name": "Pitch modulation, and the browser’s pitch-mod filter",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "instruments.piano-ring-out",
+      "name": "The pianos ring a released note out until a pedal change damps it",
+      "specs": [],
+      "tasks": ["TASK-150D", "TASK-338"]
+    },
+    {
+      "id": "devices.rack",
+      "name": "The device rack: a card per device, reordered, bypassed, removed",
+      "specs": [],
+      "tasks": ["TASK-071A"]
+    },
+    {
+      "id": "devices.faces",
+      "name": "Every device its own face, and its card’s picture",
+      "specs": [],
+      "tasks": ["TASK-082", "TASK-101", "OWNER-B2"]
+    },
+    {
+      "id": "devices.knob-curves",
+      "name": "Knobs draw the curve they affect while held",
+      "specs": [],
+      "tasks": ["TASK-083"]
+    },
+    {
+      "id": "devices.presets",
+      "name": "Device presets",
+      "specs": [],
+      "tasks": ["TASK-084"]
+    },
+    {
+      "id": "devices.recipe-strings",
+      "name": "Recipe strings: a device’s state as a pasteable line",
+      "specs": [],
+      "tasks": ["TASK-084"]
+    },
+    {
+      "id": "devices.chain-presets",
+      "name": "Chain presets: a whole rack saved and recalled",
+      "specs": [],
+      "tasks": ["TASK-084A"]
+    },
+    {
+      "id": "devices.racks",
+      "name": "Device racks: grouped, saved, collapsed",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "devices.drag-into-rack",
+      "name": "A device dragged into the rack",
+      "specs": [],
+      "tasks": ["TASK-103D"]
+    },
+    {
+      "id": "devices.instrument-replaces",
+      "name": "A second instrument replaces the first",
+      "specs": [],
+      "tasks": ["TASK-103"]
+    },
+    {
+      "id": "devices.lane-fits",
+      "name": "A lane says what it is and lists only what fits it",
+      "specs": [],
+      "tasks": ["TASK-103C"]
+    },
+    {
+      "id": "devices.whetstone",
+      "name": "Precision EQ (Whetstone), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.hilt",
+      "name": "Four-Band EQ (Hilt), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.temper",
+      "name": "Program EQ (Temper), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.vise",
+      "name": "Studio Compressor (Vise), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.weld",
+      "name": "Bus Compressor (Weld), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.strata",
+      "name": "Multiband Compressor (Strata), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.parry",
+      "name": "Noise Gate (Parry), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.ceiling",
+      "name": "True-Peak Limiter (Ceiling), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.shear",
+      "name": "Clipper (Shear), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.peen",
+      "name": "Transient Shaper (Peen), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.quench",
+      "name": "De-Esser (Quench), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.triode",
+      "name": "Tube Saturator (Triode), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.oxide",
+      "name": "Tape Saturator (Oxide), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.rasp",
+      "name": "Transistor Drive (Rasp), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.fold",
+      "name": "Wavefolder (Fold), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.furnace",
+      "name": "Amp Head (Furnace), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.baffle",
+      "name": "Speaker Cabinet (Baffle), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.relay",
+      "name": "Digital Delay (Relay), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.spool",
+      "name": "Tape Echo (Spool), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.sparks",
+      "name": "Pitch Delay (Sparks), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.chamber",
+      "name": "Hall Reverb (Chamber), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.foil",
+      "name": "Plate Reverb (Foil), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.coil",
+      "name": "Spring Reverb (Coil), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.shoal",
+      "name": "Ensemble Chorus (Shoal), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.veer",
+      "name": "Analog Phaser (Veer), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.comb",
+      "name": "Through-Zero Flanger (Comb), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.edge",
+      "name": "Resonant Filter (Edge), a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.stance",
+      "name": "Gain and Width (Stance), a core effect",
+      "specs": [],
+      "tasks": ["TASK-080"]
+    },
+    {
+      "id": "devices.waypoint",
+      "name": "Section Compressor (Waypoint), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.guard",
+      "name": "Smart Gate (Guard), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.rein",
+      "name": "MIDI Modulator (Rein), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.ply",
+      "name": "Chord Harmonizer (Ply), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.feint",
+      "name": "Stutter (Feint), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.wear",
+      "name": "Tape and Vinyl Age (Wear), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.lantern",
+      "name": "Ducking Delay (Lantern), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.toll",
+      "name": "Struck Resonator (Toll), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.cleave",
+      "name": "Transient Split (Cleave), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.strand",
+      "name": "Partial Resynth (Strand), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.vault",
+      "name": "Room Designer (Vault), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.sift",
+      "name": "Noise Reduction (Sift), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.gild",
+      "name": "Harmonic Saturator (Gild), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.skywave",
+      "name": "Shortwave Radio (Skywave), a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.runner",
+      "name": "Step Arpeggiator (Runner), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.stack",
+      "name": "Chord Builder (Stack), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.hone",
+      "name": "Scale Correct (Hone), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.weight",
+      "name": "Velocity Shaper (Weight), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.hold",
+      "name": "Note Duration (Hold), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.scatter",
+      "name": "Randomizer (Scatter), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.trail",
+      "name": "Note Delay (Trail), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.hand",
+      "name": "Humanizer (Hand), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.weave",
+      "name": "Voice Leading (Weave), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.yield",
+      "name": "Range Avoid (Yield), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.approach",
+      "name": "Fill Builder (Approach), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.tread",
+      "name": "Groove Extract (Tread), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.rake",
+      "name": "Chord Strummer (Rake), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.revoice",
+      "name": "Auto Comp (Revoice), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.turn",
+      "name": "Phrase Mutate (Turn), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.press",
+      "name": "MPE Shaper (Press), a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "host.scan",
+      "name": "The plugin scan, in a throwaway process, filling the list as it goes",
+      "specs": [],
+      "tasks": ["TASK-070", "TASK-103B"]
+    },
+    {
+      "id": "host.scan-paths",
+      "name": "The scan paths: the defaults and up to five of the user’s own",
+      "specs": [],
+      "tasks": ["TASK-070A"]
+    },
+    {
+      "id": "host.sandbox",
+      "name": "Plugins out of process; a crashed one greys out with Reload",
+      "specs": [],
+      "tasks": ["TASK-067"]
+    },
+    {
+      "id": "host.clap",
+      "name": "A CLAP plugin loaded and heard",
+      "specs": [],
+      "tasks": ["TASK-066", "TASK-068"]
+    },
+    {
+      "id": "host.vst3",
+      "name": "A VST 3 plugin loaded and heard",
+      "specs": [],
+      "tasks": ["TASK-065", "TASK-066", "TASK-069"]
+    },
+    {
+      "id": "host.editor",
+      "name": "A plugin’s own window opens",
+      "specs": [],
+      "tasks": ["TASK-071", "TASK-100"]
+    },
+    {
+      "id": "host.in-graph",
+      "name": "A hosted plugin in the audio graph, its events both ways",
+      "specs": [],
+      "tasks": ["TASK-088A", "TASK-088B", "TASK-088D"]
+    },
+    {
+      "id": "host.transport",
+      "name": "The transport a hosted plugin sees",
+      "specs": [],
+      "tasks": ["TASK-103A"]
+    },
+    {
+      "id": "host.latency",
+      "name": "The rack card’s reported latency",
+      "specs": [],
+      "tasks": ["TASK-071A", "TASK-072"]
+    },
+    {
+      "id": "host.state",
+      "name": "A plugin’s state saved and restored with the project",
+      "specs": [],
+      "tasks": ["TASK-068", "TASK-069"]
+    },
+    {
+      "id": "host.missing-placeholder",
+      "name": "A missing plugin’s placeholder",
+      "specs": [],
+      "tasks": ["TASK-073"]
+    },
+    {
+      "id": "explorer.places",
+      "name": "The File Explorer, a place you navigate: places and the location bar",
+      "specs": [],
+      "tasks": ["TASK-091", "TASK-091D"]
+    },
+    {
+      "id": "explorer.user-folders",
+      "name": "The user’s own folders",
+      "specs": [],
+      "tasks": ["TASK-091D"]
+    },
+    {
+      "id": "explorer.tags",
+      "name": "Instrument tags on two axes, and the filter over both",
+      "specs": [],
+      "tasks": ["TASK-091B"]
+    },
+    {
+      "id": "explorer.preview-player",
+      "name": "The preview player: play, progress, time, loop, reverse",
+      "specs": [],
+      "tasks": ["TASK-085C", "TASK-091A"]
+    },
+    {
+      "id": "explorer.audition-instrument",
+      "name": "An instrument auditioned from the explorer",
+      "specs": [],
+      "tasks": ["TASK-091A"]
+    },
+    {
+      "id": "explorer.index",
+      "name": "The index and the waveform cache",
+      "specs": [],
+      "tasks": ["TASK-092"]
+    },
+    {
+      "id": "explorer.midi-preview",
+      "name": "A MIDI file previewed",
+      "specs": [],
+      "tasks": ["TASK-093"]
+    },
+    {
+      "id": "explorer.drop-onto-track",
+      "name": "A file dropped onto the right kind of track",
+      "specs": [],
+      "tasks": ["TASK-049"]
+    },
+    {
+      "id": "project.new",
+      "name": "A new project, from the default session",
+      "specs": [],
+      "tasks": ["TASK-041A"]
+    },
+    {
+      "id": "project.save",
+      "name": "Save",
+      "specs": [],
+      "tasks": ["TASK-040", "TASK-041"]
+    },
+    {
+      "id": "project.save-as",
+      "name": "Save As",
+      "specs": [],
+      "tasks": ["TASK-041"]
+    },
+    {
+      "id": "project.open",
+      "name": "Open, from the menu and from a file the system hands over",
+      "specs": [],
+      "tasks": ["TASK-041", "TASK-045B"]
+    },
+    {
+      "id": "project.recent",
+      "name": "Recent projects",
+      "specs": [],
+      "tasks": ["TASK-041"]
+    },
+    {
+      "id": "project.refuses-bad-files",
+      "name": "A truncated, hostile or newer-schema file refused, never misread",
+      "specs": [],
+      "tasks": ["TASK-040", "TASK-041"]
+    },
+    {
+      "id": "project.history",
+      "name": "The session history you can act on",
+      "specs": [],
+      "tasks": ["TASK-041A"]
+    },
+    {
+      "id": "project.crash-recovery",
+      "name": "Crash recovery to the moment of the crash",
+      "specs": [],
+      "tasks": ["TASK-042", "TASK-148"]
+    },
+    {
+      "id": "project.undo-redo",
+      "name": "Unlimited undo and redo",
+      "specs": [],
+      "tasks": ["TASK-039"]
+    },
+    {
+      "id": "project.export-master",
+      "name": "Export: the master, in each format",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    },
+    {
+      "id": "project.export-stems",
+      "name": "Export: stems",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    },
+    {
+      "id": "project.export-midi",
+      "name": "Export: MIDI",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    },
+    {
+      "id": "project.export-settings",
+      "name": "Settings → Export, and the progress a long bounce shows",
+      "specs": [],
+      "tasks": ["TASK-097A"]
+    },
+    {
+      "id": "project.companion-folder",
+      "name": "The companion folder: a project as stems and MIDI any DAW opens",
+      "specs": [],
+      "tasks": ["TASK-125"]
+    },
+    {
+      "id": "project.timelapse",
+      "name": "Session Timelapse",
+      "specs": [],
+      "tasks": ["TASK-120"]
+    },
+    {
+      "id": "project.session-card",
+      "name": "The Discord session card",
+      "specs": [],
+      "tasks": ["TASK-121"]
+    },
+    {
+      "id": "room.create",
+      "name": "A room created, its code ready and said to be kept like a password",
+      "specs": [],
+      "tasks": ["TASK-099", "TASK-100"]
+    },
+    {
+      "id": "room.join",
+      "name": "A room joined by paste; peers three and four over the data channel",
+      "specs": [],
+      "tasks": ["TASK-101", "TASK-102", "TASK-116"]
+    },
+    {
+      "id": "room.stun",
+      "name": "STUN configured, disclosed and rotated",
+      "specs": [],
+      "tasks": ["TASK-103"]
+    },
+    {
+      "id": "room.diagnosis",
+      "name": "A failed connection diagnosed, and the user’s own TURN",
+      "specs": [],
+      "tasks": ["TASK-104"]
+    },
+    {
+      "id": "room.presence",
+      "name": "Presence: the roster and the peer colours",
+      "specs": [],
+      "tasks": ["TASK-105"]
+    },
+    {
+      "id": "room.cursors",
+      "name": "Live cursors in every view",
+      "specs": [],
+      "tasks": ["TASK-105"]
+    },
+    {
+      "id": "room.sync",
+      "name": "Operation sync, and an undo that is only yours",
+      "specs": [],
+      "tasks": ["TASK-106"]
+    },
+    {
+      "id": "room.chat",
+      "name": "Text chat",
+      "specs": [],
+      "tasks": ["TASK-107"]
+    },
+    {
+      "id": "room.project-transfer",
+      "name": "A joiner receives the host’s project",
+      "specs": [],
+      "tasks": ["TASK-106A"]
+    },
+    {
+      "id": "room.sample-packs",
+      "name": "Sample packs stay with their owner; a recorded take travels",
+      "specs": [],
+      "tasks": ["TASK-106B", "TASK-106D"]
+    },
+    {
+      "id": "room.pack-badge",
+      "name": "The badge: do we both own this exact pack?",
+      "specs": [],
+      "tasks": ["TASK-106C"]
+    },
+    {
+      "id": "room.voice",
+      "name": "Voice: echo cancellation, noise gate, per-peer mute, push-to-talk",
+      "specs": [],
+      "tasks": ["TASK-109"]
+    },
+    {
+      "id": "room.camera",
+      "name": "Camera tiles",
+      "specs": [],
+      "tasks": ["TASK-110"]
+    },
+    {
+      "id": "room.screen-share",
+      "name": "Screen share, one presenter",
+      "specs": [],
+      "tasks": ["TASK-111"]
+    },
+    {
+      "id": "room.takeover",
+      "name": "Takeover: a track or device handed to a peer, revocable",
+      "specs": [],
+      "tasks": ["TASK-112"]
+    },
+    {
+      "id": "room.shared-explorer",
+      "name": "The shared File Explorer, as far as it is built",
+      "specs": [],
+      "tasks": ["TASK-113"]
+    },
+    {
+      "id": "room.kumite",
+      "name": "Kumite, the battle mode",
+      "specs": [],
+      "tasks": ["TASK-114"]
+    },
+    {
+      "id": "room.split-sheet",
+      "name": "The Split Sheet",
+      "specs": [],
+      "tasks": ["TASK-115"]
+    },
+    {
+      "id": "shell.window",
+      "name": "The borderless window and its own −, □ and ✕",
+      "specs": [],
+      "tasks": ["TASK-016"]
+    },
+    {
+      "id": "shell.titlebar",
+      "name": "The title bar: menus, transport and master meter; dark in dark mode, no title",
+      "specs": [],
+      "tasks": ["TASK-016", "TASK-208"]
+    },
+    {
+      "id": "shell.single-instance",
+      "name": "One Wavelyne: a second launch hands its file to the first",
+      "specs": [],
+      "tasks": ["TASK-036A"]
+    },
+    {
+      "id": "shell.panels",
+      "name": "The panels and the image-button row that shows and hides them",
+      "specs": [],
+      "tasks": ["TASK-017", "TASK-017A"]
+    },
+    {
+      "id": "shell.detached-panels",
+      "name": "Panels detached to a window of their own, and back",
+      "specs": [],
+      "tasks": ["TASK-063A"]
+    },
+    {
+      "id": "shell.layout",
+      "name": "The layout frame and its proportional stretch",
+      "specs": [],
+      "tasks": ["TASK-018", "TASK-018A"]
+    },
+    {
+      "id": "shell.motion",
+      "name": "The modal and panel motion: the cut",
+      "specs": [],
+      "tasks": ["TASK-021"]
+    },
+    {
+      "id": "shell.themes",
+      "name": "Light, dark and System",
+      "specs": [],
+      "tasks": ["TASK-019"]
+    },
+    {
+      "id": "shell.hardware-set",
+      "name": "The hardware set: faders, knobs and keys from the playbook’s renders",
+      "specs": [],
+      "tasks": ["TASK-204", "TASK-205"]
+    },
+    {
+      "id": "shell.interface-sounds",
+      "name": "Interface sounds, as long as their animations",
+      "specs": [],
+      "tasks": ["TASK-207"]
+    },
+    {
+      "id": "shell.settings",
+      "name": "The Settings modal: both panes, Esc, live apply",
+      "specs": [],
+      "tasks": ["TASK-020"]
+    },
+    {
+      "id": "shell.settings-general",
+      "name": "Settings → General",
+      "specs": [],
+      "tasks": ["TASK-020"]
+    },
+    {
+      "id": "shell.settings-audio",
+      "name": "Settings → Audio: the device, the buffer, WASAPI exclusive, a hot-plug",
+      "specs": [],
+      "tasks": ["TASK-026", "TASK-035", "TASK-097B", "TASK-097C"]
+    },
+    {
+      "id": "shell.settings-midi",
+      "name": "Settings → MIDI",
+      "specs": [],
+      "tasks": ["TASK-034"]
+    },
+    {
+      "id": "shell.settings-plugins",
+      "name": "Settings → Plugins",
+      "specs": [],
+      "tasks": ["TASK-070A"]
+    },
+    {
+      "id": "shell.settings-recording",
+      "name": "Settings → Recording",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "shell.settings-appearance",
+      "name": "Settings → Appearance",
+      "specs": [],
+      "tasks": ["TASK-019"]
+    },
+    {
+      "id": "shell.settings-language",
+      "name": "Settings → Language",
+      "specs": [],
+      "tasks": ["TASK-006"]
+    },
+    {
+      "id": "shell.settings-collaboration",
+      "name": "Settings → Collaboration: STUN and the user’s own TURN",
+      "specs": [],
+      "tasks": ["TASK-103", "TASK-104"]
+    },
+    {
+      "id": "shell.settings-updates",
+      "name": "Settings → Updates",
+      "specs": [],
+      "tasks": ["TASK-128"]
+    },
+    {
+      "id": "shell.locales",
+      "name": "All 18 locales, English first, the rest A–Z, right to left where the script is",
+      "specs": [],
+      "tasks": ["TASK-006", "TASK-149"]
+    },
+    {
+      "id": "shell.shortcuts",
+      "name": "The keyboard shortcuts, remapped",
+      "specs": [],
+      "tasks": ["TASK-024", "OWNER-D4"]
+    },
+    {
+      "id": "shell.status-hints",
+      "name": "The status bar’s hints, the same anywhere inside a region",
+      "specs": [],
+      "tasks": ["TASK-045I"]
+    },
+    {
+      "id": "shell.splash",
+      "name": "The splash: the Freally logo animation",
+      "specs": [],
+      "tasks": ["TASK-022", "TASK-134A"]
+    },
+    {
+      "id": "shell.eula",
+      "name": "The licence agreement on a first run",
+      "specs": [],
+      "tasks": ["TASK-014A", "TASK-024A"]
+    },
+    {
+      "id": "shell.crash-reports",
+      "name": "Bug and crash reports, kept on this machine",
+      "specs": [],
+      "tasks": ["TASK-024B"]
+    },
+    {
+      "id": "shell.credits",
+      "name": "The credits page, generated from the build",
+      "specs": [],
+      "tasks": ["TASK-012", "TASK-122"]
+    },
+    {
+      "id": "shell.lyric-lane",
+      "name": "The Lyric Lane",
+      "specs": [],
+      "tasks": ["TASK-118"]
+    },
+    {
+      "id": "shell.prompter",
+      "name": "The Lyric Lane’s display modes and the prompter",
+      "specs": [],
+      "tasks": ["TASK-119"]
+    },
+    {
+      "id": "shell.updater",
+      "name": "The updater: asked first, offered, safe offline",
+      "specs": [],
+      "tasks": ["TASK-128"]
+    },
+    {
+      "id": "shell.a11y",
+      "name": "Every control reachable by keyboard and named (WCAG 2.1 AA)",
+      "specs": [],
+      "tasks": ["TASK-143"]
+    },
+    {
+      "id": "shell.hidpi",
+      "name": "HiDPI and OS scaling, 100 % to 300 %",
+      "specs": [],
+      "tasks": ["TASK-144"]
+    },
+    {
+      "id": "shell.cursor",
+      "name": "The fleet cursor: a ring and its dot",
+      "specs": [],
+      "tasks": ["TASK-212A", "TASK-339"]
+    },
+    {
+      "id": "shell.toggles",
+      "name": "Toggles under the pointer: gray, white, green",
+      "specs": [],
+      "tasks": ["TASK-212B", "TASK-340"]
+    },
+    {
+      "id": "shell.version",
+      "name": "The version this build carries, on the merged ladder",
+      "specs": [],
+      "tasks": ["TASK-311"]
+    },
+    {
+      "id": "shell.about",
+      "name": "About: what this build is",
+      "specs": [],
+      "tasks": ["TASK-020", "TASK-342"]
+    },
+    {
+      "id": "perf.startup",
+      "name": "Cold start under three seconds",
+      "specs": [],
+      "tasks": ["TASK-145"]
+    },
+    {
+      "id": "perf.audio-thread",
+      "name": "The audio thread at the busiest project: the 95th percentile and the longest block",
+      "specs": [],
+      "tasks": ["TASK-028", "TASK-147", "TASK-343"]
+    },
+    {
+      "id": "perf.timeline-fps",
+      "name": "200 tracks × 2,000 clips at 60 fps",
+      "specs": [],
+      "tasks": ["TASK-052"]
+    },
+    {
+      "id": "perf.export-speed",
+      "name": "An export’s speed against real time",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    }
+  ]
+}

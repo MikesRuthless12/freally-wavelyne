@@ -1,0 +1,144 @@
+day = 118
+title = "Triplets for hands and feet"
+minutes = 30
+gate = "hand-foot-triplets"
+
+[[step]]
+kind = "review"
+item = "day-117/metal-groove"
+text = "Warm up: the metal groove and its small fill."
+
+[[step]]
+kind = "read"
+text = """
+Triplets on the double pedal: three kicks to a beat, foot to foot without a break, R L R, L R L. Because three is odd, each beat starts on a different foot: say “**right**-left-right, **left**-right-left” to keep track.
+
+Over it, a half-time backbeat: the snare only on beat three, the ride on every beat. Half time makes the groove feel heavy and slow while the feet roll underneath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dp-triplets"
+view = "side"
+slow = true
+text = "At half speed: triplets on the kick, the snare on three."
+
+[[step]]
+kind = "try"
+exercise = "dp-triplets"
+text = "In Wait mode: right-left-right, left-right-left."
+
+[[step]]
+kind = "timed"
+exercise = "dp-triplets"
+text = "In time, the click on every beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your ankles round, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now a fill that the hands and feet share, in triplets: **right hand, left hand, kick**. Each beat on a new tom: two strokes on the high tom and a kick, two on the middle tom and a kick, then the floor tom, then the low floor tom. The kick on every third note gives the hands a moment to move to the next drum, and the fill sounds bigger than hands alone. The right foot plays all its kicks.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rlk-fill"
+view = "front"
+slow = true
+text = "At half speed: hand, hand, kick, down the toms, then the crash."
+
+[[step]]
+kind = "try"
+exercise = "rlk-fill"
+text = "In Wait mode: R, L, kick, on each drum."
+
+[[step]]
+kind = "timed"
+exercise = "rlk-fill"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "read"
+text = """
+Together: three bars of the triplet groove, the right crash to open, then the hand-and-foot fill, and the right crash with the kick to land. Both feet play the groove; only the right foot plays in the fill.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hand-foot-triplets"
+view = "top"
+text = "Three bars of triplets, one bar of the shared fill."
+
+[[step]]
+kind = "timed"
+exercise = "hand-foot-triplets"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "hand-foot-triplets"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Hands and feet as one instrument. Tomorrow is a review Day: the whole double-pedal week.
+"""
+
+[[exercise]]
+id = "dp-triplets"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+ride  = "x.. x.. x.. x.. | x.. x.. x.. x.."
+snare = "... ... x.. ... | ... ... x.. ..."
+kick  = "xxx xxx xxx xxx | xxx xxx xxx xxx"
+feet  = "RLRLRLRLRLRL  RLRLRLRLRLRL"
+
+[[exercise]]
+id = "rlk-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+crash2   = "... ... ... ... | ... ... ... ... | x.. ... ... ..."
+tom1     = "xx. ... ... ... | xx. ... ... ... | ... ... ... ..."
+tom2     = "... xx. ... ... | ... xx. ... ... | ... ... ... ..."
+tom3     = "... ... xx. ... | ... ... xx. ... | ... ... ... ..."
+tom4     = "... ... ... xx. | ... ... ... xx. | ... ... ... ..."
+kick     = "..x ..x ..x ..x | ..x ..x ..x ..x | x.. ... ... ..."
+sticking = "RL RL RL RL  RL RL RL RL  -"
+feet     = "RRRR  RRRR  R"
+
+[[exercise]]
+id = "hand-foot-triplets"
+tempo = 76
+meter = [4, 4]
+click = "one"
+ladder = { from = 64, to = 76, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+crash2   = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ..."
+ride     = "... x.. x.. x.. | x.. x.. x.. x.. | x.. x.. x.. x.. | ... ... ... ... | ... ... ... ..."
+tom1     = "... ... ... ... | ... ... ... ... | ... ... ... ... | xx. ... ... ... | ... ... ... ..."
+tom2     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... xx. ... ... | ... ... ... ..."
+tom3     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xx. ... | ... ... ... ..."
+tom4     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xx. | ... ... ... ..."
+snare    = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... ... ... | ... ... ... ..."
+kick     = "xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx | ..x ..x ..x ..x | x.. ... ... ..."
+sticking = "-----  -----  -----  RL RL RL RL  -"
+feet     = "RLRLRLRLRLRL  RLRLRLRLRLRL  RLRLRLRLRLRL  RRRR  R"

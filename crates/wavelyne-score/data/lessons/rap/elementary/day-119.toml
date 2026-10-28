@@ -1,0 +1,40 @@
+day = 119
+title = "Review: the lo-fi song and its chains"
+minutes = 25
+review = true
+gate = "lofi-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was about rhyme: chains that run across bars, density that rises and falls on purpose, chains stacked and linked, space in the hook, a long chain in Verse 2, and perfect rhymes to close. Today, a full take and a map of every chain.
+"""
+
+[[step]]
+kind = "review"
+item = "day-114/lazy-eighths"
+text = "The swung eighths, lazy and even."
+
+[[step]]
+kind = "review"
+item = "day-102/density-climb"
+text = "And the density climb from R102, for contrast."
+
+[[step]]
+kind = "make"
+id = "lofi-take"
+tool = "flow"
+text = "Tap the whole lo-fi song from the top in one take, letting the swing lean you back a little."
+start = { style = "lofi-hiphop", seed = 113, song = true }
+targets = ["form:verse-chorus", "fits", "pocket:60"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest before the chain map."
+
+[[step]]
+kind = "make"
+id = "chain-map"
+tool = "notebook"
+text = "Save a version called 'finished'. List every chain in the song: its sound, and the bars it runs from and to."
+targets = ["items:4"]

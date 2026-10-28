@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { LOCALE_CODES } from '../src/i18n/locales';
-import { chooseLanguage, chooseTheme, openApp } from './support';
+import { NO_CURSOR, chooseLanguage, chooseTheme, openApp } from './support';
 
 /**
  * The theme and language sweep — **18 locales × 2 themes, screenshotted.**
@@ -121,7 +121,7 @@ for (const locale of LOCALE_CODES) {
       ).toBeLessThanOrEqual(0);
 
       await testInfo.attach(`${locale}-${theme}.png`, {
-        body: await page.screenshot({ fullPage: false }),
+        body: await page.screenshot({ fullPage: false, style: NO_CURSOR }),
         contentType: 'image/png',
       });
     });

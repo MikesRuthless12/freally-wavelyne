@@ -1,0 +1,76 @@
+day = 22
+title = "In after a rest"
+minutes = 25
+gate = "rest-then-eighths"
+
+[[step]]
+kind = "review"
+item = "day-021/week-three-piece"
+text = "Warm up with last week's piece in three."
+
+[[step]]
+kind = "read"
+text = """
+Coming in after a silence is one of the hardest things in rhythm. The usual slip is to come in early, as if the silence were too long to bear. Today the eighths begin straight after a rest.
+
+Count the rest out loud, as firmly as a note: "ONE, two-and". The first eighth goes on "two", exactly with the click, and the second on "and". A small breath in during the rest helps. Breathe in on the silence, play on the beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rest-pairs"
+view = "side"
+text = "A rest, then a pair of eighths, again and again. Watch the finger wait for the beat."
+
+[[step]]
+kind = "timed"
+exercise = "rest-pairs"
+text = "Say the rest out loud, then play the pair. Don't let the first eighth sneak in early."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms out wide, and sit back down."
+
+[[step]]
+kind = "watch"
+exercise = "rest-then-eighths"
+text = "Rests of one and two beats, each followed by eighths."
+
+[[step]]
+kind = "timed"
+exercise = "rest-then-eighths"
+text = "Count every silent beat aloud and come in exactly on the next one."
+
+[[step]]
+kind = "timed"
+exercise = "runs-on-one"
+text = "Day 19's runs, with the click on “one” only. The eighths stay even with no click between."
+
+[[step]]
+kind = "perform"
+exercise = "rest-then-eighths"
+text = "One take through: every entrance after a rest right on its beat."
+
+[[exercise]]
+id = "rest-pairs"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "rq e e rq e e | rq e e rq e e | rq e e q q | w" }
+check = { window = 120 }
+
+[[exercise]]
+id = "rest-then-eighths"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "rq e e q q | rq e e h | q rq e e q | rh e e q | rq e e e e q | h rq e e | rq e e rq e e | w" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "runs-on-one"
+tempo = 72
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "e e e e e e e e | q q h | e e e e e e e e | w | e e e e q q | e e e e e e q | e e e e e e e e | w" }
+check = { window = 120, held = 0.8 }

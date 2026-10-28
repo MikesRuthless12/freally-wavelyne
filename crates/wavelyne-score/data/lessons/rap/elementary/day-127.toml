@@ -1,0 +1,65 @@
+day = 127
+title = "Call and answer"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "read"
+text = """
+**Call-and-response** is one voice calling and another answering. It is older than any recording: work songs, worship, playground games, football terraces. In a rap hook the **call** is a lead line and the **answer** is a short reply — a word, a name, the title, a shout. The call can change each time; the answer stays the same, so a whole room can shout it back by the second time round.
+
+*Who stayed up till the morning? — Not me!*
+
+*Who's still dancing in the hallway? — Not me!*
+
+The answer is three syllables. Anyone can join in after hearing it once.
+"""
+
+[[step]]
+kind = "read"
+text = """
+You sketched over **Jersey club** on R81: about 140 beats a minute, five kicks to a bar — three square, then two squeezed together at the back — hi-hats on two and four, long chanted hooks and short verses. This week it carries a whole new song, built around a hook the room can answer.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bounce"
+text = "The bounce: three even kicks, then the back of the bar tightens. Watch the gaps shrink."
+
+[[step]]
+kind = "timed"
+exercise = "bounce"
+reps = 3
+text = "Tap the bounce from the slowest rung up. Feel the back half of each bar hurry."
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "flow"
+text = "Start a new song from today's Jersey club example and write an 8-line Hook: calls on lines 1, 3, 5 and 7, the same short answer on 2, 4, 6 and 8. Type it twice to fill the 16-bar Hook, and tap it."
+start = { style = "jersey-club", seed = 127, song = true }
+targets = ["lines:hook:16", "title:hook", "grade:refrain"]
+
+[[step]]
+kind = "break"
+text = "Stand up and do the answer as a shout — quietly, if there are neighbours."
+
+[[step]]
+kind = "read"
+text = """
+The answer is a refrain in miniature: it returns word for word, so the refrain check passes on the answer alone. Now look at its length on the grid. An answer that fits in the back of the bar, inside the bounce, lets the kicks and the crowd hit together.
+"""
+
+[[step]]
+kind = "make"
+id = "short-answer"
+tool = "flow"
+text = "Cut the answer to four syllables or fewer, so it fits in the back half of its bar. Tap the Hook again."
+targets = ["fits", "grade:refrain"]
+
+[[exercise]]
+id = "bounce"
+tempo = 140
+meter = [4, 4]
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "q q e. e. e | q q e. e. e | q q e. e. e | q q e. e. e" }

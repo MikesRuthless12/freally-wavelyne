@@ -1,0 +1,68 @@
+day = 29
+title = "A practice run"
+minutes = 25
+gate = "run-intervals"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a checkpoint: a short set of questions from everything you have heard so far. Today is a relaxed practice run of the same kinds of question, so nothing tomorrow will be a surprise.
+
+Take each one calmly. If a drill feels shaky, that is useful to know — it tells you what to listen for tomorrow.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "run-echo"
+text = "Echoes in G position: home, then one more note."
+
+[[step]]
+kind = "ask"
+exercise = "run-rhythm"
+text = "Rhythms with quarters, eighths, halves and rests."
+
+[[step]]
+kind = "ask"
+exercise = "run-third"
+text = "Major or minor on G: B or B flat."
+
+[[step]]
+kind = "break"
+text = "A real break: stand up, walk around, have a sip of water."
+
+[[step]]
+kind = "ask"
+exercise = "run-intervals"
+text = "A step, a skip or a fifth, one note after the other."
+
+[[step]]
+kind = "ask"
+exercise = "run-tune"
+text = "Five-finger tunes in G, nothing lit."
+
+[[exercise]]
+id = "run-echo"
+tempo = 72
+ear = { kind = "echo", seed = 291, count = 6, key = "G", range = ["G4", "D5"] }
+
+[[exercise]]
+id = "run-rhythm"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 292, count = 6, rhythms = ["q e e rq q", "e e e e h", "h rq e e", "q q e e q", "e e q q rq", "q rq h"] }
+
+[[exercise]]
+id = "run-third"
+tempo = 72
+ear = { kind = "third", seed = 293, count = 6, qualities = ["major", "minor"], range = ["G3", "D5"] }
+
+[[exercise]]
+id = "run-intervals"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 294, count = 8, intervals = ["M2", "M3", "P5"], direction = "up", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "run-tune"
+tempo = 72
+ear = { kind = "melody", seed = 295, count = 6, bars = 1, span = 5, lengths = ["q", "h"], key = "G" }

@@ -334,7 +334,7 @@ jobs:
         # was never told to install, so it exited 1 here on every run (CRH1,
         # 2026-09-24). The target is now listed in `rust-toolchain.toml`, and
         # rustup installs it with the pinned compiler on the first `cargo`.
-        run: node scripts/ci-local.mjs --only=names,commands,relay-kinds,denylist,licences,hardware-art,ui-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,parity
+        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,relay-kinds,denylist,licences,hardware-art,ui-kit,cursor-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ── gates · macos ──────────────────────────────────────────────────────────

@@ -91,24 +91,37 @@ export function readVersions(root) {
 }
 
 /**
- * The `version` key of `[workspace.package]`, read line by line.
+ * ⛔ **The `version` line of `[workspace.package]`**: which of a `Cargo.toml`'s
+ * lines it is, and what it says. The section runs from its header to the next
+ * `[` header. ⚠ The one scan the reader here and `version-set.mjs`' writer
+ * share, so what is read and what is written can never be two different lines.
  *
- * @param {string} toml the text of a `Cargo.toml`
- * @returns {string | undefined}
+ * @param {readonly string[]} lines the file's lines, with or without their endings
+ * @returns {{ at: number, version: string } | undefined}
  */
-function workspaceVersionOf(toml) {
+export function workspaceVersionLine(lines) {
   let inside = false;
-  for (const line of String(toml).split(/\r?\n/)) {
-    const header = /^\s*\[([^\]]*)\]\s*(?:#.*)?$/.exec(line);
+  for (const [at, line] of lines.entries()) {
+    const header = /^\s*\[([^\]]*)\]\s*(?:#.*)?$/.exec(line.trimEnd());
     if (header !== null) {
       inside = header[1].trim() === 'workspace.package';
       continue;
     }
     if (!inside) continue;
     const version = /^version\s*=\s*"([^"]*)"/.exec(line);
-    if (version !== null) return version[1];
+    if (version !== null) return { at, version: version[1] };
   }
   return undefined;
+}
+
+/**
+ * The `version` key of `[workspace.package]`.
+ *
+ * @param {string} toml the text of a `Cargo.toml`
+ * @returns {string | undefined}
+ */
+function workspaceVersionOf(toml) {
+  return workspaceVersionLine(String(toml).split(/\r?\n/))?.version;
 }
 
 /**

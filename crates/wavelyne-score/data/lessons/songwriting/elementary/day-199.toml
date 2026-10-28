@@ -1,0 +1,43 @@
+day = 199
+title = "Endings: stop, ring or fade"
+minutes = 30
+gate = "rock-ending"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play the song's last chord three ways: stop it dead, let it ring for as long as it lasts, then play it softer and softer."
+
+[[step]]
+kind = "read"
+text = """
+Rock songs end in three main ways. The **cold ending**: everyone stops together on the last beat, often right after the riff one last time. The **ring-out**: one big chord held until it dies away. The **fade**: the band keeps playing while the sound slowly sinks. Each says something different. A cold ending is a slammed door, a ring-out a long breath, a fade a car driving off.
+
+In the Song view an ending lives in the outro: four bars of the riff and a stop, or of one held chord.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-ending"
+tool = "song"
+minutes = 10
+text = "Build a four-bar outro after the last chorus for your ending: the riff and a stop, or one held chord."
+targets = ["has:outro", "fours", "grade:hookReturns"]
+
+[[step]]
+kind = "read"
+text = """
+Play the last chorus into the ending three times. Does the ending match what the song has been saying? A song about leaving might fade; a song about deciding might stop dead.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-ending-why"
+tool = "notebook"
+minutes = 3
+text = "One line: the ending you chose, and why it suits this song."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *ending*."

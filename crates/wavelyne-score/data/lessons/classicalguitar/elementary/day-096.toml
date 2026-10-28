@@ -1,0 +1,82 @@
+day = 96
+title = "Block chords: E minor and A minor together"
+minutes = 25
+gate = "block-broken"
+
+[[step]]
+kind = "review"
+item = "day-095/study-a-concert"
+text = "Warm up: the study in A minor."
+
+[[step]]
+kind = "read"
+text = """
+For the next weeks the chords themselves are the subject: the seven open chords **E minor, A minor, C, G, D, E and A**, held in full, changed smoothly, and played two ways. **Broken**, one note at a time, as in the arpeggios. And **block**: all the notes at once.
+
+A block chord on the classical guitar is plucked, not strummed: **p, i, m and a pluck together**, the thumb on the bass and the three fingers on the top three strings, like the pinch with every finger in it.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Prepare the hand first. Rest the thumb on the bass and **i, m, a** on their strings, all four touching. Then pluck in one movement: the fingers close toward the palm together while the thumb pushes forward. Four notes, exactly together, one sound.
+
+Today **E minor** (the **2nd and 3rd fingers** on the fifth and fourth strings at the 2nd fret) and **A minor**. Hold the whole shape even though the block plays only the bass and the top three: the habit pays off when the full chord comes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "block-em"
+view = "front"
+text = "Four fingers plucking as one: E minor, two blocks a bar."
+
+[[step]]
+kind = "timed"
+exercise = "block-em"
+text = "With the click. Listen for one sound, not four close together."
+
+[[step]]
+kind = "break"
+text = "Shake both hands out, then let them rest in your lap."
+
+[[step]]
+kind = "read"
+text = """
+Now **block and broken** in turn: a bar of E minor as two blocks, a bar of it broken (p i m a, twice), then the same for A minor, and so on. The same chord, two ways of sounding it. The change from E minor to A minor moves the 2nd and 3rd fingers across one string and adds the 1st finger on the second string at the 1st fret.
+"""
+
+[[step]]
+kind = "try"
+exercise = "block-broken"
+text = "In Wait mode, each block's four notes together."
+
+[[step]]
+kind = "timed"
+exercise = "block-broken"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "block-broken"
+text = "One take: blocks together, broken chords even."
+
+[[exercise]]
+id = "block-em"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+shape = { chord = "Em", pattern = "p+i+m+a . . .", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "block-broken"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+ladder = { from = 54, to = 66, step = 4 }
+tab = "6:0+3:0+2:0+1:0 h, 6:0+3:0+2:0+1:0 h | 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 5:0+3:2+2:1+1:0 h 0+3+1+0, 5:0+3:2+2:1+1:0 h 0+3+1+0 | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free | 6:0+3:0+2:0+1:0 h, 6:0+3:0+2:0+1:0 h | 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 5:0+3:2+2:1+1:0 h 0+3+1+0, 5:0+3:2+2:1+1:0 h 0+3+1+0 | 6:0+3:0+2:0+1:0 w"
+check = { window = 100 }

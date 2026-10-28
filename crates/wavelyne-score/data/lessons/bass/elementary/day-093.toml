@@ -1,0 +1,87 @@
+day = 93
+title = "Walking bass: a note on every beat"
+minutes = 25
+gate = "walk-251"
+
+[[step]]
+kind = "review"
+item = "day-092/blues-two-feel"
+text = "Warm up: the jazz blues in two."
+
+[[step]]
+kind = "read"
+text = """
+A **walking bass** plays a quarter note on every beat, and keeps moving: up and down the scale, through the chord's notes, toward the next chord. It's the sound of swing and bebop, and it's improvised: a jazz bassist makes it up as the tune goes by.
+
+Three rules make a good walking line. **The root on beat one** of each new chord. **Chord notes on the strong beats**, one and three. And **beat four leads**: a note a step or a half step from the next root.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, just walking: up and down the F major scale in the eighth position, quarter notes, even and connected, every note the same length. Jazz walking is played **legato**: each note rings right up to the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "walk-steps"
+view = "side"
+text = "Walking the F major scale."
+
+[[step]]
+kind = "timed"
+exercise = "walk-steps"
+text = "In time. Even, long notes: no gaps between them."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a walk through the two–five–one in F, **Gm7, C7, F, F**, twice. On Gm7: G, B♭, A, then C# a half step above C. On C7: C, E, G, E, falling a half step into F. On the second F bar the line climbs F, C, D, F# into the next G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "walk-251"
+view = "front"
+text = "Walking through Gm7, C7 and F."
+
+[[step]]
+kind = "timed"
+exercise = "walk-251"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "walk-251"
+text = "One take, walking."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 93: your first walking line. Tomorrow, the walker's best tool: the chromatic approach.
+"""
+
+[[exercise]]
+id = "walk-steps"
+tempo = 96
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+bass = "3:8 q, 3:10 q, 2:7 q, 2:8 q | 2:10 q, 2:8 q, 2:7 q, 3:10 q | 3:8 q, 3:7 q, 4:10 q, 4:8 q | 3:8 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "walk-251"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 4:8 q, 4:10 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 4:8 q, 4:10 q, 3:9 q | 3:10 w"
+check = { window = 100 }

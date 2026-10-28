@@ -1,0 +1,56 @@
+day = 147
+title = "Review: the last full week"
+minutes = 25
+review = true
+gate = "tune-four-f-unlit"
+
+[[step]]
+kind = "read"
+text = """
+The last review before the checkpoint. This week brought long tunes in D, chords anywhere, long progressions in E minor, two-bar rhythms in three, six-eight tunes in minor, and the first practice round. Visit each, then play long tunes in F with nothing lit.
+"""
+
+[[step]]
+kind = "review"
+item = "day-141/tune-four-d"
+text = "Long tunes in D."
+
+[[step]]
+kind = "review"
+item = "day-143/prog-em-long"
+text = "Long progressions in E minor."
+
+[[step]]
+kind = "review"
+item = "day-144/clap-three-two"
+text = "Two-bar rhythms in three."
+
+[[step]]
+kind = "review"
+item = "day-145/tune-six-eight-am"
+text = "Six-eight tunes in A minor."
+
+[[step]]
+kind = "review"
+item = "day-146/round-chords"
+text = "Every chord, every position."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-f-unlit"
+memory = true
+text = "Four-bar tunes in F, nothing lit. Listen to a few."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-f-unlit"
+text = "Thumb on home F, the F above Middle C. Play each tune back, all four bars."
+
+[[exercise]]
+id = "tune-four-f-unlit"
+tempo = 80
+ear = { kind = "melody", seed = 1471, count = 3, bars = 4, span = 6, lengths = ["q", "e", "h"], key = "F" }

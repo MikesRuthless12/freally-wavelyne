@@ -1,0 +1,52 @@
+day = 1049
+title = "Four hands for two"
+minutes = 25
+gate = "bh-both"
+
+[[step]]
+kind = "review"
+item = "day-1046/aw-all"
+text = "Warm up: Autumn Waltz."
+
+[[step]]
+kind = "read"
+text = """
+Both parts of Bells over the Harbour, one in each hand, slowly. The hands are far apart, so watch the music rather than your hands, and trust the distances you've learned.
+
+Then some sight-reading in 6/8.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bh-both"
+text = "Both parts yourself, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bh-both"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "perform"
+exercise = "read1049"
+text = "Eight bars in 6/8, in D minor."
+
+[[exercise]]
+id = "bh-both"
+tempo = 76
+meter = [6, 8]
+ladder = { from = 60, to = 76, step = 8 }
+right = "C6 q, A5 e, F5 q, A5 e | D6 q, Bb5 e, F5 q. | E5 q, G5 e, Bb5 q, G5 e | A5 q., F5 q. | C6 q, A5 e, F5 q, A5 e | D6 q, C6 e, A5 q, F5 e | Bb5 q, G5 e, E5 q, C5 e | F5 h. | F5 q, Bb5 e, D6 q, Bb5 e | C6 q, A5 e, F5 q, C6 e | Bb5 q, G5 e, D6 q. | C6 q, Bb5 e, G5 q, E5 e | F5 q, A5 e, D6 q, A5 e | Bb5 q, D6 e, F6 q. | E6 q, D6 e, C6 q, Bb5 e | A5 q, C6 e, F5 q."
+left = "F2 q, C3 e, A3 q, C3 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, A3 q, C3 e | F2 q, C3 e, A3 q, C3 e | D2 q, A2 e, F3 q, A2 e | G2 q, D3 e, C3 q, Bb2 e | F2 q, C3 e, F3 q. | Bb1 q, F2 e, D3 q, F2 e | F2 q, C3 e, A3 q, C3 e | G2 q, D3 e, Bb3 q, D3 e | C2 q, G2 e, E3 q, Bb2 e | D2 q, A2 e, F3 q, A2 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, F2 q."
+check = { window = 70 }
+
+[[exercise]]
+id = "read1049"
+tempo = 92
+meter = [6, 8]
+read = { hand = "both", position = "Dm", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 10491, marks = true }
+check = { window = 90 }

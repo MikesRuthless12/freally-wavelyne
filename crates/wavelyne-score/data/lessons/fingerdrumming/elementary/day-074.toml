@@ -1,0 +1,77 @@
+day = 74
+title = "Changing gears"
+minutes = 20
+gate = "gears"
+
+[[step]]
+kind = "review"
+item = "day-073/accent-hands"
+text = "Warm up: loud on one hand, then the other."
+
+[[step]]
+kind = "read"
+text = """
+A fill rarely stays at one speed. Today the single strokes change **gears**: a bar of quarters, a bar of eighths, a bar of sixteenths, and then one hit to land on.
+
+The click doesn't change and neither do the hands: right, left, right, left all the way through. Only the gaps between the hits shrink. Every gear starts on beat one, and always with the right hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gears"
+slow = true
+text = "At half speed: quarters, eighths, sixteenths, and land."
+
+[[step]]
+kind = "try"
+exercise = "gears"
+text = "In Wait mode, counting each gear: “one two three four”, “one and two and”, “one e and a”."
+
+[[step]]
+kind = "timed"
+exercise = "gears"
+text = "In time, faster as you pass. The first sixteenth comes right on beat one, not before."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now back down: sixteenths, eighths, quarters, and then the climb again. Slowing down cleanly is harder than speeding up, because the hands want to keep running. Wait for each click.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gears-down"
+text = "Down through the gears, then up again."
+
+[[step]]
+kind = "timed"
+exercise = "gears-down"
+text = "In time, and patient on the quarters."
+
+[[step]]
+kind = "perform"
+exercise = "gears"
+text = "One take of the climb, every gear clean."
+
+[[exercise]]
+id = "gears"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, snare = "x... x... x... x... | x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx | x... .... .... ....", sticking = "R L R L RL RL RL RL RLRL RLRL RLRL RLRL R" }
+check = { window = 80 }
+
+[[exercise]]
+id = "gears-down"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | x.x. x.x. x.x. x.x. | x... x... x... x... | x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx | x... .... .... ....", sticking = "RLRL RLRL RLRL RLRL RL RL RL RL R L R L RL RL RL RL RLRL RLRL RLRL RLRL R" }
+check = { window = 80 }

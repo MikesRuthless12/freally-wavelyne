@@ -1,0 +1,90 @@
+day = 43
+title = "Passing notes: walking from root to root"
+minutes = 25
+gate = "passing-groove"
+
+[[step]]
+kind = "review"
+item = "day-042/week-six-line"
+text = "Warm up with the line in A minor from the review Day."
+
+[[step]]
+kind = "read"
+text = """
+Between two roots there are usually a few notes of the scale. Playing them on the way, so the line steps from one root into the next, is the most natural way to make a bass line move. They are called **passing notes**: they don't belong to the chord, they pass through on the way to one that does.
+
+Today's chords are **Am, F, C, G**, all in the **fifth position**, using the minor shape. Every root is under a finger; the passing notes lie between them.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First in quarter notes: the root twice, then two passing notes that lead, a step at a time, to the next root. Listen to how each bar **pulls** toward the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "walk-to-roots"
+view = "side"
+text = "Root, root, then two steps into the next root."
+
+[[step]]
+kind = "timed"
+exercise = "walk-to-roots"
+text = "In time. Lean slightly into the note that arrives on “one”."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now in eighths, the way a pop or rock bassist would play it: four eighths on the root, then four that walk to the next chord. Keep the plucking even, so the walking notes are as strong as the root.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "passing-groove"
+view = "front"
+text = "Am, F, C, G in eighths, walking."
+
+[[step]]
+kind = "try"
+exercise = "passing-groove"
+text = "Wait mode once, to learn each bar's walk."
+
+[[step]]
+kind = "timed"
+exercise = "passing-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "passing-groove"
+text = "One take, every bar walking into the next."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 43: passing notes. Tomorrow, the length of a note, and how short notes change a groove.
+"""
+
+[[exercise]]
+id = "walk-to-roots"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+bass = "4:5 q 1, 4:5 q 1, 3:5 q 1, 3:7 q 3 | 3:8 q 4, 3:8 q 4, 3:7 q 3, 3:5 q 1 | 4:8 q 4, 4:8 q 4, 3:7 q 3, 3:8 q 4 | 2:5 q 1, 2:5 q 1, 4:8 q 4, 4:7 q 3 | 4:5 q 1, 4:5 q 1, 3:5 q 1, 3:7 q 3 | 3:8 q 4, 3:8 q 4, 3:7 q 3, 3:5 q 1 | 4:8 q 4, 4:8 q 4, 3:7 q 3, 3:8 q 4 | 2:5 q 1, 2:5 q 1, 4:8 q 4, 4:7 q 3 | 4:5 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "passing-groove"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "4:5 e 1, 4:5 e 1, 4:5 e 1, 4:5 e 1, 4:7 e 3, 4:8 e 4, 3:5 e 1, 3:7 e 3 | 3:8 e 4, 3:8 e 4, 3:8 e 4, 3:8 e 4, 3:7 e 3, 3:5 e 1, 4:8 e 4, 4:7 e 3 | 4:8 e 4, 4:8 e 4, 4:8 e 4, 4:8 e 4, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:8 e 4 | 2:5 e 1, 2:5 e 1, 2:5 e 1, 2:5 e 1, 3:7 e 3, 3:5 e 1, 4:8 e 4, 4:7 e 3 | 4:5 e 1, 4:5 e 1, 4:5 e 1, 4:5 e 1, 4:7 e 3, 4:8 e 4, 3:5 e 1, 3:7 e 3 | 3:8 e 4, 3:8 e 4, 3:8 e 4, 3:8 e 4, 3:7 e 3, 3:5 e 1, 4:8 e 4, 4:7 e 3 | 4:8 e 4, 4:8 e 4, 4:8 e 4, 4:8 e 4, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:8 e 4 | 2:5 e 1, 2:5 e 1, 2:5 e 1, 2:5 e 1, 3:7 e 3, 3:5 e 1, 4:8 e 4, 4:7 e 3 | 4:5 w 1"
+check = { window = 120 }

@@ -1,0 +1,40 @@
+day = 55
+title = "How much heat?"
+minutes = 25
+gate = "edge"
+
+[[step]]
+kind = "read"
+text = """
+Rock leans on saturation more than most styles: driven guitars, a gritty bass, drums that sound pushed. Even so, there is a point past which Heat stops adding character and starts adding fizz, a harsh, buzzy top that tires the ear.
+
+Heat changes more than the tone. It raises the part's level and can raise its peaks, so after every Heat move, look at the meters and rebalance. A fader moved down 1 or 2 dB after adding Heat is normal.
+"""
+
+[[step]]
+kind = "make"
+id = "to-fizz"
+tool = "mixer"
+text = "Balance the loop, then raise the chords' Heat step by step, matching their level each time. Note the point where it turns from thicker to fizzy."
+minutes = 4
+start = { style = "rock", seed = 55, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet; fizz tires the ear."
+
+[[step]]
+kind = "make"
+id = "edge"
+tool = "mixer"
+text = "Set the chords' Heat comfortably below the fizz point, add a touch to the bass if it helps, then rebalance. The melody leads by at least 2 LU and the print peaks at −6 dBFS or under."
+start = { style = "rock", seed = 55, bars = 8 }
+targets = ["lead:melody:2", "pan:chords:wide", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "fizz-note"
+tool = "notebook"
+text = "One line: where the fizz point was, and how far below it you settled."
+targets = ["words:10"]

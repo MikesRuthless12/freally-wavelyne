@@ -1,0 +1,53 @@
+day = 25
+title = "Two beats in a bar"
+minutes = 25
+gate = "march"
+
+[[step]]
+kind = "review"
+item = "day-024/d-minor-rh"
+text = "Warm up: D minor, right hand."
+
+[[step]]
+kind = "read"
+text = """
+In **2/4** time every bar has just two beats: "one, two, one, two". It's the feel of a march, or a polka — strong, weak, strong, weak. Bars go by quickly, so keep your eyes moving ahead.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-four-rhythm"
+text = "Tap the rhythm in two on Middle C."
+
+[[step]]
+kind = "watch"
+exercise = "march"
+
+[[step]]
+kind = "try"
+exercise = "march"
+text = "A little march in two, hands together: left hand on the beat, right hand on top."
+
+[[step]]
+kind = "break"
+text = "Stand up and march on the spot for a few steps — feel the one-two in your body."
+
+[[step]]
+kind = "timed"
+exercise = "march"
+text = "In time, with a firm beat one."
+
+[[exercise]]
+id = "two-four-rhythm"
+tempo = 72
+meter = [2, 4]
+rhythm = { key = "C4", pattern = "q q | e e q | q e e | h | q q | e e e e | q q | h" }
+check = { window = 120 }
+
+[[exercise]]
+id = "march"
+tempo = 80
+meter = [2, 4]
+right = "G4 q 5, E4 q 3 | F4 e 4, E4 e 3, D4 q 2 | E4 q 3, C4 q 1 | D4 h 2 | G4 q 5, E4 q 3 | F4 e 4, G4 e 5, F4 q 4 | E4 q 3, D4 q 2 | C4 h 1"
+left = "C3 q 5, G3 q 1 | C3 q 5, G3 q 1 | C3 q 5, G3 q 1 | B2 q 5, G3 q 1 | C3 q 5, G3 q 1 | B2 q 5, G3 q 1 | C3 q 5, G3 q 1 | C3 h 5"
+check = { window = 120 }

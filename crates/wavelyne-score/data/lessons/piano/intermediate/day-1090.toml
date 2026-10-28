@@ -1,0 +1,50 @@
+day = 1090
+title = "A piece in three parts"
+minutes = 25
+gate = "wg-ar"
+
+[[step]]
+kind = "review"
+item = "day-1088/ch-v"
+text = "Warm up: Evening Hymn, voiced."
+
+[[step]]
+kind = "read"
+text = """
+Many pieces are built in three parts: **A B A**. A states an idea, B brings a contrast — a new key, a new mood — and then A returns. The notes of the return are the same, but they feel different after the journey.
+
+**The Winter Garden** has an A section in D minor, slow and singing, and a B section in F major, light and quick-footed. Today, the A section: right hand, then left.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wg-ar"
+text = "The A section, right hand."
+
+[[step]]
+kind = "try"
+exercise = "wg-al"
+text = "The left hand's chords, the pedal changing with each."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "wg-ar"
+text = "The right hand in time, every long note full."
+
+[[exercise]]
+id = "wg-ar"
+tempo = 72
+meter = [4, 4]
+right = "A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, C#5 q | D5 w"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "wg-al"
+tempo = 72
+meter = [4, 4]
+left = "D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w"
+check = { window = 70, pedal = "legato", soft_loud = "soft" }

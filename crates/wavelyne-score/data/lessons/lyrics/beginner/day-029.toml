@@ -1,0 +1,38 @@
+day = 29
+title = "Collisions"
+minutes = 30
+gate = "keepers"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: an old suitcase. Its stickers and scuffs, the smell when it opens, the stiff catches, the weight of it full. Write well: Lyric three will grow from this page."
+targets = ["timer", "words:140"]
+
+[[step]]
+kind = "read"
+text = """
+A **metaphor** says one thing is another: *the suitcase is a mouth that won't stay shut*. Two worlds collide, and the spark shows something true about both. A good metaphor isn't decoration; it's a way of seeing.
+
+Metaphors are hard to find by thinking and easy to find by **collision**. Make a list of nouns from one world and verbs from another, and pair them up. Most pairs are nonsense. A few open a door you'd never have walked through on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "collisions"
+tool = "notebook"
+text = "Two lists, one word to a line: ten nouns from today's object writing, then ten verbs from a different world — the weather, a kitchen, a football match, the sea."
+targets = ["items:20"]
+
+[[step]]
+kind = "make"
+id = "keepers"
+tool = "notebook"
+text = "Try every noun with every verb in your head. Write five lines, each built on a pair that surprised you: *the zip whistles*, *the hinges forecast rain*."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = "Read your five lines aloud. Mark the one you'd most like to explain to someone: that's the metaphor with the most in it. Keep the page; tomorrow you climb from it."

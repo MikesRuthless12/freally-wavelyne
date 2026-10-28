@@ -1,0 +1,32 @@
+day = 239
+title = "Ready for the checkpoint"
+minutes = 25
+gate = "ready"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the Elementary checkpoint: a review of your portfolio, not a test. It asks for twelve finished songs in all, in at least two genres; among them story songs and title-first songs; one written to a brief; and a demo of each made here in Handscore, with a final named version. You have more than two genres now, and most likely more than twelve songs.
+
+Today, check your list against those asks and make sure nothing is missing.
+"""
+
+[[step]]
+kind = "make"
+id = "ready"
+tool = "notebook"
+minutes = 8
+text = "One line for each ask — twelve songs, two genres, story songs, title-first songs, a song to a brief, a demo and a named version for each — with the songs that answer it."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "ready-gap"
+tool = "song"
+minutes = 15
+text = "If an ask has no song yet, spend the rest of today on it. If every ask is answered, play your favourite song once, just for the pleasure of it."
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = "See you at the checkpoint."

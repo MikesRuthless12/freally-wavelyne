@@ -1,0 +1,60 @@
+day = 33
+title = "Verse two, landing"
+minutes = 30
+gate = "v2-back"
+
+[[step]]
+kind = "review"
+item = "day-032/two-years"
+text = "Warm up: *two years on, and it's me at the wheel*."
+
+[[step]]
+kind = "read"
+text = """
+Bar 16 of the second verse is often the song's last big line before the final hook. One strong way to land it is a **callback**: bring back a word or an image from verse 1, changed by everything since. If verse 1 watched the lights from a passenger seat, verse 2 might end watching them from the driver's.
+
+The listener hears the echo and feels the distance the song has travelled. It also stitches the two verses together, so the song sounds like one story rather than two.
+
+The drill below is the end of a verse running into a hook: a busy bar, then a landing that stops early and leaves a beat of silence before the hook comes in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "into-hook"
+text = "A busy bar 15, a landing at 16, and a beat of silence for the hook to enter."
+
+[[step]]
+kind = "timed"
+exercise = "into-hook"
+text = "Tap it with the click, and keep still through the final beat's rest."
+
+[[step]]
+kind = "make"
+id = "v2-back"
+tool = "flow"
+text = "Write bars 9 to 16 of Song 1's second verse, with a turn at bar 9 and a callback to verse 1 at bar 16, then tap the whole verse."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["bars:verse:16", "on-four:16", "multis:6", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk to the door and back."
+
+[[step]]
+kind = "make"
+id = "callback-note"
+tool = "notebook"
+text = "Copy the verse 1 line and the verse 2 line that answer each other, one under the other."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = """
+Read the two lines together. What changed between them: the time, the speaker, the meaning of the same word? That change is the song's journey in miniature. Save a version called *Song 1, two verses*.
+"""
+
+[[exercise]]
+id = "into-hook"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s e e s s s s e e | e e e e q rq" }

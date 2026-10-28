@@ -1,0 +1,46 @@
+day = 27
+title = "Bright and dull"
+minutes = 25
+gate = "top-end"
+
+[[step]]
+kind = "read"
+text = """
+The High knob shapes a part's top: the air and sparkle above 6 kHz. Brightness draws the ear, so a part with a little more top seems nearer, and one with less seems further away.
+
+Mixers use that both ways. A small boost on the lead, 1 to 3 dB, can lift it forward once the cuts are done; a boost of that size is a finishing touch, not a repair. A cut on a supporting part tucks it behind. Cut before boost still holds: make the cuts first, then see if a small boost is still wanted.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "mixer"
+text = "Balance and pan the loop, and turn down Low on the parts that do not need it."
+start = { style = "pop-2020s", seed = 27, bars = 8 }
+targets = ["lead:melody:1", "eq:chords:low-cut", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "top-end"
+tool = "mixer"
+text = "Turn the counter's High down until it sits just behind the melody, then give the melody's High a small boost, no more than 3 dB, if it still wants to come forward."
+start = { style = "pop-2020s", seed = 27, bars = 8 }
+targets = ["eq:counter:high-cut", "eq:melody:high-boost", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet; bright sounds tire the ear fastest."
+
+[[step]]
+kind = "read"
+text = """
+After a break, listen for harshness: a top end that seemed exciting a few minutes ago can sound tiring now. If it does, bring the boost down. If you decided the melody needed no boost at all, mark that target intended.
+"""
+
+[[step]]
+kind = "make"
+id = "after-break"
+tool = "mixer"
+text = "With rested ears, listen through twice and adjust the melody's High if it now sounds harsh."
+start = { style = "pop-2020s", seed = 27, bars = 8 }
+targets = ["eq:counter:high-cut", "eq:melody:high-boost", "peak-db:-6"]

@@ -1,0 +1,85 @@
+day = 64
+title = "Louder into the fill"
+minutes = 25
+gate = "phrase-crescendo"
+
+[[step]]
+kind = "review"
+item = "day-055/eight-bar-fills"
+text = "Warm up: eight bars with a small fill and a big one."
+
+[[step]]
+kind = "read"
+text = """
+So far each hit has had its own level: accent, plain or ghost. Now the level changes across a whole phrase. A **crescendo** is a gradual rise in loudness, and drummers use it to build toward a fill, so that the fill and the crash feel like the top of a wave rather than a sudden jump.
+
+Like accents, a crescendo needs a pad controller that feels how hard you strike, and you get louder the same way: height. Start with the fingers low, and let them rise a little more with every beat until the last hits fall from high.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fill-crescendo"
+view = "side"
+text = "From the side: a bar of sixteenths on the snare, starting low and finishing high, then the crash."
+
+[[step]]
+kind = "try"
+exercise = "fill-crescendo"
+text = "At your own pace. Raise the fingers a little on every beat."
+
+[[step]]
+kind = "timed"
+exercise = "fill-crescendo"
+text = "With the click on beat one. The check listens for the end of the take being clearly louder than the start."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands, then rest them palms down on your knees for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now a whole four-bar phrase builds. Bar 1 starts quiet, fingers close to the pads. Each bar is a little louder than the one before. The bar-long fill in bar 4 grows all the way down the toms, and the crash on the next 1 is the loudest hit of all.
+
+Don't spend it too early. If you're at full height by bar 2, there's nowhere left to go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "phrase-crescendo"
+text = "The four-bar phrase, building from quiet to the crash, with the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-crescendo"
+text = "A little faster each time you pass. Quiet start, steady climb, big landing."
+
+[[step]]
+kind = "perform"
+exercise = "phrase-crescendo"
+text = "One take, start to finish, building all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's a crescendo into the fill: the whole phrase leaning toward its landing. Tomorrow the click steps back again, to once every two bars.
+"""
+
+[[exercise]]
+id = "fill-crescendo"
+tempo = 76
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = ".... .... .... .... | x... .... .... ....", snare = "xxxx xxxx xxxx xxxx | .... .... .... ....", crash = ".... .... .... .... | x... .... .... ....", sticking = "R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2 R2 L2  L1-" }
+check = { window = 80, dynamics = "crescendo" }
+
+[[exercise]]
+id = "phrase-crescendo"
+tempo = 88
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 80, dynamics = "crescendo" }

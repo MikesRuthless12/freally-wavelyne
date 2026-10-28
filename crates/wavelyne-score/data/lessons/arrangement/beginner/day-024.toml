@@ -1,0 +1,53 @@
+day = 24
+title = "The hook in a beat"
+minutes = 25
+gate = "lift"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your beat. Play the last four bars of verse 1 into the first hook, three times, listening for what arrives with the hook."
+start = { style = "boom-bap", seed = 22, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Hip-hop hooks lift by **layering**. The groove stays the same; something is added on top. A counter riff the listener can hum, chords that fill out, a second sound on the snare. The head keeps nodding at the same speed, but the hook feels wider.
+
+This is the opposite of a pop hook that changes everything at once. Here, one or two layers do the job.
+"""
+
+[[step]]
+kind = "make"
+id = "lift"
+tool = "song"
+text = "Layer the first hook: let the counter play there, and take a fuller Chords take on a unique clip, keeping the drums' groove as it is. Check wants the hook above the verse in energy, and the grade's Section contrast."
+minutes = 10
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and rest your eyes."
+
+[[step]]
+kind = "read"
+text = """
+Layers can build across the song too. The last hook can carry one layer the first one didn't. It's a small change, but heard after two verses, it reads as the song arriving.
+"""
+
+[[step]]
+kind = "make"
+id = "last-hook"
+tool = "song"
+text = "Make the last hook's clips unique and give it one layer the first hook lacks. Check counts the hooks: three or more passes."
+targets = ["grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: list the hook's layers, bottom to top."
+targets = ["items:1"]

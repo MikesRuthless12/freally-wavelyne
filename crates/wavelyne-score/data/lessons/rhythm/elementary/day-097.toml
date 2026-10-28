@@ -1,0 +1,58 @@
+day = 97
+title = "A two-against-three piece"
+minutes = 25
+gate = "two-three-piece"
+
+[[step]]
+kind = "review"
+item = "day-095/two-three-six-eight"
+text = "Warm up: two against three in six-eight."
+
+[[step]]
+kind = "read"
+text = """
+In real music a polyrhythm comes and goes. Today's piece moves between plain bars, bars of two against three, and bars where the hands swap jobs. One bar even plays "cold cup of tea" in the right hand alone.
+
+Read it before you play. Find the bars where the left hand goes into dotted quarters, and the bars where the right hand does. Those are the changes; everything else you already know.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-three-piece"
+text = "Eight bars in three. Follow the sheet and point to each change as it comes."
+
+[[step]]
+kind = "timed"
+exercise = "piece-with-click"
+text = "With the click on every beat first, at an easy tempo."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your neck gently from side to side, and sit down again."
+
+[[step]]
+kind = "timed"
+exercise = "two-three-piece"
+text = "Now the click on beat one only. Count the three beats aloud through the changes."
+
+[[step]]
+kind = "perform"
+exercise = "two-three-piece"
+text = "One take without stopping. Let each change arrive on time, not early."
+
+[[exercise]]
+id = "piece-with-click"
+tempo = 60
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q | q q q | q e e q | q. q. | q q q | e e e e e e | q. q. | h.", left = "h. | q. q. | h. | q q q | q. q. | q. q. | q q q | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "two-three-piece"
+tempo = 66
+meter = [3, 4]
+click = "one"
+ladder = { from = 54, to = 66, step = 4 }
+rhythm = { key = "C4", pattern = "q q q | q q q | q e e q | q. q. | q q q | e e e e e e | q. q. | h.", left = "h. | q. q. | h. | q q q | q. q. | q. q. | q q q | h.", left_key = "C3" }
+check = { window = 100 }

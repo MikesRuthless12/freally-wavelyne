@@ -1,0 +1,62 @@
+day = 12
+title = "The energy curve"
+minutes = 30
+gate = "match"
+
+[[step]]
+kind = "read"
+text = """
+Put the energy of every section on one line and you get the song's **energy curve**. A common shape for a verse–chorus song: verse 1 low, the pre-chorus rising, the hook high, verse 2 a little higher than verse 1, the bridge dipping, and the last hook the highest of all.
+
+Over a whole song the sound tends to drift upwards: each time round a little busier, a little brighter, a little higher. The listener feels the song growing without noticing why.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Before you load anything, write an energy plan for a song with two verses, two pre-choruses, three hooks and a bridge: one line per section in order, each with a number from 1 to 5."
+minutes = 5
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example and compare its energy readouts with your plan, section by section. Check looks for a section of the Pre-Chorus kind."
+start = { style = "pop-2020s", seed = 12, song = true }
+targets = ["has:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the screen before the main task."
+
+[[step]]
+kind = "make"
+id = "match"
+tool = "song"
+text = "Make the arrangement follow your plan, each readout within one step of your number: switch parts off or on, take busier takes, move a part up an octave, and add an 8-bar bridge before the last hook if there isn't one. Check compares the first of each kind: pre-chorus above verse, hook above pre-chorus, hook above bridge."
+minutes = 12
+targets = ["energy:pre-chorus:verse", "energy:hook:pre-chorus", "energy:hook:bridge"]
+
+[[step]]
+kind = "read"
+text = """
+The checks compare only the first section of each kind. The rest of the curve is for your eyes: is verse 2 at least level with verse 1? Is the last hook the highest point?
+
+If the last hook sits level with the first, give it one thing more. Make its clips unique first, so the earlier hooks stay as they are.
+"""
+
+[[step]]
+kind = "make"
+id = "last"
+tool = "song"
+text = "Make the last hook's clips unique and give it one thing the first hook lacks, such as a part an octave higher or a busier drum take, until its readout is the song's highest."
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write your plan against the result: one line per section with your number and the readout's, such as 'Bridge — plan 2, readout 2'."
+targets = ["items:8"]

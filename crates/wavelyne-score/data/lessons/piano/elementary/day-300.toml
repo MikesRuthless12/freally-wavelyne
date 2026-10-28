@@ -1,0 +1,47 @@
+day = 300
+title = "Day 300"
+minutes = 25
+gate = "day300"
+
+[[step]]
+kind = "read"
+text = """
+Three hundred Days. A hundred more to the end of Elementary.
+
+Today's a choice: play through the pieces you've liked most. The course lists everything you've learned; pick three. Nothing is checked unless you ask for it.
+"""
+
+[[step]]
+kind = "free"
+seconds = 180
+text = "Your first choice."
+
+[[step]]
+kind = "free"
+seconds = 180
+text = "Your second."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+seconds = 180
+text = "Your third."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one item the course says is due."
+
+[[step]]
+kind = "timed"
+exercise = "day300"
+text = "A quick technique check: G major hands together."
+
+[[exercise]]
+id = "day300"
+tempo = 63
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }

@@ -1,0 +1,65 @@
+day = 940
+title = "G flat or F sharp?"
+minutes = 25
+gate = "gb-940"
+
+[[step]]
+kind = "review"
+item = "day-939/fs-r-939"
+text = "Warm up: F sharp major, right hand."
+
+[[step]]
+kind = "read"
+text = """
+On the piano, F sharp major and **G flat major** are the same scale: the same keys, the same fingers. Only the writing differs — six sharps or six flats. Notes like this, one key with two names, are called **enharmonic**.
+
+Composers choose the spelling that is easiest to read. Today the left hand in F sharp, then both hands written in G flat; then the whole Prelude, a little faster.
+"""
+
+[[step]]
+kind = "try"
+exercise = "fs-l-940"
+text = "F sharp major, left hand."
+
+[[step]]
+kind = "try"
+exercise = "gb-940"
+text = "G flat major, hands together: the same keys, written in flats."
+
+[[step]]
+kind = "timed"
+exercise = "gb-940"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "pre-940"
+text = "The whole Prelude from ♩ = 66."
+
+[[exercise]]
+id = "fs-l-940"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "F#", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "gb-940"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Gb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "pre-940"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 66, to = 76, step = 4 }
+rit = 1
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, Gb4 e 2, A4 e 3, C5 e 4, A4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h | Gb2 h, Db3 h | Eb2 h, Gb2 h | A2 h, Eb3 h | Bb2 h, F2 h | Ab2 h, Eb3 h | Db3 h, Ab2 h | Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 70, pedal = "legato" }

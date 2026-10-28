@@ -1,0 +1,56 @@
+day = 3
+title = "A melody from the title"
+minutes = 30
+gate = "title-tune"
+
+[[step]]
+kind = "make"
+id = "doodle"
+tool = "song"
+text = "Play the song's Hook a few times and hum along: no words, no plan. Notice which notes feel settled over each chord, and which feel restless."
+minutes = 3
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's rhythm becomes a tune today. The quickest way to a tune that sits well is **chord tones**: the notes of the chord playing at that moment. Over a C chord they are C, E and G. A stressed syllable on a chord tone sounds settled and sure.
+
+Then shape the line. The most important word in the title wants the line's highest note, or its longest. Listeners hear the peak and the long note as the place the line is pointing at.
+
+The Chords row shows the chord under each bar; open its cell in the part editor to see the chord's notes. Check counts the melody's notes on strong beats and reports how many are chord tones — today's target is three in four.
+"""
+
+[[step]]
+kind = "make"
+id = "title-tune"
+tool = "lyrics"
+text = "Keep yesterday's rhythm and give it pitches: chord tones under the stressed syllables, the key word on the highest or longest note. Save it as a named version, record a second, different tune for the same words, and keep the one you'd rather sing."
+minutes = 10
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["chord-tones:75", "stress:75", "title:hook"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms above your head, and hum your title line once."
+
+[[step]]
+kind = "read"
+text = """
+A strong-beat note that isn't a chord tone isn't a mistake; it's tension. Listen to it: does it lean, then settle on the next note? If you like the lean, keep it and mark it intended. If it just sounds lost, move it a step to the nearest chord tone.
+"""
+
+[[step]]
+kind = "make"
+id = "title-tune-2"
+tool = "lyrics"
+text = "Open the diff between your two tunes and play each once. Make one small change to the one you kept — one note higher, or one note longer — and listen to what it does to the key word."
+targets = ["chord-tones:75", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save the song as 'Song 1 – title line'. One line in the notebook: which tune you kept, and which word sits on its peak."
+targets = ["items:1"]

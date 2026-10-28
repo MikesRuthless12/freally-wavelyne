@@ -1,0 +1,91 @@
+day = 71
+title = "The ride in eighths"
+minutes = 25
+gate = "ride-groove"
+
+[[step]]
+kind = "review"
+item = "day-070/cp-shuffle"
+text = "Warm up with the checkpoint's shuffle: a verse on the hats, a chorus on the ride."
+
+[[step]]
+kind = "read"
+text = """
+The next three weeks are about the **ride cymbal** and the **feet**. You've played the ride in quarter notes; today it takes the straight rock beat in eighths, instead of the hats, the snare on two and four, the kick on one and three.
+
+Where you strike the ride changes everything. On the **bow**, halfway between the bell and the edge, with the tip of the stick, it gives a clear "**ping**" for every note. Nearer the edge, or with the stick's shoulder, it gives a roaring **wash** where the notes blur together. For keeping time you want the ping.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The stage shows the right arm reaching out and a little up to the ride, the stick tipped so its tip meets the bow. The left foot holds the hats closed below, quiet.
+
+First quarter notes on the ride, a bar of them, then a bar of eighths. Same arm, same spot, twice as many notes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-quarters-eighths"
+view = "front"
+text = "A bar of quarters on the ride, a bar of eighths, the backbeat underneath."
+
+[[step]]
+kind = "try"
+exercise = "ride-quarters-eighths"
+text = "In Wait mode: find the spot on the bow and stay on it."
+
+[[step]]
+kind = "timed"
+exercise = "ride-quarters-eighths"
+text = "With the click. Listen for a clean ping on every note."
+
+[[step]]
+kind = "break"
+text = "Lower your right arm, let it hang, and shake it out from the shoulder."
+
+[[step]]
+kind = "read"
+text = """
+A steady stream of eighths on the ride can wash together. Drummers keep it clear the way you learned on the hats, by **accenting the beats**: a fuller stroke on each number, a lighter one on each "and". The stick falls on the beat and rebounds up into the light "and", **down-up, down-up**, which is also the easiest way to play eighths for a long time.
+
+Today's groove puts that on the ride, with the kick moving a little from bar to bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-groove"
+text = "Four bars on the ride, the beats accented."
+
+[[step]]
+kind = "timed"
+exercise = "ride-groove"
+text = "Faster as you pass. Down-up, down-up."
+
+[[step]]
+kind = "perform"
+exercise = "ride-groove"
+text = "One take, the ride pinging clearly all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's the ride in eighths. Tomorrow you'll find its other voice, the **bell**.
+"""
+
+[[exercise]]
+id = "ride-quarters-eighths"
+tempo = 84
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, ride = "x.x.x.x. xxxxxxxx", snare = "..x...x. ..x...x.", kick = "x...x... x...x..." }
+check = { window = 100 }
+
+[[exercise]]
+id = "ride-groove"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 80, to = 92, step = 4 }
+kit = { steps = 8, ride = "XxXxXxXx XxXxXxXx XxXxXxXx XxXxXxXx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...x.x. x.x.x... x...x.xx" }
+check = { window = 80, accents = "written" }

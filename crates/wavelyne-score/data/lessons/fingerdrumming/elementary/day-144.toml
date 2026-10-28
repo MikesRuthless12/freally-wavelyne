@@ -1,0 +1,65 @@
+day = 144
+title = "A short song"
+minutes = 30
+gate = "short-song"
+
+[[step]]
+kind = "read"
+text = """
+Today everything joins up into a short song: a four-bar intro, an eight-bar verse, an eight-bar chorus and the ending. Twenty-one bars, about fifty seconds, with a fill into every section.
+
+Read the form before you play, the way a drummer reads a chart: intro four, verse eight, chorus eight, end. Then listen to where you are rather than staring at the sheet.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The signposts: the intro builds, and its snare crescendo leads to the verse's crash. A small snare fill in the verse's fourth bar; the fill growing down the toms in its eighth. The chorus crash; a small fill in the chorus's fourth bar; the chorus fill in its eighth; the crash to end.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "short-song"
+view = "top"
+text = "The whole song once through. Follow the form: intro four, verse eight, chorus eight, end."
+
+[[step]]
+kind = "timed"
+exercise = "short-song"
+reps = 2
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room once."
+
+[[step]]
+kind = "perform"
+exercise = "short-song"
+text = "One take, from the count-in to the final crash."
+
+[[step]]
+kind = "read"
+text = """
+That's a song, from count-in to final crash, with the drums shaping every part of it. Tomorrow, the tempo climbs.
+"""
+
+[[exercise]]
+id = "short-song"
+tempo = 100
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 92, to = 100, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick    = "x... x... x... x... | x... x... x... x... | x... .... x... .... | .... .... .... .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | .... .... .... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... .... | x... .... .... ...."
+snare   = ".... .... .... .... | .... .... .... .... | .... x... .... x... | gggg xxxx xxxx XXXX | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | gggg .... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = ".... .... .... .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... .... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ...."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... XXXX | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

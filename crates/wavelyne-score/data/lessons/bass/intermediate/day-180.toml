@@ -1,0 +1,68 @@
+day = 180
+title = "Final checkpoint, part two: the last song"
+minutes = 30
+checkpoint = true
+gate = "cp-final-slap"
+
+[[step]]
+kind = "read"
+text = """
+The last Day of the course. One warm-up, then a final slap song in **E** that brings the whole Intermediate section together in fifteen bars.
+"""
+
+[[step]]
+kind = "review"
+item = "day-176/slap-song-one"
+text = "Warm up: the open-E funk song."
+
+[[step]]
+kind = "break"
+text = "A proper rest before the song: put the bass down, stand, stretch, and breathe."
+
+[[step]]
+kind = "read"
+text = """
+The final song:
+
+- **Intro**: octaves with doubled thumbs on the open E.
+- **Verse**: the open-E funk, its two bars twice.
+- **Chorus**: octaves on A and B, and the chromatic run down into E.
+- **Bridge**: the triplet figure, plain and rolling.
+- **Outro**: the open-E funk once more, and a last accented E.
+
+Look it over on the sheet, then play it from start to finish without stopping.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-final-slap"
+view = "front"
+text = "Listen once, following the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "cp-final-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-final-slap"
+text = "The whole song, start to finish. Whatever happens, keep going."
+
+[[step]]
+kind = "read"
+text = """
+That's the course. On Day 1 you plucked four open strings with two fingers. Since then you've learned to lock in with the drums, to read the bass clef, to play roots, fifths, octaves, scales and arpeggios anywhere on the neck, to walk a jazz blues, to groove in rock, soul, funk, reggae, Latin, country, gospel and hip-hop, and now to slap and pop.
+
+Keep the habits that got you here: a little every day, slow before fast, the click as your drummer, and a line of your own whenever you can. And most of all, play with other people. A bass is made to hold a band together.
+"""
+
+[[exercise]]
+id = "cp-final-slap"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:0 e T, 2:2 e pop, 4:0 s T, 4:0 s T, 2:2 e pop, 4:0 e T, 2:2 e pop, 4:0 s T, 4:0 s T, 2:2 e pop | 4:0 e T, 2:2 e pop, 4:0 s T, 4:0 s T, 2:2 e pop, 4:0 e T, 2:2 e pop, 4:0 s T, 4:0 s T, 2:2 e pop | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop, 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop | 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop, 3:0 e T, 1:2 e pop, 3:0 s T, 3:0 s T, 1:2 e pop | 3:2 e T, 1:4 e pop, 3:2 s T, 3:2 s T, 1:4 e pop, 3:2 e T, 1:4 e pop, 3:2 s T, 3:2 s T, 1:4 e pop | 3:2 e T, 1:4 e pop, 3:2 e T, 1:4 e pop, 3:2 s T, 3:0 s T, 4:4 s T, 4:3 s T, 4:2 s T, 4:1 s T, 4:0 s x T, 4:1 s T | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:3 t H, 2:2 t pop, 3:0 t T, 3:2 t H, 2:2 t pop, 2:0 t pop, 4:3 t T, 4:2 t T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 q T >, r q, r h"
+check = { window = 80 }

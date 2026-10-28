@@ -1,0 +1,84 @@
+day = 96
+title = "Short against smooth"
+minutes = 25
+gate = "stacc-legato"
+
+[[step]]
+kind = "review"
+item = "day-095/accent-bass"
+text = "Warm up: accents in the left hand."
+
+[[step]]
+kind = "read"
+text = """
+Today the hands play with two different touches at once: one hand detached and bouncing, the other joined and singing. The page tells you which: staccato dots in one staff, slurs in the other.
+
+It feels strange at first, like patting your head and rubbing your tummy. Go slowly, and let each hand listen to its own touch.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stacc-legato"
+text = "Listen: the right hand short and light, the left hand smooth underneath."
+
+[[step]]
+kind = "try"
+exercise = "stacc-legato"
+text = "Right hand staccato, left hand legato. Slowly at first."
+
+[[step]]
+kind = "timed"
+exercise = "stacc-legato"
+text = "In time, each hand keeping its own touch."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands loosely."
+
+[[step]]
+kind = "try"
+exercise = "legato-stacc"
+text = "Swap: a smooth right-hand tune over a short, bouncing bass."
+
+[[step]]
+kind = "timed"
+exercise = "legato-stacc"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D. The look first."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "stacc-legato"
+tempo = 72
+meter = [4, 4]
+right = "F#4 q 3, A4 q 5, G4 q 4, E4 q 2 | F#4 q 3, D4 q 1, E4 h 2 | G4 q 4, F#4 q 3, E4 q 2, A4 q 5 | F#4 q 3, E4 q 2, D4 h 1"
+left = "(D3 h 5, F#3 h 3 | G3 h 2, A3 h 1) | (G3 h 2, F#3 h 3 | E3 h 4, D3 h 5)"
+check = { touch = { right = "staccato", left = "legato" } }
+
+[[exercise]]
+id = "legato-stacc"
+tempo = 72
+meter = [4, 4]
+right = "(D4 q 1, E4 q 2, F#4 q 3, G4 q 4 | A4 h 5, F#4 h 3) | (G4 q 4, F#4 q 3, E4 q 2, F#4 q 3 | D4 w 1)"
+left = "D3 q 5, A3 q 1, D3 q 5, A3 q 1 | D3 q 5, A3 q 1, D3 q 5, A3 q 1 | E3 q 4, A3 q 1, A2 q 5, A3 q 1 | D3 q 5, A3 q 1, D3 h 5"
+check = { touch = { right = "legato", left = "staccato" } }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 961 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 962 }
+check = { notes = 0.85, window = 100 }

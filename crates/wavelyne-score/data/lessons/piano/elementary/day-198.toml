@@ -1,0 +1,66 @@
+day = 198
+title = "The checkpoint's three pieces"
+minutes = 25
+gate = "g1-bourree"
+
+[[step]]
+kind = "review"
+item = "day-197/g1-g-two"
+text = "Warm up: G major two octaves."
+
+[[step]]
+kind = "read"
+text = """
+The checkpoint has three contrasting pieces, the way an exam does: one from the Baroque style, one lyrical, one of another kind.
+
+- **A: Bourrée in A minor** — lively, two clear voices, terraced.
+- **B: Danny Boy** — slow and singing, with the pedal changing with the harmony.
+- **C: Clockwork** — staccato over legato, crisp and even.
+
+Today, a run through each at checkpoint tempo, noting what needs work.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "g1-bourree"
+text = "A: the Bourrée."
+
+[[step]]
+kind = "perform"
+exercise = "g1-danny"
+text = "B: Danny Boy."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "g1-clockwork"
+text = "C: Clockwork."
+
+[[exercise]]
+id = "g1-bourree"
+tempo = 96
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 80, held = 0.85 }
+
+[[exercise]]
+id = "g1-danny"
+tempo = 66
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+rit = 2
+check = { window = 80, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "g1-clockwork"
+tempo = 92
+meter = [4, 4]
+right = "G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, G4 q 1 | A4 e 2, C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 e 2, B4 q 3 | D5 q 5, r q, G4 q 1, r q | G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | G4 q 1, r q, r h"
+left = "G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | A2 h 4, D3 h 1 | G2 h 5, D3 h 1 | G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | C3 h 2, D3 h 1 | G2 w 5"
+check = { window = 80, touch = { right = "staccato", left = "legato" } }

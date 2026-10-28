@@ -1,0 +1,74 @@
+day = 91
+title = "Review: the paradiddle"
+minutes = 25
+review = true
+gate = "week-paradiddle"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. The last week was the paradiddle's: in eighths and sixteenths, with its accents, mixed with singles and doubles, faster, and with the click stepping back. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/paradiddle-accents"
+text = "Accented paradiddles in eighths."
+
+[[step]]
+kind = "review"
+item = "day-086/paradiddle-gears"
+text = "Paradiddles, eighths into sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-087/para-singles"
+text = "Paradiddles and singles."
+
+[[step]]
+kind = "review"
+item = "day-088/paradiddle-bursts"
+text = "Paradiddle bursts."
+
+[[step]]
+kind = "review"
+item = "day-089/paradiddle-bar-two"
+text = "Paradiddles with the click every other bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars, mostly paradiddles on the snare: two bars in eighths, two in sixteenths, then a bar each of singles, paradiddles and doubles, a run of singles down the toms, and the crash.
+
+The click sounds only on beat one of every other bar. In the paradiddle bars the accents are your beat; in the others, count.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-paradiddle"
+view = "top"
+text = "Follow the pads and the sticking as it plays."
+
+[[step]]
+kind = "timed"
+exercise = "week-paradiddle"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-paradiddle"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "week-paradiddle"
+tempo = 80
+meter = [4, 4]
+click = "bar-two"
+fingers = "index"
+ladder = { from = 68, to = 80, step = 4 }
+pads = { steps = 16, snare = "X.x. x.x. X.x. x.x. | X.x. x.x. X.x. x.x. | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | xxxx xxxx xxxx xxxx | Xxxx Xxxx Xxxx Xxxx | xxxx xxxx xxxx xxxx | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "RL RR LR LL RL RR LR LL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRL RLRL RLRL RLRL RLRR LRLL RLRR LRLL RRLL RRLL RRLL RRLL RLRL RLRL RLRL RLRL R" }
+check = { window = 80, accents = "written" }

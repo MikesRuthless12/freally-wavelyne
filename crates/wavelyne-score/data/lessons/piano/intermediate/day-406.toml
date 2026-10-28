@@ -1,0 +1,45 @@
+day = 406
+title = "Review: D major and sixteenths"
+minutes = 25
+review = true
+gate = "sw-406"
+
+[[step]]
+kind = "read"
+text = "Review Day: the first week's work, a little apart from when you learned it — that gap is what makes it stick. Then a first take of the opening half of Spinning Wheel."
+
+[[step]]
+kind = "review"
+item = "day-403/d-two-ht-e"
+text = "D major in eighths, hands together."
+
+[[step]]
+kind = "review"
+item = "day-402/mixed-s"
+text = "Sixteenths mixed with eighths, on one key."
+
+[[step]]
+kind = "review"
+item = "day-405/sw-b-rh"
+text = "Spinning Wheel, bars 5–8, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "sw-406"
+text = "Spinning Wheel, bars 1–8, hands together and without stopping. A slip is no reason to stop: keep the wheel turning."
+
+[[step]]
+kind = "read"
+text = "Two questions as you think back over the take: were the sixteenths even, and did the left hand stay steady beneath them? Whatever the answers, they are next week's targets."
+
+[[exercise]]
+id = "sw-406"
+tempo = 54
+meter = [4, 4]
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5 | G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5"
+check = { window = 70 }

@@ -1,0 +1,78 @@
+day = 414
+title = "Two voices, two tunes"
+minutes = 25
+gate = "lm-a-rh"
+
+[[step]]
+kind = "review"
+item = "day-140/garden"
+text = "Warm up: the Garden Minuet, your first piece in two voices."
+
+[[step]]
+kind = "review"
+item = "day-412/bell"
+text = "Bell Tower."
+
+[[step]]
+kind = "read"
+text = """
+In the Garden Minuet the left hand already had a line of its own. Now the two voices become equal partners: each hand plays a real tune, and they take turns — when one holds a long note, the other moves. Music built like this is **counterpoint**, and it was everywhere around 1700.
+
+**Lamplight Minuet** is in D minor, in three, sixteen bars long. The first eight bars travel from D minor to F major. Today, the right hand's tune.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lm-a"
+text = "Listen to both tunes. Notice where one moves while the other holds."
+
+[[step]]
+kind = "try"
+exercise = "lm-a-rh"
+text = "Bars 1–8, right hand. The thumb shifts down to C♯ in bar 2 and up to F in bar 5."
+
+[[step]]
+kind = "timed"
+exercise = "lm-a-rh"
+text = "In time, up the ladder. Lean gently on the first beat of each bar, as dancers would."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "read"
+text = "Sing the tune quietly as you play it. Its phrases breathe at the end of bar 4 and bar 8 — let your hand lift a little there, the way a singer takes a breath."
+
+[[step]]
+kind = "timed"
+exercise = "lm-a-rh"
+text = "Once more, with the breaths."
+
+[[step]]
+kind = "perform"
+exercise = "read414"
+text = "Sight-reading in G minor: look for the B♭s and the F♯s before you begin."
+
+[[exercise]]
+id = "lm-a"
+tempo = 84
+meter = [3, 4]
+right = "A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1"
+left = "D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "lm-a-rh"
+tempo = 76
+meter = [3, 4]
+ladder = { from = 72, to = 96, step = 6 }
+right = "A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "read414"
+tempo = 66
+meter = [3, 4]
+read = { hand = "right", position = "Gm", bars = 8, lengths = ["q", "h", "e"], range = 7, seed = 4141 }
+check = { window = 90 }

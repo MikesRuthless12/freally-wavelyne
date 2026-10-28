@@ -1,0 +1,91 @@
+day = 20
+title = "Your first scale: A minor"
+minutes = 20
+gate = "a-minor-line"
+
+[[step]]
+kind = "review"
+item = "day-019/read-groove"
+text = "Warm up: yesterday's groove, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+A **scale** is the set of notes a song's lines are made from, in order, from one root to the next. Knowing a scale under your fingers means knowing which notes will sound right between the roots.
+
+The **A minor scale** uses only plain notes: **A B C D E F G A**. In the first position it lies on three strings with the same pattern on each: the **open string**, the **middle finger** at fret 2, the **little finger** at fret 3. On the G string it ends on A, fret 2.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Play it slowly and evenly, saying the note names. Notice the sound: minor scales are darker than major ones, and A minor is the home key of many rock, pop and folk songs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-minor-scale"
+view = "side"
+text = "A minor, up and down: open, middle, little finger on each string."
+
+[[step]]
+kind = "try"
+exercise = "a-minor-scale"
+text = "Wait mode: name each note as you play it."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-scale"
+text = "In time, even and steady."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now a line made from the scale. The chords step down: **Am, G, F, E**. On each, the line starts on the root and walks a few steps of the scale, so every note belongs to A minor. It's a sound you'll hear in flamenco, rock and film music alike.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-minor-line"
+view = "front"
+text = "Am, G, F, E, twice, walking the scale."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "a-minor-line"
+text = "One take: every note of A minor, every note on its beat."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 20: the A minor scale and a line made from it. Tomorrow is the third week's review, with a new minor groove.
+"""
+
+[[exercise]]
+id = "a-minor-scale"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 76, step = 4 }
+bass = "3:0 q, 3:2 q 2, 3:3 q 4, 2:0 q | 2:2 q 2, 2:3 q 4, 1:0 q, 1:2 q 2 | 1:2 q 2, 1:0 q, 2:3 q 4, 2:2 q 2 | 2:0 q, 3:3 q 4, 3:2 q 2, 3:0 q | 3:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "a-minor-line"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:0 q, 3:2 q 2, 3:3 q 4, 3:2 q 2 | 4:3 q 4, 3:0 q, 3:2 q 2, 3:0 q | 4:1 q 1, 4:3 q 4, 3:0 q, 4:3 q 4 | 4:0 q, 4:1 q 1, 4:3 q 4, 4:0 q | 3:0 q, 3:2 q 2, 3:3 q 4, 3:2 q 2 | 4:3 q 4, 3:0 q, 3:2 q 2, 3:0 q | 4:1 q 1, 4:3 q 4, 3:0 q, 4:3 q 4 | 4:0 h, 4:0 h | 3:0 w"
+check = { window = 150 }

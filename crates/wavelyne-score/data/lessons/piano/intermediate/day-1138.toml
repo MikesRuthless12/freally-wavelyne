@@ -1,0 +1,45 @@
+day = 1138
+title = "Quick study"
+minutes = 25
+gate = "qs1138"
+
+[[step]]
+kind = "read"
+text = """
+**Quick study**: learning a short new piece in one sitting. Here is one in B♭ — eight bars, a melody over half-note chords. Spend a minute looking before you play: the key, the time, the shape of the melody, any bars that repeat a pattern. Then one slow try, then in time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "qs1138"
+text = "One slow try."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "qs1138"
+text = "In time, with the pedal changing at each left-hand chord."
+
+[[step]]
+kind = "perform"
+exercise = "read1138"
+text = "And a sight-reading in G minor, in three."
+
+[[exercise]]
+id = "qs1138"
+tempo = 72
+meter = [4, 4]
+rit = 1
+right = "F5 q, D5 q, Bb4 q, D5 q | Eb5 h, C5 h | D5 q, F5 q, Bb5 q, A5 q | G5 h, F5 h | Eb5 q, G5 q, C5 q, Eb5 q | D5 q, F5 q, Bb4 q, D5 q | C5 q, Eb5 q, A4 q, C5 q | Bb4 w"
+left = "Bb2+F3 w | C3+G3 h, F3+A3 h | Bb2+F3 h, D3+F3 h | Eb3+G3 h, D3+F3 h | C3+G3 w | Bb2+F3 w | F2+Eb3 w | Bb2+F3 w"
+check = { window = 70, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "read1138"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 11381, marks = true }
+check = { window = 90 }

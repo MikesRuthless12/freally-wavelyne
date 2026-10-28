@@ -1,0 +1,65 @@
+day = 118
+title = "Reading music that moves"
+minutes = 25
+gate = "sight-move"
+
+[[step]]
+kind = "review"
+item = "day-117/harp"
+text = "Warm up: Harp Song."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading now includes shifts. In your look first, find the moments the hand must move — a high or low note outside the five, a rest, a long note before a jump — and plan the fingering for the first note after each one.
+
+Then a run of the arpeggios you know, to keep them fresh.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-move"
+text = "Six bars in G, right hand, with at least one shift."
+
+[[step]]
+kind = "try"
+exercise = "sight-move-lh"
+text = "Six bars in C, left hand."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "review"
+item = "day-115/arp-f-rh"
+text = "The F major arpeggio."
+
+[[step]]
+kind = "review"
+item = "day-114/arp-am-lh"
+text = "The A minor arpeggio, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "sight-move-2"
+text = "A performance take: new music, keep going."
+
+[[exercise]]
+id = "sight-move"
+tempo = 60
+read = { hand = "right", position = "G", bars = 6, lengths = ["q", "h", "e"], range = 9, seed = 1181 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-move-lh"
+tempo = 60
+read = { hand = "left", position = "C", bars = 6, lengths = ["q", "h"], range = 8, seed = 1182 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-move-2"
+tempo = 60
+meter = [3, 4]
+read = { hand = "right", position = "F", bars = 6, lengths = ["q", "h", "h."], range = 8, seed = 1183 }
+check = { window = 100 }

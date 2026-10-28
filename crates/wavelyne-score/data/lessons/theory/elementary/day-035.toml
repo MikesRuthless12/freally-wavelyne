@@ -1,0 +1,61 @@
+day = 35
+title = "Review: sevenths, sus and the blues"
+minutes = 25
+review = true
+gate = "review-35"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought seventh chords of every kind, shell voicings, sus chords and added notes, and the 12-bar blues. Each comes back once; then the two-five-one in a new key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-029/seven-stack"
+text = "All four notes of the 57."
+
+[[step]]
+kind = "review"
+item = "day-030/two-five-one-g"
+text = "The two-five-one in G."
+
+[[step]]
+kind = "review"
+item = "day-031/maj7-groove"
+text = "The major-seven groove."
+
+[[step]]
+kind = "review"
+item = "day-032/shells"
+text = "Shell voicings."
+
+[[step]]
+kind = "review"
+item = "day-034/blues-twelve"
+text = "The 12-bar blues in C."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new key."
+
+[[step]]
+kind = "read"
+text = """
+B♭ major, a favourite key of horn players. 2-7 is C minor seven, 57 is F seven, 1 is B♭, 6-7 is G minor seven.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-35"
+text = "In B♭: 2-7 57 1 6-7, then 2-7 57 1 1."
+
+[[step]]
+kind = "timed"
+exercise = "review-35"
+text = "In time. Keep the voicings close and let the sevenths fall into the next chord."
+
+[[exercise]]
+id = "review-35"
+tempo = 72
+chords = { key = "Bb", numbers = "2-7 57 1 6-7 2-7 57 1 1", hand = "left", pattern = "blocked" }

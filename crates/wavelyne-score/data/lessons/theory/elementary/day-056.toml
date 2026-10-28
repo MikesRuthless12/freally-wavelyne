@@ -1,0 +1,61 @@
+day = 56
+title = "Review: the modes"
+minutes = 25
+review = true
+gate = "review-56"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: a week of modes. Dorian's bright 6, Mixolydian's flat 7, Lydian's raised 4, Phrygian's flat 2, and the Locrian that never settles. Each comes back once; then one short new exercise to hear the home move.
+"""
+
+[[step]]
+kind = "review"
+item = "day-050/drone-c-a"
+text = "Same notes over two floors: C, then A."
+
+[[step]]
+kind = "review"
+item = "day-051/dorian-scale"
+text = "D Dorian."
+
+[[step]]
+kind = "review"
+item = "day-052/mixo-hear"
+text = "D Mixolydian: 1 ♭7 4 1."
+
+[[step]]
+kind = "review"
+item = "day-053/lydian-scale"
+text = "F Lydian."
+
+[[step]]
+kind = "review"
+item = "day-054/phrygian-chords"
+text = "E Phrygian in chords."
+
+[[step]]
+kind = "break"
+text = "A short rest before the last exercise."
+
+[[step]]
+kind = "read"
+text = """
+Two modes, side by side, on the same white keys. **6- 4** rocks between A minor and F: A **Aeolian**, the natural minor. **2- 5** rocks between D minor and G: D **Dorian**. Only the home has moved, and the B in the G chord gives Dorian its lift.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-56"
+text = "Four bars of A Aeolian (6- 4 6- 4), then four of D Dorian (2- 5 2- 5), all charted in C. Feel the home move."
+
+[[step]]
+kind = "timed"
+exercise = "review-56"
+text = "In time. Same keys, two moods."
+
+[[exercise]]
+id = "review-56"
+tempo = 84
+chords = { key = "C", numbers = "6- 4 6- 4 2- 5 2- 5", hand = "left", pattern = "blocked" }

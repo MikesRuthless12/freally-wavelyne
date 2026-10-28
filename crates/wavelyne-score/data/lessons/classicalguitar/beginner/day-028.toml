@@ -1,0 +1,78 @@
+day = 28
+title = "Review: two voices"
+minutes = 25
+review = true
+gate = "lantern-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the thumb came back under the melody: pinches, bass and melody taking turns, a ringing bass, forte and piano, and the melody in front. Today each comes back once, then a short new piece in two voices.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/pinch-melody"
+text = "The pinch on every first beat."
+
+[[step]]
+kind = "review"
+item = "day-023/thumb-song"
+text = "The song for thumb and fingers."
+
+[[step]]
+kind = "review"
+item = "day-024/andantino"
+text = "Andantino, over a ringing bass."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake both hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-025/echo-song"
+text = "The echo: forte, then piano."
+
+[[step]]
+kind = "review"
+item = "day-026/melody-on-top"
+text = "The melody in front of the bass."
+
+[[step]]
+kind = "review"
+item = "day-027/valley-song"
+text = "Valley Song."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Lantern Song**, eight bars of our own in **E minor**: the low E string is its home bass, and it ends on it. The melody begins on the open G and climbs through the open strings, the way a lantern's light climbs a wall.
+
+Play it gently, the melody singing above a soft bass.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lantern-song"
+view = "front"
+text = "Listen once and follow both parts on the staff."
+
+[[step]]
+kind = "timed"
+exercise = "lantern-song"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "lantern-song"
+text = "One take, start to finish, without stopping."
+
+[[exercise]]
+id = "lantern-song"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 68, step = 4 }
+right = "E2+G3 q, B3 q, E4 q, B3 q | A2+C4 q, B3 q, A3 h | D3+A3 q, B3 q, C4 q, D4 q | E2+B3 w | E2+E4 q, D4 q, B3 q, G3 q | A2+A3 q, B3 q, C4 h | D3+D4 q, C4 q, B3 q, A3 q | E2+G3 w"
+check = { window = 120 }

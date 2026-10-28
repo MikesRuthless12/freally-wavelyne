@@ -1,0 +1,53 @@
+day = 104
+title = "One word changes"
+minutes = 30
+gate = "verse-three"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a calendar with one day circled. The pen's pressure, the days crossed off before it, the blank ones after, where the calendar hangs."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A refrain can change once, at the very end, and the change can carry the whole ending.
+
+Keep every word but one. *Keep the change* becomes *kept the change*, and a plea becomes a fact: it happened, and it's over. The listener recognises the refrain at once, so the one word that moved is the one they hear.
+
+Which word you change decides what the ending says. Change the verb and time moves (*keep*, *kept*). Change a pronoun and the person moves (*your*, *my*). Change a small word and everything tilts (*the*, *no*).
+"""
+
+[[step]]
+kind = "make"
+id = "verse-three"
+tool = "lyrics"
+minutes = 14
+start = { style = "pop-2020s", seed = 101, song = true }
+text = "Open Lyric eleven, duplicate a Verse for a third, and delete every section that is not a Verse. Write verse 3 to the third meaning and change one word of its refrain; the first two refrains stay word for word."
+targets = ["sections:3", "grade:refrain", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Look at a calendar or a clock for a moment, then close your eyes and count ten slow breaths."
+
+[[step]]
+kind = "read"
+text = "Play the three Verses straight through and listen for the changed word. It should arrive like a missing stair at night: small, and impossible to miss."
+
+[[step]]
+kind = "make"
+id = "which-word"
+tool = "lyrics"
+text = "Try two other single-word changes in the last refrain, saving a version of each. Keep the one that says the ending you mean."
+targets = ["grade:refrain", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Three verses*. One line: the word you changed, and what the ending says because of it."
+targets = ["words:12"]

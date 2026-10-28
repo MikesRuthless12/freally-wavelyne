@@ -1,0 +1,66 @@
+day = 326
+title = "Gavotte in D"
+minutes = 25
+gate = "gavotte-rh"
+
+[[step]]
+kind = "review"
+item = "day-325/trill"
+text = "Warm up: short trills."
+
+[[step]]
+kind = "read"
+text = """
+A **gavotte** is a French court dance in four, and it always starts in the middle of a bar — two beats of upbeat. **Gavotte in D** has two voices again, and three ornaments: a mordent in bar 1, a turn in bar 4, and a short trill on E at the cadence in bar 7.
+
+Today the right hand, first plain, then with its ornaments.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gavotte"
+
+[[step]]
+kind = "try"
+exercise = "gavotte-plain"
+text = "The right hand, plain."
+
+[[step]]
+kind = "try"
+exercise = "gavotte-rh"
+text = "With its ornaments."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "gavotte-rh"
+text = "With ornaments, in time."
+
+[[exercise]]
+id = "gavotte-plain"
+tempo = 80
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 h 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 q 3, E4 q 2 | D4 h 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "gavotte-rh"
+tempo = 72
+meter = [4, 4]
+pickup = 2
+ladder = { from = 66, to = 92, step = 6 }
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "gavotte"
+tempo = 92
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }

@@ -1,0 +1,81 @@
+day = 789
+title = "Scales at ♩ = 92"
+minutes = 25
+gate = "sc789-d"
+
+[[step]]
+kind = "review"
+item = "day-788/kite788-a"
+text = "Warm up: the sonatina's opening, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Over the coming weeks, scales climb to ♩ = 92 and then ♩ = 100 in eighths — fast enough that a scale starts to sound like a run in a piece. Today: D and A major, the sonatina's two keys, then E flat major and C sharp minor.
+
+At this speed, think in groups rather than single notes: one impulse for each group between thumb crossings. And keep the shoulders down — speed comes from loose fingers, never from tight arms.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sc789-d"
+text = "D major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc789-a"
+text = "A major, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break. Let your arms hang."
+
+[[step]]
+kind = "timed"
+exercise = "sc789-eb"
+text = "E flat major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc789-csm"
+text = "C sharp harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "d7-789"
+text = "The D seventh arpeggio, left hand — the dominant that leads to G."
+
+[[exercise]]
+id = "sc789-d"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc789-a"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc789-eb"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc789-csm"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-789"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "left", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }

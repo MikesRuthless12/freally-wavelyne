@@ -1,0 +1,111 @@
+day = 15
+title = "The octave"
+minutes = 20
+gate = "octave-groove"
+
+[[step]]
+kind = "review"
+item = "day-014/week-two-song"
+text = "Warm up with the week-two song: eighths on the root, the fifth at the end of each bar."
+
+[[step]]
+kind = "read"
+text = """
+An **octave** is the same note, higher: the next E above E, the next A above A. On the bass it has a shape as easy as the fifth's: **two strings up, two frets up**.
+
+From the open E, the octave is the D string's fret 2. From the open A, it is the G string's fret 2. Same letter, same name on the staff, an octave apart: E on the ledger line below the staff, and E in the third space.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The octave skips a string, and the skipped string must stay quiet. The plucking finger jumps over it, and the **thumb** and the rest stroke look after the strings below. On a fretted root, let the **index** lie a little flat, so its underside touches the string between and keeps it still.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "octave-open"
+view = "side"
+text = "E and its octave, A and its octave: two strings up, fret 2."
+
+[[step]]
+kind = "timed"
+exercise = "octave-open"
+text = "In time. Listen for the string you skip: it should stay silent."
+
+[[step]]
+kind = "read"
+text = """
+From a fretted root the shape is the same: the index on the root, the little finger two strings up and two frets higher. **G** at the E string's fret 3 has its octave at the D string's fret 5; **C** at the A string's fret 3 has its octave at the G string's fret 5; **F** at the E string's fret 1 has its octave at the D string's fret 3.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "octave-shape"
+view = "side"
+text = "The octave shape on G, C and F."
+
+[[step]]
+kind = "try"
+exercise = "octave-shape"
+text = "Wait mode: the hand moves back to the first position for F."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+Octaves in eighth notes, root and octave taking turns, are the sound of disco and dance-pop bass. Keep the fretting hand in one shape and let the plucking hand rock between the two strings, i on one, m on the other.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "octave-groove"
+view = "front"
+text = "Four bars of octaves in eighths: G, C, F and G."
+
+[[step]]
+kind = "timed"
+exercise = "octave-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "octave-groove"
+text = "One take: octaves bouncing, the skipped strings silent."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 15: the octave and its shape. Tomorrow, root, fifth and octave together, the three notes that outline every chord's frame.
+"""
+
+[[exercise]]
+id = "octave-open"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 h, 2:2 h 2 | 3:0 h, 1:2 h 2 | 4:0 q, 2:2 q 2, 4:0 q, 2:2 q 2 | 3:0 q, 1:2 q 2, 3:0 q, 1:2 q 2 | 4:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "octave-shape"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:3 q 1, 2:5 q 4, 4:3 q 1, 2:5 q 4 | 3:3 q 1, 1:5 q 4, 3:3 q 1, 1:5 q 4 | 4:1 q 1, 2:3 q 4, 4:1 q 1, 2:3 q 4 | 4:3 q 1, 2:5 q 4, 4:3 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "octave-groove"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 80, step = 4 }
+bass = "4:3 e 1, 2:5 e 4, 4:3 e 1, 2:5 e 4, 4:3 e 1, 2:5 e 4, 4:3 e 1, 2:5 e 4 | 3:3 e 1, 1:5 e 4, 3:3 e 1, 1:5 e 4, 3:3 e 1, 1:5 e 4, 3:3 e 1, 1:5 e 4 | 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4 | 4:3 e 1, 2:5 e 4, 4:3 e 1, 2:5 e 4, 4:3 h 1"
+check = { window = 150 }

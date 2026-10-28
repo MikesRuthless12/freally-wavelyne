@@ -1,0 +1,81 @@
+day = 122
+title = "C sharp in D minor"
+minutes = 25
+gate = "c-sharp-read"
+
+[[step]]
+kind = "review"
+item = "day-065/harmonic-a"
+text = "Warm up: A minor with its G♯, from Day 65."
+
+[[step]]
+kind = "read"
+text = """
+Just as A minor borrows G♯, D minor borrows **C♯** — the note one step below home, raised to pull up to D. It's always an accidental, never in the key signature. Listen for it in the scale.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "harmonic-d"
+memory = true
+text = "The harmonic minor scale of D. Hear the wide step from B♭ to C♯, and how C♯ leans on D."
+
+[[step]]
+kind = "try"
+exercise = "harmonic-d"
+text = "Your turn, right hand: B♭ from the key signature, C♯ from the accidental."
+
+[[step]]
+kind = "read"
+text = """
+C♯ also turns the chord on A into **A major** — A, C♯, E — the chord that leads home in D minor. In the bass you'll often see it just before the last bar. A ♯ on the middle note of an A snowman: that's your cue.
+"""
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "c-sharp-read"
+text = "Eight bars in D minor. In your look, find each C♯ — in both hands — and where its bar ends."
+
+[[step]]
+kind = "timed"
+exercise = "c-sharp-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "harmonic-d"
+tempo = 66
+scale = { key = "D", mode = "harmonic-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "c-sharp-read"
+tempo = 72
+meter = [4, 4]
+right = "D4 q, E4 q, F4 q, A4 q | G4 q, F4 q, E4 q, C#4 q | D4 q, F4 q, E4 q, D4 q | E4 w | F4 q, G4 e, A4 e, Bb4 q, A4 q | G4 q, F4 q, E4 h | F4 q, E4 q, C#4 q, E4 q | D4 w"
+left = "D3+F3+A3 w 5+3+1 | A2+C#3+E3 w 5+3+1 | D3+F3+A3 w 5+3+1 | A2+C#3+E3 w 5+3+1 | D3+F3+A3 h 5+3+1, G2+Bb2+D3 h 5+3+1 | Bb2+D3+G3 h 5+3+1, A2+C#3+E3 h 5+3+1 | A2+C#3+E3 w 5+3+1 | D3+F3+A3 w 5+3+1"
+check = { balance = 5, spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 1221 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 1222 }
+check = { notes = 0.85 }

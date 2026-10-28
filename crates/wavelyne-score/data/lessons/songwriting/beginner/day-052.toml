@@ -1,0 +1,53 @@
+day = 52
+title = "The energy curve"
+minutes = 30
+gate = "curve"
+
+[[step]]
+kind = "read"
+text = """
+Read a song's sections left to right and their energy rises and falls. A common pop shape climbs: the first verse lowest, the first chorus a lift, the second verse a little higher than the first, the bridge a drop, and the last chorus the highest point of all.
+
+The energy reading on each section (1 to 5) shows you the curve your song actually has. Parts switched off and on are the quickest way to reshape it.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Plan song 1's curve: a line per section, with the energy you want it to have, 1 to 5."
+minutes = 4
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "curve"
+tool = "song"
+text = "Make song 1's sections match your plan by switching parts off and on, section by section. Check looks for the chorus above both the verse and the bridge, and a part that drops out and returns."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["energy:hook:verse", "energy:hook:bridge", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Stand, take three slow breaths, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+The last chorus is often the fullest moment in the song: every part playing. If it sounds the same as the first chorus, the song arrives at its end without a final lift.
+"""
+
+[[step]]
+kind = "make"
+id = "curve-2"
+tool = "song"
+text = "Make the last chorus the fullest section: every part on. Play from the bridge to the end."
+targets = ["energy:hook:bridge"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – curve'. One line: the energy numbers of your sections, in order."
+targets = ["items:1"]

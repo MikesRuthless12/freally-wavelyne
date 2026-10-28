@@ -1,0 +1,57 @@
+day = 1077
+title = "Before the concert"
+minutes = 20
+gate = "no1077"
+
+[[step]]
+kind = "read"
+text = "Two Days of concert ahead. Keep today light: three of the concert pieces, slowly and with enjoyment. Stop while it still feels good."
+
+[[step]]
+kind = "try"
+exercise = "es1077"
+text = "Evening Song, slower than usual."
+
+[[step]]
+kind = "try"
+exercise = "no1077"
+text = "Still Water, slower than usual."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "aw1077"
+text = "Autumn Waltz, gently."
+
+[[exercise]]
+id = "es1077"
+tempo = 58
+meter = [4, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { balance = 10, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "no1077"
+tempo = 54
+meter = [12, 8]
+rit = 2
+breathe = [4, 8]
+right = "F5 q., Ab5 q, F5 e, Db5 h. | Db5 q., Gb5 q, Bb5 e, Ab5 q., Gb5 q. | F5 q., Gb5 e, F5 e, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, C5 q. | Db5 h., Ab4 q., Db5 e, Eb5 e, F5 e | F5 q., Ab5 q, F5 e, Bb5 q., Ab5 q. | Bb5 q, Ab5 e, Gb5 q, F5 e, Eb5 q., C5 q. | Ab5 q., C6 q, Ab5 e, F5 q., Db5 q. | Gb5 q., F5 q, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, Ab5 q. | Ab5 q., F5 q, Db5 e, Bb4 q., Db5 q. | Gb5 q., F5 q, Eb5 e, C5 q., Eb5 q. | F5 s, Gb5 s, F5 s, E5 s, F5 e, Eb5 q., Db5 h. | Db5 w."
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | F2 e, C3 e, Ab3 e, C3 e, F3 e, C3 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Eb3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2+Ab2+Db3 w."
+check = { balance = 10, dynamics = "swell" }
+
+[[exercise]]
+id = "aw1077"
+tempo = 104
+meter = [3, 4]
+rit = 2
+breathe = [8]
+chords = { key = "B", mode = "minor", progression = "i iv V7 i VI iv V7 i III iv III V7 i iv V7 i", hand = "left", pattern = "waltz" }
+right = "F#5 h, D5 q | E5 q., G5 e, B4 q | A#4 h, C#5 q | B4 h, F#4 q | G4 q., A4 e, B4 q | E5 h, D5 q | C#5 q, E5 q, A#4 q | B4 h, A4 q | D5 q., E5 e, F#5 q | G5 h, E5 q | F#5 q., E5 e, D5 q | C#5 h, F#5 q | D5 q., C#5 e, B4 q | G5 h, E5 q | F#5 q, E5 q, A#4 q | B4 h."
+check = { balance = 8 }

@@ -1,0 +1,87 @@
+day = 174
+title = "Fingers in the verse, slap in the chorus"
+minutes = 30
+gate = "chorus-slap"
+
+[[step]]
+kind = "review"
+item = "day-173/latin-slap"
+text = "Warm up: the Latin funk slap."
+
+[[step]]
+kind = "read"
+text = """
+Many songs don't stay in one technique. The bass plays **fingerstyle** in the verse, warm and supportive under the voice, and then **slaps** the chorus, so the song lifts. Switching cleanly is a skill of its own: the plucking hand changes its position and its motion in a single beat.
+
+The verse, fingerstyle, in **E minor**: **Em, Em, C, D**, twice, eighths and a ghost, each bar leading into the next. The stage plays it on the Pluck Bass.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "verse-fingers"
+view = "front"
+text = "The verse, fingerstyle."
+
+[[step]]
+kind = "timed"
+exercise = "verse-fingers"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+The chorus, slapped, on the Slap Bass: **Em, C, D, Em**, twice, the octave shape with doubled thumbs from Day 156. E at the A string's fret 7, C at the E string's fret 8, D at fret 10.
+
+Then play them one after the other, as the song does: verse, then straight into the chorus. Move the plucking hand from over the pickups to the end of the neck during the last beat of the verse.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chorus-slap"
+view = "front"
+text = "The chorus, slapped."
+
+[[step]]
+kind = "timed"
+exercise = "chorus-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "verse-fingers"
+text = "The song: first the verse, fingerstyle…"
+
+[[step]]
+kind = "perform"
+exercise = "chorus-slap"
+text = "…then the chorus, slapped. Make the lift felt."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 174: fingers and slap in one song. Tomorrow is the review Day for the fourth slap week.
+"""
+
+[[exercise]]
+id = "verse-fingers"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 104, step = 4 }
+bass = "3:7 e, 3:7 s x, 3:7 s, 2:9 e, 3:7 e, 1:7 e, 2:9 e, 3:10 e, 3:9 e | 3:7 e, 3:7 s x, 3:7 s, 2:9 e, 3:7 e, 1:7 e, 2:9 e, 3:10 e, 3:9 e | 4:8 e, 4:8 s x, 4:8 s, 3:10 e, 4:8 e, 2:10 e, 3:10 e, 3:7 e, 4:10 e | 4:10 e, 4:10 s x, 4:10 s, 3:9 e, 4:10 e, 2:7 e, 3:9 e, 3:5 e, 3:6 e | 3:7 e, 3:7 s x, 3:7 s, 2:9 e, 3:7 e, 1:7 e, 2:9 e, 3:10 e, 3:9 e | 3:7 e, 3:7 s x, 3:7 s, 2:9 e, 3:7 e, 1:7 e, 2:9 e, 3:10 e, 3:9 e | 4:8 e, 4:8 s x, 4:8 s, 3:10 e, 4:8 e, 2:10 e, 3:10 e, 3:7 e, 4:10 e | 4:10 e, 4:10 s x, 4:10 s, 3:9 e, 4:10 e, 2:7 e, 3:9 e, 3:5 e, 3:6 e | 3:7 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "chorus-slap"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 80, to = 104, step = 4 }
+bass = "3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop | 4:8 e 1 T, 2:10 e 4 pop, 4:8 s 1 T, 4:8 s 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:8 s 1 T, 4:8 s 1 T, 2:10 e 4 pop | 4:10 e 1 T, 2:12 e 4 pop, 4:10 s 1 T, 4:10 s 1 T, 2:12 e 4 pop, 4:10 e 1 T, 2:12 e 4 pop, 4:10 s 1 T, 4:10 s 1 T, 2:12 e 4 pop | 3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop | 3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop | 4:8 e 1 T, 2:10 e 4 pop, 4:8 s 1 T, 4:8 s 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:8 s 1 T, 4:8 s 1 T, 2:10 e 4 pop | 4:10 e 1 T, 2:12 e 4 pop, 4:10 s 1 T, 4:10 s 1 T, 2:12 e 4 pop, 4:10 e 1 T, 2:12 e 4 pop, 4:10 s 1 T, 4:10 s 1 T, 2:12 e 4 pop | 3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:7 s 1 T, 3:7 s 1 T, 1:9 e 4 pop | 3:7 w 1 T"
+check = { window = 80 }

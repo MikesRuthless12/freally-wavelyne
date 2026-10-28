@@ -1,0 +1,91 @@
+day = 6
+title = "Two layouts"
+minutes = 25
+gate = "basic-layouts"
+
+[[step]]
+kind = "review"
+item = "day-005/basic-beat"
+text = "Warm up with the basic beat."
+
+[[step]]
+kind = "read"
+text = """
+Which drum each pad plays is set by the **layout**, and there are two. Open the **Drums** tab: the *Layout* list there shows which one is in use, and changing it changes the pads on the stage straight away.
+
+**Default** climbs a drum a pad from the bottom-left, in the order most pad controllers send out of the box: the kick, the side stick, the snare and the clap along the bottom row, the closed hat on the second row, the open hat on the third, and the crash and the ride along the top.
+"""
+
+[[step]]
+kind = "read"
+text = """
+**Performance** is built for two hands, and it's mirrored. The kick sits on the two middle pads of the bottom row, under both thumbs; the snare on the two middle pads above it; the closed hat on the two middle pads above that, with an open hat at each end. The crash and the ride take the top corners with two toms between them, two more toms sit at the ends of the bottom row, and the clap and the side stick at the ends of the snare's row.
+
+Every lesson plays the same in either layout, and the hands on the stage always follow the one in use. If your own controller's pads send different notes, *Learn* in the Drums tab teaches the app which pad is which.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pad-tour"
+view = "top"
+text = "A tour of the pads you know, one a beat: kick, snare, hat, and the crash to finish."
+
+[[step]]
+kind = "try"
+exercise = "pad-tour"
+text = "Wait mode: find each pad as it lights."
+
+[[step]]
+kind = "timed"
+exercise = "basic-layouts"
+text = "The basic beat, in the layout you're on now."
+
+[[step]]
+kind = "break"
+text = "Open the Drums tab and switch the Layout to the other one. Then shake your hands out and come back."
+
+[[step]]
+kind = "try"
+exercise = "pad-tour"
+text = "The same tour in the other layout. Notice where each drum has moved."
+
+[[step]]
+kind = "timed"
+exercise = "basic-layouts"
+text = "The basic beat again, on the new pads. The hands on the stage show where each finger goes."
+
+[[step]]
+kind = "read"
+text = """
+Which felt better? Performance gives each hand its own kick, snare and hat close by; Default matches what most pad controllers send without any setting up. Both are right. Choose one and stay with it for a while, so your fingers learn where things are without looking.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "basic-layouts"
+text = "One take in the layout you've chosen."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 6: two layouts, and how to tell which one you're on. Tomorrow is your first review Day.
+"""
+
+[[exercise]]
+id = "pad-tour"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 4, kick = "x... x...", snare = ".x.x .x..", hat = "..x. ..x.", crash = ".... ...x" }
+check = { window = 150 }
+
+[[exercise]]
+id = "basic-layouts"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 68, to = 80, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R" }
+check = { window = 120 }

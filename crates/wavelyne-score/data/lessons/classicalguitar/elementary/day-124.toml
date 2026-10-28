@@ -1,0 +1,76 @@
+day = 124
+title = "A study for both strokes, in E minor"
+minutes = 30
+gate = "two-strokes"
+
+[[step]]
+kind = "review"
+item = "day-123/cresc-line"
+text = "Warm up: the crescendo line."
+
+[[step]]
+kind = "read"
+text = """
+Your fourth study puts the right hand's two strokes side by side. It's in **E minor**, in 3/4, sixteen bars in three parts.
+
+- Bars **1–4**: on each "one" a bass pinched with a melody note, then the melody runs on alone in eighths, **free strokes, i and m alternating**.
+- Bars **5–12**: the arpeggio pattern **p+a, i, m, i, m, i**, the top note a **rest stroke** with a, the rest free and soft. The top line climbs slowly: E, E, F♯, G, G, E, F♯, F♯.
+- Bars **13–16**: the opening again, and a full E minor to end.
+"""
+
+[[step]]
+kind = "read"
+text = """
+One new note: **D♯**, on the second string at the 4th fret, with the 4th finger, in bars three and fifteen over B7. It's the note that leads up to E.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "d-sharp"
+text = "The B7 bar alone: F♯, E, D♯, E, F♯. The 4th finger arched."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar and stretch your left hand's fingers gently."
+
+[[step]]
+kind = "watch"
+exercise = "two-strokes"
+view = "front"
+text = "The whole study: free strokes, then the rest-stroke melody, then free again."
+
+[[step]]
+kind = "try"
+exercise = "two-strokes"
+text = "In Wait mode, thinking of each part's stroke."
+
+[[step]]
+kind = "timed"
+exercise = "two-strokes"
+text = "With the click on “one”, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "two-strokes"
+text = "One take, each part in its own stroke."
+
+[[exercise]]
+id = "d-sharp"
+tempo = 66
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+tab = "5:2+1:2 q, 1:0 e, 2:4 e, 1:0 e, 1:2 e | 6:0+1:0 h. | 5:2+1:2 q, 1:0 e, 2:4 e, 1:0 e, 1:2 e | 6:0+1:0 h."
+check = { window = 100 }
+
+[[exercise]]
+id = "two-strokes"
+tempo = 80
+meter = [3, 4]
+click = "one"
+picking = "fingers"
+key = "Em"
+ladder = { from = 64, to = 80, step = 4 }
+tab = "6:0+1:0 q p+a, 1:2 e i free, 1:3 e m free, 1:2 e i free, 1:0 e m free | 5:0+2:1 q p+m, 2:0 e i free, 2:1 e m free, 2:3 e i free, 2:1 e m free | 5:2+1:2 q p+a, 1:0 e i free, 2:4 e m free, 1:0 e i free, 1:2 e m free | 6:0+1:0 h. p+a | 5:3+1:0 e p+a rest, 3:0 e i free, 2:1 e m free, 3:0 e i free, 2:1 e m free, 3:0 e i free | 5:0+1:0 e p+a rest, 3:2 e i free, 2:1 e m free, 3:2 e i free, 2:1 e m free, 3:2 e i free | 5:2+1:2 e p+a rest, 3:2 e i free, 2:0 e m free, 3:2 e i free, 2:0 e m free, 3:2 e i free | 6:0+1:3 e p+a rest, 3:0 e i free, 2:0 e m free, 3:0 e i free, 2:0 e m free, 3:0 e i free | 5:3+1:3 e p+a rest, 3:0 e i free, 2:1 e m free, 3:0 e i free, 2:1 e m free, 3:0 e i free | 5:0+1:0 e p+a rest, 3:2 e i free, 2:1 e m free, 3:2 e i free, 2:1 e m free, 3:2 e i free | 5:2+1:2 e p+a rest, 3:2 e i free, 2:0 e m free, 3:2 e i free, 2:0 e m free, 3:2 e i free | 5:2+1:2 e p+a rest, 3:2 e i free, 2:0 e m free, 3:2 e i free, 2:0 e m free, 3:2 e i free | 6:0+1:0 q p+a, 1:2 e i free, 1:3 e m free, 1:2 e i free, 1:0 e m free | 5:0+2:1 q p+m, 2:0 e i free, 2:1 e m free, 2:3 e i free, 2:1 e m free | 5:2+1:2 q p+a, 1:0 e i free, 2:4 e m free, 1:0 e i free, 1:2 e m free | 6:0+5:2+4:2+3:0+2:0+1:0 h."
+check = { window = 100 }

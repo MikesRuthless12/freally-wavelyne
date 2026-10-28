@@ -1,0 +1,54 @@
+day = 674
+title = "Silent Night in two keys, and the jig"
+minutes = 25
+gate = "jig-perf674"
+
+[[step]]
+kind = "review"
+item = "day-673/barc-drop673"
+text = "Warm up: the Barcarolle."
+
+[[step]]
+kind = "perform"
+exercise = "silent-e674"
+text = "Silent Night in E."
+
+[[step]]
+kind = "perform"
+exercise = "silent-ab674"
+text = "Silent Night in A♭: the same music, a different colour."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "jig-perf674"
+text = "Hilltop Jig at ♩ = 104."
+
+[[exercise]]
+id = "silent-e674"
+tempo = 62
+shift = 4
+classic = "silent-night"
+bars = [1, 12]
+hands = "both"
+check = { window = 65, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "silent-ab674"
+tempo = 62
+shift = -4
+classic = "silent-night"
+bars = [1, 12]
+hands = "both"
+check = { window = 65, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "jig-perf674"
+tempo = 104
+meter = [6, 8]
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "I IV I V7 I IV V7 I vi IV ii V7 I IV V7 I" }
+right = "B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1 | B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | C#6 q 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 e 3, D#5 e 2, B4 e 1 | E5 q 2, B4 e 1, E5 q. 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+check = { window = 65 }

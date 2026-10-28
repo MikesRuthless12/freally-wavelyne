@@ -1,0 +1,50 @@
+day = 10
+title = "Point of view"
+minutes = 30
+gate = "third-person"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a kitchen table. Its marks and rings, what's piled on it, the chair legs on the floor, the meals it's seen."
+targets = ["timer", "words:120"]
+
+[[step]]
+kind = "read"
+text = """
+Every lyric has a speaker, and the **point of view** says where the listener stands.
+
+- **First person** (*I*, *we*): the singer tells it from inside. Close and confiding.
+- **Second person** (*you*): the singer talks to someone — a partner, a friend, the listener, even their own self. It feels like overhearing a conversation.
+- **Third person** (*he*, *she*, *they*): a narrator watches a character. The listener sees the scene as if through a window.
+
+The check reads which person a section mostly speaks in. Whichever you choose, keep the **tense** steady too: if the verse starts in the past, it stays there unless you mean to move.
+"""
+
+[[step]]
+kind = "make"
+id = "first-person"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 10, song = true }
+text = "Four lines under the first Verse, about the kitchen table, in the first person: *I*, *me*, *my*."
+targets = ["lines:verse:4", "pov:verse:first", "fits"]
+
+[[step]]
+kind = "make"
+id = "second-person"
+tool = "lyrics"
+text = "Save a named version, then rewrite the four lines in the second person: speak to someone who sat at that table."
+targets = ["pov:verse:second", "fits"]
+
+[[step]]
+kind = "make"
+id = "third-person"
+tool = "lyrics"
+text = "Save again, then rewrite them in the third person: a narrator watching *he*, *she* or *they* at the table."
+targets = ["pov:verse:third", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play the three versions one after another. Notice which brought the table closest, and which made it a story about someone else. Each is a choice you can make on purpose."

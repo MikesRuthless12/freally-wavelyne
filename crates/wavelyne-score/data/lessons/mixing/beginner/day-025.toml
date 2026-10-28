@@ -1,0 +1,47 @@
+day = 25
+title = "Kick and bass"
+minutes = 25
+gate = "make-room"
+
+[[step]]
+kind = "read"
+text = """
+When two parts share the same range, the louder one hides the quieter one. That is **masking**, and the most common case is the kick drum and the bass: both live in the low end, both want to be felt. When they mask each other, the kick loses its thump and the bass turns to mud.
+
+The first fix is a decision: which one owns the very bottom? In a house loop the kick usually does, on every beat, with the bass moving between kicks. Then shape the other around it. Today you work on the bass side: its Low turned down a few decibels, so the kick's thump comes through, and its fader balanced again so the bass still carries the groove.
+
+If you decide the bass should own the bottom instead, that is a real choice: mark the low cut intended and balance with the faders.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "mixer"
+text = "Balance the loop from the drums and bass up, both centred."
+start = { style = "house", seed = 25, bars = 8 }
+targets = ["pan:bass:centre", "pan:drums:centre", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "make-room"
+tool = "mixer"
+text = "Solo the drums, then Ctrl-click (Cmd-click on a Mac) the bass's S to hear the two together. Turn the bass's Low down 2 to 4 dB until each kick is clear, then unsolo and rebalance the bass fader."
+start = { style = "house", seed = 25, bars = 8 }
+targets = ["eq:bass:low-cut", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "kick-note"
+tool = "notebook"
+text = "Two lines: which part you let own the bottom, and what you heard change in the kick."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = """
+The kick and bass are one pair; there are others. Tomorrow: the melody and the chords, which mask each other in the middle.
+"""

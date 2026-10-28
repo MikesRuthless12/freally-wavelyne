@@ -1,0 +1,50 @@
+day = 186
+title = "The vamp"
+minutes = 30
+gate = "rnb-vamp"
+
+[[step]]
+kind = "free"
+exercise = "vamp"
+seconds = 90
+text = "Over the two chords, play one short phrase and repeat it, changing just one note each time round."
+
+[[step]]
+kind = "read"
+text = """
+A **vamp** is a short phrase — two or four bars — repeated over and over while it grows: the singer improvises over it, the band builds or thins, and the song ends there instead of stopping. In R&B and gospel the vamp is often where the most feeling comes out, because the words are already known and the singer is free.
+
+The hit-readiness check **variety** reads two things: at least three kinds of section, and a clip that comes back in another section. A vamp built from the chorus's figure is one way to bring a clip back.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-vamp"
+tool = "song"
+minutes = 10
+text = "Make an eight-bar outro from a two-bar figure of the chorus, repeated four times, and let the parts thin out across it."
+targets = ["has:outro", "fours", "grade:variety"]
+
+[[step]]
+kind = "read"
+text = """
+Listen to the vamp go round. Four times can feel long; that is its nature, because it gives room. If it feels static, change one part halfway through: the drums drop out, or the counter-melody comes in.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-vamp-words"
+tool = "lyrics"
+minutes = 5
+text = "Give the vamp one line, repeated: a piece of the chorus, or a new phrase that sums it up."
+targets = ["grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *vamp*."
+
+[[exercise]]
+id = "vamp"
+tempo = 84
+meter = [4, 4]
+chords = { key = "Bb", progression = "ii V ii V", hand = "left", pattern = "blocked" }

@@ -1,0 +1,57 @@
+day = 135
+title = "Garden Minuet: the top voice"
+minutes = 25
+gate = "garden-rh-a"
+
+[[step]]
+kind = "review"
+item = "day-134/canon"
+text = "Warm up: the canon."
+
+[[step]]
+kind = "read"
+text = """
+**Garden Minuet** is written in the style of the early 1700s: two voices, a top tune and a bass tune, sixteen bars in G. It's a dance, so it's in three with a light step on every "one".
+
+Over four Days you'll learn it in pieces. Today, the top voice of bars 1–8. Mostly it sits in G position; the eighth notes should be even and light, like footsteps.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "garden"
+text = "The whole minuet."
+
+[[step]]
+kind = "try"
+exercise = "garden-rh-a"
+text = "Bars 1–8, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "garden-rh-a"
+text = "Bars 1–8 in time."
+
+[[step]]
+kind = "review"
+item = "day-113/arp-g-rh"
+text = "And the G arpeggio."
+
+[[exercise]]
+id = "garden-rh-a"
+tempo = 80
+ladder = { from = 72, to = 96, step = 6 }
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "garden"
+tempo = 96
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1 | D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5 | D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80 }

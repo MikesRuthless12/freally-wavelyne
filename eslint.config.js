@@ -28,6 +28,10 @@ export default tseslint.config(
       // never in a site. And the catalogues it writes from `docs/i18n/*.json`.
       'docs/kit/**',
       'docs/i18n/**',
+      // ⛔ The Freally cursor kit (TASK-339), the same: synced byte for byte from
+      // `Freally Bugs/cursor-kit` and refused by `check-cursor-kit.mjs` if edited
+      // here, so a lint fix in this copy could only ever break the gate.
+      'src/cursor-kit/**',
       // ⚠ Git-ignored session papers (`.gitignore` `/private/`), which exist on
       // one machine only. Prettier skips them by reading `.gitignore`, but a flat
       // config never does, so a local CDP script made the lint gate red there and
@@ -122,6 +126,26 @@ export default tseslint.config(
     files: ['*.config.ts', 'e2e/**/*.ts'],
     languageOptions: {
       globals: globals.node,
+    },
+  },
+
+  {
+    // ⛔ **The fleet's cursor is never in a raw screenshot** (TASK-339, Freally
+    // Flipcopy's rule): every one takes `{ style: NO_CURSOR }` (`e2e/support.ts`).
+    // ⚠ Not cosmetic: `paintsSomethingNew` compares pixels before and after a
+    // click, and the ring left where the click landed is pixels. Options with
+    // no `style`, or no options at all, are refused.
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name='screenshot']:not(:has(> ObjectExpression)), CallExpression[callee.property.name='screenshot'] > ObjectExpression:not(:has(> Property[key.name='style']))",
+          message:
+            "A raw screenshot hides the fleet's cursor: pass `{ style: NO_CURSOR }` (e2e/support.ts).",
+        },
+      ],
     },
   },
 

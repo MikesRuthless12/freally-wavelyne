@@ -1,0 +1,57 @@
+day = 82
+title = "Greensleeves"
+minutes = 25
+gate = "greensleeves-rh"
+
+[[step]]
+kind = "review"
+item = "day-081/arp-fifths"
+text = "Warm up: broken chords over a fifth."
+
+[[step]]
+kind = "read"
+text = """
+**Greensleeves** is an English song more than four hundred years old, in A minor. It counts in six — two groups of three — and it starts with an upbeat on A.
+
+Listen for the harmonic minor's G♯ near the end of each line: it leans into A, just as you heard on Day 79. The tune moves around more than your positions do, so the fingering shifts — follow the numbers on the sheet, and look ahead to each shift.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-rh"
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-half"
+text = "The first line: the upbeat and four bars."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-rh"
+text = "The whole first section, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-rh"
+text = "In time: a gentle lean on each group of three."
+
+[[exercise]]
+id = "greensleeves-half"
+tempo = 84
+classic = "greensleeves"
+bars = [1, 5]
+hands = "right"
+check = { window = 120 }
+
+[[exercise]]
+id = "greensleeves-rh"
+tempo = 84
+ladder = { from = 76, to = 96, step = 4 }
+classic = "greensleeves"
+bars = [1, 9]
+hands = "right"
+check = { window = 120 }

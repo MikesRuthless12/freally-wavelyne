@@ -1,0 +1,55 @@
+day = 559
+title = "The whole of Evening Lake"
+minutes = 25
+gate = "lake-all-559"
+
+[[step]]
+kind = "review"
+item = "day-558/lake-13-16-ht"
+text = "Warm up: the last four bars."
+
+[[step]]
+kind = "read"
+text = """
+All sixteen bars. The first phrase (bars 1–8) rises and comes home. The second (bars 9–16) turns dark, climbs to the high C and settles.
+
+Take a small breath after bar 8. In the last two bars slow down a little — a **ritardando** — and hold the final chord until it fades.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lake-try559"
+text = "The whole piece at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break before the timed takes."
+
+[[step]]
+kind = "timed"
+exercise = "lake-all-559"
+text = "In time, with the breath after bar 8 and the slowing at the end."
+
+[[step]]
+kind = "review"
+item = "day-552/lk552-eb"
+text = "E♭ major, hands together: the key of the piece."
+
+[[exercise]]
+id = "lake-try559"
+tempo = 52
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q | Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1 | C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+check = { window = 80, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "lake-all-559"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 64, step = 4 }
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q | Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1 | C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 70, balance = 10, pedal = "legato" }

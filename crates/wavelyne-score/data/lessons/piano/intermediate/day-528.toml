@@ -1,0 +1,81 @@
+day = 528
+title = "The newest keys at ♩ = 72"
+minutes = 25
+gate = "eb-72"
+
+[[step]]
+kind = "review"
+item = "day-527/a-69"
+text = "Warm up: A major at ♩ = 69."
+
+[[step]]
+kind = "read"
+text = """
+The keys with three sharps and flats reach ♩ = 72: A major, E♭ major and C minor today, and F♯ minor — the trickiest fingering — a step behind at ♩ = 69.
+
+At speed, the black-key keys often feel easier than the white-key ones: the black keys give the fingers something to hold on to. Let the hand sit a little further in towards the black keys for E♭ and F♯ minor.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "a-72"
+text = "A major."
+
+[[step]]
+kind = "timed"
+exercise = "eb-72"
+text = "E♭ major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "cm-72b"
+text = "C minor."
+
+[[step]]
+kind = "timed"
+exercise = "fsm-69"
+text = "F♯ minor."
+
+[[step]]
+kind = "timed"
+exercise = "bb-72"
+text = "And B♭ major from the first part, to keep it in the hands."
+
+[[exercise]]
+id = "a-72"
+tempo = 66
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 66, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "eb-72"
+tempo = 63
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "cm-72b"
+tempo = 66
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 66, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "fsm-69"
+tempo = 60
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "bb-72"
+tempo = 66
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 66, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }

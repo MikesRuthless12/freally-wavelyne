@@ -1,0 +1,55 @@
+day = 19
+title = "Couplets"
+minutes = 30
+gate = "verse-rhyme"
+
+[[step]]
+kind = "make"
+id = "rhymes"
+tool = "notebook"
+text = "Warm up: take one word from your title and, in three minutes, list every rhyme and near rhyme you can find, a line each."
+minutes = 3
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Rhyme marks the ends of lines and pulls the listener on to the next. Rhyme goes by sound, not spelling: *lane* rhymes with *rain*. A **near rhyme** shares the vowel but not the ending — *home* and *alone*, *late* and *cake* — and it keeps a line moving where a perfect rhyme would close it.
+
+Schemes are written in letters, a letter per line, lines with the same letter rhyming. **AABB** is couplets — lines in rhyming pairs; **ABAB** alternates; **XAXA** you met in song 1's chorus. Couplets move fast: every second line, a click.
+
+The grade's **rhyme** check reads the whole lyric: half the lines or more rhyming with one of their near neighbours passes. Today the verse rhymes in pairs, all eight lines.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-rhyme"
+tool = "lyrics"
+text = "Rewrite song 2's first verse in four rhyming pairs: bars 1 and 2 rhyme, 3 and 4, 5 and 6, 7 and 8."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["scheme:verse:AABBCCDD", "grade:rhyme", "fits"]
+
+[[step]]
+kind = "break"
+text = "Look out of a window, or at the far wall, for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Read the verse aloud as if you were telling someone what happened. Any line where the rhyme has bent the sentence out of shape will stand out. A near rhyme that keeps the sentence natural usually serves the song better than a perfect rhyme that twists it.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-rhyme-2"
+tool = "lyrics"
+text = "Find the line that sounds least like speech and rewrite it, with a near rhyme if that helps."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: the near rhyme you used, or the perfect one you kept, and why."
+targets = ["items:1"]

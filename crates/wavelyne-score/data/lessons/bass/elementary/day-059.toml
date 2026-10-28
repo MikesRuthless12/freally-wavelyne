@@ -1,0 +1,84 @@
+day = 59
+title = "Arpeggios up and down"
+minutes = 25
+gate = "arpeggio-updown"
+
+[[step]]
+kind = "review"
+item = "day-058/minor-arpeggio-groove"
+text = "Warm up: minor and major arpeggios through Am, F, G and Am."
+
+[[step]]
+kind = "read"
+text = """
+Today the arpeggios go round the progression you met on Day 9, now up the neck: **C, Am, F, G**. Two shapes: major for C, F and G, minor for Am.
+
+First in quarter notes, root, third, fifth, octave, one chord a bar. Before each bar line, look ahead: which shape, and which finger takes the root?
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arpeggio-quarters"
+view = "side"
+text = "Four arpeggios, a chord a bar."
+
+[[step]]
+kind = "timed"
+exercise = "arpeggio-quarters"
+text = "In time. Root on “one”, every time."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now in eighths, up to the octave and straight back down: **root, third, fifth, octave, octave, fifth, third, root**. The octave is played twice at the top, so the plucking fingers can turn round without rushing. Keep the plucks even as the line climbs and falls.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arpeggio-updown"
+view = "front"
+text = "Up and down each chord in eighths."
+
+[[step]]
+kind = "try"
+exercise = "arpeggio-updown"
+text = "Wait mode once, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "arpeggio-updown"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "arpeggio-updown"
+text = "One take, smooth up and down."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 59: arpeggios through a progression. Tomorrow, one more note on top of the major triad: the sixth, and the bounce of early rock and roll.
+"""
+
+[[exercise]]
+id = "arpeggio-quarters"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:8 q 2, 3:7 q 1, 3:10 q 4, 2:10 q | 4:5 q 1, 4:8 q 4, 3:7 q 3, 2:7 q | 3:8 q 2, 2:7 q 1, 2:10 q 4, 1:10 q | 3:10 q 2, 2:9 q 1, 2:12 q 4, 1:12 q | 4:8 q 2, 3:7 q 1, 3:10 q 4, 2:10 q | 4:5 q 1, 4:8 q 4, 3:7 q 3, 2:7 q | 3:8 q 2, 2:7 q 1, 2:10 q 4, 1:10 q | 3:10 q 2, 2:9 q 1, 2:12 q 4, 1:12 q | 4:8 w 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "arpeggio-updown"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:8 e 2, 3:7 e 1, 3:10 e 4, 2:10 e, 2:10 e, 3:10 e 4, 3:7 e 1, 4:8 e 2 | 4:5 e 1, 4:8 e 4, 3:7 e 3, 2:7 e, 2:7 e, 3:7 e 3, 4:8 e 4, 4:5 e 1 | 3:8 e 2, 2:7 e 1, 2:10 e 4, 1:10 e, 1:10 e, 2:10 e 4, 2:7 e 1, 3:8 e 2 | 3:10 e 2, 2:9 e 1, 2:12 e 4, 1:12 e, 1:12 e, 2:12 e 4, 2:9 e 1, 3:10 e 2 | 4:8 e 2, 3:7 e 1, 3:10 e 4, 2:10 e, 2:10 e, 3:10 e 4, 3:7 e 1, 4:8 e 2 | 4:5 e 1, 4:8 e 4, 3:7 e 3, 2:7 e, 2:7 e, 3:7 e 3, 4:8 e 4, 4:5 e 1 | 3:8 e 2, 2:7 e 1, 2:10 e 4, 1:10 e, 1:10 e, 2:10 e 4, 2:7 e 1, 3:8 e 2 | 3:10 e 2, 2:9 e 1, 2:12 e 4, 1:12 e, 1:12 e, 2:12 e 4, 2:9 e 1, 3:10 e 2 | 4:8 w 2"
+check = { window = 120 }

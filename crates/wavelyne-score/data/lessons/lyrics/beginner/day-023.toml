@@ -1,0 +1,39 @@
+day = 23
+title = "The title's rhythm"
+minutes = 30
+gate = "title-melody"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write about the place your title belongs to: who's there, what time it is, and what every sense picks up."
+targets = ["timer", "words:140"]
+
+[[step]]
+kind = "read"
+text = """
+Say your title aloud a few times and mark its stresses: *two CUPS on the DRAIN-er*, *ten past EIGHT*. That pattern is the title's own rhythm, and the melody should honour it: stressed syllables on strong beats, and the most important word on the Hook's longest or highest note, where the ear is already listening hardest.
+
+You can fit the title to the example's Hook melody, or, with your MIDI keyboard, record your own tune for it straight into the first Hook's Melody cell.
+"""
+
+[[step]]
+kind = "make"
+id = "title-melody"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Start a new song from today's example — this is Lyric two. Set the title, and make it the first line of the first Hook, its stresses on strong beats; record your own Hook melody into the cell if you'd like to."
+targets = ["title:first", "melody:hook", "stress:80", "fits"]
+
+[[step]]
+kind = "read"
+text = "**Peak** in the check means the highest note of the song's melody. When it sits in the Hook — ideally under the title — the Hook stands out as the song's high point."
+
+[[step]]
+kind = "make"
+id = "title-note"
+tool = "lyrics"
+text = "Give the title's key word the longest or highest note in its bar, editing that note in the part editor if you need to. If the song's peak belongs elsewhere on purpose, mark it intended."
+targets = ["peak:hook", "fits", "stress:80"]

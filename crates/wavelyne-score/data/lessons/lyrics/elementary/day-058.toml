@@ -1,0 +1,39 @@
+day = 58
+title = "Additive and subtractive rhyme"
+minutes = 30
+gate = "a-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a jar of buttons. The sound when it's tipped out, the odd ones nobody can place, the coat each one came off."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+The third rung, at closer range. In an **additive rhyme** the second word adds a consonant at the end: *sea / seen*, *free / freed*, *go / gold*, *rain / rained*. In a **subtractive rhyme** it takes one away: *find / fine*, *field / feel*, *cold / coal*. The vowel matches, and so does everything up to the end; the extra consonant leaves a little give, like a door that closes without latching.
+
+Once you listen for these rhymes you'll hear them everywhere, and they spare you the pair every listener sees coming.
+"""
+
+[[step]]
+kind = "make"
+id = "worksheet"
+tool = "notebook"
+text = "List words that add a sound and words that drop one, for the key word of your title and for two others from your notebook."
+targets = ["items:12"]
+
+[[step]]
+kind = "make"
+id = "a-one"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 57, song = true }
+text = "Open Lyric six and write the first A: eight lines under the first Verse, the title as its first line, and one additive rhyme at a pair of line ends."
+targets = ["lines:verse:8", "rhyme:additive", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play it and listen to the additive pair beside any perfect pair in the section. Which one closes more softly?"

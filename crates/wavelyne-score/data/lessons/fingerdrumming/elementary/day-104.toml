@@ -1,0 +1,76 @@
+day = 104
+title = "Choosing your fills"
+minutes = 25
+gate = "shuffle-phrase"
+
+[[step]]
+kind = "review"
+item = "day-103/phrase-mixed"
+text = "Warm up: a short fill, then a long one."
+
+[[step]]
+kind = "read"
+text = """
+Fills work in the shuffle too. Today's phrase is eight bars of it: a half-bar fill at the end of bar four, a single group of the double paradiddle, and the triplets down the toms at the end of bar eight.
+
+The half-bar fill starts on beat three. The double paradiddle's six hits fill beats three and four exactly, its accent right on the click.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-phrase"
+view = "top"
+text = "Eight bars of the shuffle, a fill every fourth bar."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-phrase"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "shuffle-phrase"
+text = "One take, rolling all the way."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and rest them on your knees for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Every fill you've played so far was written out for you. Drummers choose their own: which rudiment, which pads, half a bar or a whole one.
+
+Your turn. The stage plays the hats in a loop. Under them, play the kick and the snare of the rock beat, and every fourth bar play any fill you like: singles, doubles or paradiddles, on any pads, always landing the crash on the next one. Nothing is checked, so try things.
+"""
+
+[[step]]
+kind = "free"
+exercise = "backing-hats"
+seconds = 120
+text = "Groove under the hats, a fill of your own every fourth bar, and the crash after it."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a review Day. After it comes the last stretch of the rudiments: a groove with ghost notes and a paradiddle fill, with the click stepping back.
+"""
+
+[[exercise]]
+id = "shuffle-phrase"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 68, to = 80, step = 4 }
+pads = { steps = 12, kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ... ... ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | ... ... ... ... | x.. ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. Xxx xxx | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... ... ... ... | ... ... ... ...", hat = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", tom1 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | xxx ... ... ... | ... ... ... ...", tom2 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... xxx ... ... | ... ... ... ...", tom3 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xxx ... | ... ... ... ...", floor = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xxx | ... ... ... ...", sticking = "-RR LRR -RR LRR -RR LR-R -RR LRR -RR LRR -RR LRR -RR LRR RLR LRR -RR LRR -RR LRR -RR LR-R -RR LRR -RR LRR -RR LRR RLR LRL RLR LRL -R" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "backing-hats"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "RR RR RR RR RR RR RR RR RR RR RR RR RR RR RR RR" }
+check = { window = 80 }

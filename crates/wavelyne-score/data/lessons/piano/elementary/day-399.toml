@@ -1,0 +1,37 @@
+day = 399
+title = "The day before"
+minutes = 20
+review = true
+gate = "p399"
+
+[[step]]
+kind = "read"
+text = """
+The day before the checkpoint. Practise lightly: a scale or two, each piece once, nothing new. Get a good night's sleep — sleep is when the brain fixes what you practised.
+
+Tomorrow, play what you know. You know a great deal.
+"""
+
+[[step]]
+kind = "review"
+item = "day-393/t393-g"
+text = "G major, hands together."
+
+[[step]]
+kind = "try"
+exercise = "p399"
+text = "Für Elise, gently."
+
+[[step]]
+kind = "free"
+seconds = 120
+text = "Anything you like, just for fun."
+
+[[exercise]]
+id = "p399"
+tempo = 60
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

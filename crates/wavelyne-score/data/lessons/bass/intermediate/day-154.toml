@@ -1,0 +1,73 @@
+day = 154
+title = "Review: thumb and pop"
+minutes = 25
+review = true
+gate = "slap-octave-moves"
+
+[[step]]
+kind = "read"
+text = """
+The first slap review Day. This week: the slapping thumb on open and fretted roots, thumb lines and muting, and the pop with its octave. Each comes back once; then the octave shape moves up the neck.
+"""
+
+[[step]]
+kind = "review"
+item = "day-151/thumb-roots"
+text = "Slapped roots."
+
+[[step]]
+kind = "review"
+item = "day-152/thumb-fretted"
+text = "The E minor thumb riff."
+
+[[step]]
+kind = "review"
+item = "day-153/thumb-pop"
+text = "Thumb and pop on E and A."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your forearm."
+
+[[step]]
+kind = "read"
+text = """
+The octave shape with fretted roots: the **index** on the root, slapped; the **little** finger two strings up and two frets higher, popped. Today on **G** (E string, fret 3), **A** (fret 5), **C** (A string, fret 3) and **D** (A string, fret 5). The fretting hand keeps its shape and simply moves; between the slap and the pop it lets neither string ring longer than it should.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-octave-moves"
+view = "front"
+text = "Octaves slapped and popped through G, A, C and D."
+
+[[step]]
+kind = "try"
+exercise = "slap-octave-moves"
+text = "Wait mode once, for the moves."
+
+[[step]]
+kind = "timed"
+exercise = "slap-octave-moves"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slap-octave-moves"
+text = "One take, every octave clean."
+
+[[step]]
+kind = "read"
+text = """
+Next week: octave grooves with rests and sixteenths, octaves through progressions, and the **ghost notes** that make slap tick.
+"""
+
+[[exercise]]
+id = "slap-octave-moves"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop | 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop | 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop | 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop | 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop | 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop | 4:3 w 1 T"
+check = { window = 100 }

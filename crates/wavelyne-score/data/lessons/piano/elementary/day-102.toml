@@ -1,0 +1,56 @@
+day = 102
+title = "Hands together, up and down"
+minutes = 25
+gate = "c-together"
+
+[[step]]
+kind = "review"
+item = "day-101/c-together-up"
+text = "Warm up: C major up, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Coming down is the mirror image: now the right hand's finger 3 crosses over the thumb onto E, and the left thumb passes under onto G.
+
+Then the whole scale, up and down. Keep it slow enough that neither hand ever hesitates: a slow even scale teaches the hands far more than a fast bumpy one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "c-together-down"
+text = "Down only: C to C, hands together."
+
+[[step]]
+kind = "try"
+exercise = "c-together"
+text = "Up and down."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "c-together"
+text = "On the ladder, quarters first."
+
+[[step]]
+kind = "review"
+item = "day-100/f-two-lh"
+text = "And F major two octaves, left hand."
+
+[[exercise]]
+id = "c-together-down"
+tempo = 46
+meter = [4, 4]
+right = "C5 q 5, B4 q 4, A4 q 3, G4 q 2 | F4 q 1, E4 q 3, D4 q 2, C4 q 1"
+left = "C4 q 1, B3 q 2, A3 q 3, G3 q 1 | F3 q 2, E3 q 3, D3 q 4, C3 q 5"
+check = { window = 100, spread = 60 }
+
+[[exercise]]
+id = "c-together"
+tempo = 50
+ladder = { from = 46, to = 66, step = 4 }
+scale = { key = "C", mode = "major", octaves = 1, hand = "both", length = "q" }
+check = { window = 80, spread = 50, touch = "legato" }

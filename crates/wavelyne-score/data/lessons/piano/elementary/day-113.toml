@@ -1,0 +1,61 @@
+day = 113
+title = "The G major arpeggio"
+minutes = 25
+gate = "arp-g-rh"
+
+[[step]]
+kind = "review"
+item = "day-109/arp-c-rh"
+text = "Warm up: the C arpeggio."
+
+[[step]]
+kind = "read"
+text = """
+Every major and minor chord makes an arpeggio with the same shape for the hand. **G major**: G, B, D, G — right hand 1–2–3–5, left hand 5–4–2–1.
+
+The keys are all white again, but the gaps between them differ: G to B is a big (major) third and B to D a small (minor) one, just as in C. Feel the gaps before you play; your fingers learn the difference.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arp-g-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "arp-g-rh"
+text = "G major arpeggio, right hand."
+
+[[step]]
+kind = "try"
+exercise = "arp-g-lh"
+text = "Left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp-g-rh"
+text = "Right hand on the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "arp-g-lh"
+text = "Left hand on the ladder."
+
+[[exercise]]
+id = "arp-g-rh"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "right", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-g-lh"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "left", span = "octave" }
+check = { window = 80, touch = "legato" }

@@ -1,0 +1,131 @@
+day = 5
+title = "The left foot and the hi-hat"
+minutes = 25
+gate = "hat-backbeat"
+
+[[step]]
+kind = "review"
+item = "day-004/kick-under-singles"
+text = "Warm up: single strokes on the snare, the kick with every right-hand stroke."
+
+[[step]]
+kind = "read"
+text = """
+The **hi-hat** is two cymbals, one above the other, on a stand to your left. Its pedal, under your left foot, brings them together: press it and they clamp shut; lift your toes and they spring apart.
+
+Pressed shut by the foot alone, the two cymbals make a short **chick**. Rest your left foot on the pedal, heel down, and play that chick with the toes, pressing and lifting just as the right foot plays the kick.
+
+Start with the chick alone on "two" and "four". Then the two feet take turns: the kick on "one" and "three", the chick on "two" and "four". Watch the drummer's feet on the stage: right, left, right, left, like slow walking.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pedal-two-four"
+view = "side"
+text = "The left foot alone: a chick on “two” and “four”."
+
+[[step]]
+kind = "timed"
+exercise = "pedal-two-four"
+text = "Your turn, with the click. Count all four numbers; the foot plays on two and four."
+
+[[step]]
+kind = "watch"
+exercise = "feet-together"
+view = "front"
+text = "Both feet: kick, chick, kick, chick."
+
+[[step]]
+kind = "try"
+exercise = "feet-together"
+text = "Wait mode: one foot at a time, taking turns."
+
+[[step]]
+kind = "timed"
+exercise = "feet-together"
+text = "In time: kick on one and three, chick on two and four."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out both legs, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now keep the left foot **pressed down**, so the hi-hat stays shut, and play it with a stick. Struck closed, it gives a crisp **tick**: the **closed hi-hat**, the sound that keeps time over the drums.
+
+The hi-hat sits to the left of the snare, but it's played by the **right hand**, which crosses over the left. This is **crossed hands**: the right stick above, on the hi-hat; the left stick below it, on the snare. Strike the hi-hat's top cymbal a little in from its edge, with the tip of the stick.
+
+First the right hand alone on the hats, in eighths. Then the left adds the snare on "two" and "four", underneath the right.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-eighths"
+view = "front"
+text = "The right hand crossed over the left, eighths on the closed hi-hat."
+
+[[step]]
+kind = "timed"
+exercise = "hat-eighths"
+text = "Eighths on the hats with the right hand, counting “one-and-two-and”."
+
+[[step]]
+kind = "watch"
+exercise = "hat-backbeat"
+view = "top"
+text = "From above: the right hand on the hats, the left on the snare underneath it on “two” and “four”."
+
+[[step]]
+kind = "try"
+exercise = "hat-backbeat"
+text = "Wait mode: on two and four the stage waits for both sticks."
+
+[[step]]
+kind = "timed"
+exercise = "hat-backbeat"
+text = "Four bars, a little faster each time you pass. The left foot keeps the hats shut all the way."
+
+[[step]]
+kind = "perform"
+exercise = "hat-backbeat"
+text = "One take from start to finish: right over left, the hats even, the snare landing with them."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 5: the hi-hat's pedal under the left foot, and the closed hats under the crossed right hand. Tomorrow everything you've learned comes together in your first beat.
+"""
+
+[[exercise]]
+id = "pedal-two-four"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, pedalhat = ".x.x .x.x" }
+check = { window = 150 }
+
+[[exercise]]
+id = "feet-together"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, kick = "x.x. x.x. x.x. x.x.", pedalhat = ".x.x .x.x .x.x .x.x" }
+check = { window = 150 }
+
+[[exercise]]
+id = "hat-eighths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx", sticking = "RRRRRRRR RRRRRRRR" }
+check = { window = 150 }
+
+[[exercise]]
+id = "hat-backbeat"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 76, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x." }
+check = { window = 120 }

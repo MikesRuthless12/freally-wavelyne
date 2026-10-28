@@ -1,0 +1,95 @@
+day = 8
+title = "Skips, and the hands together"
+minutes = 25
+gate = "together-fifth"
+
+[[step]]
+kind = "review"
+item = "day-007/waltz-rh"
+text = "Warm up with last week's waltz in three."
+
+[[step]]
+kind = "read"
+text = """
+So far every move has been a step. Today we **skip**: jump over one key, and over one finger. From C with finger 1 to E with finger 3 is a skip — musicians call it a **third**.
+
+On the staff a skip is easy to see: line to the next line, or space to the next space.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thirds-rh"
+view = "top"
+text = "From above: see the finger in between stay up while the hand skips over it."
+
+[[step]]
+kind = "try"
+exercise = "thirds-rh"
+text = "Right hand: C–E, D–F, E–G, one note at a time — that is a **broken** third."
+
+[[step]]
+kind = "try"
+exercise = "thirds-lh"
+text = "Left hand, the same skips, down in the bass."
+
+[[step]]
+kind = "read"
+text = """
+Two notes played at the same moment are **blocked**; one after the other, they're **broken**. Soon your hands will block notes together. Today they take their first step: both hands playing at once.
+
+Start simply. The left hand holds one long note — a whole bar — while the right hand plays a line above it. Then the left hand plays two notes together, C and G, on the first beat of each bar, while the right hand carries on. The hands begin each bar together, at exactly the same moment.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "together-hold"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "together-hold"
+text = "Left hand holds its C for the whole bar; right hand plays the line."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and breathe out slowly."
+
+[[step]]
+kind = "try"
+exercise = "together-fifth"
+text = "Now the left hand plays C and G together on beat one, under the right hand's line."
+
+[[step]]
+kind = "timed"
+exercise = "together-fifth"
+text = "Slowly with the click. Both hands land together at the start of each bar."
+
+[[exercise]]
+id = "thirds-rh"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, D4 q 2, F4 q 4 | E4 q 3, G4 q 5, E4 h 3 | G4 q 5, E4 q 3, F4 q 4, D4 q 2 | E4 q 3, C4 q 1, C4 h 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "thirds-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, E3 q 3, D3 q 4, F3 q 2 | E3 q 3, G3 q 1, E3 h 3 | G3 q 1, E3 q 3, F3 q 2, D3 q 4 | E3 q 3, C3 q 5, C3 h 5"
+check = { window = 120 }
+
+[[exercise]]
+id = "together-hold"
+tempo = 52
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, E4 q 3, F4 q 4 | G4 q 5, F4 q 4, E4 h 3 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | C4 w 1"
+left = "C3 w 5 | C3 w 5 | C3 w 5 | C3 w 5"
+check = { window = 120, held = 0.8, spread = 60 }
+
+[[exercise]]
+id = "together-fifth"
+tempo = 54
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, D4 q 2, F4 q 4 | E4 q 3, D4 q 2, C4 h 1 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 q 2, D4 q 2, C4 h 1"
+left = "C3+G3 w 5+1 | C3+G3 w 5+1 | C3+G3 w 5+1 | C3+G3 w 5+1"
+check = { window = 120, held = 0.8, spread = 60 }

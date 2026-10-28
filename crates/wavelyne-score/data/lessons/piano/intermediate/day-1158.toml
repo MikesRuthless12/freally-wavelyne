@@ -1,0 +1,59 @@
+day = 1158
+title = "The second half by heart"
+minutes = 30
+gate = "lamp-b-mem"
+
+[[step]]
+kind = "review"
+item = "day-1157/lamp-a-mem"
+text = "Bars 1 to 8 — without looking at the music if you can."
+
+[[step]]
+kind = "read"
+text = """
+Today, bars 9 to 16 from memory. These bars hold the surprises: F7 in bar 10, B flat minor in bar 12, the pushed chord into bar 13. Surprises are easy to remember once they have names.
+
+Before you play, say the second half's chords aloud in rhythm: F, F7, B flat, B flat minor, A minor, D7, G minor and C7, F.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lamp-b-mem"
+text = "Bars 9 to 16 with the music."
+
+[[step]]
+kind = "try"
+exercise = "lamp-b-mem"
+memory = true
+text = "From memory."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lamp-b-mem"
+memory = true
+text = "From memory, in time."
+
+[[step]]
+kind = "timed"
+exercise = "sixth-bb"
+text = "B flat major a sixth apart: the left hand from D, the right from B flat."
+
+[[exercise]]
+id = "lamp-b-mem"
+tempo = 60
+meter = [4, 4]
+swing = true
+right = "A4 h. 3, r e, C5 e 1 | Eb5 q. 3, D5 e 2, C5 q 1, A4 q 3 | D5 q 1, F5 q 3, A5 h 5 | Ab5 q. 4, F5 e 2, Db5 h 1 | C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "sixth-bb"
+tempo = 70
+ladder = { from = 70, to = 82, step = 6 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }

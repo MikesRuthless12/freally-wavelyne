@@ -208,7 +208,7 @@ const INSTRUMENTS: readonly DeviceRow[] = [
  * list of place names, because for them the two answer the same. Here they
  * disagree, and the shelf is where a producer would meet the difference.
  *
- * ⚠ **Real rows from `factory/src/expansion_1_analog.rs`** — *"subtractive
+ * ⚠ **Real rows from `freally-library`'s `presets/expansion_1_analog.rs`** — *"subtractive
  * analog"*, the first of the four — with the families the taxonomy gives them.
  * ⛔ Never an invented instrument name: a fixture of made-up rows would agree
  * with nothing in the product.

@@ -1,0 +1,59 @@
+day = 465
+title = "Joy to the World"
+minutes = 25
+gate = "joy-a-rh"
+
+[[step]]
+kind = "review"
+item = "day-464/hopscotch"
+text = "Warm up: Hopscotch."
+
+[[step]]
+kind = "read"
+text = """
+**Joy to the World** is a carol in 2/4: two beats in a bar. It opens with a C major scale falling a whole octave, and its second note carries the dot — a long B, a quick A — so the scale skips as it falls.
+
+The middle of the carol repeats one note again and again in eighths, then turns with two sixteenths. Keep the repeated notes light and even, like a peal of small bells.
+"""
+
+[[step]]
+kind = "try"
+exercise = "joy-a-rh"
+text = "Bars 1–8, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "joy-a-rh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "joy-b-rh"
+text = "Bars 9–20, right hand: the repeated notes and the sixteenth turns."
+
+[[step]]
+kind = "timed"
+exercise = "joy-b-rh"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "joy-a-rh"
+tempo = 72
+classic = "joy-to-the-world"
+bars = [1, 8]
+hands = "right"
+ladder = { from = 66, to = 90, step = 6 }
+check = { window = 70 }
+
+[[exercise]]
+id = "joy-b-rh"
+tempo = 72
+classic = "joy-to-the-world"
+bars = [9, 20]
+hands = "right"
+ladder = { from = 66, to = 90, step = 6 }
+check = { window = 70 }

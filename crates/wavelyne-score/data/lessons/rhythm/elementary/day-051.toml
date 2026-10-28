@@ -1,0 +1,70 @@
+day = 51
+title = "Swing after a rest"
+minutes = 25
+gate = "swing-rests"
+
+[[step]]
+kind = "review"
+item = "day-050/first-swing"
+text = "Warm up: yesterday's swung eighths, long–short."
+
+[[step]]
+kind = "read"
+text = """
+Put a rest before a swung eighth and only the short note is left: the "let" at the very end of the beat. You wait through the long part, "one — trip", and play on "let", which kicks into the next beat. It's the little push a drummer plays just before a snare hit.
+
+Because the swung "let" comes later than a straight "and", the usual slip is to play it too early. Wait for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-kicks"
+slow = true
+text = "Listen: each short note comes late in its beat and leads straight into the next."
+
+[[step]]
+kind = "timed"
+exercise = "swing-kicks"
+text = "Count “one-trip-let” in your head and play only the “let” after each rest."
+
+[[step]]
+kind = "read"
+text = """
+A whole beat of rest before a swung pair is the other common shape: silence, then "two — let". Count through the rest out loud. Rests are where a swing feel most often rushes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-rests"
+text = "Eight swung bars with quarter rests and eighth rests."
+
+[[step]]
+kind = "timed"
+exercise = "swing-rests"
+text = "Each time you pass, the tempo rises a little. Let the key come up for every rest."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely, then let them rest on your knees."
+
+[[step]]
+kind = "perform"
+exercise = "swing-rests"
+text = "One take without stopping: late, lazy “lets” over a steady beat."
+
+[[exercise]]
+id = "swing-kicks"
+tempo = 72
+meter = [4, 4]
+click = "all"
+swing = true
+rhythm = { key = "C4", pattern = "q re e q re e | q re e h | re e q re e q | w" }
+
+[[exercise]]
+id = "swing-rests"
+tempo = 80
+meter = [4, 4]
+click = "all"
+swing = true
+ladder = { from = 68, to = 80, step = 4 }
+rhythm = { key = "C4", pattern = "rq e e q q | re e q re e q | rq e e h | q re e e e q | rq e e rq e e | re e re e q q | e e rq e e q | w" }

@@ -1,0 +1,58 @@
+day = 14
+title = "Review: colours and beats"
+minutes = 20
+review = true
+gate = "clap-mixed"
+
+[[step]]
+kind = "read"
+text = """
+Two weeks in. Your ears already tell high from low, find their way home, hear the colour of a chord and catch a rhythm. Today you revisit the week's new sounds, then put rests and eighths into the same bar.
+"""
+
+[[step]]
+kind = "review"
+item = "day-009/third-on-c"
+text = "Major or minor on C."
+
+[[step]]
+kind = "review"
+item = "day-010/third-on-g"
+text = "Major or minor on G."
+
+[[step]]
+kind = "review"
+item = "day-012/step-up"
+text = "Steps up from a lit note."
+
+[[step]]
+kind = "review"
+item = "day-013/skip-or-step"
+text = "A step or a skip."
+
+[[step]]
+kind = "break"
+text = "A short rest. Tap a steady beat on your knee while you breathe."
+
+[[step]]
+kind = "read"
+text = """
+Now the rhythms bring everything together: quarters, halves, pairs of eighths and rests, all in one bar. Keep counting the whole way through, sounds and silences alike.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-mixed"
+memory = true
+text = "Listen to a few mixed rhythms."
+
+[[step]]
+kind = "ask"
+exercise = "clap-mixed"
+text = "Tap each rhythm back, steady through the rests."
+
+[[exercise]]
+id = "clap-mixed"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 141, count = 6, rhythms = ["q e e rq q", "e e e e q rq", "h e e q", "q rq e e q", "e e h q", "q q rq e e"] }

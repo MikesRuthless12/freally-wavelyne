@@ -1,0 +1,44 @@
+day = 193
+title = "The turn"
+minutes = 30
+gate = "turn"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a hammock strung between two trees. The sway, the rope burn, the knot you don't quite trust, the sky through the leaves."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Every form has a turn. In AABA and in many verse–chorus songs it is the Bridge: a new angle, a restless shape, usually no title. In an AAA song it is the last verse: the furthest point, and perhaps the refrain changed by one word.
+
+Write Lyric nineteen's turn today. Give it the shape a turn wants: an odd line count or uneven lines, an open rhyme or a leaning scheme, a change of view, of time or even of person. Then let it throw forward into whatever comes after.
+"""
+
+[[step]]
+kind = "make"
+id = "turn"
+tool = "lyrics"
+minutes = 14
+start = { style = "neo-soul", seed = 190, song = true }
+text = "Open Lyric nineteen and write its turn: the Bridge, or the last verse if your song is AAA. Make its shape lean where the rest of the song settles."
+targets = ["fits", "sections:3", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Turn slowly on the spot, all the way round, and sit down again."
+
+[[step]]
+kind = "read"
+text = "Play the song from the start to the end of the turn. The scheme labels on the lane should show the turn as different from what came before. If it looks the same, it may be another verse rather than a turn."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *The turn*. One line: what changes at your song's turn, in view, time, shape or sound."
+targets = ["words:12"]

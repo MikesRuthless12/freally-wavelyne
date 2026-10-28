@@ -1,0 +1,89 @@
+day = 44
+title = "A tune you know, in F"
+minutes = 25
+gate = "housetop-a"
+
+[[step]]
+kind = "review"
+item = "day-043/acc-read"
+text = "Warm up: B♭ and B natural in F."
+
+[[step]]
+kind = "read"
+text = """
+Today you read a well-known tune at sight, in F. Knowing a tune can help — your ear warns you if something's wrong — but it can also trick you into playing what you remember instead of what's written. Read it. Let the page lead.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "housetop-sight"
+text = "Four bars at sight: the look first — key, time, the first note, the quickest notes. Then play it through without stopping."
+
+[[step]]
+kind = "try"
+exercise = "housetop-a"
+text = "Now eight bars, read slowly. Watch the eighths in the first bar of each phrase."
+
+[[step]]
+kind = "timed"
+exercise = "housetop-a"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "watch"
+exercise = "housetop-along"
+text = "The tune with its chords underneath."
+
+[[step]]
+kind = "timed"
+exercise = "housetop-along"
+text = "Play along: the stage plays the chords, you read the tune."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Back to fresh music in F. The look, then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "housetop-sight"
+tempo = 76
+classic = "up-on-the-housetop"
+bars = [1, 4]
+hands = "right"
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "housetop-a"
+tempo = 80
+classic = "up-on-the-housetop"
+bars = [1, 8]
+hands = "right"
+
+[[exercise]]
+id = "housetop-along"
+tempo = 80
+classic = "up-on-the-housetop"
+bars = [1, 8]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 441 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 442 }
+check = { notes = 0.85, window = 120 }

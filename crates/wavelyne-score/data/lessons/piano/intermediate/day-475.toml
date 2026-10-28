@@ -1,0 +1,64 @@
+day = 475
+title = "Sonatina: the second theme"
+minutes = 25
+gate = "so-b1-rh"
+
+[[step]]
+kind = "review"
+item = "day-472/so-a-472"
+text = "Warm up: the Sonatina, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–12 are the **second theme**, in D major. In a sonatina the second theme is a contrast to the first: this one is higher, gentler and more singing, and it uses the skipping dotted rhythm you learned last week.
+
+The left hand's Alberti bass moves up to D, with an A7 chord on C♯ in between. Bar 12 ends with a sixteenth-note turn that settles on D.
+"""
+
+[[step]]
+kind = "try"
+exercise = "so-b1-rh"
+text = "Bars 9–12, right hand. Let the long notes sing."
+
+[[step]]
+kind = "timed"
+exercise = "so-b1-rh"
+text = "In time, up the ladder: the dotted pairs crisp, the turn even."
+
+[[step]]
+kind = "try"
+exercise = "so-b1-lh"
+text = "Bars 9–12, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "so-b1"
+text = "Bars 9–12, both hands, slowly."
+
+[[exercise]]
+id = "so-b1-rh"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 52, to = 72, step = 4 }
+right = "F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-b1-lh"
+tempo = 60
+meter = [4, 4]
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-b1"
+tempo = 52
+meter = [4, 4]
+right = "F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1"
+check = { window = 70 }

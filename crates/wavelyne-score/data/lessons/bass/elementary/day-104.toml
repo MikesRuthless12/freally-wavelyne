@@ -1,0 +1,65 @@
+day = 104
+title = "The turnaround: two chords a bar"
+minutes = 25
+gate = "turnaround-walk"
+
+[[step]]
+kind = "review"
+item = "day-103/two-to-four"
+text = "Warm up: from two into four."
+
+[[step]]
+kind = "read"
+text = """
+At the end of a tune's phrase, the chords often speed up to **two a bar**, going round **one, six, two, five**: in B♭, **B♭, G7, Cm7, F7**. It's called a **turnaround**, because it turns the music back to the start. With two beats per chord the walker has only two notes each: the **root**, then a note that leads into the next root.
+
+B♭ at the E string's fret 6, G at fret 3, C at fret 8, F at the A string's fret 8.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turnaround-walk"
+view = "front"
+text = "The turnaround in B♭, walked."
+
+[[step]]
+kind = "try"
+exercise = "turnaround-walk"
+text = "Wait mode once: root, then a lead into the next."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+The second time round, the leading notes change: instead of chord notes, every one is a half step away from its target: G# into G, B into C, E into F, and B into B♭. Same chords, a different path.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "turnaround-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "turnaround-walk"
+text = "One take of the turnaround."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 104: the turnaround. Tomorrow is the review Day for the walking weeks.
+"""
+
+[[exercise]]
+id = "turnaround-walk"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "4:6 q, 3:5 q, 4:3 q, 3:2 q | 4:8 q, 3:6 q, 3:8 q, 4:5 q | 4:6 q, 3:5 q, 4:3 q, 3:2 q | 4:8 q, 3:6 q, 3:8 q, 4:5 q | 4:6 q, 4:4 q, 4:3 q, 4:7 q | 4:8 q, 3:7 q, 3:8 q, 4:7 q | 4:6 q, 4:4 q, 4:3 q, 4:7 q | 4:8 q, 3:7 q, 3:8 q, 4:7 q | 4:6 w"
+check = { window = 90 }

@@ -1,0 +1,41 @@
+day = 986
+title = "Listening: chords of four notes"
+minutes = 25
+gate = "ch7-986"
+
+[[step]]
+kind = "review"
+item = "day-985/c-985"
+text = "Warm up: C major."
+
+[[step]]
+kind = "read"
+text = """
+Three four-note chords, each with its own character. The **dominant seventh** is restless: it wants to move on. The **major seventh** is soft and dreamy, with a gentle rub at the top. The **minor seventh** is mellow and relaxed.
+
+You hear the bass note, then the chord; play both back, and name the chord to yourself. Then intervals going down.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ch7-986"
+text = "Sevenths: dominant, major or minor?"
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "int-986"
+text = "Intervals going down: play both notes back."
+
+[[exercise]]
+id = "ch7-986"
+tempo = 72
+ear = { kind = "chord", qualities = ["dominant-7", "major-7", "minor-7"], seed = 9861, count = 6 }
+
+[[exercise]]
+id = "int-986"
+tempo = 72
+ear = { kind = "interval", intervals = ["m3", "M3", "P4", "P5", "m6", "M6", "P8"], direction = "down", seed = 9862, count = 6 }

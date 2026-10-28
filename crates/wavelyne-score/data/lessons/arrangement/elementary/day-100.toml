@@ -1,0 +1,54 @@
+day = 100
+title = "Harmony on the key words"
+minutes = 25
+gate = "key-words"
+
+[[step]]
+kind = "make"
+id = "title-line"
+tool = "song"
+text = "Carry on with your R&B song. Play the first hook and decide which of its lines would carry the title, the first or the last."
+start = { style = "rnb-2000s", seed = 99, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A hundred Days of arranging. Today's idea: backing harmonies don't have to cover a whole hook. Placed only on the **key words**, usually the title line, they underline them: the listener hears the lead alone, then the lead with company, and the company tells them which words matter.
+
+A harmony a third above the melody sounds bright and lifts the line. Make sure it stays in the key.
+"""
+
+[[step]]
+kind = "make"
+id = "key-words"
+tool = "song"
+text = "Make the hook's Counter unique and keep a harmony a third above the melody under the title line only, deleting the rest. Check wants the first hook fuller than verse 1, and above it in energy."
+minutes = 10
+targets = ["more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and rest your ears."
+
+[[step]]
+kind = "read"
+text = """
+A harmony above the lead can pull the ear away from it, because the ear follows the highest line. If that happens, move the harmony to a third below, or a sixth below: the same colour, with the lead back on top.
+"""
+
+[[step]]
+kind = "make"
+id = "above-below"
+tool = "song"
+text = "Play the title line with the harmony above, then move it to a sixth below and play it again; keep the one that leaves the lead on top for you."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Key words'. One line: which words does your harmony underline?"
+targets = ["items:1"]

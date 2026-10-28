@@ -337,7 +337,11 @@
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: 2px;
-  color: var(--color-text);
+  /* ⛔ Gray at rest (owner, 2026-10-23; TASK-340): three of this row are
+   * toggles, and an off toggle is gray. It was the full text colour — white —
+   * so Loop off looked like Loop under the pointer. Play and Stop take the same
+   * gray, so the row answers the pointer as one. */
+  color: var(--color-text-2);
   cursor: pointer;
   font-size: var(--text-small, 0.8125rem);
   /* ⚠ A square that is at least the pointer target the shell uses everywhere
@@ -346,15 +350,21 @@
   min-width: 1.75rem;
 }
 
+/* ⛔ White under the pointer, and never green: a green edge on an off toggle
+ * under the pointer read as on, which is the one thing it is not. */
 .wavelyne-preview-button:hover:not(:disabled) {
-  border-color: var(--color-primary-ink);
+  border-color: var(--color-text-2);
+  color: var(--color-text);
 }
 
 /* ⛔ **A pressed toggle has to look pressed.** The loop button and the two
  * direction buttons all report state through `aria-pressed`, and a sighted
  * producer needs the same information the screen reader gets. ⚠ The face is the
- * lime, its edge the green ink, and the glyph on it the kit's ink on green. */
-.wavelyne-preview-button[aria-pressed='true'] {
+ * lime, its edge the green ink, and the glyph on it the kit's ink on green.
+ * ⛔ The `:hover` selector is the on rule's own, so it outranks the white one
+ * above: pressed under the pointer stays green (TASK-340). */
+.wavelyne-preview-button[aria-pressed='true'],
+.wavelyne-preview-button[aria-pressed='true']:hover:not(:disabled) {
   background: var(--color-primary);
   border-color: var(--color-primary-ink);
   color: var(--color-on-primary);
@@ -463,15 +473,21 @@
   white-space: nowrap;
 }
 
+/* ⛔ A chip is a toggle: white under the pointer, and never green there (owner,
+ * 2026-10-23; TASK-340). Its edge was the green ink, so an off chip under the
+ * pointer read as a chip switched on. */
 .wavelyne-browser-pill:hover {
-  border-color: var(--color-primary-ink);
+  border-color: var(--color-text-2);
   color: var(--color-text);
 }
 
 /* ⛔ **Pressed is a state, not a hover.** `aria-pressed` is the source of truth
  * for both the screen reader and the paint, so the two cannot disagree — a
- * `data-active` beside it would be a second answer to the same question. */
-.wavelyne-browser-pill[aria-pressed='true'] {
+ * `data-active` beside it would be a second answer to the same question.
+ * ⛔ And it stays green under the pointer: the `:hover` selector is the on
+ * rule's own, so it outranks the white one above (TASK-340). */
+.wavelyne-browser-pill[aria-pressed='true'],
+.wavelyne-browser-pill[aria-pressed='true']:hover {
   background: var(--color-primary);
   /* ⚠ The edge is a line, so the green ink: it is what gives a lime pill an
      outline on the light ground at all. */

@@ -1,0 +1,48 @@
+day = 37
+title = "Stripping it back"
+minutes = 30
+gate = "strip"
+
+[[step]]
+kind = "read"
+text = """
+In a stripped arrangement every note is exposed. The chords carry the rhythm the drums used to carry, and the melody has nowhere to hide. That's the point: the song itself comes forward.
+
+Strip first, then listen to what's left before adding anything back.
+"""
+
+[[step]]
+kind = "make"
+id = "strip"
+tool = "song"
+text = "Carry on with your country song: switch the drums and bass off in every verse, and keep the hooks small, the melody, the chords and at most one more. Check allows two parts in each verse, wants melody in the first hook, and more parts there than in verse 1."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 10
+targets = ["parts:verse:2", "melody:hook", "more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Without the drums, what lifts the hook? Register: the chords voiced higher on a unique clip. A new line: the counter arriving. Movement: chords that go from held to repeated. Or a part held back for the very end, such as the bass entering only in the last hook.
+
+Pick one for the first hook, and save the biggest for the last.
+"""
+
+[[step]]
+kind = "make"
+id = "lift"
+tool = "song"
+text = "Give the first hook a lift that isn't the drums, and save one bigger move for the last hook. Check wants the first hook above the first verse in energy."
+minutes = 8
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save the song as 'Stripped draft'. One line: what lifts each hook now?"
+targets = ["items:1"]

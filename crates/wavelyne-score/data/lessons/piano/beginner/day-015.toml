@@ -1,0 +1,76 @@
+day = 15
+title = "Middle C position"
+minutes = 25
+gate = "middle-c-tune"
+
+[[step]]
+kind = "review"
+item = "day-013/one-five-one"
+text = "Warm up: I–V7–I in C, left hand."
+
+[[step]]
+kind = "read"
+text = """
+A new position brings both hands close together in the middle of the keyboard. In **Middle C position** both thumbs share Middle C. The right hand sits as before: 1 on C, up to 5 on G. The left hand reaches *down* from Middle C: thumb on C, then fingers 2 to 5 on B, A, G and F.
+
+Now a tune can travel from one hand to the other through Middle C — and from one staff to the other on the page.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "middle-c-tune"
+view = "top"
+text = "From above: both thumbs near Middle C, the tune passing between them."
+
+[[step]]
+kind = "try"
+exercise = "middle-c-lh"
+text = "Left hand in Middle C position: from C down to F and back."
+
+[[step]]
+kind = "try"
+exercise = "middle-c-tune"
+text = "A tune that starts in the left hand and climbs into the right."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch."
+
+[[step]]
+kind = "read"
+text = """
+Our first classic: **Hot Cross Buns**, an old street-seller's song. It uses just three notes — E, D and C — in the right hand's C position. Notice the second line: the same note repeated four times, in eighth notes.
+"""
+
+[[step]]
+kind = "try"
+exercise = "hot-cross-buns"
+text = "Hot Cross Buns, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "hot-cross-buns"
+text = "Now in time, the eighths even."
+
+[[exercise]]
+id = "middle-c-lh"
+tempo = 66
+meter = [4, 4]
+left = "C4 q 1, B3 q 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, B3 q 2 | C4 w 1"
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "middle-c-tune"
+tempo = 66
+meter = [4, 4]
+left = "F3 q 5, G3 q 4, A3 q 3, B3 q 2 | C4 h 1, r h | r w | A3 q 3, B3 q 2, C4 h 1"
+right = "r w | r h, D4 q 2, E4 q 3 | F4 q 4, G4 q 5, E4 q 3, D4 q 2 | r w"
+check = { window = 120 }
+
+[[exercise]]
+id = "hot-cross-buns"
+tempo = 80
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "right"
+check = { window = 120 }

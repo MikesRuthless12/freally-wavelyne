@@ -1,0 +1,50 @@
+{
+  "about": "A funk groove at 92 BPM: sixteenth-note hats in the right hand opening on the and of 4, the left hand's ghost notes on the snare around an accented backbeat, a syncopated kick",
+  "bpm": 92,
+  "steps": 16,
+  "hits": {
+    "36": "x..x......x.....",
+    "38": "....X..g.g..X..g",
+    "42": "xxxxxxxxxxxxxx.x",
+    "46": "..............x."
+  },
+  "plays": [
+    {
+      "options": {
+        "leftHanded": false,
+        "openHanded": false,
+        "implement": null,
+        "style": "standard"
+      },
+      "implement": "sticks",
+      "doublePedal": false,
+      "events": [
+        "0 hatClosed RH bow full",
+        "0 kick RF heelDown full",
+        "1 hatClosed RH bow full",
+        "2 hatClosed RH bow full",
+        "3 hatClosed RH bow full",
+        "3 kick RF heelDown full",
+        "4 hatClosed RH bow full",
+        "4 snare LH normal down",
+        "5 hatClosed RH bow full",
+        "6 hatClosed RH bow full",
+        "7 hatClosed RH bow full",
+        "7 snare LH normal tap",
+        "8 hatClosed RH bow full",
+        "9 hatClosed RH bow full",
+        "9 snare LH normal up",
+        "10 hatClosed RH bow full",
+        "10 kick RF heelDown full",
+        "11 hatClosed RH bow full",
+        "12 hatClosed RH bow full",
+        "12 snare LH normal down",
+        "13 hatClosed RH bow full",
+        "14 hatOpen RH edge full",
+        "15 hatClosed RH bow full",
+        "15 snare LH normal tap"
+      ],
+      "hats": ["0:0", "3272:0", "3360:1", "3512:1", "3600:0"]
+    }
+  ]
+}

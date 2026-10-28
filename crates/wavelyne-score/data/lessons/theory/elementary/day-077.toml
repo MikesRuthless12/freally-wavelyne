@@ -1,0 +1,67 @@
+day = 77
+title = "Review: six styles"
+minutes = 25
+review = true
+gate = "review-77"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: a week of styles — pop, country, R&B and neo-soul, rock and funk, trap and house, jazz. One part from each comes back; then a minor loop in a new key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-071/pop-topline"
+text = "Pop: the top line with pushed notes."
+
+[[step]]
+kind = "review"
+item = "day-072/country-bass"
+text = "Country: the two-step bass."
+
+[[step]]
+kind = "review"
+item = "day-073/neo-voicing"
+text = "Neo-soul: the smooth voicings."
+
+[[step]]
+kind = "review"
+item = "day-074/funk-stabs"
+text = "Funk: offbeat stabs."
+
+[[step]]
+kind = "review"
+item = "day-075/house-stabs"
+text = "House: the offbeat chords."
+
+[[step]]
+kind = "review"
+item = "day-076/guide-tones"
+text = "Jazz: guide tones."
+
+[[step]]
+kind = "break"
+text = "A short rest before the last exercise."
+
+[[step]]
+kind = "read"
+text = """
+F♯ minor, charted in A, so the key reads F♯m (A). **6- 4 1 5 | 6- 4 5 5**: F♯ minor, D, A, E; then F♯ minor, D, E, E.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-77"
+text = "F♯ minor, charted in A: 6- 4 1 5, then 6- 4 5 5."
+
+[[step]]
+kind = "timed"
+exercise = "review-77"
+memory = true
+text = "Sheet hidden, in time: 6- 4 1 5, 6- 4 5 5 in A."
+
+[[exercise]]
+id = "review-77"
+tempo = 84
+chords = { key = "A", numbers = "6- 4 1 5 6- 4 5 5", hand = "left", pattern = "blocked" }

@@ -1,0 +1,84 @@
+day = 119
+title = "Review: the double pedal"
+minutes = 30
+review = true
+gate = "week-metal"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the left foot took its own pedal: eighths, sixteenths, bursts, the gallop and triplets; the tempo ladder; doubles across the toms; and the fill the hands and feet share. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-113/sixteenth-kicks"
+text = "Sixteenths on the double pedal."
+
+[[step]]
+kind = "review"
+item = "day-114/gallop-groove"
+text = "The gallop groove."
+
+[[step]]
+kind = "review"
+item = "day-115/eighths-fast"
+text = "Eighths up the ladder."
+
+[[step]]
+kind = "review"
+item = "day-116/doubles-toms"
+text = "Doubles down the toms."
+
+[[step]]
+kind = "review"
+item = "day-118/rlk-fill"
+text = "Hand, hand, kick."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your legs out, and sit back down centred."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars. The gallop under the crashes first, its fourth bar ending with four sixteenths on the snare while the feet rest. Then sixteenths on the kick under the china, and in bar eight the doubles fill down the toms, landing on both crashes with the kick.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-metal"
+view = "top"
+text = "Follow the drummer's feet as well as the hands."
+
+[[step]]
+kind = "timed"
+exercise = "week-metal"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-metal"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "week-metal"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+crash2   = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+china    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ...."
+kick     = "x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx .... | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | x... x... x... x... | x... .... .... ...."
+sticking = "------  ------  ------  ---- RLRL  ------  ------  ------  RRLL RRLL RRLL RRLL  LR"
+feet     = "RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RRRR  R"

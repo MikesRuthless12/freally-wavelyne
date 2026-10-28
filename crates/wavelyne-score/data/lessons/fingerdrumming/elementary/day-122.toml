@@ -1,0 +1,96 @@
+day = 122
+title = "Crescendo into a fill"
+minutes = 25
+gate = "crescendo-phrase"
+
+[[step]]
+kind = "read"
+text = """
+A fill is a bridge from one part of a song to the next, and the strongest fills grow as they go. A **crescendo** is a gradual rise in loudness; in a fill it pulls the listener forward into the crash.
+
+Today's first fill is a bar of sixteenths on the snare in three steps of loudness: ghost notes on beat one, ordinary hits on two and three, accents on four. Then the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "snare-crescendo"
+view = "top"
+slow = true
+text = "Slowly: the same drum, rising from a whisper to a shout."
+
+[[step]]
+kind = "try"
+exercise = "snare-crescendo"
+text = "Wait mode: let each finger start a little higher than the one before."
+
+[[step]]
+kind = "timed"
+exercise = "snare-crescendo"
+text = "In time, the click on two and four. Keep the tempo steady as it gets louder."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms out wide, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+A crescendo on one drum works; down the toms it works even better, because the drums get deeper as they get louder. The second fill starts with ghost notes on the snare, then the high tom on beat two, the mid tom on three, and the floor tom, accented, on four.
+
+Put it after three bars of groove and you have a phrase that builds and lands. The groove stays at an ordinary level, so the fill can rise out of it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "crescendo-phrase"
+view = "top"
+text = "Three bars of groove, the fill growing down the toms, the crash."
+
+[[step]]
+kind = "timed"
+exercise = "crescendo-phrase"
+text = "The click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "crescendo-phrase"
+text = "One take. Let the fill build, and land the crash."
+
+[[step]]
+kind = "read"
+text = """
+Loud is easy; *getting* loud is the skill. The trap to avoid is speeding up as the fill grows: louder, never faster. Tomorrow, dynamics on the hat.
+"""
+
+[[exercise]]
+id = "snare-crescendo"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = ".... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+snare = "gggg xxxx xxxx XXXX | .... .... .... .... | gggg xxxx xxxx XXXX | .... .... .... ...."
+crash = ".... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "crescendo-phrase"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 80, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | gggg .... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... XXXX | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

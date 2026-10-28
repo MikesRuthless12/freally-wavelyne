@@ -1,0 +1,39 @@
+day = 17
+title = "Long notes, long vowels"
+minutes = 30
+gate = "mixed"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a front doorstep. Who stands on it, what's left on it, the cold of it at night, the sound of a knock."
+targets = ["timer", "words:130"]
+
+[[step]]
+kind = "read"
+text = """
+Vowels have length too. Long vowels and gliding ones — *home*, *day*, *free*, *fly*, *true* — can be held as long as the note lasts. Short ones — *bit*, *cut*, *pack*, *stop* — snap shut on their consonant, so on a long note they sound clipped. Put long vowels on long notes, and save the short ones for quick notes.
+
+To sing one syllable over several notes, hold it with `_`: *home_* carries *home* over the next note as well. One syllable stretched across notes is a **melisma**.
+"""
+
+[[step]]
+kind = "make"
+id = "mixed"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 17, song = true }
+text = "Start a new practice song from today's example. Write eight lines under the first Verse; give each bar's longest note a long vowel, and hold one syllable over two notes with `_`."
+targets = ["lines:verse:8", "fits", "stress:75"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse and listen only to its longest notes. A short word stranded on a long note — *it*, *back*, *but* — is easy to hear once you listen for it."
+
+[[step]]
+kind = "make"
+id = "vowels"
+tool = "lyrics"
+text = "Rewrite two lines so the longest note in each carries a long vowel, and play them again."
+targets = ["fits", "stress:75"]

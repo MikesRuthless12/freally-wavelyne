@@ -1,0 +1,77 @@
+day = 375
+title = "♩ = 66: arpeggios"
+minutes = 25
+gate = "t375-dm"
+
+[[step]]
+kind = "review"
+item = "day-374/t374-d"
+text = "Warm up: D major."
+
+[[step]]
+kind = "read"
+text = "The two-octave arpeggios, hands separately."
+
+[[step]]
+kind = "timed"
+exercise = "t375-c"
+text = "C major, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "t375-g"
+text = "G major, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "t375-f"
+text = "F major, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t375-am"
+text = "A minor, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "t375-dm"
+text = "D minor, right hand."
+
+[[exercise]]
+id = "t375-c"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t375-g"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "left", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t375-f"
+tempo = 60
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t375-am"
+tempo = 60
+arpeggio = { key = "A", mode = "minor", octaves = 2, hand = "left", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t375-dm"
+tempo = 60
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }

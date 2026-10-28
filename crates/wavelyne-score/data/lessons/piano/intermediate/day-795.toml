@@ -1,0 +1,66 @@
+day = 795
+title = "Stone Bridge Chorale, complete"
+minutes = 25
+gate = "chor795"
+
+[[step]]
+kind = "review"
+item = "day-793/chor793-a"
+text = "Warm up: the first phrase, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The second phrase starts from the tune's highest note, the G it first touched at the end of bar 3, and winds down. In bar 7 the right hand's last chord is E flat–A–C over an F in the bass: the dominant seventh of B flat. Let it lean, then settle into the last chord.
+
+A good chorale breathes like singers: a slight easing at the end of each phrase, and a long, quiet final chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chor795-rh"
+text = "Bars 5–8, right hand, voiced."
+
+[[step]]
+kind = "try"
+exercise = "chor795-b"
+text = "Bars 5–8, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "chor795"
+text = "The whole chorale, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "chor795"
+text = "In time, up the ladder. The tune always on top."
+
+[[exercise]]
+id = "chor795-rh"
+tempo = 60
+meter = [4, 4]
+right = "Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+check = { window = 70, spread = 40, top = 10 }
+
+[[exercise]]
+id = "chor795-b"
+tempo = 56
+meter = [4, 4]
+right = "Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+left = "Eb3 q, D3 q, C3 q, G2 q | F2 h, A2 h | Bb2 q, G2 q, F2 h | Bb2 w"
+check = { window = 60, spread = 40, top = 10 }
+
+[[exercise]]
+id = "chor795"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 4 }
+rit = 1
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+left = "Bb2 q, D3 q, Eb3 q, F3 q | D3 h, Bb2 h | A2 q, Bb2 q, C3 q, Eb3 q | F2 w | Eb3 q, D3 q, C3 q, G2 q | F2 h, A2 h | Bb2 q, G2 q, F2 h | Bb2 w"
+check = { window = 60, spread = 40, top = 10 }

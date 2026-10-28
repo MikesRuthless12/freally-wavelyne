@@ -1,0 +1,52 @@
+day = 117
+title = "Harp Song with both hands"
+minutes = 25
+gate = "harp"
+
+[[step]]
+kind = "review"
+item = "day-116/harp-lh-pedal"
+text = "Warm up: the left hand with the pedal."
+
+[[step]]
+kind = "read"
+text = """
+The right hand's tune is simple and slow: long notes that sing over the rolling left hand. In bars 2 and 5 it stretches up to A — the thumb stays on C while the fingers reach.
+
+Keep the left hand soft and the tune clearly louder: the harp accompanies, the voice sings.
+"""
+
+[[step]]
+kind = "try"
+exercise = "harp-rh"
+text = "The tune alone."
+
+[[step]]
+kind = "try"
+exercise = "harp"
+text = "Hands together, slowly, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "harp"
+text = "In time: the tune on top."
+
+[[exercise]]
+id = "harp-rh"
+tempo = 66
+meter = [3, 4]
+right = "E4 h 2, G4 q 4 | A4 h 5, F4 q 3 | D4 h 2, F4 q 4 | E4 h. 3 | C4 q 1, E4 q 2, A4 q 5 | F4 h 4, G4 q 5 | F4 q 4, E4 q 3, D4 q 2 | C4 h. 1"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "harp"
+tempo = 66
+ladder = { from = 60, to = 80, step = 4 }
+meter = [3, 4]
+right = "E4 h 2, G4 q 4 | A4 h 5, F4 q 3 | D4 h 2, F4 q 4 | E4 h. 3 | C4 q 1, E4 q 2, A4 q 5 | F4 h 4, G4 q 5 | F4 q 4, E4 q 3, D4 q 2 | C4 h. 1"
+left = "C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | A2 e 5, C3 e 4, E3 e 2, A3 e 1, E3 e 2, C3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, G3 e 2, C4 h 1"
+check = { window = 80, balance = 10, pedal = "legato" }

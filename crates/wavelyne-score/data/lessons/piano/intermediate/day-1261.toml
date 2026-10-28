@@ -1,0 +1,95 @@
+day = 1261
+title = "Beginnings and endings, again"
+minutes = 25
+gate = "end-quick"
+
+[[step]]
+kind = "read"
+text = """
+Two days before the second mock: the beginnings and endings of the three checkpoint pieces. Your routine before each opening; each ending played through to silence.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "open-quick"
+text = "Quicksilver's first two bars."
+
+[[step]]
+kind = "perform"
+exercise = "open-ll"
+text = "Last Light's first phrase."
+
+[[step]]
+kind = "perform"
+exercise = "open-lamp"
+text = "Night Window's first three bars."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "end-quick"
+text = "Quicksilver's last four bars."
+
+[[step]]
+kind = "perform"
+exercise = "end-ll"
+text = "Last Light's last phrase."
+
+[[step]]
+kind = "perform"
+exercise = "end-lamp"
+text = "Night Window's last four bars, the final chord ringing."
+
+[[exercise]]
+id = "open-quick"
+tempo = 88
+meter = [2, 4]
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2"
+check = { window = 50 }
+
+[[exercise]]
+id = "open-ll"
+tempo = 66
+meter = [3, 4]
+right = "(Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4)"
+left = "Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "open-lamp"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "end-quick"
+tempo = 88
+meter = [2, 4]
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "end-ll"
+tempo = 66
+meter = [3, 4]
+rit = 2
+right = "(G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 q 3 | Eb5 h. 2)"
+left = "C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 h"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "end-lamp"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 8 }

@@ -1,0 +1,59 @@
+day = 5
+title = "The chorus lyric"
+minutes = 30
+gate = "chorus-words"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing: pick one object from your title's world and write about it for five minutes through every sense — how it looks, sounds, smells, tastes and feels, and how your body moves around it — in sentences or scraps. Check counts the five minutes and at least sixty words."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+The chorus gets its words today: four lines, one for each phrase you wrote. The title is the first line. Repeating the title isn't lazy — the chorus is where the listener learns the song's name.
+
+Rhyme lines two and four. Lines one and three needn't rhyme. This pattern is written **XAXA**: A marks lines that rhyme together, X a line that rhymes with none. It's loose enough to leave you room and tight enough to sound finished.
+
+Each syllable takes one note. Where a syllable holds over two notes, type an underscore after it: home_ sings "home" across two notes. In the words box each bar has its own line: type each bar's words as its notes fall. A lyric line that runs over two bars ends with a mark at its last bar — a comma or a full stop — and the lane reads the two bars as one line; a bar where a note is only held is an empty line.
+
+Check today: four lines of words in the Hook, the title as its first line, the XAXA rhyme, and every line fitting its bar. The rhythm counter beside each line says *fits*, *long by* a number of syllables, or *notes free*.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-words"
+tool = "lyrics"
+text = "Write the Hook's four lines: the title first, lines two and four rhyming, line three something new. Borrow a detail from your object writing."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["lines:hook:4", "title:first", "scheme:hook:XAXA", "fits"]
+
+[[step]]
+kind = "break"
+text = "Get up, walk around the room once, and come back."
+
+[[step]]
+kind = "read"
+text = """
+A line that's *long by 2* has two more syllables than its bar has notes: cut a word, or add a note. *Notes free* is the opposite. Try changing the words before the tune — the tune is already settled.
+
+Then read the chorus aloud. If a rhyme has pushed a line into an order nobody would say ("to the shop I went"), rewrite it until it sounds like a person talking.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-words-2"
+tool = "lyrics"
+text = "Fix every line the counter flags, then rewrite any line that sounds forced to make its rhyme."
+targets = ["fits", "scheme:hook:XAXA"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – chorus'. One line: which detail from your object writing made it into the chorus."
+targets = ["items:1"]

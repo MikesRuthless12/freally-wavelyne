@@ -1,0 +1,103 @@
+day = 75
+title = "Single strokes on two pads"
+minutes = 25
+gate = "two-pads-beats"
+
+[[step]]
+kind = "review"
+item = "day-074/gears"
+text = "Warm up: up through the gears."
+
+[[step]]
+kind = "read"
+text = """
+Single strokes don't have to stay on one pad. Today they move between the snare and the **high tom**, the first step towards fills around the kit. The stage lights the tom for you.
+
+Moving is a sideways glide, not a lift. The fingertip travels low over the pads and drops where it's needed. Look ahead: your eyes should be on the next pad before your fingers get there.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-pads-bars"
+view = "top"
+text = "A bar on the snare, a bar on the high tom."
+
+[[step]]
+kind = "timed"
+exercise = "two-pads-bars"
+text = "In time: move on the bar line, without a gap."
+
+[[step]]
+kind = "read"
+text = """
+Now the move comes every beat: a beat on the snare, a beat on the tom, and back. Each beat ends with the left hand, so the right hand always leads onto the new pad.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-pads-beats"
+slow = true
+text = "At half speed: snare, tom, snare, tom, a beat each."
+
+[[step]]
+kind = "try"
+exercise = "two-pads-beats"
+text = "In Wait mode, your eyes a pad ahead."
+
+[[step]]
+kind = "timed"
+exercise = "two-pads-beats"
+text = "In time, a little faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out, stretch your fingers wide, and let them relax."
+
+[[step]]
+kind = "read"
+text = """
+One more way to share two pads: each hand keeps its own. The right hand stays on the tom and the left on the snare, still taking turns. It sounds like a drum talking to itself, and it's how many fills begin.
+"""
+
+[[step]]
+kind = "try"
+exercise = "split-hands"
+text = "In Wait mode: the right on the tom, the left on the snare."
+
+[[step]]
+kind = "timed"
+exercise = "split-hands"
+text = "In time, the two pads as even as one."
+
+[[step]]
+kind = "perform"
+exercise = "two-pads-beats"
+text = "One take of the beat-by-beat moves, start to finish."
+
+[[exercise]]
+id = "two-pads-bars"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | .... .... .... .... | xxxx xxxx xxxx xxxx | .... .... .... ....", tom1 = ".... .... .... .... | xxxx xxxx xxxx xxxx | .... .... .... .... | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "two-pads-beats"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 76, step = 4 }
+pads = { steps = 16, snare = "xxxx .... xxxx .... | xxxx .... xxxx .... | xxxx .... xxxx .... | xxxx .... xxxx ....", tom1 = ".... xxxx .... xxxx | .... xxxx .... xxxx | .... xxxx .... xxxx | .... xxxx .... xxxx", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "split-hands"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = ".x.x .x.x .x.x .x.x | .x.x .x.x .x.x .x.x", tom1 = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80 }

@@ -1,0 +1,54 @@
+day = 162
+title = "The clock as a tool"
+minutes = 30
+gate = "hook-six"
+
+[[step]]
+kind = "read"
+text = """
+Songs are often written to a deadline: a session booked for one afternoon, a guest verse due by Friday, a beat that has to be finished tonight. A deadline sounds like pressure, but it's also a tool. It stops you polishing one bar for an hour while fifteen others sit empty.
+
+The deadline rule is simple: **finish first, fix second**. While the clock runs, every decision is quick, every weak word is allowed to stay, and the only goal is a whole draft. When the clock stops, you fix — with something to fix.
+
+This week every making step has a timer. When it ends, stop, even mid-line.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's beat is **UK drill**, which you sketched over on R78: about 140 beats a minute with the snare on beat three, a sliding bass that plays its own riff, kicks that land off the beat as often as on it, and hi-hats that switch between straight bars and bars grouped in threes. Its flows bounce and often start late in the bar. This time it carries a whole song, written against the clock.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-six"
+tool = "flow"
+minutes = 6
+text = "Start a new song from today's UK drill example. Six minutes: set a title and write an 8-bar Hook with the title in it — all eight lines if you can."
+start = { style = "uk-drill", seed = 162, song = true }
+targets = ["timer", "lines:hook:8", "title:hook"]
+
+[[step]]
+kind = "break"
+text = "Stand up for one minute. Don't touch the hook."
+
+[[step]]
+kind = "make"
+id = "block-one"
+tool = "flow"
+minutes = 8
+text = "Eight minutes: write and tap the first four bars of Verse 1. When the timer ends, stop."
+targets = ["timer", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Notice what the timer did. You probably kept words you'd normally question, and moved on from bars you'd normally stare at. Some of those words are placeholders. That's fine: a placeholder in a finished draft is worth more than a perfect bar in an empty one.
+"""
+
+[[step]]
+kind = "make"
+id = "clock-note"
+tool = "notebook"
+text = "Save a version called 'first clock'. Write one decision the timer made for you that you'd normally have agonised over."
+targets = ["items:1"]

@@ -1,0 +1,60 @@
+day = 923
+title = "The diminished seventh"
+minutes = 25
+gate = "dim-b-923"
+
+[[step]]
+kind = "review"
+item = "day-922/b-922"
+text = "Warm up: B major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Stack minor thirds — three semitones each — four times: B, D, F, A flat. That is a **diminished seventh**. Every note is the same distance from the next, so no note sounds like home. It is the chord of suspense: storms, surprises, a held breath.
+
+It wants to move. Each note slips by a semitone to a chord of rest — here, B dim7 to C minor, then C sharp dim7 to D minor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dimblk-923"
+text = "Two diminished sevenths, each resolving. Hear the tension melt."
+
+[[step]]
+kind = "timed"
+exercise = "dimblk-923"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "watch"
+exercise = "dim-b-923"
+text = "The diminished seventh on B, broken over two octaves: 1-2-3-4, thumb under."
+
+[[step]]
+kind = "try"
+exercise = "dim-b-923"
+text = "Right hand, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "dim-b-923"
+text = "In time from ♩ = 66."
+
+[[exercise]]
+id = "dimblk-923"
+tempo = 60
+meter = [4, 4]
+right = "B3+D4+F4+Ab4 h 1+2+3+5, C4+Eb4+G4 h 1+2+4 | C#4+E4+G4+Bb4 h 1+2+3+5, D4+F4+A4 h 1+2+4"
+check = { window = 70, spread = 40 }
+
+[[exercise]]
+id = "dim-b-923"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "B", mode = "minor", octaves = 2, hand = "right", span = "octave", chord = "diminished-7" }
+check = { window = 60, touch = "legato" }

@@ -1,0 +1,204 @@
+day = 400
+title = "Checkpoint: Grade 2 level, the end of Elementary"
+minutes = 45
+review = true
+checkpoint = true
+gate = "g2-elise"
+
+[[step]]
+kind = "read"
+text = """
+Day 400: the Grade 2 checkpoint, and the end of the Elementary section. Five parts, as in an exam: technique, three pieces, sight-reading, ears, and how you sit.
+
+Take your time between parts. If something slips, keep going — a checkpoint is about the whole performance. And if a part isn't there yet, the course gives you a few Days on exactly that, and you come back to it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g2-g"
+text = "Technique: G major, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "g2-dm"
+text = "D minor, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "g2-a"
+text = "A major, one octave, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "g2-arp"
+text = "The A minor arpeggio, two octaves, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "g2-contrary"
+text = "C major in contrary motion, two octaves."
+
+[[step]]
+kind = "timed"
+exercise = "g2-chromatic"
+text = "The chromatic scale from D, contrary motion."
+
+[[step]]
+kind = "break"
+text = "A break before the pieces."
+
+[[step]]
+kind = "perform"
+exercise = "g2-gavotte"
+text = "Piece A: Gavotte in D."
+
+[[step]]
+kind = "perform"
+exercise = "g2-elise"
+text = "Piece B: Für Elise."
+
+[[step]]
+kind = "break"
+text = "Breathe. One more piece."
+
+[[step]]
+kind = "perform"
+exercise = "g2-swing"
+text = "Piece C: Sunday Swing."
+
+[[step]]
+kind = "perform"
+exercise = "g2-sight"
+text = "Sight-reading: eight bars you've never seen."
+
+[[step]]
+kind = "watch"
+exercise = "g2-echo"
+memory = true
+text = "Ears: listen to the phrase."
+
+[[step]]
+kind = "try"
+exercise = "g2-echo"
+memory = true
+text = "Play it back."
+
+[[step]]
+kind = "watch"
+exercise = "g2-end-listen"
+memory = true
+text = "Ears: listen to how this one ends."
+
+[[step]]
+kind = "try"
+exercise = "g2-end"
+memory = true
+text = "Play its last chord."
+
+[[step]]
+kind = "read"
+text = """
+And how you sit — a last look in the side view.
+
+That's the end of the Elementary section. Four hundred Days ago you were finding the groups of black keys; now you play scales in nine keys — five of them over two octaves with both hands — arpeggios, music in two voices, a sonatina, ragtime, the blues, Für Elise, from lead sheets and from memory — and you can make up your own music over chords.
+
+The Intermediate section begins on Day 401.
+"""
+
+[[exercise]]
+id = "g2-g"
+tempo = 60
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "g2-dm"
+tempo = 60
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "g2-a"
+tempo = 60
+scale = { key = "A", mode = "major", octaves = 1, hand = "left", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g2-arp"
+tempo = 60
+arpeggio = { key = "A", mode = "minor", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g2-contrary"
+tempo = 60
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "g2-chromatic"
+tempo = 60
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "both", contrary = true, length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "g2-gavotte"
+tempo = 104
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "g2-elise"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+breathe = [8]
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "g2-swing"
+tempo = 116
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4+E4+G4 w 1+3+5"
+check = { window = 80, balance = 8 }
+
+[[exercise]]
+id = "g2-sight"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 4001 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-echo"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "D", bars = 2, lengths = ["q", "h", "e"], seed = 4002 }
+check = { window = 200 }
+
+[[exercise]]
+id = "g2-end-listen"
+tempo = 72
+meter = [4, 4]
+chords = { key = "G", mode = "minor", progression = "i iv V7 i", hand = "left", pattern = "blocked" }
+right = "D5 q 5, C5 q 4, Bb4 q 3, A4 q 2 | G4 q 1, A4 q 2, Bb4 h 3 | A4 q 3, G4 q 2, F#4 h 1 | G4 w 2"
+
+[[exercise]]
+id = "g2-end"
+tempo = 72
+meter = [4, 4]
+right = "G4+Bb4+D5 w 1+2+4"
+check = { spread = 80 }

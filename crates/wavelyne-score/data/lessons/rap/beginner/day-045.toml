@@ -1,0 +1,54 @@
+day = 45
+title = "Across the bar line"
+minutes = 30
+gate = "v2-run-ons"
+
+[[step]]
+kind = "review"
+item = "day-044/late-start"
+text = "Warm up: the late starts."
+
+[[step]]
+kind = "read"
+text = """
+Most of your sentences so far have ended where their bars end. Let a sentence **run over the bar line** and something changes: the rhyme still lands on four, but the sense carries on into the next bar, so the listener cannot settle. Poets call it **enjambment**.
+
+*I TOLD my-SELF I'd LEAVE when the LAST TRAIN*
+*PULLED OUT, but I STAYED and I WATCHED the RAIN*
+
+The word *train* lands on four and rhymes with *rain*, but the sentence is not finished: *pulled out* belongs to it. The bar line falls in the middle of a thought. Type the punctuation as you would write it, so the sentences show in the words box.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "run-on"
+text = "The word *train* lands on four; *pulled out* finishes the sentence at the start of the next bar."
+
+[[step]]
+kind = "timed"
+exercise = "run-on"
+text = "Tap it, and do not pause at the bar line: the sentence keeps going."
+
+[[step]]
+kind = "make"
+id = "v2-run-ons"
+tool = "flow"
+text = "Write bars 9 to 16 of Song 2's second verse with at least two sentences running over a bar line, punctuation typed, then tap the whole verse."
+start = { style = "trap", seed = 3, song = true }
+targets = ["bars:verse:16", "on-four:10", "fits"]
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders, then shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+Read the verse without the beat, following the punctuation. Then play it with the beat, following the bars. The places where the two disagree are where the verse pulls the listener forward. Too many in a row can blur the shape; one or two in a block is plenty. Save a version called *Song 2, two verses*.
+"""
+
+[[exercise]]
+id = "run-on"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s e e e s s s s q | s s e e e s s s s q" }

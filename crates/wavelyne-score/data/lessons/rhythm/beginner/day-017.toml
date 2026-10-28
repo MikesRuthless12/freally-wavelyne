@@ -1,0 +1,76 @@
+day = 17
+title = "Ties inside the bar"
+minutes = 25
+gate = "tie-in-bar"
+
+[[step]]
+kind = "review"
+item = "day-016/tie-over-bar"
+text = "Warm up: yesterday's ties over the bar line."
+
+[[step]]
+kind = "read"
+text = """
+Ties also appear inside a bar. Two quarter notes tied together sound exactly like a half note, so why write them that way? Because the tie shows you where the beats are. In 4/4 the middle of the bar, beat three, is a strong place, and writers often tie across it so you can see it.
+
+So "quarter, quarter tied to quarter, quarter" is played: press on "one", press on "two" and hold through "three", press on "four". Count every beat aloud; the tie only tells your finger to stay down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tie-in-three"
+text = "In three first: a press, then a tie that carries the note into the next beat."
+
+[[step]]
+kind = "timed"
+exercise = "tie-in-three"
+text = "Count “one, two, three” and hold through every tied beat."
+
+[[step]]
+kind = "watch"
+exercise = "tie-in-bar"
+slow = true
+text = "In four: ties across the middle of the bar. Watch for the beats where the finger stays down."
+
+[[step]]
+kind = "timed"
+exercise = "tie-in-bar"
+text = "Count all four beats out loud and press only where a new note starts."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back three times, then let them settle."
+
+[[step]]
+kind = "timed"
+exercise = "ties-two-four"
+text = "Yesterday's ties over the bar line, with the click on two and four only."
+
+[[step]]
+kind = "perform"
+exercise = "tie-in-bar"
+text = "Today's rhythm in one take, every tie held and every new note on time."
+
+[[exercise]]
+id = "tie-in-three"
+tempo = 80
+meter = [3, 4]
+click = "all"
+right = "C4 q ~, C4 q, C4 q | C4 h. | C4 q, C4 q ~, C4 q | C4 h."
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "tie-in-bar"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 q ~, C4 q, C4 q | C4 h, C4 q, C4 q | C4 q, C4 q ~, C4 q, C4 q | C4 w | C4 e, C4 e, C4 q ~, C4 q, C4 q | C4 q, C4 q, C4 q ~, C4 q | C4 q, C4 q ~, C4 q ~, C4 q | C4 w"
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "ties-two-four"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+right = "C4 q, C4 q, C4 h ~ | C4 q, C4 q, C4 h | C4 h, C4 q, C4 q ~ | C4 q, C4 q, C4 h | C4 q, C4 q, C4 q, C4 q ~ | C4 h, C4 h | C4 h., C4 q ~ | C4 w"
+check = { window = 120, held = 0.8 }

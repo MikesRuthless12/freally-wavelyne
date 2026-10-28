@@ -1,0 +1,79 @@
+day = 73
+title = "One sound, two spellings"
+minutes = 25
+gate = "twelve-eight-triplets"
+
+[[step]]
+kind = "review"
+item = "day-072/twelve-eight"
+text = "Warm up: four big beats in 12/8."
+
+[[step]]
+kind = "read"
+text = """
+12/8 and 4/4 with triplets are two ways of writing the same thing: four beats, each split into three. In 4/4 the threes are triplets with brackets; in 12/8 they're plain eighths. When a big beat of 12/8 goes at the speed of a beat of 4/4, they sound identical.
+
+So a blues written in 12/8 and one written in 4/4 with triplets everywhere are the same music. The second way is simply easier to read when only a few beats are in threes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "four-four-triplets"
+text = "First in 4/4, with triplets. Notice the brackets on the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "four-four-triplets"
+text = "Count “one-trip-let, two-trip-let” and keep every three even."
+
+[[step]]
+kind = "read"
+text = """
+Now the same rhythm in 12/8. Where 4/4 had a triplet with its middle note left out, 12/8 writes a quarter and an eighth: the notes land in exactly the same places. Count the big beats, "one two three, two two three", and listen for the sameness.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twelve-eight-triplets"
+text = "The same rhythm, spelt in 12/8."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-eight-triplets"
+text = "It should feel exactly like the 4/4 version: same beat, same threes."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "timed"
+exercise = "same-on-one"
+text = "Yesterday's 12/8 blues rhythm, with the click only on “one” of each bar."
+
+[[step]]
+kind = "perform"
+exercise = "twelve-eight-triplets"
+text = "One take of the 12/8 spelling without stopping."
+
+[[exercise]]
+id = "four-four-triplets"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "t t t t t t t t t t t t | t rt t t rt t t rt t q | t t t q t t t q | t t t t t t h" }
+
+[[exercise]]
+id = "twelve-eight-triplets"
+tempo = 90
+meter = [12, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e e e e e e e e e | q e q e q e q. | e e e q. e e e q. | e e e e e e h." }
+
+[[exercise]]
+id = "same-on-one"
+tempo = 75
+meter = [12, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "q. q. q. q. | q e q e q. q. | e e e q. e e e q. | q e q e q e q. | q. e e e q. e e e | q e q e h. | e e e e e e q e q e | w." }
+check = { held = 0.8 }

@@ -1,0 +1,46 @@
+day = 16
+title = "How wide?"
+minutes = 25
+gate = "chosen-width"
+
+[[step]]
+kind = "read"
+text = """
+Panning a part a little and panning it a lot do different things. Slightly off centre, at L20 or R20, a part leans to one side but still feels part of the middle. Halfway, at L50 or R50, it has its own place. All the way, at L100 or R100, it comes from one speaker only, which can sound vivid on speakers and odd on headphones, as if it were playing in one ear.
+
+The Check calls a part **wide** when it is panned at least 30 either way. Today you hear three widths on the same pair of parts and choose one.
+"""
+
+[[step]]
+kind = "make"
+id = "three-widths"
+tool = "mixer"
+text = "Balance the loop, then pan the chords and counter to opposite sides three ways in turn: 20, then 50, then 100. Listen to each for at least a loop on speakers, and on headphones if you have them."
+minutes = 5
+start = { style = "country-pop", seed = 16, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "width-notes"
+tool = "notebook"
+text = "A line for each width: how the chords and counter felt against the melody."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "make"
+id = "chosen-width"
+tool = "mixer"
+text = "Choose the width you prefer, or one between, and set it: the chords and counter on opposite sides, each at least 30 from the centre, the bass still in the middle."
+start = { style = "country-pop", seed = 16, bars = 8 }
+targets = ["pan:chords:wide", "pan:counter:wide", "pan:bass:centre"]
+
+[[step]]
+kind = "read"
+text = """
+There is no single correct width. A sparse acoustic loop can sound lovely spread out; a dense one may need parts nearer the middle so it holds together. What matters is that you chose it by listening.
+"""

@@ -1,0 +1,80 @@
+day = 42
+title = "Review: six weeks"
+minutes = 25
+review = true
+gate = "six-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the full sight-reading routine, intervals from seconds to fifths, playing along, ledger lines round Middle C, and Middle C position. Today brings them together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/hard-bar-read"
+text = "Find the hardest bar, then play."
+
+[[step]]
+kind = "review"
+item = "day-038/fifths-bass"
+text = "Fourths and fifths in the bass."
+
+[[step]]
+kind = "review"
+item = "day-040/low-treble-read"
+text = "Ledger lines under the treble staff."
+
+[[step]]
+kind = "review"
+item = "day-041/middle-c-piece"
+text = "The tune through Middle C."
+
+[[step]]
+kind = "try"
+exercise = "six-week-piece"
+text = "A new piece in F for both hands. The whole look first — and find the hardest bar."
+
+[[step]]
+kind = "timed"
+exercise = "six-week-piece"
+text = "In time, at a tempo the hardest bar can keep."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "six-week-piece"
+text = "Perform it from start to finish."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Along with the stage: it takes the left hand, you read the right."
+
+[[exercise]]
+id = "six-week-piece"
+tempo = 66
+meter = [4, 4]
+right = "C5 q 5, A4 q 3, Bb4 q 4, G4 q 2 | A4 e 3, G4 e 2, F4 q 1, A4 h 3 | Bb4 q 4, C5 e 5, Bb4 e 4, A4 q 3, G4 q 2 | A4 w 3 | F4 q 1, A4 q 3, C5 q 5, A4 q 3 | Bb4 e 4, A4 e 3, G4 q 2, C5 h 5 | A4 q 3, G4 e 2, A4 e 3, Bb4 q 4, G4 q 2 | F4 w 1"
+left = "F3 h 5, C4 h 1 | F3 h 5, A3 h 3 | G3 h 4, C4 h 1 | F3 w 5 | F3 h 5, A3 h 3 | Bb3 h 2, C4 h 1 | C4 h 1, Bb3 h 2 | F3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 421 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+along = "left"
+sight = { level = 4, seed = 422 }
+check = { notes = 0.85, window = 120 }

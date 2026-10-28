@@ -1,0 +1,44 @@
+day = 118
+title = "Closing the chain"
+minutes = 30
+gate = "close"
+
+[[step]]
+kind = "read"
+text = """
+Rhyme types behave differently inside a chain. **Assonance** — the same vowel, different consonants after it — keeps the sound open, so the chain feels like it is still moving. A **perfect rhyme** — the same vowel and everything after it — closes, like a door clicking shut.
+
+That gives a chain a natural shape: loose links through the middle, a perfect rhyme at the end. *Late, made, face, page* rolls on; land it on *stage* after *page* and it stops. Many verses keep their chains open until bars 15 and 16, then close with a perfect pair so the verse ends on a click.
+"""
+
+[[step]]
+kind = "make"
+id = "close"
+tool = "flow"
+text = "End each verse's last chain on a perfect rhyme in bars 15 and 16, keeping the earlier links loose. Tap the changed bars."
+start = { style = "lofi-hiphop", seed = 113, song = true }
+targets = ["rhyme:perfect", "rhyme:assonance", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand and roll your neck gently, left and right."
+
+[[step]]
+kind = "read"
+text = """
+Time to put the song together. The grade's **variety** check looks for two things: at least three kinds of section, and a clip that comes back in another section — a beat or a part reused, the way a hook's music returns. A song shaped as intro, verses and hooks passes both.
+"""
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "flow"
+text = "Shape the song as Intro, Verse, Hook, Verse, Hook, Hook, with the hook's words in every Hook. Tap anything new."
+targets = ["form:verse-chorus", "grade:hookReturns", "grade:variety", "fits"]
+
+[[step]]
+kind = "make"
+id = "door-note"
+tool = "notebook"
+text = "Save a version called 'closed'. Write the perfect pair that closes each verse."
+targets = ["items:2"]

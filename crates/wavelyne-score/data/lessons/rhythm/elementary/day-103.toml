@@ -1,0 +1,64 @@
+day = 103
+title = "Switching"
+minutes = 25
+gate = "poly-switch"
+
+[[step]]
+kind = "review"
+item = "day-102/three-four-on-one"
+text = "Warm up: three against four, the click on beat one."
+
+[[step]]
+kind = "read"
+text = """
+Today the two polyrhythms meet. The right hand plays three quarter notes in every bar and never changes: it's the anchor. The left hand switches: two dotted quarters in one bar, four dotted eighths in the next.
+
+So the left hand has two shapes to choose between, two even steps or four even steps across the bar, and the bar line is where it decides. Look ahead: know which shape is coming before you reach it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "switch-all"
+slow = true
+text = "Four bars: the left hand changes between two and four while the right hand keeps three."
+
+[[step]]
+kind = "timed"
+exercise = "switch-all"
+text = "With the click on every beat. Say “two” or “four” to yourself at each bar line."
+
+[[step]]
+kind = "break"
+text = "Stand up, take three slow breaths, and sit down again."
+
+[[step]]
+kind = "watch"
+exercise = "poly-switch"
+text = "Eight bars. The left hand's shapes don't simply alternate: read them."
+
+[[step]]
+kind = "timed"
+exercise = "poly-switch"
+text = "The click on beats two and three. Bring both hands in together on every “one”."
+
+[[step]]
+kind = "perform"
+exercise = "poly-switch"
+text = "One take without stopping: the right hand steady, the left hand switching cleanly."
+
+[[exercise]]
+id = "switch-all"
+tempo = 50
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | h.", left = "q. q. | e. e. e. e. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "poly-switch"
+tempo = 54
+meter = [3, 4]
+click = "two-four"
+ladder = { from = 46, to = 54, step = 4 }
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "q. q. | e. e. e. e. | q. q. | e. e. e. e. | h. | e. e. e. e. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }

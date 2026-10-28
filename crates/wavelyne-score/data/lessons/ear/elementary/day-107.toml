@@ -1,0 +1,58 @@
+day = 107
+title = "The leading note in minor"
+minutes = 25
+gate = "tune-wide-am"
+
+[[step]]
+kind = "review"
+item = "day-106/clap-sync-sixteenths"
+text = "Warm up: syncopated sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+Minor tunes now reach seven notes, from A up to G sharp. Minor keys often raise their seventh note — G becomes G sharp — so that, as in major, a leading note sits just one key below home and leans towards it.
+
+It gives minor tunes a sharp, slightly exotic edge. Listen especially for the move between F and G sharp: a step and a half, wider than an ordinary step, with a strained, ancient sound.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-harmonic"
+text = "Play A minor with its raised seventh, up and down. Listen for the wide step from F to G sharp."
+
+[[step]]
+kind = "watch"
+exercise = "tune-wide-am"
+memory = true
+text = "Listen to a few wide minor tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-wide-am"
+text = "Play each tune back from home A. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and take a few slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "prog-g-b"
+text = "Progressions in G: play each bass line back."
+
+[[exercise]]
+id = "a-harmonic"
+tempo = 72
+scale = { key = "A", mode = "harmonic-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "tune-wide-am"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1071, count = 5, bars = 2, span = 7, lengths = ["q", "e", "h"], key = "Am" }
+
+[[exercise]]
+id = "prog-g-b"
+tempo = 72
+ear = { kind = "progression", seed = 1072, count = 4, key = "G", progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I"], range = ["E2", "E5"] }

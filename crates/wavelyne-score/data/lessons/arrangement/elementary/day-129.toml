@@ -1,0 +1,54 @@
+day = 129
+title = "The kick comes back alone"
+minutes = 30
+gate = "kick"
+
+[[step]]
+kind = "read"
+text = """
+In house you built back up with a snare roll. Techno often uses something plainer and just as strong: after the breakdown, the kick returns **alone**. For four or eight bars there's nothing but the pulse, and then everything else lands on top of it.
+
+The kick alone tells the dance floor exactly what's coming, and makes it wait for it.
+"""
+
+[[step]]
+kind = "make"
+id = "breakdown"
+tool = "song"
+text = "Carry on with your techno track. Name the bridge 'Breakdown' and switch its drums off (or insert an 8-bar one before the last hook), then play into it from the hook."
+start = { style = "techno", seed = 127, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "kick"
+tool = "song"
+text = "After the breakdown, insert a 4- or 8-bar Pre-Chorus named 'Kick' with only the Drums playing, made unique with every hit but the kick deleted. Check allows one part in each pre-chorus, wants the first hook above it in energy, and a part sitting out between two sections it plays in."
+minutes = 10
+targets = ["parts:pre-chorus:1", "energy:hook:pre-chorus", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around the room once."
+
+[[step]]
+kind = "read"
+text = """
+Try both lengths. Four bars of kick is a quick return; eight bars is a long held breath that the next hook releases. Then try ending the Kick section with a one-beat Drop-out: a pulse, a gap, and the full groove.
+"""
+
+[[step]]
+kind = "make"
+id = "length"
+tool = "song"
+text = "Try the Kick section at four bars and at eight, with and without a one-beat Drop-out at its end, and keep the version you prefer."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Kick alone'. One line: four bars or eight, and what the length does."
+targets = ["items:1"]

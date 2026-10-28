@@ -1,0 +1,55 @@
+day = 162
+title = "Rewriting is writing"
+minutes = 30
+gate = "first-pass"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a lemon cut in half. The spray when the knife goes in, the pips, the sting in a paper cut, the smell on the board afterwards."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+You have saved versions all through this section. This week rewriting is the whole job, and it gets a method.
+
+**One kind of change per pass.** A cutting pass, a swapping pass (stock phrases for particulars), a moving pass (lines or sections), a sound pass. Doing one at a time keeps you from fixing a line's sound while breaking its sense.
+
+**A named version before each pass, the diff after it.** The diff lists every change, line by line. A change that surprises you in the diff is often a change you didn't mean.
+
+**A reason for every change.** If you can't say why, you may be changing it only because you can.
+"""
+
+[[step]]
+kind = "make"
+id = "cold-read"
+tool = "notebook"
+minutes = 5
+text = "Pick one of Lyrics five to ten you haven't opened in a while and play it cold. Three plain descriptions, one to a line: where the title falls, a line that repeats another, a rhyme that clicks or leans."
+targets = ["timer", "items:3"]
+
+[[step]]
+kind = "make"
+id = "first-pass"
+tool = "lyrics"
+minutes = 10
+text = "Open that lyric and save a version called *Before*. Make one pass of one kind only, cutting, swapping or sharpening, then open the diff."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your hands out, and come back to the diff with fresh eyes."
+
+[[step]]
+kind = "read"
+text = "Read the diff line by line. For each change, say its reason out loud in a few words. Put back any change that has no reason."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Pass one*. One line: the kind of pass you made, and the change it was for."
+targets = ["words:12"]

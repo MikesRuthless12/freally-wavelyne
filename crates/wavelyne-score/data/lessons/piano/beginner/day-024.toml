@@ -1,0 +1,74 @@
+day = 24
+title = "Sharps, flats and naturals"
+minutes = 25
+gate = "d-minor-rh"
+
+[[step]]
+kind = "review"
+item = "day-023/a-minor-rh"
+text = "Warm up: A minor, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Three signs change a note by a half step.
+
+A **sharp** (♯) raises it: F♯ is the key just above F — the black key to its right. A **flat** (♭) lowers it: B♭ is the key just below B — the black key to its left. A **natural** (♮) cancels a sharp or flat and returns to the plain white key.
+
+A sign in front of a note lasts until the end of that bar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "accidentals-drill"
+text = "Find each one: the sharp or flat of a white key is always the very next key."
+
+[[step]]
+kind = "read"
+text = """
+**D minor** uses one: D, E, F, G, A. All white keys — so where's the flat? Not in the pattern itself, but the D minor scale will need B♭ later. For now, play D minor in five fingers: right-hand thumb on the D above Middle C.
+
+And **E minor**: E, F♯, G, A, B. The F♯ is a black key under finger 2.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-minor-rh"
+text = "D minor, right hand."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-rh"
+text = "E minor, right hand — finger 2 on the black key F♯."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then relax."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-lh"
+text = "E minor, left hand."
+
+[[exercise]]
+id = "accidentals-drill"
+tempo = 40
+drill = { find = ["F#4", "Bb4", "C#4", "Eb4", "G#4", "Ab3", "D#4", "F4"], hand = "any", count = 8 }
+
+[[exercise]]
+id = "d-minor-rh"
+tempo = 66
+five = { key = "D", mode = "minor", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "e-minor-rh"
+tempo = 66
+five = { key = "E", mode = "minor", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "e-minor-lh"
+tempo = 66
+five = { key = "E", mode = "minor", hand = "left", pattern = "up-down" }
+check = { window = 120, touch = "legato" }

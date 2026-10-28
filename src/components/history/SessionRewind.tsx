@@ -22,8 +22,12 @@ import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { Moment } from '../../bindings/Moment';
 import type { SeamState } from '../../bindings/SeamState';
 import { callBackend, callBackendResult } from '../../lib/backend';
-import { refreshArrangement, useArrangement } from '../../state/arrangement';
-import { absorb } from '../../state/seam';
+import {
+  forgetLoadedContent,
+  projectChanged,
+  refreshArrangement,
+  useArrangement,
+} from '../../state/arrangement';
 import { undoTo, useProject } from '../../state/project';
 import { stop } from '../../state/transport';
 import { HardButton } from '../hardware/HardButton';
@@ -285,7 +289,16 @@ export function SessionRewind() {
                   // ⚠ Back to now FIRST, then the branch's answer: the other
                   // order would put the pre-branch view back over it.
                   returnToNow();
-                  absorb(value);
+                  // ⛔ A branch is a whole other project, so its clips are
+                  // fetched and whatever is open follows (`/code-review`,
+                  // 2026-10-28). ⚠ The answer lands before the first await.
+                  //
+                  // ⛔ **And what was fetched for the project it left is
+                  // forgotten first**, as an open does. Its patterns keep their
+                  // source ids, so the outline cached under one held the notes
+                  // written after the moment, and the branch drew them.
+                  forgetLoadedContent();
+                  void projectChanged(value);
                 });
               }}
             >

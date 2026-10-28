@@ -1,0 +1,86 @@
+day = 67
+title = "A round with the stage"
+minutes = 20
+gate = "frere-round"
+
+[[step]]
+kind = "review"
+item = "day-066/minuet-bass"
+text = "Warm up: the Minuet with its thumb bass."
+
+[[step]]
+kind = "read"
+text = """
+A **round** is a song that fits against itself: one voice starts, a second starts the same tune a little later, and the two make harmony together. **Frère Jacques**, an old French round, is one of the best known.
+
+First learn it alone, in G. It has four pairs of bars, each pair the same bar twice: a little climb, a climb to a long D, a quick run of eighths, and a drop to the open D string and back to G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "frere-jacques"
+view = "front"
+text = "The tune alone: four pairs of bars."
+
+[[step]]
+kind = "try"
+exercise = "frere-jacques"
+text = "Wait mode: read the whole tune."
+
+[[step]]
+kind = "timed"
+exercise = "frere-jacques"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, shake out your hands, and sing the tune once under your breath."
+
+[[step]]
+kind = "read"
+text = """
+Now the round. You start alone; after two bars the stage comes in with the same tune from the beginning, and the two of you play against each other to the end. When you finish, the stage still has two bars to go: rest, and listen to it finish.
+
+The hard part is not getting pulled into the stage's part. It plays what you played two bars ago, so keep your eyes on your own line and your ears on the beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "frere-round"
+view = "front"
+text = "Listen once: you first, then the stage two bars behind."
+
+[[step]]
+kind = "timed"
+exercise = "frere-round"
+text = "The round with the stage, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "frere-round"
+text = "One take of the round, start to finish, holding your own line."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 67: a round with the stage. Tomorrow the loudness moves inside a phrase: growing and fading.
+"""
+
+[[exercise]]
+id = "frere-jacques"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "G3 q, A3 q, B3 q, G3 q | G3 q, A3 q, B3 q, G3 q | B3 q, C4 q, D4 h | B3 q, C4 q, D4 h | D4 e, E4 e, D4 e, C4 e, B3 q, G3 q | D4 e, E4 e, D4 e, C4 e, B3 q, G3 q | G3 q, D3 q, G3 h | G3 q, D3 q, G3 h"
+check = { window = 100 }
+
+[[exercise]]
+id = "frere-round"
+tempo = 76
+meter = [4, 4]
+click = "all"
+along = "left"
+ladder = { from = 68, to = 84, step = 4 }
+right = "G3 q, A3 q, B3 q, G3 q | G3 q, A3 q, B3 q, G3 q | B3 q, C4 q, D4 h | B3 q, C4 q, D4 h | D4 e, E4 e, D4 e, C4 e, B3 q, G3 q | D4 e, E4 e, D4 e, C4 e, B3 q, G3 q | G3 q, D3 q, G3 h | G3 q, D3 q, G3 h | r w | r w"
+left = "r w | r w | G3 q, A3 q, B3 q, G3 q | G3 q, A3 q, B3 q, G3 q | B3 q, C4 q, D4 h | B3 q, C4 q, D4 h | D4 e, E4 e, D4 e, C4 e, B3 q, G3 q | D4 e, E4 e, D4 e, C4 e, B3 q, G3 q | G3 q, D3 q, G3 h | G3 q, D3 q, G3 h"
+check = { window = 100, hand = "right" }

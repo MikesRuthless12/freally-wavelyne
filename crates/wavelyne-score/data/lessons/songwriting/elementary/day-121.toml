@@ -1,0 +1,55 @@
+day = 121
+title = "Pop, and the shape it takes"
+minutes = 30
+gate = "pop-start"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the second half of Elementary. Over the next hundred and twenty Days you will write a song in each of six genres — pop, hip-hop, country, R&B, rock and club music — then write one to a brief and a deadline, finish what is still unfinished, and gather your portfolio for the checkpoint on Day 240.
+
+Each genre teaches its own piece of craft. Pop comes first, because pop is built to be remembered after one hearing: the hook arrives early, the intro is short, and every section has one clear job. A typical pop song runs verse, **pre-chorus**, chorus, verse, pre-chorus, chorus, bridge, chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "titles"
+tool = "notebook"
+minutes = 5
+text = "Ten titles in five minutes, taken from things people say to each other: a promise, an excuse, a warning, a thank-you. Don't judge them yet; just fill the page."
+targets = ["items:10"]
+
+[[step]]
+kind = "read"
+text = """
+Two of the hit-readiness grade's checks are about time. **Chorus early** asks for the first chorus within the first minute. **Intro length** asks for an intro under about fifteen seconds, and no intro at all passes too.
+
+Both are rules of thumb measured on the song's own bars, never a prediction of anything. When you break one on purpose, mark it intended and it stops counting.
+"""
+
+[[step]]
+kind = "make"
+id = "pop-start"
+tool = "song"
+minutes = 10
+start = { style = "pop-2000s", seed = 121, song = true }
+text = "Start a new song from today's pop example and play it through once, watching the timeline. Then give it a pop shape: an intro of four bars or none, each verse eight bars, and the first chorus inside a minute."
+targets = ["has:pre-chorus", "intro:4", "bars:verse:8", "grade:chorusEarly"]
+
+[[step]]
+kind = "read"
+text = """
+When you press Check, each note says what it found and where: the first chorus starts at so many seconds, the intro is so many bars. It describes; it never judges. If a target isn't met, the note points at the section and gives one thing to try.
+"""
+
+[[step]]
+kind = "make"
+id = "pop-title"
+tool = "notebook"
+minutes = 3
+text = "Choose one title from your list for this song and write it at the top. Under it, one sentence: who is singing, and to whom?"
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Save a named version of the song called *shape*. You started from the title, so this is a title-first song. Tomorrow the verse gets its first words."

@@ -1,0 +1,88 @@
+day = 54
+title = "Rests: silence in time"
+minutes = 20
+gate = "rest-melody"
+
+[[step]]
+kind = "review"
+item = "day-053/amazing-grace-bass"
+text = "Warm up: Amazing Grace with its thumb bass."
+
+[[step]]
+kind = "read"
+text = """
+A **rest** is a written silence, and like a note it has a length. A **quarter rest** is a small zigzag and lasts one beat; a **half rest** is a little block sitting on the middle line and lasts two; a **whole rest** hangs from the fourth line and fills a bar. Count through a rest exactly as you count through a note.
+
+On the guitar, silence takes doing. An open string rings on by itself, so to stop it, touch it lightly with a right-hand finger, right on the beat where the rest begins. A fretted note stops when the left finger eases its pressure, still touching the string, without lifting off.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rest-open"
+view = "side"
+text = "Open strings and rests: listen for each silence, exactly as long as the rest."
+
+[[step]]
+kind = "try"
+exercise = "rest-open"
+text = "Now you, in Wait mode: stop each string on its rest."
+
+[[step]]
+kind = "timed"
+exercise = "rest-open"
+text = "With the click: count every rest out loud, and make it really silent."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and let both hands rest, silent, on your knees for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now a melody of our own with rests in it. The silences are part of the music, like the gaps between spoken words: they give the phrases their shape. Let each note last its full length, then stop it exactly on the rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rest-melody"
+view = "front"
+text = "Listen once: notes, and the silences between them."
+
+[[step]]
+kind = "try"
+exercise = "rest-melody"
+text = "Wait mode: read the notes and the rests."
+
+[[step]]
+kind = "timed"
+exercise = "rest-melody"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rest-melody"
+text = "One take from start to finish, every silence in its place."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 54: rests. Tomorrow the opposite: a note that carries on over the bar line, the tie.
+"""
+
+[[exercise]]
+id = "rest-open"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "1:0 q, r q, 1:0 q, r q | 2:0 q, 2:0 q, r h | 3:0 h, r q, 3:0 q | 1:0 q, 2:0 q, 3:0 q, r q | 1:0 h, r h"
+check = { window = 100 }
+
+[[exercise]]
+id = "rest-melody"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 58, to = 74, step = 4 }
+right = "C4 q, E4 q, G4 q, r q | F4 q, D4 q, B3 q, r q | C4 q, r q, E4 q, r q | D4 h, r h | E4 q, F4 q, G4 q, E4 q | F4 q, r q, D4 h | E4 q, C4 q, D4 q, B3 q | C4 h, r h"
+check = { window = 100 }

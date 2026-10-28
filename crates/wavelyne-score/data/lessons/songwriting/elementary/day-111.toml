@@ -1,0 +1,40 @@
+day = 111
+title = "Song 8, version 2"
+minutes = 30
+gate = "song8-v2"
+
+[[step]]
+kind = "read"
+text = """
+Song 8 went from nothing to a demo in five Days. Today, with a night's distance, it gets its documented rewrite.
+
+Start from what's left on the fix list. Then one fresh move of your own choosing from everything you know: a title moved, a detail sharpened, a chord borrowed, a motif made clearer, a part taken away. Fast writing followed by a calm rewrite is a habit many writers live by.
+"""
+
+[[step]]
+kind = "make"
+id = "song8-v2"
+tool = "lyrics"
+text = "Clear what you can from the fix list, then make one fresh move. Keep a note of each change as you go."
+minutes = 15
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["title:hook", "cliches:1", "stress:80", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk away for two minutes."
+
+[[step]]
+kind = "make"
+id = "diff8"
+tool = "song"
+text = "Open the diff between 'Song 8 – v1' and now, and play the chorus both ways."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons8"
+tool = "notebook"
+text = "A line for each change, and why. Save 'Song 8 – v2'."
+targets = ["items:2"]

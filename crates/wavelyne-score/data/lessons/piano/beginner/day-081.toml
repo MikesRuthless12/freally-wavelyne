@@ -1,0 +1,61 @@
+day = 81
+title = "Broken chords over a fifth"
+minutes = 25
+gate = "arp-fifths"
+
+[[step]]
+kind = "review"
+item = "day-080/primary-am"
+text = "Warm up: Am, Dm, E7, Am."
+
+[[step]]
+kind = "read"
+text = """
+A chord's notes played one after another, up and back down, are an **arpeggio** — from the Italian for "like a harp". The first kind stays inside a five-finger position: root, third, fifth, third, root — C, E, G, E, C, with fingers 1, 3, 5, 3, 1 in the right hand and 5, 3, 1, 3, 5 in the left.
+
+Today: arpeggios over a fifth in C, G, F and A minor. Let the hand stay shaped over its five keys; only the fingers you need move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arp-fifths"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "arp-fifths"
+text = "C, G, F and Am, right hand."
+
+[[step]]
+kind = "try"
+exercise = "arp-fifths-lh"
+text = "The same, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp-c-both"
+text = "C over a fifth, both hands at once."
+
+[[exercise]]
+id = "arp-fifths"
+tempo = 66
+meter = [4, 4]
+right = "C4 e 1, E4 e 3, G4 e 5, E4 e 3, C4 h 1 | G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 h 1 | F4 e 1, A4 e 3, C5 e 5, A4 e 3, F4 h 1 | A4 e 1, C5 e 3, E5 e 5, C5 e 3, A4 h 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "arp-fifths-lh"
+tempo = 66
+meter = [4, 4]
+left = "C3 e 5, E3 e 3, G3 e 1, E3 e 3, C3 h 5 | G2 e 5, B2 e 3, D3 e 1, B2 e 3, G2 h 5 | F3 e 5, A3 e 3, C4 e 1, A3 e 3, F3 h 5 | A2 e 5, C3 e 3, E3 e 1, C3 e 3, A2 h 5"
+check = { window = 120 }
+
+[[exercise]]
+id = "arp-c-both"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "both", span = "fifth" }
+check = { window = 120, spread = 60 }

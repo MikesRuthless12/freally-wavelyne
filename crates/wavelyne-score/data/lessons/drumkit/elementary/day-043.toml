@@ -1,0 +1,109 @@
+day = 43
+title = "Kicks between the hats"
+minutes = 25
+gate = "syncopated-kicks"
+
+[[step]]
+kind = "review"
+item = "day-034/ghost-two-bar"
+text = "Warm up with the two-bar ghost-note groove."
+
+[[step]]
+kind = "read"
+text = """
+Every kick you've played so far has landed with a hat: on a number or on an "and". Today the kick moves onto the **sixteenths in between**, the "e"s and the "a"s, where the hats are silent. A kick there is **syncopated**: off the main beats, pushing against them. It's the heart of funk and of many modern grooves.
+
+First the kick on the **"a" of two**, the last sixteenth before "three". It lands alone, just ahead of the next hat, and leans the groove into beat three: "two-e-and-**a**-three".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-on-the-a"
+view = "front"
+text = "Listen to the kick on the “a” of two, alone between the hats, pushing into three."
+
+[[step]]
+kind = "try"
+exercise = "kick-on-the-a"
+text = "Wait mode: count the sixteenths and find the kick between the hats."
+
+[[step]]
+kind = "timed"
+exercise = "kick-on-the-a"
+text = "In time, saying “one-e-and-a” under your breath."
+
+[[step]]
+kind = "read"
+text = """
+Now the kick on the **"e" of three**, the sixteenth just after the beat. It's a hiccup rather than a push: "three-**e**-and-a". The hand is silent there too, so the foot has nothing to lock onto but your count.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-on-the-e"
+view = "front"
+text = "The kick on the “e” of three, just after the beat."
+
+[[step]]
+kind = "timed"
+exercise = "kick-on-the-e"
+text = "In time, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your right leg, and sit back down with your heel on the pedal."
+
+[[step]]
+kind = "read"
+text = """
+The four-bar phrase moves the kick round: the "a" of two, then the "e" of three, then the "a" of two with the "and" of three, then the "e" of three with the "and" of four. The hats and the snare never change.
+
+If a kick drifts onto the nearest hat, it's no longer syncopated. Slow down and count every sixteenth until each one sits in its gap.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "syncopated-kicks"
+view = "side"
+text = "From the side: the foot finding a new sixteenth in every bar."
+
+[[step]]
+kind = "timed"
+exercise = "syncopated-kicks"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "syncopated-kicks"
+text = "One take, start to finish, every kick in its own gap."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 43: the kick on the "e" and the "a", between the hats. Tomorrow two kicks in a row, a sixteenth apart.
+"""
+
+[[exercise]]
+id = "kick-on-the-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... x... .... x... | .... x... .... x...", kick = "x... ...x .... .... | x... ...x .... ...." }
+check = { window = 100 }
+
+[[exercise]]
+id = "kick-on-the-e"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... x... .... x... | .... x... .... x...", kick = "x... .... .x.. .... | x... .... .x.. ...." }
+check = { window = 100 }
+
+[[exercise]]
+id = "syncopated-kicks"
+tempo = 84
+meter = [4, 4]
+click = "all"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", kick = "x... ...x .... .... | x... .... .x.. .... | x... ...x ..x. .... | x... .... .x.. ..x." }
+check = { window = 100 }

@@ -1,0 +1,73 @@
+day = 54
+title = "Straight or swung?"
+minutes = 25
+gate = "swung-version"
+
+[[step]]
+kind = "review"
+item = "day-053/swing-backbeat"
+text = "Warm up: swing against the backbeat click."
+
+[[step]]
+kind = "read"
+text = """
+The same written rhythm can be played straight or swung, and the notes on the sheet don't always tell you which. Usually a word at the top does ("swing", "shuffle", "straight eighths"), or the style does: a rock song is normally straight, a blues shuffle swung.
+
+Today you play one rhythm both ways. It's Day 43's off-beat rhythm, which you already know straight. Listen to how much the character changes while every note stays in the same order.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "straight-version"
+text = "Straight: every “and” exactly halfway, as even as a clock."
+
+[[step]]
+kind = "timed"
+exercise = "straight-version"
+text = "Count “one-and, two-and” and keep every pair even."
+
+[[step]]
+kind = "watch"
+exercise = "swung-version"
+text = "Swung: the same rhythm, long–short, with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "swung-version"
+text = "Count “one — let, two — let”. The held notes now start late, on “let”."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk a few steps, and come back to the keys."
+
+[[step]]
+kind = "read"
+text = """
+Switching between the two is a skill of its own. Before each take, say out loud which one it is, and count it that way. Your count decides the feel before your hand does.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "straight-version"
+reps = 2
+text = "Straight once more, to hear the contrast fresh."
+
+[[step]]
+kind = "perform"
+exercise = "swung-version"
+text = "Now swung, one take without stopping."
+
+[[exercise]]
+id = "straight-version"
+tempo = 76
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | q e q e q | w | e q e e q e | q q e q e | e q e q q | w" }
+
+[[exercise]]
+id = "swung-version"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+swing = true
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | q e q e q | w | e q e e q e | q q e q e | e q e q q | w" }

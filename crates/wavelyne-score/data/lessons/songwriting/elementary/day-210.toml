@@ -1,0 +1,37 @@
+day = 210
+title = "Review: the house track"
+minutes = 25
+review = true
+gate = "club-week1"
+
+[[step]]
+kind = "read"
+text = "Review Day. The house track has a DJ's intro, a build, a drop with its hook, and a breakdown. Play it through and fill the gaps. The long intro stays marked intended."
+
+[[step]]
+kind = "make"
+id = "club-week1"
+tool = "song"
+minutes = 9
+text = "Play the track from the intro through the breakdown and into the last drop."
+targets = ["bars:hook:16", "energy:hook:verse", "grade:hookReturns", "grade:introLength"]
+
+[[step]]
+kind = "make"
+id = "club-week1-line"
+tool = "lyrics"
+minutes = 6
+text = "Tighten the build's phrase so it hands over to the drop's first word."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "club-week1-notes"
+tool = "notebook"
+minutes = 3
+text = "Two lines: what happens in the build, and what the breakdown holds back."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Next week: UK garage, chopped phrases, the outro for the DJ, and finishing the club track."

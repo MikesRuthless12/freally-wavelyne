@@ -1,0 +1,49 @@
+day = 447
+title = "Rain on the Roof with both hands"
+minutes = 25
+gate = "rr"
+
+[[step]]
+kind = "review"
+item = "day-446/rr-lh"
+text = "Warm up: the left hand's rain."
+
+[[step]]
+kind = "read"
+text = "Two speeds and two volumes at once. The right hand's long notes have to last while the left hand runs underneath — hold each one its full length, and let it sing a little louder than the rain."
+
+[[step]]
+kind = "try"
+exercise = "rr"
+text = "Both hands, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "rr"
+text = "In time, up the ladder: the tune above, the rain below."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "rr-447"
+text = "Rain on the Roof as a performance, the tune clearly on top."
+
+[[exercise]]
+id = "rr"
+tempo = 50
+meter = [4, 4]
+ladder = { from = 48, to = 60, step = 4 }
+right = "E5 h 5, C5 q 3, A4 q 1 | D5 h 4, A4 h 1 | B4 q 2, C5 q 3, D5 q 4, B4 q 2 | C5 h 3, A4 h 1 | C5 h 3, A4 q 1, C5 q 3 | D5 q 4, E5 q 5, D5 q 4, C5 q 3 | B4 h 2, G#4 h 1 | A4 w 2"
+left = "A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h 5 | A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h. 5"
+check = { window = 70, balance = 10, held = 0.8 }
+
+[[exercise]]
+id = "rr-447"
+tempo = 56
+meter = [4, 4]
+right = "E5 h 5, C5 q 3, A4 q 1 | D5 h 4, A4 h 1 | B4 q 2, C5 q 3, D5 q 4, B4 q 2 | C5 h 3, A4 h 1 | C5 h 3, A4 q 1, C5 q 3 | D5 q 4, E5 q 5, D5 q 4, C5 q 3 | B4 h 2, G#4 h 1 | A4 w 2"
+left = "A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h 5 | A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h. 5"
+check = { window = 70, balance = 10 }

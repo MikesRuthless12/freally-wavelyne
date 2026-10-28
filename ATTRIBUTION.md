@@ -54,7 +54,7 @@ commercially is the whole of the diligence, and it has **not been done yet**.
 | Component | From | Terms |
 |---|---|---|
 | `engine/` + `data/` — the five generators, the dataset, humanize, the MIDI writer | Freally MIDI Master | Owner's own code |
-| `synth/` — the wavetable DSP core **and every factory instrument in it** | Freally Secretarium (HAVOC). ⛔ **One crate, two names**: `Freally MIDI Master/synth/` **is** `Freally Secretarium/crates/havoc_dsp/` — same 31 modules, verified 2026-08-24 as differing only in rustfmt line-wrapping. Wavelyne lifts it **once**, from Freally MIDI Master's copy, which is already clippy-clean under `-D warnings`. Secretarium stays the upstream for changes | Owner's own code |
+| `synth` and `freally-library` — the wavetable DSP core **and every factory instrument** | Freally MIDI Master's shared crates (its `synth/` is Freally Secretarium's `havoc_dsp`, verified 2026-08-24). ⛔ **Since `v0.7.0` not copied but pinned** at one annotated tag (`shared-v25`), with every factory sound proved identical to the copy it replaced (4,983 renders). Changes are made upstream, in MIDI Master's repo, and reach Wavelyne by a new tag | Owner's own code |
 | The lyric line/syllable model | Freally Teleprompt | Owner's own code |
 | The design tokens and the locale catalogues | Freally MIDI Master | Owner's own code |
 

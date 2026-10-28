@@ -1,0 +1,57 @@
+day = 67
+title = "The Alberti bass"
+minutes = 25
+gate = "alberti-tune"
+
+[[step]]
+kind = "review"
+item = "day-066/primary-f"
+text = "Warm up: F, B♭, C7, F."
+
+[[step]]
+kind = "read"
+text = """
+Another way to break a chord has a name of its own: the **Alberti bass**. Instead of bottom-middle-top-middle, it goes bottom, top, middle, top — C, G, E, G — over and over. Composers two hundred years ago loved it; it keeps the music moving without getting loud.
+
+The secret is a loose wrist that rocks gently from side to side. The fingers hardly lift.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "alberti-lh"
+view = "side"
+slow = true
+text = "From the side: the wrist rocks; the fingers stay close to the keys."
+
+[[step]]
+kind = "try"
+exercise = "alberti-lh"
+text = "The left hand alone: C, F, G7, C in Alberti."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "alberti-tune"
+text = "Under a tune in half notes."
+
+[[step]]
+kind = "timed"
+exercise = "alberti-tune"
+text = "In time, softly underneath."
+
+[[exercise]]
+id = "alberti-lh"
+tempo = 56
+chords = { key = "C", progression = "I IV V7 I", hand = "left", pattern = "alberti" }
+check = { window = 120, soft_loud = "soft" }
+
+[[exercise]]
+id = "alberti-tune"
+tempo = 56
+meter = [4, 4]
+right = "G4 h 5, E4 h 3 | F4 h 4, C4 h 1 | D4 h 2, F4 h 4 | E4 w 3 | E4 h 3, G4 h 5 | C4 h 1, F4 h 4 | F4 h 4, D4 h 2 | C4 w 1"
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "alberti" }
+check = { window = 120, balance = 10 }

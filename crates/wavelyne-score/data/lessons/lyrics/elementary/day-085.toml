@@ -1,0 +1,32 @@
+day = 85
+title = "Scene three: the turn"
+minutes = 30
+gate = "scene-three"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a packed car. Boxes against the windows, a plant on the passenger seat, the boot that won't quite shut, the last look at the house."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The last verse is where the story **turns**. It can solve the problem, jump into the future, or reveal something that changes what the listener thought they'd heard — the son who never rang was ringing all along, from the phone box she could see from her window.
+
+Whatever the turn, it should feel both surprising and earned: when it comes, the listener should be able to look back and find the clues in the first two scenes.
+"""
+
+[[step]]
+kind = "make"
+id = "scene-three"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine. If the song has only two Verses, insert a third before the last Hook. Write Verse 3: the turn, in the same person and tense as the others."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Read all three Verses in a row without the Hooks. The story should make sense on its own. Then play the whole song and listen to how the Hook's constant lands after the turn."

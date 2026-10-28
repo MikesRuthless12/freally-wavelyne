@@ -1,0 +1,62 @@
+day = 801
+title = "The development, together"
+minutes = 30
+gate = "kite801"
+
+[[step]]
+kind = "review"
+item = "day-800/kite800-lh"
+text = "Warm up: the development's left hand."
+
+[[step]]
+kind = "read"
+text = "Hands together, the development is a slow build. Bars 17 to 20 are restless — minor keys, sharps that don't belong to D. Over the long A in bars 21 to 23, grow steadily louder, as if the tension can't be held much longer, and let bar 24's run fall away to the waiting E."
+
+[[step]]
+kind = "try"
+exercise = "kite801-a"
+text = "Bars 17–20, hands together."
+
+[[step]]
+kind = "try"
+exercise = "kite801-b"
+text = "Bars 21–24, hands together. Grow towards bar 23."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite801"
+text = "Bars 17–24, the whole development."
+
+[[step]]
+kind = "timed"
+exercise = "kite801"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "kite801-a"
+tempo = 52
+meter = [4, 4]
+right = "F#4 q 1, B4 q 2, D5 q 3, F#5 q 5 | E5 e 5, D5 e 4, C#5 e 3, B4 e 2, A#4 q 1, C#5 q 3 | G4 q 1, B4 q 2, E5 q 4, G5 q 5 | A5 e 5, G5 e 4, F#5 e 3, E5 e 2, D#5 q 1, F#5 q 3"
+left = "D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | A#2 e 5, E3 e 1, C#3 e 3, E3 e 1, A#2 e 5, E3 e 1, C#3 e 3, E3 e 1 | E3 e 5, B3 e 1, G3 e 3, B3 e 1, E3 e 5, B3 e 1, G3 e 3, B3 e 1 | D#3 e 5, A3 e 1, F#3 e 3, A3 e 1, D#3 e 5, A3 e 1, F#3 e 3, A3 e 1"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite801-b"
+tempo = 52
+meter = [4, 4]
+right = "E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 e 1 | F#5 e 3, A5 e 5, F#5 e 3, D5 e 1, F#5 e 3, A5 e 5, F#5 e 3, D5 e 1 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h"
+left = "A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite801"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 68, step = 4 }
+right = "F#4 q 1, B4 q 2, D5 q 3, F#5 q 5 | E5 e 5, D5 e 4, C#5 e 3, B4 e 2, A#4 q 1, C#5 q 3 | G4 q 1, B4 q 2, E5 q 4, G5 q 5 | A5 e 5, G5 e 4, F#5 e 3, E5 e 2, D#5 q 1, F#5 q 3 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 e 1 | F#5 e 3, A5 e 5, F#5 e 3, D5 e 1, F#5 e 3, A5 e 5, F#5 e 3, D5 e 1 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h"
+left = "D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | A#2 e 5, E3 e 1, C#3 e 3, E3 e 1, A#2 e 5, E3 e 1, C#3 e 3, E3 e 1 | E3 e 5, B3 e 1, G3 e 3, B3 e 1, E3 e 5, B3 e 1, G3 e 3, B3 e 1 | D#3 e 5, A3 e 1, F#3 e 3, A3 e 1, D#3 e 5, A3 e 1, F#3 e 3, A3 e 1 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5"
+check = { window = 60, balance = 8 }

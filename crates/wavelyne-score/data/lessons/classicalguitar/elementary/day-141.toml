@@ -1,0 +1,61 @@
+day = 141
+title = "Study: the singing arpeggio"
+minutes = 25
+gate = "singing-arpeggio"
+
+[[step]]
+kind = "review"
+item = "day-140/shepherd-song"
+text = "Warm up: the shepherd's song."
+
+[[step]]
+kind = "read"
+text = """
+The last weeks of this section are studies of your own that put everything together: **arpeggios, slurs and a melody**, all at once.
+
+The first is eight bars in **A minor**. Each bar has the same plan. On beat one the thumb and **a** pinch a bass and a melody note; i, m and i follow. On beat three **a** plucks the melody again, and the left hand **slurs** it to a second note, a hammer-on or a pull-off; then m and i finish the bar. So the melody sings on top, the slur decorates it, and the arpeggio keeps flowing underneath.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The melody on beats one and three: **E, E–G; F, F–E; G, G–F; G, G–E; E, E–G; F, F–E; E, E–G♯**, and an A minor to end. The chords: **A minor, D minor, G, C, F major 7, D minor, E, A minor**.
+
+Every slur to the G is a hammer-on by the **4th finger**, free while the chord is held; the slurs down are pull-offs to a finger already in place or to the open E. The rest-stroke a from Day 118 suits the melody; keep i and m light and free.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "singing-arpeggio"
+view = "front"
+text = "The melody on top, the slurs decorating it, the arpeggio flowing."
+
+[[step]]
+kind = "try"
+exercise = "singing-arpeggio"
+text = "In Wait mode, bar by bar."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and hum the top line once through."
+
+[[step]]
+kind = "timed"
+exercise = "singing-arpeggio"
+text = "With the click on “one”, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "singing-arpeggio"
+text = "One take, the melody singing."
+
+[[exercise]]
+id = "singing-arpeggio"
+tempo = 72
+meter = [4, 4]
+click = "one"
+picking = "fingers"
+key = "Am"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:0+1:0 e p+a rest, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 1:0 e a rest, 1:3 e 4 H, 2:1 e 1 m free, 3:2 e 3 i free | 4:0+1:1 e 0+1 p+a rest, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free, 1:1 e 1 a rest, 1:0 e P, 2:3 e 3 m free, 3:2 e 2 i free | 6:3+1:3 e 3+4 p+a rest, 3:0 e i free, 2:0 e m free, 3:0 e i free, 1:3 e 4 a rest, 1:1 e P, 2:0 e m free, 3:0 e i free | 5:3+1:3 e 3+4 p+a rest, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free, 1:3 e 4 a rest, 1:0 e P, 2:1 e 1 m free, 3:0 e i free | 4:3+1:0 e 3+0 p+a rest, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free, 1:0 e a rest, 1:3 e 4 H, 2:1 e 1 m free, 3:2 e 2 i free | 4:0+1:1 e 0+1 p+a rest, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free, 1:1 e 1 a rest, 1:0 e P, 2:3 e 3 m free, 3:2 e 2 i free | 6:0+1:0 e p+a rest, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free, 1:0 e a rest, 1:4 e 4 H, 2:0 e m free, 3:1 e 1 i free | 5:0+4:2+3:2+2:1+1:0 w 0+2+3+1+0"
+check = { window = 100 }

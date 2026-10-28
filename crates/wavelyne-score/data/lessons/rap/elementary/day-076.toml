@@ -1,0 +1,52 @@
+day = 76
+title = "The ending and the hook"
+minutes = 30
+gate = "story-hook"
+
+[[step]]
+kind = "review"
+item = "day-075/time-jump"
+text = "Warm up: *three months on*."
+
+[[step]]
+kind = "read"
+text = """
+Story songs end in one of three ways. **Resolved**: the trouble is settled. **Twist**: the ending shows the story was about something else. **Open**: the listener is left with a question. None is better; choose the one your story has been heading for.
+
+The hook in a story song does a special job. It stays the same, but each time it comes round, the story has moved, so the same words mean a little more. Some writers change one line of the last hook to deliver the ending; others add a short third verse, eight bars, as an epilogue before it. Later verses are often shorter than the first ones.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "story-tune"
+text = "A hook tune in G minor for a story song: a rise, a held note, and back home."
+
+[[step]]
+kind = "try"
+exercise = "story-tune"
+text = "Play it with your right hand at your own pace."
+
+[[step]]
+kind = "make"
+id = "story-hook"
+tool = "flow"
+text = "Type Song 5's title and write an eight-bar hook that comments on the story, with a line that returns; chant it or pitch it, and tap or play it in."
+start = { style = "g-funk", seed = 71, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch before you decide the ending."
+
+[[step]]
+kind = "make"
+id = "story-ending"
+tool = "flow"
+text = "Fill every hook, then land the ending: change one line of the last hook, or add an eight-bar third verse before it; tap whatever is new."
+targets = ["grade:hookReturns", "fours", "fits"]
+
+[[exercise]]
+id = "story-tune"
+tempo = 95
+meter = [4, 4]
+right = "G4 q, Bb4 q, C5 e, Bb4 e, G4 q | F4 e, G4 e, Bb4 h. | G4 q, Bb4 q, C5 e, Bb4 e, G4 q | F4 e, F4 e, G4 h."

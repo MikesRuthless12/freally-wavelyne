@@ -1,0 +1,54 @@
+day = 20
+title = "Reading in two positions"
+minutes = 25
+gate = "sight-g"
+
+[[step]]
+kind = "review"
+item = "day-019/ode"
+text = "Warm up: Ode to Joy."
+
+[[step]]
+kind = "read"
+text = """
+You now have three homes: C position, Middle C position and G position. Before you play anything new, decide where your hands live. Look at the first note and the highest and lowest notes in the passage — they tell you which position fits.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-c"
+text = "Sight-reading in C position. Look for thirty seconds first: clef, beats, starting note."
+
+[[step]]
+kind = "try"
+exercise = "sight-g"
+text = "Now in G position."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "try"
+exercise = "sight-lh"
+text = "And the left hand, from the bass staff."
+
+[[step]]
+kind = "perform"
+exercise = "sight-g"
+text = "One G-position passage as a performance: steady first."
+
+[[exercise]]
+id = "sight-c"
+tempo = 60
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], seed = 201 }
+
+[[exercise]]
+id = "sight-g"
+tempo = 60
+read = { hand = "right", position = "G", bars = 4, lengths = ["q", "h"], seed = 202 }
+
+[[exercise]]
+id = "sight-lh"
+tempo = 60
+read = { hand = "left", position = "C", bars = 4, lengths = ["q", "h"], seed = 203 }

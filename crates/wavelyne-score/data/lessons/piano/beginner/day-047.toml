@@ -1,0 +1,43 @@
+day = 47
+title = "Scales with the beat, step by step"
+minutes = 25
+gate = "c-scale-rh-60"
+
+[[step]]
+kind = "review"
+item = "day-046/scale-tune"
+text = "Warm up: the scale tune."
+
+[[step]]
+kind = "read"
+text = """
+Today we use the **tempo ladder**. Start slow enough to play perfectly. Three clean times in a row, and the beat goes up a little. Miss three times, and it steps back down. Speed comes from many perfect slow repetitions — never from rushing.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "c-scale-rh-60"
+text = "The right-hand scale on the ladder: the beat rises after three clean takes."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "c-scale-lh-60"
+text = "The left hand on the ladder."
+
+[[exercise]]
+id = "c-scale-rh-60"
+tempo = 60
+ladder = { from = 50, to = 66, step = 4 }
+scale = { key = "C", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "c-scale-lh-60"
+tempo = 60
+ladder = { from = 50, to = 66, step = 4 }
+scale = { key = "C", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 120, touch = "legato" }

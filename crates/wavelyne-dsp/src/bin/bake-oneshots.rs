@@ -28,7 +28,7 @@
 //! ```
 
 // ⚠ A binary in this crate links the whole crate's dependency list.
-use wavelyne_factory as _;
+use freally_library as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;
@@ -40,9 +40,9 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use wavelyne_dsp::secretarium::{self, FactoryInstrument, Instrument};
-use wavelyne_synth::engine::SynthEngine;
-use wavelyne_synth::engine_kind::EngineKind;
-use wavelyne_synth::patch::Patch;
+use synth::engine::SynthEngine;
+use synth::engine_kind::EngineKind;
+use synth::patch::Patch;
 
 /// ⚠ 44.1 kHz mono 16-bit: a demonstration clip, not a master. Stereo would
 /// double the bundle for a difference nobody can hear in a two-second one-shot,
@@ -71,8 +71,8 @@ const PEAK: f32 = 0.891; // −1 dBFS.
 /// ⛔⛔ **And then the upstream deleted `render_time()`** — `Freally MIDI
 /// Master` commit `c93c9d15` (its whole-tree simplify, 2026-09-24) removed it as
 /// dead code, because nothing on *its* side called it any more. `taxonomy.rs`
-/// is byte-gated (`the_factory_library_is_not_forked`), so it cannot come back
-/// there. ▶ It lives here now, **value for value what the upstream held**, so
+/// is MIDI Master's own (`freally_library::presets`, pinned by tag), so it
+/// cannot come back there. ▶ It lives here now, **value for value what the upstream held**, so
 /// every one-shot bakes to the same audio it did before the re-import. ⚠ This
 /// is the only reader of these numbers; if the upstream ever reintroduces an
 /// answer, delete this and call that.

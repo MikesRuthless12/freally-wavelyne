@@ -1,0 +1,89 @@
+day = 2
+title = "The major scale's recipe"
+minutes = 25
+gate = "g-major-rh"
+
+[[step]]
+kind = "review"
+item = "day-001/whole-steps"
+text = "Warm up: whole steps from C, skipping one key each time."
+
+[[step]]
+kind = "read"
+text = """
+A **scale** is a row of notes climbing from one key to the same letter an octave up. The **major scale** — the bright, happy-sounding one — follows one recipe of whole steps (W) and half steps (H):
+
+W W H W W W H
+
+Start on C and the recipe lands on white keys only. The two half steps fall exactly where the white keys have no black key between them: E to F, and B to C. So C major has no black keys at all.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-major-rh"
+view = "top"
+text = "Watch C major go up and come down. The thumb tucks under after E so the hand can carry on."
+
+[[step]]
+kind = "try"
+exercise = "c-major-rh"
+text = "C major, up and down. Feel the two half steps, E to F and B to C, close together under your fingers."
+
+[[step]]
+kind = "read"
+text = """
+The recipe works from any key. Start on G: a whole step to A, a whole step to B, a half step to C, whole to D, whole to E — and the next whole step from E is not F (only a half step away) but **F♯**. Then a half step home to G.
+
+So G major has one black key, F♯. The recipe decides which keys belong; you don't have to memorise it, you can work it out.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g-major-rh"
+text = "G major, up and down. Your finger 4 plays F♯ on the way up."
+
+[[step]]
+kind = "try"
+exercise = "find-fsharp"
+text = "Find every F♯ the stage asks for: G major's one black key, all over the keyboard."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang and swing gently for a moment."
+
+[[step]]
+kind = "read"
+text = """
+One more by the recipe: start on D. W to E, W to **F♯**, H to G, W to A, W to B, W to **C♯**, H to D. Two black keys this time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-major-rh"
+text = "D major: two black keys, F♯ and C♯. Check each step against the recipe as you go."
+
+[[step]]
+kind = "timed"
+exercise = "g-major-rh"
+text = "G major in time with the click. Even notes, and the F♯ right on its beat."
+
+[[exercise]]
+id = "c-major-rh"
+tempo = 66
+scale = { key = "C", mode = "major", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "g-major-rh"
+tempo = 66
+scale = { key = "G", mode = "major", octaves = 1, hand = "right", length = "q" }
+ladder = { from = 56, to = 72, step = 8 }
+
+[[exercise]]
+id = "d-major-rh"
+tempo = 60
+scale = { key = "D", mode = "major", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "find-fsharp"
+tempo = 60
+drill = { find = ["F#"], range = ["C2", "C7"], hand = "any", count = 6 }

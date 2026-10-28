@@ -1,0 +1,54 @@
+day = 44
+title = "Hats set the speed"
+minutes = 25
+gate = "double"
+
+[[step]]
+kind = "make"
+id = "count"
+tool = "song"
+text = "Carry on with your R&B song. Solo the drums in the first hook and count the hats in one bar: eight, sixteen, or something in between?"
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+The tempo is the same all the way through, but the hats can make a section feel faster or slower. Hats in eighths feel steady. Hats in sixteenths feel twice as quick. A quick roll of three or four hats, a little burst, makes the groove skip forwards.
+
+That makes the hats a ready-made tool for a pre-chorus: double them, and the section leans towards the hook without getting louder or adding a part.
+"""
+
+[[step]]
+kind = "make"
+id = "double"
+tool = "song"
+text = "In the pre-chorus, make the Drums unique and draw hats in sixteenths, at least in its second half; if your song has no pre-chorus, insert a 4- or 8-bar one before the first hook. Check looks for a pre-chorus, with the first hook still above it in energy."
+minutes = 10
+targets = ["has:pre-chorus", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around the room once."
+
+[[step]]
+kind = "read"
+text = """
+Listen from verse 1 through the pre-chorus into the hook. The sixteenths should push, not crowd. If the pre-chorus now feels as busy as the hook, keep the sixteenths for its last two bars only, so the push grows as it goes.
+"""
+
+[[step]]
+kind = "make"
+id = "roll"
+tool = "song"
+text = "Add one short hat roll, three or four quick notes, in the last bar of the pre-chorus, just before the hook."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Hats'. One line: how does the pre-chorus feel now, against verse 1?"
+targets = ["items:1"]

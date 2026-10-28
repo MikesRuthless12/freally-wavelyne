@@ -1,0 +1,48 @@
+day = 839
+title = "Reading and playing back"
+minutes = 25
+gate = "read839a"
+
+[[step]]
+kind = "read"
+text = "A lighter Day for the hands: two sight-readings and some short tunes in D major to play back by ear. In the ear drill, the first note of every bar is lit; listen for whether the tune steps or leaps, and where it turns."
+
+[[step]]
+kind = "perform"
+exercise = "read839a"
+text = "Sight-reading in A major, with dynamics."
+
+[[step]]
+kind = "ask"
+exercise = "ear839"
+text = "Listen to each two-bar tune, then play it back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read839b"
+text = "Sight-reading in G minor, in three."
+
+[[exercise]]
+id = "read839a"
+tempo = 76
+meter = [4, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "e", "h", "q."], range = 9, marks = true, seed = 8391 }
+check = { window = 90 }
+
+[[exercise]]
+id = "ear839"
+tempo = 76
+meter = [4, 4]
+given = "first"
+ear = { kind = "melody", key = "D", bars = 2, span = 6, lengths = ["q", "e", "h"], seed = 8392, count = 4, range = ["C4", "C6"] }
+
+[[exercise]]
+id = "read839b"
+tempo = 76
+meter = [3, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "e", "h"], range = 9, seed = 8393 }
+check = { window = 90 }

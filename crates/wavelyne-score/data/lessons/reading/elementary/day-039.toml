@@ -1,0 +1,79 @@
+day = 39
+title = "Playing along"
+minutes = 25
+gate = "along-piece"
+
+[[step]]
+kind = "review"
+item = "day-038/interval-mix"
+text = "Warm up: every interval from seconds to fifths."
+
+[[step]]
+kind = "read"
+text = """
+Today the stage becomes your partner. It plays one hand of the music while you read and play the other. This is **playing along**, and it's the best training there is for keeping going: the music doesn't wait, so you can't stop to fix a note. You simply join back in.
+
+Listen to the other part as you play. If you lose your place, find the next bar line and come back in with it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "along-piece"
+text = "First, hear both hands together."
+
+[[step]]
+kind = "timed"
+exercise = "along-piece"
+text = "Now the stage plays the left hand and you read the right. Stay with it, whatever happens."
+
+[[step]]
+kind = "perform"
+exercise = "along-piece"
+text = "Once more as a performance, the two of you together from start to finish."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch for a moment."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading along: the stage takes the left hand, you read the right. Look first, then join in after the count."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Swap: the stage takes the right hand, you read the bass."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And one on your own, in F."
+
+[[exercise]]
+id = "along-piece"
+tempo = 66
+meter = [4, 4]
+along = "left"
+right = "E4 q 3, G4 q 5, F4 e 4, E4 e 3, D4 q 2 | E4 h 3, C4 h 1 | D4 q 2, E4 e 3, F4 e 4, G4 q 5, E4 q 3 | D4 w 2 | E4 q 3, F4 q 4, G4 e 5, F4 e 4, E4 q 3 | F4 h 4, D4 h 2 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 q 3, D4 q 2 | C4 w 1"
+left = "C3 h 5, G3 h 1 | C3 h 5, E3 h 3 | F3 h 2, D3 h 4 | G3 w 1 | C3 h 5, E3 h 3 | F3 h 2, G3 h 1 | C3 h 5, G3 h 1 | C3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+along = "left"
+sight = { level = 4, seed = 391 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+along = "right"
+sight = { level = 4, seed = 392 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 63
+sight = { seed = 393 }
+check = { notes = 0.85, window = 120 }

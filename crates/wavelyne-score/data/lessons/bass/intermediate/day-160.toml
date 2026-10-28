@@ -1,0 +1,79 @@
+day = 160
+title = "Pops and pull-offs"
+minutes = 25
+gate = "pop-pull-groove"
+
+[[step]]
+kind = "review"
+item = "day-159/hammer-groove-slap"
+text = "Warm up: the slap groove with hammer-ons."
+
+[[step]]
+kind = "read"
+text = """
+The pop has a legato partner too: **pop a note, then pull off** to a lower fret or the open string. One pop, two notes, a quick “ka-da”. It sounds like a little drum fill on top of the groove.
+
+First on the open strings: the thumb on the open E, then pop the A at the G string's fret 2 and pull off to the open G; pop the E at the D string's fret 2 and pull off to the open D. Keep both fingers ready: the lower note must already be fretted, or open, before the pull.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-pull-drill"
+view = "side"
+text = "Thumb, then pop and pull off."
+
+[[step]]
+kind = "timed"
+exercise = "pop-pull-drill"
+text = "In time. The pulled note clear, not a whisper."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your popping finger."
+
+[[step]]
+kind = "read"
+text = """
+Now a groove in the fifth position: on **A**, the slapped root, the octave popped and pulled down to G, a rest, the root, a ghost, the root, then the octave of C popped and pulled to C, back to the octave A, and a run down C, B, A with the thumb. On **D** the same a string higher. **A, A, D, A**, twice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-pull-groove"
+view = "front"
+text = "A groove with pops and pull-offs."
+
+[[step]]
+kind = "timed"
+exercise = "pop-pull-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pop-pull-groove"
+text = "One take, crisp and rippling."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 160: pops and pull-offs. Tomorrow is the review Day for the slap's second week.
+"""
+
+[[exercise]]
+id = "pop-pull-drill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "slap"
+bass = "4:0 e T, 1:2 s pop, 1:0 s P, 4:0 e T, 2:2 s pop, 2:0 s P, 4:0 e T, 1:2 s pop, 1:0 s P, 4:0 e T, 2:2 s pop, 2:0 s P | 4:0 e T, 1:2 s pop, 1:0 s P, 4:0 e T, 2:2 s pop, 2:0 s P, 4:0 e T, 1:2 s pop, 1:0 s P, 4:0 e T, 2:2 s pop, 2:0 s P | 4:0 w T"
+check = { window = 90 }
+
+[[exercise]]
+id = "pop-pull-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "4:5 e 1 T, 2:7 s 3 pop, 2:5 s 1 P, r s, 4:5 s 1 T, 4:5 s x T, 4:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 4:8 s 4 T, 4:7 s 3 T, 4:5 e 1 T | 4:5 e 1 T, 2:7 s 3 pop, 2:5 s 1 P, r s, 4:5 s 1 T, 4:5 s x T, 4:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 4:8 s 4 T, 4:7 s 3 T, 4:5 e 1 T | 3:5 e 1 T, 1:7 s 3 pop, 1:5 s 1 P, r s, 3:5 s 1 T, 3:5 s x T, 3:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 3:8 s 4 T, 3:7 s 3 T, 3:5 e 1 T | 4:5 e 1 T, 2:7 s 3 pop, 2:5 s 1 P, r s, 4:5 s 1 T, 4:5 s x T, 4:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 4:8 s 4 T, 4:7 s 3 T, 4:5 e 1 T | 4:5 e 1 T, 2:7 s 3 pop, 2:5 s 1 P, r s, 4:5 s 1 T, 4:5 s x T, 4:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 4:8 s 4 T, 4:7 s 3 T, 4:5 e 1 T | 4:5 e 1 T, 2:7 s 3 pop, 2:5 s 1 P, r s, 4:5 s 1 T, 4:5 s x T, 4:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 4:8 s 4 T, 4:7 s 3 T, 4:5 e 1 T | 3:5 e 1 T, 1:7 s 3 pop, 1:5 s 1 P, r s, 3:5 s 1 T, 3:5 s x T, 3:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 3:8 s 4 T, 3:7 s 3 T, 3:5 e 1 T | 4:5 e 1 T, 2:7 s 3 pop, 2:5 s 1 P, r s, 4:5 s 1 T, 4:5 s x T, 4:5 s 1 T, 1:7 s 3 pop, 1:5 s 1 P, 2:7 s 3 pop, r s, 4:8 s 4 T, 4:7 s 3 T, 4:5 e 1 T | 4:5 w 1 T"
+check = { window = 90 }

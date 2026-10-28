@@ -1,0 +1,55 @@
+day = 26
+title = "I–V7–I in G"
+minutes = 25
+gate = "g-tune-chords"
+
+[[step]]
+kind = "review"
+item = "day-013/one-five-one"
+text = "Warm up: I–V7–I in C, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Every key has its own home chord and away chord. In G, home — **I** — is G, B, D. Away — **V7** — for the left hand is F♯, C and D: from the G chord the little finger drops a half step to F♯, finger 2 moves from B up to C, and the thumb stays on D.
+
+It's the same shape you learned in C, moved to G. Your hand already knows it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-one-five"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "g-one-five"
+text = "I–V7–I in G, left hand. Only two fingers move."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "g-tune-chords"
+text = "A tune in G position, the left hand changing chords under it."
+
+[[step]]
+kind = "timed"
+exercise = "g-tune-chords"
+text = "In time: chords landing with the melody."
+
+[[exercise]]
+id = "g-one-five"
+tempo = 60
+chords = { key = "G", progression = "I V7 I V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40, held = 0.8 }
+
+[[exercise]]
+id = "g-tune-chords"
+tempo = 63
+meter = [4, 4]
+right = "B4 q 3, A4 q 2, B4 q 3, C5 q 4 | D5 h 5, B4 h 3 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 w 1"
+left = "G2+B2+D3 w 5+3+1 | G2+B2+D3 w 5+3+1 | F#2+C3+D3 w 5+2+1 | G2+B2+D3 w 5+3+1"
+check = { window = 120, spread = 40 }

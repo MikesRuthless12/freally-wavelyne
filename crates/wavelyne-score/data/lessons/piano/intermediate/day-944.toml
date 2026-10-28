@@ -1,0 +1,54 @@
+day = 944
+title = "The whole waltz, and D a third apart"
+minutes = 25
+gate = "wal-944"
+
+[[step]]
+kind = "review"
+item = "day-943/wal-943"
+text = "Warm up: the waltz, bars 9–16."
+
+[[step]]
+kind = "read"
+text = """
+All sixteen bars. Feel the bars in pairs — a long phrase of eight, then another — and take a small breath after bar 8. At the very end, slow a little and let the last D flat settle.
+
+Then D major a third apart: the left hand on D, the right on the F sharp a tenth above.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wal-944"
+text = "The whole waltz."
+
+[[step]]
+kind = "timed"
+exercise = "wal-944"
+text = "In time from ♩ = 112."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "d3-944"
+text = "D major a third apart, from ♩ = 60."
+
+[[exercise]]
+id = "wal-944"
+tempo = 112
+meter = [3, 4]
+ladder = { from = 112, to = 124, step = 4 }
+rit = 2
+breathe = [8]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5 | Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 70, balance = 8 }
+
+[[exercise]]
+id = "d3-944"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }

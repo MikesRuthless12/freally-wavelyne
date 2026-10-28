@@ -1,0 +1,74 @@
+day = 132
+title = "Slurs in a steady line, and in the bass"
+minutes = 25
+gate = "slur-pairs"
+
+[[step]]
+kind = "review"
+item = "day-131/pull-melody"
+text = "Warm up: the falling melody with pull-offs."
+
+[[step]]
+kind = "read"
+text = """
+In a line of even eighth notes the slurred note must arrive **exactly on time**, as if it had been plucked. The right hand plays the first note of each pair; the left hand times the second. Listen for a perfectly even stream, with no gap before the slur and no rush into it.
+
+Today the line climbs in hammer-on pairs and falls in pull-off pairs, on the notes of the G major scale. The right hand alternates **i and m** on the plucked notes only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slur-pairs"
+view = "side"
+text = "Up in hammer-ons, down in pull-offs, every eighth even."
+
+[[step]]
+kind = "try"
+exercise = "slur-pairs"
+text = "In Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "slur-pairs"
+text = "With the click, faster as you pass. An even stream of eighths."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and circle both wrists slowly a few times."
+
+[[step]]
+kind = "read"
+text = """
+Slurs work in the bass too. The **thumb** plucks and the left hand slurs on the low strings: the low E hammered to G, the open A to B, the open D to E, then pull-offs back down. The heavier strings need a quick, firm finger, especially for the pull-offs.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "bass-slurs"
+text = "The thumb plucks, the left hand slurs. Steady eighths."
+
+[[step]]
+kind = "perform"
+exercise = "slur-pairs"
+text = "One take of the slurred line, even all through."
+
+[[exercise]]
+id = "slur-pairs"
+tempo = 76
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "G"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "3:0 e i, 3:2 e H, 2:0 e m, 2:1 e H, 2:0 e i, 2:3 e H, 1:0 e m, 1:2 e H | 1:3 e i, 1:2 e P, 1:2 e m, 1:0 e P, 2:3 e i, 2:1 e P, 2:1 e m, 2:0 e P | 3:0 e i, 3:2 e H, 2:0 e m, 2:1 e H, 2:0 e i, 2:3 e H, 1:0 e m, 1:2 e H | 2:3 e i, 2:1 e P, 2:1 e m, 2:0 e P, 3:2 e i, 3:0 e P, 3:0 q m"
+check = { window = 100 }
+
+[[exercise]]
+id = "bass-slurs"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+tab = "6:0 e, 6:3 e H, 5:0 e, 5:2 e H, 4:0 e, 4:2 e H, 5:0 e, 5:2 e H | 4:2 e, 4:0 e P, 5:2 e, 5:0 e P, 6:3 e, 6:0 e P, 6:0 q | 6:0 e, 6:3 e H, 5:0 e, 5:2 e H, 4:0 e, 4:2 e H, 5:0 e, 5:2 e H | 4:2 e, 4:0 e P, 5:2 e, 5:0 e P, 6:3 e, 6:0 e P, 6:0+3:0+2:0+1:0 q"
+check = { window = 100 }

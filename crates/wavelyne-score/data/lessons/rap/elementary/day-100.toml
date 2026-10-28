@@ -1,0 +1,49 @@
+day = 100
+title = "A hundred Days of bars"
+minutes = 30
+gate = "concept-takes"
+
+[[step]]
+kind = "review"
+item = "day-001/eighths"
+text = "Warm up with the very first drill: eighths, two to every beat."
+
+[[step]]
+kind = "read"
+text = """
+R100. On R1 you tapped *Wake up, step out* on the four beats of a bar. Since then: schemes, multis, internal rhyme, gears, space, punchlines, stories, a tour of styles, and a concept song in its first full draft.
+
+Today is a performance and a plan. First, the concept song's two verses, each in a single take, as tight to the grid as you can make them, or with the lean you chose, held steady. Then a plan for its third verse: the frame's last act, for the Days ahead.
+"""
+
+[[step]]
+kind = "make"
+id = "concept-takes"
+tool = "flow"
+text = "Say each verse of the concept song through twice, then tap it in a single take; save the song as *R100*."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "fits", "pocket:30"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths."
+
+[[step]]
+kind = "make"
+id = "verse-three-plan"
+tool = "notebook"
+text = "Plan the concept song's third verse: one line per block, and a last line on how its final bar completes the frame."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "hundred"
+tool = "notebook"
+text = "Play the *R1* version of your first song, then today's takes, and write two lines on how your flow has changed."
+targets = ["words:30"]
+
+[[step]]
+kind = "read"
+text = """
+Seven songs and a hundred Days of bars, all of them in your portfolio with every version you saved. The concept song's third verse, more songs and new kinds of verse come next.
+"""

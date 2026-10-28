@@ -1,0 +1,47 @@
+{
+  "about": "A double-kick metal pattern at 180 BPM: sixteenth-note kicks, closer than one foot can play, alternating the right and left feet on the double pedal; the ride on the beats in the right hand, the snare on 2 and 4 in the left; a driving style, so the heels up",
+  "bpm": 180,
+  "steps": 16,
+  "hits": {
+    "36": "xxxxxxxxxxxxxxxx",
+    "38": "....X.......X...",
+    "51": "x...x...x...x..."
+  },
+  "plays": [
+    {
+      "options": {
+        "leftHanded": false,
+        "openHanded": false,
+        "implement": null,
+        "style": "driving"
+      },
+      "implement": "sticks",
+      "doublePedal": true,
+      "events": [
+        "0 ride RH bow full",
+        "0 kick RF heelUp full",
+        "1 kick LF heelUp full",
+        "2 kick RF heelUp full",
+        "3 kick LF heelUp full",
+        "4 ride RH bow full",
+        "4 snare LH normal full",
+        "4 kick RF heelUp full",
+        "5 kick LF heelUp full",
+        "6 kick RF heelUp full",
+        "7 kick LF heelUp full",
+        "8 ride RH bow full",
+        "8 kick RF heelUp full",
+        "9 kick LF heelUp full",
+        "10 kick RF heelUp full",
+        "11 kick LF heelUp full",
+        "12 ride RH bow full",
+        "12 snare LH normal full",
+        "12 kick RF heelUp full",
+        "13 kick LF heelUp full",
+        "14 kick RF heelUp full",
+        "15 kick LF heelUp full"
+      ],
+      "hats": []
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+day = 6
+title = "The counter-melody"
+minutes = 30
+gate = "answer"
+
+[[step]]
+kind = "read"
+text = """
+A **counter-melody** is a second tune that lives alongside the lead without fighting it. It has two favourite habits.
+
+It can **answer**: when the melody rests or holds a long note, the counter moves, and when the melody moves, the counter waits. That's call and response, a conversation between two lines. Or it can move **against** the melody: downwards while the melody climbs (contrary motion), or holding one note while the melody moves around it (oblique motion).
+
+Counters usually live in the hook, where the song wants the most going on.
+"""
+
+[[step]]
+kind = "make"
+id = "hear"
+tool = "song"
+text = "Carry on with this week's song. Solo the Melody and Counter rows together in the first hook and watch where the counter's notes fall: in the melody's gaps, or on top of its notes?"
+start = { style = "pop-2020s", seed = 4, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+To try other counters, lock every row except the Counter, then ask for new takes of the hook. Only the counter changes. Listen to each one against the melody and keep the take whose notes fall most often where the melody rests or holds.
+"""
+
+[[step]]
+kind = "make"
+id = "answer"
+tool = "song"
+text = "Lock the Melody, Chords, Bass and Drums rows and take new takes of the hook until its counter answers the melody rather than talking over it. Check looks for more parts in the hook than in verse 1, and a higher energy readout there."
+minutes = 10
+targets = ["more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around the room once."
+
+[[step]]
+kind = "read"
+text = """
+A counter can also arrive early, very lightly. In verse 2 a few answering notes at the ends of the melody's phrases sound as if the band were joining in, and they hint at the hook to come.
+
+Copy the hook's Counter clip and paste it into verse 2's Counter row. Then press **Make unique**, so your edits change verse 2 alone, and delete most of its notes, keeping only a few answers.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "song"
+text = "Give verse 2 a light counter: paste the hook's in, make it unique, and keep only a few answering notes where the melody rests. Verse 1 stays without one, so the first hook still has more parts than the first verse."
+targets = ["more-parts:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: name a moment where your counter answers the melody, by section and bar."
+targets = ["items:1"]

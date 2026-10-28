@@ -1,0 +1,62 @@
+day = 69
+title = "Every mark in one chart"
+minutes = 25
+gate = "every-mark"
+
+[[step]]
+kind = "review"
+item = "day-068/reharm-b"
+text = "Warm up: the reharmonised tune."
+
+[[step]]
+kind = "read"
+text = """
+Today's chart, in G, has a bit of everything. Read it through before you play a note:
+
+**1 | 5/7 | 6- | 4_5 | 1 | >4 | ◇5 | 1▲**
+
+A plain 1. A slash chord: 5 over its 7th, D over F♯. A minor 6-. A split bar, 4 and 5. Another 1, then a 4 pushed an eighth early. A 5 in a diamond, left to ring. And a final 1, cut off.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "every-mark"
+text = "Watch it once, following the chart above bar by bar."
+
+[[step]]
+kind = "try"
+exercise = "every-mark"
+text = "Both hands: left hand the bass, right hand the chords. Take each mark as it comes."
+
+[[step]]
+kind = "timed"
+exercise = "every-mark"
+text = "In time. Push the 4, let the diamond ring, stop the last chord dead."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and come back."
+
+[[step]]
+kind = "chart"
+style = "funk"
+seed = 69
+text = "Read this chart for every mark you know — splits, pushes, diamonds, slashes, sevenths, minus signs, flats — and name each one aloud."
+
+[[step]]
+kind = "chart"
+style = "pop-2000s"
+seed = 69
+text = "One more. This time, read it in time: tap the beat with your foot and say each number on its bar's first beat."
+
+[[step]]
+kind = "perform"
+exercise = "every-mark"
+text = "A performance: the whole chart once, without stopping."
+
+[[exercise]]
+id = "every-mark"
+tempo = 76
+meter = [4, 4]
+right = "G3+B3+D4 w | A3+D4+F#4 w | G3+B3+E4 w | G3+C4+E4 h, F#3+A3+D4 h | G3+B3+D4 h., r e, G3+C4+E4 e ~ | G3+C4+E4 w | F#3+A3+D4 w | G3+B3+D4 q, r h."
+left = "G2 w | F#2 w | E2 w | C3 h, D3 h | G2 h., r e, C3 e ~ | C3 w | D3 w | G2 q, r h."

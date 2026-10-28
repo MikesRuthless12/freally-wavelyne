@@ -1,0 +1,36 @@
+day = 372
+title = "♩ = 66: major scales"
+minutes = 25
+gate = "t372-f"
+
+[[step]]
+kind = "read"
+text = "The checkpoint's technique tempo is ♩ = 66 in eighths. This week, a family a Day. Today: G and F major, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t372-g"
+text = "G major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t372-f"
+text = "F major."
+
+[[exercise]]
+id = "t372-g"
+tempo = 60
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t372-f"
+tempo = 60
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }

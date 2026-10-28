@@ -1,0 +1,54 @@
+day = 33
+title = "The last A comes home"
+minutes = 30
+gate = "a-last"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes, on the scene of your last A — the same place as the first A, but after everything the B said."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+The last A uses the tune and the refrain one more time, but the listener has heard the B. So the same title can mean something different now. "Leave the light on" might be a request in the first A and a promise in the last. Nothing in the refrain changes; everything around it does.
+
+The A's tune ends on the home note, and that's where the song comes to rest. Check reads the first A's ending — the three share one tune.
+"""
+
+[[step]]
+kind = "make"
+id = "a-last"
+tool = "lyrics"
+text = "Write the last A's first three lines so they show what changed after the B, leading into the unchanged title line."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["grade:refrain", "ends-home:verse", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Some AABA songs add a **tag** at the very end: the title line sung once more, maybe slower, maybe with a held last note. It isn't a section of its own; it's an echo. Song 3 keeps its four sections of 8 bars for now — endings get a week of their own later — but listen to the last A and imagine the tag after it.
+"""
+
+[[step]]
+kind = "make"
+id = "aaba-play"
+tool = "song"
+text = "Play the whole AABA through. Listen for whether the title arrives at the same moment in each A, and how differently it sounds the third time."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 3 – v1'. One line: what the title means in the last A that it didn't in the first."
+targets = ["items:1"]

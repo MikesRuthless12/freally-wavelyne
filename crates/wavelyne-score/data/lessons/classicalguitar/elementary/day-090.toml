@@ -1,0 +1,74 @@
+day = 90
+title = "A longer pattern: p i m i a i m i"
+minutes = 25
+gate = "long-pattern"
+
+[[step]]
+kind = "review"
+item = "day-089/swell-arp"
+text = "Warm up: the swell, soft to loud and back."
+
+[[step]]
+kind = "read"
+text = """
+Today's pattern fills a whole bar of 4/4 with eight eighths: **p i m i a i m i**. The **i** finger comes back between every other note, like a pivot: thumb, i, m, i, a, i, m, i.
+
+Say it slowly a few times before you play it. The pattern rises to **a** in the middle of the bar, on beat three, and comes back down to i at the end, ready for the next thumb.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pimiaimi-c"
+view = "front"
+text = "C major: p i m i a i m i, i returning between the others."
+
+[[step]]
+kind = "try"
+exercise = "pimiaimi-c"
+text = "In Wait mode, saying the fingers aloud."
+
+[[step]]
+kind = "timed"
+exercise = "pimiaimi-c"
+text = "With the click. Every i as clear as the notes around it."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and gently press each fingertip of your right hand against your thumb in turn."
+
+[[step]]
+kind = "read"
+text = """
+Now through **C, A minor, D minor, G7**, then **C, A minor, G7** and a held C. A long pattern gives the left hand a whole bar to settle on each chord, and only the last **i** to change in.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "long-pattern"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "long-pattern"
+text = "One take: smooth, even, the chords changing on the bar lines."
+
+[[exercise]]
+id = "pimiaimi-c"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+shape = { chord = "C", pattern = "p i m i a i m i", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "long-pattern"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free, 1:0 e a free, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 1:0 e a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free, 1:1 e 1 a free, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 3:0 e i free, 1:1 e 1 a free, 3:0 e i free, 2:0 e m free, 3:0 e i free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free, 1:0 e a free, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 1:0 e a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 3:0 e i free, 1:1 e 1 a free, 3:0 e i free, 2:0 e m free, 3:0 e i free | 5:3+3:0+2:1+1:0 w 3+0+1+0"
+check = { window = 100 }

@@ -1,0 +1,38 @@
+day = 690
+title = "Ears: a minor key, and 6/8 rhythms"
+minutes = 25
+gate = "ear690-cad"
+
+[[step]]
+kind = "review"
+item = "day-689/silent-lead689"
+text = "Warm up: Silent Night from the lead sheet."
+
+[[step]]
+kind = "read"
+text = "Progressions in C minor: the minor home chord, its fourth chord, and a dominant seventh that's major because of the raised B♮. Play the bass line back. Then rhythms in 6/8, tapped back on one key."
+
+[[step]]
+kind = "ask"
+exercise = "ear690-cad"
+text = "Four chords in C minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear690-rhythm"
+text = "A rhythm in 6/8: tap it back."
+
+[[exercise]]
+id = "ear690-cad"
+tempo = 66
+ear = { kind = "progression", seed = 6901, count = 4, key = "Cm", progressions = ["i iv V7 i", "i VI iv V7", "i iv i V7", "i VI V7 i"] }
+
+[[exercise]]
+id = "ear690-rhythm"
+tempo = 96
+meter = [6, 8]
+ear = { kind = "rhythm", seed = 6902, count = 6, rhythms = ["q. q.", "q e q e", "e e e q.", "q e e e e", "q. q e"] }

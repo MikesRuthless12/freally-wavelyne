@@ -1,0 +1,96 @@
+day = 29
+title = "Learning a study in halves"
+minutes = 25
+gate = "study-second"
+
+[[step]]
+kind = "review"
+item = "day-028/lantern-song"
+text = "Warm up with Lantern Song."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow's checkpoint ends with a **study**: sixteen bars of our own that bring together everything in the Beginner section. Today you learn it, a half at a time.
+
+A good way to learn a longer piece: take one half, play it slowly in Wait mode until the notes are sure, then in time with the click, and only then put the halves together. Tomorrow you play it whole.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The first half is in two voices: a pinch on every first beat, the melody moving in eighths and quarters over A, E and D in the bass. It is played **forte**, firm and full, and it ends on a long A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "study-first"
+view = "front"
+text = "The study's first eight bars, forte."
+
+[[step]]
+kind = "try"
+exercise = "study-first"
+text = "Wait mode: read both parts and get each left finger down early."
+
+[[step]]
+kind = "timed"
+exercise = "study-first"
+text = "With the click, forte, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stand up, and stretch for a moment before the second half."
+
+[[step]]
+kind = "read"
+text = """
+The second half brightens. It climbs to the G above the staff in its second bar, and the basses come less often, sometimes twice in a bar, sometimes not at all. It is played **piano**: light, even strokes, and the same tempo as the first half.
+
+Look out for bar thirteen: four eighth notes climbing from C to F, then the G. Practise that bar alone in Wait mode if it trips you.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "study-second"
+view = "front"
+text = "The study's last eight bars, piano."
+
+[[step]]
+kind = "try"
+exercise = "study-second"
+text = "Wait mode: read every note, and every bass."
+
+[[step]]
+kind = "timed"
+exercise = "study-second"
+text = "With the click, piano, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "study-second"
+text = "One take of the second half, light and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 29: the checkpoint study, learned in halves. Tomorrow is the checkpoint: the whole Beginner section, and the study played from start to finish.
+"""
+
+[[exercise]]
+id = "study-first"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 64, step = 4 }
+right = "A2+A3 q, C4 e, B3 e, A3 q, E4 q | E2+B3 q, D4 e, C4 e, B3 q, G3 q | A2+C4 q, E4 e, D4 e, C4 q, A3 q | E2+B3 h, E2+E4 h | D3+F4 q, E4 e, D4 e, C4 q, D4 q | A2+E4 q, D4 e, C4 e, B3 q, A3 q | E2+B3 q, C4 q, D4 q, B3 q | A2+A3 w"
+check = { window = 120, soft_loud = "loud" }
+
+[[exercise]]
+id = "study-second"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 64, step = 4 }
+right = "A2+C4 q, D4 q, E4 q, F4 q | G4 h, E4 h | D3+F4 q, E4 e, D4 e, C4 q, D4 q | E2+E4 h, B3 h | A2+C4 e, D4 e, E4 e, F4 e, G4 q, E4 q | D3+F4 q, D4 q, E2+B3 q, D4 q | A2+C4 q, B3 e, A3 e, E2+G3 q, B3 q | A2+A3 w"
+check = { window = 120, soft_loud = "soft" }

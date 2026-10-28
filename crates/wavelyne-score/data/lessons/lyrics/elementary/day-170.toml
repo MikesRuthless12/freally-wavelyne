@@ -1,0 +1,46 @@
+day = 170
+title = "Notes that arrive early"
+minutes = 30
+gate = "real-hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a skateboard. The grip tape's sandpaper, the clack of the wheels over pavement cracks, the scuffed nose, the kick to start it rolling."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+In many R&B, pop and soul melodies a note **arrives early**: just before the beat instead of on it. It is called an **anticipation**, and it feels strong, because it surprises the beat.
+
+So a stressed syllable sits well on a pushed note. *Meet me at the STA-tion* with *STA* pushed ahead of beat three sounds eager, leaning in. A weak syllable on a pushed note sounds like a stumble.
+
+Find the pushed notes in your melody map. They are good homes for the title's stressed syllable and the Hook's key words.
+"""
+
+[[step]]
+kind = "make"
+id = "real-hook"
+tool = "lyrics"
+minutes = 14
+start = { style = "rnb-2000s", seed = 169, song = true }
+text = "Open Lyric seventeen and replace the dummy lyric with real words, keeping its rhythm. Put stressed syllables on the pushed notes, the title in the Hook, and type it in the title field."
+targets = ["title:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Clap on the beat while you say a sentence that pushes ahead of it. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Play the Hook. If a pushed note carries *the*, *a* or *to*, the push is wasted. Swap the word order so a content word takes the push."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Real Hook*. One line: the word that sits on your favourite pushed note."
+targets = ["words:12"]

@@ -1,0 +1,93 @@
+day = 57
+title = "House: open hats on the off-beats"
+minutes = 25
+gate = "house-groove"
+
+[[step]]
+kind = "review"
+item = "day-047/open-and-close"
+text = "Warm up: open hats on the “and” of 2 and 4, closed on the beat."
+
+[[step]]
+kind = "read"
+text = """
+This week is about **genres**: the grooves that make a style of music sound like itself. Each one uses things you already know; what's new is the combination, and the feel.
+
+First, **house**, the dance music built on a kick on every beat: four on the floor, which you met in the Beginner section. On top of it, a clap on 2 and 4, and an open hat on every "and", so the hat answers each kick: "boom-tss, boom-tss". That off-beat open hat is the sound of house.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The left thumb keeps the four kicks perfectly even; in house, the kick is the pulse the whole room moves to. The right hand plays the open hats between them.
+
+The clap's pad sits in a different place in each layout, so follow the stage's hands for it. From today the timing window is a little narrower, too: the grooves are getting tighter.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "house-basic"
+view = "top"
+text = "Four on the floor, the clap on 2 and 4, the open hat on every “and”."
+
+[[step]]
+kind = "try"
+exercise = "house-basic"
+text = "At your own pace. Kick, open hat, kick, open hat."
+
+[[step]]
+kind = "timed"
+exercise = "house-basic"
+text = "With the click. The open hats exactly halfway between the kicks."
+
+[[step]]
+kind = "break"
+text = "Stand up and bounce gently on your heels to the beat in your head, then sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the closed hat comes in on every "a", the sixteenth after each open hat. It shuts the open hat quickly, so each one becomes a short "tss-t", and it gives the groove a shuffle that pulls you toward the next kick.
+
+The right hand alternates: the index on the open hat, the middle on the closed hat. The first bar starts with a crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "house-groove"
+text = "Four bars of house with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "house-groove"
+text = "A little faster each time you pass. House is usually played faster still; this is a good tempo to learn it at."
+
+[[step]]
+kind = "perform"
+exercise = "house-groove"
+text = "One take, start to finish. Even kicks, bright hats."
+
+[[step]]
+kind = "read"
+text = """
+That's house: four on the floor and the off-beat open hat. Tomorrow, funk, where the ghost notes take centre stage.
+"""
+
+[[exercise]]
+id = "house-basic"
+tempo = 100
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... x... x... x... | x... x... x... x...", clap = ".... x... .... x... | .... x... .... x...", openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x.", sticking = "L1 R2 L1- R2 L1 R2 L1- R2  L1 R2 L1- R2 L1 R2 L1- R2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "house-groove"
+tempo = 110
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 94, to = 110, step = 4 }
+pads = { steps = 16, kick = "x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x...", clap = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "...x ...x ...x ...x | ...x ...x ...x ...x | ...x ...x ...x ...x | ...x ...x ...x ...x", openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x.", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", sticking = "L1- R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3" }
+check = { window = 80 }

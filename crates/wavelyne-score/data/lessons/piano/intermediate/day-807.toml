@@ -1,0 +1,63 @@
+day = 807
+title = "The second subject comes home"
+minutes = 25
+gate = "kite807-rh"
+
+[[step]]
+kind = "review"
+item = "day-806/kite806"
+text = "Warm up: bars 25–32, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Bars 33–40 are the second subject again — the gentle tune from bar 9 — but now in D major, a fifth lower, sitting right in the middle of the keyboard. Every interval, every rhythm is the same as before; only the key has changed. If you know bars 9–16, your hand already knows these.
+
+The fingering follows the new key. The run in bar 35 is the D major scale, thumb under after F sharp. And the very end is new: a full D major chord, played once and released.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite807-a"
+text = "Bars 33–36, right hand."
+
+[[step]]
+kind = "try"
+exercise = "kite807-b"
+text = "Bars 37–40, right hand, to the final chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite807-rh"
+text = "Bars 33–40, right hand, singing."
+
+[[step]]
+kind = "timed"
+exercise = "kite807-rh"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "kite807-a"
+tempo = 56
+meter = [4, 4]
+right = "A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | E4 q. 2, F#4 e 3, G4 q 4, E4 q 2 | D4 s 1, E4 s 2, F#4 s 3, G4 s 1, A4 s 2, B4 s 3, C#5 s 4, D5 s 5, A4 q 3, F#4 q 1 | G4 e 4, F#4 e 3, E4 e 2, F#4 e 3, E4 h 2"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite807-b"
+tempo = 56
+meter = [4, 4]
+right = "A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | G4 q. 4, F#4 e 3, E4 q 2, G4 q 4 | F#4 s 3, G4 s 4, A4 s 5, G4 s 4, F#4 s 3, E4 s 2, D4 s 1, E4 s 2, G4 q 4, E4 q 2 | D4+F#4+A4+D5 h 1+2+3+5, r h"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite807-rh"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 4 }
+right = "A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | E4 q. 2, F#4 e 3, G4 q 4, E4 q 2 | D4 s 1, E4 s 2, F#4 s 3, G4 s 1, A4 s 2, B4 s 3, C#5 s 4, D5 s 5, A4 q 3, F#4 q 1 | G4 e 4, F#4 e 3, E4 e 2, F#4 e 3, E4 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | G4 q. 4, F#4 e 3, E4 q 2, G4 q 4 | F#4 s 3, G4 s 4, A4 s 5, G4 s 4, F#4 s 3, E4 s 2, D4 s 1, E4 s 2, G4 q 4, E4 q 2 | D4+F#4+A4+D5 h 1+2+3+5, r h"
+check = { window = 60 }

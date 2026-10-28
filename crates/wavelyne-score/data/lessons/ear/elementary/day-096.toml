@@ -1,0 +1,50 @@
+day = 96
+title = "Four-bar tunes in A minor"
+minutes = 25
+gate = "tune-four-bars-am"
+
+[[step]]
+kind = "review"
+item = "day-095/prog-minor-drama"
+text = "Warm up: the dramatic minor progression."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes in A minor, from home A up to E. Minor tunes often linger on the third, C, and on the fifth, E; they tend to sound most at rest when they sink back to A.
+
+Listen for the tune's lowest moments as well as its highest. In minor tunes the falls often carry the feeling: a slow step down towards home at the end of a phrase.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-bars-am"
+memory = true
+text = "Listen to a few four-bar tunes in A minor."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-bars-am"
+text = "Play each tune back. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Hum the last tune's ending, softly, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "clap-three-b"
+text = "Rhythms in three."
+
+[[exercise]]
+id = "tune-four-bars-am"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 961, count = 3, bars = 4, span = 5, lengths = ["q", "h"], key = "Am" }
+
+[[exercise]]
+id = "clap-three-b"
+tempo = 88
+meter = [3, 4]
+given = "first"
+ear = { kind = "rhythm", seed = 962, count = 6, rhythms = ["q q q", "h q", "q h", "h.", "e e q q", "q e e q", "q. e q", "q q e e"] }

@@ -1,0 +1,62 @@
+day = 713
+title = "Window Seat: a pop ballad"
+minutes = 25
+gate = "bus713"
+
+[[step]]
+kind = "review"
+item = "day-712/rag712"
+text = "Warm up: Tram Stop Rag at your current rung of the ladder."
+
+[[step]]
+kind = "read"
+text = """
+Syncopation isn't only ragtime. **Window Seat** is a slow pop ballad in E flat major, the kind of tune a singer would lean into. It uses the anticipation: in bar 5 the last note is tied into bar 6, and nearly every bar has a note that starts on an "and" and holds.
+
+The left hand plays one plain chord a bar. Keep it soft and still, and let the tune do the moving. In a ballad, the syncopations should sound relaxed and a little late-feeling — but they still land exactly where they're written.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bus713"
+text = "Window Seat, with its chords."
+
+[[step]]
+kind = "try"
+exercise = "bus713-rh"
+text = "The tune alone. Count the eighths quietly."
+
+[[step]]
+kind = "timed"
+exercise = "bus713-rh"
+text = "The tune in time. Every tied note held for its full length."
+
+[[step]]
+kind = "break"
+text = "A short break. Let your shoulders drop."
+
+[[step]]
+kind = "try"
+exercise = "bus713"
+text = "Hands together: one soft chord a bar under the tune."
+
+[[step]]
+kind = "timed"
+exercise = "bus713"
+text = "In time, up the ladder. The tune sings over the chords."
+
+[[exercise]]
+id = "bus713-rh"
+tempo = 68
+meter = [4, 4]
+right = "Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 q | F4 q, Bb4 e, D5 e ~, D5 h | Eb5 e, D5 e, C5 e, G4 e ~, G4 e, Bb4 e, C5 q | C5 e, Bb4 e, Ab4 e, G4 e ~, G4 h | Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 e, Bb4 e ~ | Bb4 q, C5 e, D5 e ~, D5 e, C5 e, Bb4 q | Ab4 e, Bb4 e, C5 e, Bb4 e ~, Bb4 e, Ab4 e, G4 e, F4 e | G4 e, Eb4 e ~, Eb4 h."
+check = { window = 70 }
+
+[[exercise]]
+id = "bus713"
+tempo = 68
+meter = [4, 4]
+ladder = { from = 60, to = 76, step = 4 }
+chords = { key = "Eb", progression = "I V vi IV I V IV-V I", hand = "left", pattern = "blocked" }
+right = "Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 q | F4 q, Bb4 e, D5 e ~, D5 h | Eb5 e, D5 e, C5 e, G4 e ~, G4 e, Bb4 e, C5 q | C5 e, Bb4 e, Ab4 e, G4 e ~, G4 h | Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 e, Bb4 e ~ | Bb4 q, C5 e, D5 e ~, D5 e, C5 e, Bb4 q | Ab4 e, Bb4 e, C5 e, Bb4 e ~, Bb4 e, Ab4 e, G4 e, F4 e | G4 e, Eb4 e ~, Eb4 h."
+check = { window = 70, balance = 8 }

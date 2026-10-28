@@ -1,0 +1,55 @@
+day = 14
+title = "Review: one song, two arrangements"
+minutes = 30
+review = true
+gate = "stripped"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and a big one. You'll arrange one song twice: a **full-band** version with everything you have learned, and a **stripped** version with only the melody, the chords and a little counter. Same notes, two different songs.
+
+Each version gets its own energy plan first. A stripped version has a lower ceiling, but it still needs a shape: something has to lift the hook when the drums can't.
+"""
+
+[[step]]
+kind = "make"
+id = "plans"
+tool = "notebook"
+text = "Write two energy plans for a song of intro, two verses, two hooks and an outro: six lines for the full-band version, then six for the stripped one."
+minutes = 5
+targets = ["items:12"]
+
+[[step]]
+kind = "make"
+id = "full"
+tool = "song"
+text = "Load today's example and arrange the full-band version to your first plan, with a drop-out or a fill at each hook's entrance and a part that sits out before the last hook; save it as 'Full band'."
+start = { style = "pop-2020s", seed = 14, song = true }
+minutes = 10
+targets = ["more-parts:hook:verse", "energy:hook:verse", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Stand up, walk about, and come back with fresh ears."
+
+[[step]]
+kind = "make"
+id = "stripped"
+tool = "song"
+text = "Now the stripped version: switch the drums and bass off everywhere, keep the melody and chords, let the counter play only in the hooks, and save it as 'Stripped'. Check allows at most three parts in each hook and two in each verse, and wants melody in the first hook."
+minutes = 10
+targets = ["parts:hook:3", "parts:verse:2", "melody:hook"]
+
+[[step]]
+kind = "read"
+text = """
+Compare 'Stripped' with 'Full band' in the diff, then play each version's first hook back to back. In the stripped one, what carries the lift into the hook now that the drums can't? Listen for the counter's arrival, and for the chords and melody climbing.
+"""
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "notebook"
+text = "Write two or three sentences: how each version gets into its hook, and how close each came to its plan."
+targets = ["words:30"]

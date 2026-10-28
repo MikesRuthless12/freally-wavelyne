@@ -1,0 +1,47 @@
+day = 169
+title = "Versions are drafts you keep"
+minutes = 30
+gate = "sense-pass"
+
+[[step]]
+kind = "read"
+text = """
+Most finished songs were finished more than once. You revisited two songs at the end of Beginner; this week a **rewrite** goes further, in planned passes, taking a song that works and asking what it could become. Named versions make that safe: each is a snapshot of the whole song, kept beside it, up to twelve per song, and the diff compares any of them with the song now — the words line by line, the notes in each section and part, and the sections themselves.
+
+So a rewrite can never lose anything. If the old bar was stronger, it's still there in the version, ready to be typed back.
+
+This week you rewrite one finished song in four passes, a pass a day: **sense**, **sound**, **rhythm** and **shape**.
+"""
+
+[[step]]
+kind = "make"
+id = "pick-song"
+tool = "notebook"
+text = "Pick a finished song from your portfolio, at least a few weeks old. Write its title, then five things you'd change if you could."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Open the song and save a version called 'before rewrite' before you change anything. That version is your safety net all week.
+
+The **sense pass** comes first, because sound and rhythm can be tuned around any words, but nothing fixes a bar that says nothing. Read the song as plain speech, without the beat. Find the bars that say least: bars that repeat an earlier point, bars that are only there to reach a rhyme, bars you'd skim if you were reading.
+"""
+
+[[step]]
+kind = "make"
+id = "sense-pass"
+tool = "flow"
+text = "Save 'before rewrite', then rewrite the two bars that say least so each carries a picture, a fact or a turn. Tap them."
+targets = ["fits", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Read the two new bars aloud without the beat."
+
+[[step]]
+kind = "make"
+id = "sense-note"
+tool = "notebook"
+text = "Save a version called 'sense pass'. Write the two bars as they were and as they are now."
+targets = ["items:4"]

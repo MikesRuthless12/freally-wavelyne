@@ -1,0 +1,39 @@
+day = 59
+title = "The second A"
+minutes = 30
+gate = "a-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a balcony. The rail cold under your forearms, the street noise rising, washing on the next one along."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+The second A wears the first one's clothes: the same tune, the same line lengths, the stresses in the same places, the title back in the same line. Inside that shape, the thought moves on — the next hour, the next thing said, the next thing noticed. The listener knows the shape already, so they listen harder to what's new in it.
+
+A **subtractive** rhyme suits a second A well: a sound taken away, a little more open, as if the thought hasn't quite settled.
+"""
+
+[[step]]
+kind = "make"
+id = "a-two"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 57, song = true }
+text = "Open Lyric six and write the second A: eight lines, the title in the same line as before, and one subtractive rhyme."
+targets = ["rhyme:subtractive", "fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Read the two A's side by side. A line in the second that's longer or shorter than its partner in the first will stumble on the shared tune."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: where the second A moves the thought on from the first."
+targets = ["words:12"]

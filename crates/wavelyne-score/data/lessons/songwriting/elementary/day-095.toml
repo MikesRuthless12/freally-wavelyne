@@ -1,0 +1,51 @@
+day = 95
+title = "What a demo is for"
+minutes = 30
+gate = "roles"
+
+[[step]]
+kind = "read"
+text = """
+A **demo** is a recording that shows what a song is. It doesn't need to be finished production; it needs to let a listener hear the melody, the words and the shape clearly. These next Days turn your songs into demos inside Handscore.
+
+Every part has a role:
+
+- **Melody**: the voice. Everything else serves it.
+- **Chords**: the harmony, and often the rhythm too.
+- **Counter**: answers, in the melody's gaps.
+- **Bass**: the foundation — usually the chords' roots, on the strong beats.
+- **Drums**: the pulse and the energy.
+
+Too many things at once crowd the melody. Many arrangers aim for about three or four elements at a time, adding more only where the song should feel biggest. Check's **parts** target reads the most parts playing in each section of a kind.
+"""
+
+[[step]]
+kind = "make"
+id = "roles"
+tool = "song"
+text = "Arrange song 7 as a demo: at most three parts in every verse, more in the choruses. Switch parts off section by section, and listen to the melody after each change."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["parts:verse:3", "more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = "Solo each part in turn while the song plays. Every part should have a reason to be in each section it plays in. If you can't name one, try the section without it."
+
+[[step]]
+kind = "make"
+id = "reasons"
+tool = "notebook"
+text = "For each part, one line: its job in song 7's chorus."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – demo shape'. One line: the part you took out of the verses, and what it left room for."
+targets = ["items:1"]

@@ -1,0 +1,52 @@
+day = 285
+title = "Silent Night"
+minutes = 25
+gate = "silent"
+
+[[step]]
+kind = "review"
+item = "day-284/ships"
+text = "Warm up: I Saw Three Ships."
+
+[[step]]
+kind = "read"
+text = """
+**Silent Night** was written in Austria in 1818 by Franz Xaver Gruber, to words by Joseph Mohr. It's in 6/8 but slow — the two beats gentle as a cradle. Its opening has a dotted rhythm inside the beat: a dotted eighth, a sixteenth, an eighth.
+
+Soft, legato, and with the pedal changing with each chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "silent-rh"
+text = "The tune, right hand."
+
+[[step]]
+kind = "try"
+exercise = "silent"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "silent"
+text = "In time."
+
+[[exercise]]
+id = "silent-rh"
+tempo = 60
+classic = "silent-night"
+bars = [1, 12]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "silent"
+tempo = 60
+classic = "silent-night"
+bars = [1, 12]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

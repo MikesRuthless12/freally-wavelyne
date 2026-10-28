@@ -12,6 +12,14 @@ dist/
 out/
 .git/
 
+# ⛔⛔ **The secrets: the updater's signing key lives in `packaging/secrets/` on
+# the owner's machine.** Missing here until M1's review (2026-10-28), so the
+# release image's `COPY . .` would have put the key into a layer. ▶
+# `scripts/dockerignore.test.mjs` holds this list to every secret `.gitignore`
+# names.
+/packaging/secrets/
+*.key
+
 # ⛔ The private planning documents. They are gitignored, and an image layer is
 # every bit as public as a commit once it is pushed anywhere.
 docs/prd.md

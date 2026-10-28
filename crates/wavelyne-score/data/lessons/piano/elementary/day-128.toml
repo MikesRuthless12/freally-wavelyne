@@ -1,0 +1,56 @@
+day = 128
+title = "Voicing inside one hand"
+minutes = 25
+gate = "top-voice"
+
+[[step]]
+kind = "review"
+item = "day-127/voicing-hands"
+text = "Warm up: the tune over soft chords."
+
+[[step]]
+kind = "read"
+text = """
+Harder still: one hand plays two notes at once, and only one of them should sing. In today's exercise the right hand plays pairs — a tune on top with fingers 3, 4 and 5, and a quiet second note below with the thumb.
+
+Lean the hand slightly towards the little finger, so its weight goes into the top note. The thumb just touches its key — enough to sound, no more.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "top-voice"
+view = "side"
+text = "From the side: the hand leans towards the little finger."
+
+[[step]]
+kind = "try"
+exercise = "top-alone"
+text = "First the top line alone, singing."
+
+[[step]]
+kind = "try"
+exercise = "top-voice"
+text = "Now with the thumb's quiet notes underneath."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "top-voice"
+text = "In time: the top line sings, the thumb whispers."
+
+[[exercise]]
+id = "top-alone"
+tempo = 60
+meter = [4, 4]
+right = "G4 h 5, F4 h 4 | E4 h 3, F4 h 4 | G4 h 5, F4 h 4 | E4 w 3"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "top-voice"
+tempo = 60
+meter = [4, 4]
+right = "C4+G4 h 1+5, C4+F4 h 1+4 | C4+E4 h 1+3, C4+F4 h 1+4 | C4+G4 h 1+5, C4+F4 h 1+4 | C4+E4 w 1+3"
+check = { window = 80, spread = 40, top = 10 }

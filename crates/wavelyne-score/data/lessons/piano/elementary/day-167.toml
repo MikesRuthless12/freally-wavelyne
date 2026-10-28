@@ -1,0 +1,53 @@
+day = 167
+title = "Reading and listening"
+minutes = 25
+gate = "sight-son"
+
+[[step]]
+kind = "review"
+item = "day-166/sonatina-shaped"
+text = "Warm up: the sonatina with its dynamics."
+
+[[step]]
+kind = "read"
+text = "A mixed Day: sight-reading in the Classical style, then ears."
+
+[[step]]
+kind = "try"
+exercise = "sight-son"
+text = "Sight-reading: four bars, both hands, in F."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "watch"
+exercise = "echo-son"
+memory = true
+text = "Ears: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo-son"
+memory = true
+text = "Play the intervals back."
+
+[[step]]
+kind = "perform"
+exercise = "sight-son"
+text = "A performance take of the sight-reading: keep going."
+
+[[exercise]]
+id = "sight-son"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "F", bars = 4, lengths = ["h", "q", "e"], seed = 1671 }
+check = { window = 80 }
+
+[[exercise]]
+id = "echo-son"
+tempo = 60
+meter = [4, 4]
+right = "F4 h 1, A4 h 3 | F4 h 1, C5 h 5 | A4 h 3, G4 h 2 | C5 h 5, F4 h 1"
+check = { window = 200 }

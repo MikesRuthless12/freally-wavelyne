@@ -1,0 +1,55 @@
+day = 787
+title = "Kite Sonatina: the Alberti bass"
+minutes = 25
+gate = "kite787-lh"
+
+[[step]]
+kind = "review"
+item = "day-148/alberti-speed"
+text = "Warm up: the Alberti pattern, from long ago."
+
+[[step]]
+kind = "read"
+text = """
+The left hand plays an **Alberti bass** all the way through: low, high, middle, high, over and over, one chord shape at a time. The hand stays still within each chord; only the fingers move, and the thumb's repeated top note is the lightest of all.
+
+The chords of bars 1–8: D, D, A seventh, D — then D, B minor, E seventh, and E seventh turning to A. At each change, move the whole hand to the new shape before the bar begins, so the fingers find their keys already waiting.
+
+The Alberti bass is an accompanist. Keep it soft and even, like a quiet engine.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite787-lh"
+text = "Bars 1–8, left hand. Soft, even, the little finger's bass note a shade stronger."
+
+[[step]]
+kind = "timed"
+exercise = "kite787-lh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite787-along"
+text = "The stage plays the tune while you play the Alberti bass under it."
+
+[[exercise]]
+id = "kite787-lh"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 80, step = 4 }
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1"
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "kite787-along"
+tempo = 64
+meter = [4, 4]
+along = "right"
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | D5 e 5, B4 e 3, G#4 e 1, B4 e 3, D5 e 5, C#5 e 4, B4 e 3, A4 e 2 | G#4 e 1, A4 e 2, B4 e 3, G#4 e 1, A4 h 2"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1"
+check = { window = 60, hand = "left" }

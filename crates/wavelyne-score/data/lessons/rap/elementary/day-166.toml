@@ -1,0 +1,45 @@
+day = 166
+title = "The finishing session"
+minutes = 30
+gate = "finish-run"
+
+[[step]]
+kind = "read"
+text = """
+The last part of a song is often the slowest, because it's made of small jobs: the shape, the repeated hooks, the intro, the outro, the full take. Small jobs expand to fill whatever time you give them. So give them very little.
+
+Today is one finishing session in timed pieces. Plan it first — the jobs and the minutes for each — then run it without stopping between jobs.
+"""
+
+[[step]]
+kind = "make"
+id = "session-plan"
+tool = "notebook"
+text = "Plan the session: one line per job with its minutes. Shape, last hooks, intro and outro, full take, fixes — fifteen minutes in all."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "finish-run"
+tool = "flow"
+minutes = 15
+text = "Fifteen minutes: run your plan. Shape the song as Intro, Verse, Hook, Verse, Hook, Hook, fill every Hook, and tap the song through."
+start = { style = "uk-drill", seed = 162, song = true }
+targets = ["timer", "form:verse-chorus", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "Done. Take two minutes before looking back at the plan."
+
+[[step]]
+kind = "read"
+text = """
+Compare the plan with what happened. Which job took longer than you gave it? Which took less? Over a few songs, these estimates get better, and you start to know how long a song takes you — which is exactly what a deadline needs.
+"""
+
+[[step]]
+kind = "make"
+id = "plan-vs-real"
+tool = "notebook"
+text = "Save a version called 'finished'. Beside each job in your plan, write the minutes it really took, roughly."
+targets = ["items:5"]

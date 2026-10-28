@@ -1,0 +1,38 @@
+day = 153
+title = "Final project: a depth pass"
+minutes = 25
+gate = "depth"
+
+[[step]]
+kind = "read"
+text = """
+The last layer is depth. Today's loop is a pop groove; if your final song is in another style, the moves are just the same. Near and far, left and right, low and high: give every part its place, with the lead at the front.
+"""
+
+[[step]]
+kind = "make"
+id = "depth"
+tool = "mixer"
+text = "Load today's loop and place the parts: the Melody leading, the Chords wide and back with Room, and their Low band cut. Check runs the four together."
+start = { style = "pop-2020s", seed = 153, bars = 8 }
+minutes = 10
+targets = ["lead:melody:2", "pan:chords:wide", "send:chords:room", "eq:chords:low-cut"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "answer"
+tool = "mixer"
+text = "Now set the Counter just behind the lead and off to the other side from the Chords, with a little Echo."
+minutes = 5
+targets = ["pan:counter:wide", "send:counter:echo"]
+
+[[step]]
+kind = "make"
+id = "places"
+tool = "notebook"
+text = "One line per part, five in all: where you placed it, and how you'd place it the same way in your final song's style."
+targets = ["items:5"]

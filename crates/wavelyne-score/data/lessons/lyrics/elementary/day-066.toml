@@ -1,0 +1,44 @@
+day = 66
+title = "Stable and unstable, closer up"
+minutes = 30
+gate = "lift"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a stairwell. The echo of your own steps, the handrail's cold, the light that clicks off before you reach the top."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Four levers decide whether a section feels settled or restless:
+
+- **line count**: even settles, odd leans;
+- **line length**: matched lengths settle, a mismatched or short last line leans;
+- **stresses per line**: the same number settles, a changing number leans;
+- **rhyme scheme**: ABAB and AABB settle, ABBA and unrhymed endings lean.
+
+A stable section states things and comes to rest; an unstable one lifts and pushes on. Most songs use both: verses and choruses steadier, the section before the chorus less so.
+"""
+
+[[step]]
+kind = "make"
+id = "two-ways"
+tool = "notebook"
+text = "One idea, written twice: four stable lines (matched lengths, ABAB), then four unstable ones (lengths that change, rhymes that don't close)."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "lift"
+tool = "lyrics"
+start = { style = "dance-pop", seed = 64, song = true }
+text = "Open Lyric seven. Write a Pre-Chorus of three short lines with an open rhyme, inserting a Pre-Chorus before the first Hook if your song has none."
+targets = ["has:pre-chorus", "lines:pre-chorus:3", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play Verse, Pre-Chorus, Hook. The three short lines should feel as if they're climbing, and the Hook is where they land."

@@ -1,0 +1,76 @@
+day = 116
+title = "Eight-bar lines"
+minutes = 25
+gate = "question-answer"
+
+[[step]]
+kind = "review"
+item = "day-115/ships-a"
+text = "Warm up: the carol in six-eight."
+
+[[step]]
+kind = "read"
+text = """
+The sight-reading lines are eight bars long now. Eight bars usually fall into two halves of four, and the halves often talk to each other: the first asks a **question** and ends up in the air; the second **answers** and comes home.
+
+In your look, find the halfway point and compare the halves. Often the answer begins just like the question — and then you've already read half the second line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "question-answer"
+text = "Listen: four bars that ask, four bars that answer."
+
+[[step]]
+kind = "try"
+exercise = "question-answer"
+text = "Read it slowly. Notice where the answer copies the question and where it turns for home."
+
+[[step]]
+kind = "timed"
+exercise = "question-answer"
+text = "In time. In bar 4, your eyes are already on bar 5."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a few seconds."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, eight bars. In your look, compare the halves."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another. Look ahead across the halfway point."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And a third."
+
+[[exercise]]
+id = "question-answer"
+tempo = 66
+meter = [6, 8]
+right = "C5 q, E5 e, G5 q, E5 e | F5 q, A5 e, G5 q. | E5 q, F5 e, G5 q, E5 e | D5 h. | C5 q, E5 e, G5 q, E5 e | F5 q, A5 e, G5 q, E5 e | D5 q, F5 e, E5 q, D5 e | C5 h."
+left = "C3 h. | F3 q., C3 q. | C3 h. | G2 h. | C3 h. | F3 q., C3 q. | G2 h. | C3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 1161 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 1162 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 66
+sight = { seed = 1163 }
+check = { notes = 0.85, window = 100 }

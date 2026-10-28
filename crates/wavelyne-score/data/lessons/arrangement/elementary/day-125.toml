@@ -1,0 +1,46 @@
+day = 125
+title = "A breakdown that keeps moving"
+minutes = 25
+gate = "breakdown"
+
+[[step]]
+kind = "read"
+text = """
+Your house breakdown held still: a long chord, the drums gone. Garage breakdowns often keep moving instead. The kick and the bass leave, taking the weight with them, but the hi-hats keep skipping and the counter keeps chopping. The dancers keep moving; only the floor under them disappears.
+
+Both are breakdowns. One stops time, the other lightens it.
+"""
+
+[[step]]
+kind = "make"
+id = "breakdown"
+tool = "song"
+text = "Carry on with your garage track: name the bridge 'Breakdown' (or insert an 8-bar one before the last hook), make its Drums unique and delete the kicks, switch the bass off, and let the counter play. Check allows three parts in each bridge, and wants the first hook above it in energy."
+start = { style = "uk-garage", seed = 120, song = true }
+minutes = 10
+targets = ["parts:bridge:3", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand up and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Play from the hook into the breakdown and out again. The return of the kick and bass at the next hook is the payoff. If the breakdown feels too busy to count as a break, thin the hats a little; if it feels dead, give the counter a few more chops.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "song"
+text = "Adjust the breakdown until it feels lighter than the hook but still moving: thin the hats, or add a few chops."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: your house breakdown against your garage one, in a few words each."
+targets = ["items:1"]

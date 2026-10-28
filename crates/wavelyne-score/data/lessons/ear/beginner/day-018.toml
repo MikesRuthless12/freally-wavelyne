@@ -1,0 +1,60 @@
+day = 18
+title = "The rub"
+minutes = 20
+gate = "together-three"
+
+[[step]]
+kind = "review"
+item = "day-017/together-wide"
+text = "Warm up: thirds and fifths, together."
+
+[[step]]
+kind = "read"
+text = """
+Play two keys a step apart at the same time — C and D — and they rub against each other. The sound is buzzy and crunchy, a little restless. Musicians call a tense sound like this a **dissonance**. It isn't wrong; it is a colour, and music uses it to create pull.
+
+That makes the step the easiest interval to spot when the notes sound together. Today all three come back together: the rub of a step, the sweetness of a third and the bareness of a fifth.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rub"
+text = "A step, a third and a fifth, each played together. Listen to the step rub."
+
+[[step]]
+kind = "watch"
+exercise = "together-three"
+memory = true
+text = "Listen to a few, mixed."
+
+[[step]]
+kind = "ask"
+exercise = "together-three"
+text = "Play the lit note, then both notes together: a step, a third or a fifth."
+
+[[step]]
+kind = "break"
+text = "Hum a note and slide your voice up and down, like a siren, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-d"
+text = "Major or minor, on the D above Middle C: play F sharp for major, F for minor."
+
+[[exercise]]
+id = "rub"
+tempo = 60
+meter = [4, 4]
+right = "C4+D4 w | C4+E4 w | C4+G4 w | G4+A4 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "together-three"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 181, count = 8, intervals = ["M2", "M3", "P5"], direction = "together", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "third-on-d"
+tempo = 72
+ear = { kind = "third", seed = 182, count = 6, qualities = ["major", "minor"], range = ["D4", "A5"] }

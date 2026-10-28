@@ -1,0 +1,50 @@
+day = 700
+title = "Day 700"
+minutes = 25
+review = true
+gate = "bells700"
+
+[[step]]
+kind = "read"
+text = """
+Day 700, and a review Day. Since the checkpoint you've added four keys — E and A♭ major, C♯ and F minor — the dominant seventh and its cadence in every key you know, 6/8 in a boat song and a jig, a study in C♯ minor, and contrary motion over two octaves.
+
+Today, a few of those once more.
+"""
+
+[[step]]
+kind = "review"
+item = "day-694/chain694a"
+text = "The major-key cadences."
+
+[[step]]
+kind = "review"
+item = "day-684/con684-ab"
+text = "A♭ major in contrary motion."
+
+[[step]]
+kind = "review"
+item = "day-620/cp-lake"
+text = "Evening Lake, from Grade 3."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "bells700"
+text = "Bell Tower."
+
+[[step]]
+kind = "read"
+text = "Next comes **syncopation** — notes tied across the beat — staccato scales, the colours of the pedal, and a Baroque dance with its ornaments written out. Grade 4 carries on."
+
+[[exercise]]
+id = "bells700"
+tempo = 80
+meter = [4, 4]
+right = "C#5 e 1, E5 e 2, G#5 e 3, C#6 e 5, G#5 e 3, E5 e 2, C#5 e 1, E5 e 2 | B#4 e 1, D#5 e 2, F#5 e 3, G#5 e 4, F#5 e 3, D#5 e 2, B#4 e 1, D#5 e 2 | E5 e 1, G#5 e 2, C#6 e 4, E6 e 5, C#6 e 4, G#5 e 2, E5 e 1, G#5 e 2 | A4 e 1, C#5 e 2, E5 e 3, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, C#5 e 2, A4 e 1, C#5 e 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, E5 e 3, C#5 e 2, G#4 e 1, C#5 e 2 | G#4 e 1, B#4 e 2, D#5 e 3, F#5 e 5, D#5 e 3, B#4 e 2, G#4 e 1, B#4 e 2 | C#5 e 1, E5 e 2, G#5 e 3, C#6 q. 5, r q | A4 e 1, C#5 e 2, E5 e 3, A5 e 5, E5 e 3, C#5 e 2, A4 e 1, C#5 e 2 | A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | C#5+E5+G#5+C#6 w 1+2+3+5"
+left = "C#3+G#3 w 5+1 | G#2+G#3 w 5+1 | E2+E3 w 5+1 | A2+A3 h 5+1, G#2+G#3 h 5+1 | F#2+F#3 w 5+1 | G#2+G#3 w 5+1 | G#2+F#3 w 5+1 | C#2+C#3 w 5+1 | A2+E3 w 5+1 | F#2+F#3 h 5+1, G#2+F#3 h 5+1 | G#2+G#3 h 5+1, G#2+F#3 h 5+1 | C#2+G#2+C#3 w 5+2+1"
+rit = 1
+check = { window = 65, pedal = "legato" }

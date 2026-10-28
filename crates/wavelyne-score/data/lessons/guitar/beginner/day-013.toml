@@ -1,0 +1,89 @@
+day = 13
+title = "Three chords, one song"
+minutes = 20
+gate = "three-chord-song"
+
+[[step]]
+kind = "review"
+item = "day-012/d-em-bars"
+text = "Warm up: D to Em and back."
+
+[[step]]
+kind = "read"
+text = """
+Em, A and D are enough for a song. Today's is eight bars, a chord a bar, except bar 7, where Em and A share the bar. It is a **song without words**: the chords a band would play under a tune, with you as the band.
+
+Look it over before you play. Where are the changes? Which use the guide finger? A good habit while you play: say the next chord's name in your head a beat before it comes.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, the song with two strums a bar, each a half note. Fewer strums give the fingers more time, so you can learn the order of the chords before the full rhythm.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "song-halves"
+view = "front"
+text = "The song with two strums a bar."
+
+[[step]]
+kind = "try"
+exercise = "song-halves"
+text = "Wait mode: learn the order of the chords."
+
+[[step]]
+kind = "timed"
+exercise = "song-halves"
+text = "In time, saying each chord's name before it comes."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down with the guitar settled on your right thigh."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "One minute: D to Em and back, the change with no guide finger. Count your clean changes."
+
+[[step]]
+kind = "watch"
+exercise = "three-chord-song"
+view = "front"
+text = "Now four strums a bar: the whole song."
+
+[[step]]
+kind = "timed"
+exercise = "three-chord-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "three-chord-song"
+text = "One take, start to finish. Keep strumming through every change."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 13: a song from three chords. Tomorrow is the review Day for your chords' first week.
+"""
+
+[[exercise]]
+id = "song-halves"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "4:0+3:2+2:3+1:2 h 0+1+3+2, 4:0+3:2+2:3+1:2 h 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 h 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 h 0+2+3+0+0+0 | 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0 | 4:0+3:2+2:3+1:2 h 0+1+3+2, 4:0+3:2+2:3+1:2 h 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 h 0+2+3+0+0+0, 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0 | 4:0+3:2+2:3+1:2 w 0+1+3+2"
+check = { window = 150 }
+
+[[exercise]]
+id = "three-chord-song"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 4:0+3:2+2:3+1:2 w 0+1+3+2"
+check = { window = 150 }

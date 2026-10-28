@@ -1,0 +1,59 @@
+day = 570
+title = "Two voices together"
+minutes = 25
+gate = "bourree-1-8"
+
+[[step]]
+kind = "review"
+item = "day-569/bourree-lh-1-8"
+text = "Warm up: the lower voice."
+
+[[step]]
+kind = "read"
+text = "Hands together, slowly. Join the music in small pieces: bars 1–4 until they're clean, then bars 5–8, then the whole first half. Listen to both voices at once — the top one, and the bass answering it."
+
+[[step]]
+kind = "try"
+exercise = "bourree-1-4"
+text = "The upbeat and bars 1–4, hands together."
+
+[[step]]
+kind = "try"
+exercise = "bourree-5-8"
+text = "Bars 5–8, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bourree-1-8"
+text = "The first half in time. The ladder climbs as it settles."
+
+[[exercise]]
+id = "bourree-1-4"
+tempo = 60
+meter = [4, 4]
+pickup = 1
+right = "B4 q 3 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 3, F#4 q 1 | G4 e 2, F#4 e 1, G4 e 2, A4 e 3, B4 q 1, E5 q 4 | C5 e 2, B4 e 1, A4 e 3, G4 e 2, F#4 q 1, B4 q 1"
+left = "r q | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 2, B2 q 5, C3 q 4, A2 q 5 | A2 e 5, B2 e 4, C3 e 3, A2 e 5, B2 h 4"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-5-8"
+tempo = 60
+meter = [4, 4]
+right = "E5 q 3, G5 e 5, F#5 e 4, E5 q 3, B4 q 1 | C5 e 2, D5 e 3, E5 e 4, C5 e 2, A4 q 1, D5 q 4 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, E5 e 5, C5 e 3, A4 q 1 | B4 s 3, A4 s 2, G4 s 1, A4 s 2, G4 q 1, r q, D5 q 5"
+left = "E3 e 5, F#3 e 4, G3 e 3, A3 e 2, B3 q 1, B2 q 5 | A2 q 5, C3 q 3, D3 q 2, F#3 q 1 | G2 q 5, B2 q 3, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, G2 h 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-1-8"
+tempo = 60
+meter = [4, 4]
+pickup = 1
+ladder = { from = 60, to = 72, step = 4 }
+right = "B4 q 3 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 3, F#4 q 1 | G4 e 2, F#4 e 1, G4 e 2, A4 e 3, B4 q 1, E5 q 4 | C5 e 2, B4 e 1, A4 e 3, G4 e 2, F#4 q 1, B4 q 1 | E5 q 3, G5 e 5, F#5 e 4, E5 q 3, B4 q 1 | C5 e 2, D5 e 3, E5 e 4, C5 e 2, A4 q 1, D5 q 4 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, E5 e 5, C5 e 3, A4 q 1 | B4 s 3, A4 s 2, G4 s 1, A4 s 2, G4 q 1, r q, D5 q 5"
+left = "r q | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 2, B2 q 5, C3 q 4, A2 q 5 | A2 e 5, B2 e 4, C3 e 3, A2 e 5, B2 h 4 | E3 e 5, F#3 e 4, G3 e 3, A3 e 2, B3 q 1, B2 q 5 | A2 q 5, C3 q 3, D3 q 2, F#3 q 1 | G2 q 5, B2 q 3, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, G2 h 5"
+check = { window = 75 }

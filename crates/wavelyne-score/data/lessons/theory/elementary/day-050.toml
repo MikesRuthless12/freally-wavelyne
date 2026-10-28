@@ -1,0 +1,71 @@
+day = 50
+title = "Modes: seven homes in one set of notes"
+minutes = 25
+gate = "white-modes"
+
+[[step]]
+kind = "review"
+item = "day-049/review-49"
+text = "Warm up: C minor, charted in E♭."
+
+[[step]]
+kind = "read"
+text = """
+On the white keys you've met two homes already: C (major) and A (minor). There are seven. Start on any white key and play up to the same letter, and you get a different scale — a **mode**. Each has an old Greek name:
+
+C **Ionian** (the major scale), D **Dorian**, E **Phrygian**, F **Lydian**, G **Mixolydian**, A **Aeolian** (the natural minor), B **Locrian**.
+
+The notes never change. The home does — and with it, where the half steps fall, and the whole mood.
+"""
+
+[[step]]
+kind = "try"
+exercise = "white-modes"
+text = "The first four notes up from each white key, C to B, then home. Listen for where the half step falls: it moves every bar."
+
+[[step]]
+kind = "read"
+text = """
+A mode is only a mode if the ear hears its home. That's why producers so often hold a bass note or a drone under modal music: the floor tells the ear where home is.
+"""
+
+[[step]]
+kind = "try"
+exercise = "drone-c-a"
+text = "The stage holds C, then A: over C play the white keys from C, over A from A. Same notes, different floor, different mood."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "read"
+text = """
+Modes by brightness, brightest first: **Lydian, Ionian, Mixolydian** — all with a major third — then **Dorian, Aeolian, Phrygian, Locrian**, with a minor third. Each mode has one note that sets it apart from plain major or plain minor. Over the next Days you'll hear each mode, one at a time, by that note.
+"""
+
+[[step]]
+kind = "chart"
+style = "afrobeats"
+seed = 50
+text = "Some songs live in a mode: find this chart's home, the chord its sections start and end on. Is it a 1, a 6-, or something else?"
+
+[[step]]
+kind = "timed"
+exercise = "white-modes"
+text = "The seven openings in time. Hear the half step travel."
+
+[[exercise]]
+id = "white-modes"
+tempo = 72
+meter = [4, 4]
+right = "C4 q, D4 q, E4 q, F4 q | D4 q, E4 q, F4 q, G4 q | E4 q, F4 q, G4 q, A4 q | F4 q, G4 q, A4 q, B4 q | G4 q, A4 q, B4 q, C5 q | A4 q, B4 q, C5 q, D5 q | B4 q, C5 q, D5 q, E5 q | C5 w"
+
+[[exercise]]
+id = "drone-c-a"
+tempo = 72
+meter = [4, 4]
+along = "left"
+right = "C4 q, D4 q, E4 q, F4 q | G4 q, A4 q, B4 q, C5 q | A3 q, B3 q, C4 q, D4 q | E4 q, F4 q, G4 q, A4 q"
+left = "C3+G3 w | C3+G3 w | A2+E3 w | A2+E3 w"
+check = { hand = "right" }

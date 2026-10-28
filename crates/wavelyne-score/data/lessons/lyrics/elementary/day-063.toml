@@ -1,0 +1,39 @@
+day = 63
+title = "Review: Lyric six"
+minutes = 35
+review = true
+gate = "lyric-six"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric six is finished today: a whole AABA lyric. Play it from the top — A, A, B, A — before you change a thing.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-six"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 57, song = true }
+text = "Run the check over the whole lyric: the form, the title line coming back, the fit, the stresses and the stock phrases."
+targets = ["form:aaba", "grade:refrain", "fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = """
+Three questions for you to answer, in craft terms. Does the B sound like a different place, in its shape as well as its words? Does the title land in the same spot in every A? Does the last A feel like home, changed?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric six, draft*. Then make one rewrite: the place your answers pointed at."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Lyric six*. One line: what the rewrite changed, and why."
+targets = ["words:12"]

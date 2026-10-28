@@ -1,0 +1,53 @@
+day = 122
+title = "Pushing ahead"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "read"
+text = """
+The opposite lean: **pushing**. Each syllable a hair early, as if the words can't wait for the beat. Drill flows often push. In a laid-back G-funk song, a pushed passage stands out sharply, like someone raising their voice in a calm room.
+
+So save it for something that needs urgency: an argument, a chase, a realisation, the moment the story turns. Lay back while the scene is set; push when it breaks.
+"""
+
+[[step]]
+kind = "make"
+id = "turn-list"
+tool = "notebook"
+text = "List three moments your Verse 2 could turn on — something that breaks the calm of Verse 1."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "flow"
+text = "Write Verse 2 around one of those moments. Tap its first eight bars laid back, like Verse 1, then push ahead from bar 9."
+start = { style = "g-funk", seed = 120, song = true }
+targets = ["bars:verse:16", "fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your arms, and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Pushing has its own danger: rushing. A push is a steady lean forward, the same few milliseconds every bar. A rush keeps getting earlier until you land on beat one of the next bar before the bar is over.
+
+If the readout for bars 9 to 16 is far ahead, keep the same anchors as yesterday — the downbeats of bars 9 and 13 — and push only inside the blocks.
+"""
+
+[[step]]
+kind = "make"
+id = "push-again"
+tool = "flow"
+text = "Tap bars 9 to 16 of Verse 2 again, pushing inside each block but landing bars 9 and 13 on the downbeat."
+targets = ["pocket:40", "fits"]
+
+[[step]]
+kind = "make"
+id = "why-push"
+tool = "notebook"
+text = "Save a version called 'push'. In one line: what in Verse 2's words makes the push from bar 9 belong there?"
+targets = ["items:1"]

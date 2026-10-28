@@ -1,0 +1,50 @@
+day = 1102
+title = "Rootless voicings in C and B♭"
+minutes = 25
+gate = "rl-bb"
+
+[[step]]
+kind = "review"
+item = "day-1101/rl-f"
+text = "Warm up: the ii–V–I in F."
+
+[[step]]
+kind = "read"
+text = """
+The same progression in two more keys. In C: D minor seven, G seven, C major seven. In B♭: C minor seven, F seven, B♭ major seven.
+
+Notice the pattern: from ii to V, one note falls a semitone; from V to I, the hand moves down into a new shape. Once you know the pattern, every key feels familiar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rl-c"
+text = "The ii–V–I in C."
+
+[[step]]
+kind = "timed"
+exercise = "rl-c"
+text = "In C, in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "rl-bb"
+text = "In B♭, in time."
+
+[[exercise]]
+id = "rl-c"
+tempo = 60
+meter = [4, 4]
+left = "F3+A3+C4+E4 w | F3+A3+B3+E4 w | E3+G3+B3+D4 w | E3+G3+B3+D4 w"
+check = { window = 70, spread = 40 }
+
+[[exercise]]
+id = "rl-bb"
+tempo = 60
+meter = [4, 4]
+left = "Eb3+G3+Bb3+D4 w | Eb3+G3+A3+D4 w | D3+F3+A3+C4 w | D3+F3+A3+C4 w"
+check = { window = 70, spread = 40 }

@@ -1,0 +1,69 @@
+day = 149
+title = "Ready for the checkpoint"
+minutes = 20
+gate = "ready-prog"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint. Today is short and light: one quick round of each kind of question, fewer questions than usual, just to keep everything warm.
+
+A few reminders for tomorrow. Listen to the whole question before you move. Replay it inside. Sort first, then name: near or far, three notes or four, the ending of a phrase, the shape of a tune. And if one goes wrong, let it go — the next question is a fresh start.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ready-int"
+text = "Intervals, rising or falling."
+
+[[step]]
+kind = "ask"
+exercise = "ready-chord"
+text = "Chords, every kind and position."
+
+[[step]]
+kind = "ask"
+exercise = "ready-prog"
+text = "Progressions in C: play each bass line back."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "ask"
+exercise = "ready-rhythm"
+text = "Two-bar rhythms."
+
+[[step]]
+kind = "ask"
+exercise = "ready-tune"
+text = "Two-bar tunes in A minor, nothing lit. Thumb on home A."
+
+[[exercise]]
+id = "ready-int"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1491, count = 6, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "ready-chord"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1492, count = 6, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "ready-prog"
+tempo = 72
+ear = { kind = "progression", seed = 1493, count = 3, progressions = ["I IV V I", "I vi IV V", "I V vi IV", "I IV V vi", "ii V I"] }
+
+[[exercise]]
+id = "ready-rhythm"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1494, count = 4, rhythms = ["q. e e. s q h q q", "e q e q q e q e h", "s s e e s s q q q. e h", "re e q q e e h q q"] }
+
+[[exercise]]
+id = "ready-tune"
+tempo = 76
+ear = { kind = "melody", seed = 1495, count = 4, bars = 2, span = 6, lengths = ["q", "e", "h"], key = "Am" }

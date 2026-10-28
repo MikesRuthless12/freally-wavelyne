@@ -1,0 +1,64 @@
+day = 109
+title = "Latin: the tumbao"
+minutes = 25
+gate = "tumbao"
+
+[[step]]
+kind = "review"
+item = "day-108/country-train"
+text = "Warm up: the country train beat."
+
+[[step]]
+kind = "read"
+text = """
+In salsa and Afro-Cuban music the bass plays the **tumbao**, and it turns everything you know about beat one upside down. It plays on the **“and” of two** and on **four**, and the note on four **anticipates** the next bar's chord, tied over the bar line. Beat one is usually silent: the bass has already played it.
+
+Today on **Am** and **E7**: the fifth on the “and” of two, held into three; then on four the root of the coming chord, held across the bar line.
+"""
+
+[[step]]
+kind = "read"
+text = """
+It feels strange at first. Count out loud, “one, two, **and**, three, **four**”, clap on the “and” and the “four”, and let the click on every beat hold you steady. Don't play on one, even when everything in you wants to.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tumbao"
+view = "front"
+text = "The tumbao on Am and E7."
+
+[[step]]
+kind = "try"
+exercise = "tumbao"
+text = "Wait mode first, for the ties."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Clap the tumbao while counting all four beats out loud."
+
+[[step]]
+kind = "timed"
+exercise = "tumbao"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "tumbao"
+text = "One take, beat one silent."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 109: the tumbao. Tomorrow, gospel's walk-down.
+"""
+
+[[exercise]]
+id = "tumbao"
+tempo = 92
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 84, to = 116, step = 4 }
+bass = "r q, r e, 3:7 e ~, 3:7 q, 4:5 q ~ | 4:5 q, r e, 3:7 e ~, 3:7 q, 3:7 q ~ | 3:7 q, r e, 4:7 e ~, 4:7 q, 3:7 q ~ | 3:7 q, r e, 4:7 e ~, 4:7 q, 4:5 q ~ | 4:5 q, r e, 3:7 e ~, 3:7 q, 4:5 q ~ | 4:5 q, r e, 3:7 e ~, 3:7 q, 3:7 q ~ | 3:7 q, r e, 4:7 e ~, 4:7 q, 4:5 q ~ | 4:5 w"
+check = { window = 90 }

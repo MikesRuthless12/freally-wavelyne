@@ -1,0 +1,80 @@
+day = 93
+title = "Dynamics in the look"
+minutes = 25
+gate = "sight-3"
+
+[[step]]
+kind = "review"
+item = "day-092/d-read"
+text = "Warm up: both hands in D."
+
+[[step]]
+kind = "read"
+text = """
+The look now has six questions: **key, time, places, shape, length — and volume.** The dynamic printed at the start sets how the whole line sounds, and it's easy to miss when you're busy with notes.
+
+A dynamic changes your touch, never your tempo. A soft line is not a slow line, and a loud one is not a fast one. Choose the touch in the look, then let the notes come.
+"""
+
+[[step]]
+kind = "try"
+exercise = "soft-d"
+text = "Play this line p, at the same tempo as you'd play it f. Soft but clear."
+
+[[step]]
+kind = "try"
+exercise = "loud-d"
+text = "The same line f. Full tone, the tempo exactly the same."
+
+[[step]]
+kind = "break"
+text = "Rest both hands on your knees for a few breaths."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D. Say the dynamic to yourself before you count in."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another. Volume in the look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "A third: all six questions, then play it through."
+
+[[exercise]]
+id = "soft-d"
+tempo = 76
+meter = [4, 4]
+right = "A4 q 5, F#4 q 3, G4 q 4, E4 q 2 | F#4 e 3, E4 e 2, D4 q 1, E4 h 2 | F#4 q 3, G4 q 4, A4 q 5, E4 q 2 | D4 w 1"
+left = "D3 w 5 | A3 h 1, D3 h 5 | D3 h 5, A3 h 1 | D3 w 5"
+check = { soft_loud = "soft" }
+
+[[exercise]]
+id = "loud-d"
+tempo = 76
+meter = [4, 4]
+right = "A4 q 5, F#4 q 3, G4 q 4, E4 q 2 | F#4 e 3, E4 e 2, D4 q 1, E4 h 2 | F#4 q 3, G4 q 4, A4 q 5, E4 q 2 | D4 w 1"
+left = "D3 w 5 | A3 h 1, D3 h 5 | D3 h 5, A3 h 1 | D3 w 5"
+check = { soft_loud = "loud" }
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 931 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 932 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 72
+sight = { seed = 933 }
+check = { notes = 0.85, window = 100 }

@@ -1,0 +1,70 @@
+day = 107
+title = "Eight bars of triplets"
+minutes = 30
+gate = "triplet-switch"
+
+[[step]]
+kind = "watch"
+exercise = "triplet-groups"
+text = "Two bars: a bar of triplets, then half triplets, half eighths."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-groups"
+reps = 3
+text = "Tap along. Count 'one-and-a, two-and-a' for the triplets, and 'one-and, two-and' for the eighths."
+
+[[step]]
+kind = "read"
+text = """
+You met triplets in Song 2, a few bars at a time. Today they carry a whole half-verse: bars 9 to 16, the turn and the payoff, rolling three to a beat. Over eight bars the triplet flow needs a supply of words that fall in threes — three-syllable words and short phrases that fit like keys in locks: *every day*, *on the way*, *beautiful*, *after that*.
+
+Count this bar as four groups of three:
+
+*Up in the | morning and | out of the | door again*
+
+Twelve syllables, a group to each beat. The rhyme often lands on the first syllable of a group — on the beat — which gives the triplet flow its rolling, tumbling sound.
+
+Remember that triplets fall between the grid's sixteenth cells, so the pocket readout runs a little higher in triplet bars. That's expected; there's no pocket target today.
+"""
+
+[[step]]
+kind = "make"
+id = "triplet-switch"
+tool = "flow"
+text = "Write bars 9 to 16 of Verse 1 in triplets, so the flow switches at bar 9. Tap them."
+start = { style = "trap", seed = 106, song = true }
+targets = ["lines:verse:16", "fits", "on-four:4"]
+
+[[step]]
+kind = "break"
+text = "Rest your tapping hand: open and close it slowly five times."
+
+[[step]]
+kind = "read"
+text = """
+Look at where the grid marks the switch. If the triplets creep in during bar 8, or bar 9 starts in eighths and only rolls by beat three, the switch is blurred. A switch the listener notices starts cleanly on the downbeat of bar 9.
+
+One rewrite move: make bar 9 announce itself. A three-syllable word or phrase right on beat one tells the ear the flow has changed.
+"""
+
+[[step]]
+kind = "make"
+id = "switch-bar"
+tool = "flow"
+text = "Rewrite bar 9 so it opens with a three-syllable word or phrase on beat one. Tap bars 8 to 10 again and listen for the switch."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "map-update"
+tool = "notebook"
+text = "Save a version called 'verse one switched'. Add a line to your song map: the bar where the triplets begin."
+targets = ["items:1"]
+
+[[exercise]]
+id = "triplet-groups"
+tempo = 140
+meter = [4, 4]
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "t t t t t t t t t t t t | t t t t t t e e e e" }

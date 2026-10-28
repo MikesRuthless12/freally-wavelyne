@@ -1,0 +1,91 @@
+day = 41
+title = "Octaves on the dance floor"
+minutes = 25
+gate = "disco-octaves"
+
+[[step]]
+kind = "review"
+item = "day-040/stepwise-ballad"
+text = "Warm up: the ballad line walking down D major."
+
+[[step]]
+kind = "read"
+text = """
+Disco and dance music run on **octaves**: root and octave, root and octave, in steady eighths. The octave shape is the same anywhere: the index on the root, the little finger two strings up and two frets higher.
+
+At dance tempos the plucking hand does the work. Let it rock between the two strings in a small, even motion: **i** on the root, **m** on the octave, never the same finger twice. Keep the notes short and springy rather than long and heavy.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's chords: **Am, Am, Dm, Dm, G, G, C, E**, then Am. Am at the E string's fret 5; Dm at the A string's fret 5; G and C at fret 3 on the E and A strings; E at the A string's fret 7. Every change is a move of the same shape.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "disco-octaves"
+view = "front"
+text = "Octaves in eighths through eight bars."
+
+[[step]]
+kind = "try"
+exercise = "disco-octaves"
+text = "Wait mode once, to learn the moves."
+
+[[step]]
+kind = "timed"
+exercise = "disco-octaves"
+text = "In time. It climbs well past a hundred beats a minute: stay relaxed."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your plucking hand."
+
+[[step]]
+kind = "read"
+text = """
+A variation: **root, octave, fifth, octave**. The fifth in the middle sits between the other two on the neck, so the hand barely moves. Same chords.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "octave-fifth-groove"
+view = "front"
+text = "Root, octave, fifth, octave."
+
+[[step]]
+kind = "timed"
+exercise = "octave-fifth-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "disco-octaves"
+text = "One take of the octave groove, springy and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 41: octaves at dance tempo. Tomorrow is the review Day for the scale shapes week.
+"""
+
+[[exercise]]
+id = "disco-octaves"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 84, to = 116, step = 4 }
+bass = "4:5 e 1 i, 2:7 e 4 m, 4:5 e 1 i, 2:7 e 4 m, 4:5 e 1 i, 2:7 e 4 m, 4:5 e 1 i, 2:7 e 4 m | 4:5 e 1 i, 2:7 e 4 m, 4:5 e 1 i, 2:7 e 4 m, 4:5 e 1 i, 2:7 e 4 m, 4:5 e 1 i, 2:7 e 4 m | 3:5 e 1 i, 1:7 e 4 m, 3:5 e 1 i, 1:7 e 4 m, 3:5 e 1 i, 1:7 e 4 m, 3:5 e 1 i, 1:7 e 4 m | 3:5 e 1 i, 1:7 e 4 m, 3:5 e 1 i, 1:7 e 4 m, 3:5 e 1 i, 1:7 e 4 m, 3:5 e 1 i, 1:7 e 4 m | 4:3 e 1 i, 2:5 e 4 m, 4:3 e 1 i, 2:5 e 4 m, 4:3 e 1 i, 2:5 e 4 m, 4:3 e 1 i, 2:5 e 4 m | 4:3 e 1 i, 2:5 e 4 m, 4:3 e 1 i, 2:5 e 4 m, 4:3 e 1 i, 2:5 e 4 m, 4:3 e 1 i, 2:5 e 4 m | 3:3 e 1 i, 1:5 e 4 m, 3:3 e 1 i, 1:5 e 4 m, 3:3 e 1 i, 1:5 e 4 m, 3:3 e 1 i, 1:5 e 4 m | 3:7 e 1 i, 1:9 e 4 m, 3:7 e 1 i, 1:9 e 4 m, 3:7 e 1 i, 1:9 e 4 m, 3:7 e 1 i, 1:9 e 4 m | 4:5 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "octave-fifth-groove"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 108, step = 4 }
+bass = "4:5 e 1, 2:7 e 4, 3:7 e 3, 2:7 e 4, 4:5 e 1, 2:7 e 4, 3:7 e 3, 2:7 e 4 | 3:5 e 1, 1:7 e 4, 2:7 e 3, 1:7 e 4, 3:5 e 1, 1:7 e 4, 2:7 e 3, 1:7 e 4 | 4:3 e 1, 2:5 e 4, 3:5 e 3, 2:5 e 4, 4:3 e 1, 2:5 e 4, 3:5 e 3, 2:5 e 4 | 3:3 e 1, 1:5 e 4, 2:5 e 3, 1:5 e 4, 3:7 e 1, 1:9 e 4, 2:9 e 3, 1:9 e 4 | 4:5 w 1"
+check = { window = 120 }

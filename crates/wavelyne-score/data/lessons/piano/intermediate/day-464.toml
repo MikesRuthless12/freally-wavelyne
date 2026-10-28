@@ -1,0 +1,73 @@
+day = 464
+title = "The dotted eighth and sixteenth"
+minutes = 25
+gate = "hopscotch"
+
+[[step]]
+kind = "review"
+item = "day-463/a-two-ht-q"
+text = "Warm up: A major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A dot adds half a note's length again. A **dotted eighth** lasts three sixteenths, so with one sixteenth after it the pair fills a beat: long–short, long–short, a skipping rhythm.
+
+Count "1 e and a": the dotted eighth starts on "1" and the sixteenth falls on "a", just before the next beat. The short note belongs to the beat that follows it — lean towards it, and don't let it creep early into a lazy triplet.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dot-r"
+text = "Listen: even eighths first, then the skip of the dotted pairs."
+
+[[step]]
+kind = "timed"
+exercise = "dot-r"
+text = "Tap it on one key, counting \"1 e and a\" aloud."
+
+[[step]]
+kind = "timed"
+exercise = "dot-mix"
+text = "Now even and dotted pairs side by side. Make the difference really clear."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "hopscotch"
+text = "**Hopscotch**: four skipping bars in G."
+
+[[step]]
+kind = "try"
+exercise = "hopscotch"
+text = "Right hand, slowly, the short notes crisp."
+
+[[step]]
+kind = "timed"
+exercise = "hopscotch"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "dot-r"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e e e e q q | e. s e. s q q | e. s e. s e. s e. s | e. s q h" }
+check = { window = 70 }
+
+[[exercise]]
+id = "dot-mix"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e e e. s q q | e. s e e q q | e. s e. s e e q | e e e. s h" }
+check = { window = 70 }
+
+[[exercise]]
+id = "hopscotch"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 56, to = 76, step = 4 }
+right = "G4 e. 1, A4 s 2, B4 e. 3, C5 s 4, D5 q 5, B4 q 3 | C5 e. 4, B4 s 3, A4 e. 2, B4 s 3, G4 h 1 | B4 e. 3, C5 s 4, D5 e. 5, B4 s 3, A4 e. 2, G4 s 1, A4 e. 2, B4 s 3 | A4 e. 2, G4 s 1, A4 e. 2, B4 s 3, G4 h 1"
+check = { window = 70 }

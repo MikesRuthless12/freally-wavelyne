@@ -1,0 +1,57 @@
+day = 817
+title = "Reading Classical textures"
+minutes = 25
+gate = "alb817"
+
+[[step]]
+kind = "review"
+item = "day-816/kite816-soft"
+text = "Warm up: the soft second subject."
+
+[[step]]
+kind = "read"
+text = """
+A good reader doesn't read an Alberti bass note by note. The eye sees four notes and recognises one chord shape: low, high, middle, high. Read the chord, and let the hand play the pattern.
+
+First an Alberti bass at sight in A major, from the chord symbols printed above it — each symbol tells you the shape. Then two readings in the sonatina's keys.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "alb817"
+text = "An Alberti bass at sight, in A major. Read the chord shapes, not the notes."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read817a"
+text = "Sight-reading in D major, with dynamics."
+
+[[step]]
+kind = "perform"
+exercise = "read817b"
+text = "Sight-reading in A major, in three."
+
+[[exercise]]
+id = "alb817"
+tempo = 72
+meter = [4, 4]
+chords = { key = "A", progression = "I IV V7 I vi ii V7 I", hand = "left", pattern = "alberti" }
+check = { window = 70 }
+
+[[exercise]]
+id = "read817a"
+tempo = 72
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "e", "h", "q."], range = 9, marks = true, seed = 8171 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read817b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 8172 }
+check = { window = 90 }

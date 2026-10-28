@@ -1,0 +1,49 @@
+day = 239
+title = "Contrary motion over two octaves"
+minutes = 25
+gate = "c-contrary-two"
+
+[[step]]
+kind = "review"
+item = "day-223/dm-two-ht-63"
+text = "Warm up: D minor hands together."
+
+[[step]]
+kind = "read"
+text = """
+C major in contrary motion, now over two octaves: both thumbs start on Middle C, and the hands spread outwards until they're four octaves apart, then come back.
+
+Because the fingering mirrors, both thumbs cross at the same moment every time. The only new thing is the distance: let both arms open wide and come back together, like a bird's wings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-contrary-two"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "c-contrary-two"
+text = "C major, two octaves, contrary motion."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "c-contrary-two-ladder"
+text = "On the ladder."
+
+[[exercise]]
+id = "c-contrary-two"
+tempo = 54
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "c-contrary-two-ladder"
+tempo = 54
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+ladder = { from = 54, to = 66, step = 4 }
+check = { window = 80, spread = 50, touch = "legato" }

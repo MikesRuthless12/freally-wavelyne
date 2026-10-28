@@ -1,0 +1,69 @@
+day = 927
+title = "Study in B: the first four bars"
+minutes = 25
+gate = "stu-927"
+
+[[step]]
+kind = "review"
+item = "day-926/dim-d-926"
+text = "Warm up: the diminished seventh on D, left hand."
+
+[[step]]
+kind = "read"
+text = """
+A **study** is a piece built around one skill. Study in B puts the new key under your fingers: the right hand runs in eighths — up the scale in bar 1, then broken chords — while the left hand moves slowly underneath.
+
+Every note is in B major, so there are no surprises: think of the key, not of five separate sharps. Today, bars 1 to 4.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stu-927"
+text = "Bars 1 to 4."
+
+[[step]]
+kind = "try"
+exercise = "stu-r-927"
+text = "Right hand: the scale, then the broken chords."
+
+[[step]]
+kind = "try"
+exercise = "stu-l-927"
+text = "Left hand: half notes, held their full length."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "stu-927"
+text = "Hands together."
+
+[[step]]
+kind = "timed"
+exercise = "stu-927"
+text = "In time from ♩ = 66."
+
+[[exercise]]
+id = "stu-r-927"
+tempo = 72
+meter = [4, 4]
+right = "B4 e 1, C#5 e 2, D#5 e 3, E5 e 1, F#5 e 2, G#5 e 3, A#5 e 4, B5 e 5 | G#5 e 4, E5 e 2, B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2 | A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, B5 e 5, F#5 e 3, D#5 e 2, B4 e 1, D#5 e 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "stu-l-927"
+tempo = 72
+meter = [4, 4]
+left = "B2 h, D#3 h | E3 h, G#2 h | F#2 h, A#2 h | B2 h, F#2 h"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "stu-927"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 66, to = 78, step = 4 }
+right = "B4 e 1, C#5 e 2, D#5 e 3, E5 e 1, F#5 e 2, G#5 e 3, A#5 e 4, B5 e 5 | G#5 e 4, E5 e 2, B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2 | A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, B5 e 5, F#5 e 3, D#5 e 2, B4 e 1, D#5 e 2"
+left = "B2 h, D#3 h | E3 h, G#2 h | F#2 h, A#2 h | B2 h, F#2 h"
+check = { window = 70 }

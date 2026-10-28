@@ -1,0 +1,70 @@
+day = 1059
+title = "Lantern Walk: coming back in"
+minutes = 25
+gate = "lw1059"
+
+[[step]]
+kind = "timed"
+exercise = "darp1059"
+text = "Warm up: the D major arpeggio, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Back to Lantern Walk, now at ♩ = 104. This time the stage may stop the music at a random bar. Come back in at the next bar line, exactly in time, as you would if your partner turned two pages at once.
+
+Recovering without fuss is a real duet skill. Keep counting through the gap.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lw-drop-p"
+text = "The primo: when the music stops, come back in at the next bar."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lw-drop-s"
+text = "The secondo, the same way."
+
+[[step]]
+kind = "perform"
+exercise = "lw1059"
+text = "The primo at ♩ = 104, all the way through."
+
+[[exercise]]
+id = "darp1059"
+tempo = 88
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lw-drop-p"
+tempo = 104
+meter = [4, 4]
+along = "left"
+drop = true
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"
+check = { window = 60 }
+
+[[exercise]]
+id = "lw-drop-s"
+tempo = 104
+meter = [4, 4]
+along = "right"
+drop = true
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"
+check = { window = 60 }
+
+[[exercise]]
+id = "lw1059"
+tempo = 104
+meter = [4, 4]
+along = "left"
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"

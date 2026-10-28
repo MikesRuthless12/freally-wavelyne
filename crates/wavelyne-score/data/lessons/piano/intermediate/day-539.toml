@@ -1,0 +1,46 @@
+day = 539
+title = "Review: polish"
+minutes = 25
+review = true
+gate = "ts-539"
+
+[[step]]
+kind = "read"
+text = "Review Day: a key, a reading, the procession and the bourrée — and Tiptoe Serenade as a performance."
+
+[[step]]
+kind = "review"
+item = "day-534/t534-a"
+text = "A major at ♩ = 72."
+
+[[step]]
+kind = "review"
+item = "day-536/read536c"
+text = "The A major reading, a second time."
+
+[[step]]
+kind = "review"
+item = "day-530/lp-530p"
+text = "Lantern Procession."
+
+[[step]]
+kind = "review"
+item = "day-526/hb-526"
+text = "Harbour Bourrée."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "ts-539"
+text = "Tiptoe Serenade: two touches, the tune always on top."
+
+[[exercise]]
+id = "ts-539"
+tempo = 92
+meter = [4, 4]
+rit = 1
+right = "A4 h 3, G4 q 2, F4 q 1 | G4 q 2, A4 q 3, Bb4 h 4 | A4 q 3, C5 q 5, A4 q 3, F4 q 1 | G4 w 2 | A4 h 3, Bb4 q 4, C5 q 5 | Bb4 h 4, A4 q 3, G4 q 2 | F4 q 1, G4 q 2, A4 q 3, G4 q 2 | F4 w 1 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+C5 q 1+2+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, G4+Bb4+D5 q 1+3+5, r q, G4+Bb4+D5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r h"
+left = "F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+C3 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | G2 q 5, Bb2+D3 q 2+1, G2 q 5, Bb2+D3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, r q | A3 h 3, G3 q 4, F3 q 5 | G3 q 4, A3 q 3, Bb3 h 2 | A3 q 3, C4 q 1, A3 q 3, F3 q 5 | G3 w 4 | A3 h 3, Bb3 q 2, C4 q 1 | Bb3 h 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, G3 q 4 | F3 w 5"

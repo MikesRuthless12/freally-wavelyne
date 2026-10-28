@@ -1,0 +1,49 @@
+day = 16
+title = "Step, skip or fifth"
+minutes = 20
+gate = "three-intervals"
+
+[[step]]
+kind = "review"
+item = "day-015/fifth-or-third"
+text = "Warm up: a third or a fifth."
+
+[[step]]
+kind = "read"
+text = """
+Three intervals now, all going up: the step (a major second), the skip (a major third) and the fifth. Each has its own feel. The step is close and joined. The skip is bright, with a little air in it. The fifth is wide, open and plain.
+
+When you're not sure, count up the scale in your head from the lit note. Two notes — *one, two* — is a second. Three — *one, two, three* — is a third. Five — *one, two, three, four, five* — is a fifth. The note you land on is the answer.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-intervals"
+memory = true
+text = "Listen to all three intervals, mixed."
+
+[[step]]
+kind = "ask"
+exercise = "three-intervals"
+text = "Play the lit note, then the note you heard above it: a step, a skip or a fifth."
+
+[[step]]
+kind = "break"
+text = "Stand up, take a slow breath in and out, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "clap-eighth-rests"
+text = "Rhythms with eighths and rests. Some end in silence: count it to the bar line."
+
+[[exercise]]
+id = "three-intervals"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 161, count = 8, intervals = ["M2", "M3", "P5"], direction = "up", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "clap-eighth-rests"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 162, count = 6, rhythms = ["e e e e rh", "q e e rq e e", "e e q rh", "h rq e e", "q q e e rq", "e e rq q q"] }

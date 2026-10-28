@@ -1,0 +1,81 @@
+day = 79
+title = "Five: two and three"
+minutes = 25
+gate = "five-four-two-three"
+
+[[step]]
+kind = "review"
+item = "day-078/five-four-three-two"
+text = "Warm up: five beats grouped three and two."
+
+[[step]]
+kind = "read"
+text = """
+The other way to split five is two, then three: "ONE two THREE four five". The same five beats, but the second lean moves from "four" to "three", and the bar feels quite different: a short group, then a long one.
+
+Watch the accent marks. They tell you which way each bar is split, and some pieces change from one to the other.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-other-way"
+slow = true
+text = "Quarter notes in five, now leaning on “one” and “three”."
+
+[[step]]
+kind = "timed"
+exercise = "five-other-way"
+text = "Count all five out loud, louder on one and three, and play the accents."
+
+[[step]]
+kind = "watch"
+exercise = "five-four-two-three"
+text = "Eight bars in five, grouped two and three."
+
+[[step]]
+kind = "timed"
+exercise = "five-four-two-three"
+text = "With the full click. The second group starts on “three” in every bar."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk a slow five the new way: two steps, a pause, three steps."
+
+[[step]]
+kind = "read"
+text = """
+Now the two ways side by side, a bar of each in turn. Before each bar, glance at the accents and know which split is coming. The beat stays exactly the same; only the leaning changes.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "both-fives"
+text = "Three and two, then two and three, then the same with long notes."
+
+[[step]]
+kind = "perform"
+exercise = "five-four-two-three"
+text = "One take of the two-and-three piece without stopping."
+
+[[exercise]]
+id = "five-other-way"
+tempo = 80
+meter = [5, 4]
+click = "all"
+right = "C4 q >, C4 q, C4 q >, C4 q, C4 q | C4 q >, C4 q, C4 q >, C4 q, C4 q | C4 q >, C4 q, C4 q >, C4 q, C4 q | C4 q >, C4 q, C4 q >, C4 q, C4 q"
+
+[[exercise]]
+id = "five-four-two-three"
+tempo = 80
+meter = [5, 4]
+click = "all"
+right = "C4 q >, C4 q, C4 q >, C4 q, C4 q | C4 h, C4 h. | C4 e >, C4 e, C4 q, C4 q >, C4 e, C4 e, C4 q | C4 h >, C4 q >, C4 q, C4 q | C4 q >, C4 q, C4 q >, C4 e, C4 e, C4 q | C4 q >, C4 e, C4 e, C4 h. > | C4 q >, C4 q, C4 q >, C4 h | C4 h, C4 h."
+check = { held = 0.8 }
+
+[[exercise]]
+id = "both-fives"
+tempo = 80
+meter = [5, 4]
+click = "all"
+right = "C4 q >, C4 q, C4 q, C4 q >, C4 q | C4 q >, C4 q, C4 q >, C4 q, C4 q | C4 h., C4 h | C4 h, C4 h."
+check = { held = 0.8 }

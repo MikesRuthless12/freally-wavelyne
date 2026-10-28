@@ -1,0 +1,46 @@
+day = 516
+title = "Chromatic at ♩ = 66"
+minutes = 25
+gate = "chr-66"
+
+[[step]]
+kind = "review"
+item = "day-515/pc-swell"
+text = "Warm up: Pachelbel's Canon."
+
+[[step]]
+kind = "read"
+text = "The chromatic scale from C, hands together, up to ♩ = 66. Then from D: a new starting note, the same rules — 3 on the black keys, the thumb on the white, and 2 where two white keys sit side by side."
+
+[[step]]
+kind = "timed"
+exercise = "chr-66"
+text = "From C, both hands, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "chr-d-ht"
+text = "From D, both hands, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "chr-d-ht"
+text = "From D, in time."
+
+[[exercise]]
+id = "chr-66"
+tempo = 56
+scale = { key = "C", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 56, to = 66, step = 4 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "chr-d-ht"
+tempo = 52
+scale = { key = "D", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

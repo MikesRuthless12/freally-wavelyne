@@ -1,0 +1,42 @@
+day = 371
+title = "Review: ears"
+minutes = 25
+review = true
+gate = "rev371"
+
+[[step]]
+kind = "read"
+text = "Review Day: Grade 2 listening — echoes, endings, rhythms, intervals and changes."
+
+[[step]]
+kind = "review"
+item = "day-366/echo366b"
+text = "An echo in minor."
+
+[[step]]
+kind = "review"
+item = "day-370/change370b"
+text = "What changed?"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "rev371"
+text = "Sunday Swing."
+
+[[exercise]]
+id = "rev371"
+tempo = 112
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }

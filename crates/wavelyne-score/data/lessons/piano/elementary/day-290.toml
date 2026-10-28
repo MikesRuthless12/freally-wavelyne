@@ -1,0 +1,37 @@
+day = 290
+title = "Transposing with chords"
+minutes = 25
+gate = "trans-chords"
+
+[[step]]
+kind = "review"
+item = "day-289/trans-f"
+text = "Warm up: the tune in F."
+
+[[step]]
+kind = "read"
+text = "Chords transpose the same way: I, IV and V7 in C are C, F and G7; in G they're G, C and D7. The Roman numerals stay the same — only the letters change. Today the tune with its chords, in G."
+
+[[step]]
+kind = "try"
+exercise = "trans-chords"
+memory = true
+text = "Tune and chords in G."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "trans-chords"
+memory = true
+text = "In time."
+
+[[exercise]]
+id = "trans-chords"
+tempo = 72
+meter = [4, 4]
+chords = { key = "G", progression = "I I V7 I", hand = "left", pattern = "blocked" }
+right = "G4 q 1, A4 q 2, B4 q 3, G4 q 1 | B4 q 3, C5 q 4, D5 h 5 | D5 q 5, B4 q 3, C5 q 4, A4 q 2 | G4 w 1"
+check = { window = 80, spread = 50 }

@@ -1,0 +1,69 @@
+day = 870
+title = "Swing on two and four"
+minutes = 25
+gate = "blu-870b"
+
+[[step]]
+kind = "review"
+item = "day-869/blu-869"
+text = "Warm up: the whole blues."
+
+[[step]]
+kind = "read"
+text = """
+In swing the backbeat — beats two and four — carries the groove. Today the click sounds only on two and four, as a drummer's snare would, and you place beats one and three yourself.
+
+Let the eighths swing long-short, and make the accented notes in bars 3, 9 and 12 clearly louder. If the click starts to feel as if it is on one and three, stop, count, and start again.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blu-870"
+text = "Bars 1–8 with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "blu-870"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "blu-870b"
+text = "All twelve bars, the click on two and four, from ♩ = 92."
+
+[[step]]
+kind = "perform"
+exercise = "rd-870"
+text = "Sight-reading in G minor, in three."
+
+[[exercise]]
+id = "blu-870"
+tempo = 92
+meter = [4, 4]
+swing = true
+click = "two-four"
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "blu-870b"
+tempo = 92
+meter = [4, 4]
+ladder = { from = 92, to = 104, step = 4 }
+swing = true
+click = "two-four"
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1 | r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 60 }
+
+[[exercise]]
+id = "rd-870"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8701 }
+check = { window = 80 }

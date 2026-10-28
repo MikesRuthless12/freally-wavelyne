@@ -1,0 +1,48 @@
+day = 1144
+title = "Lullaby in Thirds, as a piece"
+minutes = 25
+gate = "lt1144m"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+Back to Lullaby in Thirds, now as a piece rather than a reading. Thirds in one hand want the upper note slightly louder — the tune lives there — and each pair joined to the next as smoothly as the fingers allow, with the pedal helping at each new bass note. Then from memory.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "lt1144"
+text = "With the music, the upper voice singing."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "lt1144m"
+memory = true
+text = "From memory."
+
+[[exercise]]
+id = "lt1144"
+tempo = 72
+meter = [4, 4]
+rit = 1
+right = "Ab4+C5 q, Bb4+Db5 q, C5+Eb5 h | Db5+F5 q, C5+Eb5 q, Bb4+Db5 h | Ab4+C5 q, C5+Ab5 q, Bb4+G5 q, Ab4+F5 q | G4+Eb5 h, Bb4+Eb5 h | C5+Eb5 q, Db5+F5 q, Eb5+G5 h | F5+Ab5 q, Eb5+G5 q, Db5+F5 q, C5+Eb5 q | Bb4+Db5 q, Ab4+C5 q, G4+Bb4 h | Ab4+C5 w"
+left = "Ab2+Eb3 w | Db3+F3 h, Eb3+G3 h | F2+C3 h, Eb3+G3 h | Eb2+Bb2 h, Eb2+Db3 h | Ab2+Eb3 h, Eb2+Bb2 h | Db3+F3 h, Ab2+Eb3 h | Eb3+G3 h, Eb2+Db3 h | Ab2+Eb3 w"
+check = { window = 60, top = 12, pedal = "legato" }
+
+[[exercise]]
+id = "lt1144m"
+tempo = 72
+meter = [4, 4]
+rit = 1
+right = "Ab4+C5 q, Bb4+Db5 q, C5+Eb5 h | Db5+F5 q, C5+Eb5 q, Bb4+Db5 h | Ab4+C5 q, C5+Ab5 q, Bb4+G5 q, Ab4+F5 q | G4+Eb5 h, Bb4+Eb5 h | C5+Eb5 q, Db5+F5 q, Eb5+G5 h | F5+Ab5 q, Eb5+G5 q, Db5+F5 q, C5+Eb5 q | Bb4+Db5 q, Ab4+C5 q, G4+Bb4 h | Ab4+C5 w"
+left = "Ab2+Eb3 w | Db3+F3 h, Eb3+G3 h | F2+C3 h, Eb3+G3 h | Eb2+Bb2 h, Eb2+Db3 h | Ab2+Eb3 h, Eb2+Bb2 h | Db3+F3 h, Ab2+Eb3 h | Eb3+G3 h, Eb2+Db3 h | Ab2+Eb3 w"
+check = { window = 60, top = 10, pedal = "legato" }

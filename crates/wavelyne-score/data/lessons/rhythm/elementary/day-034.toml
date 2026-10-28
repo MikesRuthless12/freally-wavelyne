@@ -1,0 +1,102 @@
+day = 34
+title = "Dotted rhythms from memory"
+minutes = 25
+gate = "dotted-on-one"
+
+[[step]]
+kind = "review"
+item = "day-033/two-hands-first"
+text = "Warm up with yesterday's two hands: the left holds, the right moves."
+
+[[step]]
+kind = "read"
+text = """
+A dotted quarter and an eighth has a sound you can learn to recognise: long, short, like "dum, da-dum". Today you hear it and play it back, then read a whole page of it with the click on "one".
+
+When you listen, notice whether the long note starts on the beat or between beats, and where the short note leads. The short note almost always leans towards the next beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dotted-echo-a"
+memory = true
+text = "Listen: one bar, long-short then long."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-echo-a"
+memory = true
+text = "Play it back, the eighth on the “and” of two."
+
+[[step]]
+kind = "watch"
+exercise = "dotted-echo-b"
+memory = true
+text = "Listen: here the long note starts on beat two."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-echo-b"
+memory = true
+text = "Play it back, holding through beat three."
+
+[[step]]
+kind = "watch"
+exercise = "dotted-echo-c"
+memory = true
+text = "Two bars in three. Count “one, two, three” as you listen."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-echo-c"
+memory = true
+text = "Play both bars back from memory."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head, then let them drop."
+
+[[step]]
+kind = "watch"
+exercise = "dotted-on-one"
+text = "Eight bars of dotted rhythms, with the dotted quarter on different beats."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-on-one"
+text = "The click on “one” only. Count every “and” out loud so each eighth knows where to go."
+
+[[step]]
+kind = "perform"
+exercise = "dotted-on-one"
+text = "One take, the click on “one”, every long note full and every short one on time."
+
+[[exercise]]
+id = "dotted-echo-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q. e h" }
+
+[[exercise]]
+id = "dotted-echo-b"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q. e q" }
+
+[[exercise]]
+id = "dotted-echo-c"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q. e q | h." }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "dotted-on-one"
+tempo = 76
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q. e q q | h q. e | q. e q. e | w | q q. e q | q. e h | q. e q. e | w" }
+check = { held = 0.8 }

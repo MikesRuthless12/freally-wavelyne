@@ -1,0 +1,97 @@
+day = 68
+title = "Growing and fading: crescendo and diminuendo"
+minutes = 25
+gate = "swell-song"
+
+[[step]]
+kind = "review"
+item = "day-027/valley-song"
+text = "Warm up with Valley Song: forte, then piano."
+
+[[step]]
+kind = "read"
+text = """
+On Day 25 the loudness changed suddenly, at a bar line. Now it changes **gradually**. A **crescendo**, written *cresc.* or as a widening wedge, grows steadily louder; a **diminuendo**, *dim.* or a closing wedge, fades steadily softer.
+
+The secret is to plan it. Start a crescendo soft enough to have somewhere to go, and add a little more weight to each note, not all at once at the end. A diminuendo is the same in reverse, and it must not slow down as it fades.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "crescendo-line"
+view = "side"
+text = "A line climbing from the open G, growing louder all the way."
+
+[[step]]
+kind = "timed"
+exercise = "crescendo-line"
+text = "Crescendo: start piano, and add a little weight to every note up to the top."
+
+[[step]]
+kind = "timed"
+exercise = "diminuendo-line"
+text = "Diminuendo: start forte at the top and fade, note by note, to the open G. Keep the tempo."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake your right hand out loosely from the wrist."
+
+[[step]]
+kind = "read"
+text = """
+Phrases often do both: they grow toward their high point and fade away after it, a **swell**, like a wave coming in and going out. Today's piece of our own climbs, with its bass, to the G above the staff in bars four and five, and falls away to a soft, long C.
+
+Find the high point before you play: everything before it leads there, everything after it comes home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swell-song"
+view = "front"
+text = "Listen once: a wave rising to the high G and falling away."
+
+[[step]]
+kind = "try"
+exercise = "swell-song"
+text = "Wait mode: learn the notes first."
+
+[[step]]
+kind = "timed"
+exercise = "swell-song"
+text = "With the click, a little faster each time you pass: growing to the high point, fading after it."
+
+[[step]]
+kind = "perform"
+exercise = "swell-song"
+text = "One take from start to finish, one long swell."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 68: crescendo, diminuendo, and the swell of a phrase. Tomorrow you play from memory.
+"""
+
+[[exercise]]
+id = "crescendo-line"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "G3 q, A3 q, B3 q, C4 q | D4 q, C4 q, D4 q, E4 q | F4 q, E4 q, F4 q, G4 q | G4 w"
+check = { window = 100, dynamics = "crescendo" }
+
+[[exercise]]
+id = "diminuendo-line"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "G4 q, F4 q, E4 q, D4 q | E4 q, D4 q, C4 q, B3 q | C4 q, B3 q, A3 q, G3 q | G3 w"
+check = { window = 100, dynamics = "diminuendo" }
+
+[[exercise]]
+id = "swell-song"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "C3+C4 q, D4 q, E4 q, C4 q | G2+D4 q, E4 q, F4 q, D4 q | C3+E4 q, F4 q, G4 q, E4 q | F3+F4 q, E4 q, G4 h | C3+G4 h, F4 q, E4 q | G2+F4 q, E4 q, D4 q, C4 q | G2+B3 q, D4 q, C4 q, B3 q | C3+C4 w"
+check = { window = 100, dynamics = "swell" }

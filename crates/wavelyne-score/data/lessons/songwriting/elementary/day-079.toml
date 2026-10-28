@@ -1,0 +1,55 @@
+day = 79
+title = "The last chorus, changed"
+minutes = 30
+gate = "last-chorus"
+
+[[step]]
+kind = "read"
+text = """
+Sometimes a story earns a change in its last chorus. Not the title — that's the anchor — but one other line, rewritten so the chorus says what only the end of the story can say. Our "Spare room" chorus might sing "I keep the spare room ready" twice, and the last time "You can have the spare room now".
+
+It works because the listener knows the chorus by heart by then. A single changed line in a familiar place is heard at once.
+
+Check still looks for a refrain — a line that comes back word for word — since the other lines don't change.
+"""
+
+[[step]]
+kind = "make"
+id = "last-chorus"
+tool = "lyrics"
+text = "In the last Hook, change one line — not the title — so the chorus says what the story has earned."
+minutes = 10
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["grade:refrain", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back to listen."
+
+[[step]]
+kind = "make"
+id = "listen-end"
+tool = "song"
+text = "Play from verse 3 to the end, twice."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+If the changed line slips past unnoticed, give it a small musical mark too: one note held longer, or a beat of silence before it. The change in the words is the point; the music can point at it.
+"""
+
+[[step]]
+kind = "make"
+id = "mark-it"
+tool = "lyrics"
+text = "If the changed line slips past, mark it in the music: a longer note or a beat's rest before it."
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 6 – v1'. One line: the chorus line you changed, before and after."
+targets = ["items:1"]

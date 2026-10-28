@@ -1,0 +1,46 @@
+day = 188
+title = "Contrast in a slow song"
+minutes = 30
+gate = "rnb-contrast"
+
+[[step]]
+kind = "make"
+id = "rnb-adjectives"
+tool = "notebook"
+minutes = 4
+text = "Three words for how the verse should feel and three for the chorus, as far apart as you can make them."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+In a slow song, density is often the strongest lever. A verse full of quick, conversational notes makes a chorus of long, held notes feel huge, even when the two sit at the same height. Range helps too: the **range** target reads the whole melody's span, lowest note to highest, in semitones.
+
+Today, look at the R&B song as a set of contrasts and push whichever differs least.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-contrast"
+tool = "song"
+minutes = 10
+text = "Read the contrast check's note and push the lever that differs least — a busier verse, longer chorus notes, or a higher chorus — until two of the three differ."
+targets = ["grade:contrast", "range:10:19", "peak:hook"]
+
+[[step]]
+kind = "read"
+text = """
+Every change to the melody can unsettle the words above it. Check the counter after each one, and fix the words before you move on.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-contrast-fit"
+tool = "lyrics"
+minutes = 6
+text = "Fit any words the new notes have unsettled."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *contrast*. Play verse 1 into the chorus and listen for your six words."

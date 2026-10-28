@@ -1,0 +1,375 @@
+# Studio — Handscore's own acoustic kit (PRD FR-151): every head and cymbal a
+# modal synthesis of its body, struck by a stick (or a beater, a brush, a
+# foot), heard from the Close, Overheads and Room microphones.
+#
+# Each piece stands where the PRD's setup table puts it (`position`, metres:
+# `+x` the drummer's right, `+y` away, `+z` up); the percussionist's
+# instruments stand out in front, the hand percussion to the left and the
+# drums to the right. Rendered by `tools/drumsynth` (see
+# `tools/drumsynth/src/recipe.rs` for every field). Times in seconds, pitches
+# in hertz; a part's `gain` is its peak against the others'.
+#
+# The heads: a membrane's modes (Bessel's ratios 1, 1.594, 2.136, 2.296 …)
+# weighted by where the stick lands (`strike`, 0 the centre), their decays
+# shorter as they rise (`tilt`), struck by a contact `contact` seconds long
+# at the hardest layer (longer, so darker, when softer), bending down in
+# pitch after a hard stroke (`bend`). Two-headed drums carry their resonant
+# head a little apart in tune; the snare's wires follow its batter head.
+#
+# The cymbals: many inharmonic plate modes from `freq` to `top`, the upper
+# ones blooming in (`bloom`) as the energy climbs, with a shaped noise wash.
+
+id = "studio"
+acoustic = true
+
+# ── The kick: 22″ × 18″, felt beater, a little damped ──────────────────────
+
+[[sound]]
+id = "kick"
+notes = [36, 35]
+position = [0.08, 0.53, 0.29]
+length = 1.5
+part = [
+  { kind = "modal", model = "membrane", freq = 56, modes = 18, strike = 0.08, decay = 0.5, tilt = 1.3, contact = 0.0035, bend = 0.16, bend_time = 0.024 },
+  { kind = "modal", model = "membrane", freq = 58.5, modes = 8, strike = 0.0, decay = 0.75, tilt = 1.5, contact = 0.006, bend = 0.05, delay = 0.0013, gain = 0.35 },
+  { kind = "modal", model = "free", freq = 148, ratios = [1, 1.62, 2.41, 3.37], amps = [0.5, 0.35, 0.25, 0.15], decay = 0.16, contact = 0.003, gain = 0.15 },
+  { kind = "noise", hp = 800, bp = 3200, q = 0.9, attack = 0.0003, decay = 0.012, gain = 0.3, vel_gain = 1.6, vel_bright = 1.2 },
+]
+
+# ── The snare: 14″ × 5½″ ────────────────────────────────────────────────────
+
+[[sound]]
+id = "snare"
+notes = [38, 34]
+position = [-0.04, 0.37, 0.66]
+length = 1.0
+part = [
+  { kind = "modal", model = "membrane", freq = 195, modes = 24, strike = 0.18, decay = 0.42, tilt = 0.75, contact = 0.0004, bend = 0.03, bend_time = 0.03, extra = 40, top = 6500, extra_gain = 0.25, slope = 0.3 },
+  { kind = "wires", follow = 0, threshold = 0.04, decay = 0.12, hp = 1800, lp = 9500, gain = 0.65 },
+  { kind = "modal", model = "free", freq = 410, ratios = [1, 1.53, 2.1, 2.67], amps = [0.4, 0.3, 0.2, 0.15], decay = 0.12, contact = 0.0004, gain = 0.12 },
+  { kind = "noise", hp = 1500, bp = 4500, q = 0.7, attack = 0.0002, decay = 0.008, gain = 0.45, vel_gain = 1.5, vel_bright = 1.2 },
+  { kind = "modal", model = "membrane", freq = 290, modes = 10, strike = 0.0, decay = 0.2, tilt = 0.8, contact = 0.0012, delay = 0.0003, gain = 0.25 },
+]
+
+[[sound]]
+id = "rimshot"
+notes = [40, 39]
+position = [-0.04, 0.37, 0.66]
+length = 1.1
+part = [
+  { kind = "modal", model = "membrane", freq = 195, modes = 24, strike = 0.3, decay = 0.34, tilt = 0.7, contact = 0.0003, bend = 0.04, bend_time = 0.03, extra = 50, top = 8000, extra_gain = 0.3, slope = 0.25 },
+  { kind = "wires", follow = 0, threshold = 0.03, decay = 0.1, hp = 1800, lp = 10000, gain = 0.6 },
+  { kind = "modal", model = "free", freq = 820, ratios = [1, 2.31, 3.94, 5.73, 7.66], amps = [1, 0.8, 0.6, 0.45, 0.3], decays = [0.18, 0.14, 0.1, 0.08, 0.06], contact = 0.0002, gain = 0.45 },
+  { kind = "noise", hp = 2000, bp = 3500, q = 0.8, attack = 0.0002, decay = 0.012, gain = 0.7, vel_gain = 1.4 },
+  { kind = "modal", model = "free", freq = 410, ratios = [1, 1.53, 2.1, 2.67], amps = [0.4, 0.3, 0.2, 0.15], decay = 0.12, contact = 0.0003, gain = 0.15 },
+]
+
+[[sound]]
+id = "cross_stick"
+notes = [37]
+position = [-0.04, 0.37, 0.66]
+length = 0.6
+part = [
+  { kind = "modal", model = "free", freq = 540, ratios = [1, 1.48, 2.6, 3.9, 5.2], amps = [1, 0.7, 0.5, 0.35, 0.2], decays = [0.07, 0.05, 0.035, 0.025, 0.02], contact = 0.0004 },
+  { kind = "modal", model = "membrane", freq = 195, modes = 16, strike = 0.85, decay = 0.15, tilt = 0.8, contact = 0.0008, gain = 0.25 },
+  { kind = "noise", bp = 2500, q = 1.2, attack = 0.0002, decay = 0.006, gain = 0.4 },
+  { kind = "wires", follow = 1, threshold = 0.3, decay = 0.04, hp = 2000, lp = 8000, gain = 0.15 },
+]
+
+[[sound]]
+id = "snare_brush"
+notes = []
+position = [-0.04, 0.37, 0.66]
+length = 0.8
+part = [
+  { kind = "modal", model = "membrane", freq = 195, modes = 20, strike = 0.3, decay = 0.25, tilt = 0.8, exciter = "brush", contact = 0.008, gain = 0.8 },
+  { kind = "wires", follow = 0, threshold = 0.06, decay = 0.06, hp = 2000, lp = 9000, gain = 0.6 },
+  { kind = "noise", hp = 3000, lp = 10000, attack = 0.001, decay = 0.05, gain = 0.5 },
+]
+
+[[sound]]
+id = "brush_sweep"
+notes = []
+position = [-0.04, 0.37, 0.66]
+length = 1.0
+part = [
+  { kind = "noise", hp = 1200, lp = 7000, attack = 0.18, curve = 1.5, hold = 0.12, decay = 0.35, vel_bright = 0.8 },
+  { kind = "modal", model = "membrane", freq = 195, modes = 12, strike = 0.4, decay = 0.2, exciter = "noise", contact = 0.5, gain = 0.15 },
+]
+
+# ── The hi-hat: a 14″ pair ──────────────────────────────────────────────────
+
+[[sound]]
+id = "hat_closed"
+notes = [42]
+choke = 1
+position = [-0.40, 0.40, 0.88]
+length = 0.4
+hp = 400
+part = [
+  { kind = "modal", model = "plate", freq = 420, top = 16500, modes = 120, decay = 0.075, tilt = -0.2, slope = -0.2, contact = 0.00006 },
+  { kind = "noise", hp = 7000, lp = 17000, decay = 0.05, gain = 0.6 },
+  { kind = "noise", bp = 3000, q = 1.0, decay = 0.004, gain = 0.3 },
+]
+
+[[sound]]
+id = "hat_open"
+notes = [46]
+choke = 1
+position = [-0.40, 0.40, 0.88]
+length = 2.0
+hp = 300
+part = [
+  { kind = "modal", model = "plate", freq = 360, top = 16500, modes = 170, decay = 1.3, tilt = 0.2, slope = -0.15, contact = 0.00007, bloom = 0.004, bloom_from = 6000 },
+  { kind = "modal", model = "plate", freq = 375, top = 16300, modes = 90, decay = 1.0, tilt = 0.2, slope = -0.15, contact = 0.0001, gain = 0.5 },
+  { kind = "noise", hp = 6000, lp = 16000, bloom = 0.01, decay = 1.0, gain = 0.5 },
+]
+
+[[sound]]
+id = "hat_pedal"
+notes = [44]
+choke = 1
+position = [-0.40, 0.40, 0.88]
+length = 0.35
+part = [
+  { kind = "noise", hp = 600, bp = 2000, q = 0.7, attack = 0.002, decay = 0.035 },
+  { kind = "modal", model = "plate", freq = 450, top = 13000, modes = 80, decay = 0.06, slope = 0.0, contact = 0.0006, gain = 0.6 },
+  { kind = "noise", hp = 6500, decay = 0.03, gain = 0.4 },
+]
+
+[[sound]]
+id = "hat_splash"
+notes = []
+choke = 1
+position = [-0.40, 0.40, 0.88]
+length = 1.8
+hp = 300
+part = [
+  { kind = "modal", model = "plate", freq = 360, top = 16000, modes = 150, decay = 1.0, tilt = 0.2, slope = -0.1, contact = 0.0004, bloom = 0.008, bloom_from = 4000 },
+  { kind = "noise", hp = 600, bp = 1800, q = 0.7, attack = 0.002, decay = 0.03, gain = 0.6 },
+  { kind = "noise", hp = 5500, lp = 15000, attack = 0.004, decay = 0.85, gain = 0.5 },
+]
+
+# ── The toms: 10″ and 12″ racks, 14″ and 16″ floors ────────────────────────
+
+[[sound]]
+id = "tom1"
+notes = [50]
+position = [-0.10, 0.60, 0.82]
+length = 1.6
+part = [
+  { kind = "modal", model = "membrane", freq = 168, modes = 20, strike = 0.38, decay = 0.55, tilt = 0.8, contact = 0.0006, bend = 0.06, bend_time = 0.07, extra = 25, top = 5000, extra_gain = 0.2 },
+  { kind = "modal", model = "membrane", freq = 175, modes = 8, strike = 0.0, decay = 0.7, tilt = 0.9, contact = 0.002, delay = 0.0006, gain = 0.3 },
+  { kind = "noise", bp = 3500, q = 0.9, attack = 0.0002, decay = 0.006, gain = 0.35, vel_gain = 1.4 },
+  { kind = "modal", model = "free", freq = 380, ratios = [1, 1.6, 2.3], amps = [0.5, 0.3, 0.2], decay = 0.12, contact = 0.0006, gain = 0.1 },
+]
+
+[[sound]]
+id = "tom2"
+notes = [48, 47]
+position = [0.21, 0.62, 0.83]
+length = 1.8
+part = [
+  { kind = "modal", model = "membrane", freq = 132, modes = 20, strike = 0.38, decay = 0.65, tilt = 0.8, contact = 0.00065, bend = 0.055, bend_time = 0.075, extra = 25, top = 4500, extra_gain = 0.2 },
+  { kind = "modal", model = "membrane", freq = 138, modes = 8, strike = 0.0, decay = 0.8, tilt = 0.9, contact = 0.002, delay = 0.0007, gain = 0.3 },
+  { kind = "noise", bp = 3200, q = 0.9, attack = 0.0002, decay = 0.006, gain = 0.35, vel_gain = 1.4 },
+  { kind = "modal", model = "free", freq = 320, ratios = [1, 1.6, 2.3], amps = [0.5, 0.3, 0.2], decay = 0.13, contact = 0.00065, gain = 0.1 },
+]
+
+[[sound]]
+id = "tom3"
+notes = [45, 43]
+position = [0.46, 0.38, 0.62]
+length = 2.2
+part = [
+  { kind = "modal", model = "membrane", freq = 98, modes = 20, strike = 0.38, decay = 0.85, tilt = 0.8, contact = 0.0007, bend = 0.05, bend_time = 0.08, extra = 25, top = 4000, extra_gain = 0.2 },
+  { kind = "modal", model = "membrane", freq = 102, modes = 8, strike = 0.0, decay = 1.0, tilt = 0.9, contact = 0.0025, delay = 0.001, gain = 0.3 },
+  { kind = "noise", bp = 3000, q = 0.9, attack = 0.0002, decay = 0.006, gain = 0.35, vel_gain = 1.4 },
+  { kind = "modal", model = "free", freq = 250, ratios = [1, 1.6, 2.3], amps = [0.5, 0.3, 0.2], decay = 0.15, contact = 0.0007, gain = 0.1 },
+]
+
+[[sound]]
+id = "tom4"
+notes = [41]
+position = [0.58, 0.04, 0.60]
+length = 2.4
+part = [
+  { kind = "modal", model = "membrane", freq = 80, modes = 20, strike = 0.38, decay = 1.0, tilt = 0.8, contact = 0.00075, bend = 0.045, bend_time = 0.085, extra = 25, top = 3500, extra_gain = 0.2 },
+  { kind = "modal", model = "membrane", freq = 83, modes = 8, strike = 0.0, decay = 1.15, tilt = 0.9, contact = 0.0025, delay = 0.0012, gain = 0.3 },
+  { kind = "noise", bp = 2800, q = 0.9, attack = 0.0002, decay = 0.006, gain = 0.35, vel_gain = 1.4 },
+  { kind = "modal", model = "free", freq = 210, ratios = [1, 1.6, 2.3], amps = [0.5, 0.3, 0.2], decay = 0.16, contact = 0.00075, gain = 0.1 },
+]
+
+# ── The cymbals ─────────────────────────────────────────────────────────────
+
+[[sound]]
+id = "crash_left"
+notes = [49]
+position = [-0.36, 0.78, 1.14]
+length = 5.2
+hp = 250
+part = [
+  { kind = "modal", model = "plate", freq = 300, top = 18000, modes = 220, decay = 3.3, tilt = 0.35, slope = -0.05, warp = 1.15, spread = 0.45, contact = 0.00008, bloom = 0.008, bloom_from = 3000 },
+  { kind = "noise", hp = 2500, lp = 15000, glide_to = 6000, glide_time = 2.0, bloom = 0.012, decay = 2.6, tail = 3.8, tail_gain = 0.3, gain = 0.45 },
+  { kind = "noise", hp = 3000, bp = 7000, q = 0.5, decay = 0.05, gain = 0.5 },
+]
+
+[[sound]]
+id = "crash_right"
+notes = [57]
+position = [0.40, 0.90, 1.20]
+length = 5.8
+hp = 220
+part = [
+  { kind = "modal", model = "plate", freq = 260, top = 17500, modes = 230, decay = 3.7, tilt = 0.35, slope = -0.05, warp = 1.15, spread = 0.45, contact = 0.00009, bloom = 0.01, bloom_from = 2800 },
+  { kind = "noise", hp = 2300, lp = 14000, glide_to = 5500, glide_time = 2.3, bloom = 0.014, decay = 3.0, tail = 4.2, tail_gain = 0.3, gain = 0.45 },
+  { kind = "noise", hp = 2800, bp = 6000, q = 0.5, decay = 0.06, gain = 0.5 },
+]
+
+[[sound]]
+id = "ride"
+notes = [51, 59]
+position = [0.64, 0.64, 1.00]
+length = 5.6
+hp = 250
+part = [
+  { kind = "modal", model = "plate", freq = 350, top = 16000, modes = 170, decay = 4.0, tilt = 0.4, slope = 0.1, warp = 1.2, contact = 0.0001, bloom = 0.05, bloom_from = 4500, gain = 0.7 },
+  { kind = "modal", model = "free", freq = 1150, ratios = [1, 1.37, 1.86, 2.4, 2.95, 3.6, 4.4], amps = [1, 0.9, 0.8, 0.65, 0.5, 0.4, 0.3], decays = [2.6, 2.3, 2.0, 1.7, 1.4, 1.1, 0.9], contact = 0.0001, gain = 0.6 },
+  { kind = "noise", hp = 3000, bp = 7000, q = 0.8, decay = 0.015, gain = 0.5 },
+  { kind = "noise", hp = 4000, lp = 13000, bloom = 0.08, decay = 2.6, gain = 0.2 },
+]
+
+[[sound]]
+id = "ride_bell"
+notes = [53]
+position = [0.64, 0.64, 1.00]
+length = 4.8
+hp = 300
+part = [
+  { kind = "modal", model = "free", freq = 760, ratios = [1, 1.71, 2.42, 2.98, 3.79, 4.6, 5.56, 6.6], amps = [1, 0.85, 0.75, 0.6, 0.5, 0.4, 0.3, 0.2], decays = [3.4, 2.9, 2.5, 2.1, 1.8, 1.5, 1.2, 1.0], contact = 0.00012 },
+  { kind = "modal", model = "plate", freq = 450, top = 15000, modes = 100, decay = 2.2, tilt = 0.4, slope = 0.1, contact = 0.0001, bloom = 0.05, bloom_from = 5000, gain = 0.35 },
+  { kind = "noise", bp = 5000, q = 0.9, decay = 0.008, gain = 0.3 },
+]
+
+[[sound]]
+id = "china"
+notes = [52]
+position = [0.86, 0.34, 1.10]
+length = 4.2
+hp = 200
+drive = 0.3
+part = [
+  { kind = "modal", model = "plate", freq = 240, top = 16000, modes = 240, decay = 2.5, tilt = 0.3, slope = -0.05, warp = 1.3, spread = 0.5, contact = 0.0001, bloom = 0.012, bloom_from = 2000 },
+  { kind = "noise", hp = 700, bp = 2600, q = 0.5, decay = 1.3, gain = 0.5 },
+  { kind = "noise", hp = 4500, decay = 1.4, gain = 0.35 },
+]
+
+[[sound]]
+id = "splash"
+notes = [55]
+position = [-0.14, 0.82, 1.04]
+length = 2.6
+hp = 300
+part = [
+  { kind = "modal", model = "plate", freq = 450, top = 18500, modes = 140, decay = 1.5, tilt = 0.3, slope = -0.1, contact = 0.00007, bloom = 0.008, bloom_from = 5000 },
+  { kind = "noise", hp = 5000, lp = 16000, bloom = 0.006, decay = 1.0, gain = 0.4 },
+]
+
+# ── The cowbell, on the kick's mount ────────────────────────────────────────
+
+[[sound]]
+id = "cowbell"
+notes = [56]
+position = [0.04, 0.60, 0.66]
+length = 1.0
+part = [
+  { kind = "modal", model = "free", freq = 562, ratios = [1, 1.49, 2.38, 2.81, 3.56, 4.47], amps = [1, 0.85, 0.5, 0.45, 0.3, 0.2], decays = [0.42, 0.35, 0.25, 0.22, 0.18, 0.14], contact = 0.0003 },
+  { kind = "noise", bp = 3000, q = 1.0, decay = 0.004, gain = 0.15 },
+]
+
+# ── The percussionist: hand percussion to the drummer's left, drums to the right
+
+[[sound]]
+id = "tambourine"
+notes = [54]
+position = [-0.9, 1.1, 1.1]
+length = 0.8
+part = [
+  { kind = "modal", model = "plate", freq = 4200, top = 15000, modes = 70, decay = 0.22, tilt = 0.0, slope = 0.1, contact = 0.00006 },
+  { kind = "modal", model = "plate", freq = 4500, top = 14500, modes = 60, decay = 0.18, tilt = 0.0, slope = 0.1, contact = 0.00006, delay = 0.011, gain = 0.7 },
+  { kind = "modal", model = "plate", freq = 4350, top = 14800, modes = 60, decay = 0.16, tilt = 0.0, slope = 0.1, contact = 0.00006, delay = 0.026, gain = 0.45 },
+  { kind = "noise", hp = 5000, decay = 0.12, gain = 0.3 },
+  { kind = "modal", model = "membrane", freq = 220, strike = 0.4, decay = 0.08, contact = 0.002, gain = 0.25 },
+]
+
+[[sound]]
+id = "shaker"
+notes = [82, 69, 70]
+position = [-0.8, 1.2, 1.2]
+length = 0.35
+part = [
+  { kind = "noise", density = 2500, hp = 3500, lp = 12000, attack = 0.02, curve = 1.6, hold = 0.01, decay = 0.08 },
+  { kind = "noise", hp = 5000, lp = 10000, attack = 0.015, decay = 0.06, gain = 0.3 },
+]
+
+[[sound]]
+id = "claves"
+notes = [75]
+position = [-0.7, 1.3, 1.1]
+length = 0.4
+part = [
+  { kind = "modal", model = "free", freq = 2450, ratios = [1, 2.77, 5.43], amps = [1, 0.25, 0.08], decays = [0.11, 0.05, 0.03], contact = 0.0003 },
+  { kind = "noise", hp = 2000, decay = 0.002, gain = 0.1 },
+]
+
+[[sound]]
+id = "bongo"
+notes = [60, 61]
+position = [0.9, 1.2, 0.75]
+length = 0.6
+part = [
+  { kind = "modal", model = "membrane", freq = 410, modes = 20, strike = 0.55, decay = 0.22, tilt = 0.6, contact = 0.0012, bend = 0.03, extra = 20, top = 6000 },
+  { kind = "noise", bp = 2500, q = 0.9, decay = 0.005, gain = 0.15 },
+]
+
+[[sound]]
+id = "conga"
+notes = [62, 63, 64]
+position = [1.1, 1.0, 0.75]
+length = 1.2
+part = [
+  { kind = "modal", model = "membrane", freq = 205, modes = 20, strike = 0.6, decay = 0.45, tilt = 0.6, contact = 0.0018, bend = 0.025, extra = 20, top = 5000 },
+  { kind = "modal", model = "free", freq = 330, ratios = [1, 1.8], decay = 0.15, contact = 0.0018, gain = 0.1 },
+  { kind = "noise", bp = 1800, q = 0.9, decay = 0.006, gain = 0.12 },
+]
+
+[[sound]]
+id = "timbale"
+notes = [65, 66]
+position = [0.8, 1.4, 0.95]
+length = 1.3
+part = [
+  { kind = "modal", model = "membrane", freq = 330, modes = 20, strike = 0.5, decay = 0.5, tilt = 0.5, contact = 0.0004, bend = 0.02, extra = 30, top = 8000 },
+  { kind = "modal", model = "free", freq = 940, ratios = [1, 1.92, 2.97, 4.1], amps = [0.6, 0.45, 0.3, 0.2], decays = [0.6, 0.45, 0.3, 0.2], contact = 0.0004, gain = 0.3 },
+  { kind = "noise", bp = 4000, q = 0.9, decay = 0.006, gain = 0.2 },
+]
+
+[[sound]]
+id = "woodblock"
+notes = [76, 77]
+position = [-0.6, 1.2, 1.0]
+length = 0.35
+part = [
+  { kind = "modal", model = "free", freq = 960, ratios = [1, 1.58, 2.71, 3.92], amps = [1, 0.5, 0.35, 0.2], decays = [0.09, 0.06, 0.04, 0.03], contact = 0.0003 },
+  { kind = "noise", bp = 2500, q = 1.0, decay = 0.003, gain = 0.12 },
+]
+
+[[sound]]
+id = "triangle"
+notes = [80, 81]
+position = [-0.9, 1.3, 1.3]
+length = 3.5
+hp = 600
+part = [
+  { kind = "modal", model = "free", freq = 1180, ratios = [1, 2.71, 5.33, 8.8, 13.1], amps = [0.25, 0.9, 1.0, 0.7, 0.5], decays = [3.0, 2.6, 2.2, 1.6, 1.2], extra = 30, top = 14000, extra_gain = 0.25, contact = 0.00008 },
+]

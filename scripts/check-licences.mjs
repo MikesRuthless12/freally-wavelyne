@@ -81,7 +81,6 @@ const NPM_ONLY = {
     'A plain-language permissive licence; no copyleft, no attribution requirement in binaries.',
   'CC-BY-4.0': 'Attribution only. Used by documentation and data files, never by code that links.',
   'Python-2.0': 'The PSF licence. Permissive, and reached only through build tooling.',
-  Unlicense: 'A public-domain dedication. Permissive in every direction.',
   WTFPL: 'A public-domain dedication with a rude name. Permissive.',
   'LicenseRef-AllRightsReserved':
     "Wavelyne's own crates and the front-end package. Not third party.",
@@ -489,12 +488,43 @@ const PLUGIN_SDKS = [
   },
 ];
 
+/**
+ * ⛔ **Third-party data compiled into a crate, which no lockfile names.**
+ *
+ * ▶ Phase M1 (TASK-315): `wavelyne-score` (Freally Handscore's core) compiles
+ * in the Carnegie Mellon Pronouncing Dictionary — the lyric tools' syllables,
+ * stresses and rhymes. Its licence is the two-clause BSD, with CMU's own
+ * acknowledgement paragraph, and its second clause asks that a binary carry the
+ * notice: this row, and the licence's full text beside the data it covers.
+ *
+ * ⚠ **Listed as an asset**, one of § F-30's six categories (data compiled into
+ * the binary is an asset), so the credits page names it with no seventh
+ * category and no new label in 18 languages.
+ */
+const DATA = [
+  {
+    kind: 'asset',
+    name: 'CMU Pronouncing Dictionary (cmudict)',
+    // ⚠ The edition its licence names: Handscore's packer recorded no release number.
+    version: '1993-2015',
+    licence: 'BSD-2-Clause',
+    authors: ['Carnegie Mellon University'],
+    url: 'crates/wavelyne-score/data/lyrics/CMUDICT-LICENSE',
+    note:
+      'Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved. Modified: lower ' +
+      'case, the first pronunciation of each word only, each phoneme packed to one character ' +
+      '(crates/wavelyne-score/data/lyrics/cmudict.txt), compiled into the lyric tools. The ' +
+      "licence's full text, its conditions and its disclaimer are in CMUDICT-LICENSE beside it.",
+  },
+];
+
 // ─────────────────────────────────────────────────────────────────────────────
 
 const dependencies = [
   ...rustDependencies(),
   ...npmDependencies(),
   ...PLUGIN_SDKS,
+  ...DATA,
   ...OWNER_ASSETS,
 ].map(categorise);
 

@@ -1,0 +1,50 @@
+day = 495
+title = "F♯ minor, hands together"
+minutes = 25
+gate = "fsm-two-ht-q"
+
+[[step]]
+kind = "review"
+item = "day-494/df"
+text = "Warm up: Drum and Fife."
+
+[[step]]
+kind = "read"
+text = """
+F♯ minor with both hands: the right thumb plays A and D, the left thumb B and E♯ — another pair of hands crossing at different moments. The left hand starts on 4, the right hand on 3.
+
+Quarter notes first, as always with a new fingering, then A major, its relative major, to compare.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fsm-two-ht-q"
+view = "top"
+slow = true
+text = "Watch slowly: each thumb on its own white keys."
+
+[[step]]
+kind = "try"
+exercise = "fsm-two-ht-q"
+text = "Hands together, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "fsm-two-ht-q"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-466/a-two-ht-e"
+text = "A major in eighths: the same three sharps, a different home."
+
+[[exercise]]
+id = "fsm-two-ht-q"
+tempo = 56
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "q" }
+ladder = { from = 52, to = 68, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

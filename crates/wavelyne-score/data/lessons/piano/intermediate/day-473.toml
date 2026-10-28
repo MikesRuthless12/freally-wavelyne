@@ -1,0 +1,62 @@
+day = 473
+title = "E♭ major, hands together"
+minutes = 25
+gate = "eb-two-ht-q"
+
+[[step]]
+kind = "review"
+item = "day-472/so-a"
+text = "Warm up: the Sonatina, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+E♭ major with both hands: the right thumb plays F and C, the left thumb G and D, so as in B♭ the hands cross at different moments. Quarter notes first, landmarks in mind — the right 4 on B♭, the left 4 on A♭.
+
+Then the F major arpeggio, both hands together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eb-two-ht-q"
+view = "top"
+slow = true
+text = "Watch slowly: the thumbs taking turns."
+
+[[step]]
+kind = "try"
+exercise = "eb-two-ht-q"
+text = "Hands together, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "eb-two-ht-q"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "arp-f-ht"
+text = "The F arpeggio, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "arp-f-ht"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "eb-two-ht-q"
+tempo = 56
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "q" }
+ladder = { from = 52, to = 68, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "arp-f-ht"
+tempo = 52
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 48, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

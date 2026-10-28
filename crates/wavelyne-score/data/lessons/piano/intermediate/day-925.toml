@@ -1,0 +1,69 @@
+day = 925
+title = "G sharp minor"
+minutes = 25
+gate = "gsm-r-925"
+
+[[step]]
+kind = "review"
+item = "day-924/enc-924"
+text = "Warm up: Lantern Song."
+
+[[step]]
+kind = "read"
+text = """
+Every major key has a relative minor that shares its key signature, starting on its sixth note. B major's is **G sharp minor**.
+
+In the harmonic minor the seventh note is raised: F sharp becomes F double sharp — which you play on the white key G. The right hand fingers it 3-4, 1-2-3, 1-2-3; the left 3-2-1, 3-2-1, 4-3.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gsm-r-925"
+text = "G sharp harmonic minor, right hand. Hear the wide step from E to F double sharp."
+
+[[step]]
+kind = "timed"
+exercise = "gsm-r-925"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "try"
+exercise = "gsm-l-925"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "green-925"
+text = "A tune in the new key: Greensleeves in G sharp minor, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "green-925"
+text = "In time."
+
+[[exercise]]
+id = "gsm-r-925"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "G#", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "gsm-l-925"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "G#", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "green-925"
+tempo = 96
+shift = -1
+classic = "greensleeves"
+bars = [1, 17]
+hands = "right"
+check = { window = 70 }

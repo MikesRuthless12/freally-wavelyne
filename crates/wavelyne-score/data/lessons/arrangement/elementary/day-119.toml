@@ -1,0 +1,48 @@
+day = 119
+title = "Review: the house track, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the house track gets finished. This week you gave it DJ-friendly ends, turned it every eight bars, and built a breakdown, a build and a drop.
+
+Listen today as a dancer would, not as an arranger. A club track's energy curve is long and slow: it rises and falls over minutes, not seconds.
+"""
+
+[[step]]
+kind = "make"
+id = "dance"
+tool = "song"
+text = "Play your house track from the top, standing up and moving to it if you can, and notice each 8-bar turn."
+start = { style = "house", seed = 113, song = true }
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes until each readout sits within one step of the plan you wrote on Day 113, then save it as 'House — finished'. Check runs fours, the hook above the bridge and the build, and a part sitting out between two sections it plays in."
+minutes = 10
+targets = ["fours", "energy:hook:bridge", "energy:hook:pre-chorus", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, your plan's number beside the readout's."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "curve"
+tool = "notebook"
+text = "Write a few sentences: how does your house track's energy curve differ from a pop song's, and why does a dance floor want it that way?"
+targets = ["words:30"]

@@ -1,0 +1,76 @@
+day = 63
+title = "Review: half time, swing and the triplet fill"
+minutes = 25
+review = true
+gate = "review-swing"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week brought the half-time shuffle with its ghost notes, swing on the ride, the hi-hat foot on two and four, the feathered kick and the comp, the switch between shuffle and swing, and the first triplet fill. Each comes back now, then an eight-bar piece that goes from one world into the other.
+"""
+
+[[step]]
+kind = "review"
+item = "day-057/half-time-shuffle"
+text = "The half-time shuffle, ghosts and all."
+
+[[step]]
+kind = "review"
+item = "day-058/swing-ride"
+text = "The ride's swing pattern, leaning on two and four."
+
+[[step]]
+kind = "review"
+item = "day-059/swing-foot"
+text = "The ride over the hi-hat foot."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake out each leg in turn."
+
+[[step]]
+kind = "review"
+item = "day-060/swing-comp"
+text = "The full swing groove with the comp."
+
+[[step]]
+kind = "review"
+item = "day-061/shuffle-swing"
+text = "Shuffle and swing, switching every two bars."
+
+[[step]]
+kind = "review"
+item = "day-062/triplet-fill-one"
+text = "One-beat triplet fills on the snare and the toms."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars. Three bars of the half-time shuffle; in bar four, the snare fill on beat four, R L R. Then a crash and the kick on the 1 of bar five, and four bars of swing: the ride, the chick on two and four, the feathered kick, and a comp or two.
+
+The tempo stays the same all the way through; only the feel changes. The click is on two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-swing"
+text = "Follow the sheet once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "review-swing"
+text = "One take, from the shuffle into swing."
+
+[[exercise]]
+id = "review-swing"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ...", snare = ".g. .g. X.. .g. | .g. .g. X.. .g. | .g. .g. X.. .g. | .g. .g. X.. xxx | ... ... ... ... | ... ..x ... ... | ... ... ... ..x | ..x ... ... ... ", crash = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ...", ride = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x", pedalhat = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "x.. ..x ... ... | x.. ... ..x ..x | x.. ..x ... ... | x.. ..x ... ... | x.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g..", sticking = "------------  ------------  ------------  ---------RLR  ------  -------  -------  -------" }
+check = { window = 80, accents = "written" }

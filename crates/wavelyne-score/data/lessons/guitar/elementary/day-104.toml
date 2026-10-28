@@ -1,0 +1,79 @@
+day = 104
+title = "The slide"
+minutes = 25
+gate = "slide-lick"
+
+[[step]]
+kind = "review"
+item = "day-103/hp-triplets"
+text = "Warm up: pick, hammer, pull, in triplets."
+
+[[step]]
+kind = "read"
+text = """
+The third legato move is the **slide**. Pick a note, then, **keeping the finger pressed**, glide it along the string to another fret. The note rises (or falls) through every fret on the way and arrives at the new one without being picked again. TAB writes it with an **S**, or a slanting line between the frets.
+
+The secret is the pressure: **ease it a little** while you move, so the finger glides, but never so much that the string stops sounding. Then press firmly again on arrival, right behind the new fret.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slide-one"
+view = "side"
+text = "One finger sliding from the fifth fret to the seventh on string 3, and back; then from the eighth to the tenth on string 2."
+
+[[step]]
+kind = "try"
+exercise = "slide-one"
+text = "Your turn. Aim for the exact fret: look at it before you slide, and stop right behind it."
+
+[[step]]
+kind = "timed"
+exercise = "slide-one"
+text = "With the click: the slide leaves on the beat and lands on the next one."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and give your fingertips a rest: press them gently into your palm, then open the hand."
+
+[[step]]
+kind = "read"
+text = """
+Now a lick in the A minor pentatonic box at the fifth fret, with a slide at each end. It starts with the index sliding up string 3 from the fifth fret to the seventh, then a hammer-on and a pull-off on string 2. The second bar finishes with the index sliding up string 4 from the fifth fret to the seventh, landing on **A**, the box's home note, and holding it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "slide-lick"
+text = "The slide lick: slide, hammer, pull; pull, slide home."
+
+[[step]]
+kind = "perform"
+exercise = "slide-lick"
+text = "One take, every legato note clear."
+
+[[step]]
+kind = "read"
+text = """
+That's the slide, the last of the three legato moves. Tomorrow is review day, with a piece that uses all three.
+"""
+
+[[exercise]]
+id = "slide-one"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "3:5 q 1, 3:7 h 1 S, r q | 3:7 q 1, 3:5 h 1 S, r q | 2:8 q 3, 2:10 h 3 S, r q | 2:10 q 3, 2:8 h 3 S, r q"
+check = { window = 100 }
+
+[[exercise]]
+id = "slide-lick"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "3:5 e 1, 3:7 q. 1 S, 2:5 e 1, 2:8 e 4 H, 2:5 q 1 P | 3:7 q 3, 3:5 q 1 P, 4:5 q 1, 4:7 q 1 S ~ | 4:7 w 1"
+check = { window = 100 }

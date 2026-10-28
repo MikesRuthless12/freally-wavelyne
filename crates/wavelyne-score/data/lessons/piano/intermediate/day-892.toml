@@ -1,0 +1,82 @@
+day = 892
+title = "Technique without the click"
+minutes = 25
+gate = "ab-892"
+
+[[step]]
+kind = "review"
+item = "day-891/blu-891"
+text = "Warm up: the blues, with light and shade."
+
+[[step]]
+kind = "read"
+text = """
+The beat has to live inside you, not in the click. Today the click thins out: first it sounds only on beat one, then only in the count-in. The timing check stays exactly the same.
+
+If you drift, the summary will say so. Count under your breath — "one and two and" — and let the thumbs land on the beats.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "e-892"
+text = "E major, the click on beat one only."
+
+[[step]]
+kind = "timed"
+exercise = "ab-892"
+text = "A flat major, the click only in the count-in."
+
+[[step]]
+kind = "timed"
+exercise = "csm-892"
+text = "C sharp harmonic minor, the click only in the count-in."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "arpab-892"
+text = "The A flat arpeggio, hands together, the click on beat one."
+
+[[step]]
+kind = "perform"
+exercise = "rd-892"
+text = "Sight-reading in F sharp minor, in three."
+
+[[exercise]]
+id = "e-892"
+tempo = 100
+click = "one"
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ab-892"
+tempo = 100
+click = "first"
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "csm-892"
+tempo = 96
+ladder = { from = 96, to = 100, step = 4 }
+click = "first"
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpab-892"
+tempo = 88
+click = "one"
+arpeggio = { key = "Ab", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-892"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "F#m", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8921 }
+check = { window = 80 }

@@ -1,0 +1,46 @@
+day = 147
+title = "Review: Lyric fifteen"
+minutes = 35
+review = true
+gate = "lyric-fifteen"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric fifteen gets finished: a life in three moments, years apart, each signposted, each in its own time, and a Hook that holds at every age.
+
+Play it from the top once as if it were someone else's song.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-fifteen"
+tool = "lyrics"
+minutes = 15
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and run the check over the whole song: three Verses, three Hooks, the first person throughout."
+targets = ["grade:hookReturns", "title:hook", "pov:verse:first", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Look at an old photograph of yourself if one is nearby."
+
+[[step]]
+kind = "read"
+text = """
+Some things to ask yourself. Could a stranger say how many years pass, and where? Does verse 2 move as far from verse 1 as verse 3 moves from verse 2? Does the Hook sound older each time? Does verse 3 end on something seen rather than a lesson?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version, *Lyric fifteen, before*. Make one rewrite at the place your answers pointed to."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the song as *Lyric fifteen*. One line: which moment today's rewrite touched, and what it sharpened."
+targets = ["words:12"]

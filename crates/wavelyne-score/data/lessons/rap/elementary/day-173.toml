@@ -1,0 +1,44 @@
+day = 173
+title = "Reading the diff"
+minutes = 30
+gate = "keep-or-restore"
+
+[[step]]
+kind = "read"
+text = """
+Four passes are done. Today you step back and read the whole rewrite at once: the diff between 'before rewrite' and the song now. Words changed, lines cut, notes moved, sections resized — everything this week did, in one place.
+
+Read it as an editor, not as the writer. For each change, ask one question: does the song do more because of this? A change can be neat and still lose something — a joke, a sound, a rough edge that made a bar memorable. Where the old bar did more, bring it back. A rewrite is allowed to keep some of the original.
+"""
+
+[[step]]
+kind = "make"
+id = "diff-read"
+tool = "notebook"
+minutes = 8
+text = "Read the diff against 'before rewrite'. List every change you'd keep with a tick, and every one you'd undo with a cross."
+targets = ["items:4", "timer"]
+
+[[step]]
+kind = "make"
+id = "keep-or-restore"
+tool = "flow"
+text = "Undo the changes you crossed — type the old words back from the diff — and tap any bar you restore."
+targets = ["fits"]
+
+[[step]]
+kind = "break"
+text = "A short break. Then play the song from the top."
+
+[[step]]
+kind = "read"
+text = """
+Keep the notes you made this week. Over many songs, they'll show which kind of pass changes your songs most. Some writers find most of their gains in the sense pass, others in the shape pass. Knowing which is yours tells you where to spend the time when a deadline is short.
+"""
+
+[[step]]
+kind = "make"
+id = "why-changes"
+tool = "notebook"
+text = "Save a version called 'rewritten'. Write three changes you kept, each with one line on why."
+targets = ["items:3"]

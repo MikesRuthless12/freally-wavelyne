@@ -1,0 +1,64 @@
+day = 1165
+title = "Taking turns"
+minutes = 30
+gate = "turns"
+
+[[step]]
+kind = "review"
+item = "day-1164/pivot"
+text = "The thumb pivot."
+
+[[step]]
+kind = "read"
+text = """
+The middle of Quicksilver passes the music from hand to hand: left, right, left, right, each hand playing every other sixteenth. Played well, it sounds like one very fast player. Played unevenly, it limps.
+
+The secret is to feel each hand's own rhythm. Alone, each hand is playing plain, steady eighths; the right hand's simply arrive a sixteenth after the left's. Keep both streams steady and the line joins up by itself.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turns"
+view = "top"
+text = "Hands taking turns, from above."
+
+[[step]]
+kind = "try"
+exercise = "turns"
+text = "Slowly: let the notes join into one even line."
+
+[[step]]
+kind = "timed"
+exercise = "turns"
+text = "In time: even sixteenths, left–right–left–right."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "doubles"
+text = "Thirds and sixths in the right hand: both notes of each pair exactly together."
+
+[[step]]
+kind = "timed"
+exercise = "doubles"
+text = "In time. Keep the hand light — the pairs bounce rather than press."
+
+[[exercise]]
+id = "turns"
+tempo = 50
+meter = [2, 4]
+ladder = { from = 50, to = 62, step = 4 }
+right = "r s, C5 s 1, r s, E5 s 3, r s, C5 s 1, r s, E5 s 3 | r s, D5 s 2, r s, F5 s 4, r s, D5 s 2, r s, F5 s 4 | r s, B4 s 1, r s, D5 s 3, r s, B4 s 1, r s, E5 s 4 | r s, C5 s 1, r s, E5 s 3, r s, A4 s 1, r e"
+left = "A2 s 5, r s, E3 s 1, r s, A2 s 5, r s, E3 s 1, r s | D3 s 5, r s, A3 s 1, r s, D3 s 5, r s, A3 s 1, r s | E3 s 5, r s, G#3 s 3, r s, E3 s 5, r s, B3 s 1, r s | A2 s 5, r s, E3 s 1, r s, A2 s 5, r s, A2 e 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "doubles"
+tempo = 50
+meter = [2, 4]
+ladder = { from = 50, to = 58, step = 4 }
+right = "C5+E5 s 1+3, D5+F5 s 2+4, E5+G5 s 3+5, D5+F5 s 2+4, C5+E5 q 1+3 | A4+F5 s 1+5, C5+A5 s 1+5, A4+F5 s 1+5, A4+D5 s 1+3, A4+F5 q 1+5 | G#4+E5 s 1+5, G#4+D5 s 1+4, G#4+B4 s 1+2, G#4+D5 s 1+4, G#4+E5 q 1+5 | A4+C5 s 1+2, C5+E5 s 1+3, A4+F5 s 1+5, G#4+E5 s 1+5, A4+E5 q 1+5"
+check = { window = 60, spread = 30 }

@@ -1,0 +1,88 @@
+day = 38
+title = "The minor scale shape"
+minutes = 25
+gate = "minor-shapes-moving"
+
+[[step]]
+kind = "review"
+item = "day-037/major-shapes-moving"
+text = "Warm up: A, D and E major in the shape."
+
+[[step]]
+kind = "read"
+text = """
+The minor shape starts with the **index** on the root. **A minor** at the fifth position: the index on A, the E string's fret 5, one finger a fret over frets 5 to 8.
+
+- on the E string: **index, ring, little** (A, B, C);
+- on the A string: **index, ring, little** (D, E, F);
+- on the D string: **index, ring** (G, A).
+
+Say it as fingers: **1-3-4, 1-3-4, 1-3**. It's even simpler than the major shape, and just as portable: put the index on any root and it plays that minor key.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-minor-shape"
+view = "side"
+text = "A minor in the shape: 1-3-4, 1-3-4, 1-3."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-shape"
+text = "In time. Listen for the darker colour of the third note."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and roll your wrists slowly."
+
+[[step]]
+kind = "read"
+text = """
+Now three minor keys in eighths: **A minor** from the E string's fret 5, **D minor** from the A string's fret 5, and **E minor** from the A string's fret 7, then home to A. The index finds each root; the rest of the hand follows.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-shapes-moving"
+view = "side"
+text = "A, D and E minor in eighths."
+
+[[step]]
+kind = "try"
+exercise = "minor-shapes-moving"
+text = "Wait mode first, for the moves between keys."
+
+[[step]]
+kind = "timed"
+exercise = "minor-shapes-moving"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minor-shapes-moving"
+text = "One take: three minor keys, one shape."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 38: the minor scale shape. With the major shape you now have the two scales most bass lines are made from. Tomorrow, the staff again: key signatures.
+"""
+
+[[exercise]]
+id = "a-minor-shape"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q 1, 4:7 q 3, 4:8 q 4, 3:5 q 1 | 3:7 q 3, 3:8 q 4, 2:5 q 1, 2:7 q 3 | 2:7 q 3, 2:5 q 1, 3:8 q 4, 3:7 q 3 | 3:5 q 1, 4:8 q 4, 4:7 q 3, 4:5 q 1 | 4:5 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "minor-shapes-moving"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 88, step = 4 }
+bass = "4:5 e 1, 4:7 e 3, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:8 e 4, 2:5 e 1, 2:7 e 3 | 2:7 e 3, 2:5 e 1, 3:8 e 4, 3:7 e 3, 3:5 e 1, 4:8 e 4, 4:7 e 3, 4:5 e 1 | 3:5 e 1, 3:7 e 3, 3:8 e 4, 2:5 e 1, 2:7 e 3, 2:8 e 4, 1:5 e 1, 1:7 e 3 | 1:7 e 3, 1:5 e 1, 2:8 e 4, 2:7 e 3, 2:5 e 1, 3:8 e 4, 3:7 e 3, 3:5 e 1 | 3:7 e 1, 3:9 e 3, 3:10 e 4, 2:7 e 1, 2:9 e 3, 2:10 e 4, 1:7 e 1, 1:9 e 3 | 1:9 e 3, 1:7 e 1, 2:10 e 4, 2:9 e 3, 2:7 e 1, 3:10 e 4, 3:9 e 3, 3:7 e 1 | 4:5 w 1"
+check = { window = 120 }

@@ -1,0 +1,51 @@
+day = 56
+title = "Review: all twelve, falling"
+minutes = 25
+review = true
+gate = "int-all-down"
+
+[[step]]
+kind = "read"
+text = """
+A week of falling intervals. Visit each group, and the new sixteenths, then hear all twelve falling in one drill.
+"""
+
+[[step]]
+kind = "review"
+item = "day-050/clap-sixteenths"
+text = "Rhythms with sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-052/int-down-thirds"
+text = "Falling thirds."
+
+[[step]]
+kind = "review"
+item = "day-053/int-down-small"
+text = "Falling seconds and thirds."
+
+[[step]]
+kind = "review"
+item = "day-054/int-down-wide"
+text = "Falling octaves and sixths."
+
+[[step]]
+kind = "review"
+item = "day-055/int-down-sevenths"
+text = "Falling sevenths and the tritone."
+
+[[step]]
+kind = "break"
+text = "A short rest before all twelve."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-down"
+text = "Any interval up to an octave, falling from the lit note. Sort the family first, then name it."
+
+[[exercise]]
+id = "int-all-down"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 561, count = 12, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "down", range = ["C3", "C5"] }

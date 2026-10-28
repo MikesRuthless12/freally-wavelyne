@@ -41,7 +41,8 @@
 # **serially** — `npm run ci:all` does.
 #
 # ⚠⚠ **That 5.03 GiB is the SIBLING project's number, not this one's.** Wavelyne's
-# workspace is larger — `synth/`, `factory/` and eleven crates — so treat 7 GB as
+# workspace is larger — twelve crates, two tools and MIDI Master's shared crates
+# by tag (the vendored `synth/` and `factory/` left with TASK-312) — so treat 7 GB as
 # a validated starting point rather than a proven ceiling *here*, and re-measure
 # on the first full run. `CARGO_BUILD_JOBS` below is the knob if it OOMs.
 

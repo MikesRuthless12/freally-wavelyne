@@ -1,0 +1,46 @@
+day = 181
+title = "Pushes, and a verse that comes closer"
+minutes = 30
+gate = "rnb-sync"
+
+[[step]]
+kind = "make"
+id = "rnb-lean"
+tool = "notebook"
+minutes = 4
+text = "Four lines of verse 1, written with a slash where you'd breathe and capitals where you'd lean."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+R&B phrasing pushes. A word that arrives an eighth note before the beat — an **anticipation** — still feels strong, because it lands just ahead of where the ear expects it. A rest before a word makes it strong too. This **syncopation** is part of the genre's feel.
+
+The stress target reads positions on the beat, so a deliberate push can count against it. Today's target is lower for that reason, and anything you pushed on purpose can be marked intended. A stress that slips by accident still bends the word, though: fix those.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-sync"
+tool = "lyrics"
+minutes = 8
+text = "In verse 1, push two stressed syllables an eighth note early in the part editor, and check that the rest of the verse still lands its stresses."
+targets = ["stress:65", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 in a love song has the same problem as in any song: it must move. Here it can come closer — the same person, a step nearer, a detail only someone that close would know.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-verse-two"
+tool = "lyrics"
+minutes = 8
+text = "Write verse 2, a step closer than verse 1, with the same pushes in the same places."
+targets = ["fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = "Mark the pushes you meant as intended. Save a named version called *push*."

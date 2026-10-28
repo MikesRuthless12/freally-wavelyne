@@ -1,0 +1,59 @@
+day = 102
+title = "Walking in a minor key"
+minutes = 25
+gate = "minor-walk"
+
+[[step]]
+kind = "review"
+item = "day-101/enclosure-walk"
+text = "Warm up: walking with enclosures."
+
+[[step]]
+kind = "read"
+text = """
+In a minor key the two–five–one has darker chords: the two is **half-diminished** (Bm7♭5: B, D, F, A) and the five is a dominant with a sharp note borrowed from the harmonic minor, the **G#** in E7, which pulls hard up into A.
+
+Today in **A minor**: **Bm7♭5, E7, Am7, Am7**, then **Dm7, E7, Am7, Am7**. The line uses each chord's arpeggio and leads into each new root by a half step. In E7, enjoy the G#: it's the sound of a minor-key turnaround.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-walk"
+view = "front"
+text = "A walk in A minor."
+
+[[step]]
+kind = "try"
+exercise = "minor-walk"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and take a few slow breaths."
+
+[[step]]
+kind = "timed"
+exercise = "minor-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minor-walk"
+text = "One take, dark and swinging."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 102: the minor two–five–one. Tomorrow, the moment a jazz bassist lifts the band: going from two into four.
+"""
+
+[[exercise]]
+id = "minor-walk"
+tempo = 100
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 92, to = 132, step = 4 }
+bass = "4:7 q, 3:5 q, 3:8 q, 3:6 q | 3:7 q, 2:6 q, 2:9 q, 4:4 q | 4:5 q, 4:8 q, 3:7 q, 2:5 q | 4:5 q, 3:7 q, 3:5 q, 4:8 q | 3:5 q, 3:8 q, 2:7 q, 3:8 q | 3:7 q, 2:6 q, 2:9 q, 4:4 q | 4:5 q, 4:8 q, 3:7 q, 2:5 q | 4:5 q, 3:7 q, 3:5 q, 4:4 q | 4:5 w"
+check = { window = 90 }

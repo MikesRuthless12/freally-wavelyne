@@ -27,8 +27,9 @@
 //!
 //! ## ▶ So the roster is the import's, and so is the patch
 //!
-//! [`wavelyne_factory`] is `Freally MIDI Master`'s own preset module, imported and
-//! gated byte for byte. Every row below is one of its `Instrument::ALL`, and
+//! [`freally_library::presets`] is `Freally MIDI Master`'s own preset module,
+//! pinned at the workspace's shared tag (TASK-312; it was a vendored copy, gated
+//! byte for byte, until then). Every row below is one of its `Instrument::ALL`, and
 //! [`patch_for`] is `PresetId::build()` — **the same pure function, so the same
 //! address renders the same audio in both products.** ⚠ Nothing here authors an
 //! instrument, a name, a note or a decay, and TASK-195 says it never may.
@@ -39,25 +40,25 @@
 //! tuba at C2 and a piccolo at C6 rather than a family average. Keeping local
 //! copies would be a second opinion about what a violin sounds like.
 
-use wavelyne_factory::{engine_map::EngineChoice, Genre, PresetId};
-use wavelyne_synth::engine_kind::EngineKind;
-use wavelyne_synth::patch::Patch;
+use freally_library::presets::{engine_map::EngineChoice, Genre, PresetId};
+use synth::engine_kind::EngineKind;
+use synth::patch::Patch;
 
-pub use wavelyne_factory::Family;
-// ⛔ **Re-exported so `wavelyne-app` need not depend on `wavelyne-factory`.**
+pub use freally_library::presets::Family;
+// ⛔ **Re-exported so `wavelyne-app` need not depend on `freally-library`.**
 //
 // ⚠ **The dependency list is an argument, not a convenience.**
 // `the_app_cannot_load_a_plugin` reasons about what the application crate can
 // reach, and widening that list for one enum is how such an argument quietly
 // stops being true. ▶ `wavelyne_app::tags` maps this into Wavelyne's own role
 // vocabulary — see that module on why `Percussion` exists here and not there.
-pub use wavelyne_factory::{Instrument as FactoryInstrument, Role};
+pub use freally_library::presets::{Instrument as FactoryInstrument, Role};
 // ⛔ **The shelf enum, re-exported for the same reason `Family` is.** The
 // browser has to name a shelf to draw one, and `wavelyne-app` deliberately does not
-// depend on `wavelyne-factory` — the catalogue reaches it through this crate or not
+// depend on `freally-library` — the catalogue reaches it through this crate or not
 // at all. ⚠ Adding that dependency to draw one row would pull the whole
 // 1,648-instrument taxonomy into a crate that only ever wanted a name.
-pub use wavelyne_factory::Collection;
+pub use freally_library::presets::Collection;
 
 /// One playable instrument out of the factory library.
 #[derive(Clone, Debug)]
@@ -78,7 +79,7 @@ pub struct Instrument {
     pub family: Family,
     /// The taxonomy entry itself, so a caller can reach `audition_note` and the
     /// rest without a second table.
-    pub instrument: wavelyne_factory::Instrument,
+    pub instrument: freally_library::presets::Instrument,
     /// Which engine renders it. ⚠ `Wavetable` for the instruments the import
     /// maps to no modelled engine, which is what they are.
     pub engine: EngineKind,
@@ -106,7 +107,7 @@ pub struct Instrument {
     /// ⚠ **Read off the taxonomy, never decided here.** `Instrument::collection`
     /// asks the expansion tables; a second opinion in this file is how a pack
     /// ends up with 349 instruments on one screen and 350 on another.
-    pub collection: wavelyne_factory::Collection,
+    pub collection: freally_library::presets::Collection,
 }
 
 /// ⛔⛔ **WHICH ENGINES CAN HAVE THEIR PITCH MODULATED.**
@@ -146,14 +147,14 @@ fn browser_genre() -> Genre {
 /// The short token used in an id, so `factory.cello` is readable in a project
 /// file. ⚠ The taxonomy's own variant name, lowercased — a `Debug` that is load
 /// bearing, which is why `the_ids_are_stable` pins a sample of them.
-fn slug(instrument: wavelyne_factory::Instrument) -> String {
+fn slug(instrument: freally_library::presets::Instrument) -> String {
     format!("{instrument:?}").to_lowercase()
 }
 
 /// The engine an instrument renders on. ⚠ `None` from the import means "keep
 /// the wavetable archetype", which is an answer rather than a gap.
-fn engine_of(instrument: wavelyne_factory::Instrument) -> EngineKind {
-    match wavelyne_factory::engine_map::engine_for(instrument) {
+fn engine_of(instrument: freally_library::presets::Instrument) -> EngineKind {
+    match freally_library::presets::engine_map::engine_for(instrument) {
         Some(EngineChoice::Modal(_)) => EngineKind::Modal,
         Some(EngineChoice::String(_)) => EngineKind::String,
         Some(EngineChoice::Bowed(_)) => EngineKind::Bowed,
@@ -176,8 +177,8 @@ fn engine_of(instrument: wavelyne_factory::Instrument) -> EngineKind {
 /// how the import already says *"no pitched generator wants this"* — percussion,
 /// risers and textures. A second table here would be a second opinion about
 /// whether a cabasa has a key.
-fn pitched(instrument: wavelyne_factory::Instrument) -> bool {
-    instrument.role() != wavelyne_factory::Role::None
+fn pitched(instrument: freally_library::presets::Instrument) -> bool {
+    instrument.role() != freally_library::presets::Role::None
 }
 
 /// ⛔⛔ **BUILT ONCE.**
@@ -235,7 +236,7 @@ pub fn on_shelf(shelf: Collection) -> impl Iterator<Item = &'static Instrument> 
 }
 
 fn build_catalogue() -> Vec<Instrument> {
-    wavelyne_factory::Instrument::ALL
+    freally_library::presets::Instrument::ALL
         .iter()
         .map(|&instrument| {
             let engine = engine_of(instrument);
@@ -285,18 +286,18 @@ fn legacy(id: &str) -> Option<&'static Instrument> {
 
 /// What the previous roster called `<engine>.<index>`.
 fn legacy_name(engine: &str, index: usize) -> Option<&'static str> {
-    use wavelyne_synth::bowed::BowedKind;
-    use wavelyne_synth::drummachine::DrumMachineKind;
-    use wavelyne_synth::impact::ImpactKind;
-    use wavelyne_synth::modal::ModalKind;
-    use wavelyne_synth::percussion::PercKind;
-    use wavelyne_synth::piano::PianoKind;
-    use wavelyne_synth::reed::ReedKind;
-    use wavelyne_synth::signature::SignatureKind;
-    use wavelyne_synth::string_voice::StringKind;
-    use wavelyne_synth::vocal::VocalKind;
-    use wavelyne_synth::wind::WindKind;
-    use wavelyne_synth::worldperc::WorldPercKind;
+    use synth::bowed::BowedKind;
+    use synth::drummachine::DrumMachineKind;
+    use synth::impact::ImpactKind;
+    use synth::modal::ModalKind;
+    use synth::percussion::PercKind;
+    use synth::piano::PianoKind;
+    use synth::reed::ReedKind;
+    use synth::signature::SignatureKind;
+    use synth::string_voice::StringKind;
+    use synth::vocal::VocalKind;
+    use synth::wind::WindKind;
+    use synth::worldperc::WorldPercKind;
 
     match engine {
         "bowed" => BowedKind::ALL.get(index).map(|k| k.name()),
@@ -327,7 +328,9 @@ fn legacy_name(engine: &str, index: usize) -> Option<&'static str> {
 ///
 /// ⛔ **This is the guarantee TASK-195 asks to verify**: *"the same `PresetId`
 /// renders the same audio in both products"*. It holds because this is the same
-/// function, over the same imported code, gated byte for byte.
+/// function in the same crate, MIDI Master's own at the shared tag (TASK-312),
+/// and `tests/the_factory_sounds_the_same.rs` holds every preset's render to
+/// what it was.
 #[must_use]
 pub fn patch_for(instrument: &Instrument) -> Patch {
     PresetId::new(instrument.instrument, browser_genre(), 0).build()
@@ -344,7 +347,7 @@ mod tests {
         // the two ever disagree, a shelf gains or loses instruments and every
         // total elsewhere stays right — which is the shape of failure the
         // expansions gate was written for.
-        for &shelf in wavelyne_factory::Collection::ALL {
+        for &shelf in freally_library::presets::Collection::ALL {
             let narrowed: Vec<&Instrument> = on_shelf(shelf).collect();
             let filtered: Vec<&Instrument> = catalogue()
                 .iter()
@@ -374,7 +377,7 @@ mod tests {
         // roster that adds up to something other than the library and nothing
         // else would notice. ⚠ This is the anti-vacuity half of the test above —
         // `on_shelf` agreeing with a filter that was itself wrong would pass it.
-        let counted: usize = wavelyne_factory::Collection::ALL
+        let counted: usize = freally_library::presets::Collection::ALL
             .iter()
             .map(|&shelf| on_shelf(shelf).count())
             .sum();
@@ -385,7 +388,7 @@ mod tests {
             catalogue().len()
         );
         assert!(
-            wavelyne_factory::Collection::ALL
+            freally_library::presets::Collection::ALL
                 .iter()
                 .all(|&shelf| on_shelf(shelf).count() > 0),
             "⛔ a shelf is empty — a folder a producer can open onto nothing"
@@ -405,16 +408,22 @@ mod tests {
         assert_eq!(
             catalogue()
                 .iter()
-                .filter(|row| row.collection == wavelyne_factory::Collection::Factory)
+                .filter(|row| row.collection == freally_library::presets::Collection::Factory)
                 .count(),
             248,
             "the Factory shelf moved"
         );
         assert_eq!(catalogue().len(), 1_648);
-        assert_eq!(catalogue().len(), wavelyne_factory::Instrument::ALL.len());
+        assert_eq!(
+            catalogue().len(),
+            freally_library::presets::Instrument::ALL.len()
+        );
         // ⛔ Names come from the taxonomy or they are invented. This is the
         // assertion that made the difference the first time.
-        for (row, &imported) in catalogue().iter().zip(wavelyne_factory::Instrument::ALL) {
+        for (row, &imported) in catalogue()
+            .iter()
+            .zip(freally_library::presets::Instrument::ALL)
+        {
             assert_eq!(row.name, imported.name(), "a name drifted from the import");
         }
     }
@@ -487,7 +496,7 @@ mod tests {
         let factory = || {
             catalogue()
                 .iter()
-                .filter(|i| i.collection == wavelyne_factory::Collection::Factory)
+                .filter(|i| i.collection == freally_library::presets::Collection::Factory)
         };
         let with = factory().filter(|i| i.pitch_mod).count();
         assert_eq!(with, 91, "the pitch-modulation split moved");
@@ -500,7 +509,7 @@ mod tests {
         assert!(
             catalogue()
                 .iter()
-                .filter(|i| i.collection != wavelyne_factory::Collection::Factory)
+                .filter(|i| i.collection != freally_library::presets::Collection::Factory)
                 .all(|i| i.pitch_mod),
             "an expansion instrument cannot have its pitch modulated"
         );

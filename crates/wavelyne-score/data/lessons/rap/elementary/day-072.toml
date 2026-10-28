@@ -1,0 +1,61 @@
+day = 72
+title = "Show the scene"
+minutes = 30
+gate = "story-scene"
+
+[[step]]
+kind = "review"
+item = "day-071/scene-set"
+text = "Warm up: *Jo runs a stall at the end of the row*."
+
+[[step]]
+kind = "make"
+id = "setting-write"
+tool = "notebook"
+text = "Object writing, five minutes, on the place where Song 5 happens: every sense, including how it feels to stand there."
+minutes = 5
+targets = ["words:60", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+**Show, don't tell**, from Lyric Writing, matters even more in a story verse. *The market was busy* tells. *Plums in a pyramid, a radio on* shows, and the listener supplies *busy* themselves. Concrete nouns and active verbs carry a story; adjectives and feelings stated outright slow it down.
+
+Bars 5 to 8 are where something goes wrong. Show that too: not *things got bad*, but the thing itself happening, in a detail the listener can see.
+
+The drill is a run of details in sixteenths, landing on four, twice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "detail-run"
+text = "Eight quick syllables of detail, two eighths and a landing; then the same again."
+
+[[step]]
+kind = "timed"
+exercise = "detail-run"
+text = "Tap it with the click; keep the runs light."
+
+[[step]]
+kind = "make"
+id = "story-scene"
+tool = "flow"
+text = "Write bars 5 to 8 of Song 5's first verse, where something goes wrong, shown through details from your object writing; tap all eight."
+start = { style = "g-funk", seed = 71, song = true }
+targets = ["lines:verse:8", "cliches:1", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk to the window or the door and back."
+
+[[step]]
+kind = "read"
+text = """
+Find every adjective in the eight bars. For each, ask whether a noun or a verb could show it instead. *A cold morning* might become *breath in the air*. You will not swap them all, but each swap makes the scene easier to see. Save a version called *Song 5, bars 1 to 8*.
+"""
+
+[[exercise]]
+id = "detail-run"
+tempo = 95
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s s s s s e e q | s s s s s s s s e e q" }

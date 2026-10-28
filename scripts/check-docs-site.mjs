@@ -40,7 +40,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ROOT } from './lib/files.mjs';
+import { ROOT, committableFiles } from './lib/files.mjs';
 import {
   HYGIENE_ROOT_FILES,
   controlCharacters,
@@ -506,23 +506,16 @@ const PUBLISHED_ON_PURPOSE = [
   /^docs\/shots\.config\.ts$/,
 ];
 
-const listed = (args) =>
-  spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' })
-    .stdout?.split('\n')
-    .map((line) => line.trim().replace(/\\/g, '/'))
-    .filter((line) => line !== '') ?? [];
-
-const wouldPublish = [
-  ...listed(['ls-files', '--', 'docs']),
-  ...listed(['ls-files', '--others', '--exclude-standard', '--', 'docs']),
-];
+let wouldPublish = [];
+try {
+  wouldPublish = committableFiles(ROOT, ['docs']);
+} catch {
+  // ⚠ A git that cannot answer lists nothing, and the line below says so.
+}
 if (wouldPublish.length === 0) {
   fail('⛔ this check listed no files under docs/ at all — it is not reading the repository');
 } else {
   for (const path of wouldPublish) {
-    // ⚠ A file deleted from the working tree but still in the index is not
-    // published by the next commit that records the deletion.
-    if (!existsSync(join(ROOT, path))) continue;
     if (PUBLISHED_ON_PURPOSE.some((shape) => shape.test(path))) continue;
     fail(
       `⛔⛔ ${path} is not part of the site and would be served at ` +

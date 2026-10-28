@@ -1,0 +1,71 @@
+day = 3
+title = "Stress on the beat"
+minutes = 30
+gate = "set-lines"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pair of old trainers. Where have they been, what do they smell of, how do they feel at the end of a long day?"
+targets = ["timer", "words:110"]
+
+[[step]]
+kind = "read"
+text = """
+Music has stresses too. In a bar of four, beat one is the strongest, beat three the next, beats two and four are weaker, and the halfway points between the beats are weakest of all. A long note feels strong, and so does a note that comes straight after a rest, or one that arrives just ahead of the beat (an **anticipation**).
+
+The rule of thumb: a stressed syllable belongs on a strong spot, and an unstressed one on a weak spot. When words and music disagree, the word bends — sung the wrong way, ba-NA-na turns into BA-na-na, and the listener stumbles.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "strong-beats"
+text = "Two bars of four, with beats one and three leaned on."
+
+[[step]]
+kind = "free"
+exercise = "strong-beats"
+seconds = 60
+text = "Over the loop, say Day 2's line, *I left the keys beside the door*, with *I* on beat one. Then start it a beat early, so *left* lands on beat one. Which one sounds like speech?"
+
+[[step]]
+kind = "read"
+text = """
+Today you meet the **lyric lane**. Under the Melody row of the Song view, each syllable you type sits under its note, with the stressed ones marked. You type in the words box: a line for each bar, `-` between the syllables of a word (*win-dow*), and `_` to hold a syllable over one more note (*home_*). A bar with no words is an empty line.
+
+Beside each line is the **rhythm counter**. *Fits* means a syllable for every note. *Long by 2* means two syllables have no note to be sung on. *3 notes free* means the bar has notes to spare, which is allowed: they simply carry no words.
+"""
+
+[[step]]
+kind = "make"
+id = "set-lines"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 3, song = true }
+text = "Type these three lines under the first three bars of the first Verse: *rain on the glass* / *the kettle's gone cold* / *nobody calls*. Play it, then fix what the check finds by holding a syllable with `_`, moving a note in the part editor, or changing the order of the words."
+targets = ["lines:verse:3", "fits", "stress:70"]
+
+[[step]]
+kind = "read"
+text = """
+Press Check and you'll see at most three notes at a time, each saying what it found and where: *bar 2, beat 3: "the" on a long note*. The check describes; it never decides whether a line is good. If you break something on purpose — a stress you want to sound odd — mark it intended and it stops counting.
+"""
+
+[[step]]
+kind = "make"
+id = "own-line"
+tool = "lyrics"
+text = "Add a fourth line of your own, made from today's object writing, under the Verse's fourth bar, with its stressed syllables on strong spots."
+targets = ["lines:verse:4", "fits", "stress:70"]
+
+[[step]]
+kind = "read"
+text = "Play the four lines once more and listen only to the stresses. Tomorrow: what the number of lines in a section does to the way it feels."
+
+[[exercise]]
+id = "strong-beats"
+tempo = 80
+meter = [4, 4]
+right = "C4 q >, C4 q, C4 q >, C4 q | C4 q >, C4 q, C4 q >, C4 q"
+check = { window = 150 }

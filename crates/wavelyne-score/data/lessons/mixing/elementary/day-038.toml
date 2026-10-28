@@ -1,0 +1,39 @@
+day = 38
+title = "Compression moves the balance"
+minutes = 25
+gate = "after-comp"
+
+[[step]]
+kind = "read"
+text = """
+Just as panning changed the balance, so does compression. A compressed part is steadier, so it can often sit a little lower and still be heard all the way through. Its loudest moments no longer decide where its fader goes.
+
+So the loop of mixing gains another stage: balance, pan, EQ, compress, and balance again. Today you build a balance, compress the melody and the bass, and then notice how differently the faders want to sit.
+"""
+
+[[step]]
+kind = "make"
+id = "before-comp"
+tool = "mixer"
+text = "Balance, pan and clear the low end, with every compressor off. Note each fader's position."
+start = { style = "country-pop", seed = 38, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "after-comp"
+tool = "mixer"
+text = "Compress the melody and the bass, matching Makeup, then rebalance every fader by ear. The melody leads by at least 2 LU and the print peaks at −6 dBFS or under."
+start = { style = "country-pop", seed = 38, bars = 8 }
+targets = ["comp:melody", "comp:bass", "lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "fader-diff"
+tool = "notebook"
+text = "Write which faders moved after compression, which way, and by about how much."
+targets = ["words:12"]

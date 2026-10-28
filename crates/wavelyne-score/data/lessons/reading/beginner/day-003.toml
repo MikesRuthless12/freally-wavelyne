@@ -1,0 +1,92 @@
+day = 3
+title = "Long and short"
+minutes = 25
+gate = "beat-tune"
+
+[[step]]
+kind = "review"
+item = "day-002/step-tune"
+text = "Warm up: the stepping tune with its two repeats."
+
+[[step]]
+kind = "read"
+text = """
+Music has a **beat**: a steady pulse underneath it, like footsteps. Some notes last one beat. Others are held for two.
+
+Today you'll hear the difference and play it first. Then you'll see how the page shows it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "beat-tune"
+memory = true
+text = "Listen and count along quietly: one, two, three, four. Which notes are held longer?"
+
+[[step]]
+kind = "try"
+exercise = "beat-tune"
+memory = true
+text = "Play it back by ear, starting on E. Hold each long note until the next one is due."
+
+[[step]]
+kind = "read"
+text = """
+Here is how the page shows length. A **quarter note** has a filled-in head and a stem: one beat. A **half note** has an open, hollow head and a stem: two beats.
+
+The beats are gathered into **bars**, divided by upright **bar lines**. The two numbers at the very start, 4 over 4, are the **time signature**: four beats in every bar. Count "one, two, three, four" and begin again at each bar line.
+"""
+
+[[step]]
+kind = "try"
+exercise = "beat-rhythm"
+text = "Just the rhythm, on Middle C. Count aloud: one beat for each filled note, two for each open one."
+
+[[step]]
+kind = "watch"
+exercise = "beat-tune"
+text = "The tune again, now with the music: see how the long notes have open heads."
+
+[[step]]
+kind = "timed"
+exercise = "beat-tune"
+text = "Now play it in time with the click. Hold each half note right up to the next beat."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back a few times and let your arms hang."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: in your look, find the long notes. Then play at the click's pace and keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "A second fresh line. Let the long notes sound for their full two beats."
+
+[[exercise]]
+id = "beat-tune"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, E4 h 3 | F4 q 4, E4 q 3, D4 h 2 | E4 q 3, F4 q 4, G4 h 5 | F4 q 4, D4 q 2, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "beat-rhythm"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q h | q q h | h q q | h h" }
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 31 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 56
+sight = { seed = 32 }
+check = { notes = 0.8, window = 150 }

@@ -1,0 +1,37 @@
+day = 296
+title = "A lead sheet in six"
+minutes = 25
+gate = "ships-lead"
+
+[[step]]
+kind = "review"
+item = "day-295/manger-lead"
+text = "Warm up: Away in a Manger."
+
+[[step]]
+kind = "read"
+text = "In 6/8, a left hand from symbols: the root on beat one (the first eighth) and the rest of the chord on beat four. I Saw Three Ships, from its lead sheet."
+
+[[step]]
+kind = "try"
+exercise = "ships-lead"
+text = "From the lead sheet, a 6/8 left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ships-lead"
+text = "In time."
+
+[[exercise]]
+id = "ships-lead"
+tempo = 100
+classic = "i-saw-three-ships"
+bars = [1, 9]
+hands = "both"
+lead = true
+pattern = "sixeight"
+check = { window = 80, spread = 50 }

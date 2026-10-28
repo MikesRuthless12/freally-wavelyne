@@ -1,0 +1,81 @@
+day = 701
+title = "Across the beat"
+minutes = 25
+gate = "sync701-tune"
+
+[[step]]
+kind = "review"
+item = "day-212/sync-rhythm"
+text = "Warm up: short–long–short, on one key, the way it all began."
+
+[[step]]
+kind = "read"
+text = """
+**Syncopation** puts a strong note where you don't expect it: off the beat. You met its simplest form long ago. For the next few weeks it grows up.
+
+Printed music often writes a syncopation as two notes joined by a **tie** that crosses a beat — an eighth on the "and", tied to an eighth on the next beat. You play it once and hold it through. The tie is there so you can *see* where the beat falls underneath: the beat keeps going even while your finger stays still.
+
+Count in eighths out loud — "one and two and three and four and" — and feel the beat you hold through. The note leans; the beat stays steady.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sync701-count"
+text = "One key and three bars of ties across the beat. Watch the finger stay down while the beat goes past."
+
+[[step]]
+kind = "try"
+exercise = "sync701-count"
+text = "Count out loud and play. Hold each tied note right through the next beat."
+
+[[step]]
+kind = "timed"
+exercise = "sync701-count"
+text = "With the click. The click lands while your finger holds — let it."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your hands out, and clap the rhythm once while you count."
+
+[[step]]
+kind = "watch"
+exercise = "sync701-tune"
+text = "A short tune in A major built on the same ties."
+
+[[step]]
+kind = "try"
+exercise = "sync701-tune"
+text = "The tune over its chords. Keep the left hand's chords exactly on the beat."
+
+[[step]]
+kind = "timed"
+exercise = "sync701-tune"
+text = "In time, up the ladder. Listen for the tied notes leaning against the steady chords."
+
+[[step]]
+kind = "perform"
+exercise = "read701"
+text = "Sight-reading: eight bars in E major. Keep going, whatever happens."
+
+[[exercise]]
+id = "sync701-count"
+tempo = 72
+meter = [4, 4]
+right = "C5 q, C5 e, C5 e ~, C5 e, C5 e, C5 q | C5 e, C5 e ~, C5 e, C5 e, C5 h | C5 q, C5 e, C5 e ~, C5 e, C5 e ~, C5 e, C5 e | C5 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "sync701-tune"
+tempo = 76
+meter = [4, 4]
+ladder = { from = 60, to = 80, step = 4 }
+chords = { key = "A", progression = "I V7 I V7-I", hand = "left", pattern = "blocked" }
+right = "C#5 q 3, B4 e 2, A4 e 1 ~, A4 e 1, B4 e 2, C#5 q 3 | D5 q 4, C#5 e 3, B4 e 2 ~, B4 h 2 | C#5 e 3, D5 e 4, E5 e 5 ~, E5 e 5, D5 e 4, C#5 e 3, B4 q 2 | B4 e 2, A4 e 1 ~, A4 h. 1"
+check = { window = 70, balance = 8 }
+
+[[exercise]]
+id = "read701"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 7011 }
+check = { window = 90 }

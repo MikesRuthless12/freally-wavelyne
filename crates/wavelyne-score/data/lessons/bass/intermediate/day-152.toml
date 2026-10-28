@@ -1,0 +1,80 @@
+day = 152
+title = "Slap: thumb lines and muting"
+minutes = 25
+gate = "thumb-groove"
+
+[[step]]
+kind = "review"
+item = "day-151/thumb-roots"
+text = "Warm up: slapped roots on E and A."
+
+[[step]]
+kind = "read"
+text = """
+The thumb can play whole lines on the E and A strings. Today, a riff in **E minor** from the open position: E, G, A, B and C, all slapped. Between the strings the thumb simply moves a little toward the floor, striking the A string the same way it strikes the E.
+
+**Muting** matters even more than in fingerstyle. After each slap, the thumb's bounce leaves the string free to ring, and its neighbours too. The fretting hand's fingers lie across the strings it isn't fretting; the slapping hand's palm can rest lightly on the strings below the one it plays.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-fretted"
+view = "front"
+text = "An E minor riff, all thumb."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-fretted"
+text = "In time. Only the note you slap should ring."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your slapping forearm."
+
+[[step]]
+kind = "read"
+text = """
+Now a groove with **rests**: in slap, the silences make the funk. Each bar: the root, a rest, two roots, a rest, the root, then two notes leading on. **E, A, D, E**, twice. At each rest, both hands mute at once.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-groove"
+view = "front"
+text = "The thumb groove with its rests."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-groove"
+text = "One take, the rests silent."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 152: thumb lines and muting. Tomorrow, the other half of slap: the **pop**.
+"""
+
+[[exercise]]
+id = "thumb-fretted"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:0 e T, 4:0 e T, 4:3 e T, 4:0 e T, 3:0 e T, 4:0 e T, 3:2 e T, 4:3 e T | 4:0 e T, 4:0 e T, 4:3 e T, 4:0 e T, 3:0 e T, 3:2 e T, 3:3 e T, 3:2 e T | 4:0 e T, 4:0 e T, 4:3 e T, 4:0 e T, 3:0 e T, 4:0 e T, 3:2 e T, 4:3 e T | 4:0 e T, 4:0 e T, 4:3 e T, 4:0 e T, 3:0 e T, 3:2 e T, 3:3 e T, 3:2 e T | 4:0 w T"
+check = { window = 100 }
+
+[[exercise]]
+id = "thumb-groove"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:0 e T, r e, 4:0 e T, 4:0 e T, r e, 4:0 e T, 4:3 e T, 4:5 e T | 3:0 e T, r e, 3:0 e T, 3:0 e T, r e, 3:0 e T, 3:3 e T, 3:5 e T | 3:5 e T, r e, 3:5 e T, 3:5 e T, r e, 3:5 e T, 3:8 e T, 3:7 e T | 4:0 e T, r e, 4:0 e T, 4:0 e T, r e, 4:0 e T, 4:2 e T, 4:3 e T | 4:0 e T, r e, 4:0 e T, 4:0 e T, r e, 4:0 e T, 4:3 e T, 4:5 e T | 3:0 e T, r e, 3:0 e T, 3:0 e T, r e, 3:0 e T, 3:3 e T, 3:5 e T | 3:5 e T, r e, 3:5 e T, 3:5 e T, r e, 3:5 e T, 3:8 e T, 3:7 e T | 4:0 e T, r e, 4:0 e T, 4:0 e T, r e, 4:0 e T, 4:2 e T, 4:3 e T | 4:0 w T"
+check = { window = 100 }

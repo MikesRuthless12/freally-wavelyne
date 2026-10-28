@@ -1,0 +1,82 @@
+day = 65
+title = "G sharp in A minor"
+minutes = 25
+gate = "g-sharp-read"
+
+[[step]]
+kind = "review"
+item = "day-064/high-read"
+text = "Warm up: high on the treble staff."
+
+[[step]]
+kind = "read"
+text = """
+Minor keys borrow a note to make their way home stronger. Listen for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "harmonic-a"
+memory = true
+text = "The scale of A minor, with one note raised near the top. Hear how hard it pulls up to A."
+
+[[step]]
+kind = "read"
+text = """
+That note is **G sharp**. In A minor, G♯ is so common that it's almost part of the key — yet it never goes in the key signature. It's written as an accidental, every time.
+
+So in A minor, expect to see a ♯ before G, especially just before the music returns home to A. The scale with G♯ is called the **harmonic minor**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "harmonic-a"
+text = "The harmonic minor scale of A, right hand. The step from F to G♯ is wider than usual — it sounds almost exotic."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "g-sharp-read"
+text = "A piece in A minor with G♯ in both hands. In your look, find every sharp."
+
+[[step]]
+kind = "timed"
+exercise = "g-sharp-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "harmonic-a"
+tempo = 66
+scale = { key = "A", mode = "harmonic-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "g-sharp-read"
+tempo = 72
+meter = [3, 4]
+right = "A4 q 2, C5 q 3, E5 q 5 | D5 q 4, C5 q 3, B4 q 2 | C5 q 3, B4 q 2, A4 q 1 | G#4 h 1, B4 q 3 | A4 q 2, C5 q 3, B4 q 2 | E5 h 5, D5 q 4 | C5 q 3, B4 q 2, G#4 q 1 | A4 h. 2"
+left = "A2 h. 5 | E2+B2 h. 5+1 | A2+E3 h. 5+1 | E2+G#2 h. 5+3 | A2+C3 h. 5+3 | C3+E3 h. 3+1 | E2+G#2 h. 5+3 | A2 h. 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 651 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 652 }
+check = { notes = 0.85, window = 100 }

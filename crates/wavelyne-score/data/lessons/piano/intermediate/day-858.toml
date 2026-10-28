@@ -1,0 +1,76 @@
+day = 858
+title = "Lantern Song, bars 5–8"
+minutes = 25
+gate = "lan-858"
+
+[[step]]
+kind = "review"
+item = "day-857/bb7-857"
+text = "Warm up: B flat 7, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Bars 5 to 8 begin like the opening, then climb: C minor in bar 6, F7 in bar 7, and a half-way rest on B flat in bar 8. The highest notes of the tune so far are in bars 6 and 7.
+
+Let the phrase grow towards them and fall away into bar 8, like a sentence that rises to its important word. Keep the left hand quieter than the tune all the way.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lan-r-858"
+text = "Right hand, bars 5–8."
+
+[[step]]
+kind = "try"
+exercise = "lan-l-858"
+text = "Left hand, bars 5–8: in bar 7 the E flat is a stretch from F, so open the hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "lan-858"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "lan-858"
+text = "In time from ♩ = 52, growing towards bar 7."
+
+[[step]]
+kind = "timed"
+exercise = "csm-858"
+text = "C sharp harmonic minor, hands together, from ♩ = 92 towards 100."
+
+[[exercise]]
+id = "lan-r-858"
+tempo = 56
+meter = [4, 4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q"
+check = { window = 70, top = 10 }
+
+[[exercise]]
+id = "lan-l-858"
+tempo = 56
+meter = [4, 4]
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "lan-858"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "csm-858"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

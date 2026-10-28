@@ -1,0 +1,103 @@
+day = 48
+title = "Syncopated echoes"
+minutes = 20
+gate = "syncopated-echo"
+
+[[step]]
+kind = "review"
+item = "day-045/push-across-bar"
+text = "Warm up: the push, held over the bar line."
+
+[[step]]
+kind = "read"
+text = """
+Call and response with off-beats. As you listen, find the first note that doesn't land on a number. That's where the syncopation begins, and once you know where it is, the rest of the bar falls into place.
+
+Counting in your head while the stage plays is the whole trick. Without a count, an off-beat just sounds "early"; with one, you hear exactly which "and" it is.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-off-a"
+memory = true
+text = "Listen: where does the long note start?"
+
+[[step]]
+kind = "timed"
+exercise = "echo-off-a"
+memory = true
+text = "Play it back, the long note held over the beat."
+
+[[step]]
+kind = "watch"
+exercise = "echo-off-b"
+memory = true
+text = "Listen for the silences on the beat."
+
+[[step]]
+kind = "timed"
+exercise = "echo-off-b"
+memory = true
+text = "Your answer: two off-beats, then home on beat three."
+
+[[step]]
+kind = "watch"
+exercise = "echo-off-c"
+memory = true
+text = "This one starts on the beat and leans off it in the middle."
+
+[[step]]
+kind = "timed"
+exercise = "echo-off-c"
+memory = true
+text = "Play it back with the count going in your head."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths and listen to the room."
+
+[[step]]
+kind = "watch"
+exercise = "syncopated-echo"
+memory = true
+text = "Two bars with a push over the bar line. Listen for the beat one that goes by in silence."
+
+[[step]]
+kind = "timed"
+exercise = "syncopated-echo"
+memory = true
+text = "Both bars back from memory, the push held over the bar line."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Make up a one-bar rhythm with at least one off-beat in it, and play it four times in a row, counting aloud."
+
+[[exercise]]
+id = "echo-off-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e q e q q" }
+
+[[exercise]]
+id = "echo-off-b"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "re e re e h" }
+
+[[exercise]]
+id = "echo-off-c"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e q e q" }
+
+[[exercise]]
+id = "syncopated-echo"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 q, C4 q, C4 e, C4 e ~ | C4 q, C4 e, C4 q, C4 e, C4 q"
+check = { held = 0.8 }

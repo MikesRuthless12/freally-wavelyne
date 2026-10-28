@@ -1,0 +1,49 @@
+day = 230
+title = "God Rest Ye with both hands"
+minutes = 25
+gate = "godrest"
+
+[[step]]
+kind = "review"
+item = "day-229/godrest-rh"
+text = "Warm up: the carol's tune."
+
+[[step]]
+kind = "read"
+text = "The left hand has many bars with two chords — change exactly on beat three. Look ahead: the chord names are printed above the staff."
+
+[[step]]
+kind = "try"
+exercise = "godrest-lh"
+text = "The left hand alone."
+
+[[step]]
+kind = "try"
+exercise = "godrest"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "godrest"
+text = "On the ladder."
+
+[[exercise]]
+id = "godrest-lh"
+tempo = 92
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 20]
+hands = "left"
+check = { window = 80, spread = 40 }
+
+[[exercise]]
+id = "godrest"
+tempo = 92
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 20]
+hands = "both"
+ladder = { from = 84, to = 108, step = 6 }
+check = { window = 80, balance = 10 }

@@ -1,0 +1,46 @@
+day = 109
+title = "The register map"
+minutes = 25
+gate = "overlap"
+
+[[step]]
+kind = "read"
+text = """
+A **register map** is a picture of one section from top to bottom: each part's lowest and highest note, written as a range. Two ranges that overlap a lot are two parts fighting for the same space.
+
+Rock is crowded in the middle: guitars, the voice and the lead fills all live there. A map shows you where.
+"""
+
+[[step]]
+kind = "make"
+id = "map"
+tool = "notebook"
+text = "Carry on with your rock song: open each of the first hook's clips in the part editor and write one line per part with its lowest and highest note, such as 'Chords — G3 to D5'."
+minutes = 8
+targets = ["items:5"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and rest your eyes."
+
+[[step]]
+kind = "read"
+text = """
+Look at the map for the biggest overlap. The usual fix is an octave: move the less important part up or down until its range sits beside the other's rather than on top of it. The melody keeps its place; the others move around it.
+"""
+
+[[step]]
+kind = "make"
+id = "overlap"
+tool = "song"
+text = "Fix the biggest overlap in the hook by moving one part an octave, keeping the hook's melody where it is. Check looks for the song's highest melody note in a hook."
+start = { style = "rock", seed = 106, song = true }
+minutes = 8
+targets = ["peak:hook"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Register map'. One line: which part moved, and by how much?"
+targets = ["items:1"]

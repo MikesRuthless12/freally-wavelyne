@@ -1,0 +1,46 @@
+day = 245
+title = "Review: wide hands"
+minutes = 25
+review = true
+gate = "loch-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. Contrary motion over two octaves, the chromatic scale from D, and Loch Lomond."
+
+[[step]]
+kind = "review"
+item = "day-239/c-contrary-two-ladder"
+text = "Contrary motion."
+
+[[step]]
+kind = "review"
+item = "day-240/chromatic-d-lh"
+text = "The chromatic scale from D, left hand."
+
+[[step]]
+kind = "review"
+item = "day-231/godrest-review"
+text = "God Rest Ye."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "loch-review"
+text = "Perform Loch Lomond."
+
+[[exercise]]
+id = "loch-review"
+tempo = 84
+classic = "the-bonnie-banks-o-loch-lomond"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

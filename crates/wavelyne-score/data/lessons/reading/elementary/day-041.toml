@@ -1,0 +1,83 @@
+day = 41
+title = "Middle C position"
+minutes = 25
+gate = "middle-c-both"
+
+[[step]]
+kind = "review"
+item = "day-040/ledger-drill-left"
+text = "Warm up: notes above the bass staff, left hand."
+
+[[step]]
+kind = "read"
+text = """
+A position where both thumbs share one key: **Middle C position**. The right hand covers C, D, E, F, G as before. The left hand moves up so its thumb is on Middle C too, with fingers 2 to 5 on B, A, G and F.
+
+On the bass staff the left hand now reads the top: F on line 4 — your old landmark — G in the top space, A on the top line, B just above, and C on its ledger line. A tune can pass from hand to hand right through the middle.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "middle-c-piece"
+view = "top"
+text = "Watch the tune pass through Middle C from one hand to the other."
+
+[[step]]
+kind = "try"
+exercise = "middle-c-piece"
+text = "Your turn. Both thumbs hover over Middle C; the staff tells you whose turn it is."
+
+[[step]]
+kind = "timed"
+exercise = "middle-c-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Rest both hands in your lap for a few breaths."
+
+[[step]]
+kind = "try"
+exercise = "middle-c-both"
+text = "Now both hands together in Middle C position. Read in columns, beat by beat."
+
+[[step]]
+kind = "timed"
+exercise = "middle-c-both"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in F. Key first, then the rest of the look."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another, eyes ahead."
+
+[[exercise]]
+id = "middle-c-piece"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 h 5, E4 h 3 | r w | r w | E4 q 3, D4 q 2, C4 q 1, D4 q 2 | E4 w 3 | r w | C4 w 1"
+left = "r w | r w | C4 q 1, B3 q 2, A3 q 3, G3 q 4 | F3 h 5, A3 h 3 | r w | r w | A3 q 3, G3 q 4, A3 q 3, B3 q 2 | r w"
+
+[[exercise]]
+id = "middle-c-both"
+tempo = 63
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 h 5 | E4 q 3, D4 q 2, C4 h 1 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | E4 w 3"
+left = "C4 h 1, A3 h 3 | G3 h 4, A3 h 3 | B3 h 2, G3 h 4 | C4 w 1"
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 411 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 412 }
+check = { notes = 0.85, window = 120 }

@@ -1,0 +1,41 @@
+day = 215
+title = "Reading syncopation"
+minutes = 25
+gate = "sight-sync"
+
+[[step]]
+kind = "review"
+item = "day-214/offbeat-ladder"
+text = "Warm up: Offbeat."
+
+[[step]]
+kind = "read"
+text = "Sight-reading with syncopation. In your look first, find each note that starts on an \"and\" and tap the bar before you play it."
+
+[[step]]
+kind = "try"
+exercise = "sight-sync"
+text = "Four bars, right hand, in F, with syncopation."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-sync-both"
+text = "A performance take: four bars, both hands."
+
+[[exercise]]
+id = "sight-sync"
+tempo = 60
+meter = [4, 4]
+read = { hand = "right", position = "F", bars = 4, lengths = ["q", "e", "h"], syncopation = true, seed = 2151 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-sync-both"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "C", bars = 4, lengths = ["q", "h", "e"], seed = 2152 }
+check = { window = 100 }

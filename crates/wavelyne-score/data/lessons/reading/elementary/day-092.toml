@@ -1,0 +1,98 @@
+day = 92
+title = "Two sharps: D major"
+minutes = 25
+gate = "d-read"
+
+[[step]]
+kind = "review"
+item = "day-046/g-scale"
+text = "Warm up: the scale of G, one sharp."
+
+[[step]]
+kind = "read"
+text = """
+A key with two sharps. Listen to its scale first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-scale"
+memory = true
+text = "The scale of D major. Two black keys: one early on, one near the top."
+
+[[step]]
+kind = "read"
+text = """
+**D major** has two sharps, **F♯** and **C♯**. Its key signature puts F♯ first, on the top line of the treble staff, then C♯ in the third space; on the bass staff, F♯ on line 4 and C♯ in space 2.
+
+Sharps, like flats, always come in the same order: F, C, G, D … One sharp is G major; two is D major. And a handy rule: the last sharp is one step below the home note — C♯, so home is D.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-scale"
+text = "The scale of D, right hand, from the D just above Middle C. Third finger on F♯."
+
+[[step]]
+kind = "try"
+exercise = "d-five-lh"
+text = "The left hand in D position: little finger on D, the bass staff's middle line. Its third note is F♯."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "d-read"
+text = "Both hands in D position, six bars. The look first: two sharps, both staves."
+
+[[step]]
+kind = "timed"
+exercise = "d-read"
+text = "In time."
+
+[[step]]
+kind = "read"
+text = """
+The sight-reading moves to D now: both hands, six bars — and each line starts with a printed dynamic. Find it in your look.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Key, time, places, shape, length — and the dynamic. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another in D."
+
+[[exercise]]
+id = "d-scale"
+tempo = 66
+scale = { key = "D", mode = "major", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "d-five-lh"
+tempo = 66
+five = { key = "D", mode = "major", hand = "left", pattern = "up-down" }
+
+[[exercise]]
+id = "d-read"
+tempo = 72
+meter = [4, 4]
+right = "D4 q 1, F#4 q 3, A4 q 5, F#4 q 3 | G4 q 4, E4 e 2, F#4 e 3, G4 h 4 | A4 q 5, G4 q 4, F#4 q 3, E4 q 2 | F#4 h 3, D4 h 1 | E4 q 2, F#4 e 3, G4 e 4, A4 q 5, E4 q 2 | D4 w 1"
+left = "D3 w 5 | E3 h 4, A3 h 1 | F#3 h 3, G3 h 2 | A3 h 1, D3 h 5 | G3 h 2, A3 h 1 | D3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 921 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 922 }
+check = { notes = 0.85, window = 100 }

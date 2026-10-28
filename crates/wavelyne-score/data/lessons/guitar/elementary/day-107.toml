@@ -1,0 +1,79 @@
+day = 107
+title = "Pull-offs down the box"
+minutes = 25
+gate = "pull-lick"
+
+[[step]]
+kind = "review"
+item = "day-106/box-hammers"
+text = "Warm up: hammer-ons up the box."
+
+[[step]]
+kind = "read"
+text = """
+Now come down the box with **pull-offs**. On each string, put both fingers down, the index at the fifth fret and the ring or little finger above it, pick the higher note and pull off to the lower one. Then the next string down.
+
+Coming down is harder than going up, for one reason: each new string needs **both** fingers in place **before** you pick. Set them while the last pull-off is still ringing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "box-pulls"
+view = "side"
+text = "Down the box in eighths: pick the higher note, pull off to the fifth fret, every string."
+
+[[step]]
+kind = "try"
+exercise = "box-pulls"
+text = "Your turn. Both fingers down before each pick."
+
+[[step]]
+kind = "timed"
+exercise = "box-pulls"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down. Spread your fingers wide, then make a loose fist, a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now a lick of pull-offs: a falling phrase from string 1 that lands on string 3, answered by one from string 2 that lands on the A on string 4; then a longer run down, and a last pull-off on string 5 before the A rings out. The held notes at the end of each phrase are as important as the fast ones: let them ring their full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "pull-lick"
+text = "The pull-off lick, four bars."
+
+[[step]]
+kind = "perform"
+exercise = "pull-lick"
+text = "One take, every pulled note clear."
+
+[[step]]
+kind = "read"
+text = """
+That's the box with pull-offs. Tomorrow all three moves meet in a blues lick.
+"""
+
+[[exercise]]
+id = "box-pulls"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "1:8 e 4, 1:5 e 1 P, 2:8 e 4, 2:5 e 1 P, 3:7 e 3, 3:5 e 1 P, 4:7 e 3, 4:5 e 1 P | 5:7 e 3, 5:5 e 1 P, 6:8 e 4, 6:5 e 1 P, 4:7 h 3 | 1:8 e 4, 1:5 e 1 P, 2:8 e 4, 2:5 e 1 P, 3:7 e 3, 3:5 e 1 P, 4:7 e 3, 4:5 e 1 P | 5:7 e 3, 5:5 e 1 P, 6:8 e 4, 6:5 e 1 P, 4:7 h 3"
+check = { window = 100 }
+
+[[exercise]]
+id = "pull-lick"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "1:8 e 4, 1:5 e 1 P, 2:8 e 4, 2:5 e 1 P, 3:7 h 3 | 2:8 e 4, 2:5 e 1 P, 3:7 e 3, 3:5 e 1 P, 4:7 h 3 | 1:8 e 4, 1:5 e 1 P, 2:8 e 4, 2:5 e 1 P, 3:7 e 3, 3:5 e 1 P, 4:7 q 3 | 5:7 e 3, 5:5 e 1 P, 4:7 h. 3"
+check = { window = 100 }

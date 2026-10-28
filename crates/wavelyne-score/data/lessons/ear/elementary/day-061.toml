@@ -1,0 +1,49 @@
+day = 61
+title = "Sharp sounds together"
+minutes = 20
+gate = "int-together-sharp"
+
+[[step]]
+kind = "review"
+item = "day-060/int-together-sweet"
+text = "Warm up: thirds and sixths, together."
+
+[[step]]
+kind = "read"
+text = """
+The last family together: seconds, sevenths and the tritone. These clash. The minor second and the major seventh bite hardest — a sharp, stinging sound. The major second and the minor seventh rub more gently, a soft buzz. The tritone sounds sour and unstable.
+
+As before, close or far apart is the first question: seconds are squeezed together; sevenths are spread almost an octave; the tritone sits in the middle. Then: biting or gentle?
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-together-sharp"
+memory = true
+text = "Listen to seconds, sevenths and tritones, together."
+
+[[step]]
+kind = "ask"
+exercise = "int-together-sharp"
+text = "Play the lit note, then both notes together."
+
+[[step]]
+kind = "break"
+text = "Rest your ears: a minute of quiet, eyes closed."
+
+[[step]]
+kind = "ask"
+exercise = "tune-am-two"
+text = "Two-bar tunes in A minor. The first note of each bar is lit."
+
+[[exercise]]
+id = "int-together-sharp"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 611, count = 8, intervals = ["M2", "m2", "M7", "m7", "TT"], direction = "together", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-am-two"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 612, count = 5, bars = 2, span = 5, lengths = ["q", "h"], key = "Am" }

@@ -1,0 +1,78 @@
+day = 402
+title = "Four to a beat"
+minutes = 25
+gate = "hummingbird"
+
+[[step]]
+kind = "review"
+item = "day-401/d-two-ht-q"
+text = "Warm up: D major, hands together, in quarter notes."
+
+[[step]]
+kind = "read"
+text = """
+A **sixteenth note** is half an eighth: four of them fill one beat. You have met them already, tucked inside ornaments and in Für Elise. From now on they run in long, even lines.
+
+Count them **"1 e and a, 2 e and a"** — the number on the beat, "and" halfway, "e" and "a" in between. Say it aloud with the click. The skill is keeping all four the same size: not three quick ones and a late fourth.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "count-s"
+text = "Listen: quarters, then eighths, then sixteenths, all over the same steady beat."
+
+[[step]]
+kind = "try"
+exercise = "count-s"
+text = "Tap it on one key, counting aloud."
+
+[[step]]
+kind = "timed"
+exercise = "count-s"
+text = "In time. Each group of four starts exactly on its click."
+
+[[step]]
+kind = "timed"
+exercise = "mixed-s"
+text = "Now sixteenths mixed with eighths. Keep counting \"1 e and a\" even where you don't play every syllable."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out. Quick notes come from loose hands."
+
+[[step]]
+kind = "watch"
+exercise = "hummingbird"
+text = "**Hummingbird**: four bars in C position. Watch how little the fingers move."
+
+[[step]]
+kind = "try"
+exercise = "hummingbird"
+text = "Your turn: fingertips close to the keys, every sixteenth the same size."
+
+[[step]]
+kind = "timed"
+exercise = "hummingbird"
+text = "In time, up the ladder. Stay on the step where the groups are still even."
+
+[[exercise]]
+id = "count-s"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q q q | e e e e e e e e | s s s s s s s s s s s s s s s s | s s s s s s s s q q" }
+check = { window = 80 }
+
+[[exercise]]
+id = "mixed-s"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e e s s s s q q | s s s s e e h | e s s e s s q q | s s e s s e h" }
+check = { window = 80 }
+
+[[exercise]]
+id = "hummingbird"
+tempo = 54
+meter = [4, 4]
+ladder = { from = 50, to = 66, step = 4 }
+right = "C4 q 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, E4 q 3, C4 q 1 | D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 q 2, G4 h 5 | E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3, C4 q 1 | D4 s 2, C4 s 1, D4 s 2, E4 s 3, C4 h. 1"
+check = { window = 80 }

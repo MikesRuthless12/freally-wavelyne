@@ -1,0 +1,46 @@
+day = 553
+title = "Review: hands together, slowly"
+minutes = 25
+review = true
+gate = "lake-1-4-ht"
+
+[[step]]
+kind = "read"
+text = "Review Day: three earlier items, then the first bars of Evening Lake with both hands — slowly, with the pedal."
+
+[[step]]
+kind = "review"
+item = "day-400/g2-elise"
+text = "Für Elise, from the Grade 2 checkpoint."
+
+[[step]]
+kind = "review"
+item = "day-551/lk551-a"
+text = "A major at the new tempo."
+
+[[step]]
+kind = "review"
+item = "day-552/lake-1-4-lh"
+text = "Evening Lake, left hand."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely for a few seconds."
+
+[[step]]
+kind = "try"
+exercise = "lake-1-4-ht"
+text = "Hands together, slowly: the melody on top, the chords soft beneath it."
+
+[[step]]
+kind = "perform"
+exercise = "lake-1-4-ht"
+text = "A take of bars 1–4, from start to finish."
+
+[[exercise]]
+id = "lake-1-4-ht"
+tempo = 54
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1"
+check = { window = 80, balance = 8, pedal = "legato" }

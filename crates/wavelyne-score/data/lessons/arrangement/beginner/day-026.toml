@@ -1,0 +1,46 @@
+day = 26
+title = "Beat first, or hook first"
+minutes = 25
+gate = "intro"
+
+[[step]]
+kind = "read"
+text = """
+Hip-hop intros have two habits. The first: four to eight bars of the beat before the voice, often with one part held back so the verse has something to bring. The second: open straight on the hook, so the listener hears the song's catch before anything else.
+
+An intro sets the head nodding. Then it gets out of the way.
+"""
+
+[[step]]
+kind = "make"
+id = "intro"
+tool = "song"
+text = "Carry on with your beat and make a four-bar intro with one part held back, such as the drums and chords without the bass, which arrives with verse 1. Check allows at most two parts in the intro, and wants more in verse 1."
+start = { style = "boom-bap", seed = 22, song = true }
+minutes = 8
+targets = ["intro:4", "parts:intro:2", "more-parts:verse:intro"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the screen."
+
+[[step]]
+kind = "make"
+id = "hook-first"
+tool = "song"
+text = "Save the song as 'Beat first'. Then move a hook to sit straight after the intro, so the song opens on its hook, and save it as 'Hook first'."
+minutes = 5
+targets = ["grade:chorusEarly"]
+
+[[step]]
+kind = "read"
+text = """
+Play the first thirty seconds of each. 'Beat first' lets the groove settle before the voice; 'Hook first' hands the listener the catch straight away. Keep whichever suits your beat, and move the hook back if you choose 'Beat first'.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which opening does your beat keep, and why?"
+targets = ["items:1"]

@@ -1,0 +1,55 @@
+day = 62
+title = "The words write the rhythm"
+minutes = 30
+gate = "speech-tune"
+
+[[step]]
+kind = "make"
+id = "read-aloud"
+tool = "notebook"
+text = "Read song 5's chorus aloud five times, some slower, some faster, until it sounds like talking. Write each line with its stressed syllables in capitals."
+minutes = 4
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+When the words come first, they already have a rhythm: the one you speak them in. Use it. Stressed syllables want strong beats or long notes; unstressed ones want short notes between. Say "I never meant to keep it" and the rhythm is nearly written for you.
+
+Vowels matter too. Long vowels — the ones in *day*, *home*, *slow*, *free* — can be held. Short ones — in *it*, *bed*, *cut* — want short notes; held, they sound strained.
+
+Today the stress target rises: 85 in every 100 stressed syllables on strong positions.
+"""
+
+[[step]]
+kind = "make"
+id = "speech-tune"
+tool = "lyrics"
+text = "Record song 5's chorus melody from the words: tap their spoken rhythm into the Hook's Melody cell first, then give the taps pitches — long vowels on long notes, the title's main stress on the strongest beat."
+minutes = 12
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["stress:85", "fits", "phrases:hook:4"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and hum the new tune once."
+
+[[step]]
+kind = "read"
+text = """
+Look along the lyric lane for short vowels sitting on long notes: *it*, *get*, *up* held for two beats. Either shorten the note, or find a word with a vowel that can carry it — *it* becomes *this*, *get* becomes *take*.
+"""
+
+[[step]]
+kind = "make"
+id = "vowels"
+tool = "lyrics"
+text = "Find each short vowel on a long note and change the note or the word."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 5 – chorus'. One line: the word you changed for its vowel, and what replaced it."
+targets = ["items:1"]

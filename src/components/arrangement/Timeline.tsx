@@ -1029,49 +1029,56 @@ export function Timeline() {
   // which tick.
 
   return (
-    <div
-      ref={box}
-      // ⚠ An id, because the scrollbar's `aria-controls` needs one to name
-      // the surface it moves. A screen reader that cannot connect the two reads
-      // a slider that scrolls nothing in particular.
-      id="wavelyne-arrangement-canvas"
-      className="wavelyne-arr-canvas"
-      data-testid="arrangement-canvas"
-      data-tool={tool}
-      tabIndex={0}
-      role="application"
-      aria-label={t('arrangement.canvas')}
-      data-hint={t('hints.arrangementCanvas')}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={(event) => {
-        // ⛔⛔ **A CANCELLED GESTURE IS ABANDONED, NOT COMMITTED** — IB2. ▶ This
-        // was `onPointerUp`, so a drag the operating system took away — a touch
-        // turning into a scroll, a window losing capture — moved, trimmed, cut
-        // or drew exactly as if the producer had let go there, and a cancelled
-        // press on empty ground located the playhead. ⚠ Nothing is sent: the
-        // gesture is dropped and the capture handed back.
-        setGesture({ kind: 'none' });
-        const element = event.currentTarget;
-        if (element.hasPointerCapture(event.pointerId)) {
-          element.releasePointerCapture(event.pointerId);
-        }
-      }}
-      onPointerLeave={(event) => {
-        // ⚠ **Or the bracket outlives the clip it was about.** A pointer that
-        // leaves the surface mid-hover would otherwise leave `data-edge` set,
-        // and the next pointer to arrive over a clip's body would show a trim
-        // cursor for the length of one move event.
-        delete event.currentTarget.dataset.edge;
-      }}
-      onWheel={onWheel}
-      onDoubleClick={onDoubleClick}
-      onContextMenu={onContextMenu}
-    >
-      <canvas ref={canvas} className="wavelyne-arr-surface" />
-      {/* ⛔ **TASK-099A.** It draws nothing until something is right-clicked. */}
+    <>
+      <div
+        ref={box}
+        // ⚠ An id, because the scrollbar's `aria-controls` needs one to name
+        // the surface it moves. A screen reader that cannot connect the two reads
+        // a slider that scrolls nothing in particular.
+        id="wavelyne-arrangement-canvas"
+        className="wavelyne-arr-canvas"
+        data-testid="arrangement-canvas"
+        data-tool={tool}
+        tabIndex={0}
+        role="application"
+        aria-label={t('arrangement.canvas')}
+        data-hint={t('hints.arrangementCanvas')}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={(event) => {
+          // ⛔⛔ **A CANCELLED GESTURE IS ABANDONED, NOT COMMITTED** — IB2. ▶ This
+          // was `onPointerUp`, so a drag the operating system took away — a touch
+          // turning into a scroll, a window losing capture — moved, trimmed, cut
+          // or drew exactly as if the producer had let go there, and a cancelled
+          // press on empty ground located the playhead. ⚠ Nothing is sent: the
+          // gesture is dropped and the capture handed back.
+          setGesture({ kind: 'none' });
+          const element = event.currentTarget;
+          if (element.hasPointerCapture(event.pointerId)) {
+            element.releasePointerCapture(event.pointerId);
+          }
+        }}
+        onPointerLeave={(event) => {
+          // ⚠ **Or the bracket outlives the clip it was about.** A pointer that
+          // leaves the surface mid-hover would otherwise leave `data-edge` set,
+          // and the next pointer to arrive over a clip's body would show a trim
+          // cursor for the length of one move event.
+          delete event.currentTarget.dataset.edge;
+        }}
+        onWheel={onWheel}
+        onDoubleClick={onDoubleClick}
+        onContextMenu={onContextMenu}
+      >
+        <canvas ref={canvas} className="wavelyne-arr-surface" />
+      </div>
+      {/* ⛔ **TASK-099A.** It draws nothing until something is right-clicked.
+       * ⛔⛔ **Beside the surface, never inside it** (2026-10-28). Inside, every
+       * press, double-click, wheel and move on the menu bubbled into the surface's
+       * own handlers: a mouse click on an entry was captured as a timeline gesture
+       * and chose nothing. It is `position: fixed`, so where it sits in the tree
+       * changes nothing on screen; `convertwiring.test.tsx` holds it. */}
       <ClipMenu target={clipMenu} onClose={closeClipMenu} />
-    </div>
+    </>
   );
 }

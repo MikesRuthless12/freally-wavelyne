@@ -1,0 +1,85 @@
+day = 991
+title = "Rotating everything"
+minutes = 25
+gate = "lig-x-991"
+
+[[step]]
+kind = "review"
+item = "day-990/pre-x-990"
+text = "Warm up: the Prelude, bars 11–13."
+
+[[step]]
+kind = "read"
+text = """
+Today technique and pieces take turns: a scale, a passage, a chord, a passage, a scale. Each change of task asks the mind to reset, and each reset makes the skill a little more your own.
+
+Keep each turn short, then move on.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "fs-991"
+text = "F sharp major, hands together."
+
+[[step]]
+kind = "try"
+exercise = "lig-x-991"
+text = "Lighthouse, bars 9–12."
+
+[[step]]
+kind = "timed"
+exercise = "dim-991"
+text = "The diminished seventh on C sharp, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "stu-x-991"
+text = "Study in B, bars 1–4."
+
+[[step]]
+kind = "timed"
+exercise = "ebm-991"
+text = "E flat harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "lig-x-991"
+text = "Lighthouse, bars 9–12, in time."
+
+[[exercise]]
+id = "fs-991"
+tempo = 92
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lig-x-991"
+tempo = 66
+meter = [4, 4]
+right = "E5 q. 3, D#5 e 2, C#5 q 1, E5 q 3 | D#5 h 2, B4 h 1 | G#5 q. 4, F#5 e 3, E5 q 2, B5 q 5 | C#6 h 5, A#5 q 4, E5 q 1"
+left = "C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2, C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | G2 e 5, C#3 e 2, E3 e 1, C#3 e 2, G2 e 5, C#3 e 2, E3 e 1, C#3 e 2"
+check = { window = 50, pedal = "legato" }
+
+[[exercise]]
+id = "dim-991"
+tempo = 84
+arpeggio = { key = "C#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "stu-x-991"
+tempo = 96
+meter = [4, 4]
+right = "B4 e 1, C#5 e 2, D#5 e 3, E5 e 1, F#5 e 2, G#5 e 3, A#5 e 4, B5 e 5 | G#5 e 4, E5 e 2, B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2 | A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, B5 e 5, F#5 e 3, D#5 e 2, B4 e 1, D#5 e 2"
+left = "B2 h, D#3 h | E3 h, G#2 h | F#2 h, A#2 h | B2 h, F#2 h"
+check = { window = 50 }
+
+[[exercise]]
+id = "ebm-991"
+tempo = 92
+scale = { key = "Eb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

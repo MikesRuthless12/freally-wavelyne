@@ -36,11 +36,10 @@ import type { Peaks } from '../bindings/Peaks';
 import type { ProjectSummary } from '../bindings/ProjectSummary';
 import type { RecentProjects } from '../bindings/RecentProjects';
 import type { RecoveryOffer } from '../bindings/RecoveryOffer';
-import type { Admitted } from '../bindings/Admitted';
 import type { SeamState } from '../bindings/SeamState';
-import { callBackendResult } from '../lib/backend';
-import { pumpOutbox, whenPeerEdits, whenProjectArrives } from './room';
+import { pumpOutbox } from './room';
 import { SNAP_MODES, type SnapMode } from '../lib/bars';
+import { coalesced } from '../lib/coalesced';
 
 // ── The project ─────────────────────────────────────────────────────────────
 
@@ -206,8 +205,8 @@ export function seamSerial(): number {
 /** ⚠ Tests only. */
 export function resetSeamForTest(): void {
   newest = NOTHING_YET;
-  following = null;
-  followAgain = false;
+  // ⚠ And the follow, or one a test left pending swallows the next test's.
+  followAll.reset();
 }
 
 /**
@@ -277,6 +276,11 @@ export function absorb(state: SeamState | undefined, local = true): void {
   // and a device panel read per fader move is the freeze of 2026-09-06. Undo,
   // redo and the arrangement's edits say so explicitly — see
   // [[projectMovedUnder]].
+  //
+  // ⚠ **And the clip window is not fetched here**, a peer's answer included
+  // (`/code-review`, 2026-10-28): a fader move moves the serial too, and a clip
+  // read per fader move is the cost the window exists to avoid. The room's
+  // doors in `arrangement.ts` fetch it after absorbing.
   if (!local) projectMovedUnder();
   useProject.setState({
     summary: state.summary,
@@ -325,10 +329,6 @@ export function absorb(state: SeamState | undefined, local = true): void {
  */
 const followers = new Set<() => Promise<void>>();
 
-/** The follow in flight, if one is, and whether another is owed after it. */
-let following: Promise<void> | null = null;
-let followAgain = false;
-
 /**
  * ⛔⛔ **REGISTERS SOMETHING THAT FOLLOWS THE PROJECT** — IT1, 2026-09-24.
  *
@@ -345,26 +345,24 @@ export function whenProjectMovesUnder(follow: () => Promise<void>): () => void {
   };
 }
 
+/** ⚠ Never rejects: `allSettled` folds every follower's failure into a value. */
+const followAll = coalesced(async () => {
+  await Promise.allSettled([...followers].map((follow) => follow()));
+});
+
 /**
  * ⛔ **The project changed by a path this window's editors did not take** — a
- * peer, an undo or redo, an open, an arrangement edit.
+ * peer, an undo or redo, an open, an arrangement edit. ⚠ Called by [[absorb]]
+ * for a peer's answer and by `arrangement.ts`'s `projectChanged` for this
+ * window's own; the room's answers and `projectChanged` both fetch the clip
+ * window as well.
  *
  * ⚠ **Coalesced**: one round of re-reads in flight at a time, and at most one
  * more owed after it — a burst of peer operations must not become a burst of
  * editor reads.
  */
 export function projectMovedUnder(): void {
-  if (following !== null) {
-    followAgain = true;
-    return;
-  }
-  following = (async () => {
-    do {
-      followAgain = false;
-      await Promise.allSettled([...followers].map((follow) => follow()));
-    } while (followAgain);
-    following = null;
-  })();
+  void followAll.run();
 }
 
 /**
@@ -406,57 +404,3 @@ function snapModeOf(token: unknown): SnapMode {
     ? (token as SnapMode)
     : 'adaptive';
 }
-
-/**
- * ⛔⛔ **A PROJECT ARRIVED FROM A PEER, AND THE WHOLE WINDOW REDRAWS** —
- * TASK-106A.
- *
- * ⚠ **`local: false`**, like an inbound operation: nothing of this machine's is
- * waiting to go out, so the outbox must not be pumped for it.
- */
-whenProjectArrives((state) => {
-  absorb(state, false);
-});
-
-/**
- * ⛔⛔ **A PEER'S OPERATION, APPLIED** — TASK-106.
- *
- * ⚠ **Registered rather than imported the other way**, so `state/room.ts` does
- * not have to know what a `SeamState` is and the two modules stay a straight
- * line instead of a cycle.
- *
- * ⛔ **The raw string is passed straight through.** Nothing on this side reads
- * an operation: `sync_admit` hands it to `wavelyne_project::sync`, which bounds it,
- * orders it against everything already applied, and keeps the peer's own author
- * id — which is what leaves it out of this producer's `Ctrl+Z`.
- *
- * ⛔⛔ **AND `from` GOES WITH IT** — TASK-112A. ▶ It is the peer id of the data
- * channel the bytes arrived on, which `Envelope::route` guarantees for a
- * non-relayable kind. ⚠ Rust binds it to the operation's declared `AuthorId`
- * first-writer-wins and refuses any later disagreement, which is what stops a
- * peer stamping a third party's author on an operation to write inside their
- * Takeover grant. **This side does not check anything** — a check here would be
- * a second, looser opinion than the one that is enforced.
- */
-whenPeerEdits(async (from, raw) => {
-  const answer = await callBackendResult<Admitted>('sync_admit', { raw, from });
-  // ⚠ The command itself could not be reached. Not the peer's doing.
-  if (answer.error !== undefined || answer.value === undefined) return null;
-
-  // ⛔⛔ **ONLY `refused` IS A STRIKE, AND THAT DISTINCTION IS THE WHOLE POINT
-  // OF THIS SHAPE.**
-  //
-  // ⚠ **This used to return every error**, and three of them disconnects a
-  // peer. ▶ But `ApplyError` is *this machine's own model saying no* — and
-  // until TASK-106A a joiner holds a different project, so **every** operation
-  // from them fails `NoSuchTarget`. The peer was dropped on their third edit,
-  // silently, and the roster just lost a member. `failed` is that case and it
-  // blames nobody.
-  if (answer.value.failed !== null) return null;
-  if (answer.value.refused !== null) return answer.value.refused;
-
-  // ⚠ **A missing state is not a failure.** A superseded operation is ordinary
-  // traffic: something newer had already written to one of its targets.
-  absorb(answer.value.state ?? undefined, false);
-  return null;
-});

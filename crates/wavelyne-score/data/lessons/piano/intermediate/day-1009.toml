@@ -1,0 +1,56 @@
+day = 1009
+title = "Ten chords, ten pedal changes"
+minutes = 25
+gate = "es-l2"
+
+[[step]]
+kind = "review"
+item = "day-1008/rev1008"
+text = "Warm up: bars 1–8 together."
+
+[[step]]
+kind = "read"
+text = """
+The left hand of bars 9–16 has ten chords in eight bars, so ten pedal changes. In bars 9 and 13 it moves halfway through the bar. In bars 10 and 14 the bass sits on B♭ while the chord above it is E♭ major — a chord that leans forward and wants to move on, which it does in the very next bar.
+
+The rule doesn't change: a new chord, a new pedal. Count the changes once in your head before you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "es-l2"
+view = "side"
+text = "Watch the foot: one change for every chord."
+
+[[step]]
+kind = "try"
+exercise = "es-l2"
+text = "Left hand, bars 9–16, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "es-l2"
+text = "In time, softly."
+
+[[step]]
+kind = "timed"
+exercise = "cm1009"
+text = "C minor, harmonic, two octaves hands together: E♭ major's relative minor."
+
+[[exercise]]
+id = "es-l2"
+tempo = 60
+meter = [4, 4]
+left = "Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, pedal = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "cm1009"
+tempo = 100
+ladder = { from = 88, to = 100, step = 4 }
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

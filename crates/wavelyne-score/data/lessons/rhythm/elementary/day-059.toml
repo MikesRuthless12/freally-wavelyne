@@ -1,0 +1,67 @@
+day = 59
+title = "Triplets with gaps"
+minutes = 25
+gate = "triplet-rests"
+
+[[step]]
+kind = "review"
+item = "day-058/twos-and-threes"
+text = "Warm up: twos and threes taking turns."
+
+[[step]]
+kind = "read"
+text = """
+A triplet can have a rest in it. Leave out the middle note and you have "one — let": exactly the long–short of swing, written out. Leave out the first note and the two notes come on "trip" and "let", just after the beat.
+
+Whichever note is missing, the count is the same. Say all three syllables, aloud or in your head, and press only on the ones that are written.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-gaps"
+slow = true
+text = "Triplets with their middle note left out. Listen: it sounds like swing."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-gaps"
+text = "Say “one-trip-let” and keep silent on every “trip”."
+
+[[step]]
+kind = "read"
+text = """
+In the longer exercise the gap moves: sometimes the middle, sometimes the first, sometimes the last note of the three is a rest. A rest at the start of a triplet is the hardest, because the beat has no note on it. Feel the beat land anyway, then play "trip-let".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-rests"
+text = "Eight bars of triplets with gaps in different places."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-rests"
+text = "With the click on every beat. Let the key rise for each rest so the gap is real."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back a few times, and sit down again."
+
+[[step]]
+kind = "perform"
+exercise = "triplet-rests"
+text = "One take without stopping, every gap in its place."
+
+[[exercise]]
+id = "triplet-gaps"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "t rt t t rt t t rt t t rt t | t rt t t rt t h | rt t t rt t t rt t t rt t t | w" }
+
+[[exercise]]
+id = "triplet-rests"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "t t t t rt t q q | rt t t q t rt t q | t t t rt t t h | q t rt t t t t q | rt t t rt t t t t t q | t rt t q t t t q | t t rt t t rt q q | w" }

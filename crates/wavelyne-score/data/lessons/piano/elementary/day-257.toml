@@ -1,0 +1,62 @@
+day = 257
+title = "Ears: major or minor chords"
+minutes = 25
+gate = "echo-chords"
+
+[[step]]
+kind = "review"
+item = "day-256/sight-d"
+text = "Warm up: sight-reading in D."
+
+[[step]]
+kind = "read"
+text = "Ears: chords. The stage plays a chord — major or minor — with the music hidden. Play it back. Then the stage plays a short tune ending on a chord: say to yourself whether the piece ended major or minor, and play the last chord back."
+
+[[step]]
+kind = "watch"
+exercise = "echo-chords"
+memory = true
+text = "Listen to the chords."
+
+[[step]]
+kind = "try"
+exercise = "echo-chords"
+memory = true
+text = "Play them back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "echo-ending"
+memory = true
+text = "A phrase: listen to how it ends."
+
+[[step]]
+kind = "try"
+exercise = "echo-ending-chord"
+memory = true
+text = "Play its last chord back."
+
+[[exercise]]
+id = "echo-chords"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | C4+Eb4+G4 w 1+3+5 | G4+B4+D5 w 1+3+5 | A4+C5+E5 w 1+3+5"
+check = { spread = 80 }
+
+[[exercise]]
+id = "echo-ending"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, C4 q 1, D4 q 2 | E4 q 3, F4 q 4, Eb4 h 3"
+left = "C3+G3 w 5+1 | G2+G3 h 5+1, C3+G3 h 5+1"
+
+[[exercise]]
+id = "echo-ending-chord"
+tempo = 66
+meter = [4, 4]
+right = "C4+Eb4+G4 w 1+3+5"
+check = { spread = 80 }

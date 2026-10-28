@@ -1,0 +1,64 @@
+day = 138
+title = "Garden Minuet: the second half"
+minutes = 25
+gate = "garden-b"
+
+[[step]]
+kind = "review"
+item = "day-137/garden-a"
+text = "Warm up: bars 1–8, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–16. The second half starts away from home — on the high D, over a D in the bass — and climbs back to G by bar 16. Bars 13 and 14 are the same as bars 1 and 2: you already know them.
+
+Learn the new bars, 9–12, hands separately first, then together.
+"""
+
+[[step]]
+kind = "try"
+exercise = "garden-b-rh"
+text = "Bars 9–16, right hand."
+
+[[step]]
+kind = "try"
+exercise = "garden-b-lh"
+text = "Bars 9–16, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "garden-b"
+text = "Bars 9–16, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "garden-b"
+text = "In time."
+
+[[exercise]]
+id = "garden-b-rh"
+tempo = 80
+meter = [3, 4]
+right = "D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "garden-b-lh"
+tempo = 80
+meter = [3, 4]
+left = "D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80, held = 0.85 }
+
+[[exercise]]
+id = "garden-b"
+tempo = 72
+ladder = { from = 66, to = 96, step = 6 }
+meter = [3, 4]
+right = "D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+left = "D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80, held = 0.85 }

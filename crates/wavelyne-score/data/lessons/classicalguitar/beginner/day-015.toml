@@ -1,0 +1,82 @@
+day = 15
+title = "The open G on the third string"
+minutes = 20
+gate = "g-b-c-read"
+
+[[step]]
+kind = "review"
+item = "day-014/lightly-row"
+text = "Warm up with Lightly Row."
+
+[[step]]
+kind = "read"
+text = """
+On Day 4 you played the open third string, **G**. Now you read it: it sits on the **second line** of the staff, two lines below the B. So the three open treble strings make a pattern on the staff: G on the second line, B on the middle line, E in the top space.
+
+The rest stroke on the G string comes to rest on the D string. Let the hand settle a touch toward the G, rather than reaching for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-tab"
+view = "front"
+text = "The open G with the second string's B, C and D."
+
+[[step]]
+kind = "try"
+exercise = "g-tab"
+text = "Now you, in Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "g-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake both hands out loosely from the wrists."
+
+[[step]]
+kind = "read"
+text = """
+Now read the G among the notes you know. The line skips: from G on the second line up to B or C, and back down. On the guitar a skip on the staff is often just a change of string: G to B is one open string to the next.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g-b-c-read"
+text = "Wait mode: read each note from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "g-b-c-read"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "g-b-c-read"
+text = "One take from start to finish, reading from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 15: reading the open G. Tomorrow its fretted neighbour, A, and an old French song.
+"""
+
+[[exercise]]
+id = "g-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "3:0 q 0 i, 2:0 q 0 m, 3:0 q 0 i, 2:1 q 1 m | 3:0 q 0 i, 2:3 q 3 m, 2:1 q 1 i, 2:0 q 0 m | 3:0 q 0 i, 3:0 q 0 m, 2:0 q 0 i, 2:0 q 0 m | 3:0 w 0 i"
+check = { window = 150 }
+
+[[exercise]]
+id = "g-b-c-read"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+right = "G3 q, B3 q, C4 q, B3 q | G3 q, B3 q, D4 h | C4 q, B3 q, G3 q, B3 q | C4 h, G3 h | G3 q, G3 q, B3 q, D4 q | E4 q, D4 q, C4 q, B3 q | G3 q, B3 q, C4 q, B3 q | G3 w"
+check = { window = 150 }

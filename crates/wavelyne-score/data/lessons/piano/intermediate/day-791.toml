@@ -1,0 +1,46 @@
+day = 791
+title = "Review: the sonatina's first steps"
+minutes = 25
+review = true
+gate = "kite791"
+
+[[step]]
+kind = "read"
+text = "Review Day: the week's scales and sevenths, the rag to keep it springy, and the sonatina's opening section as a first performance."
+
+[[step]]
+kind = "review"
+item = "day-789/sc789-a"
+text = "A major at ♩ = 92."
+
+[[step]]
+kind = "review"
+item = "day-783/d7-783-d"
+text = "The D seventh, right hand."
+
+[[step]]
+kind = "review"
+item = "day-790/kite790-rh"
+text = "The second subject, right hand."
+
+[[step]]
+kind = "review"
+item = "day-769/trio769-rag"
+text = "Tram Stop Rag."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "kite791"
+text = "Kite Sonatina, bars 1–8, hands together. The climb bold, the bass quiet."
+
+[[exercise]]
+id = "kite791"
+tempo = 66
+meter = [4, 4]
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | D5 e 5, B4 e 3, G#4 e 1, B4 e 3, D5 e 5, C#5 e 4, B4 e 3, A4 e 2 | G#4 e 1, A4 e 2, B4 e 3, G#4 e 1, A4 h 2"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1"
+check = { window = 55, balance = 8 }

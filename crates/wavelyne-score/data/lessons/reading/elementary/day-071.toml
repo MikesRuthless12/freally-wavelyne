@@ -1,0 +1,105 @@
+day = 71
+title = "Dotted quarters in three"
+minutes = 25
+gate = "dots-three"
+
+[[step]]
+kind = "review"
+item = "day-062/dotted-read"
+text = "Warm up: dotted quarters in A minor."
+
+[[step]]
+kind = "read"
+text = """
+In three, a dotted quarter can start on any beat. On beat one it fills "one — and", with the eighth on the "and" of two. On beat two it fills "two — and", and its eighth lands on the "and" of three, leading over the bar line.
+
+Same shape, different place in the bar. In your look, check which beat each long-short begins on.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dots-three"
+slow = true
+text = "Listen slowly, counting in three: the long-short moves around the bar."
+
+[[step]]
+kind = "try"
+exercise = "dots-three"
+text = "Read it slowly, counting \"and\"s aloud."
+
+[[step]]
+kind = "timed"
+exercise = "dots-three"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch."
+
+[[step]]
+kind = "perform"
+exercise = "lullaby-sight"
+text = "A well-known lullaby at sight, in C, in three. It starts with an upbeat of two eighths — find it in your look."
+
+[[step]]
+kind = "try"
+exercise = "lullaby-a"
+text = "Now eight bars, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "lullaby-along"
+text = "Along with the stage's chords: you read the tune, gently."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "dots-three"
+tempo = 72
+meter = [3, 4]
+right = "A4 q. 1, B4 e 2, C5 q 3 | D5 q 4, E5 q. 5, D5 e 4 | C5 h. 3 | B4 q 2, C5 q. 3, B4 e 2 | A4 q. 1, B4 e 2, C5 q 3 | E5 h 5, D5 q 4 | C5 q 3, B4 q. 2, A4 e 1 | A4 h. 1"
+left = "A2 h. | D3 h. | A2 h. | E3 h. | A2 h. | C3 h. | E3 h. | A2 h."
+
+[[exercise]]
+id = "lullaby-sight"
+tempo = 72
+classic = "brahms-lullaby"
+bars = [1, 4]
+hands = "right"
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "lullaby-a"
+tempo = 76
+classic = "brahms-lullaby"
+bars = [1, 8]
+hands = "right"
+
+[[exercise]]
+id = "lullaby-along"
+tempo = 76
+classic = "brahms-lullaby"
+bars = [1, 8]
+hands = "both"
+along = "left"
+check = { soft_loud = "soft" }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 711 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 712 }
+check = { notes = 0.85, window = 100 }

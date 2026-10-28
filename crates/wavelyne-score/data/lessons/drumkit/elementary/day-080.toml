@@ -1,0 +1,91 @@
+day = 80
+title = "A brush ballad"
+minutes = 25
+gate = "brush-ballad"
+
+[[step]]
+kind = "review"
+item = "day-079/brush-time"
+text = "Warm up: brushes and feet in swing."
+
+[[step]]
+kind = "read"
+text = """
+Brushes aren't only for swing. In a slow **ballad** in straight eighths they give a soft, breathy groove that sits under a singer without ever getting in the way.
+
+The hands share the work in the same way. The **right brush taps eighth notes** on the snare, and on two and four the **left brush sweeps**, a push across the head that sounds the backbeat, soft but clear. Between them, the left brush keeps gliding.
+"""
+
+[[step]]
+kind = "read"
+text = """
+So the right hand plays six of the eight eighths in each bar: one, "and", the "and" of two, three, "and", the "and" of four. Beats two and four belong to the left hand's sweep.
+
+On the stage the right brush taps steadily near the middle of the head while the left brush draws its long strokes from one side to the other. First the hands alone.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ballad-hands"
+view = "top"
+text = "The hands alone: right-hand taps, the left hand's sweep on two and four."
+
+[[step]]
+kind = "try"
+exercise = "ballad-hands"
+text = "In Wait mode. Notice the right hand skipping two and four."
+
+[[step]]
+kind = "timed"
+exercise = "ballad-hands"
+text = "With the click, slow and smooth."
+
+[[step]]
+kind = "break"
+text = "Put the brushes down, let your arms hang, and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the feet: the kick plain and gentle on one and three, with a kick on the "and" of three in bars two and four, and the left foot's chick on two and four, with the sweep.
+
+A ballad is slow, and slow is hard: there's a lot of time between the notes to drift. Count the eighths in your head, "one-and-two-and", and let every tap fall exactly on its place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brush-ballad"
+text = "Four bars of the brush ballad."
+
+[[step]]
+kind = "timed"
+exercise = "brush-ballad"
+text = "A little faster each time you pass, but never hurried."
+
+[[step]]
+kind = "perform"
+exercise = "brush-ballad"
+text = "One take, soft and steady."
+
+[[step]]
+kind = "read"
+text = """
+A brush ballad: a groove that's mostly hush. Tomorrow, the other quiet implement: **rods**.
+"""
+
+[[exercise]]
+id = "ballad-hands"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "xxXxxxXx xxXxxxXx", sticking = "RRLRRRLR RRLRRRLR", implement = "brushes" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "brush-ballad"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 60, to = 72, step = 4 }
+kit = { steps = 8, snare = "xxXxxxXx xxXxxxXx xxXxxxXx xxXxxxXx", pedalhat = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...xx.. x...x... x...xx..", sticking = "RRLRRRLR RRLRRRLR RRLRRRLR RRLRRRLR", implement = "brushes" }
+check = { window = 100, accents = "written" }

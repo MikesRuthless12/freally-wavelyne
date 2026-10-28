@@ -1,0 +1,76 @@
+day = 97
+title = "C and G, block and broken"
+minutes = 25
+gate = "c-g-broken"
+
+[[step]]
+kind = "review"
+item = "day-096/block-broken"
+text = "Warm up: E minor and A minor, block and broken."
+
+[[step]]
+kind = "read"
+text = """
+**C major**: the **3rd finger** on the fifth string at the 3rd fret, the **2nd** on the fourth string at the 2nd fret, the **1st** on the second string at the 1st fret. The bass is the C under the 3rd finger.
+
+**G major**, as classical guitarists usually hold it: the **3rd finger** on the low E at the 3rd fret, the **2nd** on the fifth string at the 2nd fret, and the **4th** on the first string at the 3rd fret. The middle three strings are open.
+
+From C to G the 3rd and 2nd fingers keep their shape and move together one string toward the bass, the 1st finger lifts, and the 4th lands on the first string. You did the same move to G7 on Day 82, with the 1st finger in place of the 4th.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-g-blocks"
+view = "front"
+text = "C and G as blocks, four to a bar: watch the 3rd and 2nd fingers move as a pair."
+
+[[step]]
+kind = "timed"
+exercise = "c-g-blocks"
+text = "With the click. Each block four notes together; the change on time."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar and gently stretch the fingers of your left hand apart."
+
+[[step]]
+kind = "read"
+text = """
+Now each bar is **block, then broken**: a block on beat one held for two beats, and p i m a on beats three and four. The block gives the chord's sound at once; the broken half lets it ring out note by note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "c-g-broken"
+text = "In Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "c-g-broken"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "c-g-broken"
+text = "One take, every change in time for the block."
+
+[[exercise]]
+id = "c-g-blocks"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "5:3+3:0+2:1+1:0 q 3+0+1+0, 5:3+3:0+2:1+1:0 q 3+0+1+0, 5:3+3:0+2:1+1:0 q 3+0+1+0, 5:3+3:0+2:1+1:0 q 3+0+1+0 | 6:3+3:0+2:0+1:3 q 3+0+0+4, 6:3+3:0+2:0+1:3 q 3+0+0+4, 6:3+3:0+2:0+1:3 q 3+0+0+4, 6:3+3:0+2:0+1:3 q 3+0+0+4 | 5:3+3:0+2:1+1:0 q 3+0+1+0, 5:3+3:0+2:1+1:0 q 3+0+1+0, 5:3+3:0+2:1+1:0 q 3+0+1+0, 5:3+3:0+2:1+1:0 q 3+0+1+0 | 6:3+3:0+2:0+1:3 q 3+0+0+4, 6:3+3:0+2:0+1:3 q 3+0+0+4, 6:3+3:0+2:0+1:3 q 3+0+0+4, 6:3+3:0+2:0+1:3 q 3+0+0+4 | 5:3+3:0+2:1+1:0 w 3+0+1+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "c-g-broken"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:3+3:0+2:1+1:0 h 3+0+1+0, 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 6:3+3:0+2:0+1:3 h 3+0+0+4, 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free | 5:3+3:0+2:1+1:0 h 3+0+1+0, 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 6:3+3:0+2:0+1:3 h 3+0+0+4, 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free | 5:3+3:0+2:1+1:0 h 3+0+1+0, 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 6:3+3:0+2:0+1:3 h 3+0+0+4, 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free | 6:3+3:0+2:0+1:3 h 3+0+0+4, 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free | 5:3+3:0+2:1+1:0 w 3+0+1+0"
+check = { window = 100 }

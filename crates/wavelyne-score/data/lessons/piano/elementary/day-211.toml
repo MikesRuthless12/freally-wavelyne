@@ -1,0 +1,51 @@
+day = 211
+title = "F major, two octaves, hands together"
+minutes = 25
+gate = "f-two-ht"
+
+[[step]]
+kind = "review"
+item = "day-204/g-two-ht"
+text = "Warm up: G major hands together."
+
+[[step]]
+kind = "read"
+text = """
+F major hands together is harder than G, because the hands follow different patterns. The right hand has its own: **4 on every B♭** (1–2–3–4, 1–2–3, 1–2–3–4…). The left hand uses the ordinary one, with **2 on every B♭**.
+
+So each B♭ is a landmark for both hands at once: right 4, left 2. Between the landmarks the crossings fall at different moments — the right thumb passes under on C and F; the left hand's 3 crosses over on D and its 4 on G. Watch from above before you start, and go slowly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-two-ht"
+view = "top"
+slow = true
+text = "From above: finger 4 on the B♭s."
+
+[[step]]
+kind = "try"
+exercise = "f-two-ht-q"
+text = "F major, two octaves, hands together, in quarters."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f-two-ht"
+text = "In eighths, on the ladder."
+
+[[exercise]]
+id = "f-two-ht-q"
+tempo = 48
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "q" }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "f-two-ht"
+tempo = 46
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 46, to = 60, step = 4 }
+check = { window = 80, spread = 50, touch = "legato" }

@@ -1,0 +1,48 @@
+day = 77
+title = "Review: the neo-soul rhythm section"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and the end of the rhythm-section unit. This week you played the bass and the chords yourself, let them take turns, wrote a rhythm-section chart and gave the bridge a groove of its own.
+
+Today you finish the neo-soul song and look back over three songs: R&B, rock and neo-soul, each with its rhythm section arranged section by section.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your neo-soul song. Play it from the top with your chart beside you, and mark any section that strays from it."
+start = { style = "neo-soul", seed = 71, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes and save the song as 'Neo-soul — finished'. Check wants the first hook above the first verse in energy, the grade's Section contrast, and fours."
+minutes = 10
+targets = ["energy:hook:verse", "grade:contrast", "fours"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Set your chart against the result: one line per section, saying whether the drums, bass and chords do what the chart says."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "unit"
+tool = "notebook"
+text = "Write a short paragraph on the unit: one thing each of the three songs taught you about drums, bass or chords, section by section."
+targets = ["words:50"]

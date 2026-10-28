@@ -222,9 +222,11 @@ export async function refreshEditor(): Promise<void> {
  * overwrote the one before it.
  *
  * ⚠ **Every path that changes the project without going through an editor's
- * own door must call this** — `absorb` in `state/seam.ts` is the one place all
- * of them pass through. Both halves are no-ops when nothing is open, so calling
- * it on every seam answer costs one read per OPEN editor and nothing otherwise.
+ * own door must call this** — `projectChanged` in `state/arrangement.ts` is the
+ * one place all of them pass through, by way of `seam.ts`'s `projectMovedUnder`
+ * (which `absorb` calls itself for a peer's answer). Both halves are no-ops when
+ * nothing is open, so calling it on every seam answer costs one read per OPEN
+ * editor and nothing otherwise.
  */
 export async function refreshOpenEditors(): Promise<void> {
   await Promise.all([refreshEditor(), refreshAudioEditor()]);

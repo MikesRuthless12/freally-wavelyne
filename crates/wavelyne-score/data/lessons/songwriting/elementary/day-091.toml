@@ -1,0 +1,45 @@
+day = 91
+title = "Review: song 7 by numbers"
+minutes = 30
+review = true
+gate = "song7-half"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you met chords by number and by job, gave song 7 a contrasting chorus, borrowed a minor 4, walked a verse melody through the chords' thirds, and quickened the harmonic rhythm in a pre-chorus. Today: song 7's chart as it stands, and its first half finished.
+"""
+
+[[step]]
+kind = "chart"
+style = "pop-60s-70s"
+seed = 787
+text = "The chart song 7 started from. Compare it with what you've changed."
+
+[[step]]
+kind = "make"
+id = "chart7"
+tool = "notebook"
+text = "Write song 7's chart as it stands now, in numbers: a line each for verse, pre-chorus and chorus. Mark the borrowed chord with a 'b' or a note."
+minutes = 5
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "song7-half"
+tool = "lyrics"
+text = "Arrange Verse, Pre-Chorus, Hook, Verse, Pre-Chorus, Hook, and write verse 2's words — a step on from verse 1 — over the same tune. Play it through."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["form:verse-chorus", "title:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "Five titles for the bank, each suggested by a chord's mood rather than a story."
+targets = ["items:5"]

@@ -1,0 +1,59 @@
+day = 87
+title = "Coming in off the beat"
+minutes = 20
+gate = "clap-offbeat"
+
+[[step]]
+kind = "review"
+item = "day-086/tune-four-bars"
+text = "Warm up: four-bar tunes."
+
+[[step]]
+kind = "read"
+text = """
+Another kind of syncopation: a note that starts on the *and* after a silent half beat. An eighth rest, then an eighth note — the sound comes in half a beat late, on the off-beat. Funk and reggae are full of it.
+
+The trick is to feel the silent beat strongly. Count *one* in your head — or nod on it — then come in on the *and*. If you don't feel the beat you skipped, you'll come in early and the rhythm turns square.
+"""
+
+[[step]]
+kind = "try"
+exercise = "offbeat-taps"
+text = "Tap these bars, nodding on each silent beat and tapping on the and."
+
+[[step]]
+kind = "watch"
+exercise = "clap-offbeat"
+memory = true
+text = "Listen for the notes that come in after a silent half beat."
+
+[[step]]
+kind = "ask"
+exercise = "clap-offbeat"
+text = "Tap each rhythm back. Feel the silent beats; come in on the and."
+
+[[step]]
+kind = "break"
+text = "Nod your head to a slow beat and clap only on the ands, a few times. Then rest."
+
+[[step]]
+kind = "ask"
+exercise = "prog-two-five-b"
+text = "Progressions with ii–V–I: play each bass line back."
+
+[[exercise]]
+id = "offbeat-taps"
+tempo = 66
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "re e q h | q re e q q | re e re e h | re e re e re e q" }
+
+[[exercise]]
+id = "clap-offbeat"
+tempo = 76
+given = "first"
+ear = { kind = "rhythm", seed = 871, count = 6, rhythms = ["re e q h", "q re e q q", "re e re e h", "h re e q", "q q re e q", "re e e e q q"] }
+
+[[exercise]]
+id = "prog-two-five-b"
+tempo = 72
+ear = { kind = "progression", seed = 872, count = 4, progressions = ["ii V I", "I ii V I", "I vi ii V"] }

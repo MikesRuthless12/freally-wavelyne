@@ -1,0 +1,41 @@
+day = 79
+title = "House: kick and bass take turns"
+minutes = 30
+gate = "house-mix"
+
+[[step]]
+kind = "read"
+text = """
+In house music the kick lands on every beat, and the bass usually plays in between, on the offbeats. The two take turns, so they share the low end in time rather than fighting over it. A house mix lives or dies on that pulse: a kick with thump, a bass that bounces around it, both solid in the centre.
+
+Above them, chords often play short stabs, spread wide and given space with room or echo, while a melody or vocal hook sits in front. The overall sound tends to be clean and punchy rather than warm and soft, and loud enough to stand next to other dance records.
+"""
+
+[[step]]
+kind = "make"
+id = "pulse"
+tool = "mixer"
+text = "Solo the drums and bass together and balance them, both centred, until the kick and bass alternate cleanly."
+minutes = 4
+start = { style = "house", seed = 79, bars = 8 }
+targets = ["pan:drums:centre", "pan:bass:centre"]
+
+[[step]]
+kind = "make"
+id = "house-mix"
+tool = "mixer"
+text = "Build the rest around the pulse: the chords wide with Room or Echo, Low down on the chords, the melody leading by at least 1 LU, and peaks at −6 dBFS or under."
+start = { style = "house", seed = 79, bars = 8 }
+targets = ["pan:chords:wide", "send:chords:room", "eq:chords:low-cut", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "house-reference"
+tool = "mixer"
+text = "Bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under, and compare with a house reference at matched loudness."
+start = { style = "house", seed = 79, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]

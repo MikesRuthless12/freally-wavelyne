@@ -1,0 +1,79 @@
+day = 172
+title = "Rock slap"
+minutes = 25
+gate = "rock-slap"
+
+[[step]]
+kind = "review"
+item = "day-171/gospel-slap"
+text = "Warm up: the gospel slap line."
+
+[[step]]
+kind = "read"
+text = """
+In rock and funk-rock, slap is played **hard and driving**: straight eighths, the thumb digging in, octave pops cracking on top, and accents that push the rhythm. Today's pattern puts the three-three-two accents from Day 128 into slap: thumb, thumb, **pop**; thumb, thumb, **pop**; then two notes walking on with the thumb.
+
+First the bar on **A**, at the fifth fret, with an accent at the start of each group.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-slap-cell"
+view = "front"
+text = "The rock slap figure on A."
+
+[[step]]
+kind = "timed"
+exercise = "rock-slap-cell"
+text = "In time. Firm thumb, cracking pops, clear accents."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your slapping arm."
+
+[[step]]
+kind = "read"
+text = """
+Now through **A, G, D, E**, twice: G at the E string's third fret, D on the A string at the fifth, E at the seventh. The last two notes of each bar walk into the next root.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-slap"
+view = "front"
+text = "The rock slap groove."
+
+[[step]]
+kind = "timed"
+exercise = "rock-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rock-slap"
+text = "One take, driving hard."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 172: rock slap. Tomorrow, Latin funk.
+"""
+
+[[exercise]]
+id = "rock-slap-cell"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+bass = "4:5 e T >, 4:5 e T, 2:7 e pop, 4:5 e T >, 4:5 e T, 2:7 e pop, 4:8 e T >, 4:7 e T | 4:5 e T >, 4:5 e T, 2:7 e pop, 4:5 e T >, 4:5 e T, 2:7 e pop, 4:8 e T >, 4:7 e T | 4:5 w T"
+check = { window = 80 }
+
+[[exercise]]
+id = "rock-slap"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 92, to = 124, step = 4 }
+bass = "4:5 e T >, 4:5 e T, 2:7 e pop, 4:5 e T >, 4:5 e T, 2:7 e pop, 4:8 e T >, 4:7 e T | 4:3 e T >, 4:3 e T, 2:5 e pop, 4:3 e T >, 4:3 e T, 2:5 e pop, 4:5 e T >, 3:4 e T | 3:5 e T >, 3:5 e T, 1:7 e pop, 3:5 e T >, 3:5 e T, 1:7 e pop, 3:8 e T >, 3:6 e T | 3:7 e T >, 3:7 e T, 1:9 e pop, 3:7 e T >, 3:7 e T, 1:9 e pop, 4:7 e T >, 4:4 e T | 4:5 e T >, 4:5 e T, 2:7 e pop, 4:5 e T >, 4:5 e T, 2:7 e pop, 4:8 e T >, 4:7 e T | 4:3 e T >, 4:3 e T, 2:5 e pop, 4:3 e T >, 4:3 e T, 2:5 e pop, 4:5 e T >, 3:4 e T | 3:5 e T >, 3:5 e T, 1:7 e pop, 3:5 e T >, 3:5 e T, 1:7 e pop, 3:8 e T >, 3:6 e T | 3:7 e T >, 3:7 e T, 1:9 e pop, 3:7 e T >, 3:7 e T, 1:9 e pop, 4:7 e T >, 4:4 e T | 4:5 q T >, r q, r h"
+check = { window = 80 }

@@ -1,0 +1,47 @@
+day = 158
+title = "Handing in, handing back"
+minutes = 30
+gate = "handoffs"
+
+[[step]]
+kind = "read"
+text = """
+A feature verse is a guest walking into a conversation. Its first bar should sound like it heard what was just said; its last bar should hand the floor back.
+
+**Handing in.** Your verse follows the Hook. Pick up something from the Hook's last line — a word, an image, its rhyme sound — and let your first bar answer it. *Same streetlights, still shining through* might be answered with *Shining on me while you were passing through*. The listener hears the guest arrive in the same room.
+
+**Handing back.** Your verse leads into the Hook. End it on the Hook's rhyme sound — *crew*, *knew*, *new*, *through* — or on the word *streetlights*, so the Hook arrives like the answer to your last line.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-words"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: write five first lines that answer the Hook's last line, and five last lines that end on its rhyme sound."
+targets = ["items:10", "timer"]
+
+[[step]]
+kind = "make"
+id = "handoffs"
+tool = "flow"
+text = "Rewrite your feature's first bar to answer the Hook, and its last bar to hand back to it. Tap both."
+start = { style = "ny-drill", seed = 155, song = true }
+targets = ["fits", "rhyme:perfect", "on-four:6"]
+
+[[step]]
+kind = "break"
+text = "A minute's break. Then play from the first Hook, through your whole verse, into the next Hook."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the two joins: Hook into your verse, your verse into Hook. At each, ask whether it sounds like one song or two songs taped together. A tape join is often a rhythm problem as well as a words problem — if your first bar starts with a very different flow from the Hook's, start it closer and switch a bar or two later.
+"""
+
+[[step]]
+kind = "make"
+id = "join-notes"
+tool = "notebook"
+text = "Save a version called 'handoffs'. Write your first and last bars, and the word or sound each borrows from the Hook."
+targets = ["items:2"]

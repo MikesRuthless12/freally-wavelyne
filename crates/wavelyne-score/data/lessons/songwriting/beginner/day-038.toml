@@ -1,0 +1,63 @@
+day = 38
+title = "Three verses"
+minutes = 30
+gate = "blues3"
+
+[[step]]
+kind = "make"
+id = "then"
+tool = "notebook"
+text = "Warm up: three things that could happen after your first verse, each a line — one small, one bigger, one the biggest."
+minutes = 3
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+A blues song is a run of verses on the same twelve bars and the same tune, each an AAB, each a new situation. The answer line can end on the title every time, as a refrain, or vary while the title comes back in the last verse.
+
+Order them so they build. The small trouble first, the worst last; or the past, the present, and what comes next. By the third verse the listener should feel the weight of the first two.
+
+Check calls this form **blues**: twelve-bar sections, all of one kind.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues"
+text = "The twelve bars on stage again, ready for filling the new verses' Chords cells."
+
+[[step]]
+kind = "make"
+id = "blues3"
+tool = "lyrics"
+text = "Add two more 12-bar Verses, fill their Chords cells from the stage as before, and write their AAB words to verse 1's tune. Each answer line ends on the title."
+minutes = 14
+targets = ["form:blues", "bars:verse:12", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen."
+
+[[step]]
+kind = "read"
+text = "Read the three verses in order. If verse 2 is the strongest, the song peaks too early. Moving a verse is quicker than rewriting one."
+
+[[step]]
+kind = "make"
+id = "blues3-2"
+tool = "lyrics"
+text = "If the last verse isn't the strongest situation, move the verses into an order that builds."
+targets = ["form:blues", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 4 – three verses'. One line: how the three verses build."
+targets = ["items:1"]
+
+[[exercise]]
+id = "blues"
+tempo = 80
+meter = [4, 4]
+chords = { key = "C", progression = "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 I7", hand = "left", pattern = "blocked" }

@@ -1,0 +1,74 @@
+day = 11
+title = "Chords by number: the 1, the 4 and the 5"
+minutes = 25
+gate = "one-four-five-c"
+
+[[step]]
+kind = "review"
+item = "day-010/major-minor-pairs"
+text = "Warm up: each chord major, then minor."
+
+[[step]]
+kind = "read"
+text = """
+Chords get numbers too. The triad built on degree 1 is the **1 chord**, the one on 4 is the **4 chord**, the one on 5 is the **5 chord**. In C major: C, F and G — the key's three major chords. A huge share of the songs you know stand on these three.
+
+Writing chords as numbers is the heart of the **Nashville Number System**, the way session players write songs down. A chart that says **1 4 5 1** works in every key: in C it means C, F, G, C; in G it means G, C, D, G. The numbers never change. Only the 1 moves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-four-five-c"
+text = "1 4 5 1 in C, left hand. Notice how little the hand moves: each chord is voiced close to the last."
+
+[[step]]
+kind = "try"
+exercise = "one-four-five-c"
+text = "Your turn: 1 4 5 1 in C. Keep the shapes the stage shows; some notes stay where they are."
+
+[[step]]
+kind = "timed"
+exercise = "one-four-five-c"
+text = "In time: one chord a bar, held the whole four beats."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Same numbers, key of G. Count up G's scale: 1 is G, 4 is C, 5 is D. Build a major triad on each.
+"""
+
+[[step]]
+kind = "try"
+exercise = "one-four-five-g"
+text = "1 4 5 1 in G: G, C, D, G."
+
+[[step]]
+kind = "try"
+exercise = "one-four-five-f"
+text = "And in F: F, B♭, C, F. The 4 chord has a black key at its root."
+
+[[step]]
+kind = "read"
+text = """
+Three keys, one set of numbers. When a singer asks for the song in another key, a player who thinks in numbers just moves the 1 and carries on.
+"""
+
+[[exercise]]
+id = "one-four-five-c"
+tempo = 66
+chords = { key = "C", numbers = "1 4 5 1", hand = "left", pattern = "blocked" }
+ladder = { from = 60, to = 76, step = 8 }
+
+[[exercise]]
+id = "one-four-five-g"
+tempo = 66
+chords = { key = "G", numbers = "1 4 5 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "one-four-five-f"
+tempo = 66
+chords = { key = "F", numbers = "1 4 5 1", hand = "left", pattern = "blocked" }

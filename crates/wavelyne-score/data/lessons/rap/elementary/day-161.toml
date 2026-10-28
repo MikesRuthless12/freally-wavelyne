@@ -1,0 +1,41 @@
+day = 161
+title = "Review: the feature verse"
+minutes = 30
+review = true
+gate = "feature-final"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and your feature verse is finished. You read the host's song, found your own angle on its theme, fitted its tempo, handed in and handed back, brought your own voice, and polished every bar. Today you play the host's song with your verse in its slot and check it against the host sheet from R155.
+"""
+
+[[step]]
+kind = "review"
+item = "day-157/drill-bounce"
+text = "The drill bounce, at the song's tempo."
+
+[[step]]
+kind = "read"
+text = """
+One more grade check today: **tempo**. It passes when the song's tempo sits inside the style's own range. For a feature it's a reminder of the first rule: the host's tempo is the host's, and it should be exactly where you found it.
+"""
+
+[[step]]
+kind = "make"
+id = "feature-final"
+tool = "flow"
+text = "Play the host's song from the top with your feature as Verse 2, tap your verse in one take, and run the Check."
+start = { style = "ny-drill", seed = 155, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "grade:tempo", "fits"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "host-check"
+tool = "notebook"
+text = "Save a version called 'feature finished'. Beside each line of your host sheet, write how your verse matches it: tempo, theme, hook, flow, slot."
+targets = ["items:5"]

@@ -1,0 +1,58 @@
+day = 442
+title = "In the Hall of the Mountain King"
+minutes = 25
+gate = "mk-rh"
+
+[[step]]
+kind = "review"
+item = "day-441/hb-441"
+text = "Warm up: Harbour Bourrée."
+
+[[step]]
+kind = "read"
+text = """
+**In the Hall of the Mountain King** was written in 1875 as music for a play: a traveller has stumbled into a hall full of trolls. The tune creeps up and down in A minor, over and over, while the trolls grow louder and wilder.
+
+Today the tune alone, **staccato**: each note short and light, bounced off the key from the fingertip, the hand staying close. Think of tiptoeing past sleeping trolls.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mk-rh"
+text = "Listen to the short, light notes — and the creeping shape of the tune."
+
+[[step]]
+kind = "try"
+exercise = "mk-rh"
+text = "The tune, right hand, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "mk-rh"
+text = "In time, up the ladder. Short notes, but still exactly on the beat."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "mk-lh"
+text = "The left hand's chords: held for their full length, smooth and soft."
+
+[[exercise]]
+id = "mk-rh"
+tempo = 76
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "right"
+ladder = { from = 72, to = 100, step = 6 }
+check = { window = 80, touch = "staccato" }
+
+[[exercise]]
+id = "mk-lh"
+tempo = 76
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "left"
+check = { window = 80, held = 0.8, spread = 60 }

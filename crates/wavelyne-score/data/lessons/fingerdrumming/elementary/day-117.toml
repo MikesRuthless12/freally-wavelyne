@@ -1,0 +1,99 @@
+day = 117
+title = "Afrobeats and the sidestick"
+minutes = 25
+gate = "afrobeats-phrase"
+
+[[step]]
+kind = "read"
+text = """
+The **sidestick** is the sound of a stick laid across the snare, its tip on the head and its shaft knocking the rim: a dry, woody *tock*. On the pads it has its own pad, and the stage lights it for you.
+
+**Afrobeats** gives it the lead. The groove is light and bouncing: a kick in a three-three-two shape, the sidestick dancing around it, and hats on the offbeats.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The kick plays one, the “and” of two and four: three eighths apart, three more, then two to the next bar. You'll hear that shape all through music from West Africa and the Caribbean.
+
+The sidestick plays two and the “a” of two, then four and the “a” of four. On four it meets the kick; the rest sit on their own. The hats keep every “and”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "afrobeats"
+view = "top"
+slow = true
+text = "Slowly: the kick's three-three-two, and the sidestick bouncing off it."
+
+[[step]]
+kind = "try"
+exercise = "afrobeats"
+text = "Wait mode first. Find the sidestick pad and the kick on the “and” of two."
+
+[[step]]
+kind = "timed"
+exercise = "afrobeats"
+text = "In time, the click on every beat. Light hands: nothing in this groove is hit hard."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway from foot to foot on the beat for a few bars, then sit back down."
+
+[[step]]
+kind = "read"
+text = """
+In the phrase a crash marks bar one, and bar four turns the sidestick's last beat into four sixteenths, a little run into the next crash. Three bars of the groove, then the run, twice through.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "afrobeats-phrase"
+view = "top"
+text = "The whole phrase once through."
+
+[[step]]
+kind = "timed"
+exercise = "afrobeats-phrase"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "afrobeats-phrase"
+text = "One take: bouncing, light, and steady."
+
+[[step]]
+kind = "read"
+text = """
+Afrobeats sits back and bounces; the sidestick does the talking. Tomorrow, trap, and a hat that changes gear.
+"""
+
+[[exercise]]
+id = "afrobeats"
+tempo = 104
+meter = [4, 4]
+click = "all"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick      = "x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x..."
+sidestick = ".... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x"
+hat       = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+
+[[exercise]]
+id = "afrobeats-phrase"
+tempo = 104
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 96, to = 104, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick      = "x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... .... .... ...."
+sidestick = ".... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... xxxx | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... xxxx | .... .... .... ...."
+hat       = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | .... .... .... ...."
+crash     = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

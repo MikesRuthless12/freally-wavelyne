@@ -1,0 +1,78 @@
+day = 49
+title = "Review: reading the whole first position"
+minutes = 25
+review = true
+gate = "song-in-d"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the reading spread across the whole guitar: E minor and its D sharp, two octaves of G major, the chromatic notes on the bass strings, sight-reading with key signatures, a song for the thumb, and a melody over all six strings. Today each comes back once, then a new song in D major.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/e-minor-song"
+text = "The E minor song."
+
+[[step]]
+kind = "review"
+item = "day-044/g-two-octaves-eighths"
+text = "Two octaves of G major in eighths."
+
+[[step]]
+kind = "review"
+item = "day-045/creeping-bass"
+text = "Creeping Bass."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake both hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-046/g-reading-piece"
+text = "The piece in G over two octaves."
+
+[[step]]
+kind = "review"
+item = "day-047/low-song"
+text = "Low Song, for the thumb."
+
+[[step]]
+kind = "review"
+item = "day-048/six-string-song"
+text = "Six-String Song."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Song in D**, eight bars of our own in D major: two sharps, F and C. It climbs from the open D string up through the D major chord, rises to the F sharp on the first string in bar six, and walks back down the scale to the open D.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "song-in-d"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "song-in-d"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "song-in-d"
+text = "One take, start to finish, without stopping."
+
+[[exercise]]
+id = "song-in-d"
+tempo = 66
+meter = [4, 4]
+click = "all"
+key = "D"
+ladder = { from = 58, to = 74, step = 4 }
+picking = "fingers"
+tab = "4:0 q 0, 4:4 q 4, 3:2 q 2 i, 2:3 q 3 m | 2:2 q 2 i, 2:0 q 0 m, 3:2 h 2 i | 3:0 q 0 m, 2:0 q 0 i, 1:0 q 0 m, 2:3 q 3 i | 2:2 h 2 m, 3:2 h 2 i | 2:0 q 0 m, 2:2 q 2 i, 2:3 q 3 m, 1:0 q 0 i | 1:2 q 2 m, 1:0 q 0 i, 2:3 h 3 m | 3:2 q 2 i, 3:0 q 0 m, 4:4 q 4, 4:2 q 2 | 4:0 w 0"
+check = { window = 100 }

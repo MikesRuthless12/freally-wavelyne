@@ -1,0 +1,102 @@
+day = 129
+title = "R&B: the ghost-note groove"
+minutes = 25
+gate = "rnb-phrase"
+
+[[step]]
+kind = "review"
+item = "day-128/nine-stroke"
+text = "Warm up: the nine-stroke roll from each hand."
+
+[[step]]
+kind = "read"
+text = """
+**R&B** grooves are slow and deep. The right hand plays plain eighths on the hats; the left hand plays a fat backbeat on two and four and, all round it, ghost notes on the “e”s and the “a”s, the stick barely leaving the head. The kick plays one, the “and” of two and the “e” of three.
+
+At a slow tempo every note is exposed, so the ghost notes have to be really soft and really even. On the stage, watch the drummer's left hand: low, small strokes, and then a big one for the backbeat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rnb-groove"
+view = "front"
+slow = true
+text = "At half speed: the eighths, the backbeat, the ghost notes between."
+
+[[step]]
+kind = "try"
+exercise = "rnb-groove"
+text = "In Wait mode, to find each ghost note's place."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-groove"
+text = "In time, the click on two and four. Loud backbeats, whispered ghost notes."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, shake your hands out, and take a slow breath."
+
+[[step]]
+kind = "read"
+text = """
+The R&B fill grows out of the ghost notes: four soft sixteenths on the snare, then two on the high tom and two loud ones on the floor tom, into the crash. Soft to loud in one beat and a half: a small crescendo that opens the next section.
+
+The phrase: four bars of groove, the hat opening on the “and” of four in bar four; the crash opening bar five; the fill in bar eight.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rnb-phrase"
+view = "top"
+text = "Eight bars of R&B, the open hat in bar four, the fill in bar eight."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rnb-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Slow, deep and full of whispers. Tomorrow, a groove that leaves beat one empty: reggae's one-drop.
+"""
+
+[[exercise]]
+id = "rnb-groove"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+snare = ".g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g."
+kick  = "x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. ...."
+
+[[exercise]]
+id = "rnb-phrase"
+tempo = 72
+meter = [4, 4]
+click = "one"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+openhat  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..XX | .... .... .... ...."
+snare    = ".g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g gggg .... | .... .... .... ...."
+kick     = "x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .... .... | x... .... .... ...."
+sticking = "--------------  --------------  --------------  --------------  --------------  --------------  --------------  ------- RLRL RL RL  R"

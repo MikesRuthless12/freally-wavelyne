@@ -1,0 +1,72 @@
+day = 105
+title = "Review: rudiment fills"
+minutes = 25
+review = true
+gate = "week-fills"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week's fills: triplets down the toms in the shuffle, eight-bar phrases with fills of singles, doubles and paradiddles, the paradiddle with its accents on the toms, and half-bar fills. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-099/shuffle-fill"
+text = "The shuffle with a triplet fill."
+
+[[step]]
+kind = "review"
+item = "day-100/phrase-singles"
+text = "The phrase with singles fills."
+
+[[step]]
+kind = "review"
+item = "day-101/doubles-fill-two"
+text = "Doubles down the toms, twice."
+
+[[step]]
+kind = "review"
+item = "day-102/para-tom-accents"
+text = "Paradiddles with the accents on the toms."
+
+[[step]]
+kind = "review"
+item = "day-103/half-fill"
+text = "A half-bar fill."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is the eight-bar phrase with a half-bar fill of doubles in bar four, and in bar eight the fill from Day 83: singles on the snare, then pairs down the toms. The click sounds only on beat one of every other bar, so keep counting the bars.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-fills"
+view = "top"
+text = "Follow the pads, and count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "week-fills"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-fills"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "week-fills"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+fingers = "thumbs"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... .... .... | x... .... x... .... | x... .... x.x. .... | x... .... x... .... | .... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xxxx .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx xxxx .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", sticking = "-RR LRR -RR LRR -RR LRR -R-R LRR -RR LRR -RR LRR -RR LRR RRLL RRLL -RR LRR -RR LRR -RR LRR -R-R LRR -RR LRR -RR LRR RLRL RLRL RRLL RRLL -R" }
+check = { window = 80 }

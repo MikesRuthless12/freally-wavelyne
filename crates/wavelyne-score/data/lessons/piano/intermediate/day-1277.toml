@@ -1,0 +1,56 @@
+day = 1277
+title = "Sight-reading as on the day"
+minutes = 30
+gate = "card42"
+
+[[step]]
+kind = "review"
+item = "day-1276/lamp-1"
+text = "Night Window."
+
+[[step]]
+kind = "read"
+text = """
+At the checkpoint you will have about thirty seconds to look at the sight-reading before you play. Use them in the same order every time: the key and its accidentals; the meter and the fastest notes; any changes of key; the two-note chords and their shapes. Then hear the first bar in your head, set a speed you can keep, and go.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "card42"
+text = "Thirty seconds to look, then play: A major, with a turn to F sharp minor."
+
+[[step]]
+kind = "perform"
+exercise = "read1277a"
+text = "Eight bars in B flat minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1277b"
+text = "Eight bars in D major, in three."
+
+[[exercise]]
+id = "card42"
+tempo = 66
+meter = [4, 4]
+right = "C#5 q, E5 q, A5 q, E5 q | F#5 q, D5 q, B4 h | A4 q, C#5 q, F#5 q, E5 q | G#4 q, B4 q, E#5 h | F#5 h, C#5 h | D5 q, F#5 q, A5 q, F#5 q | E5 q, G#5 q, D5 q, B4 q | A4+C#5 w"
+left = "A2+E3 w | D3+A3 h, E3+B3 h | F#2+C#3 w | C#3+G#3 w | F#2+C#3 w | D3+A3 w | E2+B2 h, E2+D3 h | A2+E3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "read1277a"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "Bbm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12771, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1277b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12772, marks = true }
+check = { window = 90 }

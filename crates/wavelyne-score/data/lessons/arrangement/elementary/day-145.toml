@@ -1,0 +1,53 @@
+day = 145
+title = "Headroom when the parts pile up"
+minutes = 25
+gate = "headroom"
+
+[[step]]
+kind = "read"
+text = """
+Every part you add adds level, and the loudest moments of each part stack on top of each other. The meter's **peak** shows the loudest instant of the print, in dBFS: 0 is the very top, where the sound starts to break up. **Headroom** is the space you leave below it.
+
+Keeping peaks around −6 dBFS leaves room to mix later, and it makes you balance with the faders rather than by pushing everything up.
+"""
+
+[[step]]
+kind = "make"
+id = "mute"
+tool = "mixer"
+text = "Load today's loop, a house groove. Mute each strip in turn and listen to what the loop loses, unmuting it before the next."
+start = { style = "house", seed = 145, bars = 8 }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "headroom"
+tool = "mixer"
+text = "Balance the loop with the faders so its print peaks at −6 dBFS or under, with the Melody still leading. Check measures the peak and the strips' loudness."
+minutes = 10
+targets = ["peak-db:-6", "lead:melody:2"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Muting is an arranging tool as much as a mixing one. A part that the loop barely misses when muted may not need to be there at all, in this section at least. Hear the loop without the Counter for one pass; you can always bring it back.
+"""
+
+[[step]]
+kind = "make"
+id = "without"
+tool = "mixer"
+text = "Mute the Counter and play the loop through once without its answers. Check confirms it's muted; unmute it afterwards if you want it back."
+targets = ["muted:counter"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which strip did the loop miss most when muted, and which least?"
+targets = ["items:1"]

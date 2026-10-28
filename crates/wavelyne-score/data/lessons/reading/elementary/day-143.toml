@@ -1,0 +1,71 @@
+day = 143
+title = "Keeping your own beat"
+minutes = 25
+gate = "sight-2"
+
+[[step]]
+kind = "review"
+item = "day-142/e-minor-long"
+text = "Warm up: the long piece in E minor."
+
+[[step]]
+kind = "read"
+text = """
+So far the click has ticked every beat while you read. Real music has no click: the beat lives inside you. Today the click thins out. First it sounds only on beat one of each bar, then only on every other bar's first beat.
+
+The timing check is just as strict. Keep counting every beat in your head, and treat each click as a quiet confirmation that you're still with it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "one-click"
+text = "Click on beat one only. Count two and three yourself."
+
+[[step]]
+kind = "timed"
+exercise = "bar-two-click"
+text = "Now a click every other bar. Hold the pulse steady through the silent bar."
+
+[[step]]
+kind = "break"
+text = "Tap a steady beat on your knee with your eyes closed for a few bars."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading with the click on beat one only. The look, then keep your own beat."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another, with a click every other bar."
+
+[[exercise]]
+id = "one-click"
+tempo = 76
+meter = [3, 4]
+click = "one"
+right = "G4 q, B4 q, E5 q | D5 q., C5 e, B4 q | A4 q, C5 q, B4 q | G4 h. | F#4 q, A4 q, C5 q | B4 q., A4 e, G4 q | F#4 q, D#4 q, F#4 q | E4 h."
+left = "E3 h. | G2 h. | A2 h. | E3 h. | D3 h. | E3 h. | B2 h. | E3 h."
+
+[[exercise]]
+id = "bar-two-click"
+tempo = 76
+meter = [3, 4]
+click = "bar-two"
+right = "B4 q, G4 q, E4 q | F#4 h, A4 q | G4 q., F#4 e, E4 q | B4 h. | C5 q, B4 q, A4 q | G4 q, A4 e, G4 e, F#4 q | G4 q, F#4 q, D#4 q | E4 h."
+left = "E3 h. | B2 h. | C3 h. | E3 h. | A2 h. | C3 h. | B2 h. | E3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+click = "one"
+sight = { seed = 1431 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+click = "bar-two"
+sight = { seed = 1432 }
+check = { notes = 0.85 }

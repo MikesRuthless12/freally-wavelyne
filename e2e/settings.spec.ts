@@ -12,7 +12,7 @@ import type { Page } from '@playwright/test';
  * that shows a binding the application does not have is worse than no page.
  */
 
-import { openApp, paintsSomethingNew } from './support';
+import { NO_CURSOR, openApp, paintsSomethingNew } from './support';
 
 async function open(page: Page): Promise<void> {
   await openApp(page);
@@ -57,7 +57,7 @@ test.describe('the Settings modal', () => {
     // test in this file passed while the dialog was blank. Only pixels can tell.
     await openApp(page);
     const clip = { x: 420, y: 200, width: 400, height: 300 };
-    const closed = await page.screenshot({ clip });
+    const closed = await page.screenshot({ clip, style: NO_CURSOR });
 
     await page.getByTestId('panel-button-settings').click();
     await expect(page.getByTestId('settings')).toBeVisible();

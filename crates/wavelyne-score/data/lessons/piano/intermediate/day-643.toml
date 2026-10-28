@@ -1,0 +1,56 @@
+day = 643
+title = "Bell Tower: bars 5–8"
+minutes = 25
+gate = "bells-1-8"
+
+[[step]]
+kind = "review"
+item = "day-642/bells-1-4"
+text = "Warm up: bars 1–4."
+
+[[step]]
+kind = "read"
+text = "Bars 5–8: F♯ minor, then C♯ minor with G♯ in the bass, then G♯7, and home. The bass stays on G♯ for two bars while the chord above it changes — a classic way to lead into the final cadence."
+
+[[step]]
+kind = "try"
+exercise = "bells-5-8-rh"
+text = "Bars 5–8, right hand."
+
+[[step]]
+kind = "try"
+exercise = "bells-5-8"
+text = "Bars 5–8, both hands."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bells-1-8"
+text = "Bars 1–8, both hands, up the ladder."
+
+[[exercise]]
+id = "bells-5-8-rh"
+tempo = 60
+meter = [4, 4]
+right = "A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, C#5 e 2, A4 e 1, C#5 e 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, E5 e 3, C#5 e 2, G#4 e 1, C#5 e 2 | G#4 e 1, B#4 e 2, D#5 e 3, F#5 e 5, D#5 e 3, B#4 e 2, G#4 e 1, B#4 e 2 | C#5 e 1, E5 e 2, G#5 e 3, C#6 q. 5, r q"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "bells-5-8"
+tempo = 60
+meter = [4, 4]
+right = "A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, C#5 e 2, A4 e 1, C#5 e 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, E5 e 3, C#5 e 2, G#4 e 1, C#5 e 2 | G#4 e 1, B#4 e 2, D#5 e 3, F#5 e 5, D#5 e 3, B#4 e 2, G#4 e 1, B#4 e 2 | C#5 e 1, E5 e 2, G#5 e 3, C#6 q. 5, r q"
+left = "F#2+F#3 w 5+1 | G#2+G#3 w 5+1 | G#2+F#3 w 5+1 | C#2+C#3 w 5+1"
+check = { window = 75, pedal = "legato" }
+
+[[exercise]]
+id = "bells-1-8"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 70, step = 5 }
+right = "C#5 e 1, E5 e 2, G#5 e 3, C#6 e 5, G#5 e 3, E5 e 2, C#5 e 1, E5 e 2 | B#4 e 1, D#5 e 2, F#5 e 3, G#5 e 4, F#5 e 3, D#5 e 2, B#4 e 1, D#5 e 2 | E5 e 1, G#5 e 2, C#6 e 4, E6 e 5, C#6 e 4, G#5 e 2, E5 e 1, G#5 e 2 | A4 e 1, C#5 e 2, E5 e 3, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, C#5 e 2, A4 e 1, C#5 e 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, E5 e 3, C#5 e 2, G#4 e 1, C#5 e 2 | G#4 e 1, B#4 e 2, D#5 e 3, F#5 e 5, D#5 e 3, B#4 e 2, G#4 e 1, B#4 e 2 | C#5 e 1, E5 e 2, G#5 e 3, C#6 q. 5, r q"
+left = "C#3+G#3 w 5+1 | G#2+G#3 w 5+1 | E2+E3 w 5+1 | A2+A3 h 5+1, G#2+G#3 h 5+1 | F#2+F#3 w 5+1 | G#2+G#3 w 5+1 | G#2+F#3 w 5+1 | C#2+C#3 w 5+1"
+check = { window = 75, pedal = "legato" }

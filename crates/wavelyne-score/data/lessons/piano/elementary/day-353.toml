@@ -1,0 +1,48 @@
+day = 353
+title = "Für Elise: the line"
+minutes = 25
+gate = "elise-line"
+
+[[step]]
+kind = "review"
+item = "day-352/gav-fast"
+text = "Warm up: the Gavotte."
+
+[[step]]
+kind = "read"
+text = """
+Für Elise's opening is one long line, passed between the hands in the original — here, the right hand carries it all. Shape it like a sentence: each little rocking figure leads to the A minor or E chord it lands on, and the line rises a little towards bar 5, then falls.
+
+Pp — *pianissimo*, very soft — at the start; never louder than mezzo piano.
+"""
+
+[[step]]
+kind = "try"
+exercise = "elise-line"
+text = "The right hand alone, shaped."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "elise-now"
+text = "Both hands, the line on top."
+
+[[exercise]]
+id = "elise-line"
+tempo = 60
+classic = "fur-elise"
+bars = [1, 17]
+hands = "right"
+check = { window = 70, touch = "legato", soft_loud = "soft", dynamics = "swell" }
+
+[[exercise]]
+id = "elise-now"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

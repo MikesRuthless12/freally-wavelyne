@@ -1,0 +1,79 @@
+day = 106
+title = "Sixties soul: the busy, melodic bass"
+minutes = 25
+gate = "sixties-soul-line"
+
+[[step]]
+kind = "review"
+item = "day-105/minor-blues-walk"
+text = "Warm up with the minor blues walk in C."
+
+[[step]]
+kind = "read"
+text = """
+The soul records of the 1960s had one of the busiest, most melodic bass styles ever recorded: lines that never stand still, full of chord notes, chromatic passing notes and anticipations, yet always locked to the drums. Played mostly in the low positions, with open strings ringing among the fretted notes.
+
+Today in **G**: **G, Em, C, D**. Every bar starts on its root, runs through the chord's notes in eighths, and slips into the next root by a half step: F into E, B into C, C# into D, F# into G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixties-soul-cell"
+view = "side"
+text = "The first two bars, G and Em, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "sixties-soul-cell"
+text = "In time, until the chromatic steps feel natural."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole line, twice round. It sits in the second position, the open strings doing a lot of the work: keep them from ringing on when you move to a fretted note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixties-soul-line"
+view = "front"
+text = "The sixties soul line through G, Em, C and D."
+
+[[step]]
+kind = "timed"
+exercise = "sixties-soul-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sixties-soul-line"
+text = "One take, busy but relaxed."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 106: sixties soul. Tomorrow, back to Jamaica: the reggae steppers.
+"""
+
+[[exercise]]
+id = "sixties-soul-cell"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+bass = "4:3 q, 4:3 e, 3:2 e, 2:0 e, 3:2 e, 4:2 e, 4:1 e | 4:0 q, 4:0 e, 4:3 e, 3:2 e, 2:2 e, 2:0 e, 3:2 e | 4:3 q, 4:3 e, 3:2 e, 2:0 e, 3:2 e, 4:2 e, 4:1 e | 4:0 q, 4:0 e, 4:3 e, 3:2 e, 2:2 e, 2:0 e, 3:2 e | 3:3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "sixties-soul-line"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 88, to = 120, step = 4 }
+bass = "4:3 q, 4:3 e, 3:2 e, 2:0 e, 3:2 e, 4:2 e, 4:1 e | 4:0 q, 4:0 e, 4:3 e, 3:2 e, 2:2 e, 2:0 e, 3:2 e | 3:3 q, 3:3 e, 2:2 e, 1:0 e, 2:2 e, 3:3 e, 3:4 e | 2:0 q, 2:0 e, 2:4 e, 1:2 e, 2:4 e, 2:0 e, 4:2 e | 4:3 q, 4:3 e, 3:2 e, 2:0 e, 3:2 e, 4:2 e, 4:1 e | 4:0 q, 4:0 e, 4:3 e, 3:2 e, 2:2 e, 2:0 e, 3:2 e | 3:3 q, 3:3 e, 2:2 e, 1:0 e, 2:2 e, 3:3 e, 3:4 e | 2:0 q, 2:0 e, 2:4 e, 1:2 e, 2:4 e, 2:0 e, 4:2 e | 4:3 w"
+check = { window = 90 }

@@ -203,6 +203,104 @@ describe('right-clicking a clip', () => {
     expect(screen.queryByTestId('clip-menu')).toBeNull();
   });
 
+  /**
+   * ⛔⛔ **A PRESS ON AN ENTRY STAYS THE MENU'S** — found in the release window
+   * over CDP, 2026-10-28 (Phase M1, TASK-337), where no test had looked.
+   *
+   * ▶ The menu is drawn inside the canvas's own element, so a left press on an
+   * entry bubbled up to the surface's `onPointerDown`, which captured the
+   * pointer. The `click` then went to the surface, never to the button, and a
+   * mouse click on *Convert to MIDI* did nothing at all; only Enter worked. ⚠
+   * The test above fires a bare `click`, which no mouse ever sends alone, so it
+   * passed over the defect. This one presses first, as a mouse does.
+   */
+  it('⛔⛔ keeps a press on an entry from the surface under it', () => {
+    surface();
+    rightClickAt(10, 50);
+    const capture = vi.spyOn(Element.prototype, 'setPointerCapture');
+    try {
+      fireEvent.pointerDown(screen.getByTestId('clip-menu-convert'), {
+        button: 0,
+        pointerId: 1,
+        clientX: LEFT + 12,
+        clientY: TOP + 52,
+      });
+      expect(capture).not.toHaveBeenCalled();
+      // ⚠ And the menu is still there to be clicked.
+      expect(screen.getByTestId('clip-menu')).toBeTruthy();
+    } finally {
+      capture.mockRestore();
+    }
+  });
+
+  /**
+   * ⛔⛔ **A FINISHED CONVERSION DRAWS ITS CLIP** — found with the one above.
+   *
+   * ▶ The conversion absorbed the seam, so the new track's header appeared, but
+   * it never fetched the clip window, which is a separate read
+   * (`refreshArrangement`'s note), so the new clip stayed undrawn until
+   * something else refetched. `edit()` has always done both.
+   */
+  it('⛔⛔ fetches the clip window once the conversion has answered', async () => {
+    vi.mocked(callBackendResult).mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'clip_to_midi'
+          ? {
+              value: {
+                name: 'Verse',
+                notes: 4,
+                unpitched: 0,
+                voice: null,
+                voiceIsDefault: false,
+                effects: [],
+                seam: undefined as never,
+              },
+            }
+          : { value: undefined },
+      ),
+    );
+    surface();
+    rightClickAt(10, 50);
+    vi.mocked(callBackend).mockClear();
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('clip-menu-convert'));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const fetched = vi
+      .mocked(callBackend)
+      .mock.calls.some(([name]) => name === 'arrangement_clips');
+    expect(fetched).toBe(true);
+  });
+
+  /**
+   * ⛔⛔ **A RIGHT-CLICK ON THE OPEN MENU IS THE MENU'S TOO** — `/code-review`,
+   * 2026-10-28.
+   *
+   * ▶ The menu moved out of the canvas's element for the press test above, and
+   * the canvas's `onContextMenu` — the one that calls `preventDefault` — stopped
+   * covering it. A right-click on an entry then reached WebView2's own menu,
+   * *Reload* and *Inspect* on it, in the middle of a session.
+   */
+  it('⛔⛔ swallows the browser menu over its own entries', () => {
+    surface();
+    rightClickAt(10, 50);
+
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: LEFT + 12,
+      clientY: TOP + 52,
+    });
+    screen.getByTestId('clip-menu-convert').dispatchEvent(event);
+
+    expect(event.defaultPrevented, 'the browser menu opened over the clip menu').toBe(true);
+    // ⚠ And the menu is still the one on screen.
+    expect(screen.getByTestId('clip-menu')).toBeTruthy();
+  });
+
   it('⛔ offers the OTHER direction on a pattern', async () => {
     surface();
 

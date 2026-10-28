@@ -1,0 +1,104 @@
+day = 4
+title = "The closed hat"
+minutes = 25
+gate = "hats-kick"
+
+[[step]]
+kind = "review"
+item = "day-003/two-four-backbeat"
+text = "Warm up: the backbeat with the click on two and four."
+
+[[step]]
+kind = "read"
+text = """
+The **hi-hat** is a pair of cymbals that a drummer's foot holds shut. Struck closed, it gives a short, crisp *tick*, the sound that keeps time over the kick and the snare. On the pads it's the **closed hat**: in the Default layout the third pad of the second row, in Performance the two middle pads of the third row.
+
+Today it plays in **eighth notes**: two even hits to every beat, one on the number and one exactly halfway to the next. Count them "one-and-two-and-three-and-four-and", a hit on every word.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-eighths"
+view = "top"
+text = "Watch and listen: eight even hats to a bar, the right index finger alone."
+
+[[step]]
+kind = "try"
+exercise = "hat-eighths"
+text = "Now you, in Wait mode. Small, light drops, the finger springing straight back up."
+
+[[step]]
+kind = "timed"
+exercise = "hat-eighths"
+text = "With the click: say “one-and-two-and…” and hit on every word."
+
+[[step]]
+kind = "break"
+text = "Shake your right hand out loosely, then let it rest for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the kick comes back under the hats, on your left index finger. On beat one both fingers land at once, and the kick and the hat should sound as a single hit, not a quick stumble of two.
+
+If they come apart, don't hit harder. Let both fingers start their drop together, from the same small height, and they'll land together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-kick-one"
+text = "The hats with a kick on “one” of every bar."
+
+[[step]]
+kind = "try"
+exercise = "hat-kick-one"
+text = "Wait mode: on beat one the stage waits for both pads."
+
+[[step]]
+kind = "watch"
+exercise = "hats-kick"
+text = "Now the kick on “one” and “three”, under the hats."
+
+[[step]]
+kind = "timed"
+exercise = "hats-kick"
+text = "Four bars, a little faster each time you pass. Count the “and”s out loud."
+
+[[step]]
+kind = "perform"
+exercise = "hats-kick"
+text = "One take, counting “one-and-two-and” the whole way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 4: the closed hat in eighths, and two fingers landing as one. Tomorrow the snare joins them, and you'll play your first full beat.
+"""
+
+[[exercise]]
+id = "hat-eighths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "one-index"
+pads = { steps = 8, hat = "xxxxxxxx xxxxxxxx" }
+check = { window = 150 }
+
+[[exercise]]
+id = "hat-kick-one"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x....... x.......", hat = "xxxxxxxx xxxxxxxx", sticking = "LR R R R R R R R  LR R R R R R R R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "hats-kick"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 68, to = 80, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R R R LR R R R  LR R R R LR R R R  LR R R R LR R R R  LR R R R LR R R R" }
+check = { window = 120 }

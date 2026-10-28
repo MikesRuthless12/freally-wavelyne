@@ -1,0 +1,49 @@
+day = 72
+title = "Every triad upside down"
+minutes = 25
+gate = "chord-four-inv"
+
+[[step]]
+kind = "review"
+item = "day-071/clap-dotted-eighth"
+text = "Warm up: dotted eighths and sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+All four triads now, in any position. The settled pair, major and minor, you know upside down already. The unsettled pair behave in their own ways.
+
+An augmented chord is built of two equal major thirds, so it sounds the same in every position: if you hear that stretched, floating sound, stack four keys, then four more, above the lit note. A diminished chord changes shape when it turns over, but its tight, uneasy sound never goes away.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-four-inv"
+memory = true
+text = "Listen to all four triads in every position."
+
+[[step]]
+kind = "ask"
+exercise = "chord-four-inv"
+text = "Play the lit note, then the chord above it, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and take three slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "tune-three-bars-g"
+text = "Three-bar tunes in G, from G up to E. The first note of each bar is lit."
+
+[[exercise]]
+id = "chord-four-inv"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 721, count = 8, qualities = ["major", "minor", "diminished", "augmented"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "tune-three-bars-g"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 722, count = 4, bars = 3, span = 6, lengths = ["q", "h"], key = "G" }

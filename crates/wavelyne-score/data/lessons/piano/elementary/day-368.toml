@@ -1,0 +1,55 @@
+day = 368
+title = "Ears: rhythms with dots"
+minutes = 25
+gate = "rhythm368"
+
+[[step]]
+kind = "review"
+item = "day-367/ending367"
+text = "Warm up: how did it end?"
+
+[[step]]
+kind = "read"
+text = "Rhythm echoes with dotted notes and ties. Tap them back on one key; hold the long notes their full length."
+
+[[step]]
+kind = "watch"
+exercise = "rhythm368"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "rhythm368"
+memory = true
+text = "Tap it back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "rhythm368b"
+memory = true
+text = "In 6/8: listen."
+
+[[step]]
+kind = "try"
+exercise = "rhythm368b"
+memory = true
+text = "Tap it back."
+
+[[exercise]]
+id = "rhythm368"
+tempo = 76
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q. e q q | h. q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "rhythm368b"
+tempo = 96
+meter = [6, 8]
+rhythm = { key = "C4", pattern = "q e q e | q. q." }
+check = { window = 120 }

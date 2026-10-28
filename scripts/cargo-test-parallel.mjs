@@ -39,9 +39,12 @@
  *
  * ## ⛔ Two floors this cannot go under, and neither is a bug
  *
- * 1. **`wavelyne-synth` is ~60 s and must stay that way.** It is imported and
- *    gated byte for byte against `Freally MIDI Master` — editing a test in it to
- *    make it faster is the fork `the_synth_is_not_forked` exists to prevent.
+ * 1. **`the_factory_sounds_the_same` is minutes and must stay whole.** It hashes
+ *    every factory preset's note, chord and release (TASK-312), and nearly all
+ *    of its time is building the 1,661 devices, not rendering them. A sample of
+ *    the roster would be a gate over whichever presets somebody thought to pick.
+ *    ⚠ Until TASK-312 this floor was `wavelyne-synth`'s own ~60 s; the vendored
+ *    copy left the workspace, and its tests are Freally MIDI Master's to run.
  * 2. **The build is still serial**, because it genuinely is one dependency
  *    graph. `--no-run` does it once, up front, and prints while it works.
  *
@@ -256,10 +259,10 @@ async function main() {
   const results = [];
 
   // ⚠ **A shared cursor, not fixed slices.** The binaries are wildly uneven —
-  // `wavelyne-synth` is a minute and a dozen others are milliseconds — so a lane
-  // takes the next one when it is free. Static slices would leave one lane
-  // holding the two slow ones while the rest finished, which is the same
-  // mistake `in_parallel` made on its first draft.
+  // `the_factory_sounds_the_same` is minutes and a dozen others are
+  // milliseconds — so a lane takes the next one when it is free. Static slices
+  // would leave one lane holding the two slow ones while the rest finished,
+  // which is the same mistake `in_parallel` made on its first draft.
   let next = 0;
   const lane = async () => {
     for (;;) {

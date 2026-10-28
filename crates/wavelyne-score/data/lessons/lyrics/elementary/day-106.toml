@@ -1,0 +1,55 @@
+day = 106
+title = "Four places to stand"
+minutes = 30
+gate = "camera"
+
+[[step]]
+kind = "make"
+id = "four-views"
+tool = "notebook"
+minutes = 12
+text = "One moment, four ways: someone runs for a bus and misses it. Three minutes each as I, as we, as she seen from inside her head, and as she seen only from outside, like a camera."
+targets = ["timer", "words:220"]
+
+[[step]]
+kind = "read"
+text = """
+You have written in all three persons. Each one has more than one setting.
+
+**First person** can be *I* or *we*. *We* draws a circle: is the listener inside it (*we all know this street*) or outside it, watching two people share a secret?
+
+**Third person** can stand close or far. **Close third** stays at one person's shoulder and knows a thought or two: *she knows the driver saw her*. **Distant third** is a camera: only what can be seen and heard, no thoughts at all, so the listener does the feeling.
+
+And *you* can be someone else, the listener, or the speaker in disguise, as in Lyric eleven.
+"""
+
+[[step]]
+kind = "make"
+id = "what-they-know"
+tool = "notebook"
+text = "Under your four versions, one line each: what the listener knows in that version that they don't know in the others."
+targets = ["items:4"]
+
+[[step]]
+kind = "break"
+text = "Stand at the window, or the door, and describe one passer-by to yourself in the third person."
+
+[[step]]
+kind = "read"
+text = "Today's rewrite tries the camera on a song you already know. A camera can't say *sad*, *afraid* or *in love*. It can only show: a hand on a rail, a coat left on indoors, a light switched off early. Save a version first; you can always go back."
+
+[[step]]
+kind = "make"
+id = "camera"
+tool = "lyrics"
+minutes = 10
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and save a version. Rewrite its first Verse as a camera: third person, only what can be seen and heard, no thoughts and no feelings named."
+targets = ["pov:verse:third", "fits", "stress:85", "cliches:0"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Play both versions of that Verse. One line: what the camera version leaves for the listener to feel on their own."
+targets = ["words:12"]

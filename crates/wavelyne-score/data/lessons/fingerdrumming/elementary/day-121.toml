@@ -1,0 +1,100 @@
+day = 121
+title = "Accents and ghost notes together"
+minutes = 25
+gate = "accent-ghost-groove"
+
+[[step]]
+kind = "read"
+text = """
+A groove isn't played at one volume. Listen closely to a good drummer and you'll hear at least three: the accents that drive it, the ordinary hits that carry it, and the ghost notes that fill it in. That range from soft to loud is a groove's **dynamics**, and it's the difference between playing a pattern and playing music.
+
+You've used accents and ghost notes before. This week they live in the same groove, and later the whole groove gets softer and louder.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Start with the hats: an accent on every beat, the hats between ordinary. It gives the groove a strong, marching pulse.
+
+Think of three heights for your fingers: high for an accent, middle for an ordinary hit, a few millimetres for a ghost. Choose the height before the hit, not during it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-accents"
+view = "top"
+text = "The hats accented on the beat, the “ands” ordinary, kick and snare plain."
+
+[[step]]
+kind = "timed"
+exercise = "hat-accents"
+text = "The click on two and four. Make the difference between the hats clear."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out, then rest them on your knees for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now everything at once. The hats keep their accents on the beat. The snare is accented on two and four, with ghost notes between: on the “a” of two, the “e” of three and the “a” of four. The kick plays one, the “and” of two and the “and” of three, at an ordinary level.
+
+Loud, ordinary and soft, all inside one bar. Go slowly until each finger knows its height.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-ghost-groove"
+view = "top"
+slow = true
+text = "Slowly: listen for the three levels."
+
+[[step]]
+kind = "try"
+exercise = "accent-ghost-groove"
+text = "Wait mode: every hit at its own level, even with no time to keep."
+
+[[step]]
+kind = "timed"
+exercise = "accent-ghost-groove"
+text = "In time, a little faster each time you pass. Accents clear, ghosts whispered."
+
+[[step]]
+kind = "perform"
+exercise = "accent-ghost-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's a groove with light and shade in it. Tomorrow the dynamics move into the fills, and the fills start to grow.
+"""
+
+[[exercise]]
+id = "hat-accents"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x."
+
+[[exercise]]
+id = "accent-ghost-groove"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 80, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. ...."
+snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g"
+hat   = "X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x."

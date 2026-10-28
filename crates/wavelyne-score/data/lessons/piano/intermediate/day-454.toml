@@ -1,0 +1,54 @@
+day = 454
+title = "Two studies up to tempo"
+minutes = 25
+gate = "sw-72"
+
+[[step]]
+kind = "review"
+item = "day-453/em-72"
+text = "Warm up: E minor at ♩ = 72."
+
+[[step]]
+kind = "read"
+text = """
+Both studies reach their goal tempos today: Spinning Wheel at ♩ = 72, Rain on the Roof at ♩ = 64.
+
+As the tempo rises, the movements get smaller, not bigger. If you feel your arm or shoulder tightening, stop, shake out, and go back a step. Speed built on tension never lasts.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sw-72"
+text = "Spinning Wheel, up the ladder to ♩ = 72."
+
+[[step]]
+kind = "break"
+text = "A short break. Shake your hands and shoulders loose."
+
+[[step]]
+kind = "timed"
+exercise = "rr-64"
+text = "Rain on the Roof, up the ladder, the tune always on top."
+
+[[step]]
+kind = "perform"
+exercise = "sw-72"
+text = "Spinning Wheel as a performance, at the highest step that stayed clean."
+
+[[exercise]]
+id = "sw-72"
+tempo = 64
+meter = [4, 4]
+ladder = { from = 64, to = 72, step = 4 }
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5 | G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1 | C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 s 3, F4 s 4, D4 s 2, C4 q 1 | G4 s 5, F4 s 4, E4 s 3, D4 s 2, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 h 2 | C4 s 1, E4 s 3, G4 s 5, E4 s 3, C4 h. 1"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | C3 q 5, A3 q 1, F3 q 2, A3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3+E3+G3 w 5+3+1"
+check = { window = 60 }
+
+[[exercise]]
+id = "rr-64"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 64, step = 4 }
+right = "E5 h 5, C5 q 3, A4 q 1 | D5 h 4, A4 h 1 | B4 q 2, C5 q 3, D5 q 4, B4 q 2 | C5 h 3, A4 h 1 | C5 h 3, A4 q 1, C5 q 3 | D5 q 4, E5 q 5, D5 q 4, C5 q 3 | B4 h 2, G#4 h 1 | A4 w 2"
+left = "A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h 5 | A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h. 5"
+check = { window = 60, balance = 10 }

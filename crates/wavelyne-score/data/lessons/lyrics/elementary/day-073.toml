@@ -1,0 +1,39 @@
+day = 73
+title = "Verbs that act"
+minutes = 30
+gate = "verbs"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a workbench. The tools on their hooks, the sawdust, the vice, the scorch marks, the radio on the shelf."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Back on Day 32 you swapped weak verbs for strong ones. Here is one step further. Giving a thing a human verb — *the gate complains*, *the kettle sulks*, *the streetlight waits up* — is called **personification**, and it's the shortest metaphor there is: one verb, and an object has a mood.
+
+Use it sparingly. One or two in a song make the world feel alive; a song where every object talks starts to sound like a cartoon.
+"""
+
+[[step]]
+kind = "make"
+id = "verbs"
+tool = "lyrics"
+start = { style = "rock", seed = 71, song = true }
+text = "Open Lyric eight and save a named version. Swap at least three weak verbs (*is*, *was*, *has*, *gets*, *goes*) for verbs that act, and try one small personification."
+targets = ["fits", "stress:85", "cliches:0"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Your three swaps, one to a line: the old verb, an arrow, the new one."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Compare the versions in the diff. A strong verb often lets you drop an adjective too; if a line now has a note to spare, that's room to breathe, not a gap to fill."

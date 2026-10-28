@@ -1,0 +1,89 @@
+day = 1
+title = "Sitting with the classical guitar, and the thumb"
+minutes = 20
+gate = "thumb-basses"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the classical guitar. Its strings are nylon, softer than steel, and it is played with the fingers of the right hand rather than a pick. The stage shows the guitarist's two hands: the **left hand** on the neck presses the strings behind the frets, and the **right hand** plucks them over the sound hole.
+
+You can play along on your own guitar with Listen on: Handscore hears it through a microphone.
+"""
+
+[[step]]
+kind = "read"
+text = """
+How you sit decides how well you play. Sit on the front of a chair, upright and relaxed. Raise your **left foot** a little on a footstool or a support, and rest the guitar's waist on your **left thigh**, the neck rising so the headstock is about level with your eyes. The guitar touches you in four places: your left thigh, your right thigh, your chest and the inside of your right forearm resting on the edge of the body. Nothing grips it.
+
+Before you play, tune: open Listen, choose the tuner, and play each open string.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The right hand's fingers have names: **p** the thumb, **i** the index, **m** the middle and **a** the ring finger. The thumb plays the three bass strings — the low **E**, the **A** and the **D** — and the fingers the three treble strings above them.
+
+Today only the thumb. Rest the fingers lightly on the treble strings to steady the hand. Let the thumb, held a little forward of the fingers, push through the string and come to rest on the next string toward the floor: that is a **rest stroke**, full and strong. The music on the stand shows the notes over TAB, where a **0** is an open string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-basses"
+view = "side"
+text = "Watch the thumb: one stroke on each beat, on the open E, A and D strings, the hand still."
+
+[[step]]
+kind = "try"
+exercise = "thumb-basses"
+text = "Now you: play each bass note when it is due, with the thumb alone."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-basses"
+text = "With the click: one thumb stroke on every click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar flat on your lap, let both arms hang, and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Now the thumb moves between strings in a pattern. Keep the hand where it is; only the thumb travels from one string to the next.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "thumb-pattern"
+text = "E, A, D, A — the thumb only, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-pattern"
+text = "One take from start to finish: upright, the guitar on your left thigh, the thumb's strokes full and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1: how to sit with the classical guitar, the right hand's names, and the thumb on the bass strings. Tomorrow the fingers join in.
+"""
+
+[[exercise]]
+id = "thumb-basses"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "6:0 q, 6:0 q, 6:0 q, 6:0 q | 5:0 q, 5:0 q, 5:0 q, 5:0 q | 4:0 q, 4:0 q, 4:0 q, 4:0 q | 5:0 q, 5:0 q, 6:0 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "thumb-pattern"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "6:0 q, 5:0 q, 4:0 q, 5:0 q | 6:0 q, 5:0 q, 4:0 q, 5:0 q | 6:0 q, 5:0 q, 4:0 q, 5:0 q | 6:0 w"
+check = { window = 140 }

@@ -1,0 +1,38 @@
+day = 1283
+title = "Looking back: the music"
+minutes = 30
+gate = "t-chrom"
+
+[[step]]
+kind = "read"
+text = """
+Think back over the music of this section: two-voice Baroque pieces and dances, a sonatina, Romantic pieces with pedal and rubato, duets, two jazz ballads, a toccata. Which did you love most? Which surprised you? Which taught you the most?
+
+Today, a piece you played just before this section began — Für Elise, from the Elementary checkpoint — and then some time to play anything you like.
+"""
+
+[[step]]
+kind = "review"
+item = "day-400/g2-elise"
+text = "Für Elise. Listen to how much more you can do with it now: the tone, the pedal, the shape."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+seconds = 180
+text = "Three minutes of whatever music from this section you love most, from memory or as much of it as you remember."
+
+[[step]]
+kind = "timed"
+exercise = "t-chrom"
+text = "The chromatic scale from E flat, hands together."
+
+[[exercise]]
+id = "t-chrom"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "Eb", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

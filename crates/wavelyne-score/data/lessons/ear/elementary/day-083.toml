@@ -1,0 +1,59 @@
+day = 83
+title = "The pop loop"
+minutes = 25
+gate = "prog-pop"
+
+[[step]]
+kind = "review"
+item = "day-082/chord-sevenths"
+text = "Warm up: the three seventh chords."
+
+[[step]]
+kind = "read"
+text = """
+Turn the same four chords around and you get another famous loop: **I–V–vi–IV** — C, G, A minor, F. It sits under countless pop choruses, and it is easy to sing over because every chord shares notes with the next.
+
+It uses the same four chords as the fifties loop, I–vi–IV–V, in a different order. So the bass line is what tells them apart: C, G, A, F for the pop loop, C, A, F, G for the fifties loop. Listen to the second chord: bright and leaning (V), or minor (vi)?
+"""
+
+[[step]]
+kind = "try"
+exercise = "pop-feel"
+text = "Left hand: the pop loop, then the fifties loop. Same four chords, two journeys."
+
+[[step]]
+kind = "watch"
+exercise = "prog-pop"
+memory = true
+text = "Listen to both loops."
+
+[[step]]
+kind = "ask"
+exercise = "prog-pop"
+text = "Four chords: play the bass line back. Which loop was it?"
+
+[[step]]
+kind = "break"
+text = "Hum both bass lines quietly, one after the other, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "tune-three-bars-em"
+text = "Three-bar tunes in E minor. The first note of each bar is lit."
+
+[[exercise]]
+id = "pop-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "C", progression = "I V vi IV I vi IV V", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "prog-pop"
+tempo = 72
+ear = { kind = "progression", seed = 831, count = 4, progressions = ["I V vi IV", "I vi IV V"] }
+
+[[exercise]]
+id = "tune-three-bars-em"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 832, count = 4, bars = 3, span = 5, lengths = ["q", "h"], key = "Em" }

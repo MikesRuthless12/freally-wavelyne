@@ -1,0 +1,51 @@
+day = 745
+title = "Moorings at Dusk: chords and pedal"
+minutes = 25
+gate = "harb745-lh"
+
+[[step]]
+kind = "review"
+item = "day-744/harb744-rh"
+text = "Warm up: the tune, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+The left hand's chords are open: a bass note, the fifth above, and often the octave. The third of each chord is left to the tune, which keeps the low register clear — low thirds under a pedal turn muddy fast.
+
+One chord a bar, one pedal a bar. Play the chord, *then* change the pedal: foot up as the chord sounds, down again a moment later. If you hear a gap between bars, the foot went up too early; if you hear the old chord smudging into the new, it went down too early.
+"""
+
+[[step]]
+kind = "try"
+exercise = "harb745-lh"
+text = "Bars 1–8, left hand, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "harb745-lh"
+text = "In time. No gap, no smudge."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "harb745-lh2"
+text = "A first look at bars 9–16, left hand, with the pedal."
+
+[[exercise]]
+id = "harb745-lh"
+tempo = 60
+meter = [3, 4]
+ladder = { from = 56, to = 68, step = 4 }
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1"
+check = { window = 70, spread = 40, pedal = "legato" }
+
+[[exercise]]
+id = "harb745-lh2"
+tempo = 60
+meter = [3, 4]
+left = "Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 70, spread = 40, pedal = "legato" }

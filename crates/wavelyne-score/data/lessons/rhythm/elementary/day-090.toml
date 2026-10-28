@@ -1,0 +1,97 @@
+day = 90
+title = "Two-hand echoes"
+minutes = 25
+gate = "two-hand-echo"
+
+[[step]]
+kind = "review"
+item = "day-088/left-syncopates"
+text = "Warm up: the left hand syncopating under steady quarters."
+
+[[step]]
+kind = "read"
+text = """
+Echoes again, now with two keys. The stage plays a bar on both; you play it back. There are two rhythms to remember, so listen in layers: first the low key on its own, then the high key, then how they fit together.
+
+A useful question while you listen: do the hands play together, take turns, or does one hold while the other moves? Most bars are one of those three.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-pair-a"
+memory = true
+text = "Listen to the low key first, then the high key."
+
+[[step]]
+kind = "timed"
+exercise = "echo-pair-a"
+memory = true
+text = "Both hands back, in time."
+
+[[step]]
+kind = "watch"
+exercise = "echo-pair-b"
+memory = true
+text = "A busier right hand this time. What does the left hand do on beats two and four?"
+
+[[step]]
+kind = "timed"
+exercise = "echo-pair-b"
+memory = true
+text = "Your answer, both hands."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths and let your hands rest in your lap."
+
+[[step]]
+kind = "watch"
+exercise = "echo-pair-c"
+memory = true
+text = "Together, in turn, or holding? Listen and decide."
+
+[[step]]
+kind = "timed"
+exercise = "echo-pair-c"
+memory = true
+text = "Play it back, the hands in their places."
+
+[[step]]
+kind = "watch"
+exercise = "two-hand-echo"
+memory = true
+text = "Two bars now: a dotted figure, then a syncopation, over a left hand in halves."
+
+[[step]]
+kind = "timed"
+exercise = "two-hand-echo"
+memory = true
+text = "Both bars back, both hands, without the sheet."
+
+[[exercise]]
+id = "echo-pair-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q", left = "h h", left_key = "C3" }
+
+[[exercise]]
+id = "echo-pair-b"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e q q", left = "q rq q rq", left_key = "C3" }
+
+[[exercise]]
+id = "echo-pair-c"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "re e re e re e re e", left = "q q q q", left_key = "C3" }
+
+[[exercise]]
+id = "two-hand-echo"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h", left = "h h | q q h", left_key = "C3" }

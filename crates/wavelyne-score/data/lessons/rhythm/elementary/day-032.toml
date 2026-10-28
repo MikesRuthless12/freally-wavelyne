@@ -1,0 +1,65 @@
+day = 32
+title = "Dotted quarters in three"
+minutes = 25
+gate = "dotted-in-three"
+
+[[step]]
+kind = "review"
+item = "day-031/dotted-quarter"
+text = "Warm up with yesterday's dotted quarters in four."
+
+[[step]]
+kind = "read"
+text = """
+In three, a dotted quarter and an eighth fill two beats, leaving one beat over. Starting on beat one, count "ONE, two-and, three": press on "one", hold through "two", the eighth on "and", then beat three.
+
+The dotted quarter can also start on beat two: "one, TWO, three-and". Now the eighth falls on the last "and" of the bar and leads straight into the next "one". That little lift into the bar line is one of the most common rhythms in music.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dotted-in-three"
+slow = true
+text = "Slowly: dotted quarters on beat one and on beat two. Listen for where each eighth lands."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-in-three"
+text = "Count “one, two-and, three” out loud. The eighth is always on an “and”, never early."
+
+[[step]]
+kind = "break"
+text = "Stand, sway in three for a few bars, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now Day 31's rhythm with the click on two and four only. The dotted quarter that starts on "one" now starts without a click, so your count has to place it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "dotted-two-four"
+text = "Click on two and four: you place every “one” and “three” yourself."
+
+[[step]]
+kind = "perform"
+exercise = "dotted-in-three"
+text = "Today's rhythm in one take, every eighth on its “and”."
+
+[[exercise]]
+id = "dotted-in-three"
+tempo = 80
+meter = [3, 4]
+click = "all"
+ladder = { from = 64, to = 80, step = 4 }
+rhythm = { key = "C4", pattern = "q. e q | h. | q q. e | h q | q. e q | q q. e | q. e e e | h." }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "dotted-two-four"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w | q. e q. e | q q h | q. e q q | w" }
+check = { held = 0.8 }

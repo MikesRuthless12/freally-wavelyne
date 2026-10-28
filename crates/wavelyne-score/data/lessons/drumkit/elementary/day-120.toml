@@ -1,0 +1,185 @@
+day = 120
+title = "Checkpoint: the double pedal"
+minutes = 40
+checkpoint = true
+gate = "cp-metal"
+
+[[step]]
+kind = "read"
+text = """
+Checkpoint Day. Since the last one you've put a second pedal under your left foot and taught it eighths, sixteenths, the gallop and triplets; climbed tempo ladders; sent doubles down the toms; and shared a fill between hands and feet.
+
+Today each comes back for a check, and then an eight-bar phrase with the click on the count-in only. Rest between the parts, and take each one calmly.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-dp-eighths"
+reps = 2
+text = "Eighths on the double pedal, fast. The click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "cp-sixteenths"
+reps = 2
+text = "Sixteenths on the double pedal under the ride. The click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "cp-gallop"
+reps = 2
+text = "The gallop under the crashes. The click on one."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your legs, and walk round the room before the next part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-doubles"
+reps = 2
+text = "Doubles down the toms, twice. The click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "cp-triplets"
+reps = 2
+text = "Triplets on the double pedal, then hand, hand, kick. The click on one."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, feet flat on the floor, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The last part is eight bars after the count-in. Sixteenths on the kick under the china, the small snare fill in bar four; the gallop under the right crash; the doubles fill down the toms; both crashes to end.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-metal"
+view = "top"
+text = "Follow it once, and count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "cp-metal"
+text = "The count-in, then only you. Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-metal"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Ten Days ago your left foot only kept the hi-hat closed. Now it plays half of every fast run on the kick, and your hands know how to fill the bar that ends a phrase.
+
+Keep a few minutes of the ladders in your warm-up: eighths and sixteenths on the double pedal, relaxed, a little faster each week. From tomorrow, the styles: the grooves of a dozen kinds of music, each with its fill.
+"""
+
+[[exercise]]
+id = "cp-dp-eighths"
+tempo = 132
+meter = [4, 4]
+click = "two-four"
+check = { window = 80 }
+
+[exercise.kit]
+steps = 8
+crash = "x.......  ........  ........  ........"
+ride  = "..x.x.x.  x.x.x.x.  x.x.x.x.  x.x.x.x."
+snare = "..x...x.  ..x...x.  ..x...x.  ..x...x."
+kick  = "xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx"
+feet  = "RLRLRLRL  RLRLRLRL  RLRLRLRL  RLRLRLRL"
+
+[[exercise]]
+id = "cp-sixteenths"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash2 = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride   = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick   = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+feet   = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL"
+
+[[exercise]]
+id = "cp-gallop"
+tempo = 88
+meter = [4, 4]
+click = "one"
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash  = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+crash2 = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick   = "x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx"
+feet   = "RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL RRL"
+
+[[exercise]]
+id = "cp-doubles"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash2   = ".... .... .... .... | .... .... .... .... | x... .... .... ...."
+tom1     = "xxxx .... .... .... | xxxx .... .... .... | .... .... .... ...."
+tom2     = ".... xxxx .... .... | .... xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... xxxx .... | .... .... xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... xxxx | .... .... .... xxxx | .... .... .... ...."
+kick     = "x... x... x... x... | x... x... x... x... | x... .... .... ...."
+sticking = "RRLL RRLL RRLL RRLL  RRLL RRLL RRLL RRLL  -"
+
+[[exercise]]
+id = "cp-triplets"
+tempo = 72
+meter = [4, 4]
+click = "one"
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+crash2   = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ..."
+ride     = "... x.. x.. x.. | x.. x.. x.. x.. | x.. x.. x.. x.. | ... ... ... ... | ... ... ... ..."
+tom1     = "... ... ... ... | ... ... ... ... | ... ... ... ... | xx. ... ... ... | ... ... ... ..."
+tom2     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... xx. ... ... | ... ... ... ..."
+tom3     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xx. ... | ... ... ... ..."
+tom4     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xx. | ... ... ... ..."
+snare    = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... ... ... | ... ... ... ..."
+kick     = "xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx | ..x ..x ..x ..x | x.. ... ... ..."
+sticking = "-----  -----  -----  RL RL RL RL  -"
+feet     = "RLRLRLRLRLRL  RLRLRLRLRLRL  RLRLRLRLRLRL  RRRR  R"
+
+[[exercise]]
+id = "cp-metal"
+tempo = 88
+meter = [4, 4]
+click = "first"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+crash2   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | .... .... .... .... | x... .... .... ...."
+china    = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ...."
+kick     = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx .... | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x... x... x... x... | x... .... .... ...."
+sticking = "------  ------  ------  ---- RLRL  ------  ------  ------  RRLL RRLL RRLL RRLL  LR"
+feet     = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL  RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL RRL  RRRR  R"

@@ -1,0 +1,64 @@
+day = 105
+title = "Review: three against four"
+minutes = 25
+review = true
+gate = "week-fifteen-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought three against four, across a bar and inside a beat, with the hands both ways round; then switching between the two polyrhythms, and coming back in after a stop. Today they all return, and then a piece in which both hands take turns at each shape, with only the count-in.
+"""
+
+[[step]]
+kind = "review"
+item = "day-099/three-four-bar"
+text = "Three against four across a bar."
+
+[[step]]
+kind = "review"
+item = "day-100/four-three-swapped"
+text = "Four against three, swapped."
+
+[[step]]
+kind = "review"
+item = "day-101/three-four-beat"
+text = "Three against four inside a beat, very slowly."
+
+[[step]]
+kind = "review"
+item = "day-103/poly-switch"
+text = "Switching between two and four."
+
+[[step]]
+kind = "review"
+item = "day-104/poly-drop"
+text = "Coming back in after a stop."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand, stretch, and come back to the keys."
+
+[[step]]
+kind = "read"
+text = """
+In the piece, the right hand doesn't stay put. In some bars it plays the two or the four itself, and in one bar it plays the whole six-note shape alone, long, short, medium, medium, short, long. Read it through before you start, and name each bar's shape.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "week-fifteen-piece"
+text = "Count-in only. Every bar line is a meeting point: both hands on “one”."
+
+[[step]]
+kind = "perform"
+exercise = "week-fifteen-piece"
+text = "One take without stopping, each hand even within each bar."
+
+[[exercise]]
+id = "week-fifteen-piece"
+tempo = 54
+meter = [3, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q q q | q q q | q. q. | e. e. e. e. | e. s e e s e. | q q q | q q q | h.", left = "q. q. | e. e. e. e. | q q q | q q q | h. | e. e. e. e. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }

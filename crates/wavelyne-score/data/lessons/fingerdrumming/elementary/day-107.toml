@@ -1,0 +1,78 @@
+day = 107
+title = "The groove with a paradiddle fill"
+minutes = 25
+gate = "ghost-phrase"
+
+[[step]]
+kind = "review"
+item = "day-106/ghost-groove-eight"
+text = "Warm up: eight bars of the ghost-note groove."
+
+[[step]]
+kind = "read"
+text = """
+Now the fill: the paradiddle with its accents on the toms, from Day 102, and then the crash. Coming out of a ghost-note groove into the fill, the left hand has to switch from whispering to full strength in an instant.
+
+First just a bar of groove, the fill and the crash, to practise that switch.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-fill"
+view = "top"
+slow = true
+text = "At half speed: a bar of the groove, the fill, the crash."
+
+[[step]]
+kind = "try"
+exercise = "ghost-fill"
+text = "In Wait mode. Feel the left hand wake up for the fill."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-fill"
+text = "In time: groove, fill, crash."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your arms out, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+The whole phrase: a crash, seven bars of the groove, the fill in bar eight, and the crash. The click sounds only on beat one of every other bar, so count the bars as you go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-phrase"
+text = "Eight bars and the crash."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-phrase"
+text = "Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-phrase"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "ghost-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 16, kick = "x... .... x.x. .... | .... .... .... .... | x... .... .... ....", snare = ".... X..g .g.. X..g | .xxx .xxx .xxx .xxx | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | X... .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... X... .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... X... .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... X... | .... .... .... ....", sticking = "-RR LRRL -RL-R LRRL RLRR LRLL RLRR LRLL -R" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "ghost-phrase"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+fingers = "thumbs"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | .... .... .... .... | x... .... .... ....", snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .xxx .xxx .xxx .xxx | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... X... .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... X... .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X... | .... .... .... ....", sticking = "-RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL RLRR LRLL RLRR LRLL -R" }
+check = { window = 80, accents = "written" }

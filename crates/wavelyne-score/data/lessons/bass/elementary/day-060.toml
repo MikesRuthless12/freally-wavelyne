@@ -1,0 +1,87 @@
+day = 60
+title = "The sixth: early rock and roll"
+minutes = 25
+gate = "rock-and-roll"
+
+[[step]]
+kind = "review"
+item = "day-059/arpeggio-updown"
+text = "Warm up: arpeggios up and down through C, Am, F and G."
+
+[[step]]
+kind = "read"
+text = """
+Add one more note to the major arpeggio, the **sixth**, two frets above the fifth, and you have the sound of early rock and roll, jump blues and boogie-woogie: **root, third, fifth, sixth, octave**, and back down.
+
+On **A**, in the fourth position: A with the **middle** finger at the E string's fret 5; C# with the **index** at the A string's fret 4; E with the **little** finger at the A string's fret 7; F# with the **index** at the D string's fret 4; and the octave A with the **little** finger at the D string's fret 7. The same shape a string higher gives **D**, and from the A string's fret 7 it gives **E**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixth-shape"
+view = "side"
+text = "Root, third, fifth, sixth, octave, and back: on A, D and E."
+
+[[step]]
+kind = "timed"
+exercise = "sixth-shape"
+text = "In time. The index jumps across strings: keep it close to the neck."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Rock and roll **swings**: its eighths are played long–short, the first of each pair longer, like “**DOO**-ba **DOO**-ba”. The sheet still writes plain eighths; the swing is the style. Handscore plays and checks them swung.
+
+Today's tune, eight bars: **A, A, D, A, E, D, A, A**, the up-and-down shape in every bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-and-roll"
+view = "front"
+text = "Eight bars of swung rock and roll."
+
+[[step]]
+kind = "try"
+exercise = "rock-and-roll"
+text = "Wait mode once, for the shapes."
+
+[[step]]
+kind = "timed"
+exercise = "rock-and-roll"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rock-and-roll"
+text = "One take: bouncing, swinging, steady."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 60: the sixth and the swing of rock and roll. Tomorrow, gospel: arpeggios with chromatic climbs.
+"""
+
+[[exercise]]
+id = "sixth-shape"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:7 e 4, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 3:5 e 2, 2:4 e 1, 2:7 e 4, 1:4 e 1, 1:7 e 4, 1:4 e 1, 2:7 e 4, 2:4 e 1 | 3:7 e 2, 2:6 e 1, 2:9 e 4, 1:6 e 1, 1:9 e 4, 1:6 e 1, 2:9 e 4, 2:6 e 1 | 4:5 w 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "rock-and-roll"
+tempo = 88
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 120, step = 4 }
+bass = "4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:7 e 4, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:7 e 4, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 3:5 e 2, 2:4 e 1, 2:7 e 4, 1:4 e 1, 1:7 e 4, 1:4 e 1, 2:7 e 4, 2:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:7 e 4, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 3:7 e 2, 2:6 e 1, 2:9 e 4, 1:6 e 1, 1:9 e 4, 1:6 e 1, 2:9 e 4, 2:6 e 1 | 3:5 e 2, 2:4 e 1, 2:7 e 4, 1:4 e 1, 1:7 e 4, 1:4 e 1, 2:7 e 4, 2:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:7 e 4, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 4:5 q 2, 3:7 q 4, 4:5 h 2"
+check = { window = 120 }

@@ -1,0 +1,53 @@
+day = 443
+title = "The Mountain King grows"
+minutes = 25
+gate = "mk-cresc"
+
+[[step]]
+kind = "review"
+item = "day-442/mk-rh"
+text = "Warm up: the tune, staccato."
+
+[[step]]
+kind = "read"
+text = """
+Two touches at once: the left hand holds its chords smoothly while the right hand bounces its staccato tune above them. Keep the two apart in your mind — one hand sustains, the other lets go.
+
+Then the famous part: the music grows from a whisper to a roar. Start very soft and get a little louder every bar, saving the loudest for the very end. That steady growth is a **crescendo**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "mk"
+text = "Both hands, slowly: staccato above, legato below."
+
+[[step]]
+kind = "timed"
+exercise = "mk"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "mk-cresc"
+text = "The trolls wake up: from very soft in bar 1 to loud in bar 8, growing all the way."
+
+[[exercise]]
+id = "mk"
+tempo = 76
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "both"
+ladder = { from = 72, to = 96, step = 6 }
+check = { window = 70, touch = { right = "staccato", left = "legato" } }
+
+[[exercise]]
+id = "mk-cresc"
+tempo = 88
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "both"
+check = { window = 70, dynamics = "crescendo" }

@@ -1,0 +1,48 @@
+day = 73
+title = "Endings in F"
+minutes = 25
+gate = "cad-f"
+
+[[step]]
+kind = "review"
+item = "day-072/chord-four-inv"
+text = "Warm up: every triad, upside down."
+
+[[step]]
+kind = "read"
+text = """
+The four endings, now in F major. Home is F; IV is B flat, V is C and vi is D. The bass line starts on the F well below Middle C and stays within the octave above it.
+
+You may notice the bass line now has a black key in it, B flat, whenever IV turns up. Let your ear find it — the plagal ending, IV to I, still sounds like the same soft close, whatever key it is in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cad-f"
+memory = true
+text = "Listen to a few endings in F."
+
+[[step]]
+kind = "ask"
+exercise = "cad-f"
+text = "Four chords in F: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands, then rest them on your knees."
+
+[[step]]
+kind = "ask"
+exercise = "int-together-all-b"
+text = "Every interval, together, from the lit note."
+
+[[exercise]]
+id = "cad-f"
+tempo = 72
+ear = { kind = "progression", seed = 731, count = 4, key = "F", progressions = ["I IV V I", "I vi IV I", "I IV I V", "I IV V vi"], range = ["D2", "D5"] }
+
+[[exercise]]
+id = "int-together-all-b"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 732, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "together", range = ["C3", "C5"] }

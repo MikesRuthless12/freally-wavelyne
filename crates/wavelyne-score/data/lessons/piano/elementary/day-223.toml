@@ -1,0 +1,46 @@
+day = 223
+title = "Minor keys at speed"
+minutes = 25
+gate = "dm-two-ht-63"
+
+[[step]]
+kind = "review"
+item = "day-222/sailor"
+text = "Warm up: Drunken Sailor."
+
+[[step]]
+kind = "read"
+text = "The two minor scales hands together, now aiming for ♩ = 63 — the Grade 2 tempo. Climb the ladder only as far as stays even."
+
+[[step]]
+kind = "timed"
+exercise = "am-two-ht-63"
+text = "A harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "dm-two-ht-63"
+text = "D harmonic minor, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-220/am-melodic-lh"
+text = "The melodic minor, left hand."
+
+[[exercise]]
+id = "am-two-ht-63"
+tempo = 54
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 54, to = 63, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "dm-two-ht-63"
+tempo = 54
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 54, to = 63, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }

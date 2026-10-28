@@ -1,0 +1,35 @@
+day = 88
+title = "Cutting"
+minutes = 25
+gate = "cut"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 5
+text = "A short one today, five minutes: a ruler. Its numbers, its edge, the twang off a desk, what it was used to measure."
+targets = ["timer", "words:100"]
+
+[[step]]
+kind = "read"
+text = """
+A story lyric gathers lines the way a drawer gathers odds and ends: lines that repeat what another line said, lines that explain what the scene already shows. Revision by **cutting** finds them.
+
+Read the song without each line in turn. If the story survives without it, the line may not be pulling its weight. A cut line leaves its bar's notes free, which is allowed — or you can tighten the verse, or hold a neighbouring syllable over the space. Every cut gives the lines left more room.
+"""
+
+[[step]]
+kind = "make"
+id = "cut"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and save a named version. Cut at least two lines that the story can live without, and settle the bars around them."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "The lines you cut, one to a line, each with a word on why it could go."
+targets = ["items:2"]

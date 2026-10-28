@@ -9,7 +9,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
@@ -47,8 +47,23 @@ const declared = new Set([...declaredTokens(readKitCss()), ...declaredTokens(css
  */
 const OUTSIDE_THE_SYSTEM = join('splash', 'window.css');
 
+/**
+ * ⛔ **The fleet's cursor kit is the fleet's, not this design system's**
+ * (TASK-339). `src/cursor-kit/` is synced byte for byte from `Freally
+ * Bugs/cursor-kit` and its stylesheet falls back on purpose through names no
+ * app declares — `--freally-cursor-color` (an override), a site's `--accent`,
+ * its own `--freally-cursor-ink` — to the `--color-primary-ink` this file does
+ * check. ⚠ The folder, not a pattern: `check-cursor-kit.mjs` refuses any file
+ * in it the kit does not have, so nothing of Wavelyne's can hide there.
+ */
+const THE_CURSOR_KIT = `${sep}cursor-kit${sep}`;
+
 const sourceFiles = walk(SRC_DIR).filter(
-  (f) => /\.(ts|tsx|css)$/.test(f) && !isTestFile(f) && !f.endsWith(OUTSIDE_THE_SYSTEM),
+  (f) =>
+    /\.(ts|tsx|css)$/.test(f) &&
+    !isTestFile(f) &&
+    !f.endsWith(OUTSIDE_THE_SYSTEM) &&
+    !f.includes(THE_CURSOR_KIT),
 );
 
 describe('tokens.defined', () => {

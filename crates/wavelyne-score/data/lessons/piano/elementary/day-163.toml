@@ -1,0 +1,53 @@
+day = 163
+title = "Sonatina in C: the return"
+minutes = 25
+gate = "son-a2"
+
+[[step]]
+kind = "review"
+item = "day-162/echo-intervals"
+text = "Warm up: intervals by ear."
+
+[[step]]
+kind = "read"
+text = """
+After its journey to G, the sonatina comes home: bars 17–24 bring back the opening. In a full sonata a return like this is called the **recapitulation** — here it's simply the A section again, with a firm final chord.
+
+You know these bars already. Today, play them as a homecoming: a little warmer than the first time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "son-a2"
+text = "Bars 17–24, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "son-seam"
+text = "The seam into the return, bars 15–18."
+
+[[step]]
+kind = "timed"
+exercise = "son-a2"
+text = "Bars 17–24 in time."
+
+[[exercise]]
+id = "son-a2"
+tempo = 84
+ladder = { from = 76, to = 108, step = 8 }
+meter = [4, 4]
+right = "E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5, E5 q 3 | D5 w 2 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | F5 q 4, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4, E5 q 3, D5 q 2 | C5 w 1"
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3+G3 w 5+1"
+check = { window = 80, balance = 10 }
+
+[[exercise]]
+id = "son-seam"
+tempo = 84
+meter = [4, 4]
+right = "B4 q 3, C5 q 4, D5 h 5 | D5 h 2, F5 h 4 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2"
+left = "B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1"
+check = { window = 80, balance = 10 }

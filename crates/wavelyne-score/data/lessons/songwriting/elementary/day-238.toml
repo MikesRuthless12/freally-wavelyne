@@ -1,0 +1,37 @@
+day = 238
+title = "Review: the portfolio, played"
+minutes = 25
+review = true
+gate = "pf-open"
+
+[[step]]
+kind = "read"
+text = "Review Day. Play three songs from your running order — the opener, one from the middle and the closer — from start to end, the way a listener would hear them."
+
+[[step]]
+kind = "make"
+id = "pf-open"
+tool = "song"
+minutes = 6
+text = "Play the opening song from start to finish, then Check it."
+targets = ["fits", "grade:hookReturns", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "pf-close"
+tool = "song"
+minutes = 6
+text = "Play the closing song from start to finish, then Check it."
+targets = ["fits", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "pf-notes"
+tool = "notebook"
+minutes = 5
+text = "Three lines: for each of the three songs, one thing you hear now that you didn't hear while writing it."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Two Days to the checkpoint."

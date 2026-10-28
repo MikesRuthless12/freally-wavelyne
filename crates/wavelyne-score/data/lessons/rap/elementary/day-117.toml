@@ -1,0 +1,52 @@
+day = 117
+title = "A long chain for Verse 2"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "long-list"
+tool = "notebook"
+minutes = 6
+text = "Warm-up: choose a vowel sound you haven't used in this song and list fifteen words or phrases that carry it, at least six of them multis."
+targets = ["items:15", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+A chain over four bars is a run. A chain over eight is a feat, and it carries a risk: words that are there only for their sound. The listener hears the strain, and the meaning goes soft.
+
+Three ways to keep a long chain honest. Write the meaning first, then look for words with the sound that say it. Let **assonance** — the same vowel with different consonants — carry the middle links, because it gives you far more words than perfect rhyme. And use multis, so the chain lives in phrases rather than single words.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "flow"
+text = "Write and tap Verse 2: sixteen bars, with one chain running all the way through bars 9 to 16."
+start = { style = "lofi-hiphop", seed = 113, song = true }
+targets = ["bars:verse:16", "fits", "multis:12"]
+
+[[step]]
+kind = "break"
+text = "Get up and walk for a minute. Hum the beat if it's stuck in your head."
+
+[[step]]
+kind = "read"
+text = """
+Now read the chain for strain. Go bar by bar and ask one question of each rhyming word: would I have chosen this word if it didn't rhyme? Where the answer is no, the word is a passenger. Swap it for one with the same vowel that carries the line's meaning.
+"""
+
+[[step]]
+kind = "make"
+id = "passenger"
+tool = "flow"
+text = "Replace one passenger word in the chain with a word that has the same vowel and says what the line means. Tap the bar again."
+targets = ["fits", "multis:12"]
+
+[[step]]
+kind = "make"
+id = "chain-length"
+tool = "notebook"
+text = "Save a version called 'verse two'. Write the chain's sound and how many bars it really runs."
+targets = ["items:1"]

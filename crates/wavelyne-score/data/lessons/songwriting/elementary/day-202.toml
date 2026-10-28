@@ -1,0 +1,39 @@
+day = 202
+title = "One chorus, two genres"
+minutes = 30
+gate = "swap"
+
+[[step]]
+kind = "read"
+text = """
+What belongs to the song, and what belongs to the genre? One way to find out is to put the same words over another style and see what survives. The chord colours, the groove and the parts belong to the genre; the title, the story and the shape of the words belong to you.
+
+Today, start a sketch from a pop example and set your rock chorus's words under its chorus melody.
+"""
+
+[[step]]
+kind = "make"
+id = "swap"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2020s", seed = 202, song = true }
+text = "Start a new song from today's pop example, give it the rock song's title, and fit the rock chorus's words under this chorus melody."
+targets = ["title:hook", "fits", "stress:70"]
+
+[[step]]
+kind = "read"
+text = """
+Play both choruses, one after the other. Which lines survived the move unchanged? Which needed rewriting to fit? The lines that survived are the ones the song can't do without.
+"""
+
+[[step]]
+kind = "make"
+id = "swap-notes"
+tool = "notebook"
+minutes = 4
+text = "Two lines: what changed when the words moved genre, and what didn't."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "The sketch stays in your portfolio. A song that stands up in two genres is a sturdy song."

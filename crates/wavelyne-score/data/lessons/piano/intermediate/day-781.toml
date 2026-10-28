@@ -1,0 +1,69 @@
+day = 781
+title = "The dominant-seventh arpeggio"
+minutes = 25
+gate = "d7-781-g2"
+
+[[step]]
+kind = "review"
+item = "day-779/t779-a"
+text = "Warm up: A major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+You know the dominant seventh as a chord: G–B–D–F, pulling home to C. Broken up the keyboard, it becomes the **dominant-seventh arpeggio** — four notes to an octave instead of three, so it sits more comfortably under the hand than an ordinary arpeggio.
+
+The right hand plays G, B, D, F with fingers 1, 2, 3, 4, and the thumb passes under to the next G. Keep the hand level as the thumb travels, and the wrist loose — the thumb moves, the hand glides, nothing lurches.
+
+At the end, listen to how much the arpeggio wants to go somewhere. The F wants to fall to E, the B to rise to C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d7-781-g1"
+view = "top"
+text = "From above: the thumb passing under after the fourth finger."
+
+[[step]]
+kind = "try"
+exercise = "d7-781-g1"
+text = "The G seventh arpeggio, one octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "d7-781-g2"
+text = "Two octaves, right hand. The thumb passes under smoothly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "d7-781-g2"
+text = "Two octaves in time, up the ladder."
+
+[[step]]
+kind = "try"
+exercise = "res781"
+text = "Up and down the G seventh, then home to C. Hear the B rise to its C."
+
+[[exercise]]
+id = "d7-781-g1"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "d7-781-g2"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "res781"
+tempo = 66
+meter = [4, 4]
+right = "G4 e 1, B4 e 2, D5 e 3, F5 e 5, D5 e 3, B4 e 2, G4 e 1, B4 e 2 | C5 w 3"
+check = { window = 70, touch = "legato" }

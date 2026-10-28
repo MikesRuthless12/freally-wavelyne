@@ -1,0 +1,94 @@
+day = 113
+title = "Triplet runs"
+minutes = 25
+gate = "triplet-run"
+
+[[step]]
+kind = "review"
+item = "day-112/review-boxes"
+text = "Warm up: the phrase between the boxes."
+
+[[step]]
+kind = "read"
+text = """
+You've hammered up the box in eighths, two notes a beat. Play the same notes in **triplets**, three a beat, and something good happens: the pairs of notes on each string (pick, hammer) no longer line up with the beats. The run **rolls**, and it sounds faster than it is.
+
+Count "**one**-and-a, **two**-and-a". On beat one: string 6 picked, hammered, then string 5 picked. On beat two: string 5's hammer-on, string 4 picked and hammered. And so on up the box.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-up"
+view = "side"
+text = "Up the box in triplets, pick and hammer on each string."
+
+[[step]]
+kind = "try"
+exercise = "triplet-up"
+text = "Your turn, slowly. Say the count out loud so each beat lands in the right place."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-up"
+text = "With the click, the beat falling on a different string each time."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and let your fretting hand rest a moment."
+
+[[step]]
+kind = "read"
+text = """
+Now the run back down with pull-offs, in triplets too: pick the higher note, pull off, next string. Then the whole thing: a bar up, a bar down, and two long notes to land, E and then A.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "triplet-down"
+text = "Down the box in triplets, pick and pull off."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-run"
+text = "Up, down, and land."
+
+[[step]]
+kind = "perform"
+exercise = "triplet-run"
+text = "One take of the whole run."
+
+[[step]]
+kind = "read"
+text = """
+That's the triplet run. Tomorrow the same moves in sixteenths, four notes a beat.
+"""
+
+[[exercise]]
+id = "triplet-up"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 52, to = 72, step = 4 }
+tab = "6:5 t 1, 6:8 t 4 H, 5:5 t 1, 5:7 t 3 H, 4:5 t 1, 4:7 t 3 H, 3:5 t 1, 3:7 t 3 H, 2:5 t 1, 2:8 t 4 H, 1:5 t 1, 1:8 t 4 H | 1:5 w 1 P"
+check = { window = 100 }
+
+[[exercise]]
+id = "triplet-down"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 52, to = 72, step = 4 }
+tab = "1:8 t 4, 1:5 t 1 P, 2:8 t 4, 2:5 t 1 P, 3:7 t 3, 3:5 t 1 P, 4:7 t 3, 4:5 t 1 P, 5:7 t 3, 5:5 t 1 P, 6:8 t 4, 6:5 t 1 P | 4:7 w 3"
+check = { window = 100 }
+
+[[exercise]]
+id = "triplet-run"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 52, to = 72, step = 4 }
+tab = "6:5 t 1, 6:8 t 4 H, 5:5 t 1, 5:7 t 3 H, 4:5 t 1, 4:7 t 3 H, 3:5 t 1, 3:7 t 3 H, 2:5 t 1, 2:8 t 4 H, 1:5 t 1, 1:8 t 4 H | 1:8 t 4, 1:5 t 1 P, 2:8 t 4, 2:5 t 1 P, 3:7 t 3, 3:5 t 1 P, 4:7 t 3, 4:5 t 1 P, 5:7 t 3, 5:5 t 1 P, 6:8 t 4, 6:5 t 1 P | 5:7 h 3, 4:7 h 3"
+check = { window = 100 }

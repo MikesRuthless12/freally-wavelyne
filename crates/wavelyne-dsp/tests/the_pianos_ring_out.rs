@@ -16,8 +16,8 @@ use wavelyne_dsp::audition::{render_sequence, SequencedNote};
 use wavelyne_dsp::device::{Block, Context, NoteMessage, StockDevice, TimedNote, CHANNELS};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
-use wavelyne_factory as _;
-use wavelyne_synth as _;
+use freally_library as _;
+use synth as _;
 
 use serde as _;
 use serde_json as _;

@@ -1,0 +1,41 @@
+day = 28
+title = "Review: Lyric two"
+minutes = 35
+review = true
+gate = "lyric-two"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric two comes together: a song built outwards from its title. Today you assemble it, read the check's report, and make one revision.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-two"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Put Lyric two together: Verse, Pre-Chorus, Hook, Verse, Pre-Chorus, Hook, with the Hook's words under every Hook. Leave any other section without words, or delete it."
+targets = ["fits", "stress:80", "title:hook", "grade:refrain", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = """
+Read the report as a list of facts, not a mark. It says where things are: a line long by one, a stress on a weak beat, a common phrase. You decide what to do about each.
+
+Then ask the questions only you can answer. Does every section point at the title? Does the Pre-Chorus make you want the Hook? Does Verse 2 change how the title sounds?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric two, draft*. Make one revision: move the title within the Hook, or cut a line that explains and put something you can see in its place."
+targets = ["fits", "title:hook"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "One line: what the revision changed, and why."
+targets = ["words:12"]

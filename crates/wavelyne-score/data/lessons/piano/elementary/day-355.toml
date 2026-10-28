@@ -1,0 +1,36 @@
+day = 355
+title = "Sunday Swing: the groove"
+minutes = 25
+gate = "swing-groove"
+
+[[step]]
+kind = "review"
+item = "day-354/elise-breath"
+text = "Warm up: Für Elise."
+
+[[step]]
+kind = "read"
+text = "In swing the left hand is the drummer. Keep its chords short and exactly on the beat, and let the right hand lean back into the swung eighths. Add an ending: a final C chord, held."
+
+[[step]]
+kind = "try"
+exercise = "swing-groove"
+text = "Sunday Swing with its ending."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "swing-groove"
+text = "In time."
+
+[[exercise]]
+id = "swing-groove"
+tempo = 112
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4+E4+G4 w 1+3+5"
+check = { window = 80, balance = 8, touch = { left = "staccato" } }

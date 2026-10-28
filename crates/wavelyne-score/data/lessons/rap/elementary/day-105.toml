@@ -1,0 +1,42 @@
+day = 105
+title = "Review: the concept song, finished"
+minutes = 30
+review = true
+gate = "concept-whole"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the concept song got its third verse: planned on R100, built block by block, thickened to its end, handed over to the last hook, and climbed above the two verses before it. Today the song becomes finished: every section in place, every bar tapped, and a version saved.
+"""
+
+[[step]]
+kind = "review"
+item = "day-102/density-climb"
+text = "The density climb, to wake your tapping hand."
+
+[[step]]
+kind = "make"
+id = "frame-ends"
+tool = "flow"
+text = "Give the Intro and the Outro a line each that opens and closes the frame — the voicemail's beep, the door, the last stop — or leave either bare. Tap any words you add."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["fits", "intro:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around the room once before the full take."
+
+[[step]]
+kind = "make"
+id = "concept-whole"
+tool = "flow"
+text = "Tap the whole concept song from the top in one take, as you would on a stage, then run the Check."
+targets = ["has:bridge", "bars:verse:16", "grade:hookReturns", "fits", "pocket:50"]
+
+[[step]]
+kind = "make"
+id = "concept-map"
+tool = "notebook"
+text = "Save a version called 'Concept, finished'. Map the song: one line per section, saying what each adds to the frame."
+targets = ["items:7"]

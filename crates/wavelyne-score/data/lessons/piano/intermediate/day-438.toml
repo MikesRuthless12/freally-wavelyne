@@ -1,0 +1,47 @@
+day = 438
+title = "Harbour Bourrée: the second half together"
+minutes = 25
+gate = "hb2"
+
+[[step]]
+kind = "review"
+item = "day-437/hb2-rh"
+text = "Warm up: the second half, right hand."
+
+[[step]]
+kind = "read"
+text = "The second half, hands together. In bars 9–12 both voices are low and close together: listen that neither swallows the other. From bar 13 you are on familiar ground."
+
+[[step]]
+kind = "try"
+exercise = "hb2"
+text = "Bars 9–16 together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "hb2"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-433/prog-g"
+text = "Chords that hardly move, in G."
+
+[[step]]
+kind = "timed"
+exercise = "hb2"
+text = "The second half once more, at the best clean step."
+
+[[exercise]]
+id = "hb2"
+tempo = 60
+meter = [4, 4]
+pickup = 1
+ladder = { from = 60, to = 80, step = 4 }
+right = "A4 q 5 | D4 e 1, F4 e 3, E4 e 2, G4 e 4, F4 e 3, A4 e 5, D4 q 1 | E4 q 2, A4 q 5, G4 e 4, F4 e 3, E4 q 2 | F4 s 3, E4 s 2, F4 s 3, G4 s 4, A4 e 5, F4 e 3, G4 q 4, E4 q 2 | F4 q 3, E4 e 2, D4 e 1, E4 q 2, A4 q 5 | F4 e 1, A4 e 3, G4 e 2, Bb4 e 4, A4 e 3, C5 e 5, F4 q 1 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 s 2, A4 s 3, Bb4 s 4, G4 s 2, A4 q 3 | G4 e 2, Bb4 e 4, A4 e 3, G4 e 2, F4 s 1, G4 s 2, A4 s 3, F4 s 1, E4 q 3 | F4 h. 1"
+left = "r q | D2 q 5, F2 q 3, A2 q 1, F2 q 3 | A2 q 1, E2 q 4, C#2 q 5, E2 q 4 | D2 h 5, Bb2 q 1, A2 q 2 | D2 q 5, F2 q 3, A2 h 1 | F2 q 5, C3 q 1, A2 q 3, C3 q 1 | Bb2 h 2, G2 q 4, F2 q 5 | Bb2 h 2, C3 h 1 | F2 h. 5"
+check = { window = 70 }

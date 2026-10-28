@@ -1,0 +1,46 @@
+day = 213
+title = "Offbeat"
+minutes = 25
+gate = "offbeat-rh"
+
+[[step]]
+kind = "review"
+item = "day-212/sync-rhythm"
+text = "Warm up: the syncopated rhythm."
+
+[[step]]
+kind = "read"
+text = "**Offbeat** is a short tune in F built on yesterday's rhythm. Every bar has a note that starts between the beats and holds over the next one. Don't accent the syncopated note on purpose — its position already gives it a lift."
+
+[[step]]
+kind = "watch"
+exercise = "offbeat"
+
+[[step]]
+kind = "try"
+exercise = "offbeat-rh"
+text = "The tune, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "offbeat-rh"
+text = "In time."
+
+[[exercise]]
+id = "offbeat-rh"
+tempo = 72
+meter = [4, 4]
+right = "F4 e 1, A4 q 3, A4 e 3, G4 q 2, F4 q 1 | G4 e 2, Bb4 q 4, Bb4 e 4, A4 h 3 | C5 q 5, A4 e 3, Bb4 q 4, G4 e 2, A4 q 3 | F4 w 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "offbeat"
+tempo = 84
+meter = [4, 4]
+chords = { key = "F", progression = "I V7 I-V7 I", hand = "left", pattern = "blocked" }
+right = "F4 e 1, A4 q 3, A4 e 3, G4 q 2, F4 q 1 | G4 e 2, Bb4 q 4, Bb4 e 4, A4 h 3 | C5 q 5, A4 e 3, Bb4 q 4, G4 e 2, A4 q 3 | F4 w 1"
+check = { window = 80, balance = 8 }

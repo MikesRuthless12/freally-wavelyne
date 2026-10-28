@@ -1,0 +1,76 @@
+day = 81
+title = "A waltz arpeggio in A minor"
+minutes = 25
+gate = "am-e-waltz"
+
+[[step]]
+kind = "review"
+item = "day-080/am-e-pinch"
+text = "Warm up: A minor and E with the pinch."
+
+[[step]]
+kind = "read"
+text = """
+Back to **p i m a m i**, the up-and-back pattern that fills a bar of 3/4, now on **A minor**. The thumb plays the open A on "one"; i, m and a climb to the open high E and come back down.
+
+In a waltz the first beat leans and the other two are lighter. Give the thumb's bass a little more weight than the fingers, so the bar has its "**one**, two, three".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-am"
+view = "front"
+text = "p i m a m i on A minor, the bass leaning on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-am"
+text = "With the click. Hold the whole A minor shape while the fingers move."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, and roll your shoulders slowly backward a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now the waltz changes chord: two bars of A minor, two of **E major**, two of A minor, a bar of E and a last held A minor, all four strings plucked together.
+
+The shape moves one string across, as yesterday. Make the move during the last **i** of the bar, so the thumb finds the new bass right on "one".
+"""
+
+[[step]]
+kind = "try"
+exercise = "am-e-waltz"
+text = "In Wait mode, the changes unhurried."
+
+[[step]]
+kind = "timed"
+exercise = "am-e-waltz"
+text = "With the click, faster as you pass. One, two, three."
+
+[[step]]
+kind = "perform"
+exercise = "am-e-waltz"
+text = "One take, the bass leaning on every first beat."
+
+[[exercise]]
+id = "waltz-am"
+tempo = 72
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+shape = { chord = "Am", pattern = "p i m a m i", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "am-e-waltz"
+tempo = 80
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+ladder = { from = 64, to = 80, step = 4 }
+tab = "5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0+3:2+2:1+1:0 h. 0+3+1+0"
+check = { window = 100 }

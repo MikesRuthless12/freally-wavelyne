@@ -1,0 +1,46 @@
+day = 124
+title = "Two drops, two sizes"
+minutes = 25
+gate = "big"
+
+[[step]]
+kind = "read"
+text = """
+If every drop is the same size, the track peaks at its first one and then repeats itself. Club tracks often save their biggest moment: the first drop holds something back, and the last one gives everything.
+
+The listener doesn't count the parts. They simply feel the last drop arrive as the one they were waiting for.
+"""
+
+[[step]]
+kind = "make"
+id = "small"
+tool = "song"
+text = "Carry on with your garage track: switch the Counter off in the first hook, and if its readout falls to the verse's level, make its drums a little busier."
+start = { style = "uk-garage", seed = 120, song = true }
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a minute."
+
+[[step]]
+kind = "make"
+id = "big"
+tool = "song"
+text = "Make the last hook's clips unique and give it everything: the counter back, a busier drum take, perhaps a part an octave up; Duplicate it if your track has only two hooks. Check counts three hooks or more, and wants the first hook above the first verse."
+minutes = 10
+targets = ["grade:hookReturns", "energy:hook:verse"]
+
+[[step]]
+kind = "read"
+text = """
+Play the first hook, then jump to the last one. The gap between them is the track's journey. If the two sound nearly alike, give the last one one more thing; if the first now feels flat, give it back one detail, but not the counter.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Two sizes'. One line: what does the last hook have that the first doesn't?"
+targets = ["items:1"]

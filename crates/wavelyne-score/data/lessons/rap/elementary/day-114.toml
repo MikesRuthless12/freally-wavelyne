@@ -1,0 +1,62 @@
+day = 114
+title = "Density that rises"
+minutes = 30
+gate = "density-rise"
+
+[[step]]
+kind = "watch"
+exercise = "lazy-eighths"
+text = "Swung eighths, long-short, long-short, the way lo-fi drums lean. Watch the uneven pairs."
+
+[[step]]
+kind = "timed"
+exercise = "lazy-eighths"
+reps = 2
+text = "Tap it with the swing: the first of each pair longer, the second tucked in late."
+
+[[step]]
+kind = "read"
+text = """
+You know rhyme density as the share of syllables that rhyme: a bar of twelve with three rhyming is a quarter, with six, a half. The flow grid shows it as colour.
+
+It describes a style, never a score — and it needn't stay one style for a whole verse. Most verses move between the two on purpose: sparse to set something up, dense to pay it off. Today you shape that movement across a verse, block by block.
+"""
+
+[[step]]
+kind = "make"
+id = "density-rise"
+tool = "flow"
+text = "Write bars 9 to 16 of Verse 1: bars 9 to 12 plainer than anything before, bars 13 to 16 the densest of the verse. Tap them."
+start = { style = "lofi-hiphop", seed = 113, song = true }
+targets = ["lines:verse:16", "fits", "multis:8"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes and listen to the room for thirty seconds."
+
+[[step]]
+kind = "make"
+id = "block-counts"
+tool = "notebook"
+text = "Count the coloured cells in each block of Verse 1 and write the four numbers in order."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Read your four numbers as a line on a graph. If it dips at block three and rises highest at block four, the verse sets up and pays off. If block three is already as dense as block four, the payoff has nothing to rise above.
+"""
+
+[[step]]
+kind = "make"
+id = "plain-bar"
+tool = "flow"
+text = "If block three is as dense as block four, take one rhyme out of a block-three bar. If it already dips, make block four's last bar the densest of all."
+targets = ["fits"]
+
+[[exercise]]
+id = "lazy-eighths"
+tempo = 80
+meter = [4, 4]
+swing = true
+rhythm = { key = "C4", pattern = "e e e e e e e e | e e e e q q | e e e e e e e e | e e q h" }

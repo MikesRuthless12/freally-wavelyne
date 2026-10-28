@@ -1,0 +1,83 @@
+day = 60
+title = "Feathering and the comp"
+minutes = 25
+gate = "swing-comp"
+
+[[step]]
+kind = "review"
+item = "day-059/swing-foot"
+text = "Warm up: the ride's pattern over the hi-hat foot."
+
+[[step]]
+kind = "read"
+text = """
+Two more limbs, both quiet. First the right foot: in swing the kick plays every beat so softly that it's **felt more than heard**, a warmth under the bass player. That's called **feathering**. On the sheet the kicks are written as ghost notes.
+
+Keep the heel down and let the ankle do it, the beater barely touching the head. The stage's right foot hardly seems to move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "feathered"
+view = "side"
+text = "The ride, the chick on two and four, and the feathered kick on every beat."
+
+[[step]]
+kind = "try"
+exercise = "feathered"
+text = "In Wait mode, the kick as soft as you can make it and still hear it."
+
+[[step]]
+kind = "timed"
+exercise = "feathered"
+text = "With the click. Three limbs, and only the ride really sounds."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk a few steps, and sit back down with your back tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the left hand. Instead of a backbeat, in swing it **comps**: short single strokes on the snare that answer the band, here and there. Most often they fall on a "let", the same last triplet as the ride's "a".
+
+In this exercise the comp moves: the "let" of two in bar one, the "let" of four in bar two, the "let" of one in bar three, and both in bar four. Plain strokes, not loud; a comment, not a shout. When the comp lands with the ride's "a", the two sticks strike together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-comp"
+text = "Four bars: the time on the ride and the feet, the left hand commenting."
+
+[[step]]
+kind = "timed"
+exercise = "swing-comp"
+text = "Faster as you pass. Keep the ride steady whatever the left hand does."
+
+[[step]]
+kind = "perform"
+exercise = "swing-comp"
+text = "One take, all four limbs."
+
+[[step]]
+kind = "read"
+text = """
+That's a full swing groove: ride, chick, feathered kick and a comping left hand. All four limbs, and only one of them loud. Tomorrow you'll switch between swing and the shuffle without stopping.
+"""
+
+[[exercise]]
+id = "feathered"
+tempo = 104
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, ride = "x.. X.x x.. X.x | x.. X.x x.. X.x", pedalhat = "... x.. ... x.. | ... x.. ... x..", kick = "g.. g.. g.. g.. | g.. g.. g.. g.." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "swing-comp"
+tempo = 116
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 100, to = 116, step = 4 }
+kit = { steps = 12, ride = "x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x", pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g..", snare = "... ..x ... ... | ... ... ... ..x | ..x ... ... ... | ... ..x ... ..x" }
+check = { window = 80, accents = "written" }

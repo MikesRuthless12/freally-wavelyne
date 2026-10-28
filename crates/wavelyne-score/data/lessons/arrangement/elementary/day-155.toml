@@ -1,0 +1,48 @@
+day = 155
+title = "Re-arranging the final song"
+minutes = 30
+gate = "first-moves"
+
+[[step]]
+kind = "read"
+text = """
+The Beginner section ended with a re-arrangement, and so does this one, with a much bigger toolkit. Take your final song in the opposite direction from where it is now.
+
+If it's full, strip it: the chords carry the rhythm and the counter does the lifting. If it's shaped like a song, make a club version: a long intro of drums, a breakdown, a build and a drop, a long outro. If it's already a club track, turn it into a stripped song with a short intro and a tag.
+"""
+
+[[step]]
+kind = "make"
+id = "saved"
+tool = "song"
+text = "Carry on with your final song: make sure it's saved as 'Final — finished', then play its first hook once more as it stands."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write the re-arrangement's plan: one line for its direction, then one line per section of its new form with an energy number."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back with fresh ears."
+
+[[step]]
+kind = "make"
+id = "first-moves"
+tool = "song"
+text = "Make the first big moves: the new form first (add, cut, move, resize), then each part switched on or off section by section. Check wants fours, and more parts in the first hook than the first verse."
+minutes = 12
+targets = ["fours", "more-parts:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: the biggest change so far, and what it does to the song."
+targets = ["items:1"]

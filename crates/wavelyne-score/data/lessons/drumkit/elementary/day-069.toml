@@ -1,0 +1,91 @@
+day = 69
+title = "An eight-bar shuffle phrase"
+minutes = 25
+gate = "triplet-phrase"
+
+[[step]]
+kind = "review"
+item = "day-068/drag-paradiddle"
+text = "Warm up: the drag paradiddle. Say it, then play it."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a checkpoint, so today puts the shuffle and its fills together into a real piece of music: an **eight-bar phrase** with a small fill halfway and a big one at the end.
+
+Bars one to four are a verse on the hats: the shuffle, and a one-beat fill on the snare at the end of bar four. Bars five to eight are a chorus on the ride, opened by a crash, and bar eight is the bar of triplets around the kit, landing on the crash.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The click is on **beat one only** today. That leaves the other three beats of every bar to you. Count the bar numbers out loud, "**ONE**-two-three-four, **TWO**-two-three-four", so you always know where the fills are coming.
+
+On the stage the right hand tells the story: hats for the verse, ride for the chorus, and the toms for the big fill.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "phrase-first-half"
+view = "front"
+text = "The first half: four bars of the shuffle with the small fill, and the landing."
+
+[[step]]
+kind = "try"
+exercise = "phrase-first-half"
+text = "In Wait mode, counting the bars."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-first-half"
+text = "In time, with the click on one."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room once before the whole phrase."
+
+[[step]]
+kind = "read"
+text = """
+Now all eight bars and the landing. The fill in bar four lands on the crash that opens the chorus, so the right hand goes from the fill to the crash to the ride in two beats. Bar eight's big fill lands on the final crash.
+
+If something slips, keep counting and come back in on the next bar's one. A phrase that keeps going is worth far more than a perfect bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-phrase"
+text = "Eight bars and the landing: verse, small fill, chorus, big fill."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-phrase"
+text = "Faster as you pass. Count the bars out loud."
+
+[[step]]
+kind = "perform"
+exercise = "triplet-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's an eight-bar shuffle phrase, verse to chorus. Tomorrow's checkpoint looks back over everything since Day 51: triplets, shuffles, swing and drags.
+"""
+
+[[exercise]]
+id = "phrase-first-half"
+tempo = 76
+meter = [4, 4]
+click = "one"
+kit = { steps = 12, hat = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x ... | ... ... ... ...", crash = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... xxx | ... ... ... ...", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... ... ...", sticking = "----------  ----------  ----------  -------RLR  -" }
+check = { window = 80 }
+
+[[exercise]]
+id = "triplet-phrase"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 12, hat = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ...", ride = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... xxx | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | xxx ... ... ... | ... ... ... ...", tom1 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... xxx ... ... | ... ... ... ...", tom2 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xxx ... | ... ... ... ...", tom3 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xxx | ... ... ... ...", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. x.. x.. x.. | x.. ... ... ...", sticking = "----------  ----------  ----------  -------RLR  ----------  ----------  ----------  RLRLRLRLRLRL  -" }
+check = { window = 80 }

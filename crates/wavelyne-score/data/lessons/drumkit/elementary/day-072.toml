@@ -1,0 +1,89 @@
+day = 72
+title = "The bell"
+minutes = 25
+gate = "bell-ands"
+
+[[step]]
+kind = "review"
+item = "day-071/ride-groove"
+text = "Warm up: the ride in eighths, down-up, the beats accented."
+
+[[step]]
+kind = "read"
+text = """
+In the middle of the ride is a raised dome, the **bell**. Struck with the **shoulder** of the stick, the thicker part a little way back from the tip, it gives a bright, hard "**clang**" that cuts through a loud band. It's the ride's second voice, heard in funk, in latin-flavoured rock and in big choruses everywhere.
+
+First the bell on every beat, the snare and the kick as usual.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On the stage the right hand comes in from the bow towards the centre of the cymbal and the stick tilts flatter, so its shoulder meets the bell. Don't strike it hard; the bell is loud all by itself.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bell-quarters"
+view = "front"
+text = "The bell on every beat: clang, clang, clang, clang."
+
+[[step]]
+kind = "try"
+exercise = "bell-quarters"
+text = "In Wait mode: the shoulder of the stick on the bell."
+
+[[step]]
+kind = "timed"
+exercise = "bell-quarters"
+text = "With the click. An even, ringing clang on every beat."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, circle your right wrist slowly both ways, then shake both hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now both voices in one pattern: the **bow on the beats** and the **bell on the "and"s**. Ping, clang, ping, clang. The bell's clang on the off-beats gives the groove a lift, a little like an open hat on the "and" does.
+
+The hand travels only a few centimetres between the two, a small movement from the forearm, in and out. Watch the stage: the stick hops between the bow and the bell, never lifting high.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bell-ands"
+text = "Four bars: the bow on the beats, the bell on the “and”s."
+
+[[step]]
+kind = "timed"
+exercise = "bell-ands"
+text = "Faster as you pass. Ping, clang, ping, clang."
+
+[[step]]
+kind = "perform"
+exercise = "bell-ands"
+text = "One take, bow and bell, the groove lifting."
+
+[[step]]
+kind = "read"
+text = """
+That's the bell. With the right hand out on the ride, the hats are free; tomorrow the left foot plays them.
+"""
+
+[[exercise]]
+id = "bell-quarters"
+tempo = 84
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, bell = "x.x.x.x. x.x.x.x.", snare = "..x...x. ..x...x.", kick = "x...x... x...x..." }
+check = { window = 100 }
+
+[[exercise]]
+id = "bell-ands"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 80, to = 92, step = 4 }
+kit = { steps = 8, ride = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", bell = ".x.x.x.x .x.x.x.x .x.x.x.x .x.x.x.x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...x.x. x...x... x.x.x.x." }
+check = { window = 80 }

@@ -1,0 +1,53 @@
+day = 103
+title = "Top, bottom or both"
+minutes = 30
+gate = "three-ways"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a revolving door. The push, the rubber seal's hiss, the glass going round, the cold air that sneaks in with each person."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Where the refrain sits changes what it does.
+
+At the **end** of a verse it is a conclusion: the verse builds a case and the refrain settles it. At the **top** it is a theme: stated first, then unpacked, so the hinge comes after it and reinterprets it. In **both** places it is a **frame**: the verse opens and closes on it, with two lines in the middle to turn it.
+
+A frame doubles the refrain's weight and halves the room for new words. Whether that trade is worth it depends on how much each verse has to say.
+"""
+
+[[step]]
+kind = "make"
+id = "three-ways"
+tool = "lyrics"
+minutes = 14
+start = { style = "pop-2020s", seed = 101, song = true }
+text = "Open Lyric eleven and save a version as it is. Move the refrain to the top of both Verses and save again; then make each Verse a frame, refrain first and last, and save a third."
+targets = ["grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Push your palms together hard for ten seconds, then shake your hands loose."
+
+[[step]]
+kind = "read"
+text = "Play the three versions and open the diff between any two. Listen for where the hinge works hardest. At the top, the lines after the refrain have to turn it; at the bottom, the lines before it have to aim it."
+
+[[step]]
+kind = "make"
+id = "keep-one"
+tool = "lyrics"
+text = "Choose one placement and make both Verses agree, four lines each, the refrain in the same place."
+targets = ["grade:refrain", "lines:verse:4", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Placed*. One line: where the refrain lives now, and what that placement does for the hinge."
+targets = ["words:12"]

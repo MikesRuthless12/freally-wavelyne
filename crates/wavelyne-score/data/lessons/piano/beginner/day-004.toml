@@ -1,0 +1,85 @@
+day = 4
+title = "The right hand in C position"
+minutes = 20
+gate = "c-five-rh"
+
+[[step]]
+kind = "review"
+item = "day-003/letters"
+text = "Warm up: the letter drill. Find each letter by its place beside the black keys."
+
+[[step]]
+kind = "read"
+text = """
+Today your right hand gets a home. Put your thumb — finger 1 — on Middle C. Then let fingers 2, 3, 4 and 5 rest on the next white keys: D, E, F and G. One finger for each key. This is **C position**.
+
+Keep the rounded shape from Day 1: the knuckles make a little bridge, the fingertips touch the keys, and the thumb plays on the outer corner of its tip, not flat. The wrist stays level — not drooping, not lifted.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-five-rh"
+view = "side"
+slow = true
+text = "Watch the knuckle bridge and the curved fingers. Each finger goes down and comes up; the others stay quietly on their keys."
+
+[[step]]
+kind = "try"
+exercise = "each-finger-rh"
+text = "Each finger alone, four times, aiming for the same sound every time."
+
+[[step]]
+kind = "read"
+text = """
+Moving from one key to the next key with the next finger is called a **step**.
+
+When notes join smoothly, with no gap and no blur, we call it **legato**. The trick is timing: one finger comes up at exactly the moment the next one goes down — like walking, where one foot lifts as the other lands.
+"""
+
+[[step]]
+kind = "try"
+exercise = "c-five-rh"
+text = "Up from C to G and back down, one step at a time, legato."
+
+[[step]]
+kind = "timed"
+exercise = "c-five-rh"
+text = "Now with the beat. Even and smooth: no gaps, no notes held into the next."
+
+[[step]]
+kind = "break"
+text = "Let both arms hang and swing gently for a few seconds."
+
+[[step]]
+kind = "watch"
+exercise = "first-tune"
+text = "A short tune in C position. Watch the hands, then copy them."
+
+[[step]]
+kind = "try"
+exercise = "first-tune"
+text = "Your turn: the whole tune, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "first-tune"
+text = "And in time with the click."
+
+[[exercise]]
+id = "each-finger-rh"
+tempo = 60
+five = { key = "C", mode = "major", hand = "right", pattern = "each" }
+check = { window = 120 }
+
+[[exercise]]
+id = "c-five-rh"
+tempo = 60
+five = { key = "C", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "first-tune"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | E4 q 3, D4 q 2, E4 h 3 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | D4 q 2, C4 q 1, D4 h 2 | E4 q 3, F4 q 4, G4 q 5, F4 q 4 | E4 q 3, D4 q 2, C4 h 1 | D4 q 2, E4 q 3, D4 q 2, D4 q 2 | C4 w 1"
+check = { window = 120, touch = "legato" }

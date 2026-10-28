@@ -1,0 +1,67 @@
+day = 100
+title = "Day 100: a reading recital"
+minutes = 30
+gate = "recital-piece"
+
+[[step]]
+kind = "read"
+text = """
+One hundred Days of reading. On Day 1 you heard a two-bar tune and found it by ear. Today you'll give a small recital of three things a reader does: a piece prepared from the page, a well-known tune read cleanly, and music you've never seen, played straight through.
+"""
+
+[[step]]
+kind = "try"
+exercise = "recital-piece"
+text = "First, prepare the recital piece: sixteen bars in D for both hands. The look, then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "recital-piece"
+text = "In time, with its dynamics: p for the first eight bars, then mf, growing to f in the last four."
+
+[[step]]
+kind = "break"
+text = "A short break before the recital begins."
+
+[[step]]
+kind = "perform"
+exercise = "recital-piece"
+text = "The recital, part one: the prepared piece, beginning to end."
+
+[[step]]
+kind = "perform"
+exercise = "recital-classic"
+text = "Part two: a famous tune in G, read with the stage playing its chords. Read it — don't just remember it."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Part three: music you've never seen, in D. The look, the count, and no stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the recital. Prepared, read, and sight-read — the three ways a musician meets the page. Next: music above the treble staff, and a new kind of time.
+"""
+
+[[exercise]]
+id = "recital-piece"
+tempo = 76
+meter = [4, 4]
+right = "(D4 q 1, F#4 q 3, A4 q 5, F#4 q 3 | G4 q 4, E4 q 2, F#4 h 3) | (E4 q 2, F#4 e 3, G4 e 4, A4 q 5, G4 q 4 | F#4 w 3) | (D4 q 1, F#4 q 3, A4 q 5, F#4 q 3 | G4 q 4, E4 q 2, F#4 h 3) | (G4 q 4, F#4 q 3, E4 q 2, F#4 q 3 | D4 w 1) | (A4 q 5, G4 q 4, F#4 q 3, G4 q 4 | A4 h 5, D4 h 1) | (E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 w 3) | (A4 q 5 >, G4 q 4, F#4 q 3, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, E4 q 2 | F#4 q 3, E4 q 2, D4 q 1, E4 q 2 | D4 w 1)"
+left = "D3 h 5, A3 h 1 | G3 h 2, D3 h 5 | A2 h 5, E3 h 2 | D3 h 5, A3 h 1 | D3 h 5, A3 h 1 | G3 h 2, D3 h 5 | A2 w 5 | D3 w 5 | F#3 h 3, E3 h 4 | D3 h 5, F#3 h 3 | A2 h 5, E3 h 2 | D3 h 5, A2 h 5 | F#3 h 3, G3 h 2 | D3 h 5, E3 h 4 | A2 w 5 | D3 w 5"
+check = { dynamics = "crescendo" }
+
+[[exercise]]
+id = "recital-classic"
+tempo = 88
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1001 }
+check = { notes = 0.85, window = 100 }

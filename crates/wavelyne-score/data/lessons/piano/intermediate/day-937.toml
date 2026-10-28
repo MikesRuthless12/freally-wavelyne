@@ -1,0 +1,67 @@
+day = 937
+title = "Prelude: a bright last chord"
+minutes = 25
+gate = "pre-937"
+
+[[step]]
+kind = "review"
+item = "day-936/db-936"
+text = "Warm up: D flat major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The last four bars: E flat minor, F7, B flat minor — and then a surprise. The final chord is B flat **major**: D natural instead of D flat. Ending a minor piece on a major chord is an old custom, like sunlight after rain.
+
+Slow a little into it and let it ring. Then B flat minor, hands together, and a tune that lives in that key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pre-937"
+text = "Bars 13–16, hands together, slowing into the last chord."
+
+[[step]]
+kind = "timed"
+exercise = "pre-937"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "bbm-937"
+text = "B flat harmonic minor, hands together, from ♩ = 66."
+
+[[step]]
+kind = "try"
+exercise = "kor-937"
+text = "Korobeiniki in B flat minor, right hand."
+
+[[exercise]]
+id = "pre-937"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 72, step = 4 }
+rit = 1
+right = "Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "bbm-937"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Bb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "kor-937"
+tempo = 96
+shift = 1
+classic = "korobeiniki-the-peddlers"
+bars = [1, 12]
+hands = "right"
+check = { window = 70 }

@@ -1,0 +1,44 @@
+day = 194
+title = "Words and tune together"
+minutes = 30
+gate = "setting"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a rooftop at dusk. The warm tar or tiles, the aerials, the first lights coming on across the town, the birds going home."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Today is the setting pass for Lyric nineteen, with everything you have learned about words and melody.
+
+Strong words on the peaks and the pushed notes. Open vowels on the long notes and the runs. Sentences that end where the melody rests. The title on the strongest spot. If the melody is your own, you may move notes as well as words; if it is the example's, the words do the bending.
+"""
+
+[[step]]
+kind = "make"
+id = "setting"
+tool = "lyrics"
+minutes = 14
+start = { style = "neo-soul", seed = 190, song = true }
+text = "Open Lyric nineteen and go through it section by section, setting every line on its notes: stresses, vowels, rests and holds."
+targets = ["stress:90", "grade:syllables", "fits"]
+
+[[step]]
+kind = "break"
+text = "Sing your title on its note, quietly, three times. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Play the song through without the lane. Where a word sounds as if it is fighting its note, that is the place to look tomorrow, or now if you have a minute."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Sung through*. One line: the fix that most changed how the song sings."
+targets = ["words:12"]

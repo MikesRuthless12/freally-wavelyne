@@ -1,0 +1,58 @@
+day = 542
+title = "Chromatic at ♩ = 72"
+minutes = 25
+gate = "chr-72"
+
+[[step]]
+kind = "review"
+item = "day-541/ts-mem"
+text = "Warm up: Tiptoe Serenade."
+
+[[step]]
+kind = "read"
+text = "The chromatic scale up to ♩ = 72 with both hands, from C and from D. Then from A — the lowest start yet, with the right hand beginning below middle C. The rules never change, so a new starting note is only a new first finger."
+
+[[step]]
+kind = "timed"
+exercise = "chr-72"
+text = "From C, up the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "chr-d-72"
+text = "From D, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "chr-a-ht"
+text = "From A, both hands, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "chr-a-ht"
+text = "From A, in time."
+
+[[exercise]]
+id = "chr-72"
+tempo = 66
+scale = { key = "C", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 66, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "chr-d-72"
+tempo = 63
+scale = { key = "D", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "chr-a-ht"
+tempo = 56
+scale = { key = "A", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 56, to = 66, step = 5 }
+check = { window = 60, spread = 60, touch = "legato" }

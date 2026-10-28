@@ -1,0 +1,79 @@
+day = 428
+title = "B♭ major: a new fingering"
+minutes = 25
+gate = "bb-two-rh"
+
+[[step]]
+kind = "review"
+item = "day-427/wv-427"
+text = "Warm up: Weathervane."
+
+[[step]]
+kind = "read"
+text = """
+**B♭ major** has two flats, B♭ and E♭, and a fingering of its own: when a scale starts on a black key, the black keys decide where the fingers go.
+
+Right hand: the 4 always plays B♭, and the thumb plays C and F. So the scale starts on 4, and the thumb tucks under straight away onto C. Left hand: it starts on 3; the 4 always plays E♭, and the thumb plays D and A.
+
+The thumbs never land on a black key — that is the rule behind every black-key fingering.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bb-two-rh"
+view = "top"
+text = "Watch from above: the 4 on every B♭, the thumb on C and F."
+
+[[step]]
+kind = "try"
+exercise = "bb-one-rh"
+text = "One octave first, right hand. Say \"four on B flat\" as you start."
+
+[[step]]
+kind = "try"
+exercise = "bb-two-rh"
+text = "Two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "bb-one-lh"
+text = "One octave, left hand, starting on 3."
+
+[[step]]
+kind = "break"
+text = "A short break. New fingerings tire the mind before the hands."
+
+[[step]]
+kind = "try"
+exercise = "bb-two-lh"
+text = "Two octaves, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "bb-two-rh"
+text = "Two octaves, right hand, in time."
+
+[[exercise]]
+id = "bb-one-rh"
+tempo = 56
+scale = { key = "Bb", mode = "major", octaves = 1, hand = "right", length = "q" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "bb-two-rh"
+tempo = 56
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "right", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "bb-one-lh"
+tempo = 56
+scale = { key = "Bb", mode = "major", octaves = 1, hand = "left", length = "q" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "bb-two-lh"
+tempo = 56
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }

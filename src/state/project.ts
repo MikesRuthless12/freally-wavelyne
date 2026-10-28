@@ -19,9 +19,9 @@ import type { FlushReason } from '../bindings/FlushReason';
 import type { RecoveryOffer } from '../bindings/RecoveryOffer';
 import { callBackend, callBackendResult } from '../lib/backend';
 
-import { forgetLoadedContent } from './arrangement';
+import { forgetLoadedContent, projectChanged } from './arrangement';
 import { commitSeam } from './commit';
-import { projectMovedUnder, seamSerial, useProject } from './seam';
+import { seamSerial, useProject } from './seam';
 
 export { useProject } from './seam';
 
@@ -131,15 +131,17 @@ async function post(
 async function replacing(command: string, args?: Record<string, unknown>): Promise<void> {
   if (!(await post(command, args, true))) return;
   forgetLoadedContent();
-  // ⛔ And whatever is open follows — IT1. See [[undo]].
-  projectMovedUnder();
   // ⛔⛔ **WHAT THE OPEN REPAIRED IS SAID** — CRPA14, RC review of 2026-09-24.
   // ▶ Rust now clamps a value outside its range as a file opens — a fader at
   // +1000 dB, an automation point past its lane — and names each change. ⚠ A
   // mix that quietly sounds different from the last time it was saved is the
   // failure; the sentence goes where the other open notices go, dismissable.
+  // ⚠ Said before the clips are read, so it does not wait a round trip.
   const repaired = useProject.getState().summary?.repaired;
   if (repaired !== undefined) useProject.setState({ problem: { message: repaired } });
+  // ⛔ And the new project's clips are fetched, and whatever is open follows —
+  // IT1. See [[undo]].
+  await projectChanged();
 }
 
 /** Opens a new session from the default template. */
@@ -179,9 +181,16 @@ export async function saveProjectAs(): Promise<void> {
  * 2026-09-24. An undo changes the project without going through any editor's
  * own door, so the roll, the audio editor and a device's panel went on drawing
  * what was undone — and the audio editor's next trim was computed from it.
+ *
+ * ⛔⛔ **AND THE CLIP WINDOW IS FETCHED** — `/code-review`, 2026-10-28. ▶ An undo
+ * that answers within a frame is absorbed before the next snapshot, so the
+ * seam counter `state/windows.ts` watches is never ahead of this window and
+ * nothing re-read the clips: undoing a clip move put its track header right and
+ * left the clip drawn where it had been moved to. ⚠ `projectChanged` does both,
+ * for every door that changes the project.
  */
 export async function undo(): Promise<void> {
-  if (await post('project_undo')) projectMovedUnder();
+  if (await post('project_undo')) await projectChanged();
 }
 
 /**
@@ -201,15 +210,16 @@ export async function undoTo(lamport: number): Promise<string | null | undefined
     refused = message;
   });
   if (landed) {
-    projectMovedUnder();
+    // ⚠ The clip window and the open editors, as for [[undo]].
+    await projectChanged();
     return null;
   }
   return refused;
 }
 
-/** Redoes this author's last undo. ⚠ The editors follow, as for [[undo]]. */
+/** Redoes this author's last undo. ⚠ The clips and the editors follow, as for [[undo]]. */
 export async function redo(): Promise<void> {
-  if (await post('project_redo')) projectMovedUnder();
+  if (await post('project_redo')) await projectChanged();
 }
 
 /** Takes one row out of the recent list. ⚠ The list is the user's to edit. */
@@ -238,10 +248,11 @@ export async function revealProject(path: string): Promise<void> {
 /** Takes the crash recovery. ⚠ The `.wavelyne` on disk is untouched until a save. */
 export async function acceptRecovery(): Promise<void> {
   // ⚠ A recovery replaces the model wholesale, so the caches go with it — and
-  // whatever is open follows (IT1).
+  // the clip window is fetched and whatever is open follows (IT1), as for an
+  // open: it had the same pair, without the fetch.
   if (await post('project_recovery_accept')) {
     forgetLoadedContent();
-    projectMovedUnder();
+    await projectChanged();
   }
   useProject.setState({ recovery: undefined });
 }

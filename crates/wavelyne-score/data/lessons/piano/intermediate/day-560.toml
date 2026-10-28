@@ -1,0 +1,52 @@
+day = 560
+title = "Review: the week of the lake"
+minutes = 25
+review = true
+gate = "lake-perf560"
+
+[[step]]
+kind = "read"
+text = "Review Day. Scales and an old favourite, then a performance take of Evening Lake: start to finish, keeping going whatever happens."
+
+[[step]]
+kind = "review"
+item = "day-555/lk555-cm"
+text = "C harmonic minor."
+
+[[step]]
+kind = "review"
+item = "day-556/canon556"
+text = "The Canon, with a pedal change on every chord."
+
+[[step]]
+kind = "review"
+item = "day-393/t393-am"
+text = "A harmonic minor, from the Grade 2 set."
+
+[[step]]
+kind = "review"
+item = "day-400/g2-gavotte"
+text = "The Gavotte in D."
+
+[[step]]
+kind = "break"
+text = "A short pause before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "lake-perf560"
+text = "Evening Lake, from the first note to the last."
+
+[[step]]
+kind = "read"
+text = "Listen back in your mind: did the tune sing over the chords, and was every pedal change clean? Those two are next week's targets."
+
+[[exercise]]
+id = "lake-perf560"
+tempo = 60
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q | Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1 | C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 70, balance = 10, pedal = "legato" }

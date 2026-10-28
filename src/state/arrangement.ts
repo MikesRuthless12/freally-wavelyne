@@ -20,15 +20,17 @@
 
 import { create } from 'zustand';
 
+import type { Admitted } from '../bindings/Admitted';
 import type { ArrangementClip } from '../bindings/ArrangementClip';
 import type { ArrangementEdit } from '../bindings/ArrangementEdit';
 import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { SeamState } from '../bindings/SeamState';
-import { callBackend } from '../lib/backend';
+import { callBackend, callBackendResult } from '../lib/backend';
 import type { TransportReading } from '../lib/meterBridge';
 import { duplicateOffset, type EditorCommand } from '../components/editors/gestures';
 import { signatureAt, snapTicks, snapWithin, type SnapMode } from '../lib/bars';
+import { coalesced } from '../lib/coalesced';
 
 import {
   absorb,
@@ -40,6 +42,7 @@ import {
 import { commitSeam } from './commit';
 import { landDrop } from './drop';
 import { markPass } from './passmark';
+import { whenPeerEdits, whenProjectArrives } from './room';
 
 export { useArrangement, DEFAULT_PIXELS_PER_TICK, TOOLS, type Tool } from './seam';
 
@@ -118,16 +121,90 @@ export async function edit(change: ArrangementEdit): Promise<boolean> {
   // peer's edit or a drag sent before the refused one wiped the sentence. See
   // `state/commit.ts` for the rule.
   if (!(await commitSeam('arrangement_edit', { edit: change }, refuseArrangement))) return false;
-  // ⚠ The clips are refetched because an edit can add, remove or move any of
+  // ⚠ `commitSeam` has absorbed the answer, so it is not handed on.
+  await projectChanged();
+  return true;
+}
+
+/**
+ * ⛔⛔ **A COMMAND CHANGED THE PROJECT, AND EVERYTHING THIS WINDOW DRAWS OF IT
+ * CATCHES UP** — `/code-review`, 2026-10-28.
+ *
+ * ▶ Three things follow a change, and every door that changes the project
+ * needs all three: the seam lands (`absorb`), the clip window is fetched again
+ * — a separate read, see [[refreshArrangement]] — and whatever is open re-reads
+ * itself (`projectMovedUnder`). ⚠ Each door wrote its own pair and the pairs
+ * had drifted: undo, redo, undo-to, an open, a branch, a battle and the room
+ * absorbed (and some followed) but never fetched the clips; bounce-to-audio
+ * fetched them and never followed, so an open roll went on drawing a clip the
+ * bounce had replaced.
+ *
+ * ⛔ **The snapshot's counter cannot catch the missing fetch.** `state/windows.ts`
+ * re-reads only when the published serial is AHEAD of this window's, and a
+ * command that answers within a frame has already been absorbed by the next
+ * snapshot — so an undo of a clip move put the clip back in Rust and left it
+ * drawn where it had been moved to. ⚠ That re-read is for ANOTHER window's
+ * changes; this window's own are this function's.
+ *
+ * ⛔ **Never folded into `absorb`.** A fader move answers with a seam and moves
+ * the serial too, and a clip read per fader move is the cost the window exists
+ * to avoid. Only a door that can change the clips or what an editor draws comes
+ * through here; `refreshArrangement`, `importAudio` and `dropFiles` keep their
+ * own reads, because none of them moves anything an editor draws.
+ *
+ * `answer` is the seam the command answered with, absorbed here — ⚠ left out by
+ * a caller whose `commitSeam` already absorbed it. ⚠ **Not for what the room
+ * hands this window**: its two doors at the foot of this module absorb with
+ * `local: false`, which follows the open editors itself (IT1), and fetch the
+ * clip window through [[reloadForChange]].
+ */
+export async function projectChanged(answer?: SeamState): Promise<void> {
+  if (answer !== undefined) absorb(answer);
+  // ⛔ **An open editor follows** — CRA1, 2026-09-24. A trim, a fade or a clip
+  // gain made here changes the clip the audio editor is drawing, and its next
+  // trim was computed from the view before this one; an undo or an open changes
+  // it without passing any editor's own door. See `seam.ts`'s
+  // `projectMovedUnder`.
+  //
+  // ⚠ **Started FIRST, and not awaited** (`/code-review`, 2026-10-28). It came
+  // after the clip read was awaited, so the open editors waited a round trip,
+  // or for ever if the read stalled. The editors re-read the backend, never the
+  // clip window, so the two run together; the follow is coalesced, as it was.
+  projectMovedUnder();
+  // ⚠ The clips are refetched because a change can add, remove or move any of
   // them — including outside the window, which is where a `Ctrl`-drag copy
   // lands when the producer drags past the edge.
-  await reloadClips(true);
-  // ⛔ **And an open editor follows** — CRA1, 2026-09-24. A trim, a fade or a
-  // clip gain made here changes the clip the audio editor is drawing, and its
-  // next trim was computed from the view before this one. See
-  // `seam.ts`'s `projectMovedUnder`.
-  projectMovedUnder();
-  return true;
+  await reloadForChange();
+}
+
+/**
+ * ⛔ **One clip read in flight, and at most one more owed after it** —
+ * `lib/coalesced.ts`, which `seam.ts`'s `projectMovedUnder` uses for the same
+ * reason.
+ *
+ * ⚠ A peer dragging a fader is an operation per frame, and each one fetches the
+ * clip window: a read per operation was a read per frame. ⚠ The promise settles
+ * once a read sent after the caller's change has landed, so `await edit(…)`
+ * still means the clips are drawn.
+ */
+const clipReadAfterChange = coalesced(() => reloadClips(true));
+
+/**
+ * ⛔⛔ **A CHANGE DROPS THE CLIP READ IN FLIGHT, AND OWES THE NEXT ONE** —
+ * `/code-review`, 2026-10-28.
+ *
+ * ▶ Every edit's forced read used to bump [[newestRequest]], so the reply of a
+ * read sent before the edit was dropped. ⚠ Coalesced, a change that lands while
+ * a read is out (a peer's operation sent it) only owes the next read, and the
+ * one out still landed: a dragged clip drew where it had been for a round trip,
+ * and after an open the old project's sources refilled the outline and peak
+ * caches. ⚠ So the counter moves here, before the read is owed: the reply out
+ * is no longer the newest and is dropped, and the owed read is the one drawn.
+ * With nothing out, the read this starts moves it again and nothing changes.
+ */
+function reloadForChange(): Promise<void> {
+  newestRequest += 1;
+  return clipReadAfterChange.run();
 }
 
 /**
@@ -940,6 +1017,9 @@ export async function locateTick(tick: number): Promise<void> {
 export function resetArrangementForTest(): void {
   asked.clear();
   canvasWidth = 1200;
+  // ⚠ And the coalesced clip read, or one a test left pending swallows the
+  // next test's.
+  clipReadAfterChange.reset();
   // ⚠ **The follow, its latch and any gesture still registered.** A case that
   // scrolled would otherwise leave the next one with the view held, and a case
   // that pressed a pointer down without releasing it would leave following dead
@@ -1104,3 +1184,88 @@ export async function rerollSeed(): Promise<void> {
 export async function setTrackParent(track: string, parent: string | null): Promise<void> {
   await edit({ do: 'setTrackParent', track, parent });
 }
+
+// ── What the room hands this window ─────────────────────────────────────────
+
+/*
+ * ⛔⛔ **REGISTERED HERE, NOT IN `state/seam.ts`** — `/code-review`, 2026-10-28.
+ * ▶ Both used to be `absorb(state, false)` there, which landed the seam and
+ * followed the open editors but never fetched the clip window — and the room's
+ * answer is absorbed in THIS window, so the counter `state/windows.ts` watches
+ * is never ahead of it either: a peer's clip move stayed drawn where the clip
+ * had been until something else refetched. ⚠ The seam cannot import this
+ * module (it is imported by it), so the two registrations moved here, where
+ * each absorbs with `local: false` and then fetches the clip window through
+ * [[reloadForChange]].
+ */
+
+/**
+ * ⛔⛔ **A PROJECT ARRIVED FROM A PEER, AND THE WHOLE WINDOW REDRAWS** —
+ * TASK-106A.
+ *
+ * ⚠ **`local: false`**, like an inbound operation: nothing of this machine's is
+ * waiting to go out, so the outbox must not be pumped for it.
+ */
+whenProjectArrives((state, replaced) => {
+  if (state === undefined) return;
+  // ⛔ **A peer's whole project forgets what was fetched for this one**, as an
+  // open and a recovery do (`/code-review`, 2026-10-28). ▶ Source ids are a
+  // project's own, and one the peer's reuses drew this project's outline or
+  // waveform. ⚠ First, so the follow `absorb` starts finds nothing stale either;
+  // only an adopted project, never a take (`state/room.ts`'s `absorbProject`).
+  if (replaced) forgetLoadedContent();
+  absorb(state, false);
+  void reloadForChange();
+});
+
+/**
+ * ⛔⛔ **A PEER'S OPERATION, APPLIED** — TASK-106.
+ *
+ * ⚠ **Registered rather than imported the other way**, so `state/room.ts` does
+ * not have to know what a `SeamState` is and the two modules stay a straight
+ * line instead of a cycle.
+ *
+ * ⛔ **The raw string is passed straight through.** Nothing on this side reads
+ * an operation: `sync_admit` hands it to `wavelyne_project::sync`, which bounds it,
+ * orders it against everything already applied, and keeps the peer's own author
+ * id — which is what leaves it out of this producer's `Ctrl+Z`.
+ *
+ * ⛔⛔ **AND `from` GOES WITH IT** — TASK-112A. ▶ It is the peer id of the data
+ * channel the bytes arrived on, which `Envelope::route` guarantees for a
+ * non-relayable kind. ⚠ Rust binds it to the operation's declared `AuthorId`
+ * first-writer-wins and refuses any later disagreement, which is what stops a
+ * peer stamping a third party's author on an operation to write inside their
+ * Takeover grant. **This side does not check anything** — a check here would be
+ * a second, looser opinion than the one that is enforced.
+ */
+whenPeerEdits(async (from, raw) => {
+  const answer = await callBackendResult<Admitted>('sync_admit', { raw, from });
+  // ⚠ The command itself could not be reached. Not the peer's doing.
+  if (answer.error !== undefined || answer.value === undefined) return null;
+
+  // ⛔⛔ **ONLY `refused` IS A STRIKE, AND THAT DISTINCTION IS THE WHOLE POINT
+  // OF THIS SHAPE.**
+  //
+  // ⚠ **This used to return every error**, and three of them disconnects a
+  // peer. ▶ But `ApplyError` is *this machine's own model saying no* — and
+  // until TASK-106A a joiner holds a different project, so **every** operation
+  // from them fails `NoSuchTarget`. The peer was dropped on their third edit,
+  // silently, and the roster just lost a member. `failed` is that case and it
+  // blames nobody.
+  if (answer.value.failed !== null) return null;
+  if (answer.value.refused !== null) return answer.value.refused;
+
+  // ⚠ **A missing state is not a failure.** A superseded operation is ordinary
+  // traffic: something newer had already written to one of its targets — and
+  // it changed nothing here, so there is nothing to catch up with.
+  //
+  // ⚠ **Not awaited**: the relay waits on this answer for its strike count, and
+  // a clip read is not the peer's business. A burst of operations — a peer
+  // dragging a fader — is one read in flight and one owed; see
+  // [[reloadForChange]].
+  if (answer.value.state !== null) {
+    absorb(answer.value.state, false);
+    void reloadForChange();
+  }
+  return null;
+});

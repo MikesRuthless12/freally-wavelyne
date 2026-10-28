@@ -1,0 +1,46 @@
+day = 16
+title = "A plan for the pop song"
+minutes = 30
+gate = "form"
+
+[[step]]
+kind = "read"
+text = """
+Plan before you move anything. A plan has two halves: the **form**, the sections in order with their bars, and the **energy plan**, a number for each section.
+
+Pop's usual form runs: a short intro, verse, pre-chorus, hook of 8 bars; verse, pre-chorus, hook again; then a bridge, and a last hook, often played twice. Between the hooks, the song climbs a little each time round.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your energy plan for this week's song: one line per section, each with a number and the reason for it, such as 'Verse 1 — 2 — room for the words'."
+minutes = 8
+targets = ["items:9"]
+
+[[step]]
+kind = "make"
+id = "form"
+tool = "song"
+text = "Carry on with this week's song and shape its form: add, move, resize or delete sections until verses and hooks take turns, each verse with its pre-chorus, a bridge sits before the last hook, and every hook is 8 bars. Check reads the form (verse–chorus with a bridge before a last hook), each hook's bars, and fours."
+start = { style = "pop-2020s", seed = 15, song = true }
+minutes = 10
+targets = ["form:verse-chorus-bridge", "bars:hook:8", "fours"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now play the song and hold the readouts up against your plan. Where they differ, you have a choice: change the arrangement to meet the plan, or change the plan because the song showed you something better. Both are allowed. A plan is a guess you test.
+"""
+
+[[step]]
+kind = "make"
+id = "gaps"
+tool = "notebook"
+text = "List each section where the readout and your plan differ by more than one step, one per line. If none do, write 'none'."
+targets = ["items:1"]

@@ -1,0 +1,62 @@
+day = 37
+title = "The minor second"
+minutes = 20
+gate = "int-seconds"
+
+[[step]]
+kind = "review"
+item = "day-036/int-step-third"
+text = "Warm up: seconds and thirds."
+
+[[step]]
+kind = "read"
+text = """
+The **minor second** is the smallest interval on the piano: from any key to the very next one, black or white. E to F, B to C, C to C sharp.
+
+It sounds tight and tense, like one note leaning hard on its neighbour, or something creeping up a stair in the dark. Beside it, the major second sounds relaxed and open.
+
+When the lit note is E or B, the next white key is only a minor second away. Listen; don't let the white keys fool you.
+"""
+
+[[step]]
+kind = "try"
+exercise = "semitones"
+text = "A minor second, then a major second, from E and from B. Feel how much tighter the small one is."
+
+[[step]]
+kind = "watch"
+exercise = "int-seconds"
+memory = true
+text = "Listen to a few seconds of both sizes."
+
+[[step]]
+kind = "ask"
+exercise = "int-seconds"
+text = "Play the lit note, then the next note: a minor or a major second above."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, reaching up as high as you can, then relax."
+
+[[step]]
+kind = "ask"
+exercise = "chord-maj-min-c"
+text = "Whole chords, major or minor, on a lit note."
+
+[[exercise]]
+id = "semitones"
+tempo = 60
+meter = [4, 4]
+right = "E4 h, F4 h | E4 h, F#4 h | B3 h, C4 h | B3 h, C#4 h"
+
+[[exercise]]
+id = "int-seconds"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 371, count = 8, intervals = ["m2", "M2"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "chord-maj-min-c"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 372, count = 6, qualities = ["major", "minor"], range = ["G3", "C6"] }

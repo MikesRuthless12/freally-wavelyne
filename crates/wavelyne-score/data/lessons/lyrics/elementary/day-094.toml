@@ -1,0 +1,30 @@
+day = 94
+title = "A chorus that lands"
+minutes = 30
+gate = "land"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a lighthouse. The beam turning, the salt on the glass, the spiral stairs, the keeper's kettle, the rocks it stands on."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+After restless verses, a stable chorus feels like solid ground: an even number of lines, matched lengths, perfect rhymes, the title first, where the listener can grab it. The contrast is the point. The verses' unease makes the chorus feel like relief, and the chorus's calm makes the next verse feel uneasy all over again.
+"""
+
+[[step]]
+kind = "make"
+id = "land"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 92, song = true }
+text = "Open Lyric ten and set its title. Write the first Hook: four lines of matching length sung twice, eight in all, with the title first and perfect rhymes at the line ends."
+targets = ["lines:hook:8", "title:first", "rhyme:perfect", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play Verse 1 into the Hook and listen to the ground arrive. If the Hook still sounds unsettled, look at its line lengths first: one long line among short ones is the usual cause."

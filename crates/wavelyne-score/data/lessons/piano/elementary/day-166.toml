@@ -1,0 +1,39 @@
+day = 166
+title = "The sonatina's dynamics"
+minutes = 25
+gate = "sonatina-shaped"
+
+[[step]]
+kind = "review"
+item = "day-165/echo-mixed"
+text = "Warm up: intervals by ear."
+
+[[step]]
+kind = "read"
+text = """
+Classical composers marked their dynamics carefully. In this sonatina: the opening **mf** (*mezzo forte*, moderately loud), the middle section in G a touch softer, **p**, as if from further away, and the return **f** — confident, home again.
+
+Each section is steady in itself, with small swells inside its phrases.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sonatina-shaped"
+text = "The whole sonatina with its three levels: mf, p, f."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sonatina-shaped"
+text = "In time, the levels clear."
+
+[[exercise]]
+id = "sonatina-shaped"
+tempo = 92
+meter = [4, 4]
+right = "E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5, E5 q 3 | D5 w 2 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | F5 q 4, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4, E5 q 3, D5 q 2 | C5 w 1 | B4 q 3, D5 q 5, B4 q 3, G4 q 1 | A4 q 2, C5 q 4, A4 h 2 | B4 e 3, C5 e 4, D5 e 5, C5 e 4, B4 q 3, G4 q 1 | A4 w 2 | B4 q 3, D5 q 5, C5 q 4, A4 q 2 | A4 q 2, D5 q 5, C5 q 4, A4 q 2 | B4 q 3, C5 q 4, D5 h 5 | D5 h 2, F5 h 4 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5, E5 q 3 | D5 w 2 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | F5 q 4, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4, E5 q 3, D5 q 2 | C5 w 1"
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 h 5 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | A2 e 5, F#3 e 1, D3 e 3, F#3 e 1, A2 e 5, F#3 e 1, D3 e 3, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3+G3 w 5+1"
+check = { window = 80, balance = 10 }

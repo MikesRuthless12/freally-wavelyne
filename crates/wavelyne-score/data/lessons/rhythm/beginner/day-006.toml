@@ -1,0 +1,101 @@
+day = 6
+title = "Copy me"
+minutes = 20
+gate = "echo-two-bars"
+
+[[step]]
+kind = "review"
+item = "day-005/half-rests"
+text = "Warm up with yesterday's rests: count the silent bar clearly."
+
+[[step]]
+kind = "read"
+text = """
+Today is **call and response**: the stage plays a short rhythm, and you play it back. There is no sheet to read and no key guide. Just your ears and your count.
+
+Listen to the whole call while counting along under your breath. Notice which beat each note lands on and how long it lasts. Then, after the count-in, answer it in time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-short-long"
+memory = true
+text = "Listen: one bar. Count along quietly as it plays."
+
+[[step]]
+kind = "timed"
+exercise = "echo-short-long"
+memory = true
+text = "Now play it back after the count-in."
+
+[[step]]
+kind = "watch"
+exercise = "echo-long-short"
+memory = true
+text = "A new call: listen for where the long note is."
+
+[[step]]
+kind = "timed"
+exercise = "echo-long-short"
+memory = true
+text = "Play it back, holding the long note its full length."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch. Hum the last rhythm to yourself if you can."
+
+[[step]]
+kind = "watch"
+exercise = "echo-with-rest"
+memory = true
+text = "This call has a silence in it. Listen for which beat is missing."
+
+[[step]]
+kind = "timed"
+exercise = "echo-with-rest"
+memory = true
+text = "Play it back with the silence in the right place."
+
+[[step]]
+kind = "watch"
+exercise = "echo-two-bars"
+memory = true
+text = "Now two bars. Count “one, two, three, four” twice as you listen."
+
+[[step]]
+kind = "timed"
+exercise = "echo-two-bars"
+memory = true
+text = "Answer both bars in time, from memory."
+
+[[exercise]]
+id = "echo-short-long"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q h" }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo-long-short"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "h q q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo-with-rest"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q rq q q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo-two-bars"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q rq | h h" }
+check = { window = 120 }

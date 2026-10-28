@@ -1,0 +1,55 @@
+day = 387
+title = "Weak spots, Day 2"
+minutes = 25
+gate = "piece387"
+
+[[step]]
+kind = "read"
+text = "The course's choice again. Slow, careful repetitions — three right in a row before you move on."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The next."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "piece387"
+text = "The piece of the Day."
+
+[[step]]
+kind = "watch"
+exercise = "echo387"
+memory = true
+text = "Ears: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo387"
+memory = true
+text = "Play it back."
+
+[[exercise]]
+id = "piece387"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "echo387"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "G", bars = 2, lengths = ["q", "h"], seed = 4257 }
+check = { window = 200 }

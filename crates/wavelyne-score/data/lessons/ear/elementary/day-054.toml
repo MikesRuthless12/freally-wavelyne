@@ -1,0 +1,55 @@
+day = 54
+title = "Wide intervals, falling"
+minutes = 20
+gate = "int-down-wide"
+
+[[step]]
+kind = "review"
+item = "day-053/int-down-small"
+text = "Warm up: falling seconds and thirds."
+
+[[step]]
+kind = "read"
+text = """
+Big drops today. A falling octave is a fall to the same note below: the floor under your feet. A falling major sixth sweeps down warmly, gentle and generous. A falling minor sixth sinks further into shadow — sadder, heavier.
+
+All three are wide, so first ask: did it land on the same note, lower? That's the octave. If not, bright or dark decides between the two sixths.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-down-wide"
+memory = true
+text = "Listen to falling octaves and sixths."
+
+[[step]]
+kind = "ask"
+exercise = "int-down-wide"
+text = "Play the lit note, then the octave or sixth below it."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and listen to the room for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now just the two unsettled chords: diminished, squeezed in, and augmented, stretched out. With the settled chords taken away, listen only for which way the tension pulls.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "chord-dim-aug"
+text = "Diminished or augmented: play the lit note, then the chord."
+
+[[exercise]]
+id = "int-down-wide"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 541, count = 8, intervals = ["P8", "M6", "m6"], direction = "down", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "chord-dim-aug"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 542, count = 6, qualities = ["diminished", "augmented"], range = ["G3", "C6"] }

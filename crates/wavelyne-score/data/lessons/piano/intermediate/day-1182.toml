@@ -1,0 +1,86 @@
+day = 1182
+title = "The return and the flourish"
+minutes = 30
+gate = "q1724"
+
+[[step]]
+kind = "review"
+item = "day-1181/fm-ht"
+text = "F harmonic minor."
+
+[[step]]
+kind = "read"
+text = """
+Bars 17 to 20 bring back the first four bars. Then the piece ends in a rush.
+
+Bar 21 is an A harmonic minor scale in sixteenths, with the same fingering as your scale. Bar 22 falls through D minor and E. Bars 23 and 24 are three hammered chords with accents: play them from the arm, let the weight drop into the keys, and lift each one cleanly into its rest.
+"""
+
+[[step]]
+kind = "try"
+exercise = "q2124-rh"
+text = "Right hand, bars 21 to 24, with the stage's left hand."
+
+[[step]]
+kind = "try"
+exercise = "q2124-lh"
+text = "The left hand: the octaves at the end from the arm."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "q2124"
+text = "Hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "q1724"
+text = "Bars 17 to 24, from ♩ = 52."
+
+[[step]]
+kind = "timed"
+exercise = "bbm-ht"
+text = "B flat harmonic minor, hands together, from ♩ = 96."
+
+[[exercise]]
+id = "q2124-rh"
+tempo = 50
+meter = [2, 4]
+along = "left"
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "q2124-lh"
+tempo = 50
+meter = [2, 4]
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "q2124"
+tempo = 46
+meter = [2, 4]
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "q1724"
+tempo = 52
+meter = [2, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "bbm-ht"
+tempo = 96
+ladder = { from = 96, to = 104, step = 4 }
+scale = { key = "Bb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

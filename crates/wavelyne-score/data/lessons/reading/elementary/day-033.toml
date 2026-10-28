@@ -1,0 +1,97 @@
+day = 33
+title = "One flat: the key of F"
+minutes = 25
+gate = "f-signature-read"
+
+[[step]]
+kind = "review"
+item = "day-032/f-drill"
+text = "Warm up: the notes of F position."
+
+[[step]]
+kind = "read"
+text = """
+The **key signature** sits right after the clef, at the start of every line. One flat, on the B line, says: this music is in **F major**, and every B — in every octave, on either staff — is B♭.
+
+It's easy to read the flat once and forget it by bar three. So the look gets a new first question, before the time signature: **what's the key?**
+"""
+
+[[step]]
+kind = "read"
+text = """
+The full look is now five quick questions:
+
+1. **Key:** the key signature. Which notes are sharp or flat?
+2. **Time:** the time signature.
+3. **Place:** each hand's first note and position.
+4. **Shape:** high and low points, runs and skips.
+5. **Length:** the quickest notes, the long ones and the rests.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-scale"
+text = "The scale of F major, right hand: eight notes from F to F. The thumb tucks under after A."
+
+[[step]]
+kind = "try"
+exercise = "f-scale"
+text = "Your turn. Watch for the B♭ on the way up and on the way down."
+
+[[step]]
+kind = "try"
+exercise = "f-five-lh"
+text = "The left hand in F position: little finger on bass F, between the clef's dots. Its fourth note is B♭ too."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees for a few breaths."
+
+[[step]]
+kind = "try"
+exercise = "f-signature-read"
+text = "A piece in F for both hands. Give it the five-question look, then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "f-signature-read"
+text = "In time. Every B is B♭, in both hands."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: key first, then the rest of the look. Keep going to the end."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more in F."
+
+[[exercise]]
+id = "f-scale"
+tempo = 66
+scale = { key = "F", mode = "major", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "f-five-lh"
+tempo = 66
+five = { key = "F", mode = "major", hand = "left", pattern = "up-down" }
+
+[[exercise]]
+id = "f-signature-read"
+tempo = 63
+meter = [4, 4]
+right = "A4 q 3, G4 q 2, F4 q 1, A4 q 3 | Bb4 h 4, A4 h 3 | G4 e 2, A4 e 3, Bb4 q 4, C5 q 5, A4 q 3 | G4 w 2 | A4 q 3, Bb4 q 4, C5 q 5, A4 q 3 | Bb4 e 4, A4 e 3, G4 q 2, A4 h 3 | G4 q 2, Bb4 q 4, A4 q 3, G4 q 2 | F4 w 1"
+left = "F3 w 5 | Bb3 h 2, F3 h 5 | C4 w 1 | C4 h 1, Bb3 h 2 | F3 w 5 | Bb3 w 2 | C4 w 1 | F3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 331 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 332 }
+check = { notes = 0.85, window = 120 }

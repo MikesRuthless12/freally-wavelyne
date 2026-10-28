@@ -1,0 +1,64 @@
+day = 706
+title = "The oom-pah left hand"
+minutes = 25
+gate = "rag706-lh"
+
+[[step]]
+kind = "review"
+item = "day-705/rag705-a-rh"
+text = "Warm up: bars 1–8 of the rag, right hand."
+
+[[step]]
+kind = "read"
+text = """
+A rag's left hand is an **oom-pah**: a low bass note on beat one ("oom"), then a chord higher up on beat two ("pah"). The hand jumps every beat, so the secret is to look and move early. As soon as the bass note sounds, travel to the chord; as soon as the chord sounds, travel back down.
+
+Play the bass with the little finger and the chord with fingers 3, 2 and 1. The bass is the strong one; the chord is lighter and a little detached, like a footstep after a stamp.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rag706-lh"
+view = "side"
+text = "From the side: the hand travels before it needs to play."
+
+[[step]]
+kind = "try"
+exercise = "rag706-lh"
+text = "Bars 1–8, left hand. Look at the next key before you leave the one you're on."
+
+[[step]]
+kind = "timed"
+exercise = "rag706-lh"
+text = "In time, up the ladder. Strong bass, lighter chord."
+
+[[step]]
+kind = "break"
+text = "A short break. Rest both hands on your lap."
+
+[[step]]
+kind = "try"
+exercise = "rag706-along"
+text = "The stage plays the right hand; you play the oom-pah under it."
+
+[[step]]
+kind = "timed"
+exercise = "rag706-along"
+text = "Again in time. Your bass is the floor the tune dances on."
+
+[[exercise]]
+id = "rag706-lh"
+tempo = 60
+meter = [2, 4]
+ladder = { from = 56, to = 72, step = 4 }
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "rag706-along"
+tempo = 64
+meter = [2, 4]
+along = "right"
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1"
+check = { window = 70, spread = 50, hand = "left" }

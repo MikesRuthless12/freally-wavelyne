@@ -1,0 +1,125 @@
+day = 141
+title = "Verse and chorus grooves"
+minutes = 25
+gate = "verse-chorus"
+
+[[step]]
+kind = "read"
+text = """
+A song is made of **sections**: an intro, verses, choruses, an ending. Each has its own job, and the drums tell the listener which one they're in. A **verse** groove is lighter and leaves room for the words: closed hats, a simple kick. A **chorus** groove is bigger: open hats or the ride, a busier kick, a crash on its first beat.
+
+Same tempo, same backbeat, a different feel. Today you learn one of each, then join them.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The verse: closed hats in eighths, the kick on one and the “and” of three, the snare on two and four. Spare, on purpose.
+
+The chorus: the hat closed on each beat and *open* on each “and”, so the groove breathes in and out; the kick on one, the “and” of two, three and the “and” of three; the snare on two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "verse"
+view = "top"
+text = "The verse groove: light and spare."
+
+[[step]]
+kind = "timed"
+exercise = "verse"
+text = "The click on two and four."
+
+[[step]]
+kind = "watch"
+exercise = "chorus"
+view = "top"
+text = "The chorus groove: the hats opening on every “and”."
+
+[[step]]
+kind = "timed"
+exercise = "chorus"
+text = "The click on two and four. Close the hat cleanly on each beat."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely by your sides."
+
+[[step]]
+kind = "read"
+text = """
+Join them: four bars of verse with the half-bar fill at the end, then the chorus with its crash on bar five and its own fill at the end of bar eight, into a crash to land. The fill is what lifts the music from one section into the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "verse-chorus"
+view = "top"
+text = "Four bars of verse, four of chorus, and the landing."
+
+[[step]]
+kind = "timed"
+exercise = "verse-chorus"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "verse-chorus"
+text = "One take: feel the lift at bar five."
+
+[[step]]
+kind = "read"
+text = """
+Two grooves, one song. Tomorrow, a fill into every section, sized to fit.
+"""
+
+[[exercise]]
+id = "verse"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "chorus"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat     = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "verse-chorus"
+tempo = 100
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 92, to = 100, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... .... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... .... | x... .... .... ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ...."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

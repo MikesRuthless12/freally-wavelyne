@@ -1,0 +1,53 @@
+day = 124
+title = "After the chorus"
+minutes = 30
+gate = "post-chorus"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a festival wristband still on a wrist days later. The fabric gone grey, the plastic clasp, the field it came from, the shower it's survived."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Some songs don't stop climbing at the Hook. A **post-chorus** follows it: a short section, often four bars, built from one to three words repeated like a chant. It is usually the title's key word, or a sound with no meaning at all, *oh*, *hey*, *la*.
+
+It keeps the energy of the Hook in the air and gives a crowd something to shout back. It is short on purpose: past four bars or so it turns into a second chorus.
+
+In the Song view a post-chorus is simply another Hook section, right after the first. Words follow bars, not sections: if the words after it slip out of place, add a blank line in the words box for each bar you added.
+"""
+
+[[step]]
+kind = "make"
+id = "post-chorus"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen. Duplicate the first Hook, shorten the copy to four bars, and give it a chant of one to three words from the title, repeated."
+targets = ["grade:refrain", "fits", "title:last"]
+
+[[step]]
+kind = "break"
+text = "Clap your chant's rhythm three times, getting louder each time, then shake your hands out."
+
+[[step]]
+kind = "read"
+text = "Chant words want open vowels and few consonants: they will be shouted, held and repeated. *Stay* is easier to chant than *stretched*. Play Pre-Chorus, Hook and post-chorus in a row and listen for the lift holding."
+
+[[step]]
+kind = "make"
+id = "chant-sound"
+tool = "lyrics"
+text = "Try your chant with a more open vowel or fewer consonants. Keep whichever is easier to shout."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *With a post-chorus*. One line: what the chant keeps going that the Hook started."
+targets = ["words:12"]

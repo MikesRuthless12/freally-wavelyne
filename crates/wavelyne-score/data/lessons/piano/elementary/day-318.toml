@@ -1,0 +1,45 @@
+day = 318
+title = "Garden Minuet from memory: the second half"
+minutes = 25
+gate = "garden-9-16"
+
+[[step]]
+kind = "review"
+item = "day-317/garden-1-8"
+text = "Warm up: the first half from memory."
+
+[[step]]
+kind = "read"
+text = "The second half: bars 9–12 are new, bars 13–14 you already have (they're bars 1–2), and bars 15–16 make the ending."
+
+[[step]]
+kind = "try"
+exercise = "garden-9-12"
+memory = true
+text = "Bars 9–12 from memory."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "garden-9-16"
+memory = true
+text = "Bars 9–16 from memory."
+
+[[exercise]]
+id = "garden-9-12"
+tempo = 80
+meter = [3, 4]
+right = "D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5"
+left = "D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4"
+check = { window = 80 }
+
+[[exercise]]
+id = "garden-9-16"
+tempo = 88
+meter = [3, 4]
+right = "D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+left = "D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80 }

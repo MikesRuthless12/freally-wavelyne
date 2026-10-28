@@ -1,0 +1,91 @@
+day = 691
+title = "Technique round-up"
+minutes = 25
+gate = "t691-fm"
+
+[[step]]
+kind = "review"
+item = "day-690/ear690-cad"
+text = "Warm up: the bass line by ear."
+
+[[step]]
+kind = "read"
+text = "The block's technique, once each at ♩ = 76: the four new scales hands together, a contrary-motion scale, and the cadences in the four new keys."
+
+[[step]]
+kind = "timed"
+exercise = "t691-e"
+reps = 2
+text = "E major."
+
+[[step]]
+kind = "timed"
+exercise = "t691-ab"
+reps = 2
+text = "A♭ major."
+
+[[step]]
+kind = "timed"
+exercise = "t691-csm"
+reps = 2
+text = "C♯ harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t691-fm"
+reps = 2
+text = "F harmonic minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t691-con-csm"
+reps = 2
+text = "C♯ harmonic minor in contrary motion."
+
+[[step]]
+kind = "timed"
+exercise = "chain691"
+reps = 2
+text = "The cadences in E, A♭, C♯ minor and F minor."
+
+[[exercise]]
+id = "t691-e"
+tempo = 76
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t691-ab"
+tempo = 76
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t691-csm"
+tempo = 76
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t691-fm"
+tempo = 76
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t691-con-csm"
+tempo = 72
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "chain691"
+tempo = 60
+meter = [4, 4]
+right = "E4+G#4+B4 q 1+3+5, D#4+A4+B4 q 1+4+5, E4+G#4+B4 h 1+3+5 | Ab3+C4+Eb4 q 1+3+5, G3+Db4+Eb4 q 1+4+5, Ab3+C4+Eb4 h 1+3+5 | C#4+E4+G#4 q 1+3+5, B#3+F#4+G#4 q 1+4+5, C#4+E4+G#4 h 1+3+5 | F4+Ab4+C5 q 1+3+5, E4+Bb4+C5 q 1+4+5, F4+Ab4+C5 h 1+3+5"
+left = "E3 q 1, B2 q 5, E3 h 1 | Ab2 q 1, Eb2 q 5, Ab2 h 1 | C#3 q 1, G#2 q 5, C#3 h 1 | F3 q 1, C3 q 5, F3 h 1"
+check = { window = 70, spread = 50 }

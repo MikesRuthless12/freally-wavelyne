@@ -1,0 +1,56 @@
+day = 641
+title = "C♯ minor, harmonic and melodic"
+minutes = 25
+gate = "csm641-ht"
+
+[[step]]
+kind = "review"
+item = "day-640/cad640-csm"
+text = "Warm up: the cadence in C♯ minor."
+
+[[step]]
+kind = "timed"
+exercise = "csm641-ht"
+text = "C♯ harmonic minor, two octaves, hands together, slowly."
+
+[[step]]
+kind = "read"
+text = "The **melodic** minor of C♯: A♯ and B♯ going up, B♮ and A♮ coming down. Going up it sounds almost like C♯ major; coming down, the minor colour returns."
+
+[[step]]
+kind = "try"
+exercise = "csm641-mel-rh"
+text = "C♯ melodic minor, two octaves, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-ladder641"
+text = "River Barcarolle, up the ladder."
+
+[[exercise]]
+id = "csm641-ht"
+tempo = 56
+ladder = { from = 56, to = 66, step = 5 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 70, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "csm641-mel-rh"
+tempo = 60
+scale = { key = "C#", mode = "melodic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "barc-ladder641"
+tempo = 62
+meter = [6, 8]
+ladder = { from = 62, to = 70, step = 4 }
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h. | C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 70, balance = 10, pedal = "legato" }

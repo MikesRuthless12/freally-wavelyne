@@ -1,0 +1,64 @@
+day = 9
+title = "Rhymes that bend"
+minutes = 25
+gate = "bent-rhymes"
+
+[[step]]
+kind = "make"
+id = "ladder"
+tool = "notebook"
+text = "Warm up: take three line-end words from your Week 1 verse and find each a perfect rhyme, a family rhyme and an assonance rhyme."
+targets = ["items:9"]
+
+[[step]]
+kind = "read"
+text = """
+In Lyric Writing you climbed the rhyme ladder, from perfect rhymes that click shut to looser ones that stay open. Rap lives on the looser rungs. Spoken fast over a beat, the **vowel** carries the rhyme; the consonants around it can bend.
+
+A **family rhyme** keeps the vowel and swaps the last consonant for a close relative: *road* and *hope* both end on a stop. An **assonance** keeps only the vowel: *night* and *time*. Bending opens up far more words than perfect rhyme allows, so you can say what you mean and still rhyme.
+
+*LATE on the ROOF, we were UP all NIGHT*
+*COUNT-ing the PLANES and the PASS-ing TIME*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bend"
+text = "Listen for *night* and *time*, then *road* and *hope*: the vowels match, the consonants do not."
+
+[[step]]
+kind = "timed"
+exercise = "bend"
+text = "Tap the four bars, leaning on the vowel of each rhyme word."
+
+[[step]]
+kind = "read"
+text = """
+Two new checks today: *rhyme family* and *rhyme assonance*. Each passes when at least one pair of line ends rhymes that way. The colours at the line ends show what the app heard.
+"""
+
+[[step]]
+kind = "make"
+id = "bent-rhymes"
+tool = "flow"
+text = "Clear the verse and write four bars about somewhere you go after dark: one couplet rhyming by family, one by assonance, both landing on four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["rhyme:family", "rhyme:assonance", "on-four:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Rest your tapping hand flat on the desk and breathe out slowly, twice."
+
+[[step]]
+kind = "read"
+text = """
+Play the bars back. A perfect rhyme sounds settled; the bent ones keep a little motion, as if the line is still walking. Neither is a mistake. When a family rhyme is heard as assonance, look at the last consonants: *d* and *p* are close cousins, *t* and *m* are not.
+
+Save a version called *R9*.
+"""
+
+[[exercise]]
+id = "bend"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e e q | e s s e s s e e q | e s s e s s e e q | e s s e s s e e q" }

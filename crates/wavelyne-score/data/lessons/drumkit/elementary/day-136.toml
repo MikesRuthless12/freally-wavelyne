@@ -1,0 +1,99 @@
+day = 136
+title = "The train beat"
+minutes = 25
+gate = "train-phrase"
+
+[[step]]
+kind = "review"
+item = "day-135/trap-groove"
+text = "Warm up: the trap groove and its rolls."
+
+[[step]]
+kind = "read"
+text = """
+The **train beat** comes from country music and early rock and roll, and it sounds like its name: the snare chugs along in sixteenths, hand to hand, soft, with an accent on two and four. Under it the kick plays one and three and the hi-hat foot two and four.
+
+The taps are low and even; the accents rise out of them. On the stage, watch the drummer's hands stay low for the taps and lift only for the accents: the height of the stick *is* the loudness.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "train-groove"
+view = "front"
+slow = true
+text = "At half speed: sixteenths on the snare, the accents on two and four."
+
+[[step]]
+kind = "try"
+exercise = "train-groove"
+text = "In Wait mode: R L R L all the way, the accents always on the right."
+
+[[step]]
+kind = "timed"
+exercise = "train-groove"
+text = "In time, the click on two and four, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+The phrase: at the end of bar four, the last beat's four notes are all accents, a signal that the phrase is turning, and the crash opens bar five. In bar eight the sixteenths move to the toms for the last two beats, an accent on each beat, and land on the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "train-phrase"
+view = "top"
+text = "Eight bars of the train beat, the turn in bar four, the fill in bar eight."
+
+[[step]]
+kind = "timed"
+exercise = "train-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "train-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+The train beat: steady hands, accents that sing out of the taps. Tomorrow, the double ratamacue, words first.
+"""
+
+[[exercise]]
+id = "train-groove"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 84, to = 100, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+snare    = "xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx"
+kick     = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...."
+pedalhat = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL"
+
+[[exercise]]
+id = "train-phrase"
+tempo = 100
+meter = [4, 4]
+click = "one"
+ladder = { from = 84, to = 100, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... ...."
+snare    = "xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx XXXX | .xxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx .... .... | .... .... .... ...."
+kick     = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... .... ...."
+pedalhat = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... ...."
+sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  R"

@@ -1,0 +1,59 @@
+day = 731
+title = "The leading note's triad"
+minutes = 25
+gate = "dim731-flat"
+
+[[step]]
+kind = "review"
+item = "day-730/dim730-broken"
+text = "Warm up: diminished triads, broken."
+
+[[step]]
+kind = "read"
+text = """
+The seventh note of a major key is called the **leading note**, because it leads up to home. The diminished triad built on it is the leading note's triad.
+
+Today the left hand plays the key's fifth note under it. Listen to what happens: with that bass, the diminished triad becomes the dominant seventh you already know. The triad is simply the dominant seventh's top three notes — the dominant in disguise, which is why it pulls home so strongly.
+
+Sharp keys first, A and E, then the flat keys B flat, E flat and A flat.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dim731-sharp"
+text = "A major and E major: home, the leading note's triad over the fifth, home."
+
+[[step]]
+kind = "timed"
+exercise = "dim731-sharp"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "dim731-flat"
+text = "B flat, E flat and A flat major: the same move."
+
+[[step]]
+kind = "timed"
+exercise = "dim731-flat"
+text = "In time. Each chord placed together, each resolution heard."
+
+[[exercise]]
+id = "dim731-sharp"
+tempo = 66
+meter = [4, 4]
+right = "A4+C#5+E5 h 1+3+5, G#4+B4+D5 h 1+3+5 | A4+C#5+E5 w 1+3+5 | E4+G#4+B4 h 1+3+5, D#4+F#4+A4 h 1+3+5 | E4+G#4+B4 w 1+3+5"
+left = "A2 h 5, E3 h 1 | A2 w 5 | E2 h 5, B2 h 1 | E2 w 5"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "dim731-flat"
+tempo = 66
+meter = [4, 4]
+right = "Bb4+D5+F5 h 1+3+5, A4+C5+Eb5 h 1+3+5 | Bb4+D5+F5 w 1+3+5 | Eb4+G4+Bb4 h 1+3+5, D4+F4+Ab4 h 1+3+5 | Eb4+G4+Bb4 w 1+3+5 | Ab4+C5+Eb5 h 1+3+5, G4+Bb4+Db5 h 1+3+5 | Ab4+C5+Eb5 w 1+3+5"
+left = "Bb2 h 5, F3 h 1 | Bb2 w 5 | Eb3 h 1, Bb2 h 5 | Eb3 w 1 | Ab2 h 5, Eb3 h 1 | Ab2 w 5"
+check = { window = 70, spread = 50 }

@@ -1,0 +1,74 @@
+day = 457
+title = "A programme of four"
+minutes = 30
+gate = "p457-lm"
+
+[[step]]
+kind = "review"
+item = "day-450/d-72"
+text = "Warm up: D major at ♩ = 72."
+
+[[step]]
+kind = "read"
+text = """
+Today, four pieces in a row, as in a short concert: Lamplight Minuet, Harbour Bourrée, We Three Kings and Spinning Wheel — two dances, a carol and a study.
+
+Between pieces, put your hands in your lap and breathe. Before each one, hear its first bar in your head at the right tempo, and only then begin. A good start is half the performance.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "p457-lm"
+text = "Lamplight Minuet."
+
+[[step]]
+kind = "perform"
+exercise = "p457-hb"
+text = "Harbour Bourrée."
+
+[[step]]
+kind = "break"
+text = "An interval: stand, stretch, sit again."
+
+[[step]]
+kind = "perform"
+exercise = "p457-wtk"
+text = "We Three Kings."
+
+[[step]]
+kind = "perform"
+exercise = "p457-sw"
+text = "Spinning Wheel."
+
+[[exercise]]
+id = "p457-lm"
+tempo = 92
+meter = [3, 4]
+breathe = [8]
+right = "A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1 | C5 q 5, A4 q 3, F4 q 1 | G4 e 2, A4 e 3, Bb4 e 4, A4 e 3, G4 q 2 | A4 e 3, Bb4 e 4, C#5 q 5, A4 q 3 | D5 h. 5 | Bb4 q 4, G4 e 2, A4 e 3, Bb4 q 4 | A4 q 3, F4 e 1, G4 e 2, A4 q 3 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, E4 q 3 | D4 h. 1"
+left = "D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1 | A2 q 5, C3 q 4, F3 q 1 | Bb2 h 3, G2 q 5 | A2 q 4, E3 q 1, C#3 q 2 | D3 h. 1 | G2 h 5, Bb2 q 3 | D3 h 2, F3 q 1 | E3 q 2, C#3 q 4, A2 q 5 | D3 h. 1"
+check = { held = 0.8 }
+
+[[exercise]]
+id = "p457-hb"
+tempo = 84
+meter = [4, 4]
+pickup = 1
+right = "C5 q 5 | F4 e 1, A4 e 3, G4 e 2, Bb4 e 4, A4 e 3, C5 e 5, F4 q 1 | G4 q 2, C5 q 5, Bb4 e 4, A4 e 3, G4 q 2 | A4 s 3, G4 s 2, A4 s 3, Bb4 s 4, C5 e 5, A4 e 3, Bb4 q 4, G4 q 2 | A4 q 3, G4 e 2, F4 e 1, G4 q 2, C5 q 5 | F4 e 1, A4 e 3, G4 e 2, Bb4 e 4, A4 e 3, C5 e 5, F4 q 1 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 s 2, A4 s 3, Bb4 s 4, G4 s 2, A4 q 3 | G4 e 2, Bb4 e 4, A4 e 3, G4 e 2, F4 s 1, G4 s 2, A4 s 3, F4 s 1, E4 q 3 | F4 h. 1, A4 q 5 | D4 e 1, F4 e 3, E4 e 2, G4 e 4, F4 e 3, A4 e 5, D4 q 1 | E4 q 2, A4 q 5, G4 e 4, F4 e 3, E4 q 2 | F4 s 3, E4 s 2, F4 s 3, G4 s 4, A4 e 5, F4 e 3, G4 q 4, E4 q 2 | F4 q 3, E4 e 2, D4 e 1, E4 q 2, A4 q 5 | F4 e 1, A4 e 3, G4 e 2, Bb4 e 4, A4 e 3, C5 e 5, F4 q 1 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 s 2, A4 s 3, Bb4 s 4, G4 s 2, A4 q 3 | G4 e 2, Bb4 e 4, A4 e 3, G4 e 2, F4 s 1, G4 s 2, A4 s 3, F4 s 1, E4 q 3 | F4 h. 1"
+left = "r q | F2 q 5, C3 q 1, A2 q 3, C3 q 1 | E2 q 5, G2 q 3, C3 q 1, Bb2 q 2 | A2 h 3, Bb2 q 2, C3 q 1 | F2 q 5, Bb2 q 2, C3 h 1 | F2 q 5, C3 q 1, A2 q 3, F2 q 5 | Bb2 h 2, G2 q 4, F2 q 5 | Bb2 h 2, C3 h 1 | F2 h. 5, r q | D2 q 5, F2 q 3, A2 q 1, F2 q 3 | A2 q 1, E2 q 4, C#2 q 5, E2 q 4 | D2 h 5, Bb2 q 1, A2 q 2 | D2 q 5, F2 q 3, A2 h 1 | F2 q 5, C3 q 1, A2 q 3, C3 q 1 | Bb2 h 2, G2 q 4, F2 q 5 | Bb2 h 2, C3 h 1 | F2 h. 5"
+
+[[exercise]]
+id = "p457-wtk"
+tempo = 80
+classic = "we-three-kings"
+bars = [1, 28]
+hands = "both"
+rit = 2
+check = { spread = 60 }
+
+[[exercise]]
+id = "p457-sw"
+tempo = 68
+meter = [4, 4]
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5 | G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1 | C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 s 3, F4 s 4, D4 s 2, C4 q 1 | G4 s 5, F4 s 4, E4 s 3, D4 s 2, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 h 2 | C4 s 1, E4 s 3, G4 s 5, E4 s 3, C4 h. 1"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | C3 q 5, A3 q 1, F3 q 2, A3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3+E3+G3 w 5+3+1"

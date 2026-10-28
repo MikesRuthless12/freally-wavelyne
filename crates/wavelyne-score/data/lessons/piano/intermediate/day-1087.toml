@@ -1,0 +1,48 @@
+day = 1087
+title = "Sixths apart in D and B♭"
+minutes = 25
+gate = "bb6-1087"
+
+[[step]]
+kind = "read"
+text = "D major a sixth apart: the left hand from F♯, the right hand from D. B♭ major: the left hand from D, the right hand from B♭. Then some sight-reading."
+
+[[step]]
+kind = "timed"
+exercise = "d6-1087"
+text = "D major, two octaves a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "bb6-1087"
+text = "B♭ major, two octaves a sixth apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1087"
+text = "Sight-reading in D major."
+
+[[exercise]]
+id = "d6-1087"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "bb6-1087"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "read1087"
+tempo = 69
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10871, marks = true }
+check = { window = 90 }

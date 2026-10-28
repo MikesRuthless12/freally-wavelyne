@@ -1,0 +1,75 @@
+day = 95
+title = "Two studies, played as music"
+minutes = 30
+gate = "barcarolle-concert"
+
+[[step]]
+kind = "read"
+text = """
+Today the two studies become performances. Three things turn an exercise into music, and both pieces now have them written in:
+
+- a **breath** at the halfway point, a moment's lift before the second half begins;
+- a **ritardando** at the end: the last two bars slow down gradually, and the last chord is held as long as you like (a *fermata*);
+- the **click only for the count-in**: after that the steady pulse is yours.
+"""
+
+[[step]]
+kind = "review"
+item = "day-094/b7-arp"
+text = "Warm up: B7 and E minor."
+
+[[step]]
+kind = "timed"
+exercise = "study-a-concert"
+text = "The study in A minor: a breath after bar eight, slowing at the end."
+
+[[step]]
+kind = "perform"
+exercise = "study-a-concert"
+text = "One take, as a performance."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths before the second piece."
+
+[[step]]
+kind = "timed"
+exercise = "barcarolle-concert"
+text = "The barcarolle: soft, then strong, slowing into the last E minor."
+
+[[step]]
+kind = "perform"
+exercise = "barcarolle-concert"
+text = "One take, rocking all the way home."
+
+[[step]]
+kind = "read"
+text = """
+That's the end of the arpeggio weeks. You can now spread a chord with **p, i, m and a** in a dozen patterns, in 3/4, 4/4 and 6/8 and in triplets, with the bass moving or a melody on top, loud and soft.
+
+Next the chords themselves: the open first-position chords in full, played **together** as well as broken, and the changes between them made smooth.
+"""
+
+[[exercise]]
+id = "study-a-concert"
+tempo = 84
+meter = [3, 4]
+click = "first"
+picking = "fingers"
+key = "Am"
+breathe = [8]
+rit = 2
+tab = "5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:3 e 3 p free, 3:2 e 2 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 2 i free | 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:4 e 4 a free, 2:0 e m free, 3:1 e 1 i free | 5:0+1:0 e >, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 4:0+1:1 e 0+1 >, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0+1:4 e 0+4 >, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free | 5:0+1:0 e >, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 4:3+1:0 e 3+0 >, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free | 4:0+1:1 e 0+1 >, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0+1:4 e 0+4 >, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free | 5:0+3:2+2:1+1:0 h. 0+3+1+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "barcarolle-concert"
+tempo = 72
+meter = [6, 8]
+click = "first"
+picking = "fingers"
+key = "Em"
+breathe = [8]
+rit = 2
+tab = "6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:0 e i free | 5:0 e p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:0 e i free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 2:3 e 3 m free, 3:2 e 1 i free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free, 2:0 e m free, 3:0 e i free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:0 e i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 5:2 e 2 p free, 3:2 e 3 i free, 2:0 e m free, 1:2 e 4 a free, 2:0 e m free, 3:2 e 3 i free | 5:2 e 2 p free, 3:2 e 3 i free, 2:0 e m free, 1:2 e 4 a free, 2:0 e m free, 3:2 e 3 i free | 6:0+1:0 e, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:0 e i free | 5:0+1:0 e, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:0 e i free | 4:0+1:2 e 0+2, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 2:3 e 3 m free, 3:2 e 1 i free | 6:3+1:3 e 3+4, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free, 2:0 e m free, 3:0 e i free | 5:3+1:0 e 3+0, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:0 e i free | 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 5:2+1:2 e 2+4, 3:2 e 3 i free, 2:0 e m free, 1:2 e 4 a free, 2:0 e m free, 3:2 e 3 i free | 6:0+3:0+2:0+1:0 h."
+check = { window = 100 }

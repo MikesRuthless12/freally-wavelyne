@@ -1,0 +1,68 @@
+day = 129
+title = "Playing along: sixteen bars"
+minutes = 30
+gate = "long-minor-along"
+
+[[step]]
+kind = "review"
+item = "day-128/two-four-read"
+text = "Warm up: the march in two."
+
+[[step]]
+kind = "read"
+text = """
+The longest play-along yet: sixteen bars in D minor, the stage on the left hand. Map it in your look as you'd map any long piece — here it's A, A, B, A, and the A sections are nearly the same each time.
+
+With the map in your head, a slip never loses you: you always know which section you're in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "long-minor-along"
+text = "Hear it all once, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "long-minor-along"
+text = "The stage plays the left hand; you read the right, all sixteen bars."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "long-minor-lh"
+text = "Swap: the stage plays the tune, and you read the left hand."
+
+[[step]]
+kind = "perform"
+exercise = "long-minor-along"
+text = "Perform the right hand along with the stage, from the map."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor."
+
+[[exercise]]
+id = "long-minor-along"
+tempo = 84
+meter = [4, 4]
+along = "left"
+right = "D5 q, A4 q, F4 q, A4 q | Bb4 e, A4 e, G4 e, F4 e, E4 h | F4 q, G4 q, A4 q, D5 q | C#5 w | D5 q, A4 q, F4 q, A4 q | Bb4 e, A4 e, G4 e, F4 e, E4 h | F4 q, E4 q, D4 q, C#4 q | D4 w | F4 q, A4 q, C5 h | Bb4 q, A4 q, G4 h | E4 q, G4 q, Bb4 h | A4 q, G4 q, F4 q, E4 q | D5 q, A4 q, F4 q, A4 q | Bb4 e, A4 e, G4 e, F4 e, E4 h | F4 q, E4 q, D4 q, C#4 q | D4 w"
+left = "D3 h, A3 h | G2 h, A2 h | D3 h, F3 h | A2 h, E3 h | D3 h, A3 h | G2 h, A2 h | Bb2 h, A2 h | D3 w | F3 h, C3 h | G2 h, Bb2 h | C3 h, G2 h | A2 h, A3 h | D3 h, A3 h | G2 h, A2 h | Bb2 h, A2 h | D3 w"
+
+[[exercise]]
+id = "long-minor-lh"
+tempo = 84
+meter = [4, 4]
+along = "right"
+right = "D5 q, A4 q, F4 q, A4 q | Bb4 e, A4 e, G4 e, F4 e, E4 h | F4 q, G4 q, A4 q, D5 q | C#5 w | D5 q, A4 q, F4 q, A4 q | Bb4 e, A4 e, G4 e, F4 e, E4 h | F4 q, E4 q, D4 q, C#4 q | D4 w | F4 q, A4 q, C5 h | Bb4 q, A4 q, G4 h | E4 q, G4 q, Bb4 h | A4 q, G4 q, F4 q, E4 q | D5 q, A4 q, F4 q, A4 q | Bb4 e, A4 e, G4 e, F4 e, E4 h | F4 q, E4 q, D4 q, C#4 q | D4 w"
+left = "D3 h, A3 h | G2 h, A2 h | D3 h, F3 h | A2 h, E3 h | D3 h, A3 h | G2 h, A2 h | Bb2 h, A2 h | D3 w | F3 h, C3 h | G2 h, Bb2 h | C3 h, G2 h | A2 h, A3 h | D3 h, A3 h | G2 h, A2 h | Bb2 h, A2 h | D3 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1291 }
+check = { notes = 0.85 }

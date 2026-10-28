@@ -1,0 +1,64 @@
+day = 44
+title = "Numbering a minor song: 6- is home"
+minutes = 25
+gate = "minor-numbers"
+
+[[step]]
+kind = "review"
+item = "day-043/minor-home"
+text = "Warm up: the seven triads from A."
+
+[[step]]
+kind = "read"
+text = """
+How does a Nashville chart number a song in a minor key? From its **relative major**. A song in A minor is charted in C, and its home chord is **6-**. At the top, the key is written **Am (C)**: the song is in A minor, and the numbers count from C.
+
+It sounds odd at first, but it means one set of numbers serves every song, and the band never has to switch systems. You already know a minor-key loop: **6- 4 1 5** from Day 19 is A minor, F, C, G. Now you know why it felt like a new home.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-numbers"
+text = "A minor, charted in C: 6- 4 5 6-, then 2- 6- 5 6-. Home is 6-; every phrase comes back to it."
+
+[[step]]
+kind = "timed"
+exercise = "minor-numbers"
+text = "In time. Feel the 6- as home, not as a stand-in."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and look away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+The rule works in every key. E minor is charted in G, its relative major: E minor is 6- in G, and the key reads **Em (G)**. D minor is charted in F: **Dm (F)**. To find the relative major, count three half steps up from the minor home.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-numbers-em"
+text = "E minor, charted in G: 6- 4 1 5, then 6- 4 5 6-. E minor, C, G, D; then E minor, C, D, E minor."
+
+[[step]]
+kind = "chart"
+style = "trap"
+seed = 44
+text = "Trap is often in a minor key. If the key at the top shows two keys, like Am (C), find the 6- chords: those are home."
+
+[[step]]
+kind = "try"
+exercise = "minor-numbers-em"
+memory = true
+text = "Sheet hidden. E minor, charted in G: 6- 4 1 5, 6- 4 5 6-."
+
+[[exercise]]
+id = "minor-numbers"
+tempo = 72
+chords = { key = "C", numbers = "6- 4 5 6- 2- 6- 5 6-", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "minor-numbers-em"
+tempo = 72
+chords = { key = "G", numbers = "6- 4 1 5 6- 4 5 6-", hand = "left", pattern = "blocked" }

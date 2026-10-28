@@ -1,0 +1,88 @@
+day = 27
+title = "Four on the floor"
+minutes = 25
+gate = "house-beat"
+
+[[step]]
+kind = "review"
+item = "day-013/clap-beat"
+text = "Warm up with the clap on the backbeat."
+
+[[step]]
+kind = "read"
+text = """
+In house, disco and a great deal of dance music the kick plays on every beat: **four on the floor**, *boom, boom, boom, boom*, steady as a heartbeat. Above it the hats move off the beat onto the "and"s, and the clap takes the backbeat on two and four.
+
+The off-beat hats are what make it dance. Each one sits exactly halfway between two kicks: boom-*tss*-boom-*tss*. Count "one-*and*-two-*and*", the hats on every "and".
+"""
+
+[[step]]
+kind = "read"
+text = """
+The thumb plays every kick today, and your index fingers take the clap and the hats. The clap sits in a different place in each layout, so the hand that reaches it changes too: the stage shows which in yours.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "floor-kick"
+view = "top"
+text = "A kick on every beat, a hat on every “and”."
+
+[[step]]
+kind = "try"
+exercise = "floor-kick"
+text = "Wait mode: kick, hat, kick, hat."
+
+[[step]]
+kind = "timed"
+exercise = "floor-kick"
+text = "In time. Keep the hats exactly halfway between the kicks."
+
+[[step]]
+kind = "break"
+text = "Stand up, bounce gently on your heels to the beat in your head, and sit back down."
+
+[[step]]
+kind = "watch"
+exercise = "house-beat"
+text = "Now the clap joins on two and four, together with the kick."
+
+[[step]]
+kind = "timed"
+exercise = "house-beat"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "house-beat"
+text = "One take, steady as a heartbeat."
+
+[[step]]
+kind = "free"
+text = "Play the house beat your own way: try an open hat on some of the “and”s, or move the clap. Nothing is checked; listen to what each change does."
+seconds = 90
+
+[[step]]
+kind = "read"
+text = """
+That's Day 27: four on the floor. Dance music usually runs faster than this, around 120 to 128 beats a minute. The fingers do exactly the same thing, only quicker, and the speed will come. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "floor-kick"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x.x.x.x. x.x.x.x.", hat = ".x.x.x.x .x.x.x.x" }
+check = { window = 120 }
+
+[[exercise]]
+id = "house-beat"
+tempo = 92
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 80, to = 92, step = 4 }
+pads = { steps = 8, kick = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", clap = "..x...x. ..x...x. ..x...x. ..x...x.", hat = ".x.x.x.x .x.x.x.x .x.x.x.x .x.x.x.x" }
+check = { window = 120 }

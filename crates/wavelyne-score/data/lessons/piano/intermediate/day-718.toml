@@ -1,0 +1,67 @@
+day = 718
+title = "Staccato in flat keys"
+minutes = 25
+gate = "stac718-ab"
+
+[[step]]
+kind = "review"
+item = "day-717/mk717"
+text = "Warm up: the Mountain King, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Flat keys put most of the scale on black keys, which are narrower and higher. For staccato that's good news: a black key is easy to flick. Let the hand sit a little further in towards the fallboard so the fingers reach the black keys without stretching, and bounce from there.
+
+A flat major first, then F minor — its relative minor — in the harmonic form, with E natural as its seventh.
+"""
+
+[[step]]
+kind = "try"
+exercise = "stac718-ab"
+text = "A flat major, two octaves, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "stac718-ab"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break. Stretch your fingers wide, then relax them."
+
+[[step]]
+kind = "try"
+exercise = "stac718-fm"
+text = "F harmonic minor, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "stac718-fm"
+text = "In time. Mind the E natural going up and coming down."
+
+[[step]]
+kind = "perform"
+exercise = "read718"
+text = "Sight-reading: eight bars in E flat major."
+
+[[exercise]]
+id = "stac718-ab"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 70, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "stac718-fm"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 70, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "read718"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 7181 }
+check = { window = 90 }

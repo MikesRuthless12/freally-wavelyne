@@ -28,17 +28,20 @@ ts-rs.workspace = true
 # plays rather than one that vanishes.
 serde_json.workspace = true
 
-# ⛔ **The imported synth core** — TASK-077. `Crucible` is a thin host over it
-# and authors no DSP; every sound it makes is this crate's, so that a preset
-# made in Freally MIDI Master sounds the same here.
-wavelyne-synth.workspace = true
+# ⛔ **The synth core: Freally MIDI Master's own `synth`, at the workspace's
+# shared tag** (TASK-077, then TASK-312). `Crucible` is a thin host over it and
+# authors no DSP; every sound it makes is this crate's, so that a preset made in
+# Freally MIDI Master sounds the same here.
+synth.workspace = true
 
-# ⛔ **The imported factory library** — TASK-195. The 248 instruments and the
-# patch each one builds. `secretarium.rs` is a thin roster over it and authors
-# no catalogue: a name, a note, a family or a decay written here would be a
-# second opinion about what a Cello is, and the two products would drift apart
-# under the same names.
-wavelyne-factory.workspace = true
+# ⛔ **The factory library: `freally-library`'s `presets` module, at the same
+# tag** (TASK-195, then TASK-312). The 248 instruments, the four Expansions'
+# 1,400 and the patch each one builds. `secretarium.rs` is a thin roster over
+# it and authors no catalogue: a name, a note, a family or a decay written here
+# would be a second opinion about what a Cello is, and the two products would
+# drift apart under the same names. ⚠ It links `engine` and `freally-encode`
+# too (the library is built on both); nothing in this crate calls either.
+freally-library.workspace = true
 
 [lints]
 workspace = true

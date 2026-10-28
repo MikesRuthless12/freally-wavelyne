@@ -1,0 +1,62 @@
+day = 129
+title = "Answering the beat"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "watch"
+exercise = "call-gaps"
+text = "A call on the front of one bar, an answer at the back of the next. Watch the space between them."
+
+[[step]]
+kind = "timed"
+exercise = "call-gaps"
+reps = 2
+text = "Tap it, leaving the gaps empty. They belong to the drums."
+
+[[step]]
+kind = "read"
+text = """
+Call-and-response doesn't need a second voice. The beat can answer. You call, then leave a gap, and the drums fill it — so the song becomes a conversation between your words and the kit.
+
+In Jersey club, the back half of every bar crowds with kicks. On R81 you rode that squeeze, stresses landing with the kicks. Today try the opposite: finish your line by beat three and let those kicks be the reply. Fill every bar to the end and you talk over the beat's best moment. Short lines with deliberate gaps sound confident: you know the beat will answer, so you let it.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "flow"
+text = "Write and tap an 8-bar Verse 1 whose lines finish by beat three, leaving the back of each bar to the kicks."
+start = { style = "jersey-club", seed = 127, song = true }
+targets = ["bars:verse:8", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Stand up and tap the bounce on your leg while counting to four."
+
+[[step]]
+kind = "read"
+text = """
+On the grid, the back half of a bar is cells 9 to 16. Look down the right-hand side of Verse 1. Every bar with syllables in cells 13 to 16 is talking over the bounce. Some of that is fine — a run-on into the next bar, a deliberate exception — but if most bars spill, the beat has nowhere to answer.
+"""
+
+[[step]]
+kind = "make"
+id = "spill"
+tool = "flow"
+text = "Trim any bar whose words spill past beat three, or mark it intended if the spill is on purpose. Tap the changed bars."
+targets = ["fits", "bars:verse:8"]
+
+[[step]]
+kind = "make"
+id = "gap-count"
+tool = "notebook"
+text = "Save a version called 'verse one'. Write how many of the eight bars leave the back half empty."
+targets = ["items:1"]
+
+[[exercise]]
+id = "call-gaps"
+tempo = 140
+meter = [4, 4]
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "e e e e q rq | rh e e q | e e e e q rq | rh e e q" }

@@ -1,0 +1,53 @@
+day = 106
+title = "Study the lines in a rock song"
+minutes = 30
+gate = "fills"
+
+[[step]]
+kind = "read"
+text = """
+The last week of lines, in a rock song. Rock lines come from the guitar: a **riff** the band plays together, **lead fills** that answer the singer at the ends of lines, and a solo that often grows out of something the hook already played.
+
+In the Song view, the Counter row plays the lead guitar's part: the fills, and later the solo.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the rock song whose lines you'll work on this week, and play it through once."
+start = { style = "rock", seed = 106, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study its lines: one line per section saying what the melody, the counter and the riff do there, and how high each sits."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you plan."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Plan the week's lines: one line per section saying where the riff plays in unison, where the counter fills, harmonises or solos, and where it rests."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+A lead fill lives in the gaps. When the singer finishes a line, the guitar answers with a short figure, then gets out of the way. Fills only at the ends of lines leave the middle of each line to the voice.
+"""
+
+[[step]]
+kind = "make"
+id = "fills"
+tool = "song"
+text = "Make the hook's Counter unique and keep its notes only at the ends of the melody's lines, deleting the rest. Check wants the first hook fuller than verse 1, and above it in energy."
+minutes = 8
+targets = ["more-parts:hook:verse", "energy:hook:verse"]

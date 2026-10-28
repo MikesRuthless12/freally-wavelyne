@@ -1,0 +1,105 @@
+day = 17
+title = "Eight notes, from G to G"
+minutes = 25
+gate = "three-string-melody"
+
+[[step]]
+kind = "review"
+item = "day-016/au-clair"
+text = "Warm up with Au clair de la lune."
+
+[[step]]
+kind = "read"
+text = """
+Put together, the notes you know make a ladder of eight: **G and A** on the third string, **B, C and D** on the second, **E, F and G** on the first. The open G on the second line climbs to the G above the staff, eight notes apart. Two notes with the same name this far apart are an **octave** apart.
+
+Play the ladder up and down, first in quarters, then in eighths. The TAB shows each note's string and fret, and the small numbers by the notes are the left-hand fingers.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-to-g"
+view = "front"
+text = "Up the ladder from G to G and back down, quarters and then eighths."
+
+[[step]]
+kind = "try"
+exercise = "g-to-g"
+text = "Now you, in Wait mode: say each note's name as you play it."
+
+[[step]]
+kind = "timed"
+exercise = "g-to-g"
+text = "With the click. In the eighths, keep i and m taking turns at every crossing."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stretch your fingers wide, then make a loose fist, three times."
+
+[[step]]
+kind = "read"
+text = """
+Some sight-reading on the lower notes: G, A, B, C and D. Look first, then play without stopping.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sight-low"
+text = "Look for a few seconds, then play it in time."
+
+[[step]]
+kind = "read"
+text = """
+Now a melody of our own that uses the whole ladder. It starts on the open G, climbs in skips to the first string, and comes back down by step. Look for the two places where it skips: the right hand jumps a string there.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-string-melody"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "three-string-melody"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "three-string-melody"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 17: all eight notes from G to G. Tomorrow a whole tune over the three strings, in phrases.
+"""
+
+[[exercise]]
+id = "g-to-g"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 52, to = 64, step = 4 }
+tab = "3:0 q 0 i, 3:2 q 2 m, 2:0 q 0 i, 2:1 q 1 m | 2:3 q 3 i, 1:0 q 0 m, 1:1 q 1 i, 1:3 q 3 m | 1:3 q 3 i, 1:1 q 1 m, 1:0 q 0 i, 2:3 q 3 m | 2:1 q 1 i, 2:0 q 0 m, 3:2 q 2 i, 3:0 q 0 m | 3:0 e 0 i, 3:2 e 2 m, 2:0 e 0 i, 2:1 e 1 m, 2:3 e 3 i, 1:0 e 0 m, 1:1 e 1 i, 1:3 e 3 m | 1:3 e 3 i, 1:1 e 1 m, 1:0 e 0 i, 2:3 e 3 m, 2:1 e 1 i, 2:0 e 0 m, 3:2 e 2 i, 3:0 e 0 m | 3:0 w 0 i"
+check = { window = 120 }
+
+[[exercise]]
+id = "sight-low"
+tempo = 60
+meter = [4, 4]
+click = "all"
+key = "C"
+shift = -12
+read = { hand = "right", position = "G", bars = 4, lengths = ["q", "h"], seed = 3 }
+check = { window = 120 }
+
+[[exercise]]
+id = "three-string-melody"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "G3 q, B3 q, D4 q, B3 q | C4 q, E4 q, D4 h | E4 q, F4 q, G4 q, E4 q | D4 q, C4 q, B3 h | A3 q, C4 q, B3 q, D4 q | C4 q, E4 q, D4 q, B3 q | C4 q, A3 q, B3 q, A3 q | G3 w"
+check = { window = 120 }

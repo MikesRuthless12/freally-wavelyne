@@ -1,0 +1,102 @@
+day = 1
+title = "Hear it first"
+minutes = 20
+gate = "first-tune"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to Reading. Here you learn to read real sheet music at the piano: to look at a page and play what it says. We start where music starts — with the ear. Everything new you meet will be heard and played first, and only then seen on the page.
+
+Find **Middle C**: the white key just to the left of the pair of black keys nearest the middle of the keyboard. Put your right thumb on it and let fingers 2, 3, 4 and 5 rest on the next four white keys. Today's music lives under those five fingers.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-tune"
+memory = true
+text = "Listen and watch: the tune climbs, then comes back down. There's no music on the page yet — just your ears."
+
+[[step]]
+kind = "try"
+exercise = "first-tune"
+memory = true
+text = "Now play it back from memory, starting on Middle C. If a key is wrong, the music simply waits for the right one."
+
+[[step]]
+kind = "read"
+text = """
+Now see it. Music is written as small round notes on a set of lines, and the rule is simple: **higher sounds sit higher on the page, lower sounds sit lower.** When the tune climbed, its notes climbed the page; when it came down, so did they.
+
+That is the heart of reading: the page is a picture of the sound.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-tune"
+text = "The same tune with the music showing. Follow the notes with your eyes as you hear them rise and fall."
+
+[[step]]
+kind = "try"
+exercise = "first-tune"
+text = "Play it again, eyes on the page this time rather than on your hand."
+
+[[step]]
+kind = "break"
+text = "Let your hands drop into your lap and shake them loose."
+
+[[step]]
+kind = "watch"
+exercise = "high-tune"
+memory = true
+text = "A second tune, higher in the hand. Listen first."
+
+[[step]]
+kind = "try"
+exercise = "high-tune"
+memory = true
+text = "Play it back by ear. It starts on your third finger."
+
+[[step]]
+kind = "try"
+exercise = "high-tune"
+text = "Now read it. Notice it sits higher on the page than the first tune did."
+
+[[step]]
+kind = "read"
+text = """
+One last thing: a line you have never heard. Playing music the first time you see it is called **sight-reading**, and you'll do some every Day. The keys light up to help you, so don't worry about names yet.
+
+Before you play, take a short look: where does the line start, and which way does it go?
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Look first, then play it through at an easy pace. Keep going to the end, whatever happens."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1. You heard two tunes, played them back, and then saw them on the page. Tomorrow: notes that step, and notes that stay.
+"""
+
+[[exercise]]
+id = "first-tune"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 h 3 | E4 q 3, D4 q 2, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "high-tune"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 h 5 | G4 q 5, F4 q 4, E4 h 3"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 11 }
+check = { notes = 0.8, window = 150 }

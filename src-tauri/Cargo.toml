@@ -170,22 +170,22 @@ ts-rs.workspace = true
 # no dialog. See `src/webview.rs`.
 
 [target.'cfg(windows)'.dependencies]
-# ⚠ Pinned to what `wry` 0.55.1 already resolves, so cargo unifies rather than
+# ⚠ Moved with Tauri 2.12 (2026-10-28, for the `zip` advisories). Pinned to what `wry` 0.57.1 already resolves, so cargo unifies rather than
 # adding a second copy of the Win32 bindings to the graph.
 # ⚠ `windows` itself is deliberately NOT here. The event-registration token in
 # this version of the interface is a bare `i64`, so `webview2-com`'s re-exports
 # are the whole surface the handler touches — and a declared dependency nothing
 # uses is a `-D warnings` build failure in this workspace, which is the right
 # answer.
-webview2-com = "0.38"
-# ⚠ **Also already in `Cargo.lock` at 0.61.2, via `webview2-com` itself** — so
+webview2-com = "0.39"
+# ⚠ **Also already in `Cargo.lock` at 0.62.2, via `webview2-com` itself** — so
 # this adds nothing to the graph either. It is here for one thing: the
 # `Interface::cast` that reaches `ICoreWebView2PermissionRequestedEventArgs3` to
 # turn OFF `SavesInProfile`. ⛔ Without that, WebView2 writes the first
 # permission decision into its profile and answers every later request from it
 # **without raising the event**, so Wavelyne's consent would be consulted once and
 # then never again, across restarts.
-windows-core = "0.61"
+windows-core = "0.62"
 
 # ── ⛔⛔ THE NATIVE macOS SPLASH — TASK-134A ─────────────────────────────────
 #

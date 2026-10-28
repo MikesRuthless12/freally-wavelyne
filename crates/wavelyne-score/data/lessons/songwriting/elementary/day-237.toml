@@ -1,0 +1,38 @@
+day = 237
+title = "One last focused pass"
+minutes = 30
+gate = "last-rewrite"
+
+[[step]]
+kind = "read"
+text = """
+One last rewrite before the checkpoint, on the song you would most like to improve. Not a new song and not a rescue: one focused pass with the three moves that help it most. Name the moves before you start, and stop when they are made.
+"""
+
+[[step]]
+kind = "make"
+id = "last-rewrite"
+tool = "lyrics"
+minutes = 14
+text = "Save a named version of that song, then make your three most useful moves on it."
+targets = ["fits", "cliches:0", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "last-rewrite-check"
+tool = "song"
+minutes = 6
+text = "Play it through and Check its hook and its contrast."
+targets = ["grade:hookReturns", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "last-rewrite-diff"
+tool = "notebook"
+minutes = 5
+text = "Open the diff: three changes, and why you made each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *portfolio*."

@@ -1,0 +1,72 @@
+day = 148
+title = "Practising like a bassist"
+minutes = 30
+gate = "speed-builder"
+
+[[step]]
+kind = "review"
+item = "day-147/week-twentyone-riff"
+text = "Warm up with the riff in F# minor."
+
+[[step]]
+kind = "read"
+text = """
+Before the checkpoint, a Day about **how** to practise, since soon you'll be planning more of your own practice.
+
+- **Slow and right beats fast and wrong.** Start a new passage well below its target tempo, and climb only after three clean takes in a row: that's what the tempo ladder does for you.
+- **Short and often** beats long and rare. Twenty focused minutes most days does more than two hours once a week, and sleep fixes what you practised.
+- **Mix it up.** After learning something new, rotate between it, a technique drill and a song, a few minutes each.
+- **Rest the hands** before they tire: tension is the enemy of speed and of good tone.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's drill builds clean speed in the fretting and plucking hands together: one finger a fret at the fifth position, in sixteenths, the fingers in four different orders, 1-2-3-4, 1-3-2-4, 4-3-2-1 and 4-2-3-1, across all four strings. Start slowly. The ladder is long: climb it over many Days, not today.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "speed-builder"
+view = "side"
+text = "Four finger orders, across the strings, in sixteenths."
+
+[[step]]
+kind = "try"
+exercise = "speed-builder"
+text = "Wait mode: learn the four orders."
+
+[[step]]
+kind = "timed"
+exercise = "speed-builder"
+text = "In time, climbing the ladder. Stop climbing the moment it gets tense."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, shake out both hands, and stretch your arms over your head."
+
+[[step]]
+kind = "free"
+seconds = 180
+text = "Three minutes of your own practice. Pick the passage from this section that still feels hardest, play it slower than you think you need to, and repeat it until it's clean three times in a row. Nothing is checked."
+
+[[step]]
+kind = "perform"
+exercise = "speed-builder"
+text = "To finish, one clean take of the drill at your own best tempo."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 148. The next two Days are the **checkpoint** that closes the Elementary section: the technique tomorrow, songs the day after.
+"""
+
+[[exercise]]
+id = "speed-builder"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 108, step = 4 }
+bass = "4:5 s 1, 4:6 s 2, 4:7 s 3, 4:8 s 4, 3:5 s 1, 3:6 s 2, 3:7 s 3, 3:8 s 4, 2:5 s 1, 2:6 s 2, 2:7 s 3, 2:8 s 4, 1:5 s 1, 1:6 s 2, 1:7 s 3, 1:8 s 4 | 1:5 s 1, 1:7 s 3, 1:6 s 2, 1:8 s 4, 2:5 s 1, 2:7 s 3, 2:6 s 2, 2:8 s 4, 3:5 s 1, 3:7 s 3, 3:6 s 2, 3:8 s 4, 4:5 s 1, 4:7 s 3, 4:6 s 2, 4:8 s 4 | 4:8 s 4, 4:7 s 3, 4:6 s 2, 4:5 s 1, 3:8 s 4, 3:7 s 3, 3:6 s 2, 3:5 s 1, 2:8 s 4, 2:7 s 3, 2:6 s 2, 2:5 s 1, 1:8 s 4, 1:7 s 3, 1:6 s 2, 1:5 s 1 | 1:8 s 4, 1:6 s 2, 1:7 s 3, 1:5 s 1, 2:8 s 4, 2:6 s 2, 2:7 s 3, 2:5 s 1, 3:8 s 4, 3:6 s 2, 3:7 s 3, 3:5 s 1, 4:8 s 4, 4:6 s 2, 4:7 s 3, 4:5 s 1 | 4:5 w 1"
+check = { window = 90 }

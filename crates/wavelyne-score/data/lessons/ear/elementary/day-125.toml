@@ -1,0 +1,49 @@
+day = 125
+title = "Six-eight, two bars"
+minutes = 20
+gate = "clap-six-eight-two"
+
+[[step]]
+kind = "review"
+item = "day-124/tune-em-unlit"
+text = "Warm up: minor tunes, nothing lit."
+
+[[step]]
+kind = "read"
+text = """
+Two-bar rhythms in 6/8: four big beats in all. Listen in big beats. Each one is a long note (a dotted quarter), a long-short pair (quarter and eighth), a short-long pair (eighth and quarter), or three quick eighths.
+
+The short-long pair is the one to watch: it's the long-short turned round, and it gives the lilt a little stumble.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-six-eight-two"
+memory = true
+text = "Listen to a few two-bar rhythms in six-eight."
+
+[[step]]
+kind = "ask"
+exercise = "clap-six-eight-two"
+text = "Tap each rhythm back, four big beats in all."
+
+[[step]]
+kind = "break"
+text = "Rock in two for a moment, then sit still and rest."
+
+[[step]]
+kind = "ask"
+exercise = "prog-mix-major"
+text = "Major progressions in C: play each bass line back."
+
+[[exercise]]
+id = "clap-six-eight-two"
+tempo = 96
+meter = [6, 8]
+given = "first"
+ear = { kind = "rhythm", seed = 1251, count = 5, rhythms = ["q e q e q. q.", "e e e q e q e q e", "q. e e e q. q.", "q e e e e q. e e e", "q. e q q e q.","e e e e e e q e q e"] }
+
+[[exercise]]
+id = "prog-mix-major"
+tempo = 72
+ear = { kind = "progression", seed = 1252, count = 5, progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I", "I IV V vi"] }

@@ -1,0 +1,41 @@
+day = 54
+title = "A piece with a scale in it"
+minutes = 25
+gate = "scale-piece"
+
+[[step]]
+kind = "review"
+item = "day-053/d-minor-scale-rh"
+text = "Warm up: D minor, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Scales aren't only exercises — they're the stuff tunes are made of. Today's piece in G major climbs a whole scale in its third bar. Use the scale fingering you know: when you get there, the thumb passes under on its own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "scale-piece"
+
+[[step]]
+kind = "try"
+exercise = "scale-piece"
+text = "The piece, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "scale-piece"
+text = "In time."
+
+[[exercise]]
+id = "scale-piece"
+tempo = 63
+meter = [4, 4]
+right = "B4 q 3, A4 q 2, G4 h 1 | B4 q 3, C5 q 4, D5 h 5 | G4 e 1, A4 e 2, B4 e 3, C5 e 1, D5 e 2, E5 e 3, F#5 e 4, G5 e 5 | D5 w 2"
+left = "G2+D3 w 5+1 | G2+D3 w 5+1 | C3+E3 h 4+2, D3+F#3 h 3+1 | G2+D3 w 5+1"
+check = { window = 120 }

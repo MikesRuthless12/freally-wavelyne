@@ -1,0 +1,59 @@
+day = 1234
+title = "Reading in many flats and sharps"
+minutes = 30
+gate = "card29"
+
+[[step]]
+kind = "review"
+item = "day-1233/gigue-take"
+text = "The Gigue."
+
+[[step]]
+kind = "read"
+text = """
+Two cards today in keys with many accidentals: A flat turning to F minor, and B major. Before each, say the key signature aloud and find the notes it changes — "B, E, A and D are flat" — so your hands play them without your eyes having to check.
+
+In a minor key, also find the raised seventh. In F minor it is E natural: written as an accidental every time.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "card29"
+text = "A flat major to F minor, in three."
+
+[[step]]
+kind = "perform"
+exercise = "card30"
+text = "B major: five sharps, chords in the left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1234"
+text = "And a longer one: eight bars in D flat major."
+
+[[exercise]]
+id = "card29"
+tempo = 66
+meter = [3, 4]
+right = "Eb5 q, C5 q, Ab4 q | Bb4 q, Db5 q, G4 q | Ab4 h, C5 q | Eb5 h. | F5 q, Ab5 q, C5 q | Db5 q, Bb4 q, F4 q | E4 q, G4 q, C5 q | F4+Ab4 h."
+left = "Ab2+Eb3 h. | Eb2+Db3 h. | Ab2+Eb3 h. | Ab2+C3 h. | F2+C3 h. | Bb2+F3 h. | C3+G3 h. | F2+C3 h."
+check = { window = 90 }
+
+[[exercise]]
+id = "card30"
+tempo = 63
+meter = [4, 4]
+right = "D#5 q, F#5 q, B5 q, F#5 q | E5 q, G#5 q, C#5 h | D#5 q, B4 q, A#4 q, C#5 q | B4+D#5 w"
+left = "B2+F#3 w | E3+B3 h, F#2+C#3 h | B2+F#3 h, F#2+E3 h | B2+F#3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "read1234"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Db", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12341, marks = true }
+check = { window = 90 }

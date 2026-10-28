@@ -8,6 +8,42 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [0.7.0] — 2026-10-28
+
+**One engine — there are no downloads yet.** The same DAW, now built on the
+Freally family's shared engine instead of copies of it. The `1.0.0` below was
+built for testing and is shelved: Wavelyne is growing into a larger DAW, rung
+by rung, and this is the first of the new rungs.
+
+### Changed
+
+- **The instruments come from the Freally family's shared library**, the same
+  one Freally MIDI Master plays, pinned at one version rather than copied. Every
+  factory sound renders exactly as it did: all 4,983 test renders are the same,
+  byte for byte.
+- **The Freally cursor:** a ring with a dot at its heart. The dot is where you
+  click and the ring trails it; it grows over anything you can press and shrinks
+  while you press. The cursors that mean something, such as a clip's trim edges,
+  the splitters and text, are still your system's.
+- **Toggles read at a glance:** gray when off, white when off and under the
+  pointer, Freally green when on.
+
+### Fixed
+
+- **Convert to MIDI works with the mouse.** Choosing it from a clip's menu with
+  a click did nothing; only the keyboard worked. The converted clip is also
+  drawn at once, rather than after the next scroll.
+- **Undo, Redo and opening a project redraw their clips at once.** A fast answer
+  could leave the timeline showing clips where they had been.
+- **A right-click on an open clip menu** no longer opens the browser's own menu
+  on top of it.
+
+### Security
+
+- **The app's framework and the libraries behind its update check are up to
+  date**, for eight security advisories published this month against them
+  (`rustls` and `zip`).
+
 ## [1.0.0] — 2026-10-09
 
 **Version 1.0.0, built for testing — there are no downloads yet.** Everything
@@ -583,7 +619,7 @@ check a mix you care about.
 
 ### Still open
 
-- ⚠ **Exports are rendered without VST 3 and CLAP plugins** (TASK-098). The
+- ⚠ **Exports are rendered without VST 3 and CLAP plugins**. The
   README in every export folder says so. Fixing it needs an offline render to
   get a plugin instance of its own, which is a design decision rather than a
   defect.
@@ -604,7 +640,7 @@ check a mix you care about.
 
 ### Added — a pattern can finally reach the timeline
 
-⛔⛔ **`ClipContent::Midi` has been a live reference since TASK-037A — *"editing
+⛔⛔ **`ClipContent::Midi` has been a live reference since v0.2.0 — *"editing
 the source changes every placement of it, which is what a pattern is"* — and
 nothing on the page could make a second placement of anything.**
 `ArrangementEdit::PlacePattern` carried no source and its handler called
@@ -659,8 +695,8 @@ only evidence of success was one more entry in a closed dropdown.
 
 ### Changed — the synth crate caught up with its upstream
 
-▶ **`synth/` is imported from `Freally MIDI Master`, never edited here**
-(TASK-077), and `tests/the_synth_is_not_forked.rs` compares the two byte for
+▶ **`synth/` is imported from `Freally MIDI Master`, never edited here**,
+and `tests/the_synth_is_not_forked.rs` compares the two byte for
 byte on any machine that has both checked out. It had gone red: this copy was
 one commit behind.
 
@@ -738,7 +774,7 @@ three transcendentals per band per channel, on the audio thread, for the life of
 the note. That is the cost the guard exists to avoid, paid in full.
 
 ▶ Both are fixed in `ff99972c` and this crate carries the fix. ⛔ **Neither was
-patched here** — TASK-077 is exactly that rule, and a defect in an imported
+patched here** — `tests/the_synth_is_not_forked.rs` is exactly that rule, and a defect in an imported
 crate is reported to its upstream and comes back through a re-import.
 
 ⚠ **Wavelyne could not reach either**: `prepare` reconstructs the engine rather
@@ -2569,7 +2605,7 @@ samplers `Flint`, `Armory`, `Bench`, `Hammer` and `Filings`. ⚠ **All 28 core
 effects were already built** — every one of these was blocked on a seam rather
 than on anybody's time, which is why closing three seams moved nine devices.
 
-### Added — sharing what you made (Phase 7, TASK-084 and TASK-084A)
+### Added — sharing what you made (Phase 7)
 
 ⛔⛔ **A device's settings go in one line you can paste into a chat.** No file,
 no upload, no account — which is how a community actually trades sounds.
@@ -2629,7 +2665,7 @@ way to be saved at all.
   the checked arithmetic on every offset are all already right there, and the
   second copy of all that is the one that would be got wrong.
 
-### Added — the gate suite, over the whole roster (Phase 7, TASK-193)
+### Added — the gate suite, over the whole roster (Phase 7)
 
 ⛔⛔ **No stock device allocates while it is processing, measured rather than
 assumed.** Every built device, at every parameter extreme and with all its

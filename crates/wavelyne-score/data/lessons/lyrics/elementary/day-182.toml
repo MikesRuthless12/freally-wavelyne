@@ -1,0 +1,39 @@
+day = 182
+title = "Review: your own Hook and Verse"
+minutes = 30
+review = true
+gate = "own-tune"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Lyric eighteen has a Hook and a Verse with words and melodies of your own: rhythm from speech, a shape that follows it, breaths between lines, a Hook that ends home and peaks on the title, a Verse in a lower room.
+
+Play the two sections in order with the words lit, and listen as if someone else had written them.
+"""
+
+[[step]]
+kind = "make"
+id = "own-tune"
+tool = "lyrics"
+minutes = 15
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and run the check over the Verse and the Hook. Fix what it names, in the notes or in the words, whichever the line needs."
+targets = ["melody:verse", "melody:hook", "peak:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Hum your Hook while you walk."
+
+[[step]]
+kind = "read"
+text = """
+When words and notes disagree, you now have two ways to fix it: change the words or change the notes. A useful habit: fix the notes when the words are right and the tune is merely first-draft; fix the words when the tune already feels like the song.
+"""
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Hook and Verse*. One line: one fix you made in the notes and one in the words."
+targets = ["words:12"]

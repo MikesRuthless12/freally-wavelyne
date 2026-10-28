@@ -1,0 +1,80 @@
+day = 98
+title = "Review: fourteen weeks"
+minutes = 25
+review = true
+gate = "fourteen-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: D major, dynamics in the look, both hands in D, accents off the beat, two touches at once, and tempo words. Today's new piece ends with a ritardando.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/d-scale"
+text = "The scale of D."
+
+[[step]]
+kind = "review"
+item = "day-094/d-together"
+text = "Both hands moving in D."
+
+[[step]]
+kind = "review"
+item = "day-096/stacc-legato"
+text = "Short over smooth."
+
+[[step]]
+kind = "review"
+item = "day-097/tempo-ladder"
+text = "The tempo ladder."
+
+[[step]]
+kind = "try"
+exercise = "fourteen-week-piece"
+text = "A new piece in D, marked andante, slowing (rit.) at the end. The look first."
+
+[[step]]
+kind = "timed"
+exercise = "fourteen-week-piece"
+text = "In time, slowing into the last bar."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "fourteen-week-piece"
+text = "Perform it: walking pace, the accents placed, the ending unhurried."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "fourteen-week-piece"
+tempo = 72
+meter = [4, 4]
+rit = 1
+right = "(F#4 q 3, G4 q 4, A4 h 5 | G4 q 4, F#4 q 3, E4 h 2) | D4 q 1, F#4 q 3 >, E4 q 2, G4 q 4 > | F#4 h 3, E4 h 2 | (A4 q 5, G4 e 4, F#4 e 3, G4 q 4, E4 q 2 | F#4 q 3, D4 q 1, E4 h 2) | (F#4 q 3, A4 q 5, G4 q 4, E4 q 2 | D4 w 1)"
+left = "D3 h 5, A3 h 1 | E3 h 4, A3 h 1 | D3 q 5, A3 q 1, G3 q 2, A3 q 1 | D3 h 5, A3 h 1 | F#3 h 3, G3 h 2 | D3 h 5, A2 h 5 | D3 h 5, A2 h 5 | D3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 981 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 982 }
+check = { notes = 0.85, window = 100 }

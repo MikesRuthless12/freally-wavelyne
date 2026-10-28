@@ -1,0 +1,42 @@
+day = 220
+title = "The brief's verses"
+minutes = 30
+gate = "brief-verses"
+
+[[step]]
+kind = "make"
+id = "brief-places"
+tool = "notebook"
+minutes = 4
+text = "Six places she drives past on her way out of town, each with one detail."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+The brief asks for the verses in the third person: we watch her. That makes the verses a camera in the car — what she passes, what she carries, what she leaves — and the chorus the place where the song speaks for her.
+
+Two verses, two stages of the drive. Verse 1 can be leaving: the street, the house, the first light. Verse 2 can be the edge of town: the last landmark, the road opening out. The listener should feel her getting further away.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-verses"
+tool = "lyrics"
+minutes = 14
+text = "Write both verses in the third person, four lines each, with verse 2 further along the road than verse 1."
+targets = ["lines:verse:4", "pov:verse:third", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Check the brief again. Third person in the verses? Any line that could belong to a break-up song — about *you* leaving *me* — is off the brief, even if you like it. Keep it in the notebook for another song.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-day2"
+tool = "notebook"
+minutes = 2
+text = "One line: what is done today, and what tomorrow needs."
+targets = ["items:1"]

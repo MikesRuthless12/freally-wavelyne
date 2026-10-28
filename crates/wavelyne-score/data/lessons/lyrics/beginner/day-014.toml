@@ -1,0 +1,49 @@
+day = 14
+title = "Review: Lyric one"
+minutes = 35
+review = true
+gate = "lyric-one"
+
+[[step]]
+kind = "read"
+text = """
+Two weeks in, and today you finish your first whole lyric: Verse 1, Hook, Verse 2, Hook, set to the example's melody. Everything you've practised meets here — the stresses on the strong beats, every line fitting its bar, the rhymes, the title in the chorus, a second verse that moves.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-one"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 12, song = true }
+text = "Put Lyric one together. Type the Hook's words under every Hook — sing its four lines twice to fill its eight bars — and leave any Intro, Bridge or Outro without words."
+targets = ["fits", "stress:75", "title:hook", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = """
+**Refrain** in the check means a line that comes back word for word; your repeated Hook lines are one.
+
+Now some questions the check can't answer and you can. What should the listener feel when the Hook arrives? Does Verse 2 take a step on from Verse 1? Is there something to see, hear or touch in every verse line? Play the song through once with only these questions in mind.
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric one, draft*. Then rewrite one line, or one whole section, that your questions pointed at, and play the song from the start."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "One line: what you changed in Lyric one, and why."
+targets = ["words:12"]
+
+[[step]]
+kind = "read"
+text = """
+That's a whole song, written, set and rewritten.
+
+From here the Days branch. The song-lyric Days go on from Day 15 with setting words to melodies, title-first writing, metaphor and rhyme that moves. The Rap & Flow track opens beside them, its Days numbered R1, R2 and on: bars, flow and the beat. Take one, or both side by side.
+"""

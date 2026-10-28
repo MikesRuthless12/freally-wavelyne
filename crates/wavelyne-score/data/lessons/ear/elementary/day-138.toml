@@ -1,0 +1,48 @@
+day = 138
+title = "Octave-wide tunes, four bars"
+minutes = 25
+gate = "tune-four-octave"
+
+[[step]]
+kind = "review"
+item = "day-137/clap-sync-two"
+text = "Warm up: syncopation across two bars."
+
+[[step]]
+kind = "read"
+text = """
+The biggest tunes yet: four bars, a whole octave from C to C, with eighth notes. Everything you have built comes together here — intervals for the leaps, scale steps for the runs, rhythm for the shape, chunking for the length.
+
+Give each tune your full attention while it plays, then a moment of silence to replay it inside before your hands move. That moment is where playing by ear really happens.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-octave"
+memory = true
+text = "Listen to a few octave-wide four-bar tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-octave"
+text = "Play each tune back, all four bars. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk around the room once, and come back."
+
+[[step]]
+kind = "ask"
+exercise = "prog-a-b"
+text = "Progressions in A: play each bass line back."
+
+[[exercise]]
+id = "tune-four-octave"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1381, count = 3, bars = 4, span = 8, lengths = ["q", "e", "h"] }
+
+[[exercise]]
+id = "prog-a-b"
+tempo = 72
+ear = { kind = "progression", seed = 1382, count = 4, key = "A", progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I"], range = ["E2", "E5"] }

@@ -1,0 +1,46 @@
+day = 161
+title = "Review: Lyric sixteen"
+minutes = 35
+review = true
+gate = "lyric-sixteen"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric sixteen gets finished: a ballad told by someone who was there, whose refrain claims one thing while the verses show another. It has a voice, another person's words, a reveal, an aftermath, and an ending you chose.
+
+Play it once from the top, as the person the narrator is telling.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-sixteen"
+tool = "lyrics"
+minutes = 15
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and run the check over the whole ballad, every verse and every refrain."
+targets = ["sections:4", "grade:refrain", "pov:verse:first", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen. Think about someone who always tells a story their own way."
+
+[[step]]
+kind = "read"
+text = """
+Some questions to ask yourself. Does the narrator sound like one particular person? Where exactly does the listener stop believing them? Is the reveal shown rather than said? Does the last refrain land the way you meant: unbroken, or cracked?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version, *Lyric sixteen, before*. Make one rewrite where your answers pointed, and play the verse it touched."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the ballad as *Lyric sixteen*. One line: the rewrite, and what the listener now sees sooner or later."
+targets = ["words:12"]

@@ -1,0 +1,92 @@
+day = 46
+title = "Reading at sight with a key signature"
+minutes = 25
+gate = "g-reading-piece"
+
+[[step]]
+kind = "review"
+item = "day-045/creeping-bass"
+text = "Warm up with Creeping Bass."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading with a key signature adds one thing to look at before you play: **the sharps after the clef**. Make it a habit, in this order: the key signature, the first note, the highest and lowest notes, and any long notes or rests. Then play, and keep going.
+
+The first line is in G major, one sharp; the second in D major, two sharps. Both are new each time you come back to this Day.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sight-g"
+text = "G major: look first, the key signature before anything, then play in time."
+
+[[step]]
+kind = "timed"
+exercise = "sight-d"
+text = "D major: two sharps, F and C. Look, then play."
+
+[[step]]
+kind = "break"
+text = "Look away at something far off for a few breaths, and let both hands rest."
+
+[[step]]
+kind = "read"
+text = """
+Now a piece of our own in G major that ranges over two octaves, from the G on the sixth string to the E on the first. It begins in the bass with the notes of the G major chord, climbs to the treble, and comes back down to finish on the open G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-reading-piece"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "try"
+exercise = "g-reading-piece"
+text = "Wait mode: every F is F sharp."
+
+[[step]]
+kind = "timed"
+exercise = "g-reading-piece"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "g-reading-piece"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 46: reading at sight in G and D. Tomorrow a melody for the thumb alone, low in E minor.
+"""
+
+[[exercise]]
+id = "sight-g"
+tempo = 60
+meter = [4, 4]
+click = "all"
+shift = -12
+read = { hand = "right", position = "G", bars = 4, lengths = ["q", "h"], range = 8, seed = 46 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-d"
+tempo = 60
+meter = [4, 4]
+click = "all"
+shift = -12
+read = { hand = "right", position = "D", bars = 4, lengths = ["q", "h"], range = 8, seed = 49 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g-reading-piece"
+tempo = 64
+meter = [4, 4]
+click = "all"
+key = "G"
+ladder = { from = 56, to = 72, step = 4 }
+right = "G2 q, B2 q, D3 q, G3 q | B3 q, A3 e, G3 e, D3 h | E3 q, F#3 q, G3 q, A3 q | B3 q, C4 q, D4 h | E4 q, D4 e, C4 e, B3 q, A3 q | G3 q, F#3 q, E3 q, D3 q | C3 q, E3 q, D3 q, F#3 q | G3 w"
+check = { window = 100 }

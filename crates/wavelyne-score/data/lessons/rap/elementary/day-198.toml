@@ -1,0 +1,37 @@
+day = 198
+title = "Two songs, once more"
+minutes = 30
+gate = "concept-last"
+
+[[step]]
+kind = "read"
+text = """
+Two pieces of the portfolio carry special weight at the checkpoint: a concept song and the feature verse. Each shows something the rest can't — one idea carried through a whole song, and a verse fitted to someone else's.
+
+Today each gets one last pass, with fresh ears. Not a rewrite: one change each, at most, where the craft report or a listen shows a bar that could do more. Then a clean take, and a version saved.
+"""
+
+[[step]]
+kind = "make"
+id = "concept-last"
+tool = "flow"
+text = "Open the concept song you'd most like a listener to hear. Make at most one change, then tap the whole song in one clean take and save a version called 'checkpoint'."
+targets = ["form:verse-chorus-bridge", "title:hook", "pocket:50", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break between the two songs."
+
+[[step]]
+kind = "make"
+id = "feature-last"
+tool = "flow"
+text = "Open the host's song. Make at most one change to your feature verse, then tap it in one clean take and save a version called 'checkpoint'."
+targets = ["bars:verse:16", "syllables:4:14", "pocket:50", "fits"]
+
+[[step]]
+kind = "make"
+id = "last-changes"
+tool = "notebook"
+text = "Write the one change you made to each — or 'none' — and why."
+targets = ["items:2"]

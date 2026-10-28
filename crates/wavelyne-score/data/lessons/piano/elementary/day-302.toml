@@ -1,0 +1,52 @@
+day = 302
+title = "Sunday Swing"
+minutes = 25
+gate = "swing-rh"
+
+[[step]]
+kind = "review"
+item = "day-260/swing-feel"
+text = "Warm up: swung eighths."
+
+[[step]]
+kind = "read"
+text = """
+Three pieces this week, each a different world: a swing tune, a folk song and a dance.
+
+**Sunday Swing** is a relaxed jazz tune in C. Swing the eighths, keep the hand loose, and stretch to A with the little finger in bars 3 and 5.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing"
+
+[[step]]
+kind = "try"
+exercise = "swing-rh"
+text = "The tune, right hand, swung."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "swing-rh"
+text = "In time."
+
+[[exercise]]
+id = "swing-rh"
+tempo = 92
+meter = [4, 4]
+swing = true
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "swing"
+tempo = 108
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }

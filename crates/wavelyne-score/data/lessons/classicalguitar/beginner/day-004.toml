@@ -1,0 +1,91 @@
+day = 4
+title = "The third string, and crossing three strings"
+minutes = 20
+gate = "three-strings"
+
+[[step]]
+kind = "review"
+item = "day-003/one-and-two"
+text = "Warm up: the first and second strings in turn, i and m alternating."
+
+[[step]]
+kind = "read"
+text = """
+The fingers' third string is the open **G**, the thickest of the three treble strings. Its rest stroke comes to rest on the fourth string, the D. The thumb can stay on the low E or the A to steady the hand.
+
+The G string is a little further from the fingers, so let the hand settle a touch nearer to it rather than reaching. On the staff, the open G sits on the **second line** from the bottom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "im-third"
+view = "side"
+text = "The open G string, i and m in turn, each stroke resting on the D string."
+
+[[step]]
+kind = "try"
+exercise = "im-third"
+text = "Now you, on the third string."
+
+[[step]]
+kind = "timed"
+exercise = "im-third"
+text = "With the click: quarter notes, two halves, and a whole note to finish."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now all three treble strings: **G, B and E**, the second line, the middle line and the top space of the staff. The line climbs from the G to the E and comes back down, then turns the other way.
+
+Keep taking turns, i and m, whatever string comes next. Each finger still lands on the string below the one it played. When the next note is on that same string, the finger is already there.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-strings"
+view = "front"
+text = "G, B, E, B: up and down the three treble strings, i and m still taking turns."
+
+[[step]]
+kind = "try"
+exercise = "three-strings"
+text = "Wait mode: find each string before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "three-strings"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "three-strings"
+text = "One take from start to finish, the fingers taking turns across all three strings."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 4: the open G, and the fingers crossing the three treble strings. Tomorrow the notes get quicker: eighth notes, two to a beat.
+"""
+
+[[exercise]]
+id = "im-third"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "3:0 q i, 3:0 q m, 3:0 q i, 3:0 q m | 3:0 q i, 3:0 q m, 3:0 h i | 3:0 q m, 3:0 q i, 3:0 q m, 3:0 q i | 3:0 h m, 3:0 h i | 3:0 w m"
+check = { window = 150 }
+
+[[exercise]]
+id = "three-strings"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 56, to = 68, step = 4 }
+tab = "3:0 q i, 2:0 q m, 1:0 q i, 2:0 q m | 3:0 q i, 2:0 q m, 1:0 q i, 2:0 q m | 1:0 q i, 2:0 q m, 3:0 q i, 2:0 q m | 1:0 q i, 2:0 q m, 3:0 h i | 3:0 q m, 3:0 q i, 2:0 q m, 2:0 q i | 1:0 q m, 1:0 q i, 2:0 q m, 2:0 q i | 3:0 h m, 2:0 h i | 1:0 w m"
+check = { window = 150 }

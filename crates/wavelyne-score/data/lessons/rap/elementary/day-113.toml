@@ -1,0 +1,64 @@
+day = 113
+title = "Two chains and the change"
+minutes = 30
+gate = "chain-verse"
+
+[[step]]
+kind = "make"
+id = "sound-list"
+tool = "notebook"
+minutes = 6
+text = "Warm-up: take the long vowel in 'rain' and list twelve words or phrases that carry it, at least four of them two syllables or longer ('daybreak', 'make it', 'save a place')."
+targets = ["items:12", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+You've held a rhyme chain for four bars. This week chains get longer, stack up and close — and today, two run back to back, so you can hear the moment one gives way to the next. A chain rings inside the lines as well as at their ends:
+
+*Grey rain on the train, I'm awake on the way,*
+
+*page eight of the same day, I'm making it stay.*
+
+Count the long vowel: *grey, rain, train, awake, way, page, eight, same, day, making, stay*. One sound, eleven times, in two bars. Then the chain ends, and the next bars pick up a new sound. The change of sound is itself an event: the ear hears a new chapter begin.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's beat is **lo-fi hip hop**: about 70 to 90 beats a minute, soft drums swung hard, the kit drifting a little behind itself, warm seventh chords on electric keys. It is boom-bap's sleepy cousin.
+
+The slow tempo means long bars, and long bars mean room: room for conversation, and room for a chain to run without crowding the line.
+"""
+
+[[step]]
+kind = "make"
+id = "chain-verse"
+tool = "flow"
+text = "Start a new song from today's lo-fi example and write bars 1 to 8 of Verse 1: one chain through bars 1 to 4, a new one through bars 5 to 8. Tap them."
+start = { style = "lofi-hiphop", seed = 113, song = true }
+targets = ["fits", "multis:4", "on-four:4"]
+
+[[step]]
+kind = "break"
+text = "Make a cup of something, or just stand at a window for a minute."
+
+[[step]]
+kind = "read"
+text = """
+On the flow grid each rhyme sound has its own colour. A chain shows as one colour running across bars; where the colour drops out for a whole bar, the chain has a gap. A gap isn't wrong — but if you meant the chain to run, the grid shows exactly where it broke.
+"""
+
+[[step]]
+kind = "make"
+id = "chain-gap"
+tool = "flow"
+text = "Find a bar where your first chain's colour drops out and give it one syllable of that sound. Tap it again."
+targets = ["fits", "multis:5"]
+
+[[step]]
+kind = "make"
+id = "chain-names"
+tool = "notebook"
+text = "Save a version called 'two chains'. Write the two chain sounds you used, each as a word that carries it."
+targets = ["items:2"]

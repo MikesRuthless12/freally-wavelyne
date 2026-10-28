@@ -1,0 +1,54 @@
+day = 72
+title = "Pedalling a tune"
+minutes = 25
+gate = "g-tune-pedal"
+
+[[step]]
+kind = "review"
+item = "day-071/pedal-legato"
+text = "Warm up: the legato pedal."
+
+[[step]]
+kind = "read"
+text = """
+Now the legato pedal under a tune. Change the pedal where the chord changes — at each new bar — not with every melody note. Inside a bar, the pedal holds the chord while the tune moves over it.
+
+This is the tune in G from Day 65, with blocked chords this time so you can hear the pedal at work.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g-chords-pedal"
+text = "The left hand and the pedal alone."
+
+[[step]]
+kind = "watch"
+exercise = "g-tune-pedal"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "g-tune-pedal"
+text = "Together, pedalling at each new bar."
+
+[[step]]
+kind = "timed"
+exercise = "g-tune-pedal"
+text = "In time."
+
+[[exercise]]
+id = "g-chords-pedal"
+tempo = 60
+chords = { key = "G", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40, pedal = "legato" }
+
+[[exercise]]
+id = "g-tune-pedal"
+tempo = 60
+meter = [4, 4]
+right = "B4 q 3, G4 q 1, B4 q 3, D5 q 5 | C5 h 4, G4 h 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | B4 w 3 | D5 q 5, B4 q 3, G4 q 1, B4 q 3 | C5 q 4, B4 q 3, C5 h 4 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 w 1"
+chords = { key = "G", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "blocked" }
+check = { window = 120, balance = 8, pedal = "legato" }

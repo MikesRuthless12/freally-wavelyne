@@ -1,0 +1,49 @@
+day = 137
+title = "Syncopation across two bars"
+minutes = 20
+gate = "clap-sync-two"
+
+[[step]]
+kind = "review"
+item = "day-136/chord-seventh-or-not"
+text = "Warm up: triad or seventh?"
+
+[[step]]
+kind = "read"
+text = """
+Two-bar rhythms full of syncopation: notes that land on the *ands*, notes that come in after a silent half beat, and little pushes inside the beat.
+
+With this many off-beat notes, the beat itself can get lost. Keep it in your body — a foot, a nod — and treat it as the ground the rhythm dances on. Then ask of each beat: on it, or pushed off it?
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-sync-two"
+memory = true
+text = "Listen to a few syncopated two-bar rhythms."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sync-two"
+text = "Tap each rhythm back, the beat steady underneath."
+
+[[step]]
+kind = "break"
+text = "Tap your foot slowly and clap a few off-beats against it. Then rest."
+
+[[step]]
+kind = "ask"
+exercise = "tune-gm-b"
+text = "Tunes in G minor. The first note of each bar is lit."
+
+[[exercise]]
+id = "clap-sync-two"
+tempo = 76
+given = "first"
+ear = { kind = "rhythm", seed = 1371, count = 5, rhythms = ["e q e q q e q e h", "q e q e q re e q h", "e q q q e e q e q q", "s e s q e q e s e s s e s h", "q. e e q e h. q", "re e re e e q e q q h"] }
+
+[[exercise]]
+id = "tune-gm-b"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1372, count = 5, bars = 2, span = 6, lengths = ["q", "e", "h"], key = "Gm" }

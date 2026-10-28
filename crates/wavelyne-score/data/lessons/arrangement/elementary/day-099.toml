@@ -1,0 +1,53 @@
+day = 99
+title = "Study the backing in an R&B song"
+minutes = 30
+gate = "strip"
+
+[[step]]
+kind = "read"
+text = """
+This week, an R&B song and its **backing**: the voices behind the lead. R&B stacks harmonies on its hooks, lets the backing answer the lead, strips the bridge down to almost nothing, and lifts the last chorus higher than the rest.
+
+That lift is often a **key change**: the whole last chorus moves up, usually by a step, and the song seems to stand on tiptoe. The Song view keeps a song in one key, so here the lift comes from register and harmony instead. The Counter row stands in for the backing voices.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the R&B song whose backing you'll arrange this week, and play it through once."
+start = { style = "rnb-2000s", seed = 99, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with the parts playing, the energy readout, and what the counter does behind the melody there."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you plan."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Plan the backing: one line per section saying whether the backing rests, holds, echoes or harmonises there."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Start with the bridge. An R&B bridge is often stripped right back, two parts or fewer, so the last chorus can arrive with everything. The emptier the bridge, the bigger the return.
+"""
+
+[[step]]
+kind = "make"
+id = "strip"
+tool = "song"
+text = "Strip the bridge to two parts or fewer, such as the chords and the melody; if your song has no bridge, insert an 8-bar one before the last hook. Check allows two parts in each bridge, and wants the first hook above the first bridge in energy."
+minutes = 6
+targets = ["parts:bridge:2", "energy:hook:bridge"]

@@ -1,0 +1,67 @@
+day = 370
+title = "Ears: what changed?"
+minutes = 25
+gate = "change370"
+
+[[step]]
+kind = "review"
+item = "day-369/int369"
+text = "Warm up: intervals."
+
+[[step]]
+kind = "read"
+text = "The stage plays a phrase twice; the second time, one thing has changed — a note, a rhythm, the loudness or the touch. Play back the second version."
+
+[[step]]
+kind = "watch"
+exercise = "change370-listen"
+memory = true
+text = "Listen to both."
+
+[[step]]
+kind = "try"
+exercise = "change370"
+memory = true
+text = "Play the second version."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "change370b-listen"
+memory = true
+text = "Another pair."
+
+[[step]]
+kind = "try"
+exercise = "change370b"
+memory = true
+text = "Play the second version."
+
+[[exercise]]
+id = "change370-listen"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | D4 w 2 | C4 q 1, E4 q 3, F4 q 4, E4 q 3 | D4 w 2"
+
+[[exercise]]
+id = "change370"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, F4 q 4, E4 q 3 | D4 w 2"
+check = { window = 150 }
+
+[[exercise]]
+id = "change370b-listen"
+tempo = 72
+meter = [4, 4]
+right = "G4 h 5, E4 h 3 | F4 q 4, D4 q 2, C4 h 1 | G4 h 5, E4 h 3 | F4 q 4, D4 q 2, C4 h 1"
+
+[[exercise]]
+id = "change370b"
+tempo = 72
+meter = [4, 4]
+right = "G4 h 5, E4 h 3 | F4 q 4, D4 q 2, C4 h 1"
+check = { window = 150, soft_loud = "soft" }

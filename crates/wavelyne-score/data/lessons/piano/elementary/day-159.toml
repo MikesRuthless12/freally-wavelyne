@@ -1,0 +1,49 @@
+day = 159
+title = "The middle section, together"
+minutes = 25
+gate = "son-b"
+
+[[step]]
+kind = "review"
+item = "day-158/son-b-lh"
+text = "Warm up: bars 9–16, left hand."
+
+[[step]]
+kind = "read"
+text = "Bars 9–16 hands together. Then the seam into the return: bars 15 to 18, where the music comes home to C."
+
+[[step]]
+kind = "try"
+exercise = "son-b"
+text = "Bars 9–16, hands together."
+
+[[step]]
+kind = "try"
+exercise = "son-seam"
+text = "The seam: bars 15–18."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "son-b"
+text = "Bars 9–16 on the ladder."
+
+[[exercise]]
+id = "son-b"
+tempo = 76
+ladder = { from = 70, to = 104, step = 6 }
+meter = [4, 4]
+right = "B4 q 3, D5 q 5, B4 q 3, G4 q 1 | A4 q 2, C5 q 4, A4 h 2 | B4 e 3, C5 e 4, D5 e 5, C5 e 4, B4 q 3, G4 q 1 | A4 w 2 | B4 q 3, D5 q 5, C5 q 4, A4 q 2 | A4 q 2, D5 q 5, C5 q 4, A4 q 2 | B4 q 3, C5 q 4, D5 h 5 | D5 h 2, F5 h 4"
+left = "B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | A2 e 5, F#3 e 1, D3 e 3, F#3 e 1, A2 e 5, F#3 e 1, D3 e 3, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1"
+check = { window = 80, balance = 10 }
+
+[[exercise]]
+id = "son-seam"
+tempo = 76
+meter = [4, 4]
+right = "B4 q 3, C5 q 4, D5 h 5 | D5 h 2, F5 h 4 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2"
+left = "B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1"
+check = { window = 80, balance = 10 }

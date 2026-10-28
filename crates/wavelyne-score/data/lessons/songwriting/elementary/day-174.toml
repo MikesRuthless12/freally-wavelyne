@@ -1,0 +1,32 @@
+day = 174
+title = "The diff tells the story of a rewrite"
+minutes = 30
+gate = "rw-diff"
+
+[[step]]
+kind = "read"
+text = """
+Move 6: **keep the versions, and read the diff.** You saved *before rewrite* five Days ago. Open the diff against the song now: words changed line by line, notes changed section by section, sections cut or moved. That list is the story of a rewrite.
+
+Writing down why you made each change does two things. It shows you your own habits — what you tend to fix — and it turns a lucky change into one you can make again on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-diff"
+tool = "notebook"
+minutes = 10
+text = "Open the diff between *before rewrite* and the song now. List five changes, each with its reason."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "rw-final"
+tool = "song"
+minutes = 8
+text = "Play the rewritten song through and Check it."
+targets = ["grade:hookReturns", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *rewrite*. The old song now stands in your portfolio rewritten, with the reasons on record."

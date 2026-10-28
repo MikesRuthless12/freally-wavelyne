@@ -1,0 +1,50 @@
+day = 295
+title = "A lead sheet in three"
+minutes = 25
+gate = "manger-lead"
+
+[[step]]
+kind = "review"
+item = "day-273/michael-review"
+text = "Warm up: a lead sheet."
+
+[[step]]
+kind = "read"
+text = "**Away in a Manger** (the tune by William J. Kirkpatrick, 1895) is in 3/4. From its lead sheet, play the left hand as a waltz: the root on beat one, the chord's other notes on two and three."
+
+[[step]]
+kind = "try"
+exercise = "manger-rh"
+text = "The tune alone."
+
+[[step]]
+kind = "try"
+exercise = "manger-lead"
+text = "From the lead sheet, with a waltz left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "manger-lead"
+text = "In time."
+
+[[exercise]]
+id = "manger-rh"
+tempo = 88
+classic = "away-in-a-manger"
+bars = [1, 17]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "manger-lead"
+tempo = 88
+classic = "away-in-a-manger"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "waltz"
+check = { window = 80, spread = 50 }

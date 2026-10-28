@@ -1,0 +1,44 @@
+day = 136
+title = "A hook to shout"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "read"
+text = """
+A rage hook is shorter and louder than the verse: two to four words a line, a title that can be shouted, the same line again and again. Where a club hook calls and answers, a rage hook mostly just calls — the crowd shouts it with you.
+
+The verse already chants, so how does the hook stand out? By being even simpler. Fewer syllables than any verse bar, longer notes, more repeats. The contrast check measures exactly that: density, register and energy, two of three.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "flow"
+text = "Write an 8-bar Hook of short lines you could shout, with the title in it. Tap it."
+start = { style = "rage", seed = 134, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:contrast", "grade:refrain"]
+
+[[step]]
+kind = "break"
+text = "A short break. Drink some water — shouting hooks is thirsty work, even quietly."
+
+[[step]]
+kind = "read"
+text = """
+With the hook in place, start Verse 2. It can chant a new phrase, or bring back Verse 1's chant changed by one word — the listener hears both the echo and the change. Write the first half today.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two-open"
+tool = "flow"
+text = "Write and tap bars 1 to 8 of Verse 2 in bursts."
+targets = ["fits", "pocket:50"]
+
+[[step]]
+kind = "make"
+id = "hook-note"
+tool = "notebook"
+text = "Save a version called 'hook'. Write the Hook's title and how many times it's said in the Hook."
+targets = ["items:2"]

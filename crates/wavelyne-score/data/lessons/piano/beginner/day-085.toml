@@ -1,0 +1,68 @@
+day = 85
+title = "Three pieces, one: a march"
+minutes = 25
+gate = "march"
+
+[[step]]
+kind = "review"
+item = "day-084/greensleeves-both"
+text = "Warm up: Greensleeves."
+
+[[step]]
+kind = "read"
+text = """
+To finish the Beginner section you'll learn three pieces that sound nothing alike: a bright march, a slow song, and a dance three hundred years old. Playing contrasting pieces is how you find out how much a pianist can change: touch, loudness, speed, mood.
+
+First, the **march**: loud, short and crisp. Every note is staccato — bounce off the keys as if they were hot. Two beats in a bar, like feet: left, right, left, right.
+"""
+
+[[step]]
+kind = "try"
+exercise = "march-rh"
+text = "The right hand alone, staccato."
+
+[[step]]
+kind = "try"
+exercise = "march-lh"
+text = "The left hand's short chords alone."
+
+[[step]]
+kind = "watch"
+exercise = "march"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "march"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "march"
+text = "In time: loud, short, steady."
+
+[[exercise]]
+id = "march-rh"
+tempo = 88
+meter = [2, 4]
+right = "G4 e 1, B4 e 3, D5 q 5 | D5 e 5, C5 e 4, B4 q 3 | A4 e 2, B4 e 3, C5 e 4, A4 e 2 | B4 q 3, G4 q 1 | G4 e 1, B4 e 3, D5 q 5 | C5 e 4, B4 e 3, A4 q 2 | A4 e 2, C5 e 4, B4 e 3, A4 e 2 | G4 q 1, r q"
+check = { window = 100, touch = "staccato" }
+
+[[exercise]]
+id = "march-lh"
+tempo = 88
+meter = [2, 4]
+left = "G2+D3 q 5+1, r q | G2+D3 q 5+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q | G2+D3 q 5+1, r q | G2+C3+E3 q 5+2+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q"
+check = { window = 100, touch = "staccato", spread = 40 }
+
+[[exercise]]
+id = "march"
+tempo = 88
+ladder = { from = 80, to = 104, step = 4 }
+meter = [2, 4]
+right = "G4 e 1, B4 e 3, D5 q 5 | D5 e 5, C5 e 4, B4 q 3 | A4 e 2, B4 e 3, C5 e 4, A4 e 2 | B4 q 3, G4 q 1 | G4 e 1, B4 e 3, D5 q 5 | C5 e 4, B4 e 3, A4 q 2 | A4 e 2, C5 e 4, B4 e 3, A4 e 2 | G4 q 1, r q"
+left = "G2+D3 q 5+1, r q | G2+D3 q 5+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q | G2+D3 q 5+1, r q | G2+C3+E3 q 5+2+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q"
+check = { window = 100, touch = "staccato", soft_loud = "loud", spread = 60 }

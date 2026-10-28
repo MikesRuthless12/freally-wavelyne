@@ -1,0 +1,61 @@
+day = 36
+title = "D major: one black key in the middle"
+minutes = 25
+gate = "d-five-rh"
+
+[[step]]
+kind = "review"
+item = "day-035/twinkle"
+text = "Warm up: Twinkle, Twinkle, Little Star."
+
+[[step]]
+kind = "read"
+text = """
+**D major** five-finger pattern: D, E, F♯, G, A. The third note is a black key, F♯ — under finger 3 in either hand. With the long middle finger on the black key, the hand sits a little further into the keys, and that's comfortable.
+
+Check the steps: D to E, whole; E to F♯, whole; F♯ to G, half; G to A, whole. Whole, whole, half, whole — major, as always.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-five-rh"
+view = "top"
+text = "From above: the hand moves a little forward so finger 3 rests on F♯."
+
+[[step]]
+kind = "try"
+exercise = "d-five-rh"
+text = "D major, right hand."
+
+[[step]]
+kind = "try"
+exercise = "d-five-lh"
+text = "D major, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "d-tune"
+text = "A short tune in D major."
+
+[[exercise]]
+id = "d-five-rh"
+tempo = 66
+five = { key = "D", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "d-five-lh"
+tempo = 66
+five = { key = "D", mode = "major", hand = "left", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "d-tune"
+tempo = 72
+meter = [4, 4]
+right = "D4 q 1, F#4 q 3, E4 q 2, G4 q 4 | F#4 h 3, A4 h 5 | G4 q 4, F#4 q 3, E4 q 2, F#4 q 3 | D4 w 1"
+check = { window = 120 }

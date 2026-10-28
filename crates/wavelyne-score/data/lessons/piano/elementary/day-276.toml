@@ -1,0 +1,66 @@
+day = 276
+title = "Call and response"
+minutes = 25
+gate = "call-1"
+
+[[step]]
+kind = "review"
+item = "day-275/penta-am"
+text = "Warm up: A minor pentatonic."
+
+[[step]]
+kind = "read"
+text = """
+**Call and response**: one musician plays a short phrase, the other answers. It's how much folk music, gospel and jazz works — a conversation.
+
+The stage plays a two-bar call in C pentatonic. Answer it with two bars of your own: start with a little of its rhythm, end on C. Then the stage calls again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "call-1"
+text = "The call."
+
+[[step]]
+kind = "free"
+exercise = "c-backing"
+seconds = 30
+text = "Your answer: two bars, ending on C."
+
+[[step]]
+kind = "watch"
+exercise = "call-2"
+text = "Another call."
+
+[[step]]
+kind = "free"
+exercise = "c-backing"
+seconds = 30
+text = "Your answer."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "c-backing"
+seconds = 90
+text = "Now call and answer yourself, over the backing, for a minute."
+
+[[exercise]]
+id = "call-1"
+tempo = 80
+meter = [4, 4]
+right = "E4 q 2, G4 q 4, A4 q 5, G4 q 4 | E4 h 3, r h"
+
+[[exercise]]
+id = "call-2"
+tempo = 80
+meter = [4, 4]
+right = "C5 e 5, A4 e 4, G4 q 3, E4 q 2, D4 q 1 | E4 h 2, r h"
+
+[[exercise]]
+id = "c-backing"
+tempo = 80
+chords = { key = "C", progression = "I IV I V", hand = "left", pattern = "broken" }

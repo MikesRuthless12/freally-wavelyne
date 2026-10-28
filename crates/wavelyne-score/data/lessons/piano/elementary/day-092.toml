@@ -1,0 +1,59 @@
+day = 92
+title = "G major over two octaves: the right hand"
+minutes = 25
+gate = "g-two-rh"
+
+[[step]]
+kind = "review"
+item = "day-050/g-scale-rh"
+text = "Warm up: G major, one octave."
+
+[[step]]
+kind = "read"
+text = """
+A two-octave scale is the one-octave pattern with one more crossing. Right hand in G: 1–2–3, thumb under, 1–2–3–4, **thumb under again**, 1–2–3, thumb under, 1–2–3–4–5.
+
+Where the first octave would end on finger 5, the thumb takes the top note instead and carries on. Coming down, finger 3 crosses over the thumb, then finger 4, and so on — the same crossings in reverse.
+
+Keep the elbow loose and let the arm glide sideways so the hand is always over the keys it needs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-two-rh"
+view = "top"
+slow = true
+text = "From above: three thumb crossings on the way up — and the arm travels with the hand."
+
+[[step]]
+kind = "try"
+exercise = "g-two-up"
+text = "Up only, slowly: G to G, two octaves."
+
+[[step]]
+kind = "try"
+exercise = "g-two-rh"
+text = "Up and down."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g-two-rh"
+text = "On the ladder: even eighths, no bump at the crossings."
+
+[[exercise]]
+id = "g-two-up"
+tempo = 50
+meter = [4, 4]
+right = "G3 e 1, A3 e 2, B3 e 3, C4 e 1, D4 e 2, E4 e 3, F#4 e 4, G4 e 1 | A4 e 2, B4 e 3, C5 e 1, D5 e 2, E5 e 3, F#5 e 4, G5 q 5"
+check = { window = 100, touch = "legato" }
+
+[[exercise]]
+id = "g-two-rh"
+tempo = 50
+ladder = { from = 46, to = 60, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 100, touch = "legato" }

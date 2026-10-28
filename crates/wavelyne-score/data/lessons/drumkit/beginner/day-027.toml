@@ -1,0 +1,84 @@
+day = 27
+title = "A second fill, and a fill every four bars"
+minutes = 25
+gate = "fill-every-four"
+
+[[step]]
+kind = "review"
+item = "day-026/two-beat-fill-phrase"
+text = "Warm up with yesterday's phrase and its sixteenth fill."
+
+[[step]]
+kind = "read"
+text = """
+Fills don't have to be one speed all the way through. Today's second fill mixes eighths and sixteenths: an eighth on the high tom on "three", an eighth on the middle tom on its "and", then four sixteenths on the floor tom, "four-e-and-a". Slow at first, then a burst.
+
+How do you stick a fill like that? A simple rule works almost every time: the **right hand plays every eighth-note spot** (every number and every "and"), and the left fills in the sixteenths between. Here that gives **R R R L R L**: the right hand alone on the two eighths, then hand to hand on the floor tom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mixed-fill"
+view = "top"
+text = "From above: high tom, middle tom, then four quick notes on the floor tom, and the crash."
+
+[[step]]
+kind = "try"
+exercise = "mixed-fill"
+text = "Wait mode: follow the sticking. The right hand plays every eighth."
+
+[[step]]
+kind = "timed"
+exercise = "mixed-fill"
+text = "In time: “three, and, four-e-and-a”, crash."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, stretch your arms out wide, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now both fills in an eight-bar phrase, a fill at the end of every four bars. Bar four ends with yesterday's fill down the kit in sixteenths; bar eight ends with today's mixed fill on the toms; and each time the crash brings back the rock beat on the next "one".
+
+Count the bars out loud, so the fills never surprise you. The click is on two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fill-every-four"
+view = "front"
+text = "Nine bars: the rock beat, a fill every fourth bar, and the beat coming back each time."
+
+[[step]]
+kind = "timed"
+exercise = "fill-every-four"
+text = "Nine bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "fill-every-four"
+text = "One take, start to finish, both fills and both landings."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 27: a fill of mixed eighths and sixteenths, the right hand on every eighth, and a fill every four bars. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "mixed-fill"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. .... .... | .... .... .... ....", snare = ".... x... .... .... | .... .... .... ....", tom1 = ".... .... x... .... | .... .... .... ....", tom2 = ".... .... ..x. .... | .... .... .... ....", tom3 = ".... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | x... .... .... ....", kick = "x... .... .... .... | x... .... .... ....", sticking = "- - - - -  R R RLRL  R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "fill-every-four"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... x... .... x...", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... x... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..x. .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. ...." }
+check = { window = 120 }

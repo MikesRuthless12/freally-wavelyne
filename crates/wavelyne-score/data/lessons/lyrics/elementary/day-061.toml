@@ -1,0 +1,39 @@
+day = 61
+title = "The last A: home, changed"
+minutes = 30
+gate = "a-three"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: the same street, walked home at the end of the day. What's closed now that was open, the light in other people's windows, the ache in your legs."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+The last A brings the listener home: the A tune again, the title back in its place. But it's not quite the same home. After the Bridge, a word or two changes, and because everything around it stays the same, the listener notices. *The door stays shut* coming back as *the door swings wide* tells them the Bridge happened without a line of explanation.
+
+Change as little as you can and still be heard. One word in the title line, or a new last line, is often enough.
+"""
+
+[[step]]
+kind = "make"
+id = "a-three"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 57, song = true }
+text = "Open Lyric six and write the last A: the shape and the title of the first two, with one or two words changed to show what the Bridge did."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Play the whole song, A to A. Listen for the changed words in the last A: do they land on strong spots, where the listener will catch them?"
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: which words changed in the last A, and what they say about the Bridge."
+targets = ["words:12"]

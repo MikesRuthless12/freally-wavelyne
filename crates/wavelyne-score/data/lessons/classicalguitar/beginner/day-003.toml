@@ -1,0 +1,94 @@
+day = 3
+title = "The second string, and where the right hand sits"
+minutes = 20
+gate = "one-and-two"
+
+[[step]]
+kind = "review"
+item = "day-002/im-first-mixed"
+text = "Warm up: i and m in turn on the open high E, halves and quarters."
+
+[[step]]
+kind = "read"
+text = """
+Where the right hand sits decides how it sounds. Rest your forearm on the edge of the guitar and let the hand fall over the strings between the sound hole and the bridge. The wrist is a little arched, never collapsed onto the strings, and the back of the hand is roughly level with the top of the guitar.
+
+Hold the thumb a little ahead of the fingers, toward the neck, so the two never get in each other's way. The fingers curve from the knuckles, like a loose half-closed hand. **The movement comes from the big knuckles**; the fingertip joints stay soft.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's new string is the second, the open **B**. The rest stroke works the same way: push through the B and come to rest on the third string, the G.
+
+Watch the right hand on the stage from the side: it hardly moves. Only the fingers do the work.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "im-second"
+view = "side"
+text = "The open B string, i and m in turn, one stroke a beat, each finger resting on the G string after it plays."
+
+[[step]]
+kind = "try"
+exercise = "im-second"
+text = "Now you: i, m, i, m on the second string."
+
+[[step]]
+kind = "timed"
+exercise = "im-second"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, open and close both hands a few times, and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Now the fingers cross between the first and second strings. Keep taking turns as you cross: if i played the B, m plays the E. Moving to a new string, the hand stays where it is; the fingers simply reach a little further or a little nearer.
+
+On the stand, the open E sits in the **top space** of the staff and the open B on the **middle line**. The TAB under them shows a 0 on the top line for the E and on the second line for the B.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-and-two"
+view = "front"
+text = "The first and second strings in turn: watch i and m keep alternating as they cross."
+
+[[step]]
+kind = "timed"
+exercise = "one-and-two"
+text = "With the click, a little faster each time you pass. Keep i and m taking turns across the strings."
+
+[[step]]
+kind = "perform"
+exercise = "one-and-two"
+text = "One take from start to finish: the hand still, the fingers alternating, every stroke a rest stroke."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 3: the right hand's place over the strings, and the open B. Tomorrow the third string completes the fingers' three.
+"""
+
+[[exercise]]
+id = "im-second"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "2:0 q i, 2:0 q m, 2:0 q i, 2:0 q m | 2:0 q i, 2:0 q m, 2:0 q i, 2:0 q m | 2:0 q i, 2:0 q m, 2:0 h i | 2:0 q m, 2:0 q i, 2:0 q m, 2:0 q i | 2:0 w m"
+check = { window = 150 }
+
+[[exercise]]
+id = "one-and-two"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 56, to = 68, step = 4 }
+tab = "1:0 q i, 1:0 q m, 2:0 q i, 2:0 q m | 1:0 q i, 2:0 q m, 1:0 q i, 2:0 q m | 2:0 h i, 1:0 h m | 1:0 q i, 1:0 q m, 2:0 q i, 2:0 q m | 1:0 q i, 2:0 q m, 1:0 q i, 2:0 q m | 1:0 w i"
+check = { window = 150 }

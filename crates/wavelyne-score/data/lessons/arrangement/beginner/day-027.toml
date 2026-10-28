@@ -1,0 +1,40 @@
+day = 27
+title = "Riding the beat out"
+minutes = 25
+gate = "outro"
+
+[[step]]
+kind = "read"
+text = """
+Hip-hop endings have two habits too. The **ride-out**: the beat carries on for four to eight bars after the last hook and peels away one part at a time. And the **dead stop**: the beat cuts out under the last word, and that's it.
+
+To peel parts away, split the ending into short sections. Each one switches off one more part.
+"""
+
+[[step]]
+kind = "make"
+id = "outro"
+tool = "song"
+text = "Carry on with your beat and make an 8-bar ride-out from two 4-bar Outros after the last hook: the first drops one part, the second another, ending on the drums or the chords alone. Check looks for an outro, fours, and fewer parts in the outro than in verse 1."
+start = { style = "boom-bap", seed = 22, song = true }
+minutes = 10
+targets = ["has:outro", "fours", "more-parts:verse:outro"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and breathe."
+
+[[step]]
+kind = "make"
+id = "dead-stop"
+tool = "song"
+text = "Save it as 'Ride-out'. Then hear the dead stop: delete both outros and give the last hook a two-beat Drop-out, so the beat cuts out under the last word."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which ending does your beat keep? Set the song back that way if it's the ride-out."
+targets = ["items:1"]

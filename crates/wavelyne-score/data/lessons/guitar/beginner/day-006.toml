@@ -1,0 +1,97 @@
+day = 6
+title = "Before the first bar: When the Saints"
+minutes = 20
+gate = "saints-tune"
+
+[[step]]
+kind = "review"
+item = "day-005/ode-tune"
+text = "Warm up with yesterday's tune."
+
+[[step]]
+kind = "read"
+text = """
+Some tunes start before the first bar. Today's, *When the Saints*, begins with three notes on beats two, three and four, and its first strong note lands on the "one" of bar 1. Those first notes are a **pickup**.
+
+Count the empty beat out loud — "**one**, two, three, four" — and play on "two". The count-in gives you a full bar first, so you have time to feel where "one" is.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The tune lives on the B and high E strings: **C** (the B string, fret 1), **E** (the open high E), **F** (fret 1) and **G** (fret 3). Its long G is a **whole note**: four beats. Keep the third finger down and count all four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "saints-start"
+view = "front"
+text = "The opening: the pickup, the long G, and the same again."
+
+[[step]]
+kind = "try"
+exercise = "saints-start"
+text = "Wait mode: C, E, F, then G held for four beats."
+
+[[step]]
+kind = "timed"
+exercise = "saints-start"
+text = "With the click. Count “one” to yourself and come in on “two”."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms over your head, and sit back down with the guitar on your right thigh."
+
+[[step]]
+kind = "read"
+text = """
+The whole tune keeps going from there. After the opening, it brings in the **D** on the B string's third fret, and some notes that last three beats: a **dotted half note**, a half note and a quarter joined into one. Hold it while you count "one, two, three".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "saints-tune"
+view = "front"
+text = "The whole tune, the pickup and all."
+
+[[step]]
+kind = "try"
+exercise = "saints-tune"
+text = "Wait mode, the whole tune."
+
+[[step]]
+kind = "timed"
+exercise = "saints-tune"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "saints-tune"
+text = "One take, start to finish. Count the pickup in, and keep going whatever happens."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 6: a tune that starts before the bar, and notes held for three and four beats. Tomorrow is the first review Day.
+"""
+
+[[exercise]]
+id = "saints-start"
+tempo = 66
+meter = [4, 4]
+pickup = 3
+click = "all"
+picking = "pick"
+tab = "2:1 q 1, 1:0 q, 1:1 q 1 | 1:3 w 3 | r q, 2:1 q 1, 1:0 q, 1:1 q 1 | 1:3 w 3"
+check = { window = 150 }
+
+[[exercise]]
+id = "saints-tune"
+tempo = 72
+meter = [4, 4]
+pickup = 3
+click = "all"
+picking = "pick"
+ladder = { from = 64, to = 80, step = 4 }
+tab = "2:1 q 1, 1:0 q, 1:1 q 1 | 1:3 w 3 | r q, 2:1 q 1, 1:0 q, 1:1 q 1 | 1:3 w 3 | r q, 2:1 q 1, 1:0 q, 1:1 q 1 | 1:3 h 3, 1:0 h | 2:1 h 1, 1:0 h | 2:3 w 3 | r q, 1:0 q, 1:0 q, 2:3 q 3 | 2:1 h. 1, 2:1 q 1 | 1:0 h, 1:3 h 3 | 1:3 q 3, 1:1 h. 1 | r q, 1:0 q, 1:1 q 1, 1:3 q 3 | 1:0 h, 2:1 h 1 | 2:3 w 3 | 2:1 w 1"
+check = { window = 150 }

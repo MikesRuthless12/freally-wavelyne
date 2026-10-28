@@ -1,0 +1,84 @@
+day = 86
+title = "Chords that aren't snowmen"
+minutes = 25
+gate = "housetop-chords"
+
+[[step]]
+kind = "review"
+item = "day-085/swell-read"
+text = "Warm up: the swell, growing and fading."
+
+[[step]]
+kind = "read"
+text = """
+Real left-hand parts rarely stack chords as neat snowmen. The same three notes are often rearranged so the hand moves less: C, E, G might appear as E, G, C, or G, C, E. These are **inversions**.
+
+On the page an inverted chord has a **gap**: two notes a third apart, and one a fourth away. The trick: the note just **above the gap** is the root. E–G–C has its gap between G and C, so C is the root: it's a C chord.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "inversions-lh"
+text = "C, F and G chords, each rearranged. Hear that they still sound like the same three chords."
+
+[[step]]
+kind = "try"
+exercise = "inversions-lh"
+text = "Read each chord bottom up, find its gap, and name its root to yourself before you play."
+
+[[step]]
+kind = "timed"
+exercise = "inversions-lh"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stretch the left hand open, then let it relax."
+
+[[step]]
+kind = "watch"
+exercise = "housetop-chords"
+text = "A tune you read on Day 44, with its chords in the left hand. Listen to the bass part."
+
+[[step]]
+kind = "timed"
+exercise = "housetop-chords"
+text = "Now the stage plays the tune and you read the chords. Most are inverted — look for the gaps."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "inversions-lh"
+tempo = 66
+meter = [4, 4]
+left = "C3+E3+G3 h 5+3+1, E3+G3+C4 h 5+3+1 | C3+F3+A3 h 5+2+1, F3+A3+C4 h 5+3+1 | B2+D3+G3 h 5+3+1, G2+B2+D3 h 5+3+1 | C3+E3+G3 w 5+3+1"
+check = { spread = 60 }
+
+[[exercise]]
+id = "housetop-chords"
+tempo = 76
+classic = "up-on-the-housetop"
+bars = [1, 8]
+hands = "both"
+along = "right"
+check = { spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 861 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 862 }
+check = { notes = 0.85, window = 100 }

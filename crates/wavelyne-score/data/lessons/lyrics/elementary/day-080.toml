@@ -1,0 +1,32 @@
+day = 80
+title = "Scene one"
+minutes = 30
+gate = "scene-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a petrol station at night. The strip lights, the pump's click, the smell of fuel, the cashier behind glass, the dark beyond the forecourt."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Verse 1 is a **scene**: a place, a time, and the character doing something. Start in the middle of it, not with the background: *she's counting out the change for diesel / at a quarter after two* puts the listener on the forecourt at once, and every question they ask — who is she, where's she going — pulls them into Verse 2.
+
+Keep the narrator outside the character: *she*, *he*, *they*. Choose a tense and stay in it.
+"""
+
+[[step]]
+kind = "make"
+id = "scene-one"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Start a new song from today's example — this is Lyric nine, the story lyric. Its Verses stay sixteen bars, because a story needs room: a line to a bar, or a few bars left to breathe. Write Verse 1 as a scene, in the third person."
+targets = ["pov:verse:third", "fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse. Could a listener draw the scene from it? If a line only explains — *she was running away* — try replacing it with what she's doing that shows it."

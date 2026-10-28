@@ -1,0 +1,71 @@
+day = 58
+title = "Borrowed chords: the 4-"
+minutes = 25
+gate = "minor-four"
+
+[[step]]
+kind = "review"
+item = "day-057/modal-vamps-c"
+text = "Warm up: four modal vamps over C."
+
+[[step]]
+kind = "read"
+text = """
+A **borrowed chord** comes from the **parallel minor** — the minor key on the same home (C minor, for C major) — and drops into a major song for a moment of shade.
+
+The best-loved is the **4-**, the minor 4: in C, F minor (F–A♭–C). Play **1 4 4- 1** and listen to the middle note: A falls to A♭, then to G. Bittersweet — happy and sad at once. Ballads, soul and film music lean on it hard.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-four"
+text = "In C: 1 4 4- 1, then 1 6- 4- 1. The 4- is F minor: listen for the A♭."
+
+[[step]]
+kind = "timed"
+exercise = "minor-four"
+text = "In time. Let the 4- linger a little before home."
+
+[[step]]
+kind = "read"
+text = """
+The magic is the falling line hidden inside the chords: A, A♭, G, a half step at a time. Put it on top in the right hand and you can hear it on its own.
+"""
+
+[[step]]
+kind = "try"
+exercise = "falling-line"
+text = "Left hand the roots; right hand 1, 4, 4-, 1 with the top line G, A, A♭, G. Sing the top line as you play."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and breathe out slowly."
+
+[[step]]
+kind = "chart"
+style = "pop-2000s"
+seed = 58
+text = "Look for a minus sign on a number that's normally major, like a 4- or a 1-: that's a borrowed chord. If there's none, find a 4 that a 4- could follow."
+
+[[step]]
+kind = "timed"
+exercise = "falling-line"
+text = "Both hands in time. Keep listening to the top line: G, A, A♭, G."
+
+[[step]]
+kind = "read"
+text = """
+On a chart, a borrowed 4- is simply written **4-**. It surprises the ear, because in a major key the 4 is meant to be major — and that surprise is the whole point.
+"""
+
+[[exercise]]
+id = "minor-four"
+tempo = 72
+chords = { key = "C", numbers = "1 4 4- 1 1 6- 4- 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "falling-line"
+tempo = 66
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | C4+F4+A4 w 1+3+5 | C4+F4+Ab4 w 1+3+5 | C4+E4+G4 w 1+3+5"
+left = "C3 w | F2 w | F2 w | C3 w"

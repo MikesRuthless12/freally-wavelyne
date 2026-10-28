@@ -1,0 +1,56 @@
+day = 82
+title = "When to double"
+minutes = 25
+gate = "placed"
+
+[[step]]
+kind = "read"
+text = """
+Doubling is a lever, and a lever pulled everywhere stops doing anything. The usual habit in pop: verses single, so the words are clear; hooks doubled, so the tune grows. The doubled line sits out the second verse and comes back with the next hook.
+
+That return is a lift in itself. The listener has heard the bigger line before, and its absence makes its arrival felt.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write where each line is single, doubled or harmonised: one line per section."
+minutes = 5
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "placed"
+tool = "song"
+text = "Carry on with your pop song and let your harmony or octave line play only in the hooks, so it sits out verse 2 and returns in the next hook. Check wants the first hook fuller than verse 1, and a part sitting out between two sections it plays in."
+start = { style = "pop-2020s", seed = 78, song = true }
+minutes = 8
+targets = ["more-parts:hook:verse", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Breathe out slowly, twice, and relax your jaw."
+
+[[step]]
+kind = "read"
+text = """
+Play verse 2 into the second hook and listen to the line come back. Then try the hook with the doubling switched off, just to hear what it gives.
+
+If the pre-chorus feels like it wants a hint of what's coming, a single doubled note on its last beat can foreshadow the hook without giving it away.
+"""
+
+[[step]]
+kind = "make"
+id = "return"
+tool = "song"
+text = "Play from verse 2 into the second hook twice, once with the Counter row muted and once with it on."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Doubles placed'. One line: what does the doubled line's return add to the second hook?"
+targets = ["items:1"]

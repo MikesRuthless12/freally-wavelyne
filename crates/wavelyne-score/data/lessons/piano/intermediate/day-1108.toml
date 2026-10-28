@@ -1,0 +1,62 @@
+day = 1108
+title = "Sixths apart: flat keys"
+minutes = 25
+gate = "ab6-1108"
+
+[[step]]
+kind = "read"
+text = """
+Flat keys a sixth apart: E♭, A♭ and D♭ major, and C minor. With black keys under both hands the fingering matters more than ever — let the thumbs find their white keys, and keep the hands forward on the keyboard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "eb6-1108"
+text = "E♭ major a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "ab6-1108"
+text = "A♭ major a sixth apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "db6-1108"
+text = "D♭ major a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "cm6-1108"
+text = "C harmonic minor a sixth apart."
+
+[[exercise]]
+id = "eb6-1108"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "ab6-1108"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "db6-1108"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "cm6-1108"
+tempo = 66
+ladder = { from = 58, to = 66, step = 4 }
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }

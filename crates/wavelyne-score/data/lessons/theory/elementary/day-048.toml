@@ -1,0 +1,66 @@
+day = 48
+title = "Minor keys everywhere"
+minutes = 25
+gate = "d-minor-chart"
+
+[[step]]
+kind = "review"
+item = "day-047/minor-blues"
+text = "Warm up: the minor blues."
+
+[[step]]
+kind = "read"
+text = """
+To chart any minor song: find its relative major — three half steps up from the minor home — and number everything from there. D minor is charted in F, B minor in D, C minor in E♭. The home chord is always 6-, and the strong major chord that leads into it is 3 (or 37).
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-minor-scale"
+text = "D natural minor: the notes of F major, with D as home. One flat, B♭."
+
+[[step]]
+kind = "try"
+exercise = "d-minor-chart"
+text = "D minor, charted in F: 6- 4 1 5, then 6- 2- 3 6-. D minor, B♭, F, C; then D minor, G minor, A, D minor."
+
+[[step]]
+kind = "timed"
+exercise = "d-minor-chart"
+text = "In time. The 3 here is A major, with a C♯ leading home."
+
+[[step]]
+kind = "break"
+text = "Look away, breathe out slowly, and relax your hands."
+
+[[step]]
+kind = "try"
+exercise = "b-minor-chart"
+text = "B minor, charted in D: 6- 5 4 5, then 6- 4 37 6-. The 37 is F♯ seven."
+
+[[step]]
+kind = "chart"
+style = "liquid-dnb"
+seed = 48
+text = "Find the key at the top. If it shows two keys, the first is the minor home and the one in brackets is where the numbers count from."
+
+[[step]]
+kind = "timed"
+exercise = "b-minor-chart"
+memory = true
+text = "Sheet hidden, in time. B minor, charted in D: 6- 5 4 5, 6- 4 37 6-."
+
+[[exercise]]
+id = "d-minor-scale"
+tempo = 66
+scale = { key = "D", mode = "natural-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "d-minor-chart"
+tempo = 72
+chords = { key = "F", numbers = "6- 4 1 5 6- 2- 3 6-", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "b-minor-chart"
+tempo = 72
+chords = { key = "D", numbers = "6- 5 4 5 6- 4 37 6-", hand = "left", pattern = "blocked" }

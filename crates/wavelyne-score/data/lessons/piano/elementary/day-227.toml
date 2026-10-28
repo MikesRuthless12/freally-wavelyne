@@ -1,0 +1,51 @@
+day = 227
+title = "E minor"
+minutes = 25
+gate = "em-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-226/a-scale-rh"
+text = "Warm up: A major."
+
+[[step]]
+kind = "read"
+text = "**E minor** is G major's relative: one sharp, F♯. Its harmonic form raises the seventh to **D♯**. C major's fingering: in the right hand F♯ is 2 and D♯ is 4; in the left, F♯ is 4 and D♯ is 2."
+
+[[step]]
+kind = "watch"
+exercise = "em-scale-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "em-scale-rh"
+text = "E harmonic minor, one octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "em-scale-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "em-scale-lh"
+text = "Left hand on the ladder."
+
+[[exercise]]
+id = "em-scale-rh"
+tempo = 56
+scale = { key = "E", mode = "harmonic-minor", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "em-scale-lh"
+tempo = 56
+scale = { key = "E", mode = "harmonic-minor", octaves = 1, hand = "left", length = "e" }
+ladder = { from = 52, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }

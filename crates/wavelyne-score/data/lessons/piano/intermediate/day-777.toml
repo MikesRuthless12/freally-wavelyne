@@ -1,0 +1,66 @@
+day = 777
+title = "Review: a concert of the season"
+minutes = 30
+review = true
+gate = "conc777-sara"
+
+[[step]]
+kind = "read"
+text = "Review Day: a short warm-up from the review, then a concert of the two pieces not recorded yesterday — the ballad and the lyrical piece — and the sarabande to close. Treat it as an occasion: sit, breathe, begin."
+
+[[step]]
+kind = "review"
+item = "day-771/t771-csm"
+text = "Warm up: C sharp minor, legato."
+
+[[step]]
+kind = "review"
+item = "day-772/hail772"
+text = "Hailstones, to wake the fingers."
+
+[[step]]
+kind = "perform"
+exercise = "conc777-bus"
+text = "Window Seat, with its moving left hand."
+
+[[step]]
+kind = "perform"
+exercise = "conc777-moor"
+text = "Moorings at Dusk."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "conc777-sara"
+text = "Sarabande in G minor, to close."
+
+[[exercise]]
+id = "conc777-bus"
+tempo = 76
+meter = [4, 4]
+chords = { key = "Eb", progression = "I V vi IV I V IV-V I", hand = "left", pattern = "broken" }
+right = "Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 q | F4 q, Bb4 e, D5 e ~, D5 h | Eb5 e, D5 e, C5 e, G4 e ~, G4 e, Bb4 e, C5 q | C5 e, Bb4 e, Ab4 e, G4 e ~, G4 h | Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 e, Bb4 e ~ | Bb4 q, C5 e, D5 e ~, D5 e, C5 e, Bb4 q | Ab4 e, Bb4 e, C5 e, Bb4 e ~, Bb4 e, Ab4 e, G4 e, F4 e | G4 e, Eb4 e ~, Eb4 h."
+check = { window = 50, balance = 8 }
+
+[[exercise]]
+id = "conc777-moor"
+tempo = 72
+meter = [3, 4]
+breathe = [8]
+rit = 2
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 50, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "conc777-sara"
+tempo = 69
+meter = [3, 4]
+breathe = [8]
+rit = 1
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 50, held = 0.9 }

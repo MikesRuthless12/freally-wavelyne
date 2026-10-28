@@ -1,0 +1,40 @@
+day = 1096
+title = "The Winter Garden: the return"
+minutes = 25
+gate = "wg-a2"
+
+[[step]]
+kind = "review"
+item = "day-1094/wg-b"
+text = "Warm up: the B section."
+
+[[step]]
+kind = "read"
+text = """
+A returns at bar 17. It's almost the same as the beginning, but bar 23 is new: the dominant chord now has its seventh, G, at the top of the melody, which makes the final D minor feel even more like home.
+
+Play the return a little softer than the opening, like a memory of it, and slow down in the last two bars.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wg-a2"
+text = "The return, bars 17–24."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "wg-a2"
+text = "In time, softer, slowing at the end."
+
+[[exercise]]
+id = "wg-a2"
+tempo = 72
+meter = [4, 4]
+rit = 2
+right = "A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, G5 q | D5 w"
+left = "D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w"
+check = { window = 70, balance = 10, pedal = "legato" }

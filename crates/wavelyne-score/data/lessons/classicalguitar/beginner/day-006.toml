@@ -1,0 +1,91 @@
+day = 6
+title = "Thumb and fingers: a first open-string study"
+minutes = 25
+gate = "open-study"
+
+[[step]]
+kind = "review"
+item = "day-005/eighth-walk"
+text = "Warm up: eighths walking across the treble strings."
+
+[[step]]
+kind = "read"
+text = """
+On Day 1 the thumb played the bass strings; since then the fingers have played the treble. Today they take turns in one line: the **thumb on the bass**, then **i and m on the treble**.
+
+Keep the thumb ahead of the fingers, toward the neck, so that when it pushes through a bass string it passes clear of them. The thumb's rest stroke lands on the next string toward the floor, just as it did on Day 1, and the fingers' land on the next string toward you. The hand stays still in the middle.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "p-then-im"
+view = "side"
+text = "A bass note with the thumb, then three notes with the fingers, on each bass string in turn."
+
+[[step]]
+kind = "try"
+exercise = "p-then-im"
+text = "Now you: p for the bass, then i, m, i on the treble."
+
+[[step]]
+kind = "timed"
+exercise = "p-then-im"
+text = "With the click, one stroke a beat. Say “p, i, m, i” as you play."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, let your arms hang, and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Now a first **study**: a short piece written to practise one thing, here the thumb and fingers taking turns over the open strings. Every bar starts with a bass note on the first beat. Let it ring; nothing in the right hand needs to stop it.
+
+It is eight bars long and ends on a whole note on the low E. Look through it on the stand before you play: where do the eighth notes come?
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-study"
+view = "front"
+text = "Listen once, following the bass note at the start of every bar."
+
+[[step]]
+kind = "try"
+exercise = "open-study"
+text = "Wait mode: the music waits for each note, so find each string before you play."
+
+[[step]]
+kind = "timed"
+exercise = "open-study"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "open-study"
+text = "One take from start to finish: the thumb's basses full, the fingers even, and the last low E left to ring."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 6: the thumb and fingers taking turns, and your first study. Tomorrow is the first review Day: the whole week once more.
+"""
+
+[[exercise]]
+id = "p-then-im"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "6:0 q, 1:0 q i, 1:0 q m, 1:0 q i | 5:0 q, 2:0 q i, 2:0 q m, 2:0 q i | 4:0 q, 3:0 q i, 3:0 q m, 3:0 q i | 6:0 q, 3:0 q i, 2:0 q m, 1:0 q i"
+check = { window = 150 }
+
+[[exercise]]
+id = "open-study"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 56, to = 68, step = 4 }
+tab = "6:0 q, 3:0 q i, 2:0 q m, 1:0 q i | 5:0 q, 3:0 q i, 2:0 q m, 3:0 q i | 4:0 q, 3:0 q i, 2:0 q m, 1:0 q i | 6:0 q, 1:0 q i, 2:0 h m | 6:0 q, 3:0 q i, 2:0 q m, 1:0 q i | 5:0 q, 1:0 q i, 2:0 q m, 3:0 q i | 4:0 q, 2:0 e i, 2:0 e m, 3:0 q i, 2:0 q m | 6:0 w"
+check = { window = 150 }

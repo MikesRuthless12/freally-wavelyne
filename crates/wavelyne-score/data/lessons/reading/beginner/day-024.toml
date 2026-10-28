@@ -1,0 +1,97 @@
+day = 24
+title = "Hands together: one holds"
+minutes = 25
+gate = "hold-piece"
+
+[[step]]
+kind = "review"
+item = "day-023/half-bar-turns"
+text = "Warm up: half a bar each."
+
+[[step]]
+kind = "read"
+text = """
+Hands together. The easiest way in: one hand holds a long note while the other moves. Listen first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hold-piece"
+memory = true
+text = "Listen: a low note held under each bar of the tune."
+
+[[step]]
+kind = "read"
+text = """
+On the grand staff, notes that sound together are written **lined up**, one above the other. So read down the page as well as along it: the left hand's whole note sits directly under the right hand's first note of the bar.
+
+Read the moving hand's staff note by note. Glance at the holding hand's note once, at the start of the bar, then leave it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hold-piece"
+text = "Now see it: each bass note lined up under the first note of its bar."
+
+[[step]]
+kind = "try"
+exercise = "hold-piece"
+text = "Your turn, slowly. Play both notes at the start of each bar together."
+
+[[step]]
+kind = "timed"
+exercise = "hold-piece"
+text = "In time. Keep the left hand's note down for all four beats."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, sit back down."
+
+[[step]]
+kind = "try"
+exercise = "hold-piece-2"
+text = "The other way round: the right hand holds and the left hand moves."
+
+[[step]]
+kind = "read"
+text = """
+From today your sight-reading uses both hands. The look gains one question: where does each hand start?
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Look at both staves: each hand's first note. Then play slowly, and keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another for two hands."
+
+[[exercise]]
+id = "hold-piece"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | E4 q 3, G4 q 5, F4 q 4, D4 q 2 | C4 w 1"
+left = "C3 w 5 | G3 w 1 | C3 w 5 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "hold-piece-2"
+tempo = 60
+meter = [4, 4]
+right = "G4 w 5 | D4 w 2 | E4 w 3 | C4 w 1"
+left = "C3 q 5, D3 q 4, E3 q 3, C3 q 5 | D3 q 4, E3 q 3, F3 q 2, G3 q 1 | E3 q 3, D3 q 4, E3 q 3, G3 q 1 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 241 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 56
+sight = { seed = 242 }
+check = { notes = 0.8, window = 150 }

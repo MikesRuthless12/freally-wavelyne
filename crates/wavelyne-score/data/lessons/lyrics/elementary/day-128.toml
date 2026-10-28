@@ -1,0 +1,53 @@
+day = 128
+title = "The Bridge leans hardest"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a seesaw in an empty playground. The worn seats, the thump at the bottom, the weight you need on the other end, the creak of the middle."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+In a climbing song the Bridge is the steepest step. It comes after the second Hook, when the listener knows the pattern well, so it can break the pattern most.
+
+Give it every unsettling handle: an odd number of lines, lines of very different lengths, no title, and a rhyme scheme that won't close. Let its last line throw forward, so the final Hook has something to catch.
+
+If the example has no Bridge, duplicate a Pre-Chorus and change its kind to Bridge: it keeps a tune. Place it just before the last Hook.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and write the Bridge: three lines of clearly different lengths, without the title, the last line throwing forward to the final Hook."
+targets = ["has:bridge", "lines:bridge:3", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Stand on one foot, then the other, ten seconds each."
+
+[[step]]
+kind = "read"
+text = "Play from the second Hook through the Bridge into the last Hook. The Bridge should feel like the floor tipping; the last Hook like solid ground."
+
+[[step]]
+kind = "make"
+id = "throw"
+tool = "lyrics"
+text = "Rewrite the Bridge's last line until it pushes into the last Hook's first word, as a question, a turn or a sentence the Hook completes."
+targets = ["lines:bridge:3", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Bridge*. One line: what the Bridge sees that no other section does."
+targets = ["words:12"]

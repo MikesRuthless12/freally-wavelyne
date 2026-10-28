@@ -1,0 +1,51 @@
+day = 228
+title = "G minor"
+minutes = 25
+gate = "gm-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-227/em-scale-rh"
+text = "Warm up: E minor."
+
+[[step]]
+kind = "read"
+text = "**G minor** is B♭ major's relative: two flats, B♭ and E♭. Its harmonic form raises the seventh to **F♯** — two flats and a sharp. C major's fingering once more: in the right hand B♭ is 3, E♭ is 3 and F♯ is 4; in the left, B♭ is 3, E♭ is 3 and F♯ is 2."
+
+[[step]]
+kind = "watch"
+exercise = "gm-scale-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "gm-scale-rh"
+text = "G harmonic minor, one octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "gm-scale-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "gm-scale-rh"
+text = "Right hand on the ladder."
+
+[[exercise]]
+id = "gm-scale-rh"
+tempo = 56
+scale = { key = "G", mode = "harmonic-minor", octaves = 1, hand = "right", length = "e" }
+ladder = { from = 52, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "gm-scale-lh"
+tempo = 56
+scale = { key = "G", mode = "harmonic-minor", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }

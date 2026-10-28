@@ -1,0 +1,43 @@
+day = 120
+title = "Halfway through Elementary"
+minutes = 25
+gate = "lessons"
+
+[[step]]
+kind = "read"
+text = """
+A hundred and twenty Days. You have eight songs: four in three forms from the Beginner Days, and four more written from a title, a story, a set of chords and a deadline. You've developed motifs, placed cadences, borrowed chords, walked melodies through harmony, and turned songs into demos with parts that each have a job and a mix with the melody in front.
+
+Today is for looking back, and then forward to the second half of Elementary: a song in each of six styles, a song written to a brief, and the checkpoint on Day 240.
+"""
+
+[[step]]
+kind = "make"
+id = "lessons"
+tool = "notebook"
+text = "A line per song, songs 1 to 8: one thing writing it taught you."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "road-titles"
+tool = "notebook"
+text = "Ten titles in five minutes, for the songs still to come."
+minutes = 5
+targets = ["items:10", "timer"]
+
+[[step]]
+kind = "make"
+id = "goals"
+tool = "notebook"
+text = "Three lines: three things you want to get better at in the next hundred and twenty Days."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "That's the first half of Elementary. Keep the title bank growing; you'll need it."

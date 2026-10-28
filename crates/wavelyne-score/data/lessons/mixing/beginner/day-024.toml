@@ -1,0 +1,42 @@
+day = 24
+title = "Clearing the low end"
+minutes = 25
+gate = "low-cuts"
+
+[[step]]
+kind = "read"
+text = """
+Most parts make some sound below 120 Hz, even when they have no business there: the low notes of chords, the rumble under a melody, the body of a counter-line. Alone, each is harmless. Together they pile up into a cloudy, boomy low end that hides the bass and kick.
+
+In larger studios mixers use a **high-pass filter** on such parts, which removes everything below a chosen point. This Mixer does a gentler version of the same job: the Low knob turned down. Turning down Low on every part that does not need its lows leaves the bottom of the mix to the bass and the kick.
+
+How far? Turn it down until the part starts to sound thin when soloed, then back a little. In the full mix, it usually sounds clearer, not thinner.
+"""
+
+[[step]]
+kind = "make"
+id = "low-cuts"
+tool = "mixer"
+text = "Balance and pan the loop, then turn down Low on the chords, the counter and the melody, each by ear. The print keeps its headroom: −6 dBFS or under."
+start = { style = "rnb-2000s", seed = 24, bars = 8 }
+targets = ["eq:chords:low-cut", "eq:counter:low-cut", "eq:melody:low-cut", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away, then listen to the low end only."
+
+[[step]]
+kind = "make"
+id = "before-after"
+tool = "mixer"
+text = "Use Undo and Redo to flip between the mix with and without the three cuts. Listen only to the bass and kick: are they clearer with the cuts?"
+minutes = 3
+start = { style = "rnb-2000s", seed = 24, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "low-note"
+tool = "notebook"
+text = "Write how far you cut each part, and what you heard change in the low end."
+targets = ["items:3"]

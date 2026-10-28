@@ -1,0 +1,60 @@
+day = 5
+title = "Busier is bigger"
+minutes = 25
+gate = "busier"
+
+[[step]]
+kind = "make"
+id = "tap"
+tool = "song"
+text = "Carry on with this week's song. Play verse 1 and then the first hook, tapping your foot: where do the notes around the melody come faster?"
+start = { style = "pop-2020s", seed = 4, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = """
+A section feels bigger when its parts move faster. This is **rhythmic density**: how many notes there are in each bar. Long chords held for a whole bar in the verse can become short chords repeated on every eighth in the hook; hi-hats that tick in eighths can double to sixteenths.
+
+The melody can stay exactly as it is. The band around it does the lifting.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, lock the Melody row, so it stays put. Then ask for **a new take** of the hook: the Song view writes fresh drums, bass and chords in the same style, and keeps whatever is locked. Listen to three or four takes and keep the busiest one that still sounds like your song.
+
+If no take is busy enough, open the hook's Chords clip in the part editor and split a long chord into short repeated ones.
+"""
+
+[[step]]
+kind = "make"
+id = "busier"
+tool = "song"
+text = "Make the hook busier than the verse with new takes or by splitting long notes, keeping the melody locked. Check compares the energy readouts, the first hook's above the first verse's, and looks for the grade's Section contrast."
+minutes = 10
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and roll your neck gently, side to side."
+
+[[step]]
+kind = "read"
+text = """
+The same lever works the other way. A verse that feels crowded can get simpler: a held chord where there were four short ones, a plainer beat. The gap between verse and hook grows from both sides.
+"""
+
+[[step]]
+kind = "make"
+id = "thinner"
+tool = "song"
+text = "In verse 1, open the Chords clip and join two short chords into one long one, then play the verse into the hook. Listen to how the hook arrives now."
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Density'. Then write one line on what you changed and what it did."
+targets = ["items:1"]

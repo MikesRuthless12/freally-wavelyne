@@ -1,0 +1,46 @@
+day = 144
+title = "A Hook for every age"
+minutes = 30
+gate = "timeless"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a strip of photo-booth pictures. Four frames, the faces changing from serious to laughing, the flash, the curtain, the wait for it to drop out of the slot."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The Hook of Lyric fifteen is heard three times: after a child's moment, an adult's, and a future one. It has to be true at all three ages.
+
+Look for any word that pins it to one moment: *tonight*, *at school*, *my first*, a place that belongs to only one Verse. A pinned word makes the Hook fit one Verse and argue with the others.
+
+Unpin it, so the Hook means more each time. Or, if one word really should change, let it change only in the last Hook, as Lyric eleven's refrain did.
+"""
+
+[[step]]
+kind = "make"
+id = "timeless"
+tool = "lyrics"
+minutes = 12
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and play each Verse into its Hook. Unpin any Hook word that belongs to one moment only, keeping all three Hooks word for word."
+targets = ["grade:refrain", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Think of one sentence that has been true for you at every age. Stretch while you think."
+
+[[step]]
+kind = "read"
+text = "Play the song through. After the child's Verse the Hook should sound young; after the future Verse, older. The words are the same; the listener has aged."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Timeless Hook*. One line: what the Hook means after each of the three Verses."
+targets = ["words:12"]

@@ -1,0 +1,76 @@
+day = 444
+title = "Minor triads and their inversions"
+minutes = 25
+gate = "inv-am-rh"
+
+[[step]]
+kind = "review"
+item = "day-443/mk-cresc"
+text = "Warm up: the Mountain King, growing."
+
+[[step]]
+kind = "read"
+text = """
+Minor triads turn upside down exactly like major ones: root position, first inversion, second inversion, with the same fingers. Only the colour changes — the middle note of the root-position chord, its **third**, sits a semitone lower.
+
+Today A minor in the right hand, D minor in the left, and the E minor arpeggio from its first inversion.
+"""
+
+[[step]]
+kind = "try"
+exercise = "inv-am-rh"
+text = "A minor's three positions, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "inv-am-rh"
+text = "In time, each chord one sound."
+
+[[step]]
+kind = "try"
+exercise = "inv-dm-lh"
+text = "D minor's three positions, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "arp-em-inv1-rh"
+text = "The E minor arpeggio from G, right hand."
+
+[[step]]
+kind = "read"
+text = "Ears: the stage plays a major or a minor chord. Play its third — the note that decides which it is."
+
+[[step]]
+kind = "ask"
+exercise = "ear-third"
+text = "Major or minor: find the third."
+
+[[exercise]]
+id = "inv-am-rh"
+tempo = 60
+meter = [4, 4]
+right = "A3+C4+E4 h 1+3+5, C4+E4+A4 h 1+2+5 | E4+A4+C5 h 1+3+5, A4+C5+E5 h 1+3+5 | E4+A4+C5 h 1+3+5, C4+E4+A4 h 1+2+5 | A3+C4+E4 w 1+3+5"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "inv-dm-lh"
+tempo = 60
+meter = [4, 4]
+left = "D2+F2+A2 h 5+3+1, F2+A2+D3 h 5+3+1 | A2+D3+F3 h 5+2+1, D3+F3+A3 h 5+3+1 | A2+D3+F3 h 5+2+1, F2+A2+D3 h 5+3+1 | D2+F2+A2 w 5+3+1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "arp-em-inv1-rh"
+tempo = 60
+arpeggio = { key = "E", mode = "minor", octaves = 1, hand = "right", span = "octave", inversion = 1 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "ear-third"
+tempo = 60
+meter = [4, 4]
+ear = { kind = "third", qualities = ["major", "minor"], count = 6, seed = 4441, range = ["C4", "C6"] }

@@ -1,0 +1,85 @@
+day = 26
+title = "A groove in three"
+minutes = 25
+gate = "three-groove"
+
+[[step]]
+kind = "review"
+item = "day-020/thumb-half"
+text = "Warm up with half-time on the thumbs."
+
+[[step]]
+kind = "read"
+text = """
+Not every song counts in four. In **3/4** each bar has three beats, "*one*, two, three", the swaying feel of a waltz, and of plenty of ballads, folk songs and slow soul.
+
+The first groove is the waltz's own: the kick on "one", the snare on "two" and "three", the hats in eighths over all of it. *Boom*-tap-tap. Count "*one*-and-two-and-three-and", six hats to a bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-beat"
+view = "top"
+text = "Boom-tap-tap: the kick on “one”, the snare on “two” and “three”."
+
+[[step]]
+kind = "try"
+exercise = "waltz-beat"
+text = "Wait mode: three beats to the bar, the thumb only on the first."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-beat"
+text = "In time, counting “one-and-two-and-three-and” out loud."
+
+[[step]]
+kind = "break"
+text = "Sway gently from side to side in your seat: one, two, three. Then rest."
+
+[[step]]
+kind = "read"
+text = """
+A slower, heavier three: the kick on "one", the snare on "three" alone, and every second bar a kick on the "and" of two, pushing toward the snare. It's half-time's cousin, with lots of room for the hats.
+
+Lean a little on every "one". In three the bar comes round quickly, and a clear first beat keeps you from losing your place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-groove"
+text = "Four bars in three: one snare a bar, and an extra kick every second bar."
+
+[[step]]
+kind = "timed"
+exercise = "three-groove"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "three-groove"
+text = "One take, every bar starting on a clear “one”."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 26: grooves in three. Tomorrow back to four, and the steady kick of dance music.
+"""
+
+[[exercise]]
+id = "waltz-beat"
+tempo = 76
+meter = [3, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 6, kick = "x..... x.....", snare = "..x.x. ..x.x.", hat = "xxxxxx xxxxxx", sticking = "L1R2 R2 L2R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2R2 R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "three-groove"
+tempo = 88
+meter = [3, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 6, kick = "x..... x..x.. x..... x..x..", snare = "....x. ....x. ....x. ....x.", hat = "xxxxxx xxxxxx xxxxxx xxxxxx", sticking = "L1R2 R2 R2 R2 L2R2 R2  L1R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 R2 R2 L2R2 R2  L1R2 R2 R2 L1R2 L2R2 R2" }
+check = { window = 120 }

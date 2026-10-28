@@ -1,0 +1,71 @@
+day = 15
+title = "Two-syllable rhymes"
+minutes = 25
+gate = "two-syllable"
+
+[[step]]
+kind = "make"
+id = "pairs"
+tool = "notebook"
+text = "Warm up: list ten two-syllable words from your notebook or your verses, and beside each a partner whose two vowels match in the same order (*paper* and *later*, *rainy* and *maybe*)."
+targets = ["items:10"]
+
+[[step]]
+kind = "read"
+text = """
+A **multisyllabic rhyme**, or **multi**, matches over two syllables or more. What has to match is the run of vowels, in order, with the stress in the same place: *PA-per* and *LA-ter* (ay, then er), *RAIN-y* and *MAY-be* (ay, then ee). The consonants can differ, as they did in bent rhymes.
+
+A one-syllable rhyme clicks once. A multi clicks twice, and the double echo gives a line weight; it is the sound most people mean when they say a verse has *bars*. On the grid, a two-syllable rhyme usually puts its stressed syllable on beat four and the second on the *and* after it.
+
+*NOTES in my POCK-et on FOLD-ed PA-per*
+*WRITE it down NOW and I'll READ it LA-ter*
+*SKY's turning GREY and the STREET gets RAIN-y*
+*MIGHT stay IN, might go OUT, MAY-be*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-step"
+text = "Watch *pa-per* and *la-ter* land across beat four and its *and*; then *rain-y* and *may-be*."
+
+[[step]]
+kind = "timed"
+exercise = "two-step"
+text = "Tap the four bars, giving both syllables of each rhyme a clear tap."
+
+[[step]]
+kind = "read"
+text = """
+New check: *multis 2*. At least two rhymes match over two syllables or more. Put the stressed syllable of each multi on beat four and the beat-four check counts it too.
+"""
+
+[[step]]
+kind = "make"
+id = "two-syllable"
+tool = "flow"
+text = "Clear the verse and write four bars about getting ready to go out, ending in two pairs of two-syllable rhymes from your list, stresses on four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "multis:2", "on-four:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and shake out your arms, then your hands."
+
+[[step]]
+kind = "read"
+text = """
+Listen to each multi on its own. If one sounds weak, it is usually the stress: *TRAV-el* and *un-RAV-el* match, but *a-LONE* and *PHONE-y* do not, because the stress sits in a different place. Change the words before the rhyme rather than the rhyme itself.
+"""
+
+[[step]]
+kind = "make"
+id = "two-syllable-again"
+tool = "flow"
+text = "Rewrite the bar whose multi sounds weakest, keeping its meaning, and tap it again."
+targets = ["multis:2", "fits"]
+
+[[exercise]]
+id = "two-step"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e e e e | e s s e s s e e e e | e s s e s s e e e e | e e e e e e e e" }

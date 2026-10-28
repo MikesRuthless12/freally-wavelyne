@@ -1,0 +1,47 @@
+day = 143
+title = "A hook for both"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "read"
+text = """
+A two-voice song needs a hook both characters can share. Three common shapes.
+
+**Call and answer**: one voice calls, the other replies — the call-and-response hooks from the club song, now between two characters. **Split lines**: each voice takes half of every line, finishing the other's sentence. **Together**: the one thing they agree on, said in the plainest words of the song, which lands hardest because they have argued about everything else.
+
+Whichever you choose, the title belongs in the hook, and a line comes back word for word.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-shapes"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: sketch two lines of hook in each of the three shapes — call and answer, split lines, together."
+targets = ["items:6", "timer"]
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "flow"
+text = "Choose a shape and write an 8-bar Hook for both voices, with the title in it and a line that returns. Tap it."
+start = { style = "boom-bap", seed = 141, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the hook as both voices, swapping where the plan says."
+
+[[step]]
+kind = "read"
+text = """
+The contrast check compares the hook with the verses. A two-voice verse is busy — two flows, two pockets — so a hook with fewer syllables and one steady rhythm will usually stand apart. If the check misses, the note says which of energy, register and density sit too close.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-note"
+tool = "notebook"
+text = "Save a version called 'hook'. Write the shape you chose and which voice says the title."
+targets = ["items:2"]

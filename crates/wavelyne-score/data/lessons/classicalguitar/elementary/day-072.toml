@@ -1,0 +1,66 @@
+day = 72
+title = "The checkpoint study: the first half"
+minutes = 25
+gate = "study-two-first"
+
+[[step]]
+kind = "review"
+item = "day-071/little-jig"
+text = "Warm up with Little Jig."
+
+[[step]]
+kind = "read"
+text = """
+The checkpoint on Day 75 ends with a new study of our own: **Study in E Minor**, sixteen bars in three, in two voices, with the sharps of E minor, a rest and a tie. It gathers up the whole of this part of the Elementary section. Today you learn its first half.
+
+Its first eight bars move through four chords: E minor, A minor, B with its D sharp and F sharp, and E minor again, where a pinch is followed by a **rest**. Then the same journey once more, the melody higher, ending on a long E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "study-two-first"
+view = "front"
+text = "The first eight bars: a pinch on every first beat, the melody climbing above."
+
+[[step]]
+kind = "try"
+exercise = "study-two-first"
+text = "Wait mode: read both parts, and the sharps in bars three and seven."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, open and close both hands slowly, and shake them out."
+
+[[step]]
+kind = "read"
+text = """
+Two places want extra care. In bar three the bass B is at the second fret of the fifth string, and the melody climbs B, D sharp, F sharp: finger 4 for the D sharp at the fourth fret of the second string. In bar seven the bass B and the F sharp on the first string are both at the second fret, played with two fingers side by side.
+
+Practise those bars alone in Wait mode if you need to, then play the half through in time.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "study-two-first"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "study-two-first"
+text = "One take of the first half, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 72: the study's first half. Tomorrow its second half, and the whole study.
+"""
+
+[[exercise]]
+id = "study-two-first"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "Em"
+ladder = { from = 60, to = 80, step = 4 }
+right = "E2+G3 q, B3 q, E4 q | A2+C4 q, E4 q, A3 q | B2+B3 q, D#4 q, F#4 q | E2+E4 h, r q | E2+G4 q, F#4 q, E4 q | C3+E4 q, D4 q, C4 q | B2+F#4 q, E4 q, D#4 q | E2+E4 h."
+check = { window = 100 }

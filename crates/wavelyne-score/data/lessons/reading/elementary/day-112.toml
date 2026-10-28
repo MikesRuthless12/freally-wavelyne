@@ -1,0 +1,79 @@
+day = 112
+title = "Review: sixteen weeks"
+minutes = 25
+review = true
+gate = "sixteen-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: six-eight time, its patterns, three nursery tunes at sight, the left hand's rocking pattern, 8va, and the two ends of the keyboard at once. Today, a new piece in six-eight to perform.
+"""
+
+[[step]]
+kind = "review"
+item = "day-106/six-tune"
+text = "The first tune in six-eight."
+
+[[step]]
+kind = "review"
+item = "day-107/six-both"
+text = "Both hands in six-eight."
+
+[[step]]
+kind = "review"
+item = "day-109/six-acc"
+text = "The rocking accompaniment."
+
+[[step]]
+kind = "review"
+item = "day-110/high-six"
+text = "Up high in six-eight."
+
+[[step]]
+kind = "try"
+exercise = "sixteen-week-piece"
+text = "A new piece in six-eight. In your look, find the long-short lilts and the high point."
+
+[[step]]
+kind = "timed"
+exercise = "sixteen-week-piece"
+text = "In time, two sways to a bar."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "sixteen-week-piece"
+text = "Perform it: the lilt steady, the high notes clean."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "sixteen-week-piece"
+tempo = 66
+meter = [6, 8]
+right = "G5 q, E5 e, C5 q, E5 e | G5 q., C6 q. | B5 q, A5 e, G5 q, F5 e | E5 q., D5 q. | E5 e, F5 e, G5 e, A5 q, F5 e | G5 q., E5 q. | F5 q, D5 e, B4 q, D5 e | C5 h."
+left = "C3 q., E3 q. | C3 q., G3 q. | G2 q., D3 q. | C3 q., G3 q. | F3 q., A3 q. | C3 q., E3 q. | G2 q., G3 q. | C3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 1121 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 1122 }
+check = { notes = 0.85, window = 100 }

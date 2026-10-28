@@ -1,0 +1,45 @@
+day = 165
+title = "A pass for sound"
+minutes = 30
+gate = "sound"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a hot-water bottle. The rubber smell, the slosh, the knitted cover, the heat at your feet and the cold spot it leaves when it cools."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A sound pass ignores the meaning and listens only to the mouth and the ear.
+
+Read every line aloud at the song's tempo. Mark three things: **knots**, where consonants pile up between words (*sits still stuck*); **accidents**, sounds repeated without meaning to (*the the*, three *s* words in a row you didn't plan); and **weak landings**, small words on long or high notes.
+
+Then smooth each one. Change as little as you can: often one word, sometimes its order.
+"""
+
+[[step]]
+kind = "make"
+id = "sound"
+tool = "lyrics"
+minutes = 12
+text = "Open the lyric you rewrote on Day 162, or another you choose, and save a version. Make a pass for sound alone, smoothing every knot, accident and weak landing you find."
+targets = ["stress:90", "fits"]
+
+[[step]]
+kind = "break"
+text = "Hum the song's melody with your lips closed, then open and say ah on one long note."
+
+[[step]]
+kind = "read"
+text = "Play the section you changed most. If the meaning moved while you were fixing the sound, the diff will show it; decide whether the new meaning is one you want."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Sound pass*. One line: the knot that took longest to untie."
+targets = ["words:12"]

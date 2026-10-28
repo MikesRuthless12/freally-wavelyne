@@ -1,0 +1,55 @@
+day = 134
+title = "Study a dance-pop song"
+minutes = 30
+gate = "ramp"
+
+[[step]]
+kind = "read"
+text = """
+The last block of this unit brings the club home to pop. Dance-pop keeps a song's form, verses, pre-choruses, hooks and a bridge, and borrows the club's moves: the pre-chorus becomes a build, an instrumental drop follows the sung hook, and the bridge becomes a breakdown.
+
+It's a song you can sing along to and a track you can dance to, at once.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the dance-pop song you'll arrange this week, and play it through once."
+start = { style = "dance-pop", seed = 134, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing and the energy readout."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Look for where the club moves could go. The pre-chorus is the natural build. The gap after each hook is where a drop can land. The bridge is where a breakdown can strip things back before the last hook.
+
+Plan the song with two peaks in each half: the sung hook, and the drop straight after it.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and move to the beat for a minute."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your plan: one line per section in the order you're aiming for, drops included, each with an energy number."
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "ramp"
+tool = "song"
+text = "Start with the pre-chorus as a build: lift it one step above the verse with a busier drum take on a unique clip, keeping it under the hook; insert a 4- or 8-bar one before each hook if there isn't one. Check wants the pre-chorus above the verse, and the hook above the pre-chorus."
+minutes = 6
+targets = ["energy:pre-chorus:verse", "energy:hook:pre-chorus"]

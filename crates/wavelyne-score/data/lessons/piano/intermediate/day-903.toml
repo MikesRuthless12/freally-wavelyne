@@ -1,0 +1,47 @@
+day = 903
+title = "Review: nearer the tempo"
+minutes = 25
+review = true
+gate = "gig-903"
+
+[[step]]
+kind = "read"
+text = "Review Day: technique and pieces from the fortnight, then the Gigue a step nearer its final tempo."
+
+[[step]]
+kind = "review"
+item = "day-897/m1-chr"
+text = "The chromatic scale from E."
+
+[[step]]
+kind = "review"
+item = "day-899/b7-899"
+text = "B7, hands together."
+
+[[step]]
+kind = "review"
+item = "day-902/lan-902"
+text = "Lantern Song from memory."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "gig-903"
+text = "The Gigue: one take at ♩ = 112."
+
+[[exercise]]
+id = "gig-903"
+tempo = 112
+meter = [6, 8]
+pickup = 1
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q, E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60 }

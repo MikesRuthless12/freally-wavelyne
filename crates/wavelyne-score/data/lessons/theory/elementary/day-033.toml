@@ -1,0 +1,72 @@
+day = 33
+title = "Sus chords and added notes"
+minutes = 25
+gate = "sus-resolve"
+
+[[step]]
+kind = "review"
+item = "day-032/sevenths-up"
+text = "Warm up: a seventh on every degree of C."
+
+[[step]]
+kind = "read"
+text = """
+A **sus chord** (short for suspended) swaps its third for a neighbour. A **sus4** uses the 4th instead: C–F–G. A **sus2** uses the 2nd: C–D–G. With no third, a sus chord is neither major nor minor — open, waiting, unresolved.
+
+The classic move is **5sus4** then **5**: in C, G–C–D then G–B–D. The C falls a half step to B, like a sigh. A chart writes it 5sus or 5sus4.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sus-resolve"
+text = "Each sus chord, then its resolution: 5sus4 to 5, 1sus4 to 1, 4sus2 to 4, 1sus2 to 1. Listen for the moment the third arrives."
+
+[[step]]
+kind = "timed"
+exercise = "sus-resolve"
+text = "In time, two beats each. The sus chord waits; the next one answers."
+
+[[step]]
+kind = "read"
+text = """
+An **added note** keeps the third and adds a colour. The favourite is **add9**: the chord's 2nd (an octave up, it's called the 9th) laid on top or tucked next to the third. 1add9 in C is C–E–G with a D. It's the shimmer in a great many pop and ballad pads.
+"""
+
+[[step]]
+kind = "try"
+exercise = "add9-pads"
+text = "Left hand root and fifth; right hand the chord with its 2 added, right next to the third. Play 1, 6-, 4 and 5 in C, each with a shimmer."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and come back."
+
+[[step]]
+kind = "chart"
+style = "pop-2020s"
+seed = 33
+text = "Look for sus or add after a number. If there are none, find a 5 and imagine a 5sus4 just before it."
+
+[[step]]
+kind = "timed"
+exercise = "add9-pads"
+text = "The pads in time. Hold each chord its whole bar, both hands together."
+
+[[step]]
+kind = "read"
+text = """
+Sus chords hold the breath; added notes add light. Neither changes a chord's number or its job — a 5sus4 is still a 5, and 4add9 is still the 4.
+"""
+
+[[exercise]]
+id = "sus-resolve"
+tempo = 66
+meter = [4, 4]
+right = "G3+C4+D4 h, G3+B3+D4 h | C4+F4+G4 h, C4+E4+G4 h | F3+G3+C4 h, F3+A3+C4 h | C4+D4+G4 h, C4+E4+G4 h"
+
+[[exercise]]
+id = "add9-pads"
+tempo = 66
+meter = [4, 4]
+right = "D4+E4+G4 w | B3+C4+E4 w | G4+A4+C5 w | A4+B4+D5 w"
+left = "C3+G3 w 5+1 | A2+E3 w 5+1 | F2+C3 w 5+1 | G2+D3 w 5+1"

@@ -189,6 +189,7 @@ export function DeviceRack() {
         {picking.length > 1 ? (
           <button
             type="button"
+            className="wavelyne-device-rack-button"
             data-testid="rack-group"
             onClick={() => {
               void groupDevices(track, picking, t('devices.newGroup'));
@@ -201,6 +202,7 @@ export function DeviceRack() {
         {view.cards.length > 0 ? (
           <button
             type="button"
+            className="wavelyne-device-rack-button"
             data-testid="rack-collapse"
             aria-pressed={collapsed}
             onClick={() => setRackCollapsed(!collapsed)}

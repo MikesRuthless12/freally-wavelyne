@@ -1,0 +1,53 @@
+day = 1140
+title = "Memory and expression: Blue Hour"
+minutes = 25
+gate = "m-bl1140p"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+Blue Hour from memory, with all its expression: lean back on the swing, breathe after bar 8, slow down into the last chord. Memory and expression together — the music should sound chosen, not merely remembered.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "m-bl1140"
+memory = true
+text = "From memory, in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "m-bl1140p"
+memory = true
+text = "Blue Hour from memory: a performance."
+
+[[exercise]]
+id = "m-bl1140"
+tempo = 66
+meter = [4, 4]
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "m-bl1140p"
+tempo = 66
+meter = [4, 4]
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 60, balance = 10, pedal = "legato" }

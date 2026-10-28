@@ -1,0 +1,56 @@
+day = 921
+title = "A new key: B major"
+minutes = 25
+gate = "b-r-921"
+
+[[step]]
+kind = "read"
+text = """
+A new block begins, and it begins gently. The checkpoint is behind you; for a few Days the work is new but light.
+
+Its first new key is **B major**: five sharps — every note sharp except E and B. It looks fearsome on the page, but the right hand's fingering is the same as C major's, 1-2-3, 1-2-3-4-5, with the thumbs on B and E. The left hand starts on its fourth finger: 4-3-2-1, 4-3-2-1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "b-r-921"
+view = "top"
+text = "B major, right hand: the thumbs on B and E, the long fingers on the black keys."
+
+[[step]]
+kind = "try"
+exercise = "b-r-921"
+text = "Your turn, two octaves, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "b-r-921"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "b-l-921"
+text = "The left hand: start on finger 4."
+
+[[step]]
+kind = "free"
+text = "A checkpoint piece of your choice, just for pleasure."
+seconds = 150
+
+[[exercise]]
+id = "b-r-921"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "B", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "b-l-921"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "B", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 60, touch = "legato" }

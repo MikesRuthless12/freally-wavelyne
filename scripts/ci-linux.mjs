@@ -83,6 +83,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import { needsBrowser } from './lib/ci-plan.mjs';
+import { noGateLine, streamTail, summaryFrom, summaryLine } from './lib/ci-report.mjs';
+import { sharedCheckout } from './lib/shared-crates.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -118,12 +120,56 @@ const BROWSER = needsBrowser(PASSTHROUGH);
 
 const say = (s) => process.stdout.write(`${s}\n`);
 
-/** Run a command, inherit the terminal, resolve with its exit code. */
-function run(command, args, options = {}) {
+/**
+ * ⛔⛔ **A LEG THAT STOPS BEFORE ITS FIRST GATE STILL ENDS ON ITS LAST LINE.**
+ * Code review, 2026-10-28: Docker down, the image not building, the shared
+ * crates' tag unreadable or their checkout failing each wrote a `⛔` to stderr
+ * and exited, so `ci-gates.mjs watch` never saw a `ci:linux:` summary in a log
+ * that had already ended, and polled it forever. ▶ `ci-local.mjs` was fixed
+ * the same way (`noGateRan` there): the caller says why on stderr, this prints
+ * 0 of 0 and why, and the leg exits. `scripts/ci-report.test.mjs` holds every
+ * `process.exit` here to it.
+ *
+ * @param {string} reason a few words; the whole refusal is on stderr above it
+ * @param {number} [code]
+ * @returns {never}
+ */
+function noGateRan(reason, code = 1) {
+  process.stdout.write(`\n${noGateLine('ci:linux', reason, process.uptime())}\n`);
+  process.exit(code);
+}
+
+/**
+ * Run a command in the terminal and resolve with its exit code.
+ *
+ * ⛔ **`capture`: the gates' run, passed through as it comes and read as it
+ * goes** — TASK-336. Every byte of the container's stdout is written straight
+ * on, so the owner's watcher sees each gate the moment it finishes; the last
+ * 64 KB are kept as `tail` so the leg can read the count from the gates' own
+ * summary line afterwards. ⛔ Kept by `streamTail`, which decodes across the
+ * chunks: a `·` a pipe cut in half, decoded chunk by chunk, made the line
+ * unreadable, and the leg said "no gate reported" over a run that reported.
+ * ⚠ `docker run` here has no `-t`, so the container's output was never a
+ * terminal: piping it changes nothing it prints. stdin and stderr stay
+ * inherited. Without `capture` the terminal is inherited whole and `tail` is
+ * empty.
+ *
+ * @param {string} command
+ * @param {string[]} args
+ * @param {{ capture?: boolean }} [options]
+ * @returns {Promise<{ code: number, tail: string }>}
+ */
+function run(command, args, { capture = false } = {}) {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { stdio: 'inherit', ...options });
-    child.on('close', (code) => resolve(code ?? 1));
-    child.on('error', () => resolve(127));
+    const tail = streamTail();
+    const stdio = capture ? ['inherit', 'pipe', 'inherit'] : 'inherit';
+    const child = spawn(command, args, { stdio });
+    child.stdout?.on('data', (chunk) => {
+      process.stdout.write(chunk);
+      tail.push(chunk);
+    });
+    child.on('close', (code) => resolve({ code: code ?? 1, tail: tail.end() }));
+    child.on('error', () => resolve({ code: 127, tail: tail.end() }));
   });
 }
 
@@ -194,45 +240,6 @@ function worktree() {
   const common = path.resolve(ROOT, ask('--git-common-dir'));
   const own = path.resolve(ROOT, ask('--git-dir'));
   return { common, name: path.basename(own) };
-}
-
-/**
- * ⛔⛔ **THE SHARED CRATES, CHECKED OUT ON THE HOST — THE CONTAINER HOLDS NO
- * CREDENTIAL** (2026-10-25). `freally-extract` is a git dependency on Freally
- * MIDI Master's private repository, and a clone from inside the container
- * failed to authenticate — which is right: nothing in here may hold one. So the
- * host, with its own, makes a shallow clone at the pinned tag, the container
- * mounts it read-only at `/mm`, and git's `insteadOf` sends cargo's fetch of
- * that URL there. ⚠ `Cargo.lock` is untouched: the commit it pins is the commit
- * cargo checks out, from the host's copy.
- */
-function sharedCheckout() {
-  const manifest = readFileSync(path.join(ROOT, 'Cargo.toml'), 'utf8');
-  const line = manifest.split(/\r?\n/).find((entry) => entry.startsWith('freally-extract'));
-  const git = line && /git = "([^"]+)"/.exec(line)?.[1];
-  const tag = line && /tag = "([^"]+)"/.exec(line)?.[1];
-  if (!git || !tag) {
-    process.stderr.write(
-      "\n⛔ could not read freally-extract's git URL and tag from Cargo.toml.\n\n",
-    );
-    process.exit(1);
-  }
-  const dir = path.join(ROOT, 'target', 'ci-linux-mm', tag);
-  if (!existsSync(path.join(dir, '.git'))) {
-    say(`▶ checking out Freally MIDI Master ${tag} on the host, for the shared crates`);
-    const cloned = spawnSync(
-      'git',
-      ['clone', '--quiet', '--depth', '1', '--branch', tag, git, dir],
-      {
-        stdio: 'inherit',
-      },
-    );
-    if (cloned.status !== 0) {
-      process.stderr.write(`\n⛔ could not check out Freally MIDI Master ${tag}. No gate ran.\n\n`);
-      process.exit(1);
-    }
-  }
-  return { git, dir };
 }
 
 function volumeExists(name) {
@@ -379,7 +386,7 @@ async function main() {
         '   Start Docker Desktop and try again. This gate needs a Linux kernel and\n' +
         '   there is no way to fake one — it must not silently pass without it.\n\n',
     );
-    process.exit(1);
+    noGateRan('Docker is not running');
   }
 
   const wanted = recipeSha();
@@ -393,7 +400,7 @@ async function main() {
           ? '--rebuild asked for it'
           : `⛔ THE RECIPE CHANGED — image has ${have}, files hash to ${wanted}`;
     say(`\n▶ building ${IMAGE} — ${why}. First time is several minutes.\n`);
-    const code = await run('docker', [
+    const { code } = await run('docker', [
       'build',
       '--build-arg',
       `RECIPE_SHA=${wanted}`,
@@ -403,7 +410,7 @@ async function main() {
     ]);
     if (code !== 0) {
       process.stderr.write('\n⛔ the image did not build. No gate ran.\n\n');
-      process.exit(code);
+      noGateRan(`${IMAGE} did not build`, code);
     }
   }
 
@@ -427,7 +434,12 @@ async function main() {
 
   // ⚠ Computed before the argument list because it decides two of its entries.
   const WT = worktree();
-  const MM = sharedCheckout();
+  // ⛔ The shared crates, from the host's checkout: see `scripts/lib/shared-crates.mjs`.
+  const MM = sharedCheckout(ROOT, say);
+  if ('problem' in MM) {
+    process.stderr.write(`\n⛔ ${MM.problem} No gate ran.\n\n`);
+    noGateRan(MM.reason);
+  }
 
   const args = [
     'run',
@@ -478,6 +490,10 @@ async function main() {
     `WAVELYNE_WT=${WT ? WT.name : ''}`,
     '-e',
     `WAVELYNE_PLAYWRIGHT=${BROWSER ? 1 : 0}`,
+    // ⚠ The gates' summary carries the container's label, not `ci:local:`, so
+    // the owner's watcher waits for this leg's own last line (TASK-336).
+    '-e',
+    'WAVELYNE_CI_LEG=container',
     // ⛔ The image's ENTRYPOINT registers a GitHub Actions runner. That is the
     // OTHER use of this image; here it is overridden away entirely, which is
     // what keeps this script incapable of talking to GitHub at all.
@@ -503,8 +519,9 @@ async function main() {
   const stop = SHELL ? () => {} : watchMemory(state);
   const started = Date.now();
 
-  const code = await run('docker', args, { stdio: 'inherit' });
-
+  // ⚠ The shell is interactive and has no gates to count, so it keeps the
+  // terminal whole, and its exit is the leg's: no report follows it.
+  const { code, tail } = await run('docker', args, { capture: !SHELL });
   stop();
   if (SHELL) process.exit(code);
 
@@ -535,7 +552,26 @@ async function main() {
   say('─'.repeat(74));
   say('');
 
+  // ⛔⛔ **THE LEG'S LAST LINE: THE GATES' COUNT AND THE LEG'S MINUTES** —
+  // TASK-336. The minutes are the whole leg's, image, sync and `npm ci`
+  // included, because that is what the owner waits for. ⚠ A container that
+  // died before its gates reported (the sync, `npm ci`) has no count, and the
+  // line says so rather than making one up. ⛔ In the summary's shape, 0 of 0
+  // and why: the free-text line it printed before was no summary shape, and
+  // `watch` never stopped (code review, 2026-10-28).
+  const gates = summaryFrom(tail);
+  const seconds = (Date.now() - started) / 1000;
+  const last =
+    gates === undefined
+      ? noGateLine('ci:linux', `the container exited ${code} before its gates reported`, seconds)
+      : summaryLine('ci:linux', gates, seconds);
+  say(last);
   process.exit(code);
 }
 
-await main();
+// ⛔ A throw is a stop too: the leg still ends on its last line, never on a
+// stack trace alone.
+await main().catch((error) => {
+  process.stderr.write(`\n⛔ ci-linux.mjs stopped: ${error?.stack ?? error}\n\n`);
+  noGateRan(`ci-linux.mjs threw: ${String(error?.message ?? error).split(/\r?\n/)[0]}`);
+});

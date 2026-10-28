@@ -1,0 +1,90 @@
+day = 31
+title = "The fourth string: D, E and F"
+minutes = 20
+gate = "fourth-string-read"
+
+[[step]]
+kind = "review"
+item = "day-030/first-study"
+text = "Warm up with the checkpoint study."
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. Its first weeks belong to the **bass strings**: the fourth, fifth and sixth strings, and the notes the left hand finds on them in the first position. Until now the thumb has only played them open.
+
+First, how guitar music is written. The guitar sounds **an octave lower** than its notes are written: the small **8 under the treble clef** says so. Writing it an octave up keeps almost all of its notes on or near the treble staff, so guitarists read one clef only, never the bass clef.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The fourth string is the **D** string. Its open D sits in the **space just below the staff**. Finger 2 at the second fret plays **E**, on the **bottom line**, and finger 3 at the third fret plays **F**, in the **first space**: one finger for each fret, as on the treble strings.
+
+These are the thumb's notes. The thumb plays every note on the bass strings, with a rest stroke coming to rest on the next string toward the floor. The fingers can rest lightly on the treble strings to steady the hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fourth-string-tab"
+view = "front"
+text = "D, E and F on the fourth string, the thumb playing every note."
+
+[[step]]
+kind = "try"
+exercise = "fourth-string-tab"
+text = "Now you, in Wait mode: fingers 0, 2 and 3, the thumb alone in the right hand."
+
+[[step]]
+kind = "timed"
+exercise = "fourth-string-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, open and close your left hand slowly a few times, and shake it out."
+
+[[step]]
+kind = "read"
+text = """
+Now read them from the staff, with the open G on the second line joining them at the top. D in the space below, E on the bottom line, F in the first space, G on the second line: four notes climbing the bottom of the staff.
+"""
+
+[[step]]
+kind = "try"
+exercise = "fourth-string-read"
+text = "Wait mode: read each note before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "fourth-string-read"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "fourth-string-read"
+text = "One take from start to finish, the thumb's strokes full and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 31: the guitar's octave, and D, E and F on the fourth string. Tomorrow the fifth string, and the first ledger lines below the staff.
+"""
+
+[[exercise]]
+id = "fourth-string-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "4:0 q 0, 4:2 q 2, 4:3 q 3, 4:2 q 2 | 4:0 q 0, 4:2 q 2, 4:3 h 3 | 4:3 q 3, 4:2 q 2, 4:0 q 0, 4:2 q 2 | 4:3 q 3, 4:2 q 2, 4:0 h 0"
+check = { window = 100 }
+
+[[exercise]]
+id = "fourth-string-read"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "D3 q, E3 q, F3 q, G3 q | F3 q, E3 q, D3 h | E3 q, G3 q, F3 q, E3 q | D3 q, F3 q, E3 h | G3 q, F3 q, E3 q, F3 q | G3 q, A3 q, G3 h | F3 q, E3 q, F3 q, E3 q | D3 w"
+check = { window = 100 }

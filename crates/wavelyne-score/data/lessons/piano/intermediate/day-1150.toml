@@ -1,0 +1,57 @@
+day = 1150
+title = "Day 1150: sixths and a ballad"
+minutes = 25
+gate = "bl1150"
+
+[[step]]
+kind = "read"
+text = """
+Day 1150. Over these weeks you've added scales a sixth apart, two voices in one hand, a piece in three parts, a jazz ballad from a lead sheet, and playing from memory.
+
+Today: a scale a sixth apart at a new top tempo, then the ballad from memory, just for the joy of it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "c6-1150"
+text = "C major a sixth apart, up to ♩ = 84."
+
+[[step]]
+kind = "timed"
+exercise = "d6-1150"
+text = "D major a sixth apart, up to ♩ = 84."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "bl1150"
+memory = true
+text = "Blue Hour from memory."
+
+[[exercise]]
+id = "c6-1150"
+tempo = 84
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d6-1150"
+tempo = 84
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bl1150"
+tempo = 66
+meter = [4, 4]
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 60, balance = 10, pedal = "legato" }

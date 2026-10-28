@@ -1,0 +1,115 @@
+day = 41
+title = "Sixteenths from memory"
+minutes = 25
+gate = "sixteenth-echo"
+
+[[step]]
+kind = "review"
+item = "day-036/first-sixteenths"
+text = "Warm up: sixteenths, counted “one-e-and-a” out loud."
+
+[[step]]
+kind = "read"
+text = """
+Call and response again, now with sixteenths. The stage plays a bar while the sheet is hidden; you listen, then play it back in time.
+
+Quick notes go by fast, so listen for *where* they fall in the beat. Four even notes is "one-e-and-a". A long note then two quick ones is the gallop, "one-and-a". Two quick ones then a long one is the turn, "one-e-and". Whisper the count while you listen and the answer is half done.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-run"
+memory = true
+text = "Listen: which beat holds the four quick notes?"
+
+[[step]]
+kind = "timed"
+exercise = "echo-run"
+memory = true
+text = "Play it back after the count-in, the four sixteenths even."
+
+[[step]]
+kind = "watch"
+exercise = "echo-gallop"
+memory = true
+text = "Listen for the gallops: long, short-short."
+
+[[step]]
+kind = "timed"
+exercise = "echo-gallop"
+memory = true
+text = "Your answer: two gallops, then a long note held its full length."
+
+[[step]]
+kind = "watch"
+exercise = "echo-turn"
+memory = true
+text = "Now the turn: short-short, long."
+
+[[step]]
+kind = "timed"
+exercise = "echo-turn"
+memory = true
+text = "Play it back, landing each long note exactly on its “and”."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch both arms above your head, and let them drop loosely."
+
+[[step]]
+kind = "read"
+text = """
+On Day 39 the click went down to beat one of every other bar. Today it does the same under gallops and turns. Quick notes are where a beat most easily runs away, so keep the count going under your breath through the bars where the click is silent.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "gallops-bar-two"
+text = "Eight bars of gallops and turns, the click only every other bar."
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-echo"
+memory = true
+text = "The last echo is two bars long. Listen to it all the way through before you think about playing."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-echo"
+memory = true
+text = "Both bars back from memory, the quick notes even and the beats steady."
+
+[[exercise]]
+id = "echo-run"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "s s s s q q q" }
+
+[[exercise]]
+id = "echo-gallop"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e s s e s s h" }
+
+[[exercise]]
+id = "echo-turn"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "s s e s s e q q" }
+
+[[exercise]]
+id = "gallops-bar-two"
+tempo = 66
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "e s s e s s q q | s s e s s e h | e s s q s s e q | w | q e s s q s s e | e s s e s s e s s q | s s e q s s e q | w" }
+
+[[exercise]]
+id = "sixteenth-echo"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e s s s s e q | e s s q h" }

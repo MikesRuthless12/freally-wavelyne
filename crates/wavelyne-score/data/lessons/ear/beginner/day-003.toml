@@ -1,0 +1,62 @@
+day = 3
+title = "Home"
+minutes = 20
+gate = "echo-home"
+
+[[step]]
+kind = "review"
+item = "day-002/higher-five"
+text = "Warm up: higher or lower over the five keys of C position."
+
+[[step]]
+kind = "read"
+text = """
+Most tunes have one note that feels like **home**: the note where the music can stop and rest. In C position, home is C, under your thumb.
+
+Today the stage plays home first, then one other note from the five. Your answer is both: home, then the note you heard. Home is lit on the keys for you; the second note is yours to find.
+
+Here is a good way to find it. Start from home and feel how far the second note travelled — one step to D, two to E, and so on, up to G under your little finger.
+"""
+
+[[step]]
+kind = "try"
+exercise = "home-trips"
+text = "Take short trips from home and back: to D, to E, to F and to G. Notice how each trip feels a little longer."
+
+[[step]]
+kind = "watch"
+exercise = "echo-home"
+memory = true
+text = "Listen: home, then one more note. The stage plays both back."
+
+[[step]]
+kind = "ask"
+exercise = "echo-home"
+text = "Home, then one more note: play both back."
+
+[[step]]
+kind = "break"
+text = "Look away from the keyboard and sing a single comfortable note. That note is your home for now."
+
+[[step]]
+kind = "ask"
+exercise = "higher-c-pos"
+text = "Back to two notes and the higher one, to finish."
+
+[[exercise]]
+id = "home-trips"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, C4 h 1 | C4 q 1, E4 q 3, C4 h 1 | C4 q 1, F4 q 4, C4 h 1 | C4 q 1, G4 q 5, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "echo-home"
+tempo = 72
+given = "first"
+ear = { kind = "echo", seed = 31, count = 8, range = ["C4", "G4"] }
+
+[[exercise]]
+id = "higher-c-pos"
+tempo = 72
+ear = { kind = "higher", seed = 32, count = 6, range = ["C4", "G4"] }

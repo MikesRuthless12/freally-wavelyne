@@ -1,0 +1,38 @@
+day = 193
+title = "Finishing what's open"
+minutes = 30
+gate = "finish-open"
+
+[[step]]
+kind = "read"
+text = """
+Today is for the nearly finished songs on your list from R190 — perhaps the one-session song from R167, or a song whose last hook never got filled. If every song is already finished, choose the one you'd most like to hear again and give it a full take.
+
+Use the finishing session from R166: plan the jobs and their minutes, then run them without stopping between.
+"""
+
+[[step]]
+kind = "make"
+id = "finish-plan"
+tool = "notebook"
+text = "Plan the session: the song, then one line per job with its minutes, twenty minutes in all."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "finish-open"
+tool = "flow"
+minutes = 20
+text = "Twenty minutes: open the song and run your plan — fill the missing sections, tap every bar and run the Check."
+targets = ["timer", "form:verse-chorus", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "Time. Two minutes away."
+
+[[step]]
+kind = "make"
+id = "finished-count"
+tool = "notebook"
+text = "Save a version called 'finished'. Update your portfolio list from R190, and write the new count of finished songs."
+targets = ["items:1"]

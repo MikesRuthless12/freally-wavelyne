@@ -1,0 +1,7 @@
+{
+  "about": "An octave funk line: each root fretted with the index, its octave two strings and two frets up — the little finger below the 5th fret (1-2-4), the ring from the 5th (one finger a fret) — no open string",
+  "instrument": "pluckBass",
+  "style": "funk",
+  "slices": "31 43 31 43 36 48 36 48 38 50 38 50 33 45 33 45",
+  "want": "0:3:1 2:5:4 0:3:1 2:5:4 1:3:1 3:5:4 1:3:1 3:5:4 1:5:1 3:7:3 1:5:1 3:7:3 0:5:1 2:7:3 0:5:1 2:7:3"
+}

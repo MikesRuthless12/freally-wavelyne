@@ -1,0 +1,40 @@
+day = 137
+title = "Garden Minuet: two voices together"
+minutes = 25
+gate = "garden-a"
+
+[[step]]
+kind = "review"
+item = "day-136/garden-lh-a"
+text = "Warm up: the bass voice."
+
+[[step]]
+kind = "read"
+text = """
+Now the two voices of bars 1–8 together. Go slower than feels necessary. Where the right hand plays eighth notes over a held left-hand note, count "one-and-two-and-three-and" and feel the left hand's note lasting under them.
+
+Try to hear both voices as tunes, not one tune and some extra notes. If you can, play it once listening only to the bass.
+"""
+
+[[step]]
+kind = "try"
+exercise = "garden-a"
+text = "Bars 1–8, hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "garden-a"
+text = "Bars 1–8 on the ladder."
+
+[[exercise]]
+id = "garden-a"
+tempo = 72
+ladder = { from = 66, to = 96, step = 6 }
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5"
+check = { window = 80, held = 0.85 }

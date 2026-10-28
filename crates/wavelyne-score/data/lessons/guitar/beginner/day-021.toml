@@ -1,0 +1,88 @@
+day = 21
+title = "Review: five chords and the pattern"
+minutes = 25
+review = true
+gate = "week-three-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought E and Am, the strumming pendulum, and the pattern: down, down-up, up-down-up. Today each comes back once, then a new song in a minor key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/em-e-bars"
+text = "Em to E: one finger on, one finger off."
+
+[[step]]
+kind = "review"
+item = "day-016/em-missed"
+text = "The pendulum, with strums left out."
+
+[[step]]
+kind = "review"
+item = "day-017/e-am-bars"
+text = "E to Am, the shape moving as one."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake out your hands and roll your shoulders."
+
+[[step]]
+kind = "review"
+item = "day-018/pattern-am"
+text = "The pattern on Am."
+
+[[step]]
+kind = "review"
+item = "day-019/pattern-em-am"
+text = "Em to Am in the pattern."
+
+[[step]]
+kind = "review"
+item = "day-020/song-in-a"
+text = "The song in A."
+
+[[step]]
+kind = "read"
+text = """
+Today's song is in **A minor**, and it sounds darker than last week's in A. Am is home. Em and E both lead back to it, and you'll hear the difference: E pulls home much harder than Em does. D turns up once, near the end.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-three-song"
+view = "front"
+text = "Eight bars in A minor, in the pattern."
+
+[[step]]
+kind = "try"
+exercise = "week-three-song"
+text = "Wait mode first, to learn the chords' order."
+
+[[step]]
+kind = "timed"
+exercise = "week-three-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-three-song"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's three weeks: five chords and the pattern that carries them. Next week, C and G, then an eighth chord, and your first riff.
+"""
+
+[[exercise]]
+id = "week-three-song"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0 | 5:0+4:2+3:2+2:1+1:0 w 0+2+3+1+0"
+check = { window = 120 }

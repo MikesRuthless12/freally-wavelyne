@@ -1,0 +1,105 @@
+day = 75
+title = "Checkpoint: reading the whole first position, and two voices"
+minutes = 30
+checkpoint = true
+gate = "study-in-e-minor"
+
+[[step]]
+kind = "read"
+text = """
+Seventy-five Days. Today is a checkpoint: a look back over everything since the Beginner section, in four parts and a performance. A melody on the bass strings with the sharps of E minor; a line at sight in three; six-eight with a thumb bass; a duet with the stage; and your Study in E Minor, whole.
+
+Take your time between the parts. Before each one, look: the time signature, the key signature, the first note. Then play it through without stopping.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-bass-line"
+text = "The bass strings, every note for the thumb: E minor, with F sharp and D sharp."
+
+[[step]]
+kind = "timed"
+exercise = "cp-sight"
+text = "A line you have never seen, in three: look for a few seconds, then play it in time."
+
+[[step]]
+kind = "timed"
+exercise = "cp-six-eight"
+text = "Six-eight with a thumb bass: a pinch on both big beats."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths before the next part."
+
+[[step]]
+kind = "review"
+item = "day-062/waltz-duet"
+text = "A duet: Waltz for Two. You play the melody, the stage plays the oom-pah-pah. Listen to your partner."
+
+[[step]]
+kind = "break"
+text = "A last short rest before the study. Shake out your hands and settle the guitar on your left thigh."
+
+[[step]]
+kind = "read"
+text = """
+The study: sixteen bars in three, in two voices. The first half dark and firm in E minor, with its rest in bar four; the second half opening into G major, growing to the tied F sharp, and fading home to the low Es.
+
+Look through it once more, then play it from start to finish without stopping.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "study-in-e-minor"
+view = "front"
+text = "Listen once, following the sheet."
+
+[[step]]
+kind = "perform"
+exercise = "study-in-e-minor"
+text = "Sixteen bars, two voices. Start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the checkpoint. Since the Beginner section you have learned every note of the first position, on all six strings, from the low E under three ledger lines to the G above the staff; the sharps and naturals, and the keys of G major, D major, A minor and E minor; three-time and six-eight, upbeats, rests and ties; melodies over a thumb bass that walks; dynamics that grow and fade; duets and a round with the stage; and playing from memory.
+
+Next comes a new sound for the right hand: **arpeggios**, a chord's notes played one after another with p, i, m and a, each finger keeping to its own string.
+"""
+
+[[exercise]]
+id = "cp-bass-line"
+tempo = 66
+meter = [4, 4]
+click = "all"
+key = "Em"
+right = "E2 q, F#2 q, G2 q, A2 q | B2 q, C3 q, B2 h | A2 q, G2 q, F#2 q, E2 q | B2 h, D#3 h | E3 q, D3 q, C3 q, B2 q | A2 q, C3 q, B2 q, A2 q | G2 q, B2 q, F#2 q, D#3 q | E3 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-sight"
+tempo = 72
+meter = [3, 4]
+click = "all"
+shift = -12
+read = { hand = "right", position = "G", bars = 4, lengths = ["q", "h", "h."], range = 8, seed = 77 }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-six-eight"
+tempo = 60
+meter = [6, 8]
+click = "all"
+key = "Am"
+right = "A2+E4 q, C4 e, A2+A3 q, C4 e | E2+B3 q, D4 e, E2+G#3 q, B3 e | A2+C4 q, E4 e, D3+F4 q, D4 e | E2+B3 q., A2+A3 q."
+check = { window = 100 }
+
+[[exercise]]
+id = "study-in-e-minor"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "Em"
+ladder = { from = 60, to = 80, step = 4 }
+right = "E2+G3 q, B3 q, E4 q | A2+C4 q, E4 q, A3 q | B2+B3 q, D#4 q, F#4 q | E2+E4 h, r q | E2+G4 q, F#4 q, E4 q | C3+E4 q, D4 q, C4 q | B2+F#4 q, E4 q, D#4 q | E2+E4 h. | G2+B3 q, D4 q, G4 q | D3+F#4 q, E4 q, D4 q | C3+E4 q, G4 q, E4 q | B2+D#4 h, F#4 q ~ | F#4 q, E4 q, D#4 q | E2+E4 q, B3 q, G3 q | B2+A3 q, F#3 q, D#3 q | E2+E3 h."
+check = { window = 100 }

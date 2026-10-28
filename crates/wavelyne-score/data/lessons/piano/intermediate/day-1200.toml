@@ -1,0 +1,57 @@
+day = 1200
+title = "Two against three"
+minutes = 30
+gate = "two-three"
+
+[[step]]
+kind = "review"
+item = "day-1199/ll912-lh"
+text = "The triplets of bars 9 to 12."
+
+[[step]]
+kind = "read"
+text = """
+Day 1200. In several bars of Last Light's middle the right hand plays two eighths while the left hand plays three triplets: **two notes against three**.
+
+The hands must not pull each other into line. The secret: they meet on every beat, and between beats each goes its own way. Say "**nice cup of tea**" — "nice" together, "cup" in the left hand, "of" in the right, "tea" in the left — and you have the pattern. Practise it on one key in each hand first.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-three"
+text = "Right hand two eighths a beat, left hand three triplets: both meet on every beat."
+
+[[step]]
+kind = "timed"
+exercise = "two-three"
+text = "In time. Keep both streams even."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "ll912"
+text = "Last Light bars 9 to 12, hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "ll912"
+text = "In time, from ♩ = 50."
+
+[[exercise]]
+id = "two-three"
+tempo = 56
+meter = [3, 4]
+rhythm = { key = "C5", pattern = "e e e e e e | e e e e e e", left = "t t t t t t t t t | t t t t t t t t t", left_key = "C3" }
+check = { window = 70 }
+
+[[exercise]]
+id = "ll912"
+tempo = 50
+meter = [3, 4]
+ladder = { from = 50, to = 58, step = 4 }
+right = "(Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2)"
+left = "C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t"
+check = { window = 70, balance = 10, pedal = "legato" }

@@ -1,0 +1,39 @@
+day = 70
+title = "Review: Lyric seven"
+minutes = 35
+review = true
+gate = "lyric-seven"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric seven is finished today: a verse–chorus song spoken to *you*. Play it from the top and listen to who's talking, and to whom.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-seven"
+tool = "lyrics"
+start = { style = "dance-pop", seed = 64, song = true }
+text = "Run the check over the whole lyric: the person in the Verse and in the Hook, the title, the fit and the stresses."
+targets = ["pov:verse:second", "pov:hook:second", "title:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = """
+Three questions for you to answer, in craft terms. Is the *you* the same person all the way through? Does Verse 2 move the conversation on? Does the Bridge say something the rest of the song couldn't?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric seven, draft*. Then make one rewrite: the place your answers pointed at."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Lyric seven*. One line: what the rewrite changed, and why."
+targets = ["words:12"]

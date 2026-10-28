@@ -1,0 +1,77 @@
+day = 79
+title = "Double strokes in sixteenths"
+minutes = 20
+gate = "doubles-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-078/doubles-eighths"
+text = "Warm up: double strokes in eighths."
+
+[[step]]
+kind = "read"
+text = """
+In sixteenths each hand plays a pair on every half beat: the right on “one e”, the left on “and a”. The movement is tiny now. Drop, bounce, drop, and the hand is already out of the way of the other one.
+
+First a bar of eighths and a bar of sixteenths, in turn. The sticking stays R R L L all the way.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-gears"
+view = "top"
+text = "A bar of eighths, a bar of sixteenths, the same pairs."
+
+[[step]]
+kind = "try"
+exercise = "doubles-gears"
+text = "In Wait mode, feeling the pairs close up."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-gears"
+text = "In time. The sixteenths start exactly on beat one."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and wiggle your fingers loose."
+
+[[step]]
+kind = "read"
+text = """
+Four bars of doubles in sixteenths. If your hand stiffens, stop, shake it out, and start again a rung lower on the ladder. Tension is the enemy of the bounce.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-sixteenths"
+text = "Four bars of double strokes in sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-sixteenths"
+text = "Faster as you pass, as long as the pairs stay even."
+
+[[step]]
+kind = "perform"
+exercise = "doubles-sixteenths"
+text = "One take, loose and even."
+
+[[exercise]]
+id = "doubles-gears"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx | x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx", sticking = "RR LL RR LL RRLL RRLL RRLL RRLL RR LL RR LL RRLL RRLL RRLL RRLL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "doubles-sixteenths"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 76, step = 4 }
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL" }
+check = { window = 80 }

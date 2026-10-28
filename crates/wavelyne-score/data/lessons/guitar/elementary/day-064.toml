@@ -1,0 +1,84 @@
+day = 64
+title = "Sus chords: colours on D"
+minutes = 20
+gate = "d-sus-pattern"
+
+[[step]]
+kind = "review"
+item = "day-063/week-nine-song"
+text = "Warm up with the syncopated song."
+
+[[step]]
+kind = "read"
+text = """
+A chord's **third** is the note that makes it major or minor. Replace it with the note just above and the chord is **sus4**; with the note just below, **sus2**. "Sus" is short for *suspended*: hanging, neither major nor minor, waiting to come back to the chord.
+
+On D, it's one finger. For **Dsus4**, put the **little finger** on the high E at fret 3, in place of the second finger at fret 2. For **Dsus2**, lift the second finger and let the high E ring open. The first and third fingers never move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-sus-quarters"
+view = "side"
+text = "D, Dsus4, D, Dsus2: only the high E's finger changes."
+
+[[step]]
+kind = "try"
+exercise = "d-sus-quarters"
+text = "Wait mode: the first and third fingers stay put."
+
+[[step]]
+kind = "timed"
+exercise = "d-sus-quarters"
+text = "In time. Listen to the chord lean away and come back."
+
+[[step]]
+kind = "break"
+text = "Shake out your fretting hand and stretch the little finger gently."
+
+[[step]]
+kind = "read"
+text = """
+Now inside the pattern. Down on one and two are D; the up-strums after them become Dsus4; and down-up on four bring back D. In the second bar, Dsus2 takes the middle. It is a ripple on top of the chord that a great many songs use, and it makes even a single chord sound like it's going somewhere.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-sus-pattern"
+view = "front"
+text = "D with its sus colours, in the pattern."
+
+[[step]]
+kind = "timed"
+exercise = "d-sus-pattern"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "d-sus-pattern"
+text = "One take: four bars of rippling D."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 64: sus2 and sus4 on D. Tomorrow, the same colours on A and E.
+"""
+
+[[exercise]]
+id = "d-sus-quarters"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:3 q 0+1+3+4, 4:0+3:2+2:3+1:3 q 0+1+3+4 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:0 q 0+1+3+0, 4:0+3:2+2:3+1:0 q 0+1+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:3 q 0+1+3+4, 4:0+3:2+2:3+1:3 q 0+1+3+4 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:0 q 0+1+3+0, 4:0+3:2+2:3+1:0 q 0+1+3+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "d-sus-pattern"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:3 q 0+1+3+4, 4:0+3:2+2:3+1:3 e 0+1+3+4, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:0 q 0+1+3+0, 4:0+3:2+2:3+1:0 e 0+1+3+0, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:3 q 0+1+3+4, 4:0+3:2+2:3+1:3 e 0+1+3+4, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:0 q 0+1+3+0, 4:0+3:2+2:3+1:0 e 0+1+3+0, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2"
+check = { window = 100 }

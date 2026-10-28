@@ -1,0 +1,153 @@
+day = 90
+title = "Checkpoint: the ride, the bell and the feet"
+minutes = 35
+checkpoint = true
+gate = "cp-final"
+
+[[step]]
+kind = "read"
+text = """
+Ninety Days. Today's checkpoint looks back over the last three weeks, in three parts. First the cymbals and the feet: the bell, four limbs, heel-down and heel-up, the cross-stick and the barks. Then the left foot on the "and"s, and the quiet implements, brushes and rods. Last, a song section with sticks.
+
+Each part is played twice in a row to pass. Rest between the parts and take each one calmly. A slip here and there is fine: the point is to see what's solid, and what wants another week.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-bell"
+reps = 2
+text = "The bow on the beats, the bell on the “and”s."
+
+[[step]]
+kind = "timed"
+exercise = "cp-four-limbs"
+reps = 2
+text = "Four limbs: the ride, the backbeat, the kick, and the left foot on every beat."
+
+[[step]]
+kind = "timed"
+exercise = "cp-heel"
+reps = 2
+text = "A verse with soft kicks, heel-down; a chorus with accented kicks, heel-up."
+
+[[step]]
+kind = "timed"
+exercise = "cp-quiet-loud"
+reps = 2
+text = "Two bars of cross-stick, two bars of barks."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the next part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-foot-ands"
+reps = 2
+text = "Four on the floor, the left foot alone on every “and”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-brushes"
+reps = 2
+text = "Brushes: tap with the right, sweep with the left, the feet soft underneath."
+
+[[step]]
+kind = "timed"
+exercise = "cp-rods"
+reps = 2
+text = "Rods: a cross-stick verse and a chorus on the ride."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Sticks down, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The final piece is a song section of eight bars and a landing, with the click on beat one only. Two bars of cross-stick verse with soft kicks; two bars of the full snare under the hats, with a bark at the end of bar three and a one-beat fill at the end of bar four. A crash opens bar five: two bars on the ride with the left foot on every beat. Then the big chorus on bow and bell, every kick heel-up, and a two-beat fill in bar eight into the final crash.
+
+Count the bar numbers all the way, and if anything slips, keep going and find the next 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-final"
+text = "Follow the sheet once, counting the bar numbers."
+
+[[step]]
+kind = "perform"
+exercise = "cp-final"
+text = "The song section: eight bars and the landing, one take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the checkpoint. Since Day 71 you've learned the ride's two voices, played time with all four limbs, chosen heel-down or heel-up for the sound you want, clicked the cross-stick, barked and splashed the hats, and played whole grooves with brushes and rods.
+
+Next come fills of every length around all the toms, both crashes, and the click stepping further back, bar by bar, until the time is all yours.
+"""
+
+[[exercise]]
+id = "cp-bell"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, ride = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", bell = ".x.x.x.x .x.x.x.x .x.x.x.x .x.x.x.x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...x.x. x...x... x.x.x.x." }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-four-limbs"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, ride = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...xx.. x...x... x...xx..", pedalhat = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x." }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-heel"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, ride = "xxxxxxxx xxxxxxxx .xxxxxxx xxxxxxxx", crash = "........ ........ x....... ........", snare = "..x...x. ..x...x. ..X...X. ..X...X.", kick = "g...g.g. g...g.g. X...X.X. X...X.X." }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-quiet-loud"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxx.xxx. xxx.xxx.", openhat = "........ ........ ...X...X ...X...X", crossstick = "..x...x. ..x...x. ........ ........", snare = "........ ........ ..x...x. ..x...x.", kick = "g...g... g...g.g. x...x... x...x.x." }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-foot-ands"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, ride = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", pedalhat = ".x.x.x.x .x.x.x.x .x.x.x.x .x.x.x.x" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-brushes"
+tempo = 108
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, snare = "x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x", pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g..", sticking = "RLRRLR RLRRLR RLRRLR RLRRLR", implement = "brushes" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-rods"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx ........ ........", crossstick = "..x...x. ..x...x. ........ ........", crash = "........ ........ x....... ........", ride = "........ ........ .xxxxxxx xxxxxxxx", snare = "........ ........ ..x...x. ..x...x.", kick = "x...x... x...x.x. x...x... x...x.x.", implement = "rods" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-final"
+tempo = 88
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x.x. | x.x.x.x.x.x.x... | x.x.x.x.x.x..... | ................ | ................ | ................ | ................ | ................", openhat = "................ | ................ | ..............X. | ................ | ................ | ................ | ................ | ................ | ................", crossstick = "....x.......x... | ....x.......x... | ................ | ................ | ................ | ................ | ................ | ................ | ................", snare = "................ | ................ | ....x.......x... | ....x.......xxxx | ....x.......x... | ....x.......x... | ....X.......X... | ....X...xxxx.... | ................", tom1 = "................ | ................ | ................ | ................ | ................ | ................ | ................ | ............xx.. | ................", tom3 = "................ | ................ | ................ | ................ | ................ | ................ | ................ | ..............xx | ................", crash = "................ | ................ | ................ | ................ | x............... | ................ | ................ | ................ | x...............", ride = "................ | ................ | ................ | ................ | ..x.x.x.x.x.x.x. | x.x.x.x.x.x.x.x. | x.x...x.x.x...x. | x.x...x......... | ................", bell = "................ | ................ | ................ | ................ | ................ | ................ | ....x.......x... | ....x........... | ................", pedalhat = "................ | ................ | ................ | ................ | x...x...x...x... | x...x...x...x... | ................ | ................ | ................", kick = "g.......g....... | g.......g.g..... | x.......x....... | x.......x.x..... | x.......x....... | x.......x.x..... | X.......X.X..... | X.......X....... | X...............", sticking = "----------  ----------  ----------  -------RLRL  ----------  ----------  ----------  -----RLRLRLRL  -" }
+check = { window = 80, accents = "written" }

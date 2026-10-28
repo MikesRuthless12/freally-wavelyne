@@ -1,0 +1,40 @@
+day = 10
+title = "When the beat comes first"
+minutes = 25
+gate = "drums-first"
+
+[[step]]
+kind = "read"
+text = """
+The most important part is not always the melody. In a boom-bap beat the drums are the heart of the record: a hard snare, a solid kick, everything else built around them. Many mixers of beat-led music start their balance from the drums, then fit the bass to the kick, then bring the music in on top.
+
+Today the Check asks for the drums to be at least 1 LU louder than every other strip. If, once you hear it, you decide the melody should lead after all, that is a real decision: mark the target intended and say why in your notebook.
+"""
+
+[[step]]
+kind = "make"
+id = "drums-first"
+tool = "mixer"
+text = "Pull every fader down. Bring up the drums first, then the bass until it locks with the kick, then the chords, melody and counter, keeping the print at −6 dBFS or under."
+start = { style = "boom-bap", seed = 10, bars = 8 }
+targets = ["lead:drums:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "melody-check"
+tool = "mixer"
+text = "Listen only to the melody for two loops: can you follow every note of it over the drums? If not, raise it a little while the drums still lead."
+minutes = 2
+start = { style = "boom-bap", seed = 10, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "beat-note"
+tool = "notebook"
+text = "Two lines: how building from the drums felt different from building from the melody, and which part you would start from next time in a loop like this."
+targets = ["items:2"]

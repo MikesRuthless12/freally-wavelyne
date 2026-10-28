@@ -21,10 +21,10 @@ use std::time::Instant;
 use wavelyne_dsp::secretarium;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
-use wavelyne_factory as _;
-use wavelyne_synth as _;
+use freally_library as _;
 use serde as _;
 use serde_json as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 

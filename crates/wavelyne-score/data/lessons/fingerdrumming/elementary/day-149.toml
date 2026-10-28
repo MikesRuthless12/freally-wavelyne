@@ -1,0 +1,132 @@
+day = 149
+title = "Getting ready: the fill and the long take"
+minutes = 30
+gate = "prep-sixteen"
+
+[[step]]
+kind = "read"
+text = """
+Today the rudiment fill and the long take. The fill is the **paradiddle**, right-left-right-right, left-right-left-left, spread round the kit: the right hand moving down the toms while the left stays on the snare, with an accent on the first note of each group.
+
+Today the hands are written for you, under the notes on the sheet: R for right, L for left. Follow them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-fill"
+view = "top"
+slow = true
+text = "Slowly: the right hand walks down the toms, the left stays home."
+
+[[step]]
+kind = "try"
+exercise = "paradiddle-fill"
+text = "Wait mode: follow the hands as they're written."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-fill"
+text = "In time, the click on two and four. Accents on each group's first note."
+
+[[step]]
+kind = "read"
+text = """
+Now the fill in its place: three bars of groove, a crash on the first, then the paradiddle, then the crash to land. The hands for the groove are up to you; the fill keeps its own.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-phrase"
+text = "The click on one. Move from the groove into the paradiddle without a bump."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the long take."
+
+[[step]]
+kind = "read"
+text = """
+The long take: sixteen bars with no click after the count-in, shaped like a song section. Eight bars of verse, with a small fill at bar four and the fill growing down the toms at bar eight; then eight bars of chorus with the open hats, a small fill at bar twelve, and the chorus fill into the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prep-sixteen"
+view = "top"
+text = "Watch it once through, counting in eights."
+
+[[step]]
+kind = "timed"
+exercise = "prep-sixteen"
+reps = 2
+text = "No click after the count-in, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "prep-sixteen"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Everything is ready. Tomorrow is the checkpoint at the end of the Elementary section. Rest your hands tonight.
+"""
+
+[[exercise]]
+id = "paradiddle-fill"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = ".... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+snare = ".x.. X.xx .x.. X.xx | .... .... .... .... | .x.. X.xx .x.. X.xx | .... .... .... ...."
+tom1  = "X.xx .... .... .... | .... .... .... .... | X.xx .... .... .... | .... .... .... ...."
+tom2  = ".... .x.. .... .... | .... .... .... .... | .... .x.. .... .... | .... .... .... ...."
+tom3  = ".... .... X.xx .... | .... .... .... .... | .... .... X.xx .... | .... .... .... ...."
+floor = ".... .... .... .x.. | .... .... .... .... | .... .... .... .x.. | .... .... .... ...."
+crash = ".... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+sticking = "RLRR LRLL RLRR LRLL -- RLRR LRLL RLRR LRLL --"
+
+[[exercise]]
+id = "paradiddle-phrase"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .x.. X.xx .x.. X.xx | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | X.xx .... .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .x.. .... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... X.xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .x.. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+sticking = "------------- ------------- ------------- RLRR LRLL RLRR LRLL --"
+
+[[exercise]]
+id = "prep-sixteen"
+tempo = 100
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 92, to = 100, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick    = "x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | .... .... .... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... .... | x... .... .... ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | gggg .... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... .... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ...."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... XXXX | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

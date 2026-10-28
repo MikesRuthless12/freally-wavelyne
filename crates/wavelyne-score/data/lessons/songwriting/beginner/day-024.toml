@@ -1,0 +1,54 @@
+day = 24
+title = "The motif"
+minutes = 30
+gate = "motif"
+
+[[step]]
+kind = "make"
+id = "figures"
+tool = "song"
+text = "Loop song 2's Hook and play three-note figures over it, one after another, until one sticks in your head."
+minutes = 4
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A **motif** is a short musical figure — two to five notes with a rhythm of their own — that a melody is built from. Repeat it and it becomes the thing the listener holds on to.
+
+The simplest development is exact repetition: say it, say it again. A chorus built on one motif heard four times, with only its end changing, can be learned in a single hearing. The rhythm is the motif's fingerprint; as long as the rhythm stays, the ear knows it's the same idea even when the notes move.
+"""
+
+[[step]]
+kind = "make"
+id = "motif"
+tool = "lyrics"
+text = "Rebuild song 2's chorus melody from one motif: play it in the first phrase, repeat it exactly in the third, and use it in the second and fourth with only the last note changed. Keep the words fitting."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:hookStrength", "phrases:hook:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and breathe slowly for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now move it without losing it. Keep the motif's rhythm exactly, and start its third statement higher. The ear hears the same idea, climbing — that's tension building inside one chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "motif-2"
+tool = "lyrics"
+text = "Keep the rhythm and raise the third statement so it climbs, with the chorus's highest note still the song's highest."
+targets = ["grade:hookStrength", "peak:hook"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – motif'. One line: describe your motif in words — its rhythm and its shape."
+targets = ["items:1"]

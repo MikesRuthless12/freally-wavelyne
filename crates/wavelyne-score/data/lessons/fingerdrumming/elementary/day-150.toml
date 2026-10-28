@@ -1,0 +1,143 @@
+day = 150
+title = "Checkpoint: the end of the Elementary section"
+minutes = 40
+checkpoint = true
+gate = "cp-sixteen"
+
+[[step]]
+kind = "read"
+text = """
+A hundred and fifty Days. Today is the Elementary section's checkpoint, in four parts: a linear groove; a style groove; a rudiment fill; and a sixteen-bar performance with no click after the count-in.
+
+The click is only in the count-in for most of today. That's the point: the time lives in your hands now. Rest between the parts, and take each one calmly.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-linear"
+reps = 2
+text = "The linear groove: eight bars, ghost notes, the linear fill twice. Count-in only."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out."
+
+[[step]]
+kind = "timed"
+exercise = "cp-two-step"
+reps = 2
+text = "Drum & bass, counted in half. Count-in only."
+
+[[step]]
+kind = "break"
+text = "A short rest. Roll your shoulders back a few times."
+
+[[step]]
+kind = "timed"
+exercise = "cp-fill"
+reps = 2
+text = "The paradiddle round the kit after three bars of groove. The hands are written for you."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The last part is sixteen bars, with no click after the count-in. The first eight are on the hats, with accents on the beat and ghost notes on the snare, a small fill at bar four and the fill growing down the toms at bar eight. Then a crash and eight bars of chorus on the ride, a small fill at bar twelve, and a whole bar of fill round the toms into the final crash.
+
+Count in eights, check the tempo at each crash, and keep the groove going whatever happens.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-sixteen"
+text = "Count-in only. Steady first, then centred."
+
+[[step]]
+kind = "perform"
+exercise = "cp-sixteen"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the Elementary section. Think back to Day 1: one finger, one pad, a kick on every click. Since then you've added the snare and the hats, both hands and then every finger, accents and ghost notes, fills and rudiments, swing and triplets, linear grooves and grooves from around the world, phrases and whole songs. And the click has stepped back, stage by stage, until today it was gone.
+
+What carries on from here is listening. Keep reading the summary after a take, keep taking the click away, and keep playing along with the music you love. A steady groove is the most useful thing a drummer owns, and now it's yours.
+"""
+
+[[exercise]]
+id = "cp-linear"
+tempo = 88
+meter = [4, 4]
+click = "first"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "cp-two-step"
+tempo = 85
+meter = [4, 4]
+click = "first"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.."
+snare = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "cp-fill"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .x.. X.xx .x.. X.xx | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | X.xx .... .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .x.. .... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... X.xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .x.. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+sticking = "------------- ------------- ------------- RLRR LRLL RLRR LRLL --"
+
+[[exercise]]
+id = "cp-sixteen"
+tempo = 96
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | x... .... x.x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | .... .... .... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... x... .... xxxx | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | gggg .... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+hat   = "..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | x.x. x.x. x.x. .... | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... XXXX | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

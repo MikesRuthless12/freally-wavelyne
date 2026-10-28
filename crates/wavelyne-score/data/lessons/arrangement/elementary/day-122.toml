@@ -1,0 +1,54 @@
+day = 122
+title = "Chopped answers"
+minutes = 25
+gate = "chops"
+
+[[step]]
+kind = "read"
+text = """
+Garage hooks are often made from **chops**: a word or a single syllable cut short and repeated, stuttering in the gaps. Here the counter plays the chops: short notes, two or three at a time, answering the melody whenever it rests.
+
+It's call and response again, but clipped and rhythmic, more drum than tune.
+"""
+
+[[step]]
+kind = "make"
+id = "gaps"
+tool = "song"
+text = "Carry on with your garage track. Solo the Melody in the first hook and note where its gaps fall."
+start = { style = "uk-garage", seed = 120, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "chops"
+tool = "song"
+text = "Make the hook's Counter unique and redraw it as short stabs, two or three notes at a time, only in the melody's gaps; verse 1 stays without them. Check wants more parts in the first hook than in verse 1."
+minutes = 10
+targets = ["more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists."
+
+[[step]]
+kind = "read"
+text = """
+Chops sit best off the beat, on the "and" between beats, where the drums leave room. Try moving a few stabs half a beat later. And let one stab repeat the melody's last note, as if the track were echoing the singer.
+"""
+
+[[step]]
+kind = "make"
+id = "offbeat"
+tool = "song"
+text = "Move some stabs onto the offbeats and let one repeat the melody's last note; play the hook after each change."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Chops'. One line: where in the hook do the chops answer the melody?"
+targets = ["items:1"]

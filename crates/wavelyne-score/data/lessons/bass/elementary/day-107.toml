@@ -1,0 +1,58 @@
+day = 107
+title = "Reggae: the steppers line"
+minutes = 25
+gate = "steppers-line"
+
+[[step]]
+kind = "review"
+item = "day-106/sixties-soul-line"
+text = "Warm up: the sixties soul line."
+
+[[step]]
+kind = "read"
+text = """
+On Day 50 you played reggae's one drop, with its empty beat one. Another reggae feel, the **steppers**, has the kick drum on every beat, and the bass rides on top of it with a busier, rolling line: the root, a rest, then a run of eighths around the chord's notes.
+
+Today in **E minor**, in the seventh position: **Em, Am, Em, Bm**. Keep the tone deep and round, plucking over the end of the neck, and keep every rest truly empty.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "steppers-line"
+view = "front"
+text = "The steppers line through Em, Am, Em and Bm."
+
+[[step]]
+kind = "try"
+exercise = "steppers-line"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and sway to a slow count of four, stepping on every beat."
+
+[[step]]
+kind = "timed"
+exercise = "steppers-line"
+text = "In time, a little faster each time you pass, but always relaxed."
+
+[[step]]
+kind = "perform"
+exercise = "steppers-line"
+text = "One take, deep and rolling."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 107: the steppers. Tomorrow, country's train beat and its walks.
+"""
+
+[[exercise]]
+id = "steppers-line"
+tempo = 76
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 70, to = 90, step = 2 }
+bass = "3:7 q, r e, 3:7 e, 2:9 e, 3:7 e, 1:7 e, 2:9 e | 4:5 q, r e, 4:5 e, 3:7 e, 4:5 e, 2:5 e, 3:7 e | 3:7 q, r e, 3:7 e, 2:9 e, 3:7 e, 1:7 e, 2:9 e | 4:7 q, r e, 4:7 e, 3:9 e, 4:7 e, 2:7 e, 3:9 e | 3:7 q, r e, 3:7 e, 2:9 e, 3:7 e, 1:7 e, 2:9 e | 4:5 q, r e, 4:5 e, 3:7 e, 4:5 e, 2:5 e, 3:7 e | 3:7 q, r e, 3:7 e, 2:9 e, 3:7 e, 1:7 e, 2:9 e | 4:7 q, r e, 4:7 e, 3:9 e, 4:7 e, 2:7 e, 3:9 e | 3:7 w"
+check = { window = 90 }

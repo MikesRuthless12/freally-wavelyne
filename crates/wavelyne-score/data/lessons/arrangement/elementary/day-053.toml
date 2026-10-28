@@ -1,0 +1,54 @@
+day = 53
+title = "The breakdown chorus"
+minutes = 30
+gate = "breakdown-chorus"
+
+[[step]]
+kind = "read"
+text = """
+Take the bass out and the floor drops away. It's one of the biggest changes an arrangement can make, bigger than losing almost any other part, because the low end is what the body feels.
+
+R&B and pop often use this at the end of a song: the **breakdown chorus**. The last hook comes round with only the voice, the chords and perhaps the counter. Then the hook plays again, and the bass and drums crash back in. The listener hears the hook twice: once close and quiet, once at full size.
+"""
+
+[[step]]
+kind = "make"
+id = "last"
+tool = "song"
+text = "Carry on with your R&B song. Play from the bridge to the end and find the last hook."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "breakdown-chorus"
+tool = "song"
+text = "Duplicate the last hook; in the first of the two, switch off the Bass and the Drums, keeping the melody, chords and counter, and leave the second full. Check looks for a part sitting out between two sections it plays in, and three hooks or more."
+minutes = 10
+targets = ["drop-out", "grade:hookReturns"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you listen back."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the last two hooks. The quiet one should feel like a held breath, and the return like a release. If the quiet hook sags, give it one small thing to hold it up: the counter an octave higher, or a soft hat pattern on a unique Drums clip.
+"""
+
+[[step]]
+kind = "make"
+id = "hold-up"
+tool = "song"
+text = "Decide whether the quiet hook needs one small thing to hold it up, and try it."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Breakdown chorus'. One line: what do you notice first when the bass comes back?"
+targets = ["items:1"]

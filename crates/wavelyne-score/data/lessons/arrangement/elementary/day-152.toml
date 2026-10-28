@@ -1,0 +1,38 @@
+day = 152
+title = "Final project: the edges and the joins"
+minutes = 25
+gate = "joins"
+
+[[step]]
+kind = "read"
+text = """
+Today the edges and the joins. The edges are the intro and the ending, chosen for your genre: an instrumental hook, the groove alone or a cold start; a fade, a cold stop, a tag or a ride-out. The joins are every boundary in between, each with its own small device: a fill, a drop-out, a pickup, a part's return.
+"""
+
+[[step]]
+kind = "make"
+id = "edges"
+tool = "song"
+text = "Carry on with your final song: give it the intro and the ending your genre suggests. Check wants an intro of eight bars or fewer and an outro (a tag counts); if you end cold on the last hook, mark the outro check intended."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 8
+targets = ["intro:8", "has:outro"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "make"
+id = "joins"
+tool = "song"
+text = "Walk the timeline boundary by boundary and give each one a device of its own. Check wants every section a multiple of four bars, and a part that sits out between two sections it plays in."
+minutes = 10
+targets = ["fours", "drop-out"]
+
+[[step]]
+kind = "make"
+id = "list"
+tool = "notebook"
+text = "List five of the boundaries, one per line, with the device each one uses, such as 'Verse 2 into Hook — two-beat drop-out'."
+targets = ["items:5"]

@@ -1,0 +1,52 @@
+day = 69
+title = "Three keys in a row"
+minutes = 25
+gate = "three-keys"
+
+[[step]]
+kind = "review"
+item = "day-068/f-waltz"
+text = "Warm up: the waltz in F."
+
+[[step]]
+kind = "read"
+text = """
+Today you change key without stopping: I–IV–V7–I in C, then in G, then in F. The shapes stay the same; only the place moves. Before each new key, look ahead to where the little finger goes.
+
+Then a lead sheet in G: the tune and its chord symbols. G, C and D7 — your left hand knows them now.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-keys"
+text = "C, then G, then F."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "g-lead"
+text = "A lead sheet in G: read the symbols, play each chord on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "three-keys"
+text = "The three keys, in time."
+
+[[exercise]]
+id = "three-keys"
+tempo = 72
+meter = [4, 4]
+left = "C3+E3+G3 w 5+3+1 | C3+F3+A3 w 5+2+1 | B2+F3+G3 w 5+2+1 | C3+E3+G3 w 5+3+1 | G2+B2+D3 w 5+3+1 | G2+C3+E3 w 5+2+1 | F#2+C3+D3 w 5+2+1 | G2+B2+D3 w 5+3+1 | F3+A3+C4 w 5+3+1 | F3+Bb3+D4 w 5+2+1 | E3+Bb3+C4 w 5+2+1 | F3+A3+C4 w 5+3+1"
+check = { spread = 40, held = 0.8 }
+
+[[exercise]]
+id = "g-lead"
+tempo = 60
+meter = [4, 4]
+lead = true
+right = "D5 q 5, C5 q 4, B4 h 3 | C5 q 4, B4 q 3, A4 h 2 | A4 q 2, B4 q 3, C5 q 4, D5 q 5 | B4 w 3 | G4 q 1, B4 q 3, D5 h 5 | C5 q 4, G4 q 1, C5 h 4 | D5 q 5, C5 q 4, A4 h 2 | G4 w 1"
+chords = { key = "G", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "blocked" }
+check = { window = 120, spread = 60 }

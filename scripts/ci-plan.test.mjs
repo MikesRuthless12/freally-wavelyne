@@ -23,9 +23,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import {
+  DENY_ON_WINDOWS,
   PLAYWRIGHT_BY_DEFAULT,
   PLAYWRIGHT_GATES,
   PLAYWRIGHT_JSON,
+  containerSkip,
   flakyFrom,
   needsBrowser,
   onlyFrom,
@@ -138,5 +140,52 @@ describe('flakyFrom — the count a green Playwright run hides', () => {
     // a runner reading another reports "unknown" for ever and looks cautious.
     const config = readFileSync(join(ROOT, 'playwright.config.ts'), 'utf8');
     expect(config).toContain(`outputFile: '${PLAYWRIGHT_JSON}'`);
+  });
+});
+
+/**
+ * ⛔⛔ **`cargo deny` runs on the Windows leg and says SKIP in the container.**
+ * ▶ 2026-10-28: the bans, licences and sources joined every run, and
+ * `ci:linux`'s image has no `cargo-deny`, so the container would go red on a
+ * tool it was never given. ⚠ Sound only while `deny.toml` checks every target
+ * from one machine, so that premise is held here too.
+ */
+describe('containerSkip — what ci:linux leaves to the Windows leg', () => {
+  const marked = { id: 'cargo-deny', notInTheContainer: DENY_ON_WINDOWS };
+
+  it('⛔ skips a marked gate inside the container, with its reason', () => {
+    expect(containerSkip(marked, { WAVELYNE_CI_LEG: 'container' })).toBe(DENY_ON_WINDOWS);
+  });
+
+  it('runs it on ci:local, and runs an unmarked gate everywhere', () => {
+    expect(containerSkip(marked, {})).toBeUndefined();
+    expect(containerSkip({ id: 'clippy' }, { WAVELYNE_CI_LEG: 'container' })).toBeUndefined();
+  });
+
+  it('⛔⛔ marks both cargo deny gates in ci-local.mjs, and the runner asks', () => {
+    // ⚠ Text, not import — `ci-local.mjs` runs CI at import time.
+    const runner = readFileSync(join(ROOT, 'scripts', 'ci-local.mjs'), 'utf8');
+    for (const id of ['cargo-deny', 'advisories']) {
+      const block = new RegExp(`id: '${id}',[^}]*\\}`).exec(runner)?.[0] ?? '';
+      expect(block, `${id} is not a gate`).toContain("command: 'cargo'");
+      expect(block, `${id} runs in a container with no cargo-deny`).toContain(
+        'notInTheContainer: DENY_ON_WINDOWS',
+      );
+    }
+    expect(runner).toContain('containerSkip(gate, process.env)');
+  });
+
+  it("⛔ holds the premise: deny.toml's graph names every target, Linux's included", () => {
+    const deny = readFileSync(join(ROOT, 'deny.toml'), 'utf8');
+    const graph = /^\[graph\]\n([\s\S]*?)^\[/m.exec(deny)?.[1] ?? '';
+    const targets = /^targets = \[([\s\S]*?)\]/m.exec(graph)?.[1] ?? '';
+    for (const target of [
+      'x86_64-pc-windows-msvc',
+      'x86_64-apple-darwin',
+      'aarch64-apple-darwin',
+      'x86_64-unknown-linux-gnu',
+    ]) {
+      expect(targets, `deny.toml's [graph] no longer checks ${target}`).toContain(`"${target}"`);
+    }
   });
 });

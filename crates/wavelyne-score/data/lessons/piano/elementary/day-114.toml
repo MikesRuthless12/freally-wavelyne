@@ -1,0 +1,65 @@
+day = 114
+title = "The A minor arpeggio"
+minutes = 25
+gate = "arp-am-rh"
+
+[[step]]
+kind = "review"
+item = "day-113/arp-g-lh"
+text = "Warm up: the G arpeggio, left hand."
+
+[[step]]
+kind = "read"
+text = """
+**A minor**: A, C, E, A. The same fingers — 1–2–3–5 in the right hand, 5–4–2–1 in the left. In a minor arpeggio the small third comes first (A to C), then the big one (C to E): the reverse of major. That's what makes it sound minor.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arp-am-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "arp-am-rh"
+text = "A minor arpeggio, right hand."
+
+[[step]]
+kind = "try"
+exercise = "arp-am-lh"
+text = "Left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "major-or-minor-arp"
+text = "Ears: C major's arpeggio, then A minor's. Listen to the first step in each."
+
+[[step]]
+kind = "timed"
+exercise = "arp-am-rh"
+text = "Right hand on the ladder."
+
+[[exercise]]
+id = "arp-am-rh"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "A", mode = "minor", octaves = 1, hand = "right", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-am-lh"
+tempo = 60
+arpeggio = { key = "A", mode = "minor", octaves = 1, hand = "left", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "major-or-minor-arp"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, E4 q 2, G4 q 3, C5 q 5 | r w | A4 q 1, C5 q 2, E5 q 3, A5 q 5 | r w"
+check = { window = 100 }

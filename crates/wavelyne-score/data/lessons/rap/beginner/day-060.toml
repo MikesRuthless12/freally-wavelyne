@@ -1,0 +1,64 @@
+day = 60
+title = "Checkpoint: three rap songs"
+minutes = 30
+checkpoint = true
+gate = "song-three-check"
+
+[[step]]
+kind = "read"
+text = """
+This is the end of the Beginner section of Rap & Flow, and its checkpoint is a **portfolio review**: your three songs, checked one by one, then a self-check in your own words.
+
+Each song should be complete: an intro, two sixteen-bar verses, a hook that carries the title and comes round, every bar of words tapped so it fits. Open each song in turn and press Check. If something is off, fix it now, or mark it intended if you made it that way on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "song-one-check"
+tool = "flow"
+text = "Open Song 1 and press Check."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "song-two-check"
+tool = "flow"
+text = "Open Song 2 and press Check."
+start = { style = "trap", seed = 3, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "song-three-check"
+tool = "flow"
+text = "Open Song 3 and press Check."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths before the self-check."
+
+[[step]]
+kind = "read"
+text = """
+The self-check describes what you can now do; it is not a mark. Answer each question with a line about where in your songs it shows, or where it does not yet.
+
+Can you count the bars of a beat and say where a section starts? Can you write a sixteen-bar verse whose rhymes land where you choose: on four, inside the bar, or off the beat? Can you write two- and three-syllable rhymes? Can you change a flow's gear, and leave space, on purpose? Can you tap a whole verse in one take and read its pocket?
+"""
+
+[[step]]
+kind = "make"
+id = "self-check"
+tool = "notebook"
+text = "Answer the five questions, a line each, pointing to a bar in one of your songs wherever you can."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Three songs in three styles: six verses, ninety-six bars of verse, three hooks, and every version you saved along the way. That is a body of work.
+
+The Elementary section starts tomorrow: punchlines built from setup and payoff, wordplay, verses that tell stories, beats in many styles and tempos, and the first steps of a concept song.
+"""

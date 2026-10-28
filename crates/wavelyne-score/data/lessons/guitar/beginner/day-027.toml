@@ -1,0 +1,92 @@
+day = 27
+title = "Riff and chords: a whole piece"
+minutes = 25
+gate = "song-form"
+
+[[step]]
+kind = "review"
+item = "day-026/c-f-bars"
+text = "Warm up: C to F, the first finger staying on the B string."
+
+[[step]]
+kind = "read"
+text = """
+A new riff, this time in G, on the three thick strings: **G** at the low E's fret 3 (third finger), the open **A**, **B** at the A string's fret 2 (second finger), the open **D**, and **E** at the D string's fret 2 (second finger).
+
+Its two bars start the same way and end differently: the first falls back to E on the low string, the second climbs to the E on the D string, ready to go round again. Pick it as you did the last riff: down on the beat, up on the "and", following the stage's pick.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-riff"
+view = "front"
+text = "The riff in G, twice round."
+
+[[step]]
+kind = "try"
+exercise = "g-riff"
+text = "Wait mode: learn where each note sits."
+
+[[step]]
+kind = "timed"
+exercise = "g-riff"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, roll your shoulders, and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a whole piece, in the shape songs have. The riff opens it, as an **intro**. Then a **verse**: Em, C, G, D, in the pattern. Then a **chorus**: G, D, Em, C — the I–V–vi–IV loop. Then the riff once more, and a last G that rings.
+
+The hard moments are the joins: from the riff's last note to the first Em, and from the chorus's C back into the riff. Look at them before you play, and take them slowly in Wait mode.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "song-form"
+view = "front"
+text = "Intro, verse, chorus, and the riff to end."
+
+[[step]]
+kind = "try"
+exercise = "song-form"
+text = "Wait mode first, with extra care at the joins."
+
+[[step]]
+kind = "timed"
+exercise = "song-form"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "song-form"
+text = "One take, start to finish: a whole piece."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 27: a riff and chords together, in the shape of a song. Tomorrow is the week's review.
+"""
+
+[[exercise]]
+id = "g-riff"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "6:3 e 3, 6:3 e 3, 5:0 e, 5:2 e 2, 6:3 q 3, 6:0 q | 6:3 e 3, 6:3 e 3, 5:0 e, 5:2 e 2, 4:0 q, 4:2 q 2 | 6:3 e 3, 6:3 e 3, 5:0 e, 5:2 e 2, 6:3 q 3, 6:0 q | 6:3 e 3, 6:3 e 3, 5:0 e, 5:2 e 2, 4:0 q, 4:2 q 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "song-form"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 68, step = 4 }
+tab = "6:3 e 3, 6:3 e 3, 5:0 e, 5:2 e 2, 6:3 q 3, 6:0 q | 6:3 e 3, 6:3 e 3, 5:0 e, 5:2 e 2, 4:0 q, 4:2 q 2 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3 e 3, 6:3 e 3, 5:0 e, 5:2 e 2, 6:3 q 3, 6:0 q | 6:3+5:2+4:0+3:0+2:0+1:3 w 2+1+0+0+0+3"
+check = { window = 120 }

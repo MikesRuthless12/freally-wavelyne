@@ -1,0 +1,49 @@
+day = 100
+title = "Wider tunes"
+minutes = 25
+gate = "tune-wide"
+
+[[step]]
+kind = "review"
+item = "day-099/clap-sixteenth-mix"
+text = "Warm up: sixteenths in twos."
+
+[[step]]
+kind = "read"
+text = """
+Day 100. Tunes now reach seven notes from home: C all the way up to B. That B is the **leading note**. It sits just one key below the next C and leans towards it, so a tune that touches B sounds as if it is reaching for something.
+
+With seven notes the hand can't stay in one place. Let it move with the tune, and trust your ear to tell you how far each leap went — you know every interval now.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-wide"
+memory = true
+text = "Listen to a few wide tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-wide"
+text = "Play each tune back, eighths and all. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and enjoy a hundred Days of listening for a moment."
+
+[[step]]
+kind = "ask"
+exercise = "chord-four-inv-c"
+text = "Every triad in every position, on a lit bass note."
+
+[[exercise]]
+id = "tune-wide"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1001, count = 5, bars = 2, span = 7, lengths = ["q", "e", "h"] }
+
+[[exercise]]
+id = "chord-four-inv-c"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1002, count = 6, qualities = ["major", "minor", "diminished", "augmented"], inversions = true, range = ["G3", "C6"] }

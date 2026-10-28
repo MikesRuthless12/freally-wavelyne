@@ -1,0 +1,56 @@
+day = 46
+title = "Half-time in the bridge"
+minutes = 30
+gate = "half"
+
+[[step]]
+kind = "read"
+text = """
+Most R&B and pop grooves put the snare on beats two and four. Move it so it hits only on beat three, and something strange happens: the same tempo feels half as fast. This is a **half-time** feel. The pulse slows, the space opens up, and the section seems to stretch.
+
+A bridge is a good home for it. The song steps sideways for a moment, then the hook comes back at full speed and feels quicker than ever.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-look"
+tool = "song"
+text = "Carry on with your R&B song. Play the bridge and look at what plays in it; if your song has no bridge, insert an 8-bar one before the last hook and paste the hook's Drums clip in."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 4
+targets = ["has:bridge"]
+
+[[step]]
+kind = "make"
+id = "half"
+tool = "song"
+text = "Make the bridge's Drums unique and move its snare so it hits on beat three only, keeping the kick sparse; then paste the hook's Chords in, make them unique and lengthen them into long held chords. Check looks for a bridge, with the first hook above it in energy."
+minutes = 12
+targets = ["has:bridge", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms out wide."
+
+[[step]]
+kind = "read"
+text = """
+Play from the second hook through the bridge into the last hook. The half-time bridge should feel like a slow breath; the hook should feel like the song picking up its feet again.
+
+If the bridge drags, give it a few more hats in eighths. The snare stays on three, so the feel stays half-time, but the hats keep the motion going.
+"""
+
+[[step]]
+kind = "make"
+id = "hats"
+tool = "song"
+text = "Listen to the bridge once with sparse hats and once with eighths, and keep the one that moves the way your plan says."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Half-time bridge'. One line: what does the last hook feel like after it?"
+targets = ["items:1"]

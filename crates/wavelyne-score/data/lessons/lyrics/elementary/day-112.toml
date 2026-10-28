@@ -1,0 +1,46 @@
+day = 112
+title = "Review: Lyric twelve"
+minutes = 35
+review = true
+gate = "lyric-twelve"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric twelve gets finished: an AABA song in close third person, a narrator who stands at the character's shoulder, turns to speak to her in the Bridge, and pulls far back at the end, holding one fact until the last A.
+
+Play it once from the top before you change a word.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-twelve"
+tool = "lyrics"
+minutes = 15
+start = { style = "jazz", seed = 107, song = true }
+text = "Open Lyric twelve and run the check over the whole song: Verse, Verse, Bridge, Verse, the title in each A, the As in the third person."
+targets = ["form:aaba", "grade:refrain", "pov:verse:third", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Walk somewhere you can see a long way, even if it's only down a corridor."
+
+[[step]]
+kind = "read"
+text = """
+Ask yourself three things. Could a listener say how near the narrator stands in each section? Is the Bridge's turn to *you* clear from its first words? When the held-back fact arrives, do the first two As change in the memory?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version, *Lyric twelve, before*. Make one rewrite at the place your answers pointed to."
+targets = ["fits", "cliches:1"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the song as *Lyric twelve*. One line: the change you made today and the question it answered."
+targets = ["words:12"]

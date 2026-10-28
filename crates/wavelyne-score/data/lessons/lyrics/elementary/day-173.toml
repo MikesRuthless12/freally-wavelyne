@@ -1,0 +1,46 @@
+day = 173
+title = "Rests are punctuation"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a library returns trolley. The spines facing every way, the date stamps, a bookmark left in one, the squeak of its wheels."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A melody breathes in its rests, and the words should breathe with it. A rest of a beat or more is a comma or a full stop: the natural place for a line, or a phrase, to end.
+
+Two things go wrong when words ignore the rests. A word split by a rest (*beau* before it, *tiful* after) breaks apart, and the check names it. And a sentence that runs straight through a long rest makes the listener lose the thread.
+
+Look at where the Verse melody rests before writing verse 2, and let the sentences end there.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 14
+start = { style = "rnb-2000s", seed = 169, song = true }
+text = "Open Lyric seventeen and write verse 2 to the second Verse's melody, a step on from verse 1, ending each sentence where the melody rests."
+targets = ["grade:syllables", "fits", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Read a paragraph of anything aloud, pausing only at the full stops. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Play verse 2. Where the melody rests and the sentence doesn't, the listener holds their breath. That can be a choice; more often it's a sentence to end sooner."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Two verses*. One line: the rest in the melody your words now stop at."
+targets = ["words:12"]

@@ -1,0 +1,57 @@
+day = 192
+title = "Echoes: tunes by ear"
+minutes = 25
+gate = "echo-tunes"
+
+[[step]]
+kind = "review"
+item = "day-191/pulse"
+text = "Warm up: tap the pulse."
+
+[[step]]
+kind = "read"
+text = """
+Ears: **echoes**. The stage plays a short tune — three to five notes in C position, with the music hidden — and you play it back. Its first note is always C or G; the course tells you which.
+
+Listen for the shape before the notes: up, down, steps, skips, a repeat. If you get one note wrong, listen again and fix only that note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-tunes"
+memory = true
+text = "Listen to the tune."
+
+[[step]]
+kind = "try"
+exercise = "echo-tunes"
+memory = true
+text = "Play it back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "echo-tunes-2"
+memory = true
+text = "Another: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo-tunes-2"
+memory = true
+text = "Play it back."
+
+[[exercise]]
+id = "echo-tunes"
+tempo = 66
+read = { hand = "right", position = "C", bars = 2, lengths = ["q", "h"], seed = 1921 }
+check = { window = 200 }
+
+[[exercise]]
+id = "echo-tunes-2"
+tempo = 66
+read = { hand = "right", position = "C", bars = 2, lengths = ["q", "h"], seed = 1922 }
+check = { window = 200 }

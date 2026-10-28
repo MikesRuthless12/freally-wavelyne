@@ -1,0 +1,70 @@
+day = 50
+title = "Swing"
+minutes = 25
+gate = "first-swing"
+
+[[step]]
+kind = "review"
+item = "day-019/eighth-runs"
+text = "Warm up: straight eighths, every “and” exactly halfway. Remember how even they feel."
+
+[[step]]
+kind = "read"
+text = """
+So far every pair of eighths has been even. In **swing**, each pair is played long–short: the first eighth takes about two thirds of the beat, the second only the last third. The sheet looks the same; the feel is different. Jazz, blues, shuffles and plenty of hip-hop beats swing.
+
+To find it, split each beat into three and say "one-trip-let, two-trip-let". Now play on "one" and on "let", and leave "trip" silent: "one — let, two — let". Some players say "doo-ba, doo-ba" instead.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-pairs"
+slow = true
+text = "Listen to the lilt: long, short, long, short, with the beat itself perfectly steady."
+
+[[step]]
+kind = "timed"
+exercise = "swing-pairs"
+text = "Say “one — let, two — let” as you play. The short note leans into the next beat."
+
+[[step]]
+kind = "read"
+text = """
+Only eighth pairs swing. Quarter notes and half notes stay exactly as they were, so the beat doesn't wobble. The long–short happens *inside* each beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-swing"
+text = "Eight swung bars, with quarters and halves among the eighths."
+
+[[step]]
+kind = "timed"
+exercise = "first-swing"
+text = "Each time you pass, the tempo rises a little. Keep the long–short the same at every speed."
+
+[[step]]
+kind = "break"
+text = "Stand, roll your shoulders, and nod your head to an imaginary swing beat for a moment."
+
+[[step]]
+kind = "perform"
+exercise = "first-swing"
+text = "One take without stopping: relaxed, swung, and steady."
+
+[[exercise]]
+id = "swing-pairs"
+tempo = 72
+meter = [4, 4]
+click = "all"
+swing = true
+rhythm = { key = "C4", pattern = "e e e e e e e e | e e e e h | e e e e e e e e | w" }
+
+[[exercise]]
+id = "first-swing"
+tempo = 84
+meter = [4, 4]
+click = "all"
+swing = true
+ladder = { from = 68, to = 84, step = 4 }
+rhythm = { key = "C4", pattern = "e e q e e q | e e e e h | q e e q e e | e e q h | e e e e q q | q q e e q | e e e e e e q | w" }

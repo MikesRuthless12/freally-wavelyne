@@ -1,0 +1,56 @@
+day = 80
+title = "Plain speech"
+minutes = 30
+gate = "plain"
+
+[[step]]
+kind = "make"
+id = "overheard"
+tool = "notebook"
+text = "Warm up: write five lines of real-sounding talk — things you've heard people say on a bus, in a queue, on the phone."
+minutes = 4
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+A story song is heard once, at the speed of the music, with no chance to read back. Plain speech is how it gets through. Some habits that help:
+
+- **Natural word order**: "I left before the rain", not "before the rain I left".
+- **One image per line**: two images in one bar compete.
+- **Small connecting words** kept: *and*, *so*, *but*, *then*.
+- **Concrete over abstract**: "the bus was late" over "fate delayed me".
+
+None of these is a rule. Each is a test: read the line as if telling a friend, and see whether it sounds like you talking.
+"""
+
+[[step]]
+kind = "make"
+id = "plain"
+tool = "lyrics"
+text = "Read song 6 aloud as if telling a friend what happened. Rewrite every line you'd never say that way."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["cliches:1", "stress:80", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch. Say one of your overheard lines out loud."
+
+[[step]]
+kind = "read"
+text = "Look at the first line of each verse. Each one has to tell the listener when and where we are before the scene can play."
+
+[[step]]
+kind = "make"
+id = "openers"
+tool = "lyrics"
+text = "Make sure each verse's first line places us: when it is, or where."
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: the line you rewrote most, before and after."
+targets = ["items:1"]

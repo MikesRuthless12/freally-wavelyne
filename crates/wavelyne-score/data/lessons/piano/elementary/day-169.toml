@@ -1,0 +1,50 @@
+day = 169
+title = "Accents"
+minutes = 25
+gate = "accents"
+
+[[step]]
+kind = "review"
+item = "day-168/sonatina"
+text = "Warm up: the sonatina."
+
+[[step]]
+kind = "read"
+text = """
+An **accent** (written **>** over or under a note) means: lean on this one — louder than the notes around it, then straight back to the level you were at.
+
+The accent comes from a quick drop of weight into one finger, not from the whole arm hitting. Today's exercise puts accents in different places in a steady line. The other notes stay exactly as they were.
+"""
+
+[[step]]
+kind = "try"
+exercise = "accents-one"
+text = "Accents on beat one."
+
+[[step]]
+kind = "try"
+exercise = "accents"
+text = "Now the accents move: the line stays even, only the marked notes lean."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "accents"
+text = "In time."
+
+[[exercise]]
+id = "accents-one"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1 >, D4 q 2, E4 q 3, F4 q 4 | G4 q 5 >, F4 q 4, E4 q 3, D4 q 2 | C4 q 1 >, D4 q 2, E4 q 3, F4 q 4 | G4 w 5 >"
+check = { window = 80 }
+
+[[exercise]]
+id = "accents"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, D4 q 2 >, E4 q 3, F4 q 4 | G4 q 5, F4 q 4, E4 q 3 >, D4 q 2 | C4 q 1, D4 q 2, E4 q 3, F4 q 4 > | G4 w 5"
+check = { window = 80 }

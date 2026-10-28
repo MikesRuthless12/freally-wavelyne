@@ -1,0 +1,57 @@
+day = 133
+title = "Review: long phrases"
+minutes = 25
+review = true
+gate = "prog-a"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was about length: eight-chord progressions, long waltz tunes, four-bar rhythms, long minor progressions and octave-wide minor tunes — plus chords down low. Visit each, then hear progressions in a new key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/prog-long"
+text = "Eight-chord progressions."
+
+[[step]]
+kind = "review"
+item = "day-129/clap-four-bars"
+text = "Four-bar rhythms."
+
+[[step]]
+kind = "review"
+item = "day-131/tune-octave-am"
+text = "Octave-wide minor tunes."
+
+[[step]]
+kind = "review"
+item = "day-132/chord-low"
+text = "Chords down low."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "read"
+text = """
+A major, with three sharps: F sharp, C sharp and G sharp. Home is A, IV is D, V is E, vi is F sharp minor and ii is B minor. The bass line starts on the A well below Middle C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-a"
+memory = true
+text = "Listen to a few progressions in A."
+
+[[step]]
+kind = "ask"
+exercise = "prog-a"
+text = "Play each bass line back, in A."
+
+[[exercise]]
+id = "prog-a"
+tempo = 72
+ear = { kind = "progression", seed = 1331, count = 4, key = "A", progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I"], range = ["E2", "E5"] }

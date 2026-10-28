@@ -1,0 +1,55 @@
+day = 1206
+title = "The tune above the storm"
+minutes = 30
+gate = "ll-swell"
+
+[[step]]
+kind = "review"
+item = "day-1205/ll-rubato"
+text = "Last Light."
+
+[[step]]
+kind = "read"
+text = """
+In the middle section the left hand's triplets can easily swamp the tune. Keep them **under** the melody — quieter, rounder — and let the right hand carry the line.
+
+The section also has a shape: it grows from bar 9 to the high C in bar 13, then falls away to bar 16. Today the check listens for that **swell**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ll-swell"
+text = "Bars 9 to 16: the tune above the triplets, growing to bar 13 and falling away."
+
+[[step]]
+kind = "timed"
+exercise = "ll-swell"
+text = "In time, with the swell."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "triads"
+memory = true
+text = "Four kinds of triad: major, minor, diminished and augmented."
+
+[[step]]
+kind = "ask"
+exercise = "triads"
+text = "Play back the bass note, then the chord. Diminished sounds pinched; augmented sounds stretched, as if it can't settle."
+
+[[exercise]]
+id = "ll-swell"
+tempo = 58
+meter = [3, 4]
+right = "(Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2) | (C6 h 5, Bb5 e 4, Ab5 e 3 | Ab5 q. 3, G5 e 2, F5 q 1 | G5 q. 3, F5 e 2, D5 q 1 | F5 q 4, D5 q 2, Ab4 q 1)"
+left = "C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | Ab1 t 5, Eb2 t, Ab2 t, C3 t, Ab2 t, Eb2 t, C3 t, Ab2 t, Eb2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | Bb1 t 5, F2 t, Bb2 t, D3 t, Bb2 t, F2 t, Ab2 t, F2 t, D2 t"
+check = { window = 60, balance = 10, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "triads"
+tempo = 72
+ear = { kind = "chord", seed = 12061, count = 6, qualities = ["major", "minor", "diminished", "augmented"], range = ["C3", "C5"] }

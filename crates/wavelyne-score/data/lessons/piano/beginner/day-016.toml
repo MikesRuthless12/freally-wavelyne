@@ -1,0 +1,67 @@
+day = 16
+title = "Reading across both staves"
+minutes = 25
+gate = "mary"
+
+[[step]]
+kind = "review"
+item = "day-015/middle-c-tune"
+text = "Warm up: yesterday's tune across Middle C."
+
+[[step]]
+kind = "read"
+text = """
+On the grand staff, Middle C can be written for either hand: just below the treble staff when the right hand plays it, just above the bass staff when the left hand does. Either way it's the same key.
+
+When you read, let your eyes move ahead of your hands. Look at where the next note is *going* — up or down, a step or a skip — rather than naming every note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "both-staves"
+text = "A line that crosses between the staves. Follow it up and down."
+
+[[step]]
+kind = "timed"
+exercise = "both-staves"
+text = "And in time."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Another classic: **Mary Had a Little Lamb**. Right hand in C position. It starts on E and stays close, mostly steps, with repeated notes. Listen for the places the tune comes back to where it started.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mary"
+
+[[step]]
+kind = "try"
+exercise = "mary"
+text = "Mary Had a Little Lamb, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "mary"
+text = "In time, smooth and even."
+
+[[exercise]]
+id = "both-staves"
+tempo = 66
+meter = [4, 4]
+left = "A3 q 3, B3 q 2, C4 h 1 | r w | G3 q 4, A3 q 3, B3 q 2, G3 q 4 | r w"
+right = "r w | D4 q 2, E4 q 3, F4 q 4, E4 q 3 | r w | C4 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "mary"
+tempo = 90
+classic = "mary-had-a-little-lamb"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

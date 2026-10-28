@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Freally Wavelyne",
-    "noDownloads": "In development. There are no downloads until version 1.0.0.",
+    "noDownloads": "In development. There are no downloads yet.",
     "subtitle": "A DAW with peer-to-peer collaboration built in.",
     "tagline": "Four producers. One session. No master."
   },

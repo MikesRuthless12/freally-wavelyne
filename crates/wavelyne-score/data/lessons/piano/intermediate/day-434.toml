@@ -1,0 +1,47 @@
+day = 434
+title = "Review: B♭ and the carol"
+minutes = 25
+review = true
+gate = "wtk-434"
+
+[[step]]
+kind = "read"
+text = "Review Day: the new fingering, the inversions and a take of We Three Kings from beginning to end."
+
+[[step]]
+kind = "review"
+item = "day-431/bb-two-ht-q"
+text = "B♭ major, hands together."
+
+[[step]]
+kind = "review"
+item = "day-429/arp-g-inv2-rh"
+text = "The G arpeggio from D."
+
+[[step]]
+kind = "review"
+item = "day-433/prog-c"
+text = "Chords that hardly move, in C."
+
+[[step]]
+kind = "review"
+item = "day-422/em-two-ht-q"
+text = "E minor, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "wtk-434"
+text = "We Three Kings, all twenty-eight bars, without stopping."
+
+[[exercise]]
+id = "wtk-434"
+tempo = 76
+classic = "we-three-kings"
+bars = [1, 28]
+hands = "both"
+rit = 2
+check = { window = 60, spread = 60 }

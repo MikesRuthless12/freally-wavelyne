@@ -1,0 +1,74 @@
+day = 1151
+title = "Night Window, a new ballad"
+minutes = 30
+gate = "lamp-lh"
+
+[[step]]
+kind = "read"
+text = """
+Ten Days are left in this part of the section. They bring a new ballad, more scales a sixth apart, two voices in one hand — and, at the end, a performance from memory.
+
+**Night Window** is a slow ballad in F, written as a lead sheet: the tune and the chord symbols. Its left hand plays **rootless voicings**: each chord's third and seventh with one colour note (a ninth or a thirteenth), and no root. In a band the bass player has the roots; on your own, the ear fills them in. The voicings are written out, so you can see exactly where each finger goes.
+
+Notice how little the left hand moves. From one chord to the next, usually only one finger shifts, by a step. That smooth movement is called **voice leading**, and it is what makes the harmony glow.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sixth-eb"
+text = "Warm up: E flat major a sixth apart. The left hand starts on G, the right hand on the E flat above it — listen for the sixths."
+
+[[step]]
+kind = "watch"
+exercise = "lamp-lh"
+view = "top"
+text = "Watch the left hand from above: one finger moves, the others stay."
+
+[[step]]
+kind = "try"
+exercise = "lamp-lh"
+text = "Left hand alone, bars 1 to 8. Hold each chord its full length and listen for the one note that changes."
+
+[[step]]
+kind = "break"
+text = "A short break: stand, let your arms hang and shake out your hands."
+
+[[step]]
+kind = "watch"
+exercise = "lamp-rh"
+text = "The tune over the voicings, swung gently: long–short eighths."
+
+[[step]]
+kind = "try"
+exercise = "lamp-rh"
+text = "Now the right hand, while the stage plays the left. Let the long notes sing for their full length."
+
+[[step]]
+kind = "timed"
+exercise = "lamp-lh"
+text = "The left hand again, in time: each chord exactly on beat one, with no gap between chords."
+
+[[exercise]]
+id = "sixth-eb"
+tempo = 66
+ladder = { from = 66, to = 80, step = 7 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lamp-lh"
+tempo = 56
+meter = [4, 4]
+swing = true
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1"
+check = { window = 70, held = 0.9 }
+
+[[exercise]]
+id = "lamp-rh"
+tempo = 56
+meter = [4, 4]
+swing = true
+along = "left"
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1"
+check = { window = 70 }

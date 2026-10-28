@@ -1,0 +1,67 @@
+day = 37
+title = "A major, and moving a tune"
+minutes = 25
+gate = "transpose-d-a"
+
+[[step]]
+kind = "review"
+item = "day-036/d-five-rh"
+text = "Warm up: D major."
+
+[[step]]
+kind = "read"
+text = """
+**A major**: A, B, C♯, D, E. Again one black key under finger 3 — C♯.
+
+Now that you know five major positions — C, G, F, D and A — you can play any five-finger tune in any of them. Keep the shape — "up a step, up a step, down a skip" — and just start in a new place. That's transposing, and it's a superpower: it means you're reading the music, not just the finger numbers.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-five-rh"
+text = "A major, right hand."
+
+[[step]]
+kind = "try"
+exercise = "a-five-lh"
+text = "A major, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "transpose-d-a"
+text = "Yesterday's D tune, moved to A: the same shape, starting on A."
+
+[[step]]
+kind = "try"
+exercise = "transpose-c"
+text = "And moved again to C — all white keys."
+
+[[exercise]]
+id = "a-five-rh"
+tempo = 66
+five = { key = "A", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "a-five-lh"
+tempo = 66
+five = { key = "A", mode = "major", hand = "left", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "transpose-d-a"
+tempo = 72
+meter = [4, 4]
+right = "A4 q 1, C#5 q 3, B4 q 2, D5 q 4 | C#5 h 3, E5 h 5 | D5 q 4, C#5 q 3, B4 q 2, C#5 q 3 | A4 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "transpose-c"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, D4 q 2, F4 q 4 | E4 h 3, G4 h 5 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 120 }

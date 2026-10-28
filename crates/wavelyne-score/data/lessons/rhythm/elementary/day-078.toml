@@ -1,0 +1,68 @@
+day = 78
+title = "Five: three and two"
+minutes = 25
+gate = "five-four-three-two"
+
+[[step]]
+kind = "review"
+item = "day-008/beat-one"
+text = "Warm up: leaning on beat one."
+
+[[step]]
+kind = "read"
+text = """
+**5/4** has five beats in a bar. Five is too many to feel as one group, so it splits into a three and a two: "ONE two three FOUR five". (It can split the other way too; that's tomorrow.)
+
+Lean on "one" and on "four". On the sheet, the accent marks (>) show the start of each group: play those notes clearly louder than the rest. Five in a bar sounds restless and long, the feel of a cool jazz tune or a tense film scene.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-count"
+slow = true
+text = "Quarter notes in five, with the leans on “one” and “four”."
+
+[[step]]
+kind = "timed"
+exercise = "five-count"
+text = "Count “one two three four five” out loud, louder on one and four, and play the accents."
+
+[[step]]
+kind = "read"
+text = """
+The groups can be long notes too: a dotted half for the three and a half note for the two. Even then, keep counting all five beats. The bar is only over after "five".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-four-three-two"
+text = "Eight bars in five, grouped three and two, with eighths and long notes mixed in."
+
+[[step]]
+kind = "timed"
+exercise = "five-four-three-two"
+text = "With the full click. Play the accents, and don't cut the bar short after four beats."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk a slow five: three steps, a pause, two steps."
+
+[[step]]
+kind = "perform"
+exercise = "five-four-three-two"
+text = "One take without stopping, three and two in every bar."
+
+[[exercise]]
+id = "five-count"
+tempo = 80
+meter = [5, 4]
+click = "all"
+right = "C4 q >, C4 q, C4 q, C4 q >, C4 q | C4 q >, C4 q, C4 q, C4 q >, C4 q | C4 q >, C4 q, C4 q, C4 q >, C4 q | C4 q >, C4 q, C4 q, C4 q >, C4 q"
+
+[[exercise]]
+id = "five-four-three-two"
+tempo = 80
+meter = [5, 4]
+click = "all"
+right = "C4 q >, C4 q, C4 q, C4 q >, C4 q | C4 h., C4 h | C4 q >, C4 e, C4 e, C4 q, C4 q >, C4 q | C4 h. >, C4 q >, C4 q | C4 e >, C4 e, C4 e, C4 e, C4 q, C4 h > | C4 q >, C4 q, C4 q, C4 e >, C4 e, C4 q | C4 q >, C4 h, C4 h > | C4 h., C4 h"
+check = { held = 0.8 }

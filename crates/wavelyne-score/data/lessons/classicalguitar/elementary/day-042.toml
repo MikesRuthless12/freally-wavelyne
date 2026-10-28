@@ -1,0 +1,79 @@
+day = 42
+title = "Review: sharps and naturals"
+minutes = 25
+review = true
+gate = "little-hornpipe"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the sharps: F sharp, the key signature of G major, the natural, C sharp and D major, Ode to Joy low on the bass strings, and G sharp in A minor. Today each comes back once, then a lively new dance tune in G major.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/f-sharp-melody"
+text = "F sharp, high and low, in E minor."
+
+[[step]]
+kind = "review"
+item = "day-037/morning-in-g"
+text = "Morning in G."
+
+[[step]]
+kind = "review"
+item = "day-038/natural-melody"
+text = "The melody with its natural."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake both hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-039/d-major-song"
+text = "The D major song."
+
+[[step]]
+kind = "review"
+item = "day-040/ode-low"
+text = "Ode to Joy, low in D."
+
+[[step]]
+kind = "review"
+item = "day-041/a-minor-song"
+text = "The A minor song and its G sharps."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Little Hornpipe**, eight bars of our own. A hornpipe is an old sailors' and country dance, lively and bouncing. Ours runs in eighth notes, so keep i and m taking turns, and keep the eighths even, never rushed.
+
+It's in G major: one sharp in the key signature, so the F sharps on the first and fourth strings are already there.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "little-hornpipe"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "little-hornpipe"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "little-hornpipe"
+text = "One take, start to finish, lively and even."
+
+[[exercise]]
+id = "little-hornpipe"
+tempo = 64
+meter = [4, 4]
+click = "all"
+key = "G"
+ladder = { from = 56, to = 76, step = 4 }
+right = "G3 e, A3 e, B3 e, C4 e, D4 q, B3 q | E4 q, C4 q, D4 h | G4 e, F#4 e, E4 e, D4 e, E4 q, C4 q | D4 h, B3 h | C4 e, B3 e, A3 e, G3 e, A3 q, F#3 q | G3 q, B3 q, D4 h | E4 q, C4 q, A3 q, F#3 q | G3 w"
+check = { window = 100 }

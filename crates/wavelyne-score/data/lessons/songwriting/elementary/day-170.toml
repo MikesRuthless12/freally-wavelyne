@@ -1,0 +1,46 @@
+day = 170
+title = "Move the title"
+minutes = 30
+gate = "rw-title"
+
+[[step]]
+kind = "make"
+id = "rw-places"
+tool = "notebook"
+minutes = 4
+text = "Five places the old song's title could sit: the chorus's first line, its last line, both, the end of each verse, a long note in the bridge."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Move 2: **the title to a stronger place.** A title is heard best on a strong beat, on a long or high note, at the start or the end of the chorus, and more than once. If the old song's title is buried in the middle of a line, or comes only once, a listener may not know what the song is called.
+
+Sometimes the move goes the other way: a different line in the chorus is the real title, and the song has been wearing the wrong name.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-title"
+tool = "lyrics"
+minutes = 10
+text = "Move the old song's title to the first or last line of its chorus, or rename the song after the line that really is its hook."
+targets = ["title:hook", "stress:75", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = """
+Play the chorus. The title should be the phrase you'd hum if someone asked what the song was. If a different phrase sticks, the song is telling you its name.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-why2"
+tool = "notebook"
+minutes = 2
+text = "One line: where the title was, where it is now, and why."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *title moved*."

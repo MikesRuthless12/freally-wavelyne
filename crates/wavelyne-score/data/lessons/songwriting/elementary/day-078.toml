@@ -1,0 +1,55 @@
+day = 78
+title = "The last scene"
+minutes = 30
+gate = "scene-three"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, six minutes, on the place of your last scene, at the moment it happens."
+minutes = 6
+targets = ["timer", "words:80"]
+
+[[step]]
+kind = "read"
+text = """
+The third verse is the reason the song exists. It holds the turn and what comes of it. Three endings are common:
+
+- **Resolved**: the problem is settled, for better or worse.
+- **A twist**: something the listener didn't know changes everything before it.
+- **Open**: the last scene stops just before the outcome, and the listener finishes it.
+
+Whichever you choose, the last line of verse 3 hands the chorus its final meaning.
+"""
+
+[[step]]
+kind = "make"
+id = "scene-three"
+tool = "lyrics"
+text = "Add a third Verse and a third Hook, so the song runs Verse, Hook three times. Write verse 3 as scene three: the turn, and what comes of it."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "fits", "stress:80"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and read verse 3's last line aloud."
+
+[[step]]
+kind = "read"
+text = "Read verse 3's last line, then the chorus. If the chorus means exactly what it meant after verse 1, the last scene hasn't turned it yet."
+
+[[step]]
+kind = "make"
+id = "scene-three-2"
+tool = "lyrics"
+text = "Rewrite verse 3's last line so the chorus after it means more than it did before."
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 6 – scene three'. One line: which ending you chose — resolved, twist or open."
+targets = ["items:1"]

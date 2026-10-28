@@ -1,0 +1,86 @@
+day = 45
+title = "Ghosts in between"
+minutes = 25
+gate = "ghost-between"
+
+[[step]]
+kind = "review"
+item = "day-044/ghost-after"
+text = "Warm up: the backbeat and its bounce."
+
+[[step]]
+kind = "read"
+text = """
+Today the ghosts move into the middle of the bar, around beat 3: one on the "a" of 2, just before it, and one on the "e" of 3, just after it. The kick lands on 3 in between, so you get a little soft–low–soft figure: "tk-BOOM-tk".
+
+The left hand plays both: the index takes the ghosts and the thumb takes the kick. Keep the index low between the ghosts; it never needs to rise until the backbeat on 4.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "between-slow"
+slow = true
+view = "top"
+text = "Slowly: the ghost, the kick on 3, the ghost. Watch the left hand rock between thumb and index."
+
+[[step]]
+kind = "try"
+exercise = "between-slow"
+text = "At your own pace. Index, thumb, index, all from close to the pads."
+
+[[step]]
+kind = "timed"
+exercise = "between-slow"
+text = "With the click. The ghosts soft, the kick plain, the backbeats strong."
+
+[[step]]
+kind = "break"
+text = "Shake out your left hand, then open and close it slowly three times."
+
+[[step]]
+kind = "read"
+text = """
+The full groove is two bars. The second bar swaps the ghost before 3 for yesterday's bounce after 2, adds the ghost on the "a" of 4 from the day before, and puts a kick on the "and" of 3.
+
+That's a lot of ghosts. If they all start getting louder, stop, play a bar of just the three heights on the snare, and come back in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-between"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-between"
+text = "Four bars, a little faster each time you pass. Let the ghosts murmur under the beat."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-between"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's ghosts in between: the bar is starting to fill with quiet detail. Tomorrow the hat goes back to sixteenths, with these ghosts underneath.
+"""
+
+[[exercise]]
+id = "between-slow"
+tempo = 70
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... ....", snare = ".... X..g .g.. X... | .... X..g .g.. X...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "ghost-between"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. ....", snare = ".... X..g .g.. X... | .... Xg.. .g.. X..g | .... X..g .g.. X... | .... Xg.. .g.. X..g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L2 L1R2 L2R2 R2 L2" }
+check = { window = 100, accents = "written" }

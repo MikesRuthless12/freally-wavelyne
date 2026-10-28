@@ -1,0 +1,78 @@
+day = 733
+title = "Corridor at Midnight: the first half"
+minutes = 30
+gate = "clock733-a"
+
+[[step]]
+kind = "review"
+item = "day-732/dim732"
+text = "Warm up: the minor-key progressions with their diminished triads."
+
+[[step]]
+kind = "read"
+text = """
+**Corridor at Midnight** is a short piece in the style of a film score, in D minor. The right hand plays slow chords, two to a bar, like doors creaking in a draught; the left hand walks underneath, D and A, footsteps that never stop.
+
+The diminished triads give it the shiver. In bar 2 the chord slides up from D minor to E–G–B flat and back. In bar 4 it dips to C sharp–E–G and climbs home. Bar 6 ends on the E–G–B flat chord again, unresolved, as the footsteps walk on.
+
+Right hand chords: let the hand land in the shape, all three notes together, and hold for the full half note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clock733-whole"
+text = "The whole piece, to hear where it's going."
+
+[[step]]
+kind = "try"
+exercise = "clock733-rh"
+text = "Bars 1–6, right hand: the slow chords."
+
+[[step]]
+kind = "try"
+exercise = "clock733-lh"
+text = "Bars 1–6, left hand: the footsteps. Thumb on D, little finger on A."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "clock733-a"
+text = "Bars 1–6, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "clock733-a"
+text = "In time, up the ladder. The footsteps stay even under every chord."
+
+[[exercise]]
+id = "clock733-whole"
+tempo = 69
+meter = [4, 4]
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+
+[[exercise]]
+id = "clock733-rh"
+tempo = 60
+meter = [4, 4]
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5"
+check = { window = 70, spread = 40 }
+
+[[exercise]]
+id = "clock733-lh"
+tempo = 60
+meter = [4, 4]
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5"
+check = { window = 70 }
+
+[[exercise]]
+id = "clock733-a"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 69, step = 4 }
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5"
+check = { window = 60, spread = 40 }

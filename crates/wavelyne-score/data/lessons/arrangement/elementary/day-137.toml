@@ -1,0 +1,46 @@
+day = 137
+title = "The breakdown bridge"
+minutes = 25
+gate = "breakdown"
+
+[[step]]
+kind = "read"
+text = """
+After two hooks and two drops, the song needs to come down before its last climb. In dance-pop the bridge does it as a **breakdown**: the beat and bass fall away, the chords and a single line carry on, and the last hook rebuilds the whole thing.
+
+The ending of the bridge matters most. A two-beat silence before the last hook makes its return the biggest moment in the song.
+"""
+
+[[step]]
+kind = "make"
+id = "breakdown"
+tool = "song"
+text = "Carry on with your dance-pop song: strip the bridge to two parts, such as the chords and the melody or the counter, inserting an 8-bar one before the last hook if there isn't one. Check allows two parts in each bridge, and wants the first hook above the bridge in energy."
+start = { style = "dance-pop", seed = 134, song = true }
+minutes = 8
+targets = ["parts:bridge:2", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "silence"
+tool = "song"
+text = "Give the bridge a two-beat Drop-out at its end, then play from the bridge into the last hook and listen to everything come back at once."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+If the bridge feels like it stops the song rather than resting it, keep one thread running through it: the counter's riff from the drop, very lightly. The listener hears the bridge as a breath, not an ending.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which two parts carry your breakdown, and why those two?"
+targets = ["items:1"]

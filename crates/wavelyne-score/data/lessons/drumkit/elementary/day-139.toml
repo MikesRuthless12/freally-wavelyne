@@ -1,0 +1,75 @@
+day = 139
+title = "Rolls in the fills"
+minutes = 25
+gate = "rudiment-fills"
+
+[[step]]
+kind = "review"
+item = "day-128/rolls-ladder"
+text = "Warm up: the ladder of rolls, five, seven, nine."
+
+[[step]]
+kind = "read"
+text = """
+The rudiments are a drummer's vocabulary, and fills are where you speak it. Today the rolls go back into a groove, one after another, each one's accent becoming the crash on the next beat one.
+
+The piece is eight bars of rock. Bar two ends with a five-stroke roll, its doubles in beat four; bar four with a seven-stroke roll from the “and” of three; bar six with a nine-stroke roll filling beats three and four; and bar eight with doubles down the toms. After every fill, the crash, accented.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rudiment-fills"
+view = "top"
+slow = true
+text = "At half speed: five, seven, nine, and doubles round the toms."
+
+[[step]]
+kind = "try"
+exercise = "rudiment-fills"
+text = "In Wait mode, so each roll starts with the right hand: R R L L for the five and the nine, L L R R for the seven."
+
+[[step]]
+kind = "timed"
+exercise = "rudiment-fills"
+text = "The click every other bar, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your arms, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Notice how the fills grow: one beat, a beat and a half, two beats, and the last the busiest. That's a habit worth keeping in your own playing, so the music builds towards its big moments. Now the same piece without stopping.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rudiment-fills"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Rolls as fills, the accents landing where the music turns. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "rudiment-fills"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x... .... | ..x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... ..xx xxxx | .... x... .... x... | .... x... xxxx xxxx | .... x... .... x... | .... x... .... .... | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ------- RRLL  ----------  ------ LLRRLL  ----------  ----- RRLLRRLL  ----------  ----- RRLLRRLL  R"

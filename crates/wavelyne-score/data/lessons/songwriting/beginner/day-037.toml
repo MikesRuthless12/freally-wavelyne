@@ -1,0 +1,54 @@
+day = 37
+title = "The AAB verse"
+minutes = 30
+gate = "aab"
+
+[[step]]
+kind = "make"
+id = "lost"
+tool = "notebook"
+text = "Object writing, five minutes, on something you lost and never found."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+A blues verse has three sung lines, one to each four bars, in the shape **AAB**. The first line states something. The second repeats it, word for word — over the new chord it sounds heavier, and the listener has a moment to wonder. The third answers, rhymes with the first, and often ends on the title.
+
+Each line sings in the first two bars of its four. Then the chords, or later an instrument, answer in the other two. So in the words box: each line's words in the two bars where it is sung, as the notes fall, with a mark at the end of its second bar (bars 1–2, 5–6 and 9–10), and empty lines for the two bars where the chords answer.
+
+Check today: three lines of words in the Verse, a line that comes back word for word, every line fitting, and the Verse still 12 bars.
+"""
+
+[[step]]
+kind = "make"
+id = "aab"
+tool = "lyrics"
+text = "Set song 4's title, then write verse 1 in bars 1, 5 and 9: a line, the same line again, and an answer that rhymes and ends on the title. Record a melody for the first line, and play it again, the same or nearly, for the second."
+minutes = 12
+targets = ["lines:verse:3", "grade:refrain", "fits", "bars:verse:12"]
+
+[[step]]
+kind = "break"
+text = "Stand, roll your shoulders, and say the answer line out loud."
+
+[[step]]
+kind = "read"
+text = """
+The answer line is the payoff, so its last word wants weight: a strong beat, a long note, maybe the lowest note of the verse, sinking to rest on the home chord. Look at where the title's stressed syllable falls in bars 9 and 10.
+"""
+
+[[step]]
+kind = "make"
+id = "aab-2"
+tool = "lyrics"
+text = "Put the title's main stress on beat one or beat three in bar 9 or 10, on a long note."
+targets = ["stress:75", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 4 – verse 1'. One line: what the repeat of line one does to it."
+targets = ["items:1"]

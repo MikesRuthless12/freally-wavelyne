@@ -1,0 +1,40 @@
+day = 1088
+title = "Voicing a chorale"
+minutes = 25
+gate = "ch-v"
+
+[[step]]
+kind = "review"
+item = "day-1086/ch-1"
+text = "Warm up: Evening Hymn."
+
+[[step]]
+kind = "read"
+text = """
+**Voicing** means choosing which note of a chord is heard most. In a chorale the soprano leads, the bass is the foundation, and the inner voices — alto and tenor — are the quietest. Give the soprano a little more weight from the fourth and fifth fingers, and let the thumbs play lightly.
+
+Shape the hymn as a whole too: rising to bar 5, where the tune is highest, and settling at the end.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ch-v"
+text = "The hymn, voiced: soprano first, inner voices quiet."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ch-v"
+text = "In time, with the rise to bar 5 and the settling after it."
+
+[[exercise]]
+id = "ch-v"
+tempo = 72
+meter = [4, 4]
+rit = 1
+right = "D4+G4 q, D4+A4 q, D4+B4 q, E4+G4 q | E4+C5 q, D4+B4 q, D4+A4 h | D4+B4 q, E4+C5 q, F#4+D5 q, E4+B4 q | E4+A4 q, C4+A4 q, B3+G4 h | B4+D5 q, A4+D5 q, C5+E5 q, A4+D5 q | E4+C5 q, D4+B4 q, D4+A4 h | D4+B4 q, E4+G4 q, E4+A4 q, C4+F#4 q | B3+G4 w"
+left = "G2+B3 q, F#2+A3 q, G2+G3 q, C3+G3 q | A2+A3 q, B2+D3 q, D3+F#3 h | G2+G3 q, E3+G3 q, D3+A3 q, E3+G3 q | C3+A3 q, D3+F#3 q, G2+G3 h | G2+G3 q, F#2+A3 q, C3+G3 q, D3+F#3 q | A2+E3 q, B2+G3 q, D3+F#3 h | G2+G3 q, C3+G3 q, C3+A3 q, D3+A3 q | G2+G3 w"
+check = { window = 60, top = 10, pedal = "legato", dynamics = "swell" }

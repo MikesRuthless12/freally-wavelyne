@@ -1,0 +1,89 @@
+day = 33
+title = "Ghosts between the backbeats"
+minutes = 25
+gate = "ghost-between"
+
+[[step]]
+kind = "review"
+item = "day-032/ghost-on-the-a"
+text = "Warm up with yesterday's groove: a ghost on the “a” before three and before one."
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's ghosts led **into** a beat. Today one comes straight **after** the backbeat, on the "e" of two and the "e" of four, like a small echo of the snare.
+
+That's a quick move for the left hand: a loud stroke from high, then a ghost just a sixteenth later. Play the backbeat as a **down stroke**, stopping the stick low, and the ghost is simply the next small bounce. If the ghost comes out loud, the stick isn't stopping low enough after the accent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-after"
+view = "side"
+text = "From the side: the left stick strikes the backbeat, stops low, and adds a ghost on the bounce."
+
+[[step]]
+kind = "try"
+exercise = "ghost-after"
+text = "Wait mode: accent, then the softest note you can play."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-after"
+text = "In time, counting “two-e, four-e” where the ghosts go."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back a few times, and shake both hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now a two-bar groove with ghosts in both places. In the first bar a ghost falls either side of the kick on "three", on the "a" of two and the "e" of three, with another on the "a" of four. In the second bar the ghosts follow the backbeats, with one more on the "e" of three.
+
+The kick on "three" sits between two ghosts, so listen for three separate sounds there: ghost, kick, ghost, the kick clearly in the middle.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-between"
+view = "front"
+text = "Two bars of ghosts: around the kick on three, then after the backbeats."
+
+[[step]]
+kind = "try"
+exercise = "ghost-between"
+text = "Wait mode: count the sixteenths and find each ghost's place."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-between"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-between"
+text = "One take, start to finish: a strong backbeat, steady hats, whispered ghosts."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 33: ghosts after the backbeat and around the kick. Tomorrow the kick moves too, and ghosts and kicks share a two-bar groove.
+"""
+
+[[exercise]]
+id = "ghost-after"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... Xg.. .... Xg.. | .... Xg.. .... Xg..", kick = "x... .... x... .... | x... .... x... ...." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "ghost-between"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... X..g .g.. X..g | .... Xg.. .g.. Xg.. | .... X..g .g.. X..g | .... Xg.. .g.. Xg..", kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...." }
+check = { window = 100, accents = "written" }

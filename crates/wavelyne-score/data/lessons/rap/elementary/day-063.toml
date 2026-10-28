@@ -1,0 +1,51 @@
+day = 63
+title = "Review: payoffs old and new"
+minutes = 25
+review = true
+gate = "song-four-front"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Setup and payoff, and the turn word held back. Today the drills, then two jobs: a payoff added to one of your Beginner songs, and Song 4's first eight bars in one take.
+"""
+
+[[step]]
+kind = "review"
+item = "day-061/setup-payoff"
+text = "Setup and payoff."
+
+[[step]]
+kind = "review"
+item = "day-062/hold-back"
+text = "The rest before the turn word."
+
+[[step]]
+kind = "review"
+item = "day-045/run-on"
+text = "From Beginner: the sentence over the bar line."
+
+[[step]]
+kind = "make"
+id = "old-song-payoff"
+tool = "flow"
+text = "Open Song 1, 2 or 3, find a block whose last bar lands flat, and rewrite its last two bars as a setup and payoff; save the song as a new version."
+targets = ["on-four:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short rest before the take."
+
+[[step]]
+kind = "make"
+id = "song-four-front"
+tool = "flow"
+text = "Open Song 4 and tap its first eight bars in one take."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["lines:verse:8", "on-four:4", "fits", "pocket:35"]
+
+[[step]]
+kind = "read"
+text = """
+Next: wordplay. Words that mean two things, words that sound like other words, sayings turned inside out, comparisons and pictures held for a whole block.
+"""

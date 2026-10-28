@@ -1,0 +1,46 @@
+day = 192
+title = "Words with an edge"
+minutes = 30
+gate = "rock-verse"
+
+[[step]]
+kind = "make"
+id = "rock-hard"
+tool = "notebook"
+minutes = 4
+text = "Eight one-syllable words with hard edges, the kind that start or end with *k*, *t*, *p*, *d* or *g*."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Rock lyrics are often sung hard, and the words are chosen to survive it: short words, hard consonants, plain statements. A rock verse tends to hold back — fewer parts, the riff low, the voice close to speaking — so that the chorus has somewhere to explode to.
+
+A verse in couplets — two lines rhyming, then two more — has a blunt, driving feel that suits the genre: the scheme **AABB**.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-verse"
+tool = "lyrics"
+minutes = 10
+text = "Set the title, then write verse 1: four lines in rhyming couplets, plain words, at least two from your list."
+targets = ["lines:verse:4", "scheme:verse:AABB", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Say the verse loudly, as if over a band. Any word that goes soft in your mouth — a long, careful word where a short one would do — swap it for something blunter.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-verse-room"
+tool = "song"
+minutes = 5
+text = "Give the verse room: three parts or fewer, the melody among them, so the chorus has somewhere to go."
+targets = ["parts:verse:3", "energy:hook:verse"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse 1*."

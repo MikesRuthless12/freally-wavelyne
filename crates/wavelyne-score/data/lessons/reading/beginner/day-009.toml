@@ -1,0 +1,90 @@
+day = 9
+title = "The grand staff"
+minutes = 25
+gate = "turns-piece"
+
+[[step]]
+kind = "review"
+item = "day-008/bass-drill"
+text = "Warm up: the bass staff drill, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Put the two staves together, joined at the left by a curly **brace**, and you have the **grand staff**: treble on top for the right hand, bass below for the left.
+
+Middle C sits exactly between them. Written just below the treble staff or just above the bass, it's the same key either way — the one your two thumbs can share.
+"""
+
+[[step]]
+kind = "read"
+text = """
+In today's piece the hands take turns. While one hand plays, the other staff shows a **rest** — a sign for silence. You'll meet the rest signs properly soon; for now, simply let that hand wait while the other plays.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turns-piece"
+text = "The right hand calls, the left hand answers. Watch which staff each phrase comes from."
+
+[[step]]
+kind = "try"
+exercise = "turns-piece"
+text = "Your turn. Read each staff as its moment comes, and have the next hand ready."
+
+[[step]]
+kind = "timed"
+exercise = "turns-piece"
+text = "In time now. The hand-over happens on the bar line, so look ahead to the next staff early."
+
+[[step]]
+kind = "break"
+text = "Sit back, breathe out, and let both hands rest in your lap."
+
+[[step]]
+kind = "try"
+exercise = "both-drill"
+text = "Notes from both staves: treble notes for the right hand, bass notes for the left."
+
+[[step]]
+kind = "read"
+text = """
+For the next week your sight-reading moves to the bass staff, left hand in C position. The look is the same: where does it start, and which way does it go?
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading on the bass staff. Find the first note in your look, then play without stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more for the left hand."
+
+[[exercise]]
+id = "turns-piece"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 h 5 | r w | F4 q 4, E4 q 3, D4 h 2 | r w"
+left = "r w | G3 q 1, F3 q 2, E3 h 3 | r w | D3 q 4, E3 q 3, C3 h 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "both-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["C3", "E3", "G3", "C4", "E4", "G4", "D3", "F4"], hand = "any", count = 12 }
+check = { window = 200 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 91 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 56
+sight = { seed = 92 }
+check = { notes = 0.8, window = 150 }

@@ -1,0 +1,46 @@
+day = 157
+title = "The title as the payoff"
+minutes = 30
+gate = "cty-chorus"
+
+[[step]]
+kind = "make"
+id = "cty-phrases"
+tool = "notebook"
+minutes = 4
+text = "Six everyday phrases that could change meaning by the end of a story, like *keep the change* or *spare key*."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+A country chorus often saves its title for the last line: the **payoff**. Everything before it in the chorus leads up to it, and it lands like the last line of a letter. The **title:last** target checks that the chorus's last line is the title.
+
+Many payoff titles mean two things. After verse 1, *keep the change* is what you say to someone at a till; after verse 2, it might be what you say to someone who has changed. That second meaning is the **twist**.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-chorus"
+tool = "lyrics"
+minutes = 10
+text = "Set the title, then write the chorus: four lines rhyming ABAB, with the title as the last line."
+targets = ["title:last", "lines:hook:4", "scheme:hook:ABAB", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+The last pair of a chorus usually closes best on a **perfect rhyme**: the same vowel and the same sounds after it, with a different sound before — *door* and *floor*. Looser rhymes keep a line moving; a perfect one sits down.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-chorus-close"
+tool = "lyrics"
+minutes = 5
+text = "Make the chorus's lines 2 and 4 a perfect rhyme, if they aren't one already."
+targets = ["rhyme:perfect", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *payoff*. Play verse 1 into the chorus and listen to the last line land."

@@ -1,0 +1,40 @@
+day = 233
+title = "Arpeggios over two octaves: the left hand"
+minutes = 25
+gate = "arp2-c-lh"
+
+[[step]]
+kind = "review"
+item = "day-232/arp2-c-rh"
+text = "Warm up: the C arpeggio, right hand."
+
+[[step]]
+kind = "read"
+text = "Left hand in C, going up: 5–4–2–1 (C, E, G, C), then **finger 4 crosses over** to the next E, 2 on G, 1 on the top C. Coming down, the thumb passes under after the E."
+
+[[step]]
+kind = "watch"
+exercise = "arp2-c-lh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "arp2-c-lh"
+text = "C major, two octaves, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp2-c-lh"
+text = "On the ladder."
+
+[[exercise]]
+id = "arp2-c-lh"
+tempo = 54
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "left", span = "octave" }
+ladder = { from = 50, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }

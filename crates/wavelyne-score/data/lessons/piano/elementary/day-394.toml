@@ -1,0 +1,52 @@
+day = 394
+title = "Pieces A and B"
+minutes = 25
+gate = "p394-b"
+
+[[step]]
+kind = "read"
+text = "The Gavotte and Für Elise, each once with the music and once without."
+
+[[step]]
+kind = "perform"
+exercise = "p394-a"
+text = "The Gavotte, with the music."
+
+[[step]]
+kind = "perform"
+exercise = "p394-a"
+memory = true
+text = "From memory."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "p394-b"
+text = "Für Elise, with the music."
+
+[[step]]
+kind = "perform"
+exercise = "p394-b"
+memory = true
+text = "From memory."
+
+[[exercise]]
+id = "p394-a"
+tempo = 104
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "p394-b"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

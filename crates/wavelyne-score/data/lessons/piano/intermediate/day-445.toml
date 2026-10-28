@@ -1,0 +1,74 @@
+day = 445
+title = "Scales at ♩ = 66"
+minutes = 25
+gate = "bb-two-ht-e"
+
+[[step]]
+kind = "review"
+item = "day-444/inv-dm-lh"
+text = "Warm up: D minor's three positions, left hand."
+
+[[step]]
+kind = "read"
+text = """
+A technique Day: the four new keys, hands together in eighths, climbing to ♩ = 66. B♭ goes into eighths for the first time.
+
+The rule of the ladder: three clean runs in a row at a step, then the next step. If a run goes wrong, it doesn't count, and if two go wrong, step back down. Fast and messy teaches the hands to be messy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "d-66"
+text = "D major."
+
+[[step]]
+kind = "timed"
+exercise = "gm-66"
+text = "G minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "em-66"
+text = "E minor."
+
+[[step]]
+kind = "try"
+exercise = "bb-two-ht-e"
+text = "B♭ major in eighths, at your own pace first."
+
+[[step]]
+kind = "timed"
+exercise = "bb-two-ht-e"
+text = "B♭ major in eighths, up the ladder."
+
+[[exercise]]
+id = "d-66"
+tempo = 60
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "gm-66"
+tempo = 60
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "em-66"
+tempo = 60
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "bb-two-ht-e"
+tempo = 52
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

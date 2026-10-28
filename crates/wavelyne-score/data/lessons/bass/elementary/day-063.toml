@@ -1,0 +1,85 @@
+day = 63
+title = "Review: arpeggios"
+minutes = 25
+review = true
+gate = "week-nine-line"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the major and minor arpeggios, arpeggios through a progression, the sixth of rock and roll, gospel's chromatic climbs, and arpeggios on the staff. Each comes back once; then a new line in A minor built from arpeggios.
+"""
+
+[[step]]
+kind = "review"
+item = "day-057/arpeggio-pop"
+text = "Major arpeggios."
+
+[[step]]
+kind = "review"
+item = "day-058/minor-arpeggio-groove"
+text = "Minor and major mixed."
+
+[[step]]
+kind = "review"
+item = "day-060/rock-and-roll"
+text = "Rock and roll, swung."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and walk around."
+
+[[step]]
+kind = "review"
+item = "day-061/gospel-line"
+text = "The gospel line."
+
+[[step]]
+kind = "review"
+item = "day-062/read-arpeggios"
+text = "Arpeggios from the staff."
+
+[[step]]
+kind = "read"
+text = """
+The new line goes round a cycle in A minor: **Am, Dm, G, C, F, Dm, E**, and Am. Every bar is the same rhythm, the root as a quarter, the third and fifth as eighths, then the octave and the fifth. The chords decide the shape: minor for Am and Dm, major for G, C, F and E.
+
+G, C and F sit low on the neck, near the nut; Am, Dm and E in the fifth position. Plan the moves before you start.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-nine-line"
+view = "front"
+text = "Arpeggios round the cycle."
+
+[[step]]
+kind = "try"
+exercise = "week-nine-line"
+text = "Wait mode first, for the shapes and the moves."
+
+[[step]]
+kind = "timed"
+exercise = "week-nine-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-nine-line"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Nine weeks. Next week: **seventh** chords, the **twelve-bar blues** and the **shuffle**.
+"""
+
+[[exercise]]
+id = "week-nine-line"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "4:5 q, 4:8 e, 3:7 e, 2:7 q, 3:7 q | 3:5 q, 3:8 e, 2:7 e, 1:7 q, 2:7 q | 4:3 q, 3:2 e, 3:5 e, 2:5 q, 3:5 q | 3:3 q, 2:2 e, 2:5 e, 1:5 q, 2:5 q | 4:1 q, 3:0 e, 3:3 e, 2:3 q, 3:3 q | 3:5 q, 3:8 e, 2:7 e, 1:7 q, 2:7 q | 3:7 q, 2:6 e, 2:9 e, 1:9 q, 2:9 q | 4:5 w"
+check = { window = 120 }

@@ -1,0 +1,44 @@
+day = 129
+title = "The landing"
+minutes = 30
+gate = "landing"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a cup of tea going cold on a windowsill. The skin on top, the ring it leaves, the steam that stopped, why it was forgotten."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+After the Bridge tips the floor, the last Hook lands. Its words are the ones the listener already knows, and that is its strength: they can sing along now.
+
+Endings teachers often suggest: the last Hook word for word, followed by the post-chorus; or the Hook twice in a row, the second time with one line lifted; or the title alone as the very last line, after the music thins. Whatever you choose, the song's last word should be one you would put your name to.
+"""
+
+[[step]]
+kind = "make"
+id = "landing"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and build the ending: the last Hook, then the post-chorus, with the title as the song's last line of words."
+targets = ["grade:refrain", "title:last", "fits"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes and play the ending in your head, then open them and stretch."
+
+[[step]]
+kind = "read"
+text = "Play from the Bridge to the end. If the ending you built in Day 127's experiment leaves the song open, check that the title still has the last word, or that you meant it not to."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Landing*. One line: the song's last words, and why they are the last."
+targets = ["words:12"]

@@ -1,0 +1,60 @@
+day = 748
+title = "Low strings, high strings"
+minutes = 25
+gate = "green748"
+
+[[step]]
+kind = "review"
+item = "day-747/harb747-b"
+text = "Warm up: Moorings at Dusk, bars 9–16."
+
+[[step]]
+kind = "read"
+text = """
+Under the pedal, low notes and high notes behave differently. Low strings are long and heavy: they ring loud and for a long time, so a low chord held through a change of harmony turns to mud. High strings are short and light: their sound fades quickly, so high passages can take far more pedal before they blur.
+
+Good pedalling listens to the register. Where the bass sits low, change cleanly and promptly. Where everything is high, a deeper, longer pedal adds shimmer. And where a bass note should keep ringing while the tune above moves, some pianists lift the foot only halfway — the light upper strings are damped, the heavy bass keeps sounding.
+
+Today an old friend gets the pedal: Greensleeves, which you played near the very beginning — now with its chords underneath. The first half.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "green748"
+text = "Greensleeves, bars 1–8, with its chords."
+
+[[step]]
+kind = "try"
+exercise = "green748-rh"
+text = "The tune alone, smoothly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "green748"
+text = "Hands together with the pedal. Change with each new chord."
+
+[[step]]
+kind = "timed"
+exercise = "green748"
+text = "In time. Listen to the low chords: clean, never muddy."
+
+[[exercise]]
+id = "green748-rh"
+tempo = 90
+classic = "greensleeves"
+bars = [1, 8]
+hands = "right"
+check = { window = 70 }
+
+[[exercise]]
+id = "green748"
+tempo = 90
+ladder = { from = 84, to = 108, step = 6 }
+classic = "greensleeves"
+bars = [1, 8]
+hands = "both"
+check = { window = 70, balance = 10, pedal = "legato" }

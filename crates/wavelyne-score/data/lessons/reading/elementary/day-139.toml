@@ -1,0 +1,80 @@
+day = 139
+title = "A carol in E minor"
+minutes = 30
+gate = "carol-a"
+
+[[step]]
+kind = "review"
+item = "day-138/e-dotted"
+text = "Warm up: dotted rhythms in E minor."
+
+[[step]]
+kind = "read"
+text = """
+An old English carol in E minor, in four, at sight. It begins with a one-beat upbeat on E, walks up and down the scale in quarters, and stretches out into long notes at the ends of its phrases.
+
+In your look, find the upbeat, the F♯s, and the places where a long note gives you time to read ahead.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "carol-sight"
+text = "At sight, the first section. Come in on beat four of the count, then keep going."
+
+[[step]]
+kind = "try"
+exercise = "carol-a"
+text = "Now the whole carol, slowly. Map it first: its first two phrases begin alike."
+
+[[step]]
+kind = "timed"
+exercise = "carol-a"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "timed"
+exercise = "carol-along"
+text = "Along with the stage's chords: the whole carol."
+
+[[step]]
+kind = "perform"
+exercise = "carol-along"
+text = "Perform it, mf, the long notes full."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in E minor."
+
+[[exercise]]
+id = "carol-sight"
+tempo = 80
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 9]
+hands = "right"
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "carol-a"
+tempo = 84
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 20]
+hands = "right"
+
+[[exercise]]
+id = "carol-along"
+tempo = 88
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 20]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1391 }
+check = { notes = 0.85 }

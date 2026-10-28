@@ -1,0 +1,42 @@
+day = 630
+title = "Review: four new keys so far"
+minutes = 25
+review = true
+gate = "silent-e630"
+
+[[step]]
+kind = "read"
+text = "Review Day: the cadences, the new scales, and Silent Night as it first was, in C, then a take of it in E."
+
+[[step]]
+kind = "review"
+item = "day-625/cad625-e"
+text = "E, B7, E."
+
+[[step]]
+kind = "review"
+item = "day-627/con627-e"
+text = "E major in contrary motion."
+
+[[step]]
+kind = "review"
+item = "day-311/silent-311"
+text = "Silent Night in C, as you first played it."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "silent-e630"
+text = "Silent Night in E: a performance take."
+
+[[exercise]]
+id = "silent-e630"
+tempo = 60
+shift = 4
+classic = "silent-night"
+bars = [1, 12]
+hands = "both"
+check = { window = 70, balance = 10, pedal = "legato" }

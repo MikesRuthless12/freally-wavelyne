@@ -1,0 +1,46 @@
+day = 186
+title = "Verse and Hook apart"
+minutes = 30
+gate = "contrast"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a passport. The stiff cover, the photo that doesn't look like you, the stamps from places you've been, the empty pages."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A listener knows the Hook has arrived partly because it sounds different from the Verse. The words help, but the melody does most of the telling.
+
+The usual differences: the Hook sits **higher**, uses **longer notes**, moves in **fewer, bigger steps**; the Verse sits lower and busier. A Verse and Hook that share a register and a rhythm can sound like one long section.
+
+The hit-readiness grade's **contrast** check compares the first Verse and the first Hook: their pitch, their range, how busy they are, their note lengths. **grade:contrast** asks it to pass.
+"""
+
+[[step]]
+kind = "make"
+id = "contrast"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and play the first Verse into the first Hook. Make them more different: lift the Hook, lengthen its notes, or quicken and lower the Verse."
+targets = ["grade:contrast", "peak:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Speak the Verse's first line, then sing the Hook's first line. Notice the change in your body."
+
+[[step]]
+kind = "read"
+text = "Read the contrast check's notes: they say what it measured and how far apart the two sections are. If you changed notes, check every bar still fits its words."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Apart*. One line: the biggest difference between your Verse and Hook now."
+targets = ["words:12"]

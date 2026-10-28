@@ -1,0 +1,53 @@
+day = 74
+title = "A chorus that turns"
+minutes = 30
+gate = "chorus6"
+
+[[step]]
+kind = "make"
+id = "double"
+tool = "notebook"
+text = "Warm up: five titles that could mean two different things, a line each."
+minutes = 4
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+In a story song the chorus stays still while the story moves. That's its power: the same words, heard after a different scene each time, mean something different each time.
+
+A title with two meanings helps. "Spare room" might be the room kept ready for a guest after the first verse, and the room nobody goes into after the last. The words don't change; the listener does.
+
+So write the chorus for all three scenes at once: true after the first, and truer — or turned — after the third.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus6"
+tool = "lyrics"
+text = "Set song 6's title and write the Hook's four lines so they hold after all three scenes. Rhyme them ABAB: lines one and three together, two and four together."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["title:hook", "lines:hook:4", "scheme:hook:ABAB", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and say the title in two different tones of voice."
+
+[[step]]
+kind = "read"
+text = "Test the chorus against your story map. Read the scene from Day 71's notes, then the chorus, three times — once per scene."
+
+[[step]]
+kind = "make"
+id = "meanings"
+tool = "notebook"
+text = "A line per scene: what the chorus means when it follows that scene."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 6 – chorus'. One line: the two meanings of your title."
+targets = ["items:1"]

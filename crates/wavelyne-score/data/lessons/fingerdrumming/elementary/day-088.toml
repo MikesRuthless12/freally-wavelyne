@@ -1,0 +1,72 @@
+day = 88
+title = "The paradiddle, faster"
+minutes = 25
+gate = "paradiddle-fast"
+
+[[step]]
+kind = "review"
+item = "day-087/three-rudiments"
+text = "Warm up: singles, doubles, paradiddles."
+
+[[step]]
+kind = "read"
+text = """
+Speed comes from letting go, not from trying harder. Tight fingers are slow fingers. The ladder in the timed steps is the way up: a few beats faster with every pass, and back down a rung the moment your hands tighten or the doubles blur.
+
+One more trick: **bursts**. A beat of paradiddle, then a beat of rest. The rest lets the hands reset, so a burst can be played faster than a whole bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-bursts"
+view = "side"
+text = "A paradiddle, a rest, a paradiddle, a rest."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-bursts"
+text = "In time. Let go completely in each rest."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang by your sides and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Now the bursts join up: four bars of paradiddles without a break. Keep the movements as small as they were in the bursts.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-fast"
+text = "Four bars of paradiddles, quicker than before."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-fast"
+text = "Up the ladder. If the doubles blur, go back a rung."
+
+[[step]]
+kind = "perform"
+exercise = "paradiddle-fast"
+text = "One take at your best tempo, loose all the way."
+
+[[exercise]]
+id = "paradiddle-bursts"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "Xxxx .... Xxxx .... | Xxxx .... Xxxx ....", sticking = "RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "paradiddle-fast"
+tempo = 96
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 76, to = 96, step = 4 }
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }

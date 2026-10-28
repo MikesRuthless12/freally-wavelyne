@@ -1,0 +1,50 @@
+day = 81
+title = "Jersey club: rap on the kick"
+minutes = 25
+gate = "club-hook"
+
+[[step]]
+kind = "review"
+item = "day-080/float"
+text = "Warm up: the floating line."
+
+[[step]]
+kind = "read"
+text = """
+**Jersey club** is dance music, around 140 and *not* half-time: it moves fast. Its signature is the kick: five a bar, the first three square on beats one, two and three, then the back half squeezed tighter, on the last sixteenth of beat three and the *and* of four. The gaps between kicks run 4, 4, 3, 3, 2 sixteenths. The hi-hats hold beats two and four.
+
+Its songs are built for a crowd: they often open on the hook, the hooks run long and the verses short. Rapping over it means short chants that lock to the kick, and **call and response**: a line, then an answer to it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-332"
+text = "One tap on every kick, four bars of the five-kick pattern."
+
+[[step]]
+kind = "timed"
+exercise = "kick-332"
+text = "Tap along with the kick pattern: three even taps, then the squeeze at the back of each bar."
+
+[[step]]
+kind = "make"
+id = "club-hook"
+tool = "flow"
+text = "Ask for today's example, a generated jersey club song, and write an eight-line hook in its first hook as calls and answers, with the stressed syllables on the kicks and a line that returns; tap it in."
+start = { style = "jersey-club", seed = 81, song = true }
+targets = ["lines:hook:8", "grade:refrain", "fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Stand up and move to the beat for a few bars."
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid's cells 12 and 15 in your hook's rows. If a stressed syllable sits there, the words are riding the squeeze in the kick, and the line will feel like it is pulling the crowd along. Save a version called *Jersey club sketch*.
+"""
+
+[[exercise]]
+id = "kick-332"
+tempo = 140
+rhythm = { key = "C4", pattern = "q q e. e. e | q q e. e. e | q q e. e. e | q q e. e. e" }

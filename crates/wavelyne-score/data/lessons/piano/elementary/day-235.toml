@@ -1,0 +1,45 @@
+day = 235
+title = "The F arpeggio over two octaves"
+minutes = 25
+gate = "arp2-f-lh"
+
+[[step]]
+kind = "review"
+item = "day-234/arp2-g-rh"
+text = "Warm up: the G arpeggio."
+
+[[step]]
+kind = "read"
+text = "F major's arpeggio — F, A, C — uses the same fingering as C in both hands. All white keys."
+
+[[step]]
+kind = "try"
+exercise = "arp2-f-rh"
+text = "F major, two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "arp2-f-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp2-f-lh"
+text = "The left hand on the ladder."
+
+[[exercise]]
+id = "arp2-f-rh"
+tempo = 54
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "right", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp2-f-lh"
+tempo = 54
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "left", span = "octave" }
+ladder = { from = 50, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }

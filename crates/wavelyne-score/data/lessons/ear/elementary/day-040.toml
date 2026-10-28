@@ -1,0 +1,60 @@
+day = 40
+title = "Long, short: the dotted quarter"
+minutes = 20
+gate = "clap-dotted-quarter"
+
+[[step]]
+kind = "review"
+item = "day-039/int-octave"
+text = "Warm up: octaves, fifths and fourths."
+
+[[step]]
+kind = "read"
+text = """
+A **dotted quarter** lasts a beat and a half. It is nearly always followed by an eighth, which fills the other half beat, so the pair takes two beats: long, then short. Say it *taaa-te*.
+
+The long note carries on past the second beat, and the eighth slips in just before the third. Count in halves — *one and two and* — and the eighth lands on the *and* of two. It gives a rhythm a lilt, a little lift in its step.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dotted-quarter-taps"
+text = "Tap these bars, counting one-and-two-and. Feel the eighth arrive late, on an and."
+
+[[step]]
+kind = "watch"
+exercise = "clap-dotted-quarter"
+memory = true
+text = "Listen for the long-short pairs."
+
+[[step]]
+kind = "ask"
+exercise = "clap-dotted-quarter"
+text = "Tap each rhythm back. Hold the dotted note through the beat."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk a few steps in a long-short limp, then sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "int-octave-mix"
+text = "An octave, a third or a second above the lit note."
+
+[[exercise]]
+id = "dotted-quarter-taps"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q. e h | q. e q q | h q. e | q. e q. e" }
+
+[[exercise]]
+id = "clap-dotted-quarter"
+tempo = 80
+given = "first"
+ear = { kind = "rhythm", seed = 401, count = 6, rhythms = ["q. e h", "q. e q q", "h q. e", "q q q. e", "q. e q. e", "q. e e e q"] }
+
+[[exercise]]
+id = "int-octave-mix"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 402, count = 8, intervals = ["P8", "M3", "m3", "M2"], direction = "up", range = ["C3", "C5"] }

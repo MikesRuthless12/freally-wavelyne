@@ -1,0 +1,39 @@
+day = 175
+title = "Review: before and after"
+minutes = 25
+review = true
+gate = "rewrite-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you rewrote a finished song in four passes — sense, sound, rhythm, shape — then read the whole rewrite in one diff, kept what earned its place and restored what didn't, and rewrote the hook around its title. Today: drills, a full take, and the before-and-after in writing.
+"""
+
+[[step]]
+kind = "review"
+item = "day-170/chain-taps"
+text = "Chain taps, with a chain in your mouth."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whichever drill is due."
+
+[[step]]
+kind = "make"
+id = "rewrite-take"
+tool = "flow"
+text = "Tap the rewritten song from the top in one take and run the Check."
+targets = ["fits", "pocket:50", "grade:hookReturns"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "before-after"
+tool = "notebook"
+text = "Save a version called 'after rewrite'. Write a short before-and-after: the song's length, its flows, its hook, and the change you're most glad you made."
+targets = ["items:4"]

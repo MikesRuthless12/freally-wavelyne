@@ -1,0 +1,22 @@
+{
+  "about": "A slow melody on the top two strings, plucked with rest strokes, never the same finger twice running on one string whatever the tempo: the high E's a and m taking turns, the B's m and i, a crossed string taking its own finger",
+  "picking": "fingers",
+  "events": [
+    "0 960 5:0",
+    "960 960 5:1",
+    "1920 960 5:3",
+    "2880 960 4:3",
+    "3840 960 4:1",
+    "4800 960 5:0",
+    "5760 1920 4:0"
+  ],
+  "want": [
+    "0 5 rest a",
+    "960 5 rest m",
+    "1920 5 rest a",
+    "2880 4 rest m",
+    "3840 4 rest i",
+    "4800 5 rest a",
+    "5760 4 rest m"
+  ]
+}

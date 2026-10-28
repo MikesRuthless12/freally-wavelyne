@@ -1,0 +1,50 @@
+day = 269
+title = "A song from its lead sheet"
+minutes = 25
+gate = "michael-lead"
+
+[[step]]
+kind = "review"
+item = "day-268/lead-minor"
+text = "Warm up: the lead sheet in G."
+
+[[step]]
+kind = "read"
+text = "**Michael, Row the Boat Ashore** is an African American spiritual first written down in the 1860s. Today you play it the way a pianist with only a songbook would: from its **lead sheet** — the tune, and chord symbols over it. The left hand plays root and fifth for each symbol."
+
+[[step]]
+kind = "try"
+exercise = "michael-rh"
+text = "The tune alone, right hand."
+
+[[step]]
+kind = "try"
+exercise = "michael-lead"
+text = "From the lead sheet: tune and root-and-fifth."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "michael-lead"
+text = "In time."
+
+[[exercise]]
+id = "michael-rh"
+tempo = 88
+classic = "michael-row-the-boat-ashore"
+bars = [1, 17]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "michael-lead"
+tempo = 88
+classic = "michael-row-the-boat-ashore"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "fifths"
+check = { window = 80, spread = 50 }

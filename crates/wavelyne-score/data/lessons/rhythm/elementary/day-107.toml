@@ -1,0 +1,71 @@
+day = 107
+title = "Four bars from memory"
+minutes = 25
+gate = "long-echo"
+
+[[step]]
+kind = "review"
+item = "day-090/two-hand-echo"
+text = "Warm up: two bars, two hands, from memory."
+
+[[step]]
+kind = "read"
+text = """
+Today's echoes are four bars long. Four bars is too much to hold note by note, so hold it in bigger pieces. Most four-bar rhythms fall into two halves: two bars that ask, two bars that answer. Often the answer starts like the question and ends on a long note.
+
+While you listen, count silently and notice three things: what the first bar does, which bar is different, and how the last bar ends.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-four-a"
+memory = true
+text = "Listen to four bars: a question in two bars, an answer in two."
+
+[[step]]
+kind = "timed"
+exercise = "echo-four-a"
+memory = true
+text = "Play all four bars back, in time, without the sheet."
+
+[[step]]
+kind = "break"
+text = "Close your eyes, breathe out slowly, and let your hands rest."
+
+[[step]]
+kind = "ask"
+exercise = "clap-back"
+text = "Six quick ones, a bar each: the stage plays a rhythm, you play it straight back on the same key."
+
+[[step]]
+kind = "watch"
+exercise = "long-echo"
+memory = true
+text = "Four more bars. Which bar is the syncopated one, and how does the last bar end?"
+
+[[step]]
+kind = "timed"
+exercise = "long-echo"
+memory = true
+text = "Your answer: all four bars, with the rest at the end counted in full."
+
+[[exercise]]
+id = "echo-four-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q h | q. e h | e e q q q | w" }
+
+[[exercise]]
+id = "clap-back"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ear = { kind = "rhythm", rhythms = ["q q h", "q. e h", "e e q q q", "e q e h", "q e e q q", "s s e q h", "t t t q h"], seed = 107, count = 6 }
+
+[[exercise]]
+id = "long-echo"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q q | e q e h | q. e e e q | h. rq" }

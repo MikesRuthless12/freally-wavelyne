@@ -1,0 +1,82 @@
+day = 107
+title = "Counting in six-eight"
+minutes = 25
+gate = "six-both"
+
+[[step]]
+kind = "review"
+item = "day-106/six-rhythm"
+text = "Warm up: the 6/8 rhythm on Middle C."
+
+[[step]]
+kind = "read"
+text = """
+More patterns in 6/8, each filling one big beat of three eighths:
+
+- three eighths beamed together — "one two three";
+- a quarter, then an eighth — "one — three", long-short;
+- an eighth, then a quarter — "one two —", short-long, which feels like a little hiccup;
+- a dotted quarter — the whole big beat, held.
+
+Read each big beat as one shape. There are only these few, so they become familiar fast.
+"""
+
+[[step]]
+kind = "try"
+exercise = "six-patterns"
+text = "Every pattern, on Middle C. Lean on one and four."
+
+[[step]]
+kind = "timed"
+exercise = "six-patterns"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "six-both"
+text = "Both hands in 6/8: the left hand holds dotted quarters while the right moves. Read in big-beat columns."
+
+[[step]]
+kind = "timed"
+exercise = "six-both"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight, high on the staff."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "six-patterns"
+tempo = 63
+meter = [6, 8]
+rhythm = { key = "C4", pattern = "e e e q e | e q q. | q e e e e | q. q. | e q e e e | q e q. | e e e e q | q. q." }
+check = { window = 100 }
+
+[[exercise]]
+id = "six-both"
+tempo = 63
+meter = [6, 8]
+right = "G4 q 5, E4 e 3, F4 e 4, E4 e 3, D4 e 2 | C4 q 1, D4 e 2, E4 q. 3 | F4 e 4, G4 e 5, F4 e 4, E4 q 3, D4 e 2 | E4 q. 3, r q. | G4 q 5, F4 e 4, E4 q 3, D4 e 2 | C4 e 1, D4 e 2, E4 e 3, F4 q 4, D4 e 2 | E4 q 3, D4 e 2, D4 q. 2 | C4 q. 1, r q."
+left = "C3 q. 5, G3 q. 1 | C3 q. 5, E3 q. 3 | F3 q. 2, G3 q. 1 | C3 h. 5 | E3 q. 3, G3 q. 1 | A3 q. 1, F3 q. 3 | G3 q. 1, G2 q. 5 | C3 h. 4"
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 1071 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 1072 }
+check = { notes = 0.85, window = 100 }

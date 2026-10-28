@@ -1,0 +1,60 @@
+day = 1245
+title = "Last Light: the storm, polished"
+minutes = 30
+gate = "ll916"
+
+[[step]]
+kind = "review"
+item = "day-1244/ll-tune"
+text = "Last Light's tune."
+
+[[step]]
+kind = "read"
+text = """
+In the storm the triplets are the weather and the tune is the traveller. Keep the triplets round and quiet, with the lowest note of each bar a little deeper, and let the tune carry over them to the high C in bar 13.
+
+Two against three should now feel natural. If it doesn't, a minute on the drill first.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "two-three"
+text = "Two against three, from ♩ = 60."
+
+[[step]]
+kind = "timed"
+exercise = "ll916"
+text = "Bars 9 to 16, swelling to bar 13, from ♩ = 63."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1245"
+text = "Sight-reading: B minor, in three."
+
+[[exercise]]
+id = "two-three"
+tempo = 60
+meter = [3, 4]
+rhythm = { key = "C5", pattern = "e e e e e e | e e e e e e", left = "t t t t t t t t t | t t t t t t t t t", left_key = "C3" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 60 }
+
+[[exercise]]
+id = "ll916"
+tempo = 63
+meter = [3, 4]
+ladder = { from = 63, to = 66, step = 3 }
+right = "(Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2) | (C6 h 5, Bb5 e 4, Ab5 e 3 | Ab5 q. 3, G5 e 2, F5 q 1 | G5 q. 3, F5 e 2, D5 q 1 | F5 q 4, D5 q 2, Ab4 q 1)"
+left = "C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | Ab1 t 5, Eb2 t, Ab2 t, C3 t, Ab2 t, Eb2 t, C3 t, Ab2 t, Eb2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | Bb1 t 5, F2 t, Bb2 t, D3 t, Bb2 t, F2 t, Ab2 t, F2 t, D2 t"
+check = { window = 60, balance = 10, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "read1245"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Bm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12451, marks = true }
+check = { window = 90 }

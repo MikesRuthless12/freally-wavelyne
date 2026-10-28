@@ -1,0 +1,55 @@
+day = 23
+title = "Steps and leaps"
+minutes = 30
+gate = "contour"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes, on something you carry every day. Start with its weight in your hand."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+Trace a melody with your finger and you get its **contour**: its shape over time. A singable contour is mostly **steps** — moves of a tone or less — with a few **leaps**. Stepping is easy on the voice and feels like walking; a leap is an event, and it draws the ear to the word it lands on.
+
+Melodies that stay on one note for a long time sound like speech or chant, which can be just right for a verse, but a whole song of it flattens out.
+
+The grade's **contour** check measures both: between 40 and 85 in every 100 moves are steps, and no more than half the notes repeat the note before.
+"""
+
+[[step]]
+kind = "make"
+id = "contour"
+tool = "song"
+text = "Check song 2's melody and read the two numbers. Too many repeats, add steps; all steps, add one leap up onto the title's key word and step back down after it."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:melodyContour", "chord-tones:75"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk about for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Melodies tend to balance themselves. After a leap up, the next notes usually step back down into the gap it left, and after a leap down, back up. A leap that carries on in the same direction sounds like a rocket — exciting once, tiring twice.
+"""
+
+[[step]]
+kind = "make"
+id = "contour-2"
+tool = "song"
+text = "Find the melody's biggest leap and make the notes after it step back the other way."
+targets = ["grade:melodyContour"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: where your biggest leap is, and what word it lands on."
+targets = ["items:1"]

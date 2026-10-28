@@ -1,0 +1,49 @@
+day = 271
+title = "Red River Valley"
+minutes = 25
+gate = "river-lead"
+
+[[step]]
+kind = "review"
+item = "day-270/sevenths"
+text = "Warm up: sevenths."
+
+[[step]]
+kind = "read"
+text = "**Red River Valley** is a North American folk song from the 1870s, in G. From its lead sheet: the tune in the right hand, and your choice of left hand — root and fifth for G and C, root and seventh for D7."
+
+[[step]]
+kind = "try"
+exercise = "river-rh"
+text = "The tune alone."
+
+[[step]]
+kind = "try"
+exercise = "river-lead"
+text = "From the lead sheet."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "river-lead"
+text = "In time."
+
+[[exercise]]
+id = "river-rh"
+tempo = 96
+classic = "red-river-valley"
+bars = [1, 17]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "river-lead"
+tempo = 96
+classic = "red-river-valley"
+bars = [1, 17]
+hands = "both"
+lead = true
+check = { window = 80, spread = 50 }

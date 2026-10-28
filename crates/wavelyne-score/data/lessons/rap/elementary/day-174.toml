@@ -1,0 +1,44 @@
+day = 174
+title = "A new hook, the same title"
+minutes = 30
+gate = "hook-rewrite"
+
+[[step]]
+kind = "read"
+text = """
+The hook is the part of a song most often rewritten — and the part most often rewritten too far. Change the title and you have a different song. Change every line and the listener who knew the old hook loses it.
+
+A careful hook rewrite keeps two things: the **title** and the **refrain line**, the line that comes back word for word. Everything around them can move. New calls, a new answer, a new image in the line before the title, a rhythm that sets the hook further apart from the verses after this week's changes.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-options"
+tool = "notebook"
+minutes = 6
+text = "Warm-up: write three new versions of your hook's non-refrain lines. Keep the title and the refrain line in all three."
+targets = ["items:6", "timer"]
+
+[[step]]
+kind = "make"
+id = "hook-rewrite"
+tool = "flow"
+text = "Save a version called 'old hook', then rewrite the Hook from your options, keeping the title and the refrain line. Type it into every Hook and tap it."
+targets = ["title:hook", "grade:refrain", "grade:contrast", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Then play a verse into the new hook."
+
+[[step]]
+kind = "read"
+text = """
+Open the diff against 'old hook' and read the hook's lines in pairs. Then play a verse into the new hook and listen for the arrival. If the contrast check misses now when it passed before, the new hook has grown busier — the diff will show you where syllables crept in.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-note"
+tool = "notebook"
+text = "Save a version called 'new hook'. Write the line you changed most, old and new."
+targets = ["items:2"]

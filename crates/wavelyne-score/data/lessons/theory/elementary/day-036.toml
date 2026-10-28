@@ -1,0 +1,80 @@
+day = 36
+title = "Inversions: a new note at the bottom"
+minutes = 25
+gate = "inversions-c"
+
+[[step]]
+kind = "review"
+item = "day-035/review-35"
+text = "Warm up: the two-five-one in B♭."
+
+[[step]]
+kind = "read"
+text = """
+A chord's notes can be stacked in any order. With the root at the bottom — C–E–G — it's in **root position**. Lift the root up an octave and the third is at the bottom — E–G–C: **first inversion**. Lift again and the fifth is at the bottom — G–C–E: **second inversion**.
+
+Same three notes, same chord, same number on the chart. What changes is the lowest note, and with it the feel.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "inversions-c"
+view = "top"
+text = "The C chord climbing through its inversions and back. Watch which note sits at the bottom each time."
+
+[[step]]
+kind = "try"
+exercise = "inversions-c"
+text = "Right hand: root position, first inversion, second inversion, root position an octave up — and back down."
+
+[[step]]
+kind = "try"
+exercise = "inversion-arp-1"
+text = "The C chord broken from its first inversion: E, G, C, E, and back."
+
+[[step]]
+kind = "try"
+exercise = "inversion-arp-2"
+text = "And from its second inversion: G, C, E, G, and back."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "read"
+text = """
+Inversions do two jobs. They keep the hands still, because the next chord's notes are usually close by. And they change the bass: with the third at the bottom, a chord sounds lighter and less settled; with the fifth at the bottom, it floats, waiting to move.
+"""
+
+[[step]]
+kind = "try"
+exercise = "inversions-f"
+text = "Left hand: the F chord through its inversions and back, fingers 5, 3 and 1 — 5, 2 and 1 for the second inversion."
+
+[[step]]
+kind = "timed"
+exercise = "inversions-c"
+text = "The C inversions in time. Move the whole hand as one shape."
+
+[[exercise]]
+id = "inversions-c"
+tempo = 63
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, E4+G4+C5 h 1+2+5 | G4+C5+E5 h 1+3+5, C5+E5+G5 h 1+3+5 | G4+C5+E5 h 1+3+5, E4+G4+C5 h 1+2+5 | C4+E4+G4 w 1+3+5"
+
+[[exercise]]
+id = "inversion-arp-1"
+tempo = 72
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "right", span = "octave", inversion = 1 }
+
+[[exercise]]
+id = "inversion-arp-2"
+tempo = 72
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "right", span = "octave", inversion = 2 }
+
+[[exercise]]
+id = "inversions-f"
+tempo = 63
+meter = [4, 4]
+left = "F2+A2+C3 h 5+3+1, A2+C3+F3 h 5+3+1 | C3+F3+A3 h 5+2+1, F3+A3+C4 h 5+3+1 | C3+F3+A3 h 5+2+1, A2+C3+F3 h 5+3+1 | F2+A2+C3 w 5+3+1"

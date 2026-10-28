@@ -14,9 +14,12 @@ Windows · macOS · Linux
 
 ---
 
-> **Status: Wavelyne is growing into a larger free DAW, rung by rung, and
-> `v0.7.0` is next.** The `v1.0.0` that was in the owner's testing is shelved
-> (its tag is kept and was never published); the road to the new `v1.0.0` is
+> **Status: Wavelyne is growing into a larger free DAW, rung by rung.**
+> `v0.7.0` is the same DAW on one engine: its instruments, their library and
+> the audio-to-MIDI extractor are Freally MIDI Master's shared crates, pinned at
+> one tag rather than copied, with the Freally family's cursor and toggles.
+> The `v1.0.0` that was in the owner's testing is shelved (its tag is kept and
+> was never published); the road to the new `v1.0.0` is
 > [the ladder](CHANGELOG.md#the-ladder). **There are no downloads**, and there
 > won't be at `v1.0.0` until the owner decides.
 >

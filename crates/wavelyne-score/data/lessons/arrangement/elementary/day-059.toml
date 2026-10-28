@@ -1,0 +1,46 @@
+day = 59
+title = "Comping around the snare"
+minutes = 25
+gate = "push"
+
+[[step]]
+kind = "read"
+text = """
+**Comping** is playing chords in a rhythm that supports the song, the way a keyboard or guitar player does in a band. Good comping leaves room for the drums. If the chords hit hard on beats two and four, they fight the snare for the backbeat. Put them on the offbeats, the *and* between the beats, and the two parts interlock instead.
+
+One more trick: the **push**. A chord that should land on beat one comes an eighth early, on the *and* of beat four before it. It makes the groove lean forwards.
+"""
+
+[[step]]
+kind = "make"
+id = "offbeats"
+tool = "song"
+text = "Carry on with your R&B song. Make the hook's Chords unique and move the chords that land on beats two and four to the offbeats around them."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and stretch your fingers."
+
+[[step]]
+kind = "read"
+text = """
+Now the push. Pick two or three places in the hook where a new chord starts on beat one, and move that chord an eighth earlier, so it starts on the *and* of four. Don't push every chord: a push is an accent, and too many of them just shift the whole groove.
+"""
+
+[[step]]
+kind = "make"
+id = "push"
+tool = "song"
+text = "Push two or three of the hook's chord changes an eighth early, and play the hook with the drums to hear the lean. Check looks for the grade's Section contrast."
+minutes = 8
+targets = ["grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Comping'. One line: which bars did you push, and what did the push do to them?"
+targets = ["items:1"]

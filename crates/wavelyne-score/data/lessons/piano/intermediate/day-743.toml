@@ -1,0 +1,47 @@
+day = 743
+title = "The pedal's colours"
+minutes = 25
+gate = "ped743"
+
+[[step]]
+kind = "review"
+item = "day-330/pedal-two"
+text = "Warm up: changing the pedal with each chord, from long ago."
+
+[[step]]
+kind = "read"
+text = """
+The damper pedal lifts every damper off the strings at once. The notes you play keep ringing, and the strings you *didn't* play start to hum along in sympathy. That halo is the pedal's colour, and how deep you press changes it.
+
+Pressed all the way, the halo is full and rich — and quickly turns to blur if the harmony changes. Pressed only part of the way, the dampers just brush the strings: the sound thins and clears faster. Pianists call this **half-pedal**. It isn't a fixed position but a feel, and every piano is different; some keyboards don't sense it at all.
+
+The check stays the same as ever — a clean change just after each new chord. But while you play, listen to the colour, and try a deeper or a shallower foot.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ped743"
+view = "side"
+text = "From the side: the foot comes up as the new chord sounds, and goes straight back down."
+
+[[step]]
+kind = "try"
+exercise = "ped743"
+text = "A slow tune in A flat over one chord a bar. Change the pedal with every chord."
+
+[[step]]
+kind = "break"
+text = "A short break. Rest your foot flat on the floor."
+
+[[step]]
+kind = "timed"
+exercise = "ped743"
+text = "In time. Once with a deep pedal, once with a shallower one — listen for the difference."
+
+[[exercise]]
+id = "ped743"
+tempo = 66
+meter = [4, 4]
+chords = { key = "Ab", progression = "I vi IV V7 I", hand = "left", pattern = "blocked" }
+right = "C5 q, Eb5 q, Ab5 h | Ab5 q, F5 q, C5 h | Db5 q, F5 q, Ab5 h | G5 q, Eb5 q, Db5 h | C5 w"
+check = { window = 70, balance = 8, pedal = "legato" }

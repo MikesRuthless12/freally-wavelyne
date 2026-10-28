@@ -1,0 +1,44 @@
+day = 139
+title = "The last hook lands harder"
+minutes = 30
+gate = "last-hook"
+
+[[step]]
+kind = "read"
+text = """
+After a breakdown, the last hook comes back with everything: every part switched on, the full energy of the song. You can make it land harder still by changing one thing in it — just one, so it is still plainly the same hook.
+
+Some common moves. **Add an answer**: a short reply after a line that had none. **Double the title**: say it twice where it was said once. **Lead in**: the title said once on its own at the very end of the Bridge, so the Hook begins as its answer. **Lift a line**: one line rewritten bigger, as if the Bridge changed what it means.
+"""
+
+[[step]]
+kind = "make"
+id = "last-hook"
+tool = "flow"
+text = "Change one thing in the last Hook — an added answer, a doubled title, a lead-in or one lifted line — and keep its other lines as they are. Tap it."
+start = { style = "rage", seed = 134, song = true }
+targets = ["grade:hookReturns", "grade:refrain", "energy:hook:bridge", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break. Then play the song from the Bridge to the end, loud if you can."
+
+[[step]]
+kind = "read"
+text = """
+An **outro** closes the song after the last hook. In rage it's often short: the synth alone, or the chant one last time with the drums gone. The song you shaped on R134 has a 4-bar Outro waiting. Words are optional there — one line, or none, can be enough.
+"""
+
+[[step]]
+kind = "make"
+id = "rage-take"
+tool = "flow"
+text = "Give the Outro one line or leave it bare, then tap the whole song from the top in one take."
+targets = ["form:verse-chorus-bridge", "pocket:50", "fits"]
+
+[[step]]
+kind = "make"
+id = "change-note"
+tool = "notebook"
+text = "Save a version called 'last hook'. Write the one thing you changed in the last Hook, and what it does after the Bridge."
+targets = ["items:1"]

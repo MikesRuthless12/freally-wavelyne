@@ -1,0 +1,47 @@
+day = 469
+title = "Review: dots and new keys"
+minutes = 25
+review = true
+gate = "joy-469"
+
+[[step]]
+kind = "read"
+text = "Review Day: the new keys, the arpeggios with both hands, the dotted rhythms — and a take of Joy to the World."
+
+[[step]]
+kind = "review"
+item = "day-466/a-two-ht-e"
+text = "A major in eighths, hands together."
+
+[[step]]
+kind = "review"
+item = "day-466/arp-g-ht"
+text = "The G arpeggio, both hands."
+
+[[step]]
+kind = "review"
+item = "day-464/dot-mix"
+text = "Even and dotted pairs."
+
+[[step]]
+kind = "review"
+item = "day-468/eb-two-lh"
+text = "E♭ major, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "joy-469"
+text = "Joy to the World: the falling scale skipping, the chords held, the bells in the middle light."
+
+[[exercise]]
+id = "joy-469"
+tempo = 88
+classic = "joy-to-the-world"
+bars = [1, 20]
+hands = "both"
+rit = 2
+check = { spread = 60 }

@@ -7930,9 +7930,9 @@ fn device_add_now(
     // ⚠ **The cost itself is `SynthEngine::prime`**, which builds all 32 voices
     // of the pool so the audio thread never allocates. That is the right
     // trade — but `note_on` can only ever claim `patch.voices`, which defaults
-    // to **16**, so half of it is unreachable work. Halving it means editing
-    // the vendored `synth/`, which would diverge Wavelyne's copy from
-    // Secretarium's, so it is recorded rather than done here.
+    // to **16**, so half of it is unreachable work. Halving it means changing
+    // MIDI Master's shared `synth` (pinned at `shared-v25`) upstream, never a
+    // copy here, so it is recorded rather than done here.
     //
     // ⚠ Paired with the in-flight guard in `state/plugins.ts`, which drops the
     // extra clicks rather than queueing a minute of them.

@@ -1,0 +1,44 @@
+day = 157
+title = "Fast and slow"
+minutes = 30
+gate = "slow-moment"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a shopping trolley with one bad wheel. The rattle, the pull to the left, the coin in its slot, the car park it ends up in."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Every verse covers some amount of time, and you choose it. Four lines can cover a year: *we married in the spring, by winter there were three*. Four lines can cover a single minute: the key in the lock, the coats on the floor, the note on the table, the quiet.
+
+That choice is **pace**. Fast verses move the story on; slow verses make the listener live in a moment. Ballads often speed through the build-up and slow right down just before the reveal, so the listener feels it coming one detail at a time.
+"""
+
+[[step]]
+kind = "make"
+id = "slow-moment"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and rewrite the verse before the reveal so it covers less time and shows more: about a minute, four things seen or heard."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Spend one minute doing one thing very slowly: drinking water, folding a cloth, tying a lace."
+
+[[step]]
+kind = "read"
+text = "Play the whole ballad and feel the speed change. If every verse now runs at the same pace, let the aftermath skip ahead again: months later, years."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Pace*. One line for each verse: how much time it covers."
+targets = ["items:4"]

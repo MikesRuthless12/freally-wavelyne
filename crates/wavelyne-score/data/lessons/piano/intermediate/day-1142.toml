@@ -1,0 +1,58 @@
+day = 1142
+title = "Thirds and sixths, back to back"
+minutes = 25
+gate = "bb6-1142"
+
+[[step]]
+kind = "read"
+text = """
+Scales a third apart and a sixth apart in the same key, one after the other. Notice how different they feel: a third apart the hands are far from each other; a sixth apart they're close. G major first, then B♭.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g3-1142"
+text = "G major a third apart."
+
+[[step]]
+kind = "timed"
+exercise = "g6-1142"
+text = "G major a sixth apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bb3-1142"
+text = "B♭ major a third apart."
+
+[[step]]
+kind = "timed"
+exercise = "bb6-1142"
+text = "B♭ major a sixth apart."
+
+[[exercise]]
+id = "g3-1142"
+tempo = 92
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "g6-1142"
+tempo = 80
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bb3-1142"
+tempo = 92
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bb6-1142"
+tempo = 80
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }

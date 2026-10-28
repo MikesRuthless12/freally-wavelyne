@@ -1,0 +1,64 @@
+day = 514
+title = "Ears: dots and sixteenths"
+minutes = 25
+gate = "two-rhy"
+
+[[step]]
+kind = "review"
+item = "day-513/df-513"
+text = "Warm up: Drum and Fife."
+
+[[step]]
+kind = "read"
+text = """
+Rhythms by ear: the stage plays a bar on one note — with dotted pairs, sixteenths, quarters — and you tap it back. Listen for the shape: a dotted pair skips, four sixteenths run, a quarter walks.
+
+Then two rhythms at once: the right hand dotted while the left hand plays even eighths. The left hand's second eighth falls between the dotted note and its sixteenth — keep the two hands' rhythms apart.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ear-rhy"
+memory = true
+text = "Listen to a few of the rhythms."
+
+[[step]]
+kind = "ask"
+exercise = "ear-rhy"
+text = "Tap back each rhythm in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "two-rhy"
+text = "Right hand dotted, left hand even, each on its own key."
+
+[[step]]
+kind = "timed"
+exercise = "hop-both"
+text = "Hopscotch with its left hand: the same idea, in a tune."
+
+[[exercise]]
+id = "ear-rhy"
+tempo = 66
+meter = [4, 4]
+ear = { kind = "rhythm", rhythms = ["e. s e. s q q", "q e. s h", "s s s s q h", "e. s e e q q", "q s s s s h", "e e e. s h"], count = 6, seed = 5141 }
+
+[[exercise]]
+id = "two-rhy"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e. s e. s e. s e. s | q e. s q q | e. s e. s h | e. s q h", left = "e e e e e e e e | q q q q | e e e e h | q q h", left_key = "C3" }
+check = { window = 70 }
+
+[[exercise]]
+id = "hop-both"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 66, to = 80, step = 4 }
+right = "G4 e. 1, A4 s 2, B4 e. 3, C5 s 4, D5 q 5, B4 q 3 | C5 e. 4, B4 s 3, A4 e. 2, B4 s 3, G4 h 1 | B4 e. 3, C5 s 4, D5 e. 5, B4 s 3, A4 e. 2, G4 s 1, A4 e. 2, B4 s 3 | A4 e. 2, G4 s 1, A4 e. 2, B4 s 3, G4 h 1"
+left = "G2 h 5, D3 h 1 | C3 h 2, D3 h 1 | G2 h 5, D3 h 1 | D3 h 1, G2 h 5"
+check = { window = 60 }

@@ -1,0 +1,87 @@
+day = 995
+title = "Every key has a home in your hands"
+minutes = 25
+gate = "db-995"
+
+[[step]]
+kind = "review"
+item = "day-994/wal-994"
+text = "Warm up: Snowfall Waltz."
+
+[[step]]
+kind = "read"
+text = """
+Eighty Days ago five sharps looked fearsome. Now every major and minor key has a fingering in your hands, and the hardest of them — B, F sharp, D flat and their minors — are friends.
+
+Today a tour of those six, hands together, near their final tempo.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "b-995"
+text = "B major."
+
+[[step]]
+kind = "timed"
+exercise = "fs-995"
+text = "F sharp major."
+
+[[step]]
+kind = "timed"
+exercise = "db-995"
+text = "D flat major."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gsm-995"
+text = "G sharp harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "ebm-995"
+text = "E flat harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "bbm-995"
+text = "B flat harmonic minor."
+
+[[exercise]]
+id = "b-995"
+tempo = 96
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fs-995"
+tempo = 92
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "db-995"
+tempo = 96
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "gsm-995"
+tempo = 92
+scale = { key = "G#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ebm-995"
+tempo = 92
+scale = { key = "Eb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bbm-995"
+tempo = 92
+scale = { key = "Bb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

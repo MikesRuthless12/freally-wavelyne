@@ -1,0 +1,56 @@
+day = 260
+title = "Swing"
+minutes = 25
+gate = "swing-feel"
+
+[[step]]
+kind = "review"
+item = "day-252/ent-review"
+text = "Warm up: The Entertainer."
+
+[[step]]
+kind = "read"
+text = """
+In jazz and blues, pairs of eighth notes are usually **swung**: not even, but long–short, the first of each pair about twice as long as the second. Music says so at the top with the word *Swing* or a little sign showing two eighths = a triplet's long and short.
+
+Say "**doo**-ba **doo**-ba" — a lazy, rocking rhythm. The beats stay exactly where they were; only the "and"s move later.
+
+Today the same scale twice: first straight, then swung. Listen to the difference.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-feel"
+text = "Straight, then swung."
+
+[[step]]
+kind = "try"
+exercise = "straight-feel"
+text = "The C scale in straight eighths."
+
+[[step]]
+kind = "try"
+exercise = "swing-feel"
+text = "Now swung: long–short, long–short."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "swing-feel"
+text = "Swung, in time."
+
+[[exercise]]
+id = "straight-feel"
+tempo = 80
+scale = { key = "C", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "swing-feel"
+tempo = 80
+scale = { key = "C", mode = "major", octaves = 1, hand = "right", length = "e" }
+swing = true
+check = { window = 80 }

@@ -1,0 +1,86 @@
+day = 2
+title = "Long and short, loud and soft"
+minutes = 20
+gate = "quarters-halves"
+
+[[step]]
+kind = "review"
+item = "day-001/two-blacks-rh"
+text = "A warm-up from yesterday: the groups of two, climbing with fingers 2 and 3."
+
+[[step]]
+kind = "read"
+text = """
+Music is made of long sounds and short ones. Today we meet two lengths.
+
+A **quarter note** lasts one beat. A **half note** lasts two beats — you play it, then keep the key down while you count the second beat. Count out loud as you play: "one, two, three, four", one number on every beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "quarters-halves"
+text = "Listen to the long notes ring for their full two beats before the next one starts."
+
+[[step]]
+kind = "try"
+exercise = "quarters-halves"
+text = "Play the same rhythm on the black key under your right hand's finger 3."
+
+[[step]]
+kind = "timed"
+exercise = "quarters-halves"
+text = "With the click: keep each half note down until the very end of its second beat."
+
+[[step]]
+kind = "read"
+text = """
+Loud and soft come from your arm, not from jabbing with a finger. For a soft sound, let the finger sink gently into the key, as if testing whether bath water is warm. For a loud sound, let a little of your arm's weight fall into the key — the finger stays firm and the wrist stays loose.
+
+Musicians write soft as *p* (piano) and loud as *f* (forte).
+"""
+
+[[step]]
+kind = "try"
+exercise = "soft-groups"
+text = "Play the groups of three softly — *p* — all the way up."
+
+[[step]]
+kind = "try"
+exercise = "loud-groups"
+text = "Now the same, loudly — *f* — using the weight of your arm."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and take a breath."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Make up your own music on the black keys: start softly, grow louder, then fade away again. Try long notes and short ones."
+
+[[step]]
+kind = "read"
+text = """
+Well done. You can now tell long from short and soft from loud — two of the most important things in all music. Tomorrow you'll learn the names of the white keys.
+"""
+
+[[exercise]]
+id = "quarters-halves"
+tempo = 60
+meter = [4, 4]
+right = "D#4 q 3, D#4 q 3, D#4 h 3 | D#4 q 3, D#4 q 3, D#4 q 3, D#4 q 3 | D#4 h 3, D#4 h 3 | D#4 q 3, D#4 q 3, D#4 h 3"
+check = { window = 150, held = 0.8 }
+
+[[exercise]]
+id = "soft-groups"
+tempo = 60
+meter = [3, 4]
+right = "F#4 q 2, G#4 q 3, A#4 q 4 | F#5 q 2, G#5 q 3, A#5 q 4"
+check = { soft_loud = "soft" }
+
+[[exercise]]
+id = "loud-groups"
+tempo = 60
+meter = [3, 4]
+right = "F#4 q 2, G#4 q 3, A#4 q 4 | F#5 q 2, G#5 q 3, A#5 q 4"
+check = { soft_loud = "loud" }

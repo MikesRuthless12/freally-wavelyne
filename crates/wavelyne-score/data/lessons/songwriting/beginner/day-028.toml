@@ -1,0 +1,41 @@
+day = 28
+title = "Review: song 2, version 2"
+minutes = 30
+review = true
+gate = "song2-v2"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was melody: chord tones and passing notes, steps and leaps, a motif repeated and sequenced, a range that fits a voice, and an ending that varies. Today they come together as song 2's documented rewrite.
+
+Before you start, make sure 'Song 2 – v1' is saved — the diff will need it.
+"""
+
+[[step]]
+kind = "make"
+id = "song2-v2"
+tool = "lyrics"
+text = "Play song 2 through and Check it. Work through the first three notes Check gives, one at a time, playing the section again after each."
+minutes = 14
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:melodyContour", "grade:melodyRange", "grade:hookStrength", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and come back with fresh ears."
+
+[[step]]
+kind = "make"
+id = "diff2"
+tool = "song"
+text = "Open the diff between 'Song 2 – v1' and now. Play v1's chorus, then today's."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons2"
+tool = "notebook"
+text = "Three lines: what changed in the melody, and why. Then save 'Song 2 – v2' — song 2's documented rewrite."
+targets = ["items:3"]

@@ -1,0 +1,39 @@
+day = 227
+title = "The demo"
+minutes = 30
+gate = "demo-mix"
+
+[[step]]
+kind = "read"
+text = """
+A **demo** is the song as someone else first hears it. In Handscore your demo is the song played with all its parts: the melody standing in for the voice, the chords, the bass, the drums. A demo's job is to make the song easy to hear. The melody sits clearly above everything else, nothing is so loud it distorts, and a little room around the melody makes it sound like a voice in a space.
+
+The Mixer has a lesson loop for practising that balance; your songs' own sound isn't changed by it. Three targets read the loop. **Lead** asks one strip to be a given number of loudness units louder than every other. **Peak** reads the loudest moment of the printed loop; staying under −6 dB leaves headroom. **Room** checks that the strip has some Room turned up.
+"""
+
+[[step]]
+kind = "make"
+id = "demo-mix"
+tool = "mixer"
+minutes = 12
+start = { style = "pop-2020s", seed = 227, bars = 8 }
+text = "On the lesson loop, bring the Melody strip forward until it is clearly the loudest, keep the loop's peak at or under −6 dB, and give the melody a touch of Room."
+targets = ["lead:melody:3", "peak-db:-6", "send:melody:room"]
+
+[[step]]
+kind = "read"
+text = """
+Listen with the melody soloed, then with everything playing. Can you still follow the tune? In your own songs the same job is done by the arrangement: in a section where the melody gets lost, switch a part off.
+"""
+
+[[step]]
+kind = "make"
+id = "demo-song"
+tool = "song"
+minutes = 8
+text = "Open your second chosen sketch, play it through, and switch parts off in any section where the melody is hard to follow."
+targets = ["parts:verse:4", "energy:hook:verse"]
+
+[[step]]
+kind = "read"
+text = "Save a named version of the sketch called *demo*."

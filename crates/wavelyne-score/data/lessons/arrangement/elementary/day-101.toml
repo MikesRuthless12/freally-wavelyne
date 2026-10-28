@@ -1,0 +1,54 @@
+day = 101
+title = "The echo"
+minutes = 25
+gate = "echo"
+
+[[step]]
+kind = "read"
+text = """
+The simplest call and response in R&B is the **echo**. The lead sings a line; the backing repeats its last two or three words a beat later, often a little higher or a little softer. The lead says it, and the backing agrees.
+
+Echoes fill the gap at the end of each line, so the hook never quite goes quiet.
+"""
+
+[[step]]
+kind = "make"
+id = "ends"
+tool = "song"
+text = "Carry on with your R&B song. Solo the Melody in the first hook and note the last two or three notes of each line."
+start = { style = "rnb-2000s", seed = 99, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "echo"
+tool = "song"
+text = "In the hook's unique Counter, copy the melody's last two or three notes of each line and place them one beat after the melody sings them, keeping your title-line harmony if it fits. Check wants the first hook fuller than verse 1."
+minutes = 10
+targets = ["more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+An echo that lands while the next line is starting stops being an echo and becomes a collision. Where a line follows straight on, shorten the echo to one or two notes, or move it up an octave so it floats clear.
+"""
+
+[[step]]
+kind = "make"
+id = "clear"
+tool = "song"
+text = "Shorten or lift any echo that runs into the next line, and play the hook again."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Echo'. One line: does the echo repeat, agree or answer, and how can you tell?"
+targets = ["items:1"]

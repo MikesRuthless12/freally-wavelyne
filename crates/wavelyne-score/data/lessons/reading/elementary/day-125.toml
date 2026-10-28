@@ -1,0 +1,65 @@
+day = 125
+title = "Sixteen bars: the map"
+minutes = 30
+gate = "d-minor-sixteen"
+
+[[step]]
+kind = "review"
+item = "day-124/sailor-a"
+text = "Warm up: the sea song's sixteen bars."
+
+[[step]]
+kind = "read"
+text = """
+For a long piece, the look becomes a **map**. Before reading any single bar, find the sections: which four-bar groups are the same, which are nearly the same, which are new. Label them in your head — A, A again, B, A — and the piece shrinks to two ideas.
+
+Then mark the hazards on the map: the hardest bar, the accidentals, any change of dynamic. Now you know where the corners are before you drive.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-minor-sixteen"
+text = "Sixteen bars in D minor: map it first, finding and labelling the sections. Then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "d-minor-sixteen"
+text = "In time. The B section is p; the last A returns f."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and breathe out slowly."
+
+[[step]]
+kind = "perform"
+exercise = "d-minor-sixteen"
+text = "Perform it from the map: A, A, B, A."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "d-minor-sixteen"
+tempo = 76
+meter = [4, 4]
+right = "A4 q, A4 e, G4 e, F4 q, E4 q | D4 q, F4 q, A4 h | G4 q, F4 e, E4 e, F4 q, D4 q | E4 w | A4 q, A4 e, G4 e, F4 q, E4 q | D4 q, F4 q, A4 h | G4 q, E4 q, C#4 q, E4 q | D4 w | F4 h, G4 h | A4 q, Bb4 q, A4 h | G4 h, F4 h | E4 q, F4 q, G4 h | A4 q, A4 e, G4 e, F4 q, E4 q | D4 q, F4 q, A4 h | G4 q, E4 q, C#4 q, E4 q | D4 w"
+left = "D3 h, A3 h | D3 h, F3 h | Bb2 h, F3 h | A2 w | D3 h, A3 h | D3 h, F3 h | A2 h, E3 h | D3 w | D3 w | F3 h, D3 h | Bb2 h, D3 h | C3 h, A2 h | D3 h, A3 h | D3 h, F3 h | A2 h, E3 h | D3 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1251 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1252 }
+check = { notes = 0.85 }

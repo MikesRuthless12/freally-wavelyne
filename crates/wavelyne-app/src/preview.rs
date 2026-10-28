@@ -1012,8 +1012,8 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
     // *"those instruments, not made up ones"*.
     //
     // ⛔ **All one hundred and ninety-seven were already compiled in and nothing
-    // listed them.** `synth/` in this workspace *is* Secretarium's `havoc_dsp`;
-    // the browser showed eleven devices with invented names (`Quiver`,
+    // listed them.** MIDI Master's shared `synth` (pinned at `shared-v25`)
+    // began as Secretarium's `havoc_dsp`; the browser showed eleven devices with invented names (`Quiver`,
     // `Muster`, `Crucible`) and not one Violin, Tuba or Rhodes. ⚠ The sixth
     // instance in this project of a mechanism that is correct with nothing
     // calling it — see `wavelyne_dsp::secretarium`.

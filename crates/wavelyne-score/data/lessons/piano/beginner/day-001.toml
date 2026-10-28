@@ -1,0 +1,102 @@
+day = 1
+title = "Sit, shape, find"
+minutes = 20
+gate = "two-blacks-rh"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to your first Day at the piano. Today is about three things: sitting well, letting your hands take their natural shape, and finding your way around the keys. No reading yet, and nothing hard — just you, the keyboard and a steady beat.
+
+Sit on the front half of the bench, feet flat on the floor. Set the height so your forearms are about level with the keys and your elbows sit a little in front of your body, bent just past a right angle. If your shoulders rise when you reach for the keys, the bench is too low; if your wrists drop below the keys, it is too high.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-blacks-rh"
+view = "side"
+text = "Watch from the side: the wrist level with the keys, the fingers gently curved, only the fingertip touching."
+
+[[step]]
+kind = "read"
+text = """
+Let one arm hang loose by your side for a moment. Notice how your fingers curl softly on their own. Now bring that hand up to the keys without changing it. That rounded shape — as if you were holding a soap bubble under your palm — is the shape you play with.
+
+Your fingers have numbers. The thumb is 1, the pointer 2, the middle finger 3, the ring finger 4 and the little finger 5. Both thumbs are 1 — the numbers mirror from one hand to the other.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Look at the black keys. They come in groups: two, then three, then two, then three, all the way along. Those groups are your map. Every key has a name, and you will find each one by where it sits beside a group of two or three.
+
+Going right on the keyboard, notes go higher. Going left, they go lower.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-blacks-rh"
+text = "Right hand: fingers 2 and 3 on the group of two black keys in the middle, then the same pair in each group to the right. Take your time — the music waits for you."
+
+[[step]]
+kind = "try"
+exercise = "two-blacks-lh"
+text = "Left hand: fingers 3 and 2 on the group of two just left of the middle, then each group further down."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back and shake your hands out loosely for a few seconds."
+
+[[step]]
+kind = "try"
+exercise = "three-blacks-rh"
+text = "Now the groups of three: right-hand fingers 2, 3 and 4, climbing up the keyboard."
+
+[[step]]
+kind = "try"
+exercise = "three-blacks-lh"
+text = "And the left hand: fingers 4, 3 and 2 on each group of three, climbing down."
+
+[[step]]
+kind = "timed"
+exercise = "two-blacks-rh"
+text = "Now with the beat: one key on each click, steady and even. Don't rush to the next group — let the hand travel in time."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play anything you like on the black keys only, with either hand, as softly or as loudly as you like. Everything you play on the black keys sounds good together — enjoy it."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1. You have found the groups of two and three, your finger numbers, and a steady beat. Tomorrow we play long and short notes, loud and soft.
+"""
+
+[[exercise]]
+id = "two-blacks-rh"
+tempo = 60
+meter = [4, 4]
+right = "C#4 q 2, D#4 q 3, C#5 q 2, D#5 q 3 | C#6 q 2, D#6 q 3, C#7 q 2, D#7 q 3"
+check = { window = 150 }
+
+[[exercise]]
+id = "two-blacks-lh"
+tempo = 60
+meter = [4, 4]
+left = "D#3 q 2, C#3 q 3, D#2 q 2, C#2 q 3 | D#1 q 2, C#1 q 3, r h"
+check = { window = 150 }
+
+[[exercise]]
+id = "three-blacks-rh"
+tempo = 60
+meter = [3, 4]
+right = "F#4 q 2, G#4 q 3, A#4 q 4 | F#5 q 2, G#5 q 3, A#5 q 4 | F#6 q 2, G#6 q 3, A#6 q 4"
+check = { window = 150 }
+
+[[exercise]]
+id = "three-blacks-lh"
+tempo = 60
+meter = [3, 4]
+left = "A#3 q 2, G#3 q 3, F#3 q 4 | A#2 q 2, G#2 q 3, F#2 q 4 | A#1 q 2, G#1 q 3, F#1 q 4"
+check = { window = 150 }

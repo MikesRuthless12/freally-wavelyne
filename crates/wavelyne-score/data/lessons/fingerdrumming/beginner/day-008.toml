@@ -1,0 +1,83 @@
+day = 8
+title = "The kick on the and of three"
+minutes = 25
+gate = "kick-three-and"
+
+[[step]]
+kind = "review"
+item = "day-005/basic-beat"
+text = "Warm up with the basic beat, counting “one-and-two-and” out loud."
+
+[[step]]
+kind = "read"
+text = """
+So far the kick has sat on one and three. It doesn't have to. Moving a kick onto an **"and"**, the halfway point between two beats, gives a groove a push, a little lean forward.
+
+Today the kick on three moves to the "and" of three: "*one*-and-two-and-three-*and*-four-and". Keep counting the eighths out loud; the "and" you're aiming for is the word straight after "three", right with a hat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-and-three"
+view = "top"
+text = "Listen to the second kick land just after beat three, together with a hat."
+
+[[step]]
+kind = "try"
+exercise = "kick-and-three"
+text = "Wait mode: find where the kick falls among the hats."
+
+[[step]]
+kind = "timed"
+exercise = "kick-and-three"
+text = "In time now. Say the “and” a little louder where the kick goes."
+
+[[step]]
+kind = "break"
+text = "Rest both hands on your knees and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the kick on three *and* on the "and" of three: two kicks in a row, an eighth apart. Your left index finger plays them both, so keep the drop small. A big lift for the first kick leaves no time to come back for the second.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-three-and"
+text = "Two kicks in a row: “three-and”."
+
+[[step]]
+kind = "timed"
+exercise = "kick-three-and"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "kick-three-and"
+text = "One take, counting every “and” out loud."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 8: the kick off the beat, and two kicks in a row on one finger. Tomorrow the kick moves to the very end of the bar.
+"""
+
+[[exercise]]
+id = "kick-and-three"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x....x.. x....x..", snare = "..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx", sticking = "LR R LR R R LR LR R  LR R LR R R LR LR R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "kick-three-and"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...xx.. x...xx.. x...xx.. x...xx..", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR LR LR R  LR R LR R LR LR LR R  LR R LR R LR LR LR R  LR R LR R LR LR LR R" }
+check = { window = 120 }

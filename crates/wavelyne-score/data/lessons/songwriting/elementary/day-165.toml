@@ -1,0 +1,46 @@
+day = 165
+title = "Turnarounds and a tag"
+minutes = 30
+gate = "cty-ends"
+
+[[step]]
+kind = "make"
+id = "cty-goodbyes"
+tool = "notebook"
+minutes = 3
+text = "Two short lines that could follow the last chorus like a goodbye at a door."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = """
+Country songs often put a short **turnaround** between a chorus and the next verse: a few bars of the band alone, usually the intro's figure again, a breath before the story moves on. At the end comes the **tag**: the chorus's last line sung once more, slower or quieter, as the band rings out.
+
+In the Song view a turnaround is a short Intro section inserted mid-song and renamed; it plays like an intro without counting as a verse or a chorus, and four bars keeps the song in fours. The tag lives in an outro with the title in it.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-ends"
+tool = "song"
+minutes = 10
+text = "Insert a four-bar Intro section after the first chorus, renamed Turnaround, and add a four-bar outro for the tag."
+targets = ["fours", "has:outro", "intro:4"]
+
+[[step]]
+kind = "read"
+text = """
+If the turnaround feels like a gap, let the counter-melody play the intro's figure in it. If it drags, try it after the second chorus instead.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-tag"
+tool = "lyrics"
+minutes = 5
+text = "Put the title over the outro, once, as the tag."
+targets = ["grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *tag* and play the last chorus into the end."

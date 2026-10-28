@@ -1,0 +1,43 @@
+day = 275
+title = "The minor pentatonic"
+minutes = 25
+gate = "penta-am"
+
+[[step]]
+kind = "review"
+item = "day-274/penta-c"
+text = "Warm up: C major pentatonic."
+
+[[step]]
+kind = "read"
+text = """
+Start the same five notes on A and you get the **A minor pentatonic**: A, C, D, E, G. It's darker, bluesy — the sound of countless guitar solos.
+
+Improvise over an A minor backing. Some ideas to start: use just three notes; repeat a short idea and change its end; leave gaps — silence is part of the music.
+"""
+
+[[step]]
+kind = "try"
+exercise = "penta-am"
+text = "A minor pentatonic, up and down, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "am-backing"
+seconds = 120
+text = "Improvise with A minor pentatonic over the backing."
+
+[[exercise]]
+id = "penta-am"
+tempo = 66
+scale = { key = "A", mode = "minor-pentatonic", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "am-backing"
+tempo = 76
+chords = { key = "A", mode = "minor", progression = "i i iv iv i i V7 i", hand = "left", pattern = "broken" }

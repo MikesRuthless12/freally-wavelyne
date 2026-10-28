@@ -1,0 +1,47 @@
+day = 148
+title = "A second frame, a shorter road"
+minutes = 30
+gate = "concept-hook"
+
+[[step]]
+kind = "read"
+text = """
+You finished one concept song on R105, after weeks of work. This week you write a second — in one week — with a different kind of frame.
+
+A **structure frame** decides the order of the song. The verses are steps along a road: a countdown, ten to one; one night, hour by hour; a route, stop by stop; a house, room by room; a life, year by year. Verse 1 is the first step, Verse 2 the next, the bridge is the step where something changes, and the last hook arrives at the end of the road. The listener always knows where they are, and always wants the next step.
+
+The test is the same as before: can the frame fill the song? Name each step before you write a bar.
+"""
+
+[[step]]
+kind = "make"
+id = "three-roads"
+tool = "notebook"
+minutes = 7
+text = "List three structure frames, each with the steps its two verses and bridge would take. Star the one you'll write."
+targets = ["items:3", "timer"]
+
+[[step]]
+kind = "make"
+id = "concept-hook"
+tool = "flow"
+text = "Start a new song from today's lo-fi example, shape it as Intro, Verse, Hook, Verse, Hook, Bridge, Hook, Outro, and write an 8-bar Hook that names the frame plainly, with the title in it. Tap it."
+start = { style = "lofi-hiphop", seed = 148, song = true }
+targets = ["has:bridge", "lines:hook:8", "title:hook", "grade:refrain"]
+
+[[step]]
+kind = "break"
+text = "A short break. Tell the room your song's road in one sentence."
+
+[[step]]
+kind = "read"
+text = """
+Read the hook as a stranger would, without any verses. Could they say what the road is? In a structure frame the hook often names the road itself — the countdown, the route, the night — while the verses walk it.
+"""
+
+[[step]]
+kind = "make"
+id = "road-note"
+tool = "notebook"
+text = "Save a version called 'road'. Write the steps: Verse 1, Verse 2, the Bridge, and where the last Hook arrives."
+targets = ["items:4"]

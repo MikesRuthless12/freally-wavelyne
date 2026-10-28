@@ -1,0 +1,80 @@
+day = 107
+title = "The chords of E minor"
+minutes = 25
+gate = "em-family"
+
+[[step]]
+kind = "review"
+item = "day-106/d-family"
+text = "Warm up: D, G and A7."
+
+[[step]]
+kind = "read"
+text = """
+**E minor** may be the guitar's own key: its home note is the lowest open string, and its chords lie under the hand. The family: **E minor** home, **A minor**, **C**, **D**, **G**, and **B7**, the chord that pulls home, from the barcarolle.
+
+B7 is the hardest change, so find what stays. **E minor to B7**: the 2nd finger stays on the fifth string at the 2nd fret; the 3rd moves to the third string, and the 1st and 4th go down. **A minor to B7**: the 3rd finger stays on the third string at the 2nd fret; the 2nd and 1st each move.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The pattern for 3/4: **bass, chord, m, i**. The thumb plays the bass on beat one, i, m and a pluck together on beat two, and m and i play single notes on beat three, falling back toward the bass.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-b7"
+view = "front"
+text = "E minor and B7: watch the 2nd finger stay put."
+
+[[step]]
+kind = "timed"
+exercise = "em-b7"
+text = "With the click. B7 placed as one shape."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and stretch your left hand's fingers gently back one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Now the family: **E minor, A minor, B7, E minor, C, A minor, B7**, and a held E minor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "em-family"
+text = "In Wait mode first: find what stays in every change."
+
+[[step]]
+kind = "timed"
+exercise = "em-family"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "em-family"
+text = "One take, dark and steady."
+
+[[exercise]]
+id = "em-b7"
+tempo = 80
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+tab = "6:0 q p, 3:0+2:0+1:0 q, 2:0 e m free, 3:0 e i free | 5:2 q 2 p, 3:2+2:0+1:2 q 3+0+4, 2:0 e m free, 3:2 e 3 i free | 6:0 q p, 3:0+2:0+1:0 q, 2:0 e m free, 3:0 e i free | 5:2 q 2 p, 3:2+2:0+1:2 q 3+0+4, 2:0 e m free, 3:2 e 3 i free | 6:0+5:2+4:2+3:0+2:0+1:0 h. 0+2+3+0+0+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "em-family"
+tempo = 92
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+ladder = { from = 76, to = 92, step = 4 }
+tab = "6:0 q p, 3:0+2:0+1:0 q, 2:0 e m free, 3:0 e i free | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 2:1 e 1 m free, 3:2 e 3 i free | 5:2 q 2 p, 3:2+2:0+1:2 q 3+0+4, 2:0 e m free, 3:2 e 3 i free | 6:0 q p, 3:0+2:0+1:0 q, 2:0 e m free, 3:0 e i free | 5:3 q 3 p, 3:0+2:1+1:0 q 0+1+0, 2:1 e 1 m free, 3:0 e i free | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 2:1 e 1 m free, 3:2 e 3 i free | 5:2 q 2 p, 3:2+2:0+1:2 q 3+0+4, 2:0 e m free, 3:2 e 3 i free | 6:0+5:2+4:2+3:0+2:0+1:0 h. 0+2+3+0+0+0"
+check = { window = 100 }

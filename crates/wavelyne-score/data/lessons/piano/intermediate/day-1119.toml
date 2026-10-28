@@ -1,0 +1,59 @@
+day = 1119
+title = "Reading two voices"
+minutes = 25
+gate = "lt1119"
+
+[[step]]
+kind = "read"
+text = """
+Two sight-readings, then something new: **Lullaby in Thirds**, a short piece in A♭ major with two voices in the right hand. Give yourself one slow try to learn it, then play it in time.
+
+Learning a short piece quickly is called **quick study**, and it grows straight out of your reading.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "read1119a"
+text = "Eight bars in A♭."
+
+[[step]]
+kind = "perform"
+exercise = "read1119b"
+text = "Eight bars in C♯ minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lt1119"
+text = "Lullaby in Thirds: one slow try."
+
+[[step]]
+kind = "timed"
+exercise = "lt1119"
+text = "In time, the top voice singing."
+
+[[exercise]]
+id = "read1119a"
+tempo = 69
+meter = [4, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 11191, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1119b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 11192, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "lt1119"
+tempo = 66
+meter = [4, 4]
+rit = 1
+right = "Ab4+C5 q, Bb4+Db5 q, C5+Eb5 h | Db5+F5 q, C5+Eb5 q, Bb4+Db5 h | Ab4+C5 q, C5+Ab5 q, Bb4+G5 q, Ab4+F5 q | G4+Eb5 h, Bb4+Eb5 h | C5+Eb5 q, Db5+F5 q, Eb5+G5 h | F5+Ab5 q, Eb5+G5 q, Db5+F5 q, C5+Eb5 q | Bb4+Db5 q, Ab4+C5 q, G4+Bb4 h | Ab4+C5 w"
+left = "Ab2+Eb3 w | Db3+F3 h, Eb3+G3 h | F2+C3 h, Eb3+G3 h | Eb2+Bb2 h, Eb2+Db3 h | Ab2+Eb3 h, Eb2+Bb2 h | Db3+F3 h, Ab2+Eb3 h | Eb3+G3 h, Eb2+Db3 h | Ab2+Eb3 w"
+check = { window = 70, top = 8, pedal = "legato" }

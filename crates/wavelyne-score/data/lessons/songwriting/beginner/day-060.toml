@@ -1,0 +1,69 @@
+day = 60
+title = "Checkpoint: the Beginner portfolio"
+minutes = 30
+checkpoint = true
+gate = "portfolio"
+
+[[step]]
+kind = "read"
+text = """
+Sixty Days. Today is the Beginner checkpoint: a portfolio review of what you've made.
+
+The portfolio is four complete short songs in three forms — verse–chorus, AABA and the 12-bar blues — each with at least one documented rewrite. You'll play each song's latest version once more and Check it, then assess the four yourself against three plain questions. Check reports craft facts; whether a song moves anyone is for people to say, so if there's someone whose ears you trust, play them one.
+
+Nothing is gated on taste here: any target you broke on purpose, mark intended.
+"""
+
+[[step]]
+kind = "make"
+id = "p1"
+tool = "lyrics"
+text = "Song 1, its latest version: play it through and Check it."
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["form:verse-chorus-bridge", "title:hook", "grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "p2"
+tool = "lyrics"
+text = "Song 2, its latest version: play it through and Check it."
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["title:hook", "grade:hookStrength", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Halfway. Stand up, stretch, and rest your ears."
+
+[[step]]
+kind = "make"
+id = "p3"
+tool = "lyrics"
+text = "Song 3, its latest version: play it through and Check it."
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["form:aaba", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "p4"
+tool = "lyrics"
+text = "Song 4, its latest version: play it through and Check it."
+targets = ["form:blues", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "portfolio"
+tool = "notebook"
+text = "For each song, three lines: does it suit what it's for; is it crafted — lines that fit, a title where it should be, sections that differ; does it do what it set out to do. Describe what's there rather than judging it."
+minutes = 8
+targets = ["items:12"]
+
+[[step]]
+kind = "make"
+id = "next"
+tool = "notebook"
+text = "Three lines: the three things you most want to get better at in the next stretch."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "That's the Beginner portfolio: four songs, three forms, every one rewritten. Ahead: a song built from its title on purpose, a song that tells a story, a song that starts from its chords — and, further on, songs in other styles and one written to a brief."

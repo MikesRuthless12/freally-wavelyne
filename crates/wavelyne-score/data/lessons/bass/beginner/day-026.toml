@@ -1,0 +1,85 @@
+day = 26
+title = "Approach notes: leading into the next chord"
+minutes = 20
+gate = "approach-song"
+
+[[step]]
+kind = "review"
+item = "day-025/backbeat-groove"
+text = "Warm up: the backbeat groove, the click on two and four."
+
+[[step]]
+kind = "read"
+text = """
+A bassist doesn't only mark where the chords are; the bass also shows where they are **going**. The simplest way: on the last beat before a change, play a note **one step away** from the next root, above it or below it. The ear hears the step and expects the new chord before it arrives. This is an **approach note**.
+
+In G, in the second position: to reach **C**, approach from **B** just below it. To reach **D**, approach from **E** just above. To reach **G**, approach from **F#** just below.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "approach-steps"
+view = "side"
+text = "Three roots, then the approach note on beat four: G, C, D and G."
+
+[[step]]
+kind = "try"
+exercise = "approach-steps"
+text = "Wait mode: find each approach note, one step from the next root."
+
+[[step]]
+kind = "timed"
+exercise = "approach-steps"
+text = "In time. Lean into the step: it leads somewhere."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a song: **G, C, D, G, Em, C, D, G**. Each bar is root, fifth, root, then an approach note on beat four into the next chord. On C and D the fifth is the one below; on G it is the open D above; on Em it is the B at the A string's fret 2.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "approach-song"
+view = "front"
+text = "Root, fifth, root, approach: eight bars in G."
+
+[[step]]
+kind = "timed"
+exercise = "approach-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "approach-song"
+text = "One take: every chord announced a beat early."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 26: approach notes, the start of real bass lines. Tomorrow, reading again: a whole tune with a pickup.
+"""
+
+[[exercise]]
+id = "approach-steps"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 80, step = 4 }
+bass = "4:3 q 2, 4:3 q 2, 4:3 q 2, 3:2 q 1 | 3:3 q 2, 3:3 q 2, 3:3 q 2, 2:2 q 1 | 2:0 q, 2:0 q, 2:0 q, 4:2 q 1 | 4:3 q 2, 4:3 q 2, 4:3 q 2, 3:2 q 1 | 3:3 q 2, 3:3 q 2, 3:3 q 2, 2:2 q 1 | 2:0 q, 2:0 q, 2:0 q, 4:2 q 1 | 4:3 w 2"
+check = { window = 150 }
+
+[[exercise]]
+id = "approach-song"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 64, to = 88, step = 4 }
+bass = "4:3 q 2, 2:0 q, 4:3 q 2, 3:2 q 1 | 3:3 q 2, 4:3 q, 3:3 q 2, 2:2 q 1 | 2:0 q, 3:0 q, 2:0 q, 4:2 q 1 | 4:3 q 2, 2:0 q, 4:3 q 2, 4:2 q 1 | 4:0 q, 3:2 q 1, 4:0 q, 3:2 q 1 | 3:3 q 2, 4:3 q, 3:3 q 2, 2:2 q 1 | 2:0 q, 3:0 q, 2:0 q, 4:2 q 1 | 4:3 w 2"
+check = { window = 150 }

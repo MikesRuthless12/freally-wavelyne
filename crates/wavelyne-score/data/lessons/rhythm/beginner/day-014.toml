@@ -1,0 +1,63 @@
+day = 14
+title = "Review: bars, beat one and eighths"
+minutes = 25
+review = true
+gate = "fortnight-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the beats were grouped into bars of two, three and four, beat one took the lead, the beat split into eighths, and the click went quiet on some beats. Today all of that comes back, and then a performance with the click on two and four.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/beat-one"
+text = "Beat one leading every bar of four."
+
+[[step]]
+kind = "review"
+item = "day-009/two-four-march"
+text = "The march in two."
+
+[[step]]
+kind = "review"
+item = "day-011/waltz-rests"
+text = "The waltz with rests."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk round the room once, and come back."
+
+[[step]]
+kind = "review"
+item = "day-012/first-eighths"
+text = "Eighths in pairs."
+
+[[step]]
+kind = "review"
+item = "day-013/eighth-walk"
+text = "Runs of eighths."
+
+[[step]]
+kind = "review"
+item = "day-010/halves-two-four"
+text = "Quarters and halves with the click on two and four."
+
+[[step]]
+kind = "watch"
+exercise = "fortnight-piece"
+text = "Today's performance piece: eighths, rests and long notes in four."
+
+[[step]]
+kind = "perform"
+exercise = "fortnight-piece"
+text = "One take with the click on two and four only. Count all four beats and every “and” out loud."
+
+[[exercise]]
+id = "fortnight-piece"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q e e q | h q rq | e e e e h | q rq q q | e e q e e q | h h | q e e q rq | w" }
+check = { window = 120, held = 0.8 }

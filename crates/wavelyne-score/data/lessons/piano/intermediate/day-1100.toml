@@ -1,0 +1,55 @@
+day = 1100
+title = "Day 1100: a ballad from a lead sheet"
+minutes = 25
+gate = "bl-r"
+
+[[step]]
+kind = "read"
+text = """
+Day 1100, and a new style: the **jazz ballad**. A ballad is slow and warm, and jazz pianists usually read it from a **lead sheet** — the melody with chord symbols above it — and make up their own left hand.
+
+**Blue Hour** is a ballad in F major. Its eighths are swung gently: long–short, lazily. Today, the melody alone, then the lead sheet with any left hand you like — the chord's root and seventh, or the whole chord. Only the right hand is checked on the lead sheet.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bl-r"
+text = "Listen to the melody's lazy swing."
+
+[[step]]
+kind = "try"
+exercise = "bl-r"
+text = "The melody, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bl-r"
+text = "In time from ♩ = 52."
+
+[[step]]
+kind = "try"
+exercise = "bl-lead"
+text = "The lead sheet: the melody, and your own left hand from the symbols."
+
+[[exercise]]
+id = "bl-r"
+tempo = 63
+meter = [4, 4]
+ladder = { from = 52, to = 63, step = 4 }
+swing = true
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "bl-lead"
+tempo = 60
+meter = [4, 4]
+swing = true
+lead = true
+chords = { key = "F", progression = "I vi7 ii7 V7 iii7 VI7 ii7 V7 I I7 IV iv iii7 VI7 ii7-V7 I", hand = "left", pattern = "blocked" }
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+check = { window = 80, hand = "right" }

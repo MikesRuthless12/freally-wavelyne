@@ -1,0 +1,63 @@
+day = 983
+title = "The Waltz from memory"
+minutes = 25
+gate = "wal-983"
+
+[[step]]
+kind = "review"
+item = "day-982/pre-982"
+text = "Warm up: the Prelude from memory."
+
+[[step]]
+kind = "read"
+text = """
+The waltz's harmony: D flat for two bars, E flat minor, then A flat 7 for three bars, D flat for two. Then G flat for two, D flat, B flat minor, E flat minor, A flat 7, and D flat to finish.
+
+The left hand follows those chords; the tune you already hear in your head. Play from memory, half and then whole.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wal-a-983"
+memory = true
+text = "Bars 1–8 from memory."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "wal-983"
+memory = true
+text = "The whole waltz from memory, in time."
+
+[[step]]
+kind = "perform"
+exercise = "rd-983"
+text = "Sight-reading in G flat."
+
+[[exercise]]
+id = "wal-a-983"
+tempo = 124
+meter = [3, 4]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "wal-983"
+tempo = 124
+meter = [3, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5 | Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "rd-983"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Gb", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9831 }
+check = { window = 80 }

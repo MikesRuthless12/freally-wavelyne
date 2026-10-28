@@ -1,0 +1,53 @@
+day = 1231
+title = "Hammered chords"
+minutes = 30
+gate = "end-quick"
+
+[[step]]
+kind = "review"
+item = "day-1230/f-ht"
+text = "F major at speed."
+
+[[step]]
+kind = "read"
+text = """
+Quicksilver's last bars need a different touch from the rest: after twenty bars of light fingers, three chords played from the shoulder. Let the arm's weight fall into the keys through a firm hand — the fingers like the legs of a table — and lift at once into the rest.
+
+The run in bar 21 leads into them: make it a crescendo, so the chords feel like its destination.
+"""
+
+[[step]]
+kind = "try"
+exercise = "end-quick"
+text = "Bars 21 to 24, Wait mode: shape each chord before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "end-quick"
+text = "Bars 21 to 24 in time, from ♩ = 80."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card27"
+text = "E minor with a turn to G: chords in both hands."
+
+[[exercise]]
+id = "end-quick"
+tempo = 80
+meter = [2, 4]
+ladder = { from = 80, to = 88, step = 4 }
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "card27"
+tempo = 66
+meter = [4, 4]
+right = "E5 q, B4 q, G4+B4 h | C5 q, A4 q, B4+D#5 h | E5 q, G5 q, F#5 q, E5 q | D#5 h, B4 h | D5 q, G5 q, B4+D5 h | E5 q, C5 q, D5 q, A4 q | C5 q, E5 q, D#5 q, F#5 q | G4+E5 w"
+left = "E2+B2 w | A2+E3 h, B2+A3 h | E3+B3 w | B2+A3 w | G2+D3 w | C3+G3 h, D3+A3 h | A2+E3 h, B2+A3 h | E2+B2 w"
+check = { window = 90 }

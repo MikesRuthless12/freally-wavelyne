@@ -1,0 +1,54 @@
+day = 47
+title = "When the drums sit out"
+minutes = 25
+gate = "sit-out"
+
+[[step]]
+kind = "read"
+text = """
+Sometimes the strongest thing the drums can do is stop. Without them, the chords and the voice hang in the air, and the listener leans in, waiting for the beat.
+
+Arrangers use this in two ways. The band can **fall in**: a verse starts with just chords and voice, and the drums join a few bars later. Or the drums can step out just before a big moment, so their return becomes the moment. Today you try the second.
+"""
+
+[[step]]
+kind = "make"
+id = "where"
+tool = "song"
+text = "Carry on with your R&B song. Play the second verse, the section after it and the second hook, and decide which section before that hook the drums could leave."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "sit-out"
+tool = "song"
+text = "Switch the drums off in the second pre-chorus, or in whichever section comes straight before the second hook, so they return on the hook's first beat. Check looks for a part sitting out between two sections it plays in, and the first hook above the pre-chorus in energy."
+minutes = 8
+targets = ["drop-out", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the return. Without the drums the pre-chorus floats, and the hook lands with weight. Now listen to the cost: a pre-chorus with no beat can lose its push. If it sags, keep a few hats or a soft kick in it, and let the full kit come back on the hook.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "song"
+text = "Decide how much of the kit stays in that pre-chorus, none or a few hats, and play it into the hook each way."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what did the drums' return give the second hook that the first hook didn't have?"
+targets = ["items:1"]

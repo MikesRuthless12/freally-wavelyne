@@ -1,0 +1,67 @@
+day = 63
+title = "Review: genre grooves"
+minutes = 25
+review = true
+gate = "review-set"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you played five genres: house with its off-beat open hat, funk with its ghosts, hip-hop with a swung hat and a triplet roll, reggae's one-drop, and rock on the ride. Then you switched between them. Today each comes back once, then a new eight-bar set: rock into funk, with a fill to carry you across.
+"""
+
+[[step]]
+kind = "review"
+item = "day-057/house-groove"
+text = "House."
+
+[[step]]
+kind = "review"
+item = "day-058/funk-groove"
+text = "Funk."
+
+[[step]]
+kind = "review"
+item = "day-059/hip-hop-swing"
+text = "Hip-hop, with the swung hat."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake both hands out, and sit back down with your wrists up."
+
+[[step]]
+kind = "review"
+item = "day-060/one-drop"
+text = "The one-drop: nothing on 1."
+
+[[step]]
+kind = "review"
+item = "day-061/ride-rock"
+text = "Rock on the ride."
+
+[[step]]
+kind = "read"
+text = """
+The week's set: four bars of rock on the ride, the fourth ending with a one-beat snare fill; a crash, and three bars of funk with ghost notes; then the two-beat fill, snare and toms, into the final crash.
+
+A fill is the natural bridge between two grooves: it clears the old one away and the crash announces the new one. The click is on beat one only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-set"
+text = "Follow the sheet and count the bar numbers along with it."
+
+[[step]]
+kind = "perform"
+exercise = "review-set"
+text = "One take, start to finish: rock, the fill, funk, the fill, and the landing."
+
+[[exercise]]
+id = "review-set"
+tempo = 88
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x.x. .... ..x. .x.. | x.x. .... ..x. .x.. | x.x. .... ..x. .x.. | x.x. .... .... .... | x... .... .... ....", snare = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... xxxx | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g xxxx .... | .... .... .... ....", ride = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", hat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 R2 L2 R2 L2  L1- L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 L1R2 L2R2 R2 L2 R2 L2 R2 L2 - - - -  L1-" }
+check = { window = 80, accents = "written" }

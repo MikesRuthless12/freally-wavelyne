@@ -1,0 +1,35 @@
+day = 305
+title = "Shenandoah with both hands"
+minutes = 25
+gate = "shen"
+
+[[step]]
+kind = "review"
+item = "day-304/shen-rh"
+text = "Warm up: Shenandoah's tune."
+
+[[step]]
+kind = "read"
+text = "The left hand's chords change once or twice a bar; change the pedal with every chord."
+
+[[step]]
+kind = "try"
+exercise = "shen"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "shen"
+text = "In time."
+
+[[exercise]]
+id = "shen"
+tempo = 60
+classic = "shenandoah"
+bars = [1, 10]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

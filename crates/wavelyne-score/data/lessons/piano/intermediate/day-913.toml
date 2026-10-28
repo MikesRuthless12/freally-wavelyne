@@ -1,0 +1,64 @@
+day = 913
+title = "Listening practice"
+minutes = 25
+gate = "cad-913"
+
+[[step]]
+kind = "review"
+item = "day-912/ab-912"
+text = "Warm up: A flat major."
+
+[[step]]
+kind = "read"
+text = """
+Three listening drills in a row, as in the checkpoint. Keep the routine: listen to the end, sing inside, then play.
+
+For the endings, the bass line tells you a great deal. If it falls from the fifth note to the first, the phrase is finished; if it stops on the fifth, it is unfinished; if it rises a step from the fifth to the sixth, it is a surprise.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "mel-913"
+text = "Echo: two bars at a time."
+
+[[step]]
+kind = "ask"
+exercise = "cad-913"
+text = "Endings, in D."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "chq-913"
+text = "Chords: major, minor, diminished or augmented?"
+
+[[step]]
+kind = "perform"
+exercise = "rd-913"
+text = "Sight-reading in F sharp minor, in six-eight."
+
+[[exercise]]
+id = "mel-913"
+tempo = 72
+given = "first"
+ear = { kind = "melody", key = "E", bars = 2, span = 6, lengths = ["q", "e", "h"], seed = 9131, count = 3 }
+
+[[exercise]]
+id = "cad-913"
+tempo = 72
+ear = { kind = "progression", key = "D", progressions = ["I IV V I", "I ii V I", "I vi IV V", "I IV V vi"], seed = 9132, count = 4 }
+
+[[exercise]]
+id = "chq-913"
+tempo = 72
+ear = { kind = "chord", qualities = ["major", "minor", "diminished", "augmented"], seed = 9133, count = 6 }
+
+[[exercise]]
+id = "rd-913"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "F#m", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 9134 }
+check = { window = 80 }

@@ -1,0 +1,46 @@
+day = 160
+title = "Names and things"
+minutes = 30
+gate = "specifics"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a wedding invitation propped on a mantelpiece. The thick card, the curly print, the date, the reply card nobody has posted."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+General nouns let a story slide past: *the car*, *the town*, *the shop*, *the job*. Particular ones make the listener believe it happened: *the van with the ladder rack*, *Mill Lane*, *the Friday market*, *nights at the bakery*.
+
+A first name does the same for a person: an ordinary one, the kind you'd hear called across a playground. Use one or two in the whole song, no more, or the listener loses track of who is who.
+
+One telling particular per verse is plenty. Choose the one that does the most work.
+"""
+
+[[step]]
+kind = "make"
+id = "specifics"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and find one general noun in each verse: make it particular, and give the other person in the story a first name if they haven't got one."
+targets = ["fits", "cliches:0", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Name three streets you know, out loud, and one shop on each."
+
+[[step]]
+kind = "read"
+text = "Check that each new particular fits its bar and keeps its stresses: a two-syllable name stressed on the wrong half will fight the melody. The lane marks the stressed syllables."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Particulars*. One line: the particular that does the most work, and what it tells us."
+targets = ["words:12"]

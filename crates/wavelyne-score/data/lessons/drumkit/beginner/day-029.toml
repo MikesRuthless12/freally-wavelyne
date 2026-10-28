@@ -1,0 +1,92 @@
+day = 29
+title = "The click on one"
+minutes = 25
+gate = "click-one-phrase"
+
+[[step]]
+kind = "review"
+item = "day-012/two-four-rock"
+text = "Warm up: the kick phrase from Day 12, the click on two and four."
+
+[[step]]
+kind = "read"
+text = """
+On Day 12 the click stepped back to two and four. Today it steps back further: it sounds only on **one**, the first beat of every bar. Beats two, three and four are yours to keep, with your hats, your snare and your voice.
+
+First the same groove twice: the rock beat with the hat opening at the end of every second bar, once with the click on two and four, then with the click on one. Notice how much more of the beat you're holding up on your own the second time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "click-two-four-groove"
+view = "front"
+text = "The groove, with the click on “two” and “four”."
+
+[[step]]
+kind = "timed"
+exercise = "click-two-four-groove"
+text = "The click on two and four, right with your snare. Count out loud."
+
+[[step]]
+kind = "timed"
+exercise = "click-one-groove"
+text = "Now the click on “one” only. Your hats and your voice keep the other beats."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, close your eyes, and count four slow bars in your head, tapping your foot on every beat."
+
+[[step]]
+kind = "read"
+text = """
+The click on one is a test of your fills, too. With nothing between the clicks, a rushed fill shows straight away: the crash lands before the click does.
+
+Today's phrase is three bars of the groove, the sixteenth fill down the kit at the end of bar four, and the crash on bar five, where the click should land with you. If you land with it, you kept time through the fill. If not, notice whether you were early or late, and try again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "click-one-phrase"
+view = "front"
+text = "Three bars of the groove, the fill, and the crash, the click on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "click-one-phrase"
+text = "Five bars with the click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "click-one-phrase"
+text = "One take with the click on one. The beat is yours."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 29: the click on one, and fills that land with it. Tomorrow is the checkpoint: the whole Beginner section in one sitting.
+"""
+
+[[exercise]]
+id = "click-two-four-groove"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxx. xxxxxxxx xxxxxxx.", openhat = "........ .......x ........ .......x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...xx.. x...xx.. x...xx.. x...xx.." }
+check = { window = 120 }
+
+[[exercise]]
+id = "click-one-groove"
+tempo = 80
+meter = [4, 4]
+click = "one"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxx. xxxxxxxx xxxxxxx.", openhat = "........ .......x ........ .......x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...xx.. x...xx.. x...xx.. x...xx.." }
+check = { window = 120 }
+
+[[exercise]]
+id = "click-one-phrase"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x.", openhat = ".... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x...", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. ...." }
+check = { window = 120 }

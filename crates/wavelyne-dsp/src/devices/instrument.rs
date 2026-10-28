@@ -3,7 +3,8 @@
 //! ⛔ **A THIN HOST OVER AN IMPORTED CRATE, AND IT AUTHORS NO DSP.**
 //! `docs/product-roadmap.md` TASK-077: *"Wavelyne lifts this crate ONCE and gets
 //! every factory instrument in it … there is no Wavelyne instrument-DSP work and
-//! there must never be."* Every sound this device makes is `wavelyne-synth`'s, so
+//! there must never be."* Every sound this device makes is `synth`'s (Freally MIDI
+//! Master's own, pinned at the workspace's shared tag since TASK-312), so
 //! that a preset made in Freally MIDI Master sounds the same here.
 //!
 //! ## ⚠ Two honest limits, both forced by something outside this file
@@ -35,10 +36,10 @@ use crate::rng;
 use crate::sample::{read_scaled_pair_wrapped, SampleData, SampleRack, Wrap};
 use crate::shaper::{Curve, Shaper};
 
-use wavelyne_synth::engine::SynthEngine;
-use wavelyne_synth::engine_kind::EngineKind;
-use wavelyne_synth::modulation::{ModDest, ModRoute, ModSource};
-use wavelyne_synth::patch::Patch;
+use synth::engine::SynthEngine;
+use synth::engine_kind::EngineKind;
+use synth::modulation::{ModDest, ModRoute, ModSource};
+use synth::patch::Patch;
 
 /// ⛔ **How many synthesis engines the imported crate has.**
 ///
@@ -294,7 +295,8 @@ impl Crucible {
         }
 
         // ⛔⛔ **PITCH MOD IS THE ENGINE'S OWN VIBRATO, NOT AN LFO ON THE
-        // OUTPUT.** `synth/src/bowed.rs`: *"real vibrato sounds alive and
+        // OUTPUT.** MIDI Master's shared `synth` (pinned at `shared-v25`),
+        // `src/bowed.rs`: *"real vibrato sounds alive and
         // LFO-on-pitch does [not]"* — it is defined in phase rather than in
         // time, which is why the comb tracks it and why it carries its own
         // amplitude modulation.
@@ -3569,7 +3571,8 @@ mod tests {
     #[test]
     fn pitch_mod_widens_a_modelled_engines_own_vibrato() {
         // ⛔⛔ **THE REALISM LOCK.** Owner's design: *"a violin gets more violin
-        // vibrato and a synth gets more LFO."* `synth/src/bowed.rs` says why —
+        // vibrato and a synth gets more LFO."* `src/bowed.rs` in MIDI Master's
+        // shared `synth` (pinned at `shared-v25`) says why —
         // *"real vibrato sounds alive and LFO-on-pitch does [not]"* — so on a
         // bowed engine this must move `vibrato_depth`, not add a wobble after
         // the fact.

@@ -1,0 +1,71 @@
+//! # `wavelyne-studio`
+//!
+//! ⛔ **Imported from Freally Handscore's `studio/` WORKING TREE in Phase M1 (TASK-317)** — it
+//! was never committed there — renamed, its lints brought to this workspace's, its tests run for
+//! the first time, and wired to nothing until Phase M6, which compares each processor with
+//! Wavelyne's own device of the same kind and keeps the better. ⚠ The *owner instructions*,
+//! *TASK* and *FR* numbers below are **Handscore's** roadmap's and PRD's, not this one's.
+//!
+//! Freally Handscore's studio (owner instructions 150–157; roadmap Phase 7A, PRD FR-167–FR-190):
+//! the processors behind every effect card on a strip's rack, the master's true-peak limiter and
+//! loudness meter, a vocal's pitch moves, the spectra and readings the cards draw, and the
+//! master's car and phone checks.
+//!
+//! ## The contract every processor keeps
+//!
+//! - **Built, then run.** `new(sample_rate, max_block)` allocates everything; [`Processor::process`]
+//!   takes any block length (longer than `max_block` in chunks), **never allocates, locks, blocks
+//!   or logs**, and is plain arithmetic. `tests/no_alloc.rs` holds every one to zero allocations.
+//! - **Settings, glided.** Each has a `…Settings` struct (`Copy`, `Default` = the card's starting
+//!   point, `clamped()` holding every field to its range and replacing what is not a finite number
+//!   with its default) and `set(&settings)`; a change glides (about 30 ms, the mixer's own) or is
+//!   taken at a block's edge where a glide makes no sense (a filter type, a ratio step), so a knob
+//!   turned never clicks.
+//! - **Deterministic.** The same input and settings give the same bits every time: any modulation
+//!   is seeded, nothing reads a clock. No state decays into subnormal numbers.
+//! - **Bypass is exact.** A setting documented as neutral (an EQ band at 0 dB, a width of 100 %, a
+//!   send at −∞) passes the input bit for bit.
+//! - **Its latency told.** [`Processor::latency`] is the samples it delays the sound by
+//!   (look-ahead, oversampling); the mixer delays the other strips to match.
+//! - **Readings for its card.** What the card draws besides the spectrum (gain reduction, the
+//!   detector's level, a gate's state) is a cheap getter read after a block.
+//!
+//! ⛔ No AI or ML anywhere (the charter): filters, envelopes and written rules.
+
+#![forbid(unsafe_code)]
+
+pub mod biquad;
+pub mod util;
+
+pub mod analysis;
+pub mod checks;
+pub mod deesser;
+pub mod delay;
+pub mod doubler;
+pub mod ducker;
+pub mod eq;
+pub mod gate;
+pub mod glue;
+pub mod limiter;
+pub mod loudness;
+pub mod oversample;
+pub mod pitch;
+pub mod reverb;
+pub mod saturation;
+pub mod width;
+pub mod yin;
+
+/// A stereo processor on a strip's rack (or the master's).
+pub trait Processor {
+    /// Rebuilt for a new sample rate. ⚠ May allocate: never called on the audio thread.
+    fn set_sample_rate(&mut self, sample_rate: f32);
+    /// Forget every sound held (a transport jump, a song replaced). Never allocates.
+    fn reset(&mut self);
+    /// The samples it delays the sound by (look-ahead, oversampling); 0 for most.
+    fn latency(&self) -> usize {
+        0
+    }
+    /// **Audio thread.** `left` and `right` in place, the same length, any length. Never
+    /// allocates, locks or blocks.
+    fn process(&mut self, left: &mut [f32], right: &mut [f32]);
+}

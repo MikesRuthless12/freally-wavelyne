@@ -1,0 +1,54 @@
+day = 88
+title = "Verse one opens the frame"
+minutes = 30
+gate = "frame-front"
+
+[[step]]
+kind = "review"
+item = "day-087/countdown-hook"
+text = "Warm up: the countdown hook."
+
+[[step]]
+kind = "read"
+text = """
+The listener needs to know the rules to enjoy them, so the first verse makes the frame clear fast: within the first two bars if you can. After that, the verse plays inside the frame and the listener can enjoy each move.
+
+*TEN: the a-LARM and the ROOM's still DARK*
+*NINE: the KET-tle, a CUP and a SPARK*
+
+Two bars, and the frame is clear: a countdown through a morning. The first block sets the frame; the second block plays inside it and lands at bar 8.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "frame-open"
+text = "*Ten* and *nine* open each bar on beat one; *dark* and *spark* land on four."
+
+[[step]]
+kind = "timed"
+exercise = "frame-open"
+text = "Tap it with the click; give each count its own clear tap."
+
+[[step]]
+kind = "make"
+id = "frame-front"
+tool = "flow"
+text = "Write bars 1 to 8 of the concept song's first verse, making the frame clear within two bars and keeping its rules; tap them in."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["lines:verse:8", "on-four:4", "fits", "pocket:35"]
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back and shake out your tapping hand."
+
+[[step]]
+kind = "read"
+text = """
+Play only bars 1 and 2. Imagine you have never heard of your frame. Is it clear? If it needs bar 3 to make sense, move the clearest line to the top. Save a version called *Concept, verse 1 front*.
+"""
+
+[[exercise]]
+id = "frame-open"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e e q | e s s e s s e e q" }

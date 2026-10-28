@@ -1,0 +1,58 @@
+day = 102
+title = "Three against four on one"
+minutes = 25
+gate = "three-four-on-one"
+
+[[step]]
+kind = "review"
+item = "day-100/four-three-swapped"
+text = "Warm up: four against three, the four in the right hand."
+
+[[step]]
+kind = "read"
+text = """
+Back to three against four across a bar, now with less help from the click: first on beats two and three only, then on beat one only.
+
+With the click on one, let the right hand's three quarter notes be your beat. They are the simple part, and the left hand's four can float across them. If the left hand starts to drift, listen for the bar line: that's the only place the hands meet.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "three-four-two-four"
+text = "The click on beats two and three. Bring both hands in together on every “one”."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your fingers wide, then make loose fists, three times."
+
+[[step]]
+kind = "watch"
+exercise = "three-four-on-one"
+text = "Eight bars, with a long note to land on in bars four and eight. The click sounds on beat one only."
+
+[[step]]
+kind = "timed"
+exercise = "three-four-on-one"
+text = "The right hand's quarters carry the beat. Count through the long notes in bars four and eight."
+
+[[step]]
+kind = "perform"
+exercise = "three-four-on-one"
+text = "One take without stopping: the hands meet on every “one”."
+
+[[exercise]]
+id = "three-four-two-four"
+tempo = 52
+meter = [3, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "three-four-on-one"
+tempo = 56
+meter = [3, 4]
+click = "one"
+ladder = { from = 48, to = 56, step = 4 }
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | h. | q q q | q q q | q q q | h.", left = "e. e. e. e. | e. e. e. e. | e. e. e. e. | h. | e. e. e. e. | e. e. e. e. | e. e. e. e. | h.", left_key = "C3" }
+check = { window = 100 }

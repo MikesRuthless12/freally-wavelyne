@@ -1,0 +1,74 @@
+day = 38
+title = "Slash chords: 1/3 and 5/7"
+minutes = 25
+gate = "slash-walk"
+
+[[step]]
+kind = "review"
+item = "day-037/lead-1564"
+text = "Warm up: 1 5 6- 4, voice-led."
+
+[[step]]
+kind = "read"
+text = """
+A **slash chord** names a chord *and* the bass note under it. **1/3** means the 1 chord over the 3 in the bass: in C, a C chord with E at the bottom. **5/7** is the 5 chord over the 7: G over B. On a chart the bass number goes after the slash, or under it like a fraction.
+
+Slash chords let a bassline walk by step while the chords above hardly move. **1 5/7 6- 5** walks the bass down C, B, A, G — a sound all over ballads and big pop choruses.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slash-walk"
+text = "Watch the left hand walk down one key at a time, while the right hand hardly moves."
+
+[[step]]
+kind = "try"
+exercise = "slash-walk"
+text = "Left hand walks down C, B, A, G, then F, E, D and up to G. Above it: 1, 5/7, 6-, 5, then 4, 1/3, 2-, 5."
+
+[[step]]
+kind = "timed"
+exercise = "slash-walk"
+text = "In time. The bass carries the tune now; make each step clear."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Rising works too. **1 1/3 4 5** climbs C, E, F, G in the bass and lifts into a chorus.
+
+And one slash chord gets a name of its own: **4/5**, the 4 chord over the 5 in the bass — F over G, in C. It's a soft, open stand-in for the 5 that gospel, pop and R&B players love.
+"""
+
+[[step]]
+kind = "try"
+exercise = "slash-rise"
+text = "1, 1/3, 4, 5, then 4/5 and home. Listen to the 4/5: it pulls to 1, but gently."
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 38
+text = "Country charts use slash chords often. Find any number with a slash and say which note goes in the bass."
+
+[[step]]
+kind = "timed"
+exercise = "slash-rise"
+text = "The rising bass in time, both hands."
+
+[[exercise]]
+id = "slash-walk"
+tempo = 66
+meter = [4, 4]
+right = "C4+E4+G4 w | B3+D4+G4 w | C4+E4+A4 w | B3+D4+G4 w | C4+F4+A4 w | C4+E4+G4 w | D4+F4+A4 w | B3+D4+G4 w"
+left = "C3 w | B2 w | A2 w | G2 w | F2 w | E2 w | D2 w | G2 w"
+
+[[exercise]]
+id = "slash-rise"
+tempo = 66
+meter = [4, 4]
+right = "E4+G4+C5 w | E4+G4+C5 w | F4+A4+C5 w | D4+G4+B4 w | C4+F4+A4 w | C4+E4+G4 w"
+left = "C3 w | E3 w | F3 w | G3 w | G2 w | C3 w"

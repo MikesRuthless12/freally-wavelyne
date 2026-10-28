@@ -1,0 +1,69 @@
+day = 44
+title = "Ties across the beat"
+minutes = 25
+gate = "tie-across-beat"
+
+[[step]]
+kind = "review"
+item = "day-043/off-beat"
+text = "Warm up: yesterday's off-beat rhythm, with the click on every beat."
+
+[[step]]
+kind = "read"
+text = """
+The same off-beat sound is often written another way: as two eighth notes joined by a tie. In a bar of four, music is usually written so you can still see where beat three begins, so a note that runs from the "and" of two into three is split into two eighths and tied.
+
+The rule hasn't changed since the Beginner Days: a tie means one press, held for both notes. Count "one, two-and, (three)-and, four": the tied eighth on "three" is held, not played.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tied-middle"
+slow = true
+text = "Watch the sheet: the tie crosses the middle of the bar, and the key stays down across beat three."
+
+[[step]]
+kind = "timed"
+exercise = "tied-middle"
+text = "Say “three” out loud while you hold, and press again only on its “and”."
+
+[[step]]
+kind = "read"
+text = """
+Ties can cross any beat. Two in a row make a run of "ands": press on "one", on its "and", on the "and" of two, on the "and" of three, then back on the beat for "four". Every number in between is held.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tie-across-beat"
+text = "Eight bars with ties over beats two, three and four. Follow the curved lines."
+
+[[step]]
+kind = "timed"
+exercise = "tie-across-beat"
+text = "Count every number aloud and press only where a note begins."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and let your shoulders drop."
+
+[[step]]
+kind = "perform"
+exercise = "tie-across-beat"
+text = "One take without stopping: no extra presses on the tied notes."
+
+[[exercise]]
+id = "tied-middle"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 q, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 q, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 w"
+check = { held = 0.8 }
+
+[[exercise]]
+id = "tie-across-beat"
+tempo = 69
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 e, C4 e ~, C4 e, C4 e, C4 h | C4 q, C4 q, C4 e, C4 e ~, C4 e, C4 e | C4 h., C4 q | C4 e, C4 e ~, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 q, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 e, C4 e ~, C4 e, C4 e, C4 q, C4 q | C4 w"
+check = { held = 0.8 }

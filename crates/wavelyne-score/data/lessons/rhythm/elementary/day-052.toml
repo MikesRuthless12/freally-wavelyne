@@ -1,0 +1,69 @@
+day = 52
+title = "Swing and syncopation"
+minutes = 25
+gate = "swing-syncopation"
+
+[[step]]
+kind = "review"
+item = "day-051/swing-rests"
+text = "Warm up: swing after a rest."
+
+[[step]]
+kind = "read"
+text = """
+The off-beat figure from Day 43, eighth–quarter–eighth, swings too. Swung, the quarter starts on the late "let" of the beat instead of the even "and", so the push feels lazier and stronger at once.
+
+Count "one — let (two) — let": press on "one", press on the first "let" and hold through "two", then press on the second "let".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swung-off-beat"
+slow = true
+text = "The figure you know, swung. Listen to how late the held note starts."
+
+[[step]]
+kind = "timed"
+exercise = "swung-off-beat"
+text = "Say the count out loud and hold the long note right through the beat."
+
+[[step]]
+kind = "read"
+text = """
+In the longer exercise the figure appears in different places in the bar, sometimes right after a pair of swung eighths. Keep one rule in mind: every eighth that starts after a beat comes late, on "let".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-syncopation"
+text = "Eight bars of swung syncopation."
+
+[[step]]
+kind = "timed"
+exercise = "swing-syncopation"
+text = "With the click on every beat. Lazy off-beats, steady beats."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back, and take two slow breaths."
+
+[[step]]
+kind = "perform"
+exercise = "swing-syncopation"
+text = "One take without stopping, with the swing and the syncopation both alive."
+
+[[exercise]]
+id = "swung-off-beat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+swing = true
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | e q e q q | e q e h" }
+
+[[exercise]]
+id = "swing-syncopation"
+tempo = 80
+meter = [4, 4]
+click = "all"
+swing = true
+rhythm = { key = "C4", pattern = "e q e q q | q e q e q | e q e e e q | e q e h | e e e q e q | q e q e q | e q q e q | w" }

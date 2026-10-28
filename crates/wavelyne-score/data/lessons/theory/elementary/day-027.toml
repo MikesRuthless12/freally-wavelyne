@@ -1,0 +1,70 @@
+day = 27
+title = "Charts in four styles"
+minutes = 30
+gate = "diatonic-tour"
+
+[[step]]
+kind = "review"
+item = "day-026/plagal"
+text = "Warm up: the amen cadence."
+
+[[step]]
+kind = "read"
+text = """
+Four charts today, in four styles. The numbers work the same in every one. What changes from style to style is how often the chords change, how many minor chords there are, and which of the seven chords the music leans on. Read each one for those three things.
+"""
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 27
+text = "Country: how many different numbers does this chart use? Count them."
+
+[[step]]
+kind = "chart"
+style = "rock"
+seed = 27
+text = "Rock: find a 4 chord and say the chord that follows it. Is it the same every time?"
+
+[[step]]
+kind = "chart"
+style = "neo-soul"
+seed = 27
+text = "Neo-soul: you may see a small 7 after some numbers — those are seventh chords, next week's topic. For now, read the numbers and the minus signs."
+
+[[step]]
+kind = "chart"
+style = "house"
+seed = 27
+text = "House: do the chords change every bar, every two bars, or less often?"
+
+[[step]]
+kind = "break"
+text = "A proper break: stand, stretch, get some water."
+
+[[step]]
+kind = "read"
+text = """
+Now a progression that visits every family, in E♭ major: **1 3- 6- 4 2- 5 1 1**. In E♭, 1 is E♭, 3- is G minor, 6- is C minor, 4 is A♭, 2- is F minor and 5 is B♭.
+"""
+
+[[step]]
+kind = "try"
+exercise = "diatonic-tour"
+text = "1 3- 6- 4 2- 5 1 1 in E♭. Home, its stand-ins, away, tension, home."
+
+[[step]]
+kind = "timed"
+exercise = "diatonic-tour"
+text = "In time. Find each root a beat before its bar."
+
+[[step]]
+kind = "read"
+text = """
+Different styles, same numbers. Once you can read a chart, you can sit in with almost any band.
+"""
+
+[[exercise]]
+id = "diatonic-tour"
+tempo = 72
+chords = { key = "Eb", numbers = "1 3- 6- 4 2- 5 1 1", hand = "left", pattern = "blocked" }

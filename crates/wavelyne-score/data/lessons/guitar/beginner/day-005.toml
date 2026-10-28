@@ -1,0 +1,89 @@
+day = 5
+title = "A first tune: Ode to Joy"
+minutes = 20
+gate = "ode-tune"
+
+[[step]]
+kind = "review"
+item = "day-004/g-line"
+text = "Warm up: G to D on the G and B strings."
+
+[[step]]
+kind = "read"
+text = """
+Today the notes become a tune: the *Ode to Joy*, a melody you may already know, here on the G and B strings. It uses five notes, **G A B C D**, all of them from the last two days.
+
+The tune is in two halves of four bars. The halves start the same way and end differently: the first stops on A, as if asking a question, and the second comes home to G.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The last bar of each half has **half notes**: each lasts two beats. Keep the finger down and let the note ring for both beats before you move on. A long note held its full length is what makes a tune sound like music rather than an exercise.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ode-half"
+view = "front"
+text = "The first half: four bars, ending on A."
+
+[[step]]
+kind = "try"
+exercise = "ode-half"
+text = "Wait mode: find each note, and hold the last two."
+
+[[step]]
+kind = "timed"
+exercise = "ode-half"
+text = "With the click. Count out loud, and let the half notes ring for two counts."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and hum the tune once to yourself."
+
+[[step]]
+kind = "watch"
+exercise = "ode-tune"
+view = "front"
+text = "The whole tune: both halves, ending on G."
+
+[[step]]
+kind = "try"
+exercise = "ode-tune"
+text = "Wait mode, the whole tune."
+
+[[step]]
+kind = "timed"
+exercise = "ode-tune"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ode-tune"
+text = "Your first tune, start to finish. If a note goes wrong, keep going and put the next one on its beat."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 5: your first tune on the guitar. Tomorrow a tune that starts before the first bar.
+"""
+
+[[exercise]]
+id = "ode-half"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "2:0 q, 2:0 q, 2:1 q 1, 2:3 q 3 | 2:3 q 3, 2:1 q 1, 2:0 q, 3:2 q 2 | 3:0 q, 3:0 q, 3:2 q 2, 2:0 q | 2:0 h, 3:2 h 2"
+check = { window = 150 }
+
+[[exercise]]
+id = "ode-tune"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "2:0 q, 2:0 q, 2:1 q 1, 2:3 q 3 | 2:3 q 3, 2:1 q 1, 2:0 q, 3:2 q 2 | 3:0 q, 3:0 q, 3:2 q 2, 2:0 q | 2:0 h, 3:2 h 2 | 2:0 q, 2:0 q, 2:1 q 1, 2:3 q 3 | 2:3 q 3, 2:1 q 1, 2:0 q, 3:2 q 2 | 3:0 q, 3:0 q, 3:2 q 2, 2:0 q | 3:2 h 2, 3:0 h"
+check = { window = 150 }

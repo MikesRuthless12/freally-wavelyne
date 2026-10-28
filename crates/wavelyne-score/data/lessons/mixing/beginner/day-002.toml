@@ -1,0 +1,49 @@
+day = 2
+title = "Loud ears, quiet ears, tired ears"
+minutes = 20
+gate = "level-notes"
+
+[[step]]
+kind = "read"
+text = """
+Your ears do not hear the same balance at every volume. Turn music up and the bass and the cymbals seem to grow more than the middle; turn it down and the deep notes and the sparkle fade first. That is why a mix made very loud can sound thin when it is played quietly later, and why mixers keep to one moderate level most of the time.
+
+Ears also tire. After a long stretch of listening the highs seem duller and everything starts to sound fine. Short breaks, a few minutes every half hour or so, bring your ears back. A mix you leave and come back to tells you more than one you never stop hearing.
+"""
+
+[[step]]
+kind = "make"
+id = "three-volumes"
+tool = "mixer"
+text = "Listen for two minutes at your moderate level, then one minute much quieter, then one minute a little louder, never uncomfortably so. Change only your speaker or headphone volume, never the Mixer."
+minutes = 4
+start = { style = "lofi-hiphop", seed = 2, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "level-notes"
+tool = "notebook"
+text = "Write a line for each volume you heard: what happened to the bass, to the highs and to the melody."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Two minutes in silence. Notice how quiet the room sounds afterwards."
+
+[[step]]
+kind = "make"
+id = "rested"
+tool = "mixer"
+text = "Back at your moderate level, listen once more with rested ears. Keep your volume here from now on: it is your listening level."
+minutes = 2
+start = { style = "lofi-hiphop", seed = 2, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Two habits come out of today. Mix at one moderate volume, and check now and then at a quiet one. Take a short break before any decision that matters.
+
+That's Day 2. Tomorrow you meet the Mixer itself, strip by strip.
+"""

@@ -1,0 +1,57 @@
+day = 25
+title = "Sequence: the motif moves"
+minutes = 30
+gate = "sequence"
+
+[[step]]
+kind = "free"
+exercise = "four-chords"
+seconds = 90
+text = "Over the loop: play a three-note figure, then the same figure starting a step higher, then higher again. Then try it falling."
+
+[[step]]
+kind = "read"
+text = """
+A **sequence** is a motif repeated starting on a different note — usually a step higher or lower — with its shape kept. Each step up raises the tension a notch; each step down lets it out. Verses and pre-choruses use sequences to climb toward the chorus.
+
+Three times is the usual limit. By the third statement the listener expects a fourth, which makes the fourth the perfect place to do something else.
+"""
+
+[[step]]
+kind = "make"
+id = "sequence"
+tool = "lyrics"
+text = "Write a sequence into song 2's verse: the first three phrases sing the same figure, each starting a step higher; the fourth breaks the pattern. Adjust notes where the chords need it."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["chord-tones:70", "phrases:verse:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms out to the sides, and turn slowly left and right."
+
+[[step]]
+kind = "read"
+text = """
+The fourth phrase is your release. It can hold a long note, drop back down by a leap, or stop early and leave a rest. Whatever it does, it's heard as an answer to the three that climbed.
+"""
+
+[[step]]
+kind = "make"
+id = "sequence-2"
+tool = "lyrics"
+text = "Try two different fourth phrases, saving each as a version. Keep the one that hands over best to the chorus."
+targets = ["fits", "phrases:verse:4"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: what your fourth phrase does instead of a fourth step."
+targets = ["items:1"]
+
+[[exercise]]
+id = "four-chords"
+tempo = 92
+meter = [4, 4]
+chords = { key = "C", progression = "vi IV I V", hand = "left", pattern = "blocked" }

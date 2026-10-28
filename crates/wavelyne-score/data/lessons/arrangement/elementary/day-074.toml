@@ -1,0 +1,54 @@
+day = 74
+title = "Taking turns"
+minutes = 25
+gate = "turns"
+
+[[step]]
+kind = "read"
+text = """
+In neo-soul the bass and the chords hold a conversation. When the bass sings a little run, the chords hold still. When the chords play a figure, the bass sits on one note. They take turns, so each one is heard.
+
+Day 61 gave one part the busy job for a whole verse. Here the turns are shorter: bar by bar, or even beat by beat.
+"""
+
+[[step]]
+kind = "make"
+id = "find"
+tool = "song"
+text = "Carry on with your neo-soul song. Solo the Bass and Chords in the first hook and find the bars where both are busy at once."
+start = { style = "neo-soul", seed = 71, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "turns"
+tool = "song"
+text = "In those bars, give the turn to one part and quieten the other to a held note, so the bass and chords alternate across the hook. Check wants the first hook above the first verse in energy."
+minutes = 12
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the hook with every part. The conversation should sound easy, like two people who know when to let the other speak. If a bar now sounds empty, the held part can add a single note at the end of the other's run: a nod, not an interruption.
+"""
+
+[[step]]
+kind = "make"
+id = "nod"
+tool = "song"
+text = "Find one bar where the conversation stalls and add a single answering note to the quiet part."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Turns'. One line: in which bar of the hook do you hear the clearest exchange?"
+targets = ["items:1"]

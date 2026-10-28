@@ -775,8 +775,11 @@
   background: var(--color-surface-2);
 }
 
-/* ⚠ Pressed reads the same as Mute, Solo and the metronome do. */
-.wavelyne-roll-button[aria-pressed='true'] {
+/* ⚠ Pressed reads the same as Mute, Solo and the metronome do — and stays
+ * green under the pointer: the on rule's own `:hover` outranks the white one
+ * above (owner, 2026-10-23; TASK-340). */
+.wavelyne-roll-button[aria-pressed='true'],
+.wavelyne-roll-button[aria-pressed='true']:hover:not(:disabled) {
   color: var(--color-primary-ink);
   background: var(--color-surface-2);
   border-color: var(--color-primary-ink);
@@ -991,9 +994,25 @@
   border-color: var(--grid-bar);
 }
 
-.wavelyne-drums-cell[data-on='true'] {
-  background: var(--color-signal);
-  border-color: var(--color-signal);
+/* Under the pointer, an empty step's edge turns white (TASK-340, the toggles'
+ * look). ⚠ After the beat mark, so the step being aimed at says so even on a
+ * downbeat. */
+.wavelyne-drums-cell:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+/* ⛔⛔ **A HIT IS FREALLY GREEN, NOT THE SIGNAL COLOUR** (owner, 2026-10-23:
+ * every toggle, gray off, white under the pointer, green on with the pointer
+ * over it or not; *"never the signal colour"*). A step is an `aria-pressed`
+ * toggle and was lit in `--color-signal`, the colour reserved for the
+ * playhead. ⚠ The lime as the fill and the green ink as its edge, the
+ * kit's rule for a line; the velocity still shades it (`opacity`, inline in
+ * `DrumGrid`). The `:hover` selector is the on rule's own, so a hit under the
+ * pointer keeps its green edge rather than the hover's white. */
+.wavelyne-drums-cell[data-on='true'],
+.wavelyne-drums-cell[data-on='true']:hover:not(:disabled) {
+  background: var(--color-primary);
+  border-color: var(--color-primary-ink);
 }
 
 /* ⛔ The automation lane — TASK-058, FR-021. */

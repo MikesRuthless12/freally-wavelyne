@@ -1,0 +1,45 @@
+day = 158
+title = "Study by ear"
+minutes = 30
+gate = "map"
+
+[[step]]
+kind = "read"
+text = """
+Every Study Day so far has used a generated song, with its sections drawn on the timeline. The same method works on any song you know, by ear alone. Choose a song you own and like, and play it on your own player, away from the timeline.
+
+Count along in fours, "one, two, three, four", and make a tally mark at each bar. When something changes, a new section has started: note its name and how many bars the last one lasted. Then listen again for which parts come in and drop out, and how the energy moves.
+"""
+
+[[step]]
+kind = "make"
+id = "map"
+tool = "notebook"
+text = "By ear, write the song's map: one line per section with its kind and its bars, counted along as it plays."
+minutes = 12
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "moves"
+tool = "notebook"
+text = "Listen again and write four moments where a part comes in or drops out, one per line, such as 'Hook 2 — the drums drop out for two bars'."
+targets = ["items:4"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears: a minute of quiet."
+
+[[step]]
+kind = "make"
+id = "energy"
+tool = "notebook"
+text = "Write its energy curve: one line per section with a number from 1 to 5."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "borrow"
+tool = "notebook"
+text = "Write a short paragraph: how its energy curve compares with your final arrangement's, and one move from it you'd like to borrow next time."
+targets = ["words:40"]

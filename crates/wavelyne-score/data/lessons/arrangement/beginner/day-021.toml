@@ -1,0 +1,48 @@
+day = 21
+title = "Review: the pop arrangement, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: today the pop song gets finished. Three jobs remain: an intro and an ending of your choice, a transition into each hook, and a last look at the plan against the result.
+
+Finished doesn't mean perfect. It means every section has had a decision made about it.
+"""
+
+[[step]]
+kind = "make"
+id = "ends"
+tool = "song"
+text = "Carry on with this week's song: choose its intro and its ending, and give each hook's entrance a drop-out, a fill or a pickup."
+start = { style = "pop-2020s", seed = 15, song = true }
+minutes = 8
+targets = ["intro:8", "grade:introLength"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Play the song from the top and make the last fixes until each readout sits within one step of your plan, then save it as 'Pop — finished'. Check runs the week's energy comparisons and Section contrast together."
+minutes = 10
+targets = ["energy:pre-chorus:verse", "energy:hook:verse", "energy:hook:bridge", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section with your plan's number beside the readout's."
+targets = ["items:9"]
+
+[[step]]
+kind = "make"
+id = "gap"
+tool = "notebook"
+text = "Two sentences on the biggest gap between plan and result, and whether you changed the plan or the arrangement to close it."
+targets = ["words:25"]

@@ -1,0 +1,85 @@
+day = 12
+title = "Half-time"
+minutes = 25
+gate = "feel-switch"
+
+[[step]]
+kind = "review"
+item = "day-011/stop-groove"
+text = "Warm up with the stop groove, counting through the silence."
+
+[[step]]
+kind = "read"
+text = """
+Move the snare from two and four to beat **three** alone, and something strange happens: the groove seems to slow to half its speed, though the hats haven't changed at all. This is the **half-time feel**, heavy and wide, at home in slow rock, trap and hip-hop.
+
+Count it "one-and-two-and-*three*-and-four-and", the snare on "three". With only one snare in the bar your left index finger has plenty of time, so use it to make that one snare clean and right on the beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-time"
+view = "top"
+text = "Listen: the same hats, one snare a bar on “three”, and the groove feels half as fast."
+
+[[step]]
+kind = "try"
+exercise = "half-time"
+text = "Wait mode: one kick, one snare, and a kick on the last “and” of the second bar."
+
+[[step]]
+kind = "timed"
+exercise = "half-time"
+text = "In time, the snare right on “three”."
+
+[[step]]
+kind = "break"
+text = "Stand up, let your arms swing loosely for a few seconds, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Switching between the two feels is a skill of its own. Today's phrase plays two bars of the basic beat, then two of half-time, while the hats carry on unchanged underneath. The tempo never moves; only the snare does.
+
+Listen to the music seem to slow down and speed up again while your right finger keeps exactly the same pace.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "feel-switch"
+text = "Two bars of the basic beat, two of half-time."
+
+[[step]]
+kind = "timed"
+exercise = "feel-switch"
+text = "Four bars, a little faster each time you pass. Let the hats hold the tempo through the switch."
+
+[[step]]
+kind = "perform"
+exercise = "feel-switch"
+text = "One take, in and out of half-time without a wobble."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 12: the half-time feel, and switching in and out of it. Tomorrow the backbeat changes its sound: the clap and the side stick.
+"""
+
+[[exercise]]
+id = "half-time"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x....... x......x", snare = "....x... ....x...", hat = "xxxxxxxx xxxxxxxx", sticking = "LR R R R LR R R R  LR R R R LR R R LR" }
+check = { window = 150 }
+
+[[exercise]]
+id = "feel-switch"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x....... x......x", snare = "..x...x. ..x...x. ....x... ....x...", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R R R LR R R R  LR R R R LR R R LR" }
+check = { window = 120 }

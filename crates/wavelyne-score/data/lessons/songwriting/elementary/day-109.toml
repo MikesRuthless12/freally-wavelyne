@@ -1,0 +1,41 @@
+day = 109
+title = "A song in a week: the fix list"
+minutes = 30
+gate = "polish8"
+
+[[step]]
+kind = "read"
+text = """
+Day four: the fix list. Three days of notes are waiting. Read them all, then work in this order: things a listener would notice first — a line that doesn't fit, a stress on a weak beat, a stock phrase in the chorus — then everything else as time allows.
+
+Leave what's left on the list. A song finished with a short list of small things is still finished.
+"""
+
+[[step]]
+kind = "make"
+id = "polish8"
+tool = "lyrics"
+text = "Work down the fix list, listener-first: fitting lines, stresses, stock phrases. Tick each off in the notebook as you go."
+minutes = 14
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["cliches:1", "stress:80", "grade:syllables", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen."
+
+[[step]]
+kind = "make"
+id = "melody8"
+tool = "song"
+text = "Read the grade's melody checks and fix the one that misses, if one does."
+minutes = 5
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["grade:melodyRange", "grade:melodyContour"]
+
+[[step]]
+kind = "make"
+id = "left-over"
+tool = "notebook"
+text = "One line: what's still on the fix list, and why it can wait."
+targets = ["items:1"]

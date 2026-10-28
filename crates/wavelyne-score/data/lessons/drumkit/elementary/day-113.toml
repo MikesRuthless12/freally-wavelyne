@@ -1,0 +1,128 @@
+day = 113
+title = "Sixteenth kicks under a backbeat"
+minutes = 30
+gate = "sixteenth-groove"
+
+[[step]]
+kind = "review"
+item = "day-111/dp-groove"
+text = "Warm up: eighths on the double pedal under the ride."
+
+[[step]]
+kind = "read"
+text = """
+Today the feet double their speed: **sixteenths** on the double pedal, four kicks to a beat, R L R L. A steady stream of kicks under a backbeat is the engine of a lot of **metal**, and it sounds bigger than it is hard, once each foot is even.
+
+Start slower than you think you need to. Keep the strokes small: the beaters travel only a little way back from the head. As the tempo climbs, the heels can lift a little, the strokes coming from the ankle with the leg helping. The drummer's feet on the stage stay close to the pedals all the time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-kicks"
+view = "side"
+slow = true
+text = "At half speed: four kicks to every beat, the ride on the beat to hold on to."
+
+[[step]]
+kind = "try"
+exercise = "sixteenth-kicks"
+text = "In Wait mode: right, left, right, left, every stroke the same."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-kicks"
+text = "In time, the click on every beat, a little faster as you pass."
+
+[[step]]
+kind = "read"
+text = """
+A good way to build speed is in **bursts**: one beat of sixteenths, then one kick on the next beat, then again. The burst is short enough to stay relaxed, and the single kick gives the feet a moment to reset.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-bursts"
+view = "side"
+text = "A beat of sixteenths, a single kick; the ride and the backbeat above."
+
+[[step]]
+kind = "timed"
+exercise = "kick-bursts"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your legs and your ankles, and sit back down centred."
+
+[[step]]
+kind = "read"
+text = """
+The groove: the right crash to open, then the china on every beat, the backbeat on two and four, and sixteenths on the kick all the way through. Keep the hands relaxed: it's easy to tense up everywhere when the feet work hard.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-groove"
+view = "front"
+text = "Four bars of the china, the backbeat and a stream of sixteenth kicks."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-groove"
+text = "The click on two and four, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenth-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Sixteenths on the double pedal. Tomorrow, an idea some drummers use for speed, and the gallop.
+"""
+
+[[exercise]]
+id = "sixteenth-kicks"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+ride = "x... x... x... x... | x... x... x... x..."
+kick = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+feet = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL"
+
+[[exercise]]
+id = "kick-bursts"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+ride  = "x... x... x... x... | x... x... x... x..."
+snare = ".... x... .... x... | .... x... .... x..."
+kick  = "xxxx x... xxxx x... | xxxx x... xxxx x..."
+feet  = "RLRL R RLRL R  RLRL R RLRL R"
+
+[[exercise]]
+id = "sixteenth-groove"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 64, to = 80, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash2 = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+china  = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick   = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+feet   = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL"

@@ -1,0 +1,46 @@
+day = 112
+title = "Review: the trap song and its flows"
+minutes = 30
+review = true
+gate = "trap-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you mapped a song's flows, switched into triplets, gave the hook its own roomy rhythm, wrote Verse 2 in new flows, grouped syllables in threes, and switched inside a bar. Today: the drills again, one full take, and a last look at the map.
+"""
+
+[[step]]
+kind = "review"
+item = "day-107/triplet-groups"
+text = "Triplets into eighths."
+
+[[step]]
+kind = "review"
+item = "day-110/threes-on-four"
+text = "Threes against four. Count the threes; let the click count four."
+
+[[step]]
+kind = "make"
+id = "trap-take"
+tool = "flow"
+text = "Tap the whole trap song from the top in one take. If a bar won't fit after the take, fix it, or mark it intended."
+start = { style = "trap", seed = 106, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+Look at your song map one last time beside the finished song. Count the different flows. Notice where they change: at bar lines, inside bars, between sections. A song with four or five flows and a clear switch in every verse gives the listener's ear somewhere new to go every few bars.
+"""
+
+[[step]]
+kind = "make"
+id = "week-note"
+tool = "notebook"
+text = "Save a version called 'finished'. Write three lines: the number of flows in the song, the switch that surprised you most, and one flow you'd like to try next."
+targets = ["items:3"]

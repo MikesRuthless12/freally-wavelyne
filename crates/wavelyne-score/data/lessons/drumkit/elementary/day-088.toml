@@ -1,0 +1,91 @@
+day = 88
+title = "A rods ballad with a fill"
+minutes = 25
+gate = "rods-song"
+
+[[step]]
+kind = "review"
+item = "day-087/brush-up"
+text = "Warm up: brushes at a medium swing."
+
+[[step]]
+kind = "read"
+text = """
+Rods again, for a whole ballad: a verse with the cross-stick, a **fill** into a chorus on the ride, and a fill again to end.
+
+The fill is two beats of eighths on beats three and four: two on the snare, two on the high tom, **R L R L**, landing on the crash with the kick. With rods a fill sounds full but never harsh, just right for a quiet song.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The tricky moment is the left hand's: it plays the cross-stick on beat two, then has one beat to pick the rod up off the head and turn it back for the fill's second note. On the stage, watch the left hand lift out of the cross-stick on the "and" of two.
+
+First a bar of verse, a bar with the fill, and the landing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rods-fill"
+view = "front"
+text = "A bar of verse, a bar with the fill, the crash."
+
+[[step]]
+kind = "try"
+exercise = "rods-fill"
+text = "In Wait mode, slowly. Turn the left rod back in time."
+
+[[step]]
+kind = "timed"
+exercise = "rods-fill"
+text = "With the click. Snare, snare, tom, tom, crash."
+
+[[step]]
+kind = "break"
+text = "Put the rods down, shake out your hands, and roll your shoulders back."
+
+[[step]]
+kind = "read"
+text = """
+The whole ballad is eight bars and a landing. Three bars of verse; the fill in bar four; a crash on the 1 of bar five and four bars of chorus on the ride with a full backbeat; and in bar eight the same fill, which lands on the final crash.
+
+A ballad is slow; let every note sit right in its place. The fills especially: they should feel calm, not hurried.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rods-song"
+text = "The whole ballad: verse, fill, chorus, fill, landing."
+
+[[step]]
+kind = "timed"
+exercise = "rods-song"
+text = "A little faster each time you pass, never hurried."
+
+[[step]]
+kind = "perform"
+exercise = "rods-song"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's a whole song's worth with rods. Tomorrow, with sticks, a song section that brings the last three weeks together, before the checkpoint.
+"""
+
+[[exercise]]
+id = "rods-fill"
+tempo = 68
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxxxxxx xxxx.... ........", crossstick = "..x...x. ..x..... ........", snare = "........ ....xx.. ........", tom1 = "........ ......xx ........", crash = "........ ........ x.......", kick = "x...x... x...x... x.......", implement = "rods", sticking = "----------  -----RLRL  -" }
+check = { window = 100 }
+
+[[exercise]]
+id = "rods-song"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 64, to = 76, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxx.... ........ ........ ........ ........ ........", crossstick = "..x...x. ..x...x. ..x...x. ..x..... ........ ........ ........ ........ ........", snare = "........ ........ ........ ....xx.. ..x...x. ..x...x. ..x...x. ..x.xx.. ........", tom1 = "........ ........ ........ ......xx ........ ........ ........ ......xx ........", crash = "........ ........ ........ ........ x....... ........ ........ ........ x.......", ride = "........ ........ ........ ........ .xxxxxxx xxxxxxxx xxxxxxxx xxxx.... ........", kick = "x...x... x...x.x. x...x... x...x... x...x... x...x.x. x...x... x...x... x.......", implement = "rods", sticking = "----------  ----------  ----------  -----RLRL  ----------  ----------  ----------  -----RLRL  -" }
+check = { window = 80 }

@@ -23,8 +23,9 @@
  * is for.
  *
  * Flags:
- *   `--slow`   also run the slow gates — `cargo deny` (minutes, and it wants the
- *              network) and `parity` (the WASM/native numeric probe)
+ *   `--slow`   also run the slow gates — `cargo deny`'s advisories (minutes,
+ *              and it wants the network) and `parity` (the WASM/native numeric
+ *              probe)
  *   `--playwright`  also run the Playwright gates — `e2e`, `sweep` and
  *              `docs-shots`, off by default since 2026-10-17 (see
  *              `PLAYWRIGHT_BY_DEFAULT` in `scripts/lib/ci-plan.mjs`)
@@ -36,13 +37,24 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  DENY_ON_WINDOWS,
   PLAYWRIGHT_GATES,
   PLAYWRIGHT_JSON,
+  containerSkip,
   flakyFrom,
   onlyFrom,
   playwrightOn,
   selectGates,
 } from './lib/ci-plan.mjs';
+import {
+  countsOf,
+  gateLine,
+  legOf,
+  noGateLine,
+  startLine,
+  summaryLine,
+  tableRow,
+} from './lib/ci-report.mjs';
 import { ROOT } from './lib/files.mjs';
 import { launch } from './lib/spawn.mjs';
 import { readVersions } from './lib/version.mjs';
@@ -51,6 +63,24 @@ const argv = process.argv.slice(2);
 const RUN_SLOW = argv.includes('--slow');
 const RUN_PLAYWRIGHT = playwrightOn(argv);
 const ONLY = onlyFrom(argv);
+
+/**
+ * ⛔⛔ **A RUN THAT STOPS BEFORE ITS FIRST GATE STILL ENDS ON ITS LAST LINE.**
+ * Every refusal below (the Playwright list, an `--only` id, the plan, the
+ * version pre-flight) says why on stderr and then comes here, so the run's
+ * last line is the summary, 0 of 0 and why. ▶ Until it did, `ci-gates.mjs
+ * watch` never saw a summary in a log that had already ended, and polled it
+ * forever. ⚠ Not `--list`: that is a question, not a run, and its output is
+ * the gate ids, which a summary line would only get in the way of.
+ * `scripts/ci-report.test.mjs` holds every `process.exit(1)` here to this.
+ *
+ * @param {string} reason
+ * @returns {never}
+ */
+function noGateRan(reason) {
+  process.stdout.write(`\n${noGateLine(legOf(process.env), reason, process.uptime())}\n`);
+  process.exit(1);
+}
 
 /**
  * ⛔ `CI=true`, always.
@@ -148,11 +178,29 @@ const GATES = [
     command: 'node',
     args: ['scripts/check-product-names.mjs'],
   },
+  // ⛔ TASK-341, the owner's rule of 2026-10-12: no private document in what a
+  // commit carries, and no task id or private file name on the site. ⚠ Not left
+  // to `docs-site`: that gate decides which shapes are served, this one what
+  // they may say, and a planning file outside `docs/` is public too.
+  {
+    id: 'private-docs',
+    title: 'No private document is public',
+    command: 'node',
+    args: ['scripts/check-no-private-docs.mjs'],
+  },
   {
     id: 'commands',
     title: 'Every command is reachable',
     command: 'node',
     args: ['scripts/check-commands.mjs'],
+  },
+  // ⛔ TASK-319A: `e2e/app/coverage.json`, every feature the app leg will
+  // drive, held in its shape until Phase MR adds "every feature has its spec".
+  {
+    id: 'app-coverage',
+    title: 'Every feature is in coverage.json',
+    command: 'node',
+    args: ['scripts/check-app-coverage.mjs'],
   },
   {
     id: 'relay-kinds',
@@ -183,6 +231,14 @@ const GATES = [
     title: 'The Freally UI kit is synced, never edited',
     command: 'node',
     args: ['scripts/check-ui-kit.mjs'],
+  },
+  // ⛔ The owner, 2026-10-23: the ring and dot cursor in every Freally app,
+  // synced byte for byte from `Freally Bugs/cursor-kit` (TASK-339).
+  {
+    id: 'cursor-kit',
+    title: 'The Freally cursor kit is synced, never edited',
+    command: 'node',
+    args: ['scripts/check-cursor-kit.mjs'],
   },
   {
     id: 'ui-sfx',
@@ -340,6 +396,18 @@ const GATES = [
     command: 'node',
     args: ['scripts/check-npm-audit.mjs'],
   },
+  // ⛔⛔ **The bans, the licences and the sources, on every run** (2026-10-28).
+  // ▶ All of `cargo deny` ran only with `--slow`, so a git source and a licence
+  // `deny.toml` did not allow stayed red for three days and nobody saw it.
+  // These three read `Cargo.lock` and `deny.toml`; only the advisories below
+  // fetch a database. ⚠ On the Windows leg only: see `DENY_ON_WINDOWS`.
+  {
+    id: 'cargo-deny',
+    title: 'cargo deny (bans, licences, sources)',
+    command: 'cargo',
+    args: ['deny', 'check', 'bans', 'licenses', 'sources'],
+    notInTheContainer: DENY_ON_WINDOWS,
+  },
 
   // ── Slow and optional: minutes, and it wants the network ─────────────────
   //
@@ -349,7 +417,14 @@ const GATES = [
   // `deny.toml` deliberately scopes *unmaintained* advisories to
   // workspace-direct crates and `cargo audit` has no such setting. One tool,
   // configured once, in a file that carries its reasons.
-  { id: 'cargo-deny', title: 'cargo deny', command: 'cargo', args: ['deny', 'check'], slow: true },
+  {
+    id: 'advisories',
+    title: 'cargo deny advisories',
+    command: 'cargo',
+    args: ['deny', 'check', 'advisories'],
+    slow: true,
+    notInTheContainer: DENY_ON_WINDOWS,
+  },
 ];
 
 /**
@@ -374,7 +449,7 @@ if (marked.join(',') !== PLAYWRIGHT_GATES.join(',')) {
       `PLAYWRIGHT_GATES in scripts/lib/ci-plan.mjs names ${PLAYWRIGHT_GATES.join(', ')}.\n` +
       'No gate ran.\n',
   );
-  process.exit(1);
+  noGateRan('the Playwright gates in GATES and PLAYWRIGHT_GATES disagree');
 }
 
 if (ONLY !== undefined) {
@@ -386,7 +461,7 @@ if (ONLY !== undefined) {
         `   known gates: ${[...known].join(', ')}\n\n` +
         'No gate ran. A selection that matches nothing must never look like a pass.\n',
     );
-    process.exit(1);
+    noGateRan(`--only names gates that do not exist: ${unknown.join(', ')}`);
   }
 }
 
@@ -411,10 +486,9 @@ let plan;
 try {
   plan = selectGates(GATES, ONLY);
 } catch (error) {
-  process.stderr.write(
-    `\n${error instanceof Error ? error.message : String(error)}\nNo gate ran.\n`,
-  );
-  process.exit(1);
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`\n${message}\nNo gate ran.\n`);
+  noGateRan(`the plan does not hold: ${message.replace(/^⛔\s*/, '')}`);
 }
 for (const { id, for: dependents } of plan.added) {
   process.stdout.write(
@@ -487,31 +561,48 @@ if (versionProblems.length > 0) {
   process.stderr.write('\n\u26d4 THE VERSION NUMBER DISAGREES WITH ITSELF\n');
   for (const problem of versionProblems) process.stderr.write(`  \u00b7 ${problem}\n`);
   process.stderr.write('\nNo gate ran.\n');
-  process.exit(1);
+  noGateRan('the version number disagrees with itself');
 }
 
 const results = [];
 const startedAll = process.hrtime.bigint();
 
+/**
+ * ⛔⛔ **EVERY GATE SAID THE MOMENT IT FINISHES — TASK-336.** The owner hears
+ * each gate pass or go red while the run goes on, from `ci-gates.mjs watch`
+ * reading this line (`scripts/lib/ci-report.mjs` has the shapes). ⚠ After a
+ * newline of its own: a gate's output need not end in one, and a line that does
+ * not start with `▶` is not read at all.
+ */
+function finish(result) {
+  results.push(result);
+  process.stdout.write(`\n${gateLine(result)}\n`);
+}
+
 for (const gate of plan.selected) {
+  const away = containerSkip(gate, process.env);
+  if (away !== undefined) {
+    finish({ ...gate, state: 'skipped', note: away });
+    continue;
+  }
   if (gate.slow === true && !RUN_SLOW && ONLY === undefined) {
-    results.push({ ...gate, state: 'skipped', note: 'slow — run with --slow' });
+    finish({ ...gate, state: 'skipped', note: 'slow — run with --slow' });
     continue;
   }
   // ⚠ Same shape as `--slow`: an explicit `--only=e2e` still runs it.
   if (gate.playwright === true && !RUN_PLAYWRIGHT && ONLY === undefined) {
-    results.push({ ...gate, state: 'skipped', note: 'Playwright is off — run with --playwright' });
+    finish({ ...gate, state: 'skipped', note: 'Playwright is off — run with --playwright' });
     continue;
   }
   if (!isAvailable(gate.command)) {
     // ⛔ Not a skip. A gate that cannot run has not passed, and a runner that
     // quietly downgrades a missing tool to "fine" is how a supply-chain check
     // stops running on somebody's machine for six months.
-    results.push({ ...gate, state: 'failed', note: `\`${gate.command}\` is not on PATH` });
+    finish({ ...gate, state: 'failed', note: `\`${gate.command}\` is not on PATH` });
     continue;
   }
 
-  process.stdout.write(`\n▶ ${gate.title}\n`);
+  process.stdout.write(`\n${startLine(gate.title)}\n`);
   // ⚠ A report left by an earlier run must never be read as this one's.
   // Playwright empties `test-results/` when it starts, but not if it dies
   // before starting — so the file is removed here, first.
@@ -543,7 +634,7 @@ for (const gate of plan.selected) {
       : []),
     ...(flaky !== undefined && flaky > 0 ? [`(${flaky} flaky)`] : []),
   ];
-  results.push({
+  finish({
     ...gate,
     state: run.status === 0 ? 'passed' : 'failed',
     seconds,
@@ -557,31 +648,28 @@ for (const gate of plan.selected) {
 // ⚠ There is deliberately no 'pending' row. Phase 0 had one, for the bindings
 // gate that had nothing to check yet — and a state that means “this gate did not
 // run and that is fine” is a state every future gate can be parked in.
-const MARK = { passed: '  ok  ', failed: ' FAIL ', skipped: ' skip ' };
 const width = Math.max(...results.map((r) => r.title.length), 24);
 
 process.stdout.write(`\n${'─'.repeat(width + 30)}\n`);
-for (const result of results) {
-  const time = result.seconds === undefined ? '' : `${result.seconds.toFixed(1)}s`;
-  const note = result.note === undefined ? '' : `  ${result.note}`;
-  process.stdout.write(
-    `${MARK[result.state]}  ${result.title.padEnd(width)}  ${time.padStart(7)}${note}\n`,
-  );
-}
+for (const result of results) process.stdout.write(`${tableRow(result, width)}\n`);
 process.stdout.write(`${'─'.repeat(width + 30)}\n`);
 
 const failed = results.filter((r) => r.state === 'failed');
-const passed = results.filter((r) => r.state === 'passed');
 const total = Number(process.hrtime.bigint() - startedAll) / 1e9;
 
-process.stdout.write(
-  `${passed.length} passed · ${failed.length} failed · ` +
-    `${results.filter((r) => r.state !== 'passed' && r.state !== 'failed').length} not run · ` +
-    `${total.toFixed(1)}s\n`,
-);
+/**
+ * ⛔ **The last line, whichever verdict it is: the count and the minutes**
+ * (TASK-336). `ci-gates.mjs watch` stops at it and `report` takes the minutes
+ * from it, so nothing is printed after it. ⚠ Inside `ci:linux`'s container it
+ * carries the container's label, and `ci-linux.mjs` prints the leg's own.
+ */
+const lastLine = () =>
+  process.stdout.write(`\n${summaryLine(legOf(process.env), countsOf(results), total)}\n`);
 
 if (!RUN_SLOW && ONLY === undefined) {
-  process.stdout.write('\u26a0 cargo deny and parity did not run. Before a phase gate: --slow\n');
+  process.stdout.write(
+    "\u26a0 cargo deny's advisories and parity did not run. Before a phase gate: --slow\n",
+  );
 }
 if (!RUN_PLAYWRIGHT && ONLY === undefined) {
   process.stdout.write(
@@ -618,6 +706,7 @@ function flakyLines() {
 if (failed.length > 0) {
   process.stdout.write(`\n⛔ ${failed.map((f) => f.id).join(', ')} — the tree is not green.\n`);
   flakyLines();
+  lastLine();
   process.exit(1);
 }
 
@@ -627,3 +716,4 @@ process.stdout.write(
     '   not a closed phase — real GitHub CI on all three operating systems is.\n',
 );
 flakyLines();
+lastLine();

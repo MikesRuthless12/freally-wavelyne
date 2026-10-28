@@ -1,0 +1,71 @@
+day = 109
+title = "A tune on top of the chords"
+minutes = 25
+gate = "grace-first"
+
+[[step]]
+kind = "review"
+item = "day-108/a-family"
+text = "Warm up: A, D and E7."
+
+[[step]]
+kind = "read"
+text = """
+So far the chords have accompanied. Now they carry a tune themselves: the **melody is the top note** of each chord, and the notes between the chords are the melody alone. Guitarists call it a **chord melody**.
+
+The tune is one you played on Day 52: *Amazing Grace*, in **C** and in 3/4, the same melody with its upbeat, the open G, on beat three before the first bar. Now it gets its chords, in our own arrangement.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On beat one of each bar, the thumb plays the bass and the fingers pluck the chord together, its top note the melody; then the melody goes on by itself. Two shapes are new, both small:
+
+- for **F**, the 3rd finger on the fourth string at the 3rd fret, the 2nd on the third string at the 2nd fret, the 1st on the second string at the 1st fret: F major 7 without its open first string;
+- for **G** in bar seven, the low G, the open D and G strings, and the melody's G on top with the **4th finger**.
+
+Let the melody sing: pluck its note a little firmer than the chord under it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "grace-first"
+view = "front"
+text = "The first half: the tune on top, the chords under it."
+
+[[step]]
+kind = "try"
+exercise = "grace-first"
+text = "In Wait mode, humming the tune as you find it."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar. Hum the tune once through, away from the instrument."
+
+[[step]]
+kind = "timed"
+exercise = "grace-first"
+text = "With the click, faster as you pass. The melody singing over the chords."
+
+[[step]]
+kind = "perform"
+exercise = "grace-first"
+text = "One take of the first half, unhurried."
+
+[[step]]
+kind = "read"
+text = """
+That's the first half. Tomorrow the whole tune, with the chord that leads it home at the end.
+"""
+
+[[exercise]]
+id = "grace-first"
+tempo = 84
+meter = [3, 4]
+pickup = 1
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 68, to = 84, step = 4 }
+tab = "3:0 q | 5:3+3:0+2:1 h 3+0+1, 1:0 e, 2:1 e 1 | 5:3+3:0+1:0 h 3+0+0, 2:3 q 4 | 4:3+3:2+2:1 h 3+2+1, 3:2 q 2 | 5:3+3:0 h 3+0, 3:0 q | 5:3+3:0+2:1 h 3+0+1, 1:0 e, 2:1 e 1 | 5:3+3:0+1:0 h 3+0+0, 2:3 q 4 | 6:3+4:0+3:0+1:3 h. 3+0+0+4 | 6:3+3:0+1:3 h 3+0+4, 1:0 q"
+check = { window = 100 }

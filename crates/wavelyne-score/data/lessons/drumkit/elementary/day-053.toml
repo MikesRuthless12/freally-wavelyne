@@ -1,0 +1,91 @@
+day = 53
+title = "The shuffle"
+minutes = 25
+gate = "shuffle-beat"
+
+[[step]]
+kind = "review"
+item = "day-052/triplet-groove"
+text = "Warm up with yesterday's triplet groove and its pushes on the “let”."
+
+[[step]]
+kind = "read"
+text = """
+Take the triplet hats and leave out the middle one of every three. What's left is long, short, long, short: the **shuffle**. It's the heartbeat of the blues, of early rock and roll, and of a good deal of pop since.
+
+Count it "1-(trip)-let, 2-(trip)-let", saying the middle syllable in your head only. The hand plays on the number and on the "let".
+"""
+
+[[step]]
+kind = "read"
+text = """
+The right hand still moves in threes; it simply doesn't strike on the middle one. Watch the drummer's right hand on the stage: it lifts a little through the silent "trip" and comes down on the "let", so the shuffle keeps the triplet's swing.
+
+If your shuffle starts to sound like straight eighths, the short note has crept too early. Keep it late: right next to the following beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-hats"
+view = "top"
+text = "A bar of full triplets, then a bar of the shuffle, twice: the shuffle is the triplet with a gap."
+
+[[step]]
+kind = "try"
+exercise = "shuffle-hats"
+text = "In Wait mode, feeling where the middle triplet goes missing."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-hats"
+text = "With the click: rolling, then shuffling, without any change in the beat."
+
+[[step]]
+kind = "break"
+text = "Stand up for a moment, stretch your arms out wide, then sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the shuffle on its own, four bars of it, with the backbeat on 2 and 4 and the kick on 1 and 3. In bars two and four the kick takes the "let" of two as well, the push you learned yesterday.
+
+Keep the snare and the hat strokes on two and four landing exactly together. The groove depends on it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-beat"
+text = "Four bars of the shuffle beat."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-beat"
+text = "Faster as you pass. Long, short, long, short."
+
+[[step]]
+kind = "perform"
+exercise = "shuffle-beat"
+text = "One take, the shuffle swinging all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's the shuffle: the triplet with a gap in it, long, short, and the sheet shows exactly where each note sits. Tomorrow the shuffle moves to the ride cymbal.
+"""
+
+[[exercise]]
+id = "shuffle-hats"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 12, hat = "xxx xxx xxx xxx | x.x x.x x.x x.x | xxx xxx xxx xxx | x.x x.x x.x x.x", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "x.. ... x.. ... | x.. ... x.. ... | x.. ... x.. ... | x.. ... x.. ..." }
+check = { window = 100 }
+
+[[exercise]]
+id = "shuffle-beat"
+tempo = 84
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 84, step = 4 }
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ..." }
+check = { window = 100 }

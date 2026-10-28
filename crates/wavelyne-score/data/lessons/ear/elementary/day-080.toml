@@ -1,0 +1,59 @@
+day = 80
+title = "The fifties loop"
+minutes = 25
+gate = "prog-fifties"
+
+[[step]]
+kind = "review"
+item = "day-079/clap-sync"
+text = "Warm up: syncopated rhythms."
+
+[[step]]
+kind = "read"
+text = """
+Some progressions are so common that musicians know them by sound alone. **I–vi–IV–V** — in C: C, A minor, F, G — is the loop of fifties doo-wop ballads, and it is still all over pop today. It goes round and round: the V at the end leans straight back into the I at the start.
+
+Listen for the minor chord in second place. Its bass, A, sits up above C; then the bass falls to F and climbs to G. Today the loop is mixed with two endings you know, so listen to the second chord: bright IV, or the minor vi?
+"""
+
+[[step]]
+kind = "try"
+exercise = "fifties-feel"
+text = "Left hand: the loop twice round. Feel the V at the end lean back into the start."
+
+[[step]]
+kind = "watch"
+exercise = "prog-fifties"
+memory = true
+text = "Listen to a few progressions."
+
+[[step]]
+kind = "ask"
+exercise = "prog-fifties"
+text = "Four chords: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Hum the loop's bass line — C, A, F, G — slowly, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "chord-maj7-b"
+text = "Major seventh or dominant seventh, on a lit note."
+
+[[exercise]]
+id = "fifties-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "C", progression = "I vi IV V I vi IV V", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "prog-fifties"
+tempo = 72
+ear = { kind = "progression", seed = 801, count = 4, progressions = ["I vi IV V", "I IV V I", "I vi IV I"] }
+
+[[exercise]]
+id = "chord-maj7-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 802, count = 6, qualities = ["major-7", "dominant-7"], range = ["G3", "C6"] }

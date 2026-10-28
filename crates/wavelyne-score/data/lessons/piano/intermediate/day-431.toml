@@ -1,0 +1,50 @@
+day = 431
+title = "B♭ major, hands together"
+minutes = 25
+gate = "bb-two-ht-q"
+
+[[step]]
+kind = "review"
+item = "day-428/bb-two-rh"
+text = "Warm up: B♭ major, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Hands together in B♭ is a puzzle at first: the right thumb plays C and F, the left thumb D and A, so the two hands cross at different moments.
+
+Go in quarter notes and keep each hand's landmark in mind: the right 4 on B♭, the left 4 on E♭. Slowly enough to be right every time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bb-two-ht-q"
+view = "top"
+slow = true
+text = "Watch slowly: the two thumbs taking turns."
+
+[[step]]
+kind = "try"
+exercise = "bb-two-ht-q"
+text = "Hands together, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "bb-two-ht-q"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-430/wtk-whole"
+text = "We Three Kings, the whole carol."
+
+[[exercise]]
+id = "bb-two-ht-q"
+tempo = 56
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "q" }
+ladder = { from = 52, to = 68, step = 4 }
+check = { window = 80, spread = 60, touch = "legato" }

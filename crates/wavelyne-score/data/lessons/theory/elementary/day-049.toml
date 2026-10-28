@@ -1,0 +1,61 @@
+day = 49
+title = "Review: minor keys"
+minutes = 25
+review = true
+gate = "review-49"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was all minor: the relative minor, numbering from the relative major with 6- as home, the strong major 3, the favourite loops, and the 1- way of charting. Each comes back once, then a new minor key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/e-minor-scale"
+text = "E natural minor."
+
+[[step]]
+kind = "review"
+item = "day-044/minor-numbers-em"
+text = "E minor, charted in G."
+
+[[step]]
+kind = "review"
+item = "day-045/soft-strong"
+text = "3- to 6-, then 3 to 6-."
+
+[[step]]
+kind = "review"
+item = "day-046/minor-rock"
+text = "6- 5 4 5 in A minor."
+
+[[step]]
+kind = "review"
+item = "day-048/d-minor-chart"
+text = "D minor, charted in F."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new key."
+
+[[step]]
+kind = "read"
+text = """
+C minor, charted in **E♭** (three flats), so the key reads Cm (E♭). 6- is C minor, 4 is A♭, 5 is B♭, 2- is F minor, and the 3 is G major — with a B natural that leads home to C.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-49"
+text = "C minor, charted in E♭: 6- 4 5 6-, then 6- 2- 3 6-."
+
+[[step]]
+kind = "timed"
+exercise = "review-49"
+text = "In time. Watch for the B natural in the 3 chord."
+
+[[exercise]]
+id = "review-49"
+tempo = 72
+chords = { key = "Eb", numbers = "6- 4 5 6- 6- 2- 3 6-", hand = "left", pattern = "blocked" }

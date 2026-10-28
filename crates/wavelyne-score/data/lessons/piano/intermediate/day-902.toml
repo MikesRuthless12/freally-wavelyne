@@ -1,0 +1,63 @@
+day = 902
+title = "Three pieces from memory"
+minutes = 25
+gate = "blu-902"
+
+[[step]]
+kind = "review"
+item = "day-899/arpcs-899"
+text = "Warm up: the C sharp minor arpeggio."
+
+[[step]]
+kind = "read"
+text = "Today all three pieces without the music. If memory slips, keep the beat going and come back in at the next bar — the way you practised with the gaps."
+
+[[step]]
+kind = "perform"
+exercise = "gig-902"
+memory = true
+text = "The Gigue from memory."
+
+[[step]]
+kind = "perform"
+exercise = "lan-902"
+memory = true
+text = "Lantern Song from memory."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "blu-902"
+memory = true
+text = "Night Bus Blues from memory."
+
+[[exercise]]
+id = "gig-902"
+tempo = 108
+meter = [6, 8]
+pickup = 1
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q, E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60 }
+
+[[exercise]]
+id = "lan-902"
+tempo = 62
+meter = [4, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, Ab5 q 4, Eb5+C6 h 1+5 | Bb5 q. 4, G5 e 2, Eb5 q 1, G5 q 3 | Ab4+F5 h. 1+5, r q | Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q | G5 q. 3, Ab5 e 4, G5 q 3, Eb5 q 1 | C6 q. 5, Bb5 e 4, Ab5 q 3, F5 q 2 | Eb5 q. 1, F5 e 2, G5 q 3, Bb5 q 5 | Ab5 q 4, G5 q 3, F5 q 2, D5 q 1 | Bb4 q 1, Eb5 q 2, G5 q. 4, Bb5 e 5 | Eb5+C6 h 1+5, Eb5+Cb6 h 1+5 | G5 q. 3, Bb5 e 5, F5 q. 2, D5 e 1 | G4+Eb5 w 1+5"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2 | Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2 | Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, F3 e 1, C3 e 2, F2 e 5, C3 e 2, F3 e 1, C3 e 2 | Bb2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, Bb2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2 | Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2 | Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | Bb2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2 | Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 h 5"
+check = { window = 60, pedal = "legato", balance = 8, top = 10 }
+
+[[exercise]]
+id = "blu-902"
+tempo = 104
+meter = [4, 4]
+swing = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1 | r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 60 }

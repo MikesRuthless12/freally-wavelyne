@@ -1,0 +1,90 @@
+day = 5
+title = "Your first bass line: roots on the beat"
+minutes = 20
+gate = "roots-quarters"
+
+[[step]]
+kind = "review"
+item = "day-004/all-four"
+text = "Warm up: up the four strings and back down."
+
+[[step]]
+kind = "read"
+text = """
+In a band, the guitar or the keyboard plays **chords**. Every chord is named after one note, its **root**: an E chord's root is E, an A chord's root is A. The bassist's first job is to play the root of each chord, right on the beat, so everyone hears where the music stands.
+
+Today's song is in E, with four chords: **E**, **A**, **B** and **E** again. Their roots are the open E, the open A, B at the A string's fret 2, and the open E.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First in half notes: two plucks to a bar, on beats one and three, each held for two beats. Count all four beats out loud and let each note ring until the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "roots-halves"
+view = "front"
+text = "Four chords, two roots to a bar."
+
+[[step]]
+kind = "try"
+exercise = "roots-halves"
+text = "Wait mode: find each root before you pluck it."
+
+[[step]]
+kind = "timed"
+exercise = "roots-halves"
+text = "With the click. Each note lasts two clicks."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+Now four roots to a bar, one on every beat, through eight bars: **E, A, E, B, A, E, B, E**. This is where the bassist meets the drummer: the click stands in for the drums today. Put each pluck exactly on the click, so the two sound as one. Bassists call it **locking in**, and it matters more than any fancy note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "roots-quarters"
+view = "front"
+text = "Eight bars of roots, one on every beat."
+
+[[step]]
+kind = "timed"
+exercise = "roots-quarters"
+text = "In time, a little faster each time you pass. Listen for one sound: your note and the click together."
+
+[[step]]
+kind = "perform"
+exercise = "roots-quarters"
+text = "One take, start to finish: the roots locked to the click."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 5: roots, chords, and locking in with the beat. Tomorrow, the other half of playing in time: stopping the notes, and the rests between them.
+"""
+
+[[exercise]]
+id = "roots-halves"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 h i, 4:0 h m | 3:0 h i, 3:0 h m | 3:2 h 2 i, 3:2 h 2 m | 4:0 w i"
+check = { window = 150 }
+
+[[exercise]]
+id = "roots-quarters"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "4:0 q i, 4:0 q m, 4:0 q i, 4:0 q m | 3:0 q i, 3:0 q m, 3:0 q i, 3:0 q m | 4:0 q i, 4:0 q m, 4:0 q i, 4:0 q m | 3:2 q 2 i, 3:2 q 2 m, 3:2 q 2 i, 3:2 q 2 m | 3:0 q i, 3:0 q m, 3:0 q i, 3:0 q m | 4:0 q i, 4:0 q m, 4:0 q i, 4:0 q m | 3:2 q 2 i, 3:2 q 2 m, 3:2 q 2 i, 3:2 q 2 m | 4:0 w i"
+check = { window = 150 }

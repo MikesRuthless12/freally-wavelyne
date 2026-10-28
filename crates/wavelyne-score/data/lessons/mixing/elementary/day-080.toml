@@ -1,0 +1,42 @@
+day = 80
+title = "Techno: the hypnotic loop"
+minutes = 30
+gate = "techno-mix"
+
+[[step]]
+kind = "read"
+text = """
+Techno is music of repetition. A loop runs for minutes, changing slowly, and its power comes from the kick: deep, steady, the loudest and most important part. The low end stays strictly in the centre, because many club systems play their deepest notes in mono.
+
+Many techno tracks have no tune in the pop sense. Parts come in and drop out, and echoes and room give the loop its motion and its sense of a big, dark space. Today's loop has a melody; try it muted, the way a lot of techno would leave it, and let the counter and the echoes carry the movement instead.
+
+If you prefer the melody playing, unmute it and mark that target intended.
+"""
+
+[[step]]
+kind = "make"
+id = "techno-mix"
+tool = "mixer"
+text = "Mix from the kick up: drums and bass centred, the melody muted, the counter wide with a big Echo, and peaks at −6 dBFS or under."
+start = { style = "techno", seed = 80, bars = 8 }
+targets = ["pan:bass:centre", "muted:melody", "send:counter:echo", "pan:counter:wide", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "long-listen"
+tool = "mixer"
+text = "Let the loop run for four minutes without touching anything. Listen to whether it stays hypnotic or starts to tire."
+minutes = 4
+start = { style = "techno", seed = 80, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "style-note"
+tool = "notebook"
+text = "Two lines: what the loop gained without its melody, and what it lost."
+targets = ["items:2"]

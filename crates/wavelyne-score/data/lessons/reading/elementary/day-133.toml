@@ -1,0 +1,80 @@
+day = 133
+title = "Review: nineteen weeks"
+minutes = 25
+review = true
+gate = "nineteen-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: breaths between phrases, two-four time, a sixteen-bar play-along, chords in the right hand, broken chords, and a minuet in full.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/breathing-piece"
+text = "Phrases that breathe."
+
+[[step]]
+kind = "review"
+item = "day-128/nicholas-sight"
+text = "The song in two."
+
+[[step]]
+kind = "review"
+item = "day-130/rh-chords"
+text = "Chords in the right hand."
+
+[[step]]
+kind = "review"
+item = "day-132/minuet-full"
+text = "The whole minuet."
+
+[[step]]
+kind = "try"
+exercise = "nineteen-week-piece"
+text = "A new piece in D minor: broken chords in the tune, a breath after bar 4. The look first."
+
+[[step]]
+kind = "timed"
+exercise = "nineteen-week-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "nineteen-week-piece"
+text = "Perform it."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "nineteen-week-piece"
+tempo = 76
+meter = [4, 4]
+breathe = [4]
+right = "D4 e, F4 e, A4 e, F4 e, D5 h | C#5 q, E5 q, A4 h | Bb4 e, A4 e, G4 e, F4 e, G4 q, Bb4 q | A4 w | F4 e, A4 e, D5 e, A4 e, F4 q, D4 q | G4 e, Bb4 e, D5 e, Bb4 e, G4 h | E4 q, G4 q, F4 q, C#4 q | D4 w"
+left = "D3 w | A2 w | G2 w | D3 h, A2 h | D3 w | G2 w | A2 w | D3 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1331 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1332 }
+check = { notes = 0.85 }

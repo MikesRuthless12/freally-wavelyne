@@ -1,0 +1,66 @@
+day = 904
+title = "Gigue: the last polish"
+minutes = 25
+gate = "gig-904"
+
+[[step]]
+kind = "review"
+item = "day-903/gig-903"
+text = "Warm up: the Gigue."
+
+[[step]]
+kind = "read"
+text = """
+Details make the difference now. The eighths a little detached; the quarter of each long-short pair held its full length; the two ornaments in bars 5 and 15 quick and light, never louder than the notes around them.
+
+And the cadences — bars 7 to 8 and 15 to 16 — arrive without rushing. A dance slows for nobody, but it never hurries either.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gig-orn-904"
+text = "Bars 5–7: the ornament light, the run even."
+
+[[step]]
+kind = "timed"
+exercise = "gig-orn-904"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gig-904"
+text = "The whole Gigue, from ♩ = 112 to 120."
+
+[[step]]
+kind = "perform"
+exercise = "rd-904"
+text = "Sight-reading in B flat, in three."
+
+[[exercise]]
+id = "gig-orn-904"
+tempo = 112
+meter = [6, 8]
+right = "E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1"
+left = "A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q."
+check = { window = 50 }
+
+[[exercise]]
+id = "gig-904"
+tempo = 112
+meter = [6, 8]
+pickup = 1
+ladder = { from = 112, to = 120, step = 4 }
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q, E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60 }
+
+[[exercise]]
+id = "rd-904"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9041 }
+check = { window = 80 }

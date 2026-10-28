@@ -1,0 +1,44 @@
+day = 226
+title = "Finishing a sketch"
+minutes = 30
+gate = "finish-one"
+
+[[step]]
+kind = "read"
+text = """
+Today, the first sketch you chose. It already has an idea in it — a hook, a chorus, a groove. Build the rest around that idea in one sitting: the shape, the verses, the ending. Use the moves you know best. Today speed matters more than polish.
+"""
+
+[[step]]
+kind = "make"
+id = "finish-one"
+tool = "song"
+minutes = 15
+text = "Open the first sketch, set its title if it has none, and give it a whole shape — verses and choruses taking turns, the title in every chorus, an ending — so that it plays from start to finish."
+targets = ["form:verse-chorus", "title:hook", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Listen through once without stopping. Write down — don't fix yet — the two things that bother you most.
+"""
+
+[[step]]
+kind = "make"
+id = "finish-one-notes"
+tool = "notebook"
+minutes = 2
+text = "The two things that bother you most, one to a line."
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "finish-one-fix"
+tool = "lyrics"
+minutes = 6
+text = "Fix the first of the two, and leave the second for another day."
+targets = ["fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*. One sketch crossed off."

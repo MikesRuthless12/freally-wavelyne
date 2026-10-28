@@ -1,0 +1,51 @@
+day = 1105
+title = "Blue Hour, two ways"
+minutes = 25
+gate = "bl-all"
+
+[[step]]
+kind = "review"
+item = "day-1104/bl-2"
+text = "Warm up: bars 9–16."
+
+[[step]]
+kind = "read"
+text = """
+The whole ballad, two ways. First from the lead sheet, playing the voicings you know from the symbols — if one escapes you, play the root and seventh instead. Then the written-out version, both hands, from start to finish.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bl-lead2"
+text = "From the lead sheet: your own left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bl-all"
+text = "The written-out version, in time from ♩ = 56."
+
+[[exercise]]
+id = "bl-lead2"
+tempo = 60
+meter = [4, 4]
+swing = true
+lead = true
+chords = { key = "F", progression = "I vi7 ii7 V7 iii7 VI7 ii7 V7 I I7 IV iv iii7 VI7 ii7-V7 I", hand = "left", pattern = "blocked" }
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+check = { window = 70, hand = "right" }
+
+[[exercise]]
+id = "bl-all"
+tempo = 63
+meter = [4, 4]
+ladder = { from = 55, to = 63, step = 4 }
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 70, balance = 10, pedal = "legato" }

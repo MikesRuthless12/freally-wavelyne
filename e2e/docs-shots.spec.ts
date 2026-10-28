@@ -50,7 +50,7 @@ import type { Page } from '@playwright/test';
 import { BOX, SHOTS, THEME, fileNameOf } from '../docs/shots.config';
 import type { Shot } from '../docs/shots.config';
 import { docsShotsMode } from '../scripts/lib/docs-shots-mode.mjs';
-import { openApp, openSettings, seedPreferences } from './support';
+import { NO_CURSOR, openApp, openSettings, seedPreferences } from './support';
 
 // ⚠ `import.meta.url`, not `__dirname`. This repository is `"type": "module"`,
 // so the CommonJS globals are simply not defined — and the failure is a
@@ -206,7 +206,7 @@ test.describe('the documentation screenshots', () => {
       await annotate(page, shot);
 
       // ⛔ **The element, not the viewport.**
-      const bytes = await frame.screenshot({ animations: 'disabled' });
+      const bytes = await frame.screenshot({ animations: 'disabled', style: NO_CURSOR });
 
       if (MODE === 'check') {
         // ⛔⛔ **REACHING THIS LINE IS THE IMPORTANT HALF, AND IT RUNS

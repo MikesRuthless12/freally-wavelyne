@@ -1,0 +1,59 @@
+day = 95
+title = "The dramatic minor"
+minutes = 25
+gate = "prog-minor-drama"
+
+[[step]]
+kind = "review"
+item = "day-094/clap-three"
+text = "Warm up: rhythms in three."
+
+[[step]]
+kind = "read"
+text = """
+Another minor progression, full of drama: **i–VI–iv–V**. In A minor: A minor, F major, D minor, E major. VI is a warm major chord that briefly lifts the darkness; then iv and V bring the tension back. Film scores and epic ballads lean on it.
+
+The bass line climbs from A to F, falls to D, then steps up to E. Listen to the second chord. Is it the warm lift of VI, or the darker iv?
+"""
+
+[[step]]
+kind = "try"
+exercise = "drama-feel"
+text = "Left hand: i–VI–iv–V twice. Feel the lift on VI and the pull of V."
+
+[[step]]
+kind = "watch"
+exercise = "prog-minor-drama"
+memory = true
+text = "Listen to a few minor progressions."
+
+[[step]]
+kind = "ask"
+exercise = "prog-minor-drama"
+text = "Four chords in A minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch and take a few slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-both-b"
+text = "Any interval, rising or falling, from the lit note."
+
+[[exercise]]
+id = "drama-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "A", mode = "minor", progression = "i VI iv V i VI iv V", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "prog-minor-drama"
+tempo = 72
+ear = { kind = "progression", seed = 951, count = 4, key = "Am", progressions = ["i VI iv V", "i iv V i", "i VI iv i"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "int-all-both-b"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 952, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C5"] }

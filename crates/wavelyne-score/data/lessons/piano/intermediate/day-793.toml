@@ -1,0 +1,64 @@
+day = 793
+title = "Stone Bridge Chorale: the first phrase"
+minutes = 25
+gate = "chor793-a"
+
+[[step]]
+kind = "review"
+item = "day-792/top792-triads"
+text = "Warm up: triads with the tune on top."
+
+[[step]]
+kind = "read"
+text = """
+A **chorale** is a hymn tune set in four voices. In **Stone Bridge Chorale**, in B flat major, the right hand plays three of them — the tune on top and two inner voices — and the left hand walks the bass underneath.
+
+The first phrase, bars 1–4, rises gently to its long F. Voice every chord so the tune is unmistakable: if someone in the next room could hum along, you've got it. The left hand's walking bass is a fourth singer — smooth, and softer than the tune.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chor793"
+text = "The whole chorale."
+
+[[step]]
+kind = "try"
+exercise = "chor793-rh"
+text = "Bars 1–4, right hand. The tune on top in every chord."
+
+[[step]]
+kind = "timed"
+exercise = "chor793-rh"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "chor793-a"
+text = "Bars 1–4, hands together. Tune, then bass, then the inner voices — loudest to softest."
+
+[[exercise]]
+id = "chor793"
+tempo = 66
+meter = [4, 4]
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+left = "Bb2 q, D3 q, Eb3 q, F3 q | D3 h, Bb2 h | A2 q, Bb2 q, C3 q, Eb3 q | F2 w | Eb3 q, D3 q, C3 q, G2 q | F2 h, A2 h | Bb2 q, G2 q, F2 h | Bb2 w"
+
+[[exercise]]
+id = "chor793-rh"
+tempo = 60
+meter = [4, 4]
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5"
+check = { window = 70, spread = 40, top = 10 }
+
+[[exercise]]
+id = "chor793-a"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 66, step = 4 }
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5"
+left = "Bb2 q, D3 q, Eb3 q, F3 q | D3 h, Bb2 h | A2 q, Bb2 q, C3 q, Eb3 q | F2 w"
+check = { window = 60, spread = 40, top = 10 }

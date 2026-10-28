@@ -1,0 +1,79 @@
+day = 79
+title = "Bass line and band"
+minutes = 25
+gate = "bass-line-along"
+
+[[step]]
+kind = "review"
+item = "day-078/ledger-bass-drill"
+text = "Warm up: notes above the bass staff."
+
+[[step]]
+kind = "read"
+text = """
+In a band, the left hand is often the **bass line**: one note at a time, steady, holding everything up. Today the stage plays the right hand's chords and you are the bass player, reading the bass staff.
+
+A bass line has to be in time above all. If a note goes wrong, the next one must still land on its beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bass-line-along"
+text = "Listen to the whole thing: chords above, a walking bass line below."
+
+[[step]]
+kind = "timed"
+exercise = "bass-line-along"
+text = "Your bass line, with the stage's chords. Steady above all."
+
+[[step]]
+kind = "perform"
+exercise = "bass-line-along"
+text = "Once more as a performance."
+
+[[step]]
+kind = "break"
+text = "Shake out the left hand."
+
+[[step]]
+kind = "timed"
+exercise = "bass-line-2"
+text = "A second bass line, in eighths this time, with the stage's chords."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "bass-line-along"
+tempo = 80
+meter = [4, 4]
+along = "right"
+left = "F3 q 5, A3 q 3, C4 q 1, A3 q 3 | Bb3 q 2, A3 q 3, G3 q 4, F3 q 5 | C4 q 1, Bb3 q 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, C4 q 1 | D4 q 1, C4 q 2, Bb3 q 3, A3 q 4 | G3 q 5, A3 q 4, Bb3 q 3, C4 q 2 | C4 q 2, Bb3 q 3, A3 q 4, G3 q 5 | F3 w 5"
+right = "A4+C5+F5 w 1+2+5 | Bb4+D5+F5 w 1+3+5 | G4+C5+E5 w 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+D5+F5 w 1+3+5 | Bb4+C5+E5 w 1+2+4 | G4+Bb4+E5 w 1+2+5 | A4+C5+F5 w 1+2+5"
+
+[[exercise]]
+id = "bass-line-2"
+tempo = 76
+meter = [4, 4]
+along = "right"
+left = "F3 e 5, G3 e 4, A3 e 3, C4 e 1, A3 q 3, F3 q 5 | Bb3 e 2, A3 e 3, G3 e 4, F3 e 5, G3 h 4 | C4 e 1, Bb3 e 2, A3 e 3, G3 e 4, A3 q 3, C4 q 1 | F3 w 5"
+right = "A4+C5+F5 w 1+2+5 | G4+C5+E5 w 1+3+5 | A4+C5+F5 w 1+2+5 | A4+C5+F5 w 1+2+5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 791 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 792 }
+check = { notes = 0.85, window = 100 }

@@ -1,0 +1,39 @@
+day = 1048
+title = "Bells over the Harbour: the primo"
+minutes = 25
+gate = "bh-p1"
+
+[[step]]
+kind = "review"
+item = "day-1047/bh-s1"
+text = "Warm up: the secondo, with the stage."
+
+[[step]]
+kind = "read"
+text = """
+Now the bells: the primo, high in the right hand, with the stage rocking below. The tune leaps — up to high D, then F, then E — so keep the hand light and let the arm carry it from place to place. Ring each high note out, then let it go.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bh-p1"
+text = "The primo, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bh-p1"
+text = "With the stage, the bells ringing."
+
+[[exercise]]
+id = "bh-p1"
+tempo = 92
+meter = [6, 8]
+ladder = { from = 72, to = 92, step = 10 }
+along = "left"
+right = "C6 q, A5 e, F5 q, A5 e | D6 q, Bb5 e, F5 q. | E5 q, G5 e, Bb5 q, G5 e | A5 q., F5 q. | C6 q, A5 e, F5 q, A5 e | D6 q, C6 e, A5 q, F5 e | Bb5 q, G5 e, E5 q, C5 e | F5 h. | F5 q, Bb5 e, D6 q, Bb5 e | C6 q, A5 e, F5 q, C6 e | Bb5 q, G5 e, D6 q. | C6 q, Bb5 e, G5 q, E5 e | F5 q, A5 e, D6 q, A5 e | Bb5 q, D6 e, F6 q. | E6 q, D6 e, C6 q, Bb5 e | A5 q, C6 e, F5 q."
+left = "F2 q, C3 e, A3 q, C3 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, A3 q, C3 e | F2 q, C3 e, A3 q, C3 e | D2 q, A2 e, F3 q, A2 e | G2 q, D3 e, C3 q, Bb2 e | F2 q, C3 e, F3 q. | Bb1 q, F2 e, D3 q, F2 e | F2 q, C3 e, A3 q, C3 e | G2 q, D3 e, Bb3 q, D3 e | C2 q, G2 e, E3 q, Bb2 e | D2 q, A2 e, F3 q, A2 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, F2 q."
+check = { window = 70 }

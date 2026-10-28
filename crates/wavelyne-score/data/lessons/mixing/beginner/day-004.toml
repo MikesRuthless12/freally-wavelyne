@@ -1,0 +1,46 @@
+day = 4
+title = "The ceiling and the room below it"
+minutes = 20
+gate = "headroom"
+
+[[step]]
+kind = "read"
+text = """
+Digital sound has a ceiling: **0 dBFS**, short for decibels below full scale. Every reading on the Mixer's meters counts down from it, so −6 dBFS is six decibels below the top. Sound that tries to go higher is cut flat, which is **clipping**, and you hear it as a harsh crackle. When a meter's clip light comes on, that part hit the ceiling; click the light to clear it.
+
+The space between a mix's loudest moment and the ceiling is its **headroom**. Mixers leave plenty: the parts are free to add up, and whoever finishes the track later has room to work. A common habit is to keep a mix's peaks at about −6 dBFS or lower.
+"""
+
+[[step]]
+kind = "make"
+id = "watch-meters"
+tool = "mixer"
+text = "Play the loop with every fader where it starts and watch the Master's two meters. Note how high they reach and whether a clip light comes on."
+minutes = 2
+start = { style = "country-pop", seed = 4, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "headroom"
+tool = "mixer"
+text = "Pull the Master fader down until its meters stay below −6 dBFS all through the loop; Page Down moves a fader 3 dB at a time. The Check prints the loop and measures its **peak**, its single highest moment, and passes at −6 dBFS or under."
+start = { style = "country-pop", seed = 4, bars = 8 }
+targets = ["peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "read"
+text = """
+Moving the Master moves everything together, so the balance between the parts stays exactly as it was. It is the quickest way to make headroom, but not the best place to set levels. Tomorrow you set them where they begin, on the strips.
+"""
+
+[[step]]
+kind = "make"
+id = "peak-note"
+tool = "notebook"
+text = "Write two lines: the peak the Check found, and how far you moved the Master to get there."
+targets = ["items:2"]

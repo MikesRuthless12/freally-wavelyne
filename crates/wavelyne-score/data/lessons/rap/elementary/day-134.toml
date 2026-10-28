@@ -1,0 +1,53 @@
+day = 134
+title = "Why a rap song breaks down"
+minutes = 30
+gate = "form-map"
+
+[[step]]
+kind = "read"
+text = """
+On R95 the concept song got a bridge: a few bars of something different before the last hook, with one part switched off. This week the bridge becomes a full **breakdown**, and a whole song is built around it. Parts drop out — the drums stop, the bass holds alone, a single synth line is left hanging — and the voice changes with them: half-time, spoken, chanted, or sung. Then everything comes back for the last hook, and because the listener has just had space, the hook lands harder than it ever has.
+
+This week you write a song with a breakdown in it, from the form up.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's beat is **rage**: fast — about 150 beats a minute — with a loud, buzzing, distorted synth carrying the whole record. The drums are deliberately sparse: hi-hats come in bursts rather than streams, and the empty space is part of the sound. Flows are chanted and repeated; hooks are shouted.
+
+Rage is built on contrast between full and empty, so breakdowns come naturally to it: the synth alone, then everything slamming back in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bursts"
+text = "Bursts and space: a few quick taps, then silence. Watch how much of each bar is empty."
+
+[[step]]
+kind = "timed"
+exercise = "bursts"
+reps = 2
+text = "Tap it from the slowest rung. Stop dead on each rest."
+
+[[step]]
+kind = "make"
+id = "form-map"
+tool = "flow"
+text = "Start a new song from today's rage example and shape it: Intro, Verse, Hook, Verse, Hook, Bridge, Hook, Outro, with a 4-bar Bridge."
+start = { style = "rage", seed = 134, song = true }
+targets = ["form:verse-chorus-bridge", "has:bridge", "bars:bridge:4"]
+
+[[step]]
+kind = "make"
+id = "bridge-plan"
+tool = "notebook"
+text = "Plan the Bridge in three lines: what drops out of the beat, how the voice changes, and what the words will reveal."
+targets = ["items:3"]
+
+[[exercise]]
+id = "bursts"
+tempo = 150
+meter = [4, 4]
+ladder = { from = 120, to = 150, step = 10 }
+rhythm = { key = "C4", pattern = "q q e e rq | e e e e rh | q q e e rq | e e e e rh" }

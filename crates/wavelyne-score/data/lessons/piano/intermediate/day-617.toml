@@ -1,0 +1,92 @@
+day = 617
+title = "Technique, calmly"
+minutes = 20
+gate = "t617-chr"
+
+[[step]]
+kind = "read"
+text = "Each technique item once, at ♩ = 80, calmly. If one slips, play it again slowly and move on. No drilling now."
+
+[[step]]
+kind = "timed"
+exercise = "t617-a"
+reps = 1
+text = "A major."
+
+[[step]]
+kind = "timed"
+exercise = "t617-eb"
+reps = 1
+text = "E♭ major."
+
+[[step]]
+kind = "timed"
+exercise = "t617-fsm"
+reps = 1
+text = "F♯ harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t617-gm"
+reps = 1
+text = "G melodic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t617-arp-g"
+reps = 1
+text = "The G major arpeggio."
+
+[[step]]
+kind = "timed"
+exercise = "t617-arp-dm"
+reps = 1
+text = "The D minor arpeggio."
+
+[[step]]
+kind = "timed"
+exercise = "t617-chr"
+reps = 1
+text = "The chromatic scale from A♭."
+
+[[exercise]]
+id = "t617-a"
+tempo = 80
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t617-eb"
+tempo = 80
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t617-fsm"
+tempo = 80
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t617-gm"
+tempo = 80
+scale = { key = "G", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t617-arp-g"
+tempo = 72
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t617-arp-dm"
+tempo = 72
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t617-chr"
+tempo = 80
+scale = { key = "Ab", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

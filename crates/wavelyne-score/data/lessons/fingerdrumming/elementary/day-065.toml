@@ -1,0 +1,85 @@
+day = 65
+title = "The click every other bar"
+minutes = 25
+gate = "phrases-bar-two"
+
+[[step]]
+kind = "review"
+item = "day-064/phrase-crescendo"
+text = "Warm up: the four-bar phrase, building into the fill."
+
+[[step]]
+kind = "read"
+text = """
+The click has been stepping back: from every beat, to two and four, to beat one. Now it sounds only on the first beat of every **other** bar. You met this stage in the Beginner section; now it comes back with sixteenths, fills and phrases.
+
+Between clicks there are seven beats with no help, so your count has to carry them. Count the bar numbers out loud on each 1: the click should land with you on bar one, bar three, bar five and so on. If a click surprises you, you've drifted.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bar-two-groove"
+view = "top"
+text = "Four bars of sixteenth hats over the moving kick, the click on every other bar."
+
+[[step]]
+kind = "try"
+exercise = "bar-two-groove"
+text = "At your own pace, to settle the pattern in your hands."
+
+[[step]]
+kind = "timed"
+exercise = "bar-two-groove"
+text = "With the click every other bar. Count every bar number out loud."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and tap a slow, steady beat on your knee for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The gate is two four-bar phrases and a landing: the same groove, a one-beat snare fill at the end of bar 4, and the two-beat fill onto the toms at the end of bar 8.
+
+Fills are where time most often slips, and now there's no click right after them to put you back. Count straight through every fill.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "phrases-bar-two"
+text = "Two four-bar phrases with the click every other bar."
+
+[[step]]
+kind = "timed"
+exercise = "phrases-bar-two"
+text = "A little faster each time you pass. The click should always land where you expect it."
+
+[[step]]
+kind = "perform"
+exercise = "phrases-bar-two"
+text = "One take, start to finish, counting the bars all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's the click every other bar, under full phrases. Tomorrow the phrase gets a shape: a quiet verse and a loud chorus.
+"""
+
+[[exercise]]
+id = "bar-two-groove"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. ..x. | x... ...x x... .... | x... .... .x.. ..x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3" }
+check = { window = 80 }
+
+[[exercise]]
+id = "phrases-bar-two"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. ..x. | x... ...x x... .... | x... .... .x.. .... | x... ...x x... .... | x... .... .x.. ..x. | x... ...x x... .... | x... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xxxx .... | .... .... .... ....", hat = "..xx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx .... | ..xx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 R2 L2 R2 L2  L1- R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L2 R2 L2 - - - -  L1-" }
+check = { window = 80 }

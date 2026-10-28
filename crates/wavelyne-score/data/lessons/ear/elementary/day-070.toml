@@ -1,0 +1,57 @@
+day = 70
+title = "Review: endings and inversions"
+minutes = 25
+review = true
+gate = "cad-four-g"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the half and interrupted cadences, chords in every position, and three-bar tunes. Visit each, then hear the four endings in a new key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-064/cad-half"
+text = "Finished, or waiting on V?"
+
+[[step]]
+kind = "review"
+item = "day-065/chord-major-inv"
+text = "Major chords in every position."
+
+[[step]]
+kind = "review"
+item = "day-067/chord-minor-inv"
+text = "Major and minor chords in every position."
+
+[[step]]
+kind = "review"
+item = "day-069/tune-three-bars"
+text = "Three-bar tunes."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new key."
+
+[[step]]
+kind = "read"
+text = """
+The four endings, now in G major. Home is G, so the bass line starts on the second G below Middle C. V is D, IV is C and vi is E. The endings sound exactly as they did in C — only the notes have moved.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cad-four-g"
+memory = true
+text = "Listen to a few endings in G."
+
+[[step]]
+kind = "ask"
+exercise = "cad-four-g"
+text = "Four chords in G: play the bass line back."
+
+[[exercise]]
+id = "cad-four-g"
+tempo = 72
+ear = { kind = "progression", seed = 701, count = 4, key = "G", progressions = ["I IV V I", "I vi IV I", "I IV I V", "I IV V vi"], range = ["E2", "E5"] }

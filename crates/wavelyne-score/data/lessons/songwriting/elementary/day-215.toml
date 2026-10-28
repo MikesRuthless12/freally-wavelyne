@@ -1,0 +1,36 @@
+day = 215
+title = "Finishing the club track"
+minutes = 30
+gate = "club-finish"
+
+[[step]]
+kind = "read"
+text = """
+Finishing day for the club track: the intro, the build, the drops, the breakdown and the outro all in their eights, the hook chopped and repeated. Then the grade, check by check, remembering that the intro is long on purpose.
+"""
+
+[[step]]
+kind = "make"
+id = "club-finish"
+tool = "song"
+minutes = 12
+text = "Fill every gap and play the track from the first bar to the last."
+targets = ["fours", "grade:hookReturns", "grade:tempo", "grade:hookStrength", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Club tracks often miss checks made with radio songs in mind: intro length, chorus early, sometimes melody range. Each is a rule of thumb, not a law. Read each one, and mark it intended wherever the dance floor wanted something else.
+"""
+
+[[step]]
+kind = "make"
+id = "club-diff"
+tool = "notebook"
+minutes = 6
+text = "Open the diff between *floor* and the track now: three changes, and why you made each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*. That is six genres finished this section."

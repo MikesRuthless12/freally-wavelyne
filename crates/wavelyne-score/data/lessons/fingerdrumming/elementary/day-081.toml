@@ -1,0 +1,98 @@
+day = 81
+title = "Double strokes around the pads"
+minutes = 25
+gate = "doubles-to-crash"
+
+[[step]]
+kind = "review"
+item = "day-080/singles-doubles"
+text = "Warm up: singles, then doubles, sounding alike."
+
+[[step]]
+kind = "read"
+text = """
+Doubles move around the kit too, and they're a little easier to move than singles: each hand plays twice on a pad before it leaves, so there's more time to get to the next one.
+
+First the hands split: **R R** on the high tom, **L L** on the snare.
+"""
+
+[[step]]
+kind = "try"
+exercise = "doubles-split"
+text = "In Wait mode: two on the tom, two on the snare."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-split"
+text = "In time, the pairs on both pads equally even."
+
+[[step]]
+kind = "read"
+text = """
+Now round all four toms, a beat on each: R R L L on the high tom, then the mid tom, the low tom and the floor tom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-toms"
+view = "top"
+slow = true
+text = "At half speed: a beat of doubles on each tom."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-toms"
+text = "In time. Each hand leaves its tom as soon as its pair is played."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+And the fill: a bar of doubles on the snare, a bar of them around the toms, the same again, then the crash. Doubles sound smoother and rounder than singles in a fill. Listen for the difference.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-to-crash"
+text = "Snare, toms, snare, toms, crash, all in doubles."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-to-crash"
+text = "Faster as you pass. Land the crash right on the one."
+
+[[step]]
+kind = "perform"
+exercise = "doubles-to-crash"
+text = "One take, and let the crash ring."
+
+[[exercise]]
+id = "doubles-split"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "..xx ..xx ..xx ..xx | ..xx ..xx ..xx ..xx", tom1 = "xx.. xx.. xx.. xx.. | xx.. xx.. xx.. xx..", sticking = "RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "doubles-toms"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, tom1 = "xxxx .... .... .... | xxxx .... .... ....", tom2 = ".... xxxx .... .... | .... xxxx .... ....", tom3 = ".... .... xxxx .... | .... .... xxxx ....", floor = ".... .... .... xxxx | .... .... .... xxxx", sticking = "RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "doubles-to-crash"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | .... .... .... .... | xxxx xxxx xxxx xxxx | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | xxxx .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... xxxx .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL R" }
+check = { window = 80 }

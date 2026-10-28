@@ -1,0 +1,40 @@
+day = 1099
+title = "Review: The Winter Garden"
+minutes = 25
+review = true
+gate = "rev1099"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: The Winter Garden as a performance, after two reviews. Before you begin, hear the opening phrase in your head — and the B section's quicker step, so you're ready for it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-1096/wg-a2"
+text = "The return."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whatever is due."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "rev1099"
+text = "The Winter Garden: a performance."
+
+[[exercise]]
+id = "rev1099"
+tempo = 72
+meter = [4, 4]
+rit = 2
+breathe = [8, 16]
+right = "A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, C#5 q | D5 w | C5 e, A4 e, C5 e, F5 e, A5 q >, F5 q | G5 e, E5 e, C5 e, E5 e, Bb5 q >, G5 q | A5 e, F5 e, C5 e, F5 e, A5 e, C6 e, A5 q | Bb5 e, F5 e, D5 e, F5 e, E5 e, G5 e, Bb5 q | F5 e, D5 e, A4 e, D5 e, F5 q >, A5 q | D6 e, Bb5 e, F5 e, Bb5 e, D6 q >, Bb5 q | Bb5 e, G5 e, D5 e, G5 e, Bb5 q, G5 q | A5 e, G5 e, E5 e, C#5 e, A4 q, r q | A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, G5 q | D5 w"
+left = "D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w | F2 q, F3+A3 q, C3 q, F3+A3 q | C3 q, E3+Bb3 q, G2 q, E3+Bb3 q | F2 q, F3+A3 q, C3 q, F3+A3 q | Bb2 q, D3+F3 q, C3 q, E3+Bb3 q | D3 q, F3+A3 q, A2 q, F3+A3 q | Bb2 q, D3+F3 q, F2 q, D3+F3 q | G2 q, G3+Bb3 q, D3 q, G3+Bb3 q | A2 q, C#3+G3 q, A1 q, r q | D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w"
+check = { window = 60, balance = 8 }

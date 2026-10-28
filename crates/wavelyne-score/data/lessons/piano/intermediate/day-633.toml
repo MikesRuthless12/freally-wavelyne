@@ -1,0 +1,54 @@
+day = 633
+title = "Barcarolle: bars 5–8"
+minutes = 25
+gate = "barc-5-8"
+
+[[step]]
+kind = "review"
+item = "day-632/barc-1-4"
+text = "Warm up: bars 1–4."
+
+[[step]]
+kind = "read"
+text = "Bars 5–8: the opening returns, then the tune climbs to the high A♭ in bar 6 and floats down to land in bar 8. Bar 7 has two chords, B♭ minor and E♭7, so the left hand moves to a new chord on both beats."
+
+[[step]]
+kind = "try"
+exercise = "barc-5-8-rh"
+text = "Bars 5–8, right hand."
+
+[[step]]
+kind = "try"
+exercise = "barc-5-8-lh"
+text = "Bars 5–8, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-5-8"
+text = "Bars 5–8, both hands."
+
+[[exercise]]
+id = "barc-5-8-rh"
+tempo = 60
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h."
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "barc-5-8-lh"
+tempo = 60
+meter = [6, 8]
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "barc-5-8"
+tempo = 56
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }

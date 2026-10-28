@@ -1,0 +1,71 @@
+day = 87
+title = "Three pieces, three: a minuet"
+minutes = 30
+gate = "minuet-both"
+
+[[step]]
+kind = "review"
+item = "day-086/grace-both"
+text = "Warm up: Amazing Grace, soft and smooth."
+
+[[step]]
+kind = "read"
+text = """
+The third piece is a court dance from about 1725: the **Minuet in G** by Christian Petzold, long known from a notebook kept by the Bach family. A minuet is in three, graceful rather than heavy — imagine people bowing on beat one.
+
+The right hand runs in eighth notes and travels further than anything you've played: from F♯ up to the G above. Learn it in four-bar pieces. Today: the first eight bars, then the next eight — they're nearly the same, which is good news. The left hand holds one chord a bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minuet-a"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "minuet-a"
+text = "Bars 1–8, right hand. Follow the fingering at each shift."
+
+[[step]]
+kind = "try"
+exercise = "minuet-b"
+text = "Bars 9–16, right hand. Only the last two bars are new."
+
+[[step]]
+kind = "break"
+text = "A proper break."
+
+[[step]]
+kind = "try"
+exercise = "minuet-both"
+text = "All sixteen bars, with the left hand's chords."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-both"
+text = "In time, as slowly as the ladder lets you start."
+
+[[exercise]]
+id = "minuet-a"
+tempo = 72
+classic = "minuet-in-g"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }
+
+[[exercise]]
+id = "minuet-b"
+tempo = 72
+classic = "minuet-in-g"
+bars = [9, 16]
+hands = "right"
+check = { window = 120 }
+
+[[exercise]]
+id = "minuet-both"
+tempo = 72
+ladder = { from = 66, to = 92, step = 4 }
+classic = "minuet-in-g"
+bars = [1, 16]
+hands = "both"
+check = { window = 120, spread = 60, balance = 8 }

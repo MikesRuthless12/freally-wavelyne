@@ -1,0 +1,29 @@
+day = 168
+title = "Review: the country song"
+minutes = 25
+review = true
+gate = "cty-review"
+
+[[step]]
+kind = "read"
+text = "Review Day, and the end of the country module. Play the story song one more time and describe it in craft words."
+
+[[step]]
+kind = "make"
+id = "cty-review"
+tool = "song"
+minutes = 9
+text = "Play the song from start to finish, then Check its shape, its payoff and its stresses."
+targets = ["form:verse-chorus-bridge", "title:last", "stress:75", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "cty-describe"
+tool = "notebook"
+minutes = 5
+text = "Three sentences: how the story moves from verse to verse, what the title means by the end, what the bridge turns."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Three new songs this section: pop, hip-hop and country. Next week is about rewriting itself, as a skill of its own."

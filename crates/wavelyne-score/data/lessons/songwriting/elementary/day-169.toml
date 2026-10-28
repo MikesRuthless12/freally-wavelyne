@@ -1,0 +1,57 @@
+day = 169
+title = "Rewriting is a skill"
+minutes = 30
+gate = "rw-detail"
+
+[[step]]
+kind = "read"
+text = """
+First drafts are allowed to be rough; songs take their shape in the rewriting. And rewriting is a skill with its own moves, which you can practise like scales. This week works through six of them:
+
+1. Swap a general word for a sense detail.
+2. Move the title to a stronger place.
+3. Cut what repeats nothing.
+4. Loosen or tighten a rhyme.
+5. Take a part away.
+6. Keep the versions, and read the diff.
+
+Each move works best on a song you haven't looked at for a while. This week, go back to one of your earliest songs — from the Beginner section, or early in Elementary.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-pick"
+tool = "notebook"
+minutes = 4
+text = "Name the song you'll rewrite this week, then three things about it you'd change if you could."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "rw-before"
+tool = "song"
+minutes = 4
+text = "Open that song, save a named version called *before rewrite*, and play it through once."
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = """
+Move 1: **a sense detail for a general word.** Look for words that could be in any song — *things*, *feelings*, *everything*, *the way you are*. Replace each with something seen, heard, touched, tasted or smelt. *Everything reminds me of you* becomes *your mug still hangs on the second hook*.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-detail"
+tool = "lyrics"
+minutes = 10
+text = "Make move 1 three times in the old song, running the cliché scan as you go."
+targets = ["cliches:0", "fits"]
+
+[[step]]
+kind = "make"
+id = "rw-why1"
+tool = "notebook"
+minutes = 2
+text = "One line: the swap you like best, and why."
+targets = ["items:1"]

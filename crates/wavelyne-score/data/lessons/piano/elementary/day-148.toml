@@ -1,0 +1,45 @@
+day = 148
+title = "The Classical style"
+minutes = 25
+gate = "alberti-speed"
+
+[[step]]
+kind = "review"
+item = "day-147/bourree"
+text = "Warm up: the bourrée."
+
+[[step]]
+kind = "read"
+text = """
+About fifty years after the Baroque dances, music changed. Composers like Haydn, Mozart and Clementi wanted clear, singing tunes over light accompaniments, in balanced phrases — this is the **Classical** style, and the **sonatina** ("little sonata") is one of its favourite forms for learners.
+
+Its typical left hand is the Alberti bass you met on Day 67, but now at speed: eighth notes, even and quiet, the wrist rocking gently. Today the left hand gets it ready.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "alberti-speed"
+view = "side"
+text = "From the side: a small rocking wrist, fingers close to the keys."
+
+[[step]]
+kind = "try"
+exercise = "alberti-speed"
+text = "Alberti bass through C, G7, C, G, slowly."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out."
+
+[[step]]
+kind = "timed"
+exercise = "alberti-speed"
+text = "On the ladder: even, quiet, steady."
+
+[[exercise]]
+id = "alberti-speed"
+tempo = 66
+ladder = { from = 60, to = 96, step = 6 }
+meter = [4, 4]
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1"
+check = { window = 80, soft_loud = "soft" }

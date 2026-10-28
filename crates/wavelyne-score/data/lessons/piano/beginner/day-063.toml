@@ -1,0 +1,48 @@
+day = 63
+title = "Review: nine weeks"
+minutes = 25
+review = true
+gate = "waltz-chords"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week gave you the three main chords of C, their chord symbols, and three ways to play them: blocked, broken, and the waltz. Today you run through each, then finish with the waltz.
+"""
+
+[[step]]
+kind = "review"
+item = "day-058/primary-c"
+text = "C, F, G7, C, blocked."
+
+[[step]]
+kind = "review"
+item = "day-060/broken-lh"
+text = "The same, broken."
+
+[[step]]
+kind = "review"
+item = "day-061/lead-sheet"
+text = "The lead sheet: read the symbols."
+
+[[step]]
+kind = "review"
+item = "day-051/f-scale-lh"
+text = "And a scale from last week: F major, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "waltz-chords"
+text = "Perform the waltz, start to finish."
+
+[[exercise]]
+id = "waltz-chords"
+tempo = 76
+meter = [3, 4]
+right = "G4 h 5, E4 q 3 | F4 h 4, C4 q 1 | D4 h 2, F4 q 4 | E4 h. 3 | C4 q 1, E4 q 3, G4 q 5 | F4 h 4, E4 q 3 | G4 q 5, F4 q 4, D4 q 2 | C4 h. 1"
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "waltz" }
+check = { window = 120, spread = 40, balance = 8 }

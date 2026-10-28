@@ -1,0 +1,38 @@
+day = 98
+title = "Review: song 7, the demo shape"
+minutes = 25
+review = true
+gate = "song7-demo"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Song 7 is finished as a song and shaped as a demo: parts with roles, a counter-melody that takes turns with the voice, an intro and an outro. Today you play it as the demo it is, start to finish.
+"""
+
+[[step]]
+kind = "make"
+id = "song7-demo"
+tool = "song"
+text = "Play song 7 through without stopping, watching each section's energy. Then Check it."
+minutes = 8
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["energy:hook:verse", "grade:hookReturns", "grade:variety", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "curve7"
+tool = "notebook"
+text = "Write song 7's energy numbers in order, a line per section, and mark the highest moment."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "self7"
+tool = "notebook"
+text = "Three lines: does it suit what it's for; is it crafted; does it do what it set out to do. Save 'Song 7 – demo'."
+targets = ["items:3"]

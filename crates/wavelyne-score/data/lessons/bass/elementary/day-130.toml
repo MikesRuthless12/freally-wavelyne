@@ -1,0 +1,74 @@
+day = 130
+title = "Sight-reading in C and G"
+minutes = 25
+gate = "read-g-major"
+
+[[step]]
+kind = "review"
+item = "day-129/high-groove"
+text = "Warm up: the groove at the twelfth position."
+
+[[step]]
+kind = "read"
+text = """
+**Sight-reading** means playing a piece the first time you see it, in time, without stopping. It's a skill of its own, and it grows with volume: the more you read, the better you get.
+
+Before you start, take ten seconds to look the piece over: the **key signature**, the **time signature**, the highest and lowest notes (which tell you the position), and any tricky rhythm. Then play, keep going whatever happens, and look a little ahead of where you are.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First a line in **C**, no sharps or flats, in the first and second positions. Look it over, then play it once in time.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "read-c-major"
+text = "Read it in time. Keep going, whatever happens."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now a line in **G**: one sharp, F#. Look it over first: where are the F#s? It stays in the second position, with the open strings.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "read-g-major"
+text = "Read it in time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-g-major"
+text = "One take from the staff, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 130: sight-reading. Make it a habit: read a few bars of something new every day. Tomorrow, a melody on the bass.
+"""
+
+[[exercise]]
+id = "read-c-major"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "3:3 q, 2:2 q, 1:0 q, 2:2 q | 2:3 q., 2:2 e, 2:0 h | 1:2 q, 1:0 q, 2:3 q, 2:2 q | 2:0 h, 3:2 h | 3:3 e, 3:3 e, 2:0 e, 2:2 e, 2:3 q, 1:0 q | 1:2 q, 1:4 q, 1:5 h | 1:4 q, 1:2 q, 1:0 q, 3:2 q | 3:3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "read-g-major"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:3 q, 3:0 q, 3:2 q, 3:3 q | 2:0 h, 2:2 q, 2:4 q | 1:0 q., 2:4 e, 2:2 q, 2:0 q | 3:2 h, 3:0 h | 4:3 e, 3:2 e, 2:0 e, 3:2 e, 3:3 q, 2:2 q | 2:0 q, 2:4 q, 1:0 h | 4:2 q, 4:3 q, 3:0 q, 4:2 q | 4:3 w"
+check = { window = 90 }

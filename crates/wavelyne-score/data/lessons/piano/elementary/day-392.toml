@@ -1,0 +1,42 @@
+day = 392
+title = "Review: weak spots"
+minutes = 25
+review = true
+gate = "rev392"
+
+[[step]]
+kind = "read"
+text = "Review Day: the items from this week, once each. Compare them with how they felt on Monday."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Two."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "rev392"
+text = "The Gavotte."
+
+[[exercise]]
+id = "rev392"
+tempo = 104
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }

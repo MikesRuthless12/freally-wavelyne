@@ -1,0 +1,80 @@
+day = 132
+title = "A classic in full"
+minutes = 30
+gate = "minuet-full"
+
+[[step]]
+kind = "review"
+item = "day-059/minuet-a"
+text = "Warm up: the minuet's first eight bars, from Day 59."
+
+[[step]]
+kind = "read"
+text = """
+Seventy Days ago you read the first half of a famous minuet. Today, all sixteen bars, and then both hands.
+
+Map it first. Bars 9 to 12 are exactly bars 1 to 4. Bars 13 and 14 are bars 5 and 6. Only bars 15 and 16 are new — the ending, stepping down to G. So sixteen bars are really ten, and you know eight of those already.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minuet-full"
+text = "The right hand, all sixteen bars, from the map."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-full"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "try"
+exercise = "minuet-both"
+text = "Now both hands, slowly: the left hand's chords once a bar, the tune above."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-along"
+text = "Along with the stage's chords: the tune, all sixteen bars."
+
+[[step]]
+kind = "perform"
+exercise = "minuet-along"
+text = "Perform it."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in D minor."
+
+[[exercise]]
+id = "minuet-full"
+tempo = 80
+classic = "minuet-in-g"
+bars = [1, 16]
+hands = "right"
+
+[[exercise]]
+id = "minuet-both"
+tempo = 72
+classic = "minuet-in-g"
+bars = [1, 16]
+hands = "both"
+check = { spread = 60 }
+
+[[exercise]]
+id = "minuet-along"
+tempo = 88
+classic = "minuet-in-g"
+bars = [1, 16]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1321 }
+check = { notes = 0.85 }

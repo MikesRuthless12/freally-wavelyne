@@ -10,12 +10,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
+import type { ArrangementClip } from '../../bindings/ArrangementClip';
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { Moment } from '../../bindings/Moment';
 import type { SeamState } from '../../bindings/SeamState';
 import { SessionRewind } from './SessionRewind';
 import { hueOf } from './hueOf';
-import { resetArrangementForTest, useArrangement } from '../../state/arrangement';
+import { reloadClips, resetArrangementForTest, useArrangement } from '../../state/arrangement';
 import { absorb, resetSeamForTest, useProject } from '../../state/seam';
 import { emptyView } from '../../test/arrangement';
 
@@ -45,6 +46,12 @@ let undoToReply: { value?: SeamState; error?: string } = {};
  */
 const scrubs: { lamport: number; settle: (view: ArrangementView | undefined) => void }[] = [];
 let holdScrubs = false;
+/**
+ * ⚠ What the clip window and a pattern's outline answer. `undefined` unless a
+ * case sets them, which is what the older cases were written against.
+ */
+let clipsReply: ArrangementClip[] | undefined;
+let outlineReply: unknown;
 
 vi.mock('../../lib/backend', () => ({
   // ⚠ The real module exports this; a mock that omits it throws
@@ -64,6 +71,8 @@ vi.mock('../../lib/backend', () => ({
       });
     }
     if (name === 'arrangement_state') return Promise.resolve(live);
+    if (name === 'arrangement_clips') return Promise.resolve(clipsReply);
+    if (name === 'arrangement_outline') return Promise.resolve(outlineReply);
     return Promise.resolve(undefined);
   }),
   callBackendResult: vi.fn((name: string, args: Record<string, unknown>) => {
@@ -157,6 +166,8 @@ describe('session rewind', () => {
     holdScrubs = false;
     live = undefined;
     branchReply = {};
+    clipsReply = undefined;
+    outlineReply = undefined;
     resetArrangementForTest();
     resetSeamForTest();
   });
@@ -386,6 +397,66 @@ describe('session rewind', () => {
     // ⚠ Still at the moment, so a producer can try again or choose otherwise.
     expect(screen.getByTestId('rewind-branch')).toBeInTheDocument();
     expect(screen.getByTestId('rewind-moment-2')).toHaveAttribute('data-here', 'true');
+  });
+
+  /**
+   * ⛔⛔ **A BRANCH IS A WHOLE OTHER PROJECT, AND ITS OUTLINES ARE ASKED FOR
+   * AGAIN** — `/code-review`, 2026-10-28.
+   *
+   * ▶ The branch is rebuilt from the log, so its pattern keeps the source id
+   * it had — and the outline cached under that id is the session's as it is
+   * now, with every note written after the moment. ⚠ An open forgets what it
+   * fetched; the branch did not, and drew the later notes on its clip.
+   */
+  it('⛔ a branch asks again for an outline whose source id it shares', async () => {
+    const view = emptyView({ tracks: [{ id: 'keys' } as ArrangementView['tracks'][number]] });
+    const pattern: ArrangementClip = {
+      id: 'clip-1',
+      trackId: 'keys',
+      startTick: 0,
+      lengthTicks: 960,
+      contentOffsetTicks: 0,
+      name: 'Hook',
+      color: null,
+      muted: false,
+      gainDb: 0,
+      loopEnabled: false,
+      fadeInTicks: 0,
+      fadeOutTicks: 0,
+      content: 'midi',
+      sourceId: 'pattern-1',
+      transposeSemis: 0,
+      placements: 1,
+      takeLane: 0,
+    };
+    const outlineAsks = (): number =>
+      asked.filter((call) => call.name === 'arrangement_outline').length;
+    const clipReads = (): number =>
+      asked.filter((call) => call.name === 'arrangement_clips').length;
+    clipsReply = [pattern];
+    outlineReply = { sourceId: 'pattern-1', lengthTicks: 960, lowPitch: 60, highPitch: 64 };
+    absorb(seam(1, view));
+    await reloadClips(true);
+    await waitFor(() => {
+      expect(outlineAsks()).toBe(1);
+    });
+
+    branchReply = { value: seam(5, emptyView({ tracks: view.tracks })) };
+    await open();
+    fireEvent.change(screen.getByTestId('rewind-slider'), { target: { value: '1' } });
+    fireEvent.pointerUp(screen.getByTestId('rewind-slider'));
+    await waitFor(() => {
+      expect(screen.getByTestId('rewind-branch')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId('rewind-branch'));
+
+    // ⚠ The branch's clips are read, so a miss below is the cache, not the read.
+    await waitFor(() => {
+      expect(clipReads()).toBeGreaterThanOrEqual(2);
+    });
+    await waitFor(() => {
+      expect(outlineAsks(), 'the branch drew the outline of the session it left').toBe(2);
+    });
   });
 
   /**

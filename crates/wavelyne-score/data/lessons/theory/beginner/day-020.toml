@@ -1,0 +1,74 @@
+day = 20
+title = "Checkpoint: Beginner"
+minutes = 30
+checkpoint = true
+gate = "checkpoint-20"
+
+[[step]]
+kind = "read"
+text = """
+The Beginner checkpoint. Everything from the first twenty Days comes back: steps, scale degrees, intervals, triads, chord numbers and charts. Nothing new today. Take each part calmly; the performance at the end is the one that counts.
+"""
+
+[[step]]
+kind = "review"
+item = "day-002/d-major-rh"
+text = "The recipe: D major."
+
+[[step]]
+kind = "review"
+item = "day-006/fifths-and-octaves"
+text = "Fifths and octaves on 1, 4, 5 and 1."
+
+[[step]]
+kind = "review"
+item = "day-010/major-minor-pairs"
+text = "Major and minor triads."
+
+[[step]]
+kind = "review"
+item = "day-015/loop-hook"
+text = "The hook over 1 5 6- 4."
+
+[[step]]
+kind = "review"
+item = "day-017/diamonds"
+text = "Diamonds, an X bar and a split."
+
+[[step]]
+kind = "try"
+exercise = "by-numbers-20"
+memory = true
+text = "Sheet hidden. In F major, play 5 3 1 3, then 4 2 7 1 — the 7 just below the 1."
+
+[[step]]
+kind = "break"
+text = "A real break: stand up, walk about, come back fresh."
+
+[[step]]
+kind = "chart"
+style = "house"
+seed = 2
+text = "One last chart to read, a house track: find the key, the sections and every 1 chord. How long does each chord last?"
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-20"
+text = "The performance: a sixteen-bar chart in G, start to finish without stopping — 1 5 6- 4 | 1 4_5 1 1 | 6- 4 1 5 | 6- 4 5 1. If a chord goes wrong, keep going: the next bar is a fresh start."
+
+[[step]]
+kind = "read"
+text = """
+That's Beginner done. You can find any key's scale by its recipe, name every degree, build triads, tell major from minor, and play a chart from numbers in any key. Elementary fills in the rest of the key's chords and what each one is for.
+"""
+
+[[exercise]]
+id = "by-numbers-20"
+tempo = 66
+meter = [4, 4]
+right = "C5 q, A4 q, F4 q, A4 q | Bb4 q, G4 q, E4 q, F4 q"
+
+[[exercise]]
+id = "checkpoint-20"
+tempo = 76
+chords = { key = "G", numbers = "1 5 6- 4 1 4_5 1 1 6- 4 1 5 6- 4 5 1", hand = "left", pattern = "blocked" }

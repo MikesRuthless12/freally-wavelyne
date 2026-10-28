@@ -1,0 +1,94 @@
+day = 79
+title = "F at the first fret"
+minutes = 25
+gate = "c-and-f"
+
+[[step]]
+kind = "review"
+item = "day-078/a-and-g"
+text = "Warm up: A and G, the E shape moving two frets."
+
+[[step]]
+kind = "read"
+text = """
+Slide the E shape down to the **first fret** and it becomes **F**. This is the hardest place on the neck for a barre: near the nut the strings sit highest above the frets, so the index has the most to hold down.
+
+Three things help. Roll the index onto its **bony edge** and keep it close behind the fret wire. Keep your **thumb low** behind the neck, about opposite your middle finger. And let your **elbow hang relaxed** by your side, so the pull comes from the weight of your arm, not a squeeze of the hand.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Check the chord string by string. Hold the F and pick each string from low to high; any that thud, fix before you go on. The usual trouble is string 3 or 2, which can fall under the crease of the index finger's joint. Slide the finger a few millimetres toward the headstock or away from it, until a firm part of it lies on those strings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-check"
+view = "front"
+text = "The F barre picked string by string, then strummed once."
+
+[[step]]
+kind = "try"
+exercise = "f-check"
+text = "Your turn, string by string. Take the time to make each one ring."
+
+[[step]]
+kind = "timed"
+exercise = "f-strum"
+text = "The F barre with the strum: down on the beats, down-up at the end of the bar."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down. Open your fretting hand wide, then make a loose fist, a few times."
+
+[[step]]
+kind = "read"
+text = """
+F belongs with the open chords: in the key of C it is the chord on the fourth step, the **IV**. Today it joins C and G.
+
+The change from C to F has a gift in it: in both chords your **ring finger sits on string 5 at the third fret**. Keep it there as a pivot. The index lies down across the first fret, the middle finger goes to string 3 at the second fret, and the little finger to string 4 at the third.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "c-and-f"
+text = "C, F and G, a chord a bar. The ring finger stays put between C and F."
+
+[[step]]
+kind = "perform"
+exercise = "c-and-f"
+text = "One take, every change in time, even if the F buzzes a little."
+
+[[step]]
+kind = "read"
+text = """
+That's F, the barre at the first fret. If it buzzed today, that's expected; the hand gets stronger and finds the angle within a couple of weeks of a few minutes a day. Tomorrow you'll learn which chord the E shape gives at every fret.
+"""
+
+[[exercise]]
+id = "f-check"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:1 q, 5:3 q, 4:3 q, 3:2 q | 2:1 q, 1:1 q, r h | 6:1+5:3+4:3+3:2+2:1+1:1 w 1+3+4+2+1+1"
+check = { window = 100 }
+
+[[exercise]]
+id = "f-strum"
+tempo = 60
+meter = [4, 4]
+click = "all"
+shape = { chord = "F", kind = "barre", string = 6, strum = "D . D . D U D U", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "c-and-f"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 q 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1, 6:1+5:3+4:3+3:2+2:1+1:1 e 1+3+4+2+1+1 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 5:3+4:2+3:0+2:1+1:0 w 3+2+0+1+0"
+check = { window = 100 }

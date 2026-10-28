@@ -31,7 +31,7 @@ import {
 } from '../lib/meterBridge';
 import type { MeterSnapshot } from '../lib/meterBridge';
 
-import { absorb as absorbSeam } from './seam';
+import { projectChanged } from './arrangement';
 import { onSnapshot } from './meters';
 
 /** What the arrangement knows about a conversion. */
@@ -228,6 +228,14 @@ async function run(command: string, opens: Step, args: Record<string, unknown>):
   // ⛔ **The seam is absorbed here**, so one round trip lights Undo, marks the
   // project unsaved and redraws the arrangement — the defect Phase Gate 4 found
   // fourteen times was a command that changed the project and told nobody.
-  absorbSeam(value.seam);
+  //
+  // ⛔⛔ **And the clip window, which is a separate read.** The seam brought the
+  // new track's header, but not the clip on it, so the conversion's result sat
+  // undrawn until something else refetched (found in the release window over
+  // CDP, 2026-10-28). ⛔ **And the open editors follow** (`/code-review`, the
+  // same day): a bounce REPLACES the clips it rendered, and an open roll went on
+  // drawing one the project no longer had. `projectChanged` is all three, the
+  // way `edit()` does it.
+  await projectChanged(value.seam);
   useConvert.setState({ step: null, progress: 0, result: value, error: null });
 }

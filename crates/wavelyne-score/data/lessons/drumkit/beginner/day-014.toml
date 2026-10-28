@@ -1,0 +1,72 @@
+day = 14
+title = "Review: rudiments and the rock beat"
+minutes = 25
+review = true
+gate = "fortnight-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the beat split into sixteenths, you learned your first two rudiments, the kick moved onto the "and" of three for the rock beat, the click stepped back to two and four, and the hats learned to lean on the beat. Today it all comes back, then an eight-bar performance.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/single-roll"
+text = "The single-stroke roll in sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-009/doubles-sixteenths"
+text = "Double strokes in sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-010/rock-beat"
+text = "The rock beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk once round the room, and come back."
+
+[[step]]
+kind = "review"
+item = "day-011/kick-phrase"
+text = "The kick moving through a four-bar phrase."
+
+[[step]]
+kind = "review"
+item = "day-012/two-four-rock"
+text = "The phrase with the click on two and four."
+
+[[step]]
+kind = "review"
+item = "day-013/accent-hat-beat"
+text = "Accented hats and a strong backbeat."
+
+[[step]]
+kind = "read"
+text = """
+The performance opens with the two rudiments, a bar each on the snare: single strokes, then doubles. Then the right hand crosses to the hats for six bars of the beat, the kick moving as it did in the four-bar phrase: plain, the "and" of three, the rock beat, and round again.
+
+The click is on two and four the whole way. Look through it once, counting, before you play, and keep going whatever happens.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fortnight-groove"
+view = "front"
+text = "Eight bars: singles, doubles, then six bars of the beat. Count along once with the stage."
+
+[[step]]
+kind = "perform"
+exercise = "fortnight-groove"
+text = "Eight bars, start to finish, counting out loud."
+
+[[exercise]]
+id = "fortnight-groove"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = ".... .... .... .... | .... .... .... .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", kick = ".... .... .... .... | .... .... .... .... | x... .... x... .... | x... .... ..x. .... | x... .... x.x. .... | x... .... x... .... | x... .... ..x. .... | x... .... x.x. ....", sticking = "RLRL RLRL RLRL RLRL  RRLL RRLL RRLL RRLL  - - - - - - - - - -  - - - - - - - - - -  - - - - - - - - - -  - - - - - - - - - -  - - - - - - - - - -  - - - - - - - - - -" }
+check = { window = 120 }

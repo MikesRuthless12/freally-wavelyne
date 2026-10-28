@@ -1,0 +1,55 @@
+day = 1248
+title = "Listening tests"
+minutes = 30
+gate = "cad1248"
+
+[[step]]
+kind = "review"
+item = "day-1247/t-arp"
+text = "The A flat arpeggio."
+
+[[step]]
+kind = "read"
+text = """
+The checkpoint's listening part has two tasks. First, four-bar phrases: play back each bass line, and name its cadence — perfect, imperfect, interrupted or plagal. Second, short melodies: the stage plays two bars, and you play them back, with only the first note of each bar given.
+
+The trick for both is to listen to the **whole** phrase before you play. Hum it once in your head; then your hands follow your ears.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "cad1248"
+text = "Cadences in G: the bass line of each phrase, and the cadence's name to yourself."
+
+[[step]]
+kind = "ask"
+exercise = "mel1248"
+text = "Two-bar melodies in F: listen, hum, then play."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card32"
+text = "Sight-reading: C major turning to E minor, in three."
+
+[[exercise]]
+id = "cad1248"
+tempo = 80
+ear = { kind = "progression", seed = 12481, count = 4, key = "G", progressions = ["I IV V I", "I vi ii V", "I ii V vi", "I V IV I"], range = ["C3", "C5"] }
+
+[[exercise]]
+id = "mel1248"
+tempo = 69
+given = "first"
+ear = { kind = "melody", seed = 12482, count = 3, key = "F", bars = 2, span = 6, lengths = ["q", "e", "h"], range = ["C4", "C6"] }
+
+[[exercise]]
+id = "card32"
+tempo = 72
+meter = [3, 4]
+right = "G4 q, C5 q, E5 q | D#5 q, E5 q, G5 q | F5 q, D5 q, B4 q | C5 h. | E5 q, B4 q, G4 q | A4 q, F#4 q, D#4 q | E4 q, G4 q, B4 q | E4+G4 h."
+left = "C3+G3 h. | C3+E3 h. | G2+F3 h. | C3+E3 h. | E2+B2 h. | B2+A3 h. | E3+G3 h. | E2+B2 h."
+check = { window = 90 }

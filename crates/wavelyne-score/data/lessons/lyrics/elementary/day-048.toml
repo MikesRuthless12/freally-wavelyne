@@ -1,0 +1,39 @@
+day = 48
+title = "Make it AAA"
+minutes = 30
+gate = "shape"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: the last train home. The empty seats, the hum under your feet, your reflection over the dark outside."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Your song still has the shape the example came with: a Hook or two, perhaps a Bridge and an Outro. Today it becomes what it is: verse, verse, verse. An Intro can stay, and so can a short gap with no words between verses — a singer needs to breathe, and a listener likes a moment to take a verse in.
+
+A refrain and a chorus do a similar job at different sizes. A **chorus** is a whole section that comes back; a **refrain** is one line inside each verse. AAA trusts that single line, and the story around it, to hold the listener.
+"""
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Open Lyric five and delete the Hooks, the Bridge and the Outro, so the three Verses (and an Intro, if you keep one) are all that's left. Play it from the top."
+targets = ["sections:3", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = "Listen right through for the refrain. Does it land in the same place every time? Does it mean something a little different by the last verse?"
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: what the refrain means in the last verse that it didn't in the first."
+targets = ["words:12"]

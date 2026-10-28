@@ -1,0 +1,94 @@
+day = 13
+title = "Skips from a landmark"
+minutes = 25
+gate = "skip-read"
+
+[[step]]
+kind = "review"
+item = "day-012/neighbour-drill"
+text = "Warm up: the notes a step from each landmark."
+
+[[step]]
+kind = "read"
+text = """
+Now the skips. From a line, a skip lands on the next line; from a space, on the next space.
+
+Treble G is on line 2, so a skip down is E on line 1, and a skip up is B on line 3. Bass F is on line 4: a skip down is D on the middle line, a skip up is A on the top line. Bass C is in space 2, so its skips are E in space 3 and A in space 1. From Middle C, a skip up lands on E.
+"""
+
+[[step]]
+kind = "try"
+exercise = "skip-drill"
+text = "Each note is a skip from a landmark. Line to line, or space to space: leave one letter out."
+
+[[step]]
+kind = "timed"
+exercise = "skip-drill"
+text = "In time now."
+
+[[step]]
+kind = "try"
+exercise = "skip-read"
+text = "Right hand: a tune full of skips. See each one as a jump from line to line before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "skip-read"
+text = "In time with the click."
+
+[[step]]
+kind = "break"
+text = "Stand up for a moment and stretch."
+
+[[step]]
+kind = "try"
+exercise = "skip-bass"
+text = "The left hand's turn: skips around bass F and bass C."
+
+[[step]]
+kind = "timed"
+exercise = "skip-bass"
+text = "In time, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: in your look, spot the skips — line to line, space to space. Then play without stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "A second line, the same way."
+
+[[exercise]]
+id = "skip-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["E4", "B4", "D3", "A3", "E3", "A2"], hand = "any", count = 12 }
+check = { window = 200 }
+
+[[exercise]]
+id = "skip-read"
+tempo = 60
+meter = [4, 4]
+right = "G4 h 5, E4 h 3 | F4 q 4, D4 q 2, E4 h 3 | C4 q 1, E4 q 3, D4 q 2, F4 q 4 | E4 h 3, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "skip-bass"
+tempo = 60
+meter = [4, 4]
+left = "F3 h 2, D3 h 4 | E3 q 3, C3 q 5, D3 h 4 | C3 q 5, E3 q 3, G3 q 1, E3 q 3 | F3 h 2, C3 h 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 131 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 132 }
+check = { notes = 0.8, window = 150 }

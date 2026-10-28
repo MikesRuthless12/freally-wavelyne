@@ -1,0 +1,51 @@
+day = 577
+title = "Back Porch Blues: the groove"
+minutes = 25
+gate = "blues-groove577"
+
+[[step]]
+kind = "review"
+item = "day-576/lake-whole576"
+text = "Warm up: Evening Lake."
+
+[[step]]
+kind = "read"
+text = """
+A blues lives on its groove. Today the click sounds only on beats 2 and 4, where a drummer's backbeat lands, and you supply beats 1 and 3 yourself.
+
+Lay the swung eighths back a little. Never rush.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "blues-groove577"
+text = "Both choruses, the click on 2 and 4."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "blues-c2-577"
+text = "Chorus two: every accent clear, and the rest in bar 20 felt, not skipped."
+
+[[exercise]]
+id = "blues-groove577"
+tempo = 100
+meter = [4, 4]
+ladder = { from = 100, to = 112, step = 4 }
+swing = true
+click = "two-four"
+right = "F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | F4 e 1, Ab4 e 2, Bb4 e 3, C5 e 4, D5 q 5, Bb4 q 3 | C5 e 4, Bb4 e 3, A4 e 2, F4 e 1, Ab4 e 2, A4 e 3, F4 q 1 | F4 h 1, r q, A4 e 1, C5 e 2 | D5 q 3, F5 e 5, D5 e 3, Ab4 q 1, Bb4 q 2 | F5 e 5, D5 e 3, Ab4 e 1, Bb4 e 2, D5 h 4 | F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | Eb5 e 5, D5 e 4, C5 e 3, A4 e 2, F4 h 1 | G4 e 1, Bb4 e 2, C5 e 3, E5 e 1, G5 q 3, E5 q 1 | F5 e 5, D5 e 4, Bb4 e 3, Ab4 e 2, F4 q 1, D5 q 5 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, r h | C5 q 5, Bb4 q 4, G4 q 2, E4 q 1 | F5 e 1, Ab5 e 2, A5 e 3, C6 e 4, A5 q 3 >, F5 q 1 | Ab5 q 4 >, F5 e 3, D5 e 2, Bb4 q 1, F5 q 4 | F5 e 2, Ab5 e 3, A5 e 4, F5 e 2, C5 e 1, Eb5 e 3, C5 q 1 | A4 e 1, C5 e 2, Eb5 e 4, F5 e 5, r h | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | F5 e 5, Eb5 e 4, D5 e 3, C5 e 2, Bb4 h 1 | A4 q 3 >, C5 q 5, A4 e 3, Ab4 e 2, F4 q 1 | r q, C5 e 2, Eb5 e 4, F5 q 5, r q | E5 e 2, G5 e 3, Bb5 e 5, G5 e 3, E5 q 2, C5 q 1 | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, A4 q 3, C5 q 5 | A4+C5+Eb5+F5 h 1+2+4+5, r h"
+left = "F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 h 5+1, r h"
+check = { window = 70, balance = 6 }
+
+[[exercise]]
+id = "blues-c2-577"
+tempo = 104
+meter = [4, 4]
+swing = true
+right = "F5 e 1, Ab5 e 2, A5 e 3, C6 e 4, A5 q 3 >, F5 q 1 | Ab5 q 4 >, F5 e 3, D5 e 2, Bb4 q 1, F5 q 4 | F5 e 2, Ab5 e 3, A5 e 4, F5 e 2, C5 e 1, Eb5 e 3, C5 q 1 | A4 e 1, C5 e 2, Eb5 e 4, F5 e 5, r h | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | F5 e 5, Eb5 e 4, D5 e 3, C5 e 2, Bb4 h 1 | A4 q 3 >, C5 q 5, A4 e 3, Ab4 e 2, F4 q 1 | r q, C5 e 2, Eb5 e 4, F5 q 5, r q | E5 e 2, G5 e 3, Bb5 e 5, G5 e 3, E5 q 2, C5 q 1 | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, A4 q 3, C5 q 5 | A4+C5+Eb5+F5 h 1+2+4+5, r h"
+left = "F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 h 5+1, r h"
+check = { window = 70, balance = 6 }

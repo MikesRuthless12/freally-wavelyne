@@ -1,0 +1,51 @@
+day = 486
+title = "C minor in eighths"
+minutes = 25
+gate = "cm-two-ht-e"
+
+[[step]]
+kind = "review"
+item = "day-485/ts-a-bal"
+text = "Warm up: Tiptoe Serenade, the first half."
+
+[[step]]
+kind = "read"
+text = "C minor and its relative major, E♭, share a key signature but not a fingering. Today both go into eighths, one after the other: C minor on the C pattern, E♭ on its black-key fingering. Notice how differently the same three flats feel under the hands."
+
+[[step]]
+kind = "try"
+exercise = "cm-two-ht-e"
+text = "C minor in eighths, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "cm-two-ht-e"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "eb-two-ht-e"
+text = "E♭ major in eighths, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "eb-two-ht-e"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "cm-two-ht-e"
+tempo = 56
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 66, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "eb-two-ht-e"
+tempo = 52
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

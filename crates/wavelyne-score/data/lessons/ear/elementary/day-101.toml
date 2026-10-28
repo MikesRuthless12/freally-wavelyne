@@ -1,0 +1,61 @@
+day = 101
+title = "Rhythms in six-eight"
+minutes = 20
+gate = "clap-six-eight"
+
+[[step]]
+kind = "review"
+item = "day-100/tune-wide"
+text = "Warm up: wide tunes in C."
+
+[[step]]
+kind = "read"
+text = """
+In **6/8** a bar holds six eighth notes, grouped in two threes: *ONE two three FOUR five six*. It feels like two big, swaying beats, each split into three — a rocking boat, a lilting jig.
+
+The typical figure is a quarter then an eighth, long-short, filling one big beat: *ta-a te*. A dotted quarter fills a big beat on its own. Feel the two big beats, and let the threes ripple inside them.
+"""
+
+[[step]]
+kind = "try"
+exercise = "six-eight-taps"
+text = "Tap these bars, counting ONE two three FOUR five six."
+
+[[step]]
+kind = "watch"
+exercise = "clap-six-eight"
+memory = true
+text = "Listen to a few rhythms in six-eight."
+
+[[step]]
+kind = "ask"
+exercise = "clap-six-eight"
+text = "Tap each rhythm back, two big beats a bar."
+
+[[step]]
+kind = "break"
+text = "Rock gently side to side in two, then sit still."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-down-b"
+text = "Any interval, falling from the lit note."
+
+[[exercise]]
+id = "six-eight-taps"
+tempo = 84
+meter = [6, 8]
+rhythm = { key = "C4", pattern = "q e q e | q. q. | e e e q e | q. e e e" }
+
+[[exercise]]
+id = "clap-six-eight"
+tempo = 96
+meter = [6, 8]
+given = "first"
+ear = { kind = "rhythm", seed = 1011, count = 6, rhythms = ["q e q e", "q. q.", "e e e q e", "q e e e e", "q. e e e", "e e e q."] }
+
+[[exercise]]
+id = "int-all-down-b"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1012, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "down", range = ["C3", "C5"] }

@@ -1,0 +1,76 @@
+day = 73
+title = "Reading the finger numbers"
+minutes = 25
+gate = "fingers-read"
+
+[[step]]
+kind = "review"
+item = "day-072/waltz-acc"
+text = "Warm up: the waltz pattern under the tune."
+
+[[step]]
+kind = "read"
+text = """
+The small numbers printed by the notes are **fingerings**. Most of the time they just confirm what your hand already does. They matter most where the hand has to change position, because they show you *how*.
+
+Two moves to recognise. **Thumb under:** going up, a 1 appears straight after a 3 or 4 — the thumb passes under the hand and the hand moves along. **Finger over:** going down, a 3 or 4 appears straight after a 1 — that finger crosses over the thumb.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-natural-scale"
+view = "top"
+text = "The scale of A minor, right hand. Watch the thumb pass under on the way up and the third finger cross over on the way down."
+
+[[step]]
+kind = "try"
+exercise = "a-natural-scale"
+text = "Your turn. Follow the fingering exactly."
+
+[[step]]
+kind = "break"
+text = "Let your wrists go loose and shake them gently."
+
+[[step]]
+kind = "try"
+exercise = "fingers-read"
+text = "In your look, find every place a 1 follows a 3, or a 3 follows a 1. Then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "fingers-read"
+text = "In time. The hand moves smoothly at each crossing."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor. If the line climbs past the hand, let the finger numbers guide the move."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "a-natural-scale"
+tempo = 66
+scale = { key = "A", mode = "natural-minor", octaves = 1, hand = "right", length = "e" }
+
+[[exercise]]
+id = "fingers-read"
+tempo = 72
+meter = [3, 4]
+right = "A4 q 1, B4 q 2, C5 q 3 | D5 q 1, E5 q 2, F5 q 3 | E5 q 2, D5 q 1, C5 q 3 | B4 q 2, A4 h 1 | C5 q 3, D5 q 1, E5 q 2 | F5 q 3, E5 q 2, D5 q 1 | C5 q 3, B4 q 2, G#4 q 1 | A4 h. 2"
+left = "A2 h. | D3 h. | A2 h. | E3 h. | A2 h. | D3 h. | E3 h. | A2 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 731 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 732 }
+check = { notes = 0.85, window = 100 }

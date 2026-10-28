@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "⛔⛔ THE PUBLIC VERSION LADDER — TASK-131. ONE LADDER, AND THIS IS IT.",
+    "⛔⛔ THE PUBLIC VERSION LADDER. ONE LADDER, AND THIS IS IT.",
     "",
     "▶ The private roadmap says it in its own words: 'This is the same ladder published",
     "on the docs site. If one moves, both move.' This file is what makes that",
@@ -22,7 +22,7 @@
     "which is shelved (the merge, 2026-10-27: kept, never published). The site never says",
     "'released', because charter rule 5 means nothing is.",
     "",
-    "⛔ 2026-10-28 (TASK-306): the merged ladder. v1.0.0b and v1.0.0RC gave way to v0.7.0 … v0.16.0,",
+    "⛔ 2026-10-28: the merged ladder. v1.0.0b and v1.0.0RC gave way to v0.7.0 … v0.16.0,",
     "then v1.0.0-beta and v1.0.0-rc (each repeats: -beta.1, -beta.2 …), the fleet's spelling."
   ],
   "rungs": [
@@ -83,7 +83,7 @@
     },
     {
       "version": "v0.7.0",
-      "state": "planned",
+      "state": "done",
       "summary": "One engine — the shared audio and instrument crates pinned at one tag, the next rungs' foundations brought in, and the Freally family's cursor and toggles."
     },
     {

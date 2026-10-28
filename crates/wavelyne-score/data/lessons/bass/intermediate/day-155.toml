@@ -1,0 +1,79 @@
+day = 155
+title = "Slap octaves with space"
+minutes = 25
+gate = "slap-octaves"
+
+[[step]]
+kind = "review"
+item = "day-154/slap-octave-moves"
+text = "Warm up: octaves through G, A, C and D."
+
+[[step]]
+kind = "read"
+text = """
+Thumb, pop, thumb, pop in steady eighths is a great exercise, but real slap grooves breathe. Take some of the eighths away and the groove starts to bounce: the thumb on one, the pop on its “and”, a rest, the thumb on the “and” of two, a pop on three…
+
+Today's cell, on **A** at the fifth fret: thumb, pop, rest, thumb, pop, thumb, rest, pop. At the rests, mute with both hands: the fretting fingers ease off, the slapping hand's palm touches the strings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "octave-rests"
+view = "front"
+text = "The octave cell with its rests, on A."
+
+[[step]]
+kind = "timed"
+exercise = "octave-rests"
+text = "In time. The rests as sharp as the notes."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now the groove through a minor progression: **Am, Am, Dm, Am, Em, Dm, Am, Am**. A and E roots on the E and A strings at the fifth and seventh frets; D on the A string at the fifth. Same cell everywhere, ending with a single slapped A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-octaves"
+view = "front"
+text = "The octave groove in A minor."
+
+[[step]]
+kind = "timed"
+exercise = "slap-octaves"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slap-octaves"
+text = "One take, bouncing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 155: octaves with space. Tomorrow, sixteenths in the octave groove, through a whole progression.
+"""
+
+[[exercise]]
+id = "octave-rests"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+bass = "4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 4:5 w 1 T"
+check = { window = 100 }
+
+[[exercise]]
+id = "slap-octaves"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 3:5 e 1 T, 1:7 e 4 pop, r e, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, r e, 1:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 3:7 e 1 T, 1:9 e 4 pop, r e, 3:7 e 1 T, 1:9 e 4 pop, 3:7 e 1 T, r e, 1:9 e 4 pop | 3:5 e 1 T, 1:7 e 4 pop, r e, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, r e, 1:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, r e, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, r e, 2:7 e 4 pop | 4:5 q 1 T, r q, r h"
+check = { window = 100 }

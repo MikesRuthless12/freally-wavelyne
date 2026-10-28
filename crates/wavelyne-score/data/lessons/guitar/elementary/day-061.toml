@@ -1,0 +1,92 @@
+day = 61
+title = "Single-note riffs"
+minutes = 20
+gate = "riff-rests"
+
+[[step]]
+kind = "review"
+item = "day-060/rock-study"
+text = "Warm up with the rock rhythm study."
+
+[[step]]
+kind = "read"
+text = """
+Back to single notes, with everything the picking hand has learned since your first riff: alternate picking, eighths, and clean stops. Today's riffs come from E minor pentatonic by the nut, on the three thick strings.
+
+The first climbs from the low E to the D on the D string and falls back to G; its second bar leaps from the low E to the E an octave up, on the D string, and comes down the same way.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "riff-one"
+view = "front"
+text = "The first riff, twice: up and down the thick strings."
+
+[[step]]
+kind = "try"
+exercise = "riff-one"
+text = "Wait mode: follow the stage's pick."
+
+[[step]]
+kind = "timed"
+exercise = "riff-one"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the pick down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+The second riff has holes in it: eighth rests that make the notes after them land off the beat. In each rest the string must stop, so touch it with the picking hand's palm, or ease the fretting finger's pressure.
+
+The pick keeps moving through the rests, down on the beats and up on the "and"s, even when it plays nothing. That's what puts each note after a rest on the right stroke.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "riff-rests"
+view = "front"
+text = "The second riff: notes, rests, and notes off the beat."
+
+[[step]]
+kind = "try"
+exercise = "riff-rests"
+text = "Wait mode: find where the rests fall."
+
+[[step]]
+kind = "timed"
+exercise = "riff-rests"
+text = "In time. Keep the picking hand moving through the rests."
+
+[[step]]
+kind = "perform"
+exercise = "riff-rests"
+text = "One take: every rest silent."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 61: single-note riffs, and the rests between their notes. Tomorrow the strumming hand learns to play off the beat too.
+"""
+
+[[exercise]]
+id = "riff-one"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 64, to = 88, step = 4 }
+tab = "6:0 e, 6:3 e 3, 5:0 e, 5:2 e 2, 4:0 e, 5:2 e 2, 5:0 e, 6:3 e 3 | 6:0 e, 6:0 e, 4:2 e 2, 4:0 e, 5:2 e 2, 5:0 e, 6:3 q 3 | 6:0 e, 6:3 e 3, 5:0 e, 5:2 e 2, 4:0 e, 5:2 e 2, 5:0 e, 6:3 e 3 | 6:0 e, 6:0 e, 4:2 e 2, 4:0 e, 5:2 e 2, 5:0 e, 6:3 q 3"
+check = { window = 100 }
+
+[[exercise]]
+id = "riff-rests"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 64, to = 88, step = 4 }
+tab = "6:0 e, r e, 6:3 e 3, 6:0 e, r e, 5:0 e, 5:2 e 2, 5:0 e | 6:3 e 3, 6:0 e, r e, 4:0 e, 4:2 q 2, 6:0 q | 6:0 e, r e, 6:3 e 3, 6:0 e, r e, 5:0 e, 5:2 e 2, 5:0 e | 6:3 e 3, 6:0 e, r e, 4:0 e, 4:2 q 2, 6:0 q"
+check = { window = 100 }

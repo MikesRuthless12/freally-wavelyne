@@ -1,0 +1,75 @@
+day = 128
+title = "Two-four time"
+minutes = 25
+gate = "two-four-read"
+
+[[step]]
+kind = "review"
+item = "day-127/breathing-piece"
+text = "Warm up: the piece that breathes."
+
+[[step]]
+kind = "read"
+text = """
+One more time signature. **2/4** has two beats in a bar — like 4/4 cut in half. It's the time of marches and quick dances: "ONE two, ONE two", every bar short and strong.
+
+Because the bars are short, the bar lines come thick and fast. Don't let them slow you down: read across them in phrases of two or four bars, just as in four.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-four-read"
+text = "A march in two for both hands, leaning on each ONE. Read it slowly first."
+
+[[step]]
+kind = "timed"
+exercise = "two-four-read"
+text = "In time, crisp and steady."
+
+[[step]]
+kind = "break"
+text = "March on the spot for a few steps — left, right — then sit down."
+
+[[step]]
+kind = "perform"
+exercise = "nicholas-sight"
+text = "A well-known song in two, at sight, in C. Rows of repeated eighths: count them, don't guess them."
+
+[[step]]
+kind = "perform"
+exercise = "doodle-sight"
+text = "Another in two, in G. Watch for the F♯s."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Back to four: sight-reading in D minor."
+
+[[exercise]]
+id = "two-four-read"
+tempo = 88
+meter = [2, 4]
+right = "D4 e, F4 e, A4 e, F4 e | D5 q, A4 q | Bb4 e, A4 e, G4 e, F4 e | E4 h | F4 e, G4 e, A4 e, F4 e | G4 q, E4 q | F4 e, E4 e, D4 e, C#4 e | D4 h"
+left = "D3 q, A3 q | D3 q, A3 q | G2 q, D3 q | A2 q, E3 q | D3 q, A3 q | C3 q, G3 q | A2 q, A3 q | D3 h"
+
+[[exercise]]
+id = "nicholas-sight"
+tempo = 88
+classic = "jolly-old-saint-nicholas"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "doodle-sight"
+tempo = 88
+classic = "yankee-doodle"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1281 }
+check = { notes = 0.85 }

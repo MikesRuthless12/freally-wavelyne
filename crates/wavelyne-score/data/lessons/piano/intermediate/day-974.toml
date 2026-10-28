@@ -1,0 +1,69 @@
+day = 974
+title = "Diminished sevenths at speed"
+minutes = 25
+gate = "dim-d-974"
+
+[[step]]
+kind = "review"
+item = "day-973/wal-973"
+text = "Warm up: Snowfall Waltz."
+
+[[step]]
+kind = "read"
+text = """
+All three diminished sevenths, hands together, climbing the ladder. At speed the arms do the travelling: the fingers stay over their keys and the forearms glide sideways, level, with no lift at the crossings.
+
+If a crossing bumps, play just that octave — four notes and the thumb — three times slowly, then go back to the whole.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "dim-c-974"
+text = "On C, from ♩ = 76."
+
+[[step]]
+kind = "timed"
+exercise = "dim-cs-974"
+text = "On C sharp."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "dim-d-974"
+text = "On D."
+
+[[step]]
+kind = "perform"
+exercise = "rd-974"
+text = "Sight-reading in B, in six-eight."
+
+[[exercise]]
+id = "dim-c-974"
+tempo = 76
+ladder = { from = 76, to = 88, step = 4 }
+arpeggio = { key = "C", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dim-cs-974"
+tempo = 76
+ladder = { from = 76, to = 88, step = 4 }
+arpeggio = { key = "C#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dim-d-974"
+tempo = 76
+ladder = { from = 76, to = 88, step = 4 }
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-974"
+tempo = 84
+meter = [6, 8]
+read = { hand = "both", position = "B", bars = 6, lengths = ["q.", "q", "e"], range = 8, seed = 9741 }
+check = { window = 80 }

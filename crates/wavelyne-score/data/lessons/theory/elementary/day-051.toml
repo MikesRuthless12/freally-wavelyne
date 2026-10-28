@@ -1,0 +1,81 @@
+day = 51
+title = "Dorian: minor with a bright 6"
+minutes = 25
+gate = "dorian-vamp"
+
+[[step]]
+kind = "review"
+item = "day-050/white-modes"
+text = "Warm up: the first four notes from every white key."
+
+[[step]]
+kind = "read"
+text = """
+**Dorian** is the white keys from D: D E F G A B C D. Put it beside D natural minor (D E F G A B♭ C D) and one note differs: Dorian has **B**, not B♭ — a raised 6th.
+
+That one note lifts the minor mood. Dorian is still minor, but cool rather than sad. Funk, soul, neo-soul, a lot of house and plenty of jazz-flavoured hip-hop live here.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dorian-scale"
+text = "D Dorian, up and down. Lean a little on the B: that's the note that makes it Dorian."
+
+[[step]]
+kind = "read"
+text = """
+In chords, Dorian's home is a minor chord (D minor — the 2- of C), and the chord on its 4th is *major* (G — the 5 of C). That major 4 holds the bright B. Rock between them and you have the Dorian **vamp**: in C's numbers, **2-7 5**, over and over.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dorian-vamp"
+text = "D Dorian's vamp, charted in C: 2-7 then 5, again and again. D minor seven is home; the G chord carries the B."
+
+[[step]]
+kind = "timed"
+exercise = "dorian-vamp"
+text = "In time. A vamp should feel like it could go on all night: relaxed and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Dorian on another home: A Dorian is A B C D E F♯ G — the notes of G major, heard from A. Charted in G, its home is 2-7 (A minor seven), and its bright major chord is the 5 (D).
+"""
+
+[[step]]
+kind = "try"
+exercise = "dorian-vamp-a"
+text = "A Dorian, charted in G: 2-7 2-7 5 5, then 2-7 4 5 2-7. Home is A minor seven; the D chord holds the F♯, Dorian's 6."
+
+[[step]]
+kind = "chart"
+style = "funk"
+seed = 51
+text = "Funk often vamps on one or two chords. If you see a 2- or 2-7 that the song keeps returning to, the song is very likely in Dorian."
+
+[[step]]
+kind = "free"
+seconds = 90
+exercise = "dorian-vamp"
+text = "Over the stage's vamp, improvise on white keys only, starting and ending on D. Lean on the B whenever you can: that's the Dorian colour."
+
+[[exercise]]
+id = "dorian-scale"
+tempo = 72
+meter = [4, 4]
+right = "D4 q 1, E4 q 2, F4 q 3, G4 q 1 | A4 q 2, B4 q 3, C5 q 4, D5 q 5 | C5 q 4, B4 q 3, A4 q 2, G4 q 1 | F4 q 3, E4 q 2, D4 h 1"
+
+[[exercise]]
+id = "dorian-vamp"
+tempo = 92
+chords = { key = "C", numbers = "2-7 5 2-7 5 2-7 5 2-7 5", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "dorian-vamp-a"
+tempo = 88
+chords = { key = "G", numbers = "2-7 2-7 5 5 2-7 4 5 2-7", hand = "left", pattern = "blocked" }

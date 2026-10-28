@@ -1,0 +1,94 @@
+day = 18
+title = "The pattern: down, down-up, up-down-up"
+minutes = 20
+gate = "pattern-am"
+
+[[step]]
+kind = "review"
+item = "day-017/am-missed"
+text = "Warm up: the pendulum on Am."
+
+[[step]]
+kind = "read"
+text = """
+Today's strumming pattern is one you will use for years: **down, down-up, up-down-up**.
+
+Down on "one". Down on "two" and up on its "and". On "three" the hand passes down **without strumming**, and catches the up on "three-and". Then down on "four" and up on its "and". Count it: "**one, two-and, (three)-and, four-and**".
+"""
+
+[[step]]
+kind = "read"
+text = """
+The hard part is beat three. It feels strange to swing past the strings without touching them, and the temptation is to stop the hand and wait. Don't: the silent down-swing is what puts the hand in the right place for the up-strum that follows. If the hand stops, the pattern falls apart.
+
+Learn it slowly on Em first, saying the words out loud.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pattern-em"
+view = "front"
+slow = true
+text = "Slowly: watch the hand swing down past beat three without a strum."
+
+[[step]]
+kind = "try"
+exercise = "pattern-em"
+text = "Wait mode: one strum at a time, keeping the hand's swing in mind."
+
+[[step]]
+kind = "timed"
+exercise = "pattern-em"
+text = "In time. Say “one, two-and, three-and, four-and” as you go."
+
+[[step]]
+kind = "break"
+text = "Put the pick down, shake out your strumming hand, and let your wrist go loose."
+
+[[step]]
+kind = "read"
+text = """
+Now the pattern on Am, four bars of it. Once it feels natural, stop saying the words and just listen: it has a lilt, a little push after the middle of the bar, that you'll hear in a great many songs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pattern-am"
+view = "front"
+text = "The pattern on Am."
+
+[[step]]
+kind = "timed"
+exercise = "pattern-am"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pattern-am"
+text = "One take: four bars, the hand swinging all the way through."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 18: down, down-up, up-down-up. Tomorrow the chords change while the pattern keeps going.
+"""
+
+[[exercise]]
+id = "pattern-em"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 52, to = 64, step = 4 }
+shape = { chord = "Em", strum = "D . D U . U D U", bars = 2 }
+check = { window = 120 }
+
+[[exercise]]
+id = "pattern-am"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+shape = { chord = "Am", strum = "D . D U . U D U", bars = 4 }
+check = { window = 120 }

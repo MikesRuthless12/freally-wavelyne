@@ -1,0 +1,49 @@
+day = 89
+title = "Four-bar tunes in G"
+minutes = 25
+gate = "tune-four-bars-g"
+
+[[step]]
+kind = "review"
+item = "day-088/prog-g"
+text = "Warm up: progressions in G."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes from home G, reaching up to E. Before each tune plays, set your thumb on G and let the hand rest over the next keys.
+
+A tip for long tunes: notice what *repeats*. Music loves repetition — a bar that comes back, a little figure played twice, a phrase answered by a similar one. Each repeat is a bar you only have to remember once.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-bars-g"
+memory = true
+text = "Listen to a few four-bar tunes in G."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-bars-g"
+text = "Play each tune back. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and replay the last tune silently, then let it go."
+
+[[step]]
+kind = "ask"
+exercise = "clap-offbeat-b"
+text = "Rhythms that come in off the beat."
+
+[[exercise]]
+id = "tune-four-bars-g"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 891, count = 3, bars = 4, span = 6, lengths = ["q", "h"], key = "G" }
+
+[[exercise]]
+id = "clap-offbeat-b"
+tempo = 76
+given = "first"
+ear = { kind = "rhythm", seed = 892, count = 6, rhythms = ["re e q h", "q re e q q", "re e re e h", "h re e q", "q q re e q", "re e q re e q"] }

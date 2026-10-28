@@ -1,0 +1,59 @@
+day = 519
+title = "Memory: the Sonatina's opening"
+minutes = 25
+gate = "so-a-mem"
+
+[[step]]
+kind = "review"
+item = "day-518/so-518"
+text = "Warm up: the Sonatina, with the music."
+
+[[step]]
+kind = "read"
+text = """
+Playing from memory is safest when you know a piece in several ways at once: by ear (how it sounds), by hand (how it feels), by eye (how the page looks) and by mind — its map of keys, chords and sections.
+
+Before playing bars 1–8 without the music, say their map aloud: G, D7, the run, a half close on D; then G again, A7, the run in D, and the cadence in D.
+"""
+
+[[step]]
+kind = "try"
+exercise = "so-a-mem"
+memory = true
+text = "Bars 1–8 from memory, slowly. If you get stuck, think of the chord, not the notes."
+
+[[step]]
+kind = "timed"
+exercise = "so-a-mem"
+memory = true
+text = "From memory, in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "read"
+text = "A memory is only secure if you can start in the middle. Today's landmark: bar 5, where the opening theme begins again."
+
+[[step]]
+kind = "try"
+exercise = "so-a5-mem"
+memory = true
+text = "From bar 5 to bar 8, from memory."
+
+[[exercise]]
+id = "so-a-mem"
+tempo = 64
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-a5-mem"
+tempo = 64
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 70 }

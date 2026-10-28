@@ -1,0 +1,42 @@
+day = 199
+title = "Listening back"
+minutes = 35
+gate = "self"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint. Today you listen to your ten lyrics in order, as an audience would: no lane, no checking, no fixing.
+
+Then you look at what you can do now, in plain statements, and find where each one shows in your work. These are the statements for the end of Elementary:
+
+1. I can write in AAA, AABA and verse–chorus forms, and say what each section is for.
+2. I can choose a point of view and hold it, or change it on purpose.
+3. I can tell a story across verses: a place, a character, a change.
+4. I can make a section feel settled or restless, and choose which.
+5. I can use internal rhyme and change how dense the rhyme is.
+6. I can keep a song's time clear when it moves between tenses.
+7. I can write a second verse that moves.
+8. I can rewrite with named versions and give each change a reason.
+9. I can fit words to a melody I'm given, and make a melody for my own words.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "notebook"
+minutes = 12
+text = "Play your ten lyrics in order. One line for each: the moment a listener would remember."
+targets = ["timer", "items:10"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet before you write about your own work."
+
+[[step]]
+kind = "make"
+id = "self"
+tool = "notebook"
+minutes = 10
+text = "For each of the nine statements, write where in your ten it shows: the lyric and the line. Where a statement doesn't show yet, say so plainly; it is something to carry forward."
+targets = ["timer", "words:150"]

@@ -1,0 +1,50 @@
+day = 179
+title = "One syllable, many notes"
+minutes = 30
+gate = "rnb-melisma"
+
+[[step]]
+kind = "free"
+exercise = "runs"
+seconds = 90
+text = "Over the loop, play little runs of three or four notes that start on one note of the chord and end on another."
+
+[[step]]
+kind = "read"
+text = """
+A **melisma** is one syllable sung across several notes: a run. R&B uses it on purpose — on a long, open vowel, on an important word, usually at the end of a phrase where the singer has time. A run in every line blurs the words; one or two in a chorus make it soar.
+
+In the words box, an underscore straight after a syllable holds it over one more note, so three underscores after *stay* sing it across four notes. The counter reads each underscore as a note filled.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-melisma"
+tool = "lyrics"
+minutes = 10
+text = "In the part editor, turn the chorus's last long note into a run of three or four quicker notes, and hold its syllable across them with underscores."
+targets = ["fits", "grade:syllables", "stress:70"]
+
+[[step]]
+kind = "read"
+text = """
+Play the run. If the word under it has a short vowel, the run will sound like a stumble: move it to a word with an open vowel. If you have runs in more than two places in the chorus, keep one and straighten the rest.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-run-two"
+tool = "lyrics"
+minutes = 5
+text = "Give the pre-chorus's last word a short run of its own, on an open vowel."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *runs*."
+
+[[exercise]]
+id = "runs"
+tempo = 80
+meter = [4, 4]
+chords = { key = "F", progression = "ii V I vi", hand = "left", pattern = "blocked" }

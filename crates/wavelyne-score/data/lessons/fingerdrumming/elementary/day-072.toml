@@ -1,0 +1,77 @@
+day = 72
+title = "Single strokes in sixteenths"
+minutes = 20
+gate = "singles-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-071/singles-eighths"
+text = "Warm up: single strokes in eighths."
+
+[[step]]
+kind = "read"
+text = """
+**Sixteenths** are four hits to a click: “one e and a, two e and a”. In single strokes the right hand plays “one” and “and”, and the left hand plays “e” and “a”. It's yesterday's eighths with the left hand filling the gaps.
+
+The faster the notes, the smaller the movement. Keep your fingertips close to the pad, a few millimetres up at most, and let them spring back on their own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighths-to-sixteenths"
+view = "top"
+text = "A bar of eighths, then a bar of sixteenths, the hands still taking turns."
+
+[[step]]
+kind = "try"
+exercise = "eighths-to-sixteenths"
+text = "In Wait mode: feel how the sixteenths are the eighths with the gaps filled."
+
+[[step]]
+kind = "timed"
+exercise = "eighths-to-sixteenths"
+text = "In time. The click stays the same; the hits double."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and roll your wrists slowly, a few times each way."
+
+[[step]]
+kind = "read"
+text = """
+Four bars of sixteenths now. Listen for two things: the left hand drifting late, and the whole run speeding up. Count out loud, and if it starts to run away, let the click pull you back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "singles-sixteenths"
+text = "Four bars of single strokes in sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "singles-sixteenths"
+text = "A little faster each time you pass. Small movements, even sound."
+
+[[step]]
+kind = "perform"
+exercise = "singles-sixteenths"
+text = "One take, four bars, every hit the same."
+
+[[exercise]]
+id = "eighths-to-sixteenths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx | x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx", sticking = "RL RL RL RL RLRL RLRL RLRL RLRL RL RL RL RL RLRL RLRL RLRL RLRL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "singles-sixteenths"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 76, step = 4 }
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80 }

@@ -1,0 +1,74 @@
+day = 46
+title = "Minor loops producers reach for"
+minutes = 25
+gate = "minor-descent"
+
+[[step]]
+kind = "review"
+item = "day-045/harmonic-cadence"
+text = "Warm up: the minor key's strong cadence."
+
+[[step]]
+kind = "read"
+text = """
+Three minor-key loops you'll hear everywhere, in numbers from the relative major:
+
+**6- 4 1 5** — dark at first, then lifting. **6- 5 4 5** — a rock, trap and cinematic staple, rocking between home and the chords just below it. **6- 5 4 3** — every root steps down, from home to the strong major 3. It has a Spanish flavour, and it pulls straight back to the start.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-descent"
+text = "E minor, charted in G: 6- 5 4 3, twice — E minor, D, C, B. Every root a step lower."
+
+[[step]]
+kind = "timed"
+exercise = "minor-descent"
+text = "In time. The B major at the end of each round leads you back up to E minor."
+
+[[step]]
+kind = "try"
+exercise = "minor-rock"
+text = "A minor, charted in C: 6- 5 4 5, twice — A minor, G, F, G."
+
+[[step]]
+kind = "break"
+text = "Stand up and loosen your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Over a minor loop, one scale fits almost everywhere: the **minor pentatonic**, five notes from the natural minor, leaving out the two (B and F) that make its half steps. In A minor: A, C, D, E and G. In the relative major's numbers, that's 6, 1, 2, 3 and 5.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-penta"
+text = "A minor pentatonic, up and down. Five notes, no half steps: nothing to clash."
+
+[[step]]
+kind = "chart"
+style = "trap"
+seed = 46
+text = "Find a four-bar loop in this chart and say its numbers. Then imagine it in A minor, charted in C: which letters would those numbers be?"
+
+[[step]]
+kind = "free"
+seconds = 90
+exercise = "minor-rock"
+text = "The stage loops 6- 5 4 5 in A minor. Improvise with the A minor pentatonic over it: A, C, D, E and G, anywhere on the keyboard."
+
+[[exercise]]
+id = "minor-descent"
+tempo = 80
+chords = { key = "G", numbers = "6- 5 4 3 6- 5 4 3", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "minor-rock"
+tempo = 84
+chords = { key = "C", numbers = "6- 5 4 5 6- 5 4 5", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "minor-penta"
+tempo = 72
+scale = { key = "A", mode = "minor-pentatonic", octaves = 1, hand = "right", length = "q" }

@@ -1,4 +1,9 @@
+# syntax=docker/dockerfile:1
 # Freally Wavelyne — the Linux release build, reproducibly, on a Windows machine.
+#
+# ⚠ The line above is a parser directive, and it has to be the first line: the
+# shared crates' fetch below needs a named build context and `RUN --mount`,
+# which are BuildKit's (Dockerfile 1.4 and later).
 #
 # ⛔ WHY THIS EXISTS. Only Windows is available on the development machine, so
 # the Linux half of REL-0.1.0 — AppImage and deb, built, launched and hashed —
@@ -15,8 +20,18 @@
 # ⚠ The toolchain versions are read from `rust-toolchain.toml` and `.nvmrc`, so
 # this image cannot drift from CI by having its own opinion.
 #
-# Build:  docker build -f docker/linux-release.Dockerfile -t wavelyne-linux .
-# Run:    docker run --rm -v "$PWD/out:/out" wavelyne-linux
+# Build and run:  npm run release:linux
+#
+# ⛔ Not a plain `docker build`: `scripts/release-linux.mjs` checks out the
+# shared crates on the host first and hands them in as the `mm` context (see the
+# fetch below). The bundles and their hashes land in `out/`.
+
+# ⚠ **What the fetch mounts when no `mm` context was given.** A
+# `--build-context mm=…` replaces this stage outright, so with one it never
+# builds; without one it is what the mount reads, and it stops the build with
+# the command to use, not a `pull access denied for mm` from Docker Hub.
+FROM ubuntu:22.04 AS mm
+RUN echo "⛔ the shared crates come from a host checkout: build this image with npm run release:linux" >&2; exit 1
 
 FROM ubuntu:22.04
 
@@ -76,16 +91,45 @@ RUN npm ci
 # release path could not build at all. It failed at `COPY engine`, before
 # `cargo fetch` could reach the missing member and say something useful.
 #
-# ⚠ **The list below is `[workspace] members` in `Cargo.toml`**, less the ones
-# that arrive with `COPY . .` further down. Adding a member means adding a line
-# here, and there is no gate that can notice — which is why this comment names
-# the file to check.
+# ⚠ **The list below covers every folder `[workspace] members` in `Cargo.toml`
+# names.** `COPY . .` further down comes after the fetch, so it carries nothing
+# the fetch can read. ⛔ Adding a member under a new top-level folder means
+# adding a line here, and `scripts/release-linux.test.mjs` fails until it is
+# (code review, 2026-10-28): it maps every member to its folder, and every
+# folder copied here to the tree, so neither drift above can happen silently.
+#
+# ⚠ **2026-10-28 (TASK-312): `synth/` and `factory/` are gone** — the synth and
+# the factory library are Freally MIDI Master's, fetched by tag like the other
+# shared crates — **and `tools/` is new**: `tools/drumsynth` and
+# `tools/listensynth` became members in Phase M1 (TASK-318) and were never
+# added here, so `cargo fetch` would have died on them.
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 COPY src-tauri ./src-tauri
-COPY synth ./synth
-COPY factory ./factory
-RUN cargo fetch
+COPY tools ./tools
+
+# ⛔⛔ **THE SHARED CRATES COME FROM THE HOST'S CHECKOUT, NEVER FROM GITHUB**
+# (code review, 2026-10-28). `freally-extract`, `engine`, `freally-library` and
+# `synth` are git dependencies on Freally MIDI Master's private repository, and
+# a clone from inside a build fails to authenticate. That is right: nothing in
+# an image may hold a credential, and a layer keeps whatever a step was given.
+# ▶ So it is `ci-linux.mjs`'s way: `scripts/release-linux.mjs` clones the
+# pinned tag on the host (`sharedCheckout`, `scripts/lib/shared-crates.mjs`)
+# and passes its `.git` as the `mm` context; this step alone mounts it,
+# read-only, and git's `insteadOf` sends cargo's fetch of the repository's URL
+# there. ⚠ The git CLI does the fetch (`CARGO_NET_GIT_FETCH_WITH_CLI`), because
+# it is the one that applies `insteadOf`. ⚠ `Cargo.lock` is untouched: the
+# commit it pins is the commit cargo checks out, and the build at run time
+# finds it already fetched.
+ARG WAVELYNE_MM_GIT
+RUN --mount=type=bind,from=mm,target=/mm \
+    if [ -z "$WAVELYNE_MM_GIT" ]; then \
+      echo "⛔ no WAVELYNE_MM_GIT: build this image with npm run release:linux" >&2; \
+      exit 1; \
+    fi \
+    && git config --global --add safe.directory /mm \
+    && git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT" \
+    && CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch
 
 COPY . .
 

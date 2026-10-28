@@ -1,0 +1,59 @@
+day = 160
+title = "Checkpoint: the Elementary portfolio"
+minutes = 30
+checkpoint = true
+gate = "counts"
+
+[[step]]
+kind = "read"
+text = """
+Day 160: the end of the Elementary section. Like every portfolio review, this one counts and describes. It never grades taste. You gather the numbers, look at what you can now do, and choose where to go next.
+"""
+
+[[step]]
+kind = "make"
+id = "counts"
+tool = "notebook"
+text = "Write five lines of counts: arrangements finished, genres arranged, loops mixed, versions saved, and how many sections across them ended within one step of their plans."
+minutes = 8
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Now a self-assessment. Here are six things this section has practised:
+
+I can shape the drums, the bass and the chords section by section. I can double a line, write a harmony line, and write a counter-melody that answers the lead. I can build a breakdown, a build and a drop from parts and silence. I can give every part its place with level, pan, EQ, Room and Echo. I can plan a whole arrangement and make it follow the plan. I can take a song in a new direction and compare the two.
+"""
+
+[[step]]
+kind = "make"
+id = "self"
+tool = "notebook"
+text = "Write each of the six statements on its own line, with 'yes', 'mostly' or 'not yet' beside it."
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch. A hundred and sixty Days of arranging: well worked."
+
+[[step]]
+kind = "make"
+id = "next"
+tool = "notebook"
+text = "Two or three sentences: the next song you'd like to arrange, its genre, and the skill you want to grow with it."
+targets = ["words:30"]
+
+[[step]]
+kind = "make"
+id = "play"
+tool = "song"
+text = "Play your final arrangement, then its re-arrangement: one song, two arrangements, both yours."
+start = { style = "pop-2020s", seed = 148, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = """
+Every song you hear from now on is an arrangement you can study: where the sections change, who comes in and who sits out, how the energy rises and falls. Keep listening that way, and keep a notebook handy.
+"""

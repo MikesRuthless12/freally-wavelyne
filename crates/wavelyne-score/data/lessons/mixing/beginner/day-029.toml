@@ -1,0 +1,40 @@
+day = 29
+title = "One pass, in order"
+minutes = 30
+gate = "in-order"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint, so today is a rehearsal: one loop, start to finish, in the order of the last four weeks. Listen and name the parts' jobs. Leave headroom. Build the balance from the most important part. Pan, keeping mono in mind. Clear the low end, fix any masking with a cut, and only then consider a small boost. Finally, go back round the faders, because every move since the balance has changed it a little.
+
+Take a short break before that last round. It is the one that benefits most from fresh ears.
+"""
+
+[[step]]
+kind = "make"
+id = "in-order"
+tool = "mixer"
+text = "Mix the loop in order: the melody at least 2 LU ahead, the bass centred, the chords wide, Low down on the counter, and peaks at −6 dBFS or under."
+minutes = 15
+start = { style = "house", seed = 29, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:2", "pan:bass:centre", "pan:chords:wide", "eq:counter:low-cut"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet before the last round."
+
+[[step]]
+kind = "make"
+id = "last-round"
+tool = "mixer"
+text = "The last round: each fader once more, small moves only."
+start = { style = "house", seed = 29, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:2", "pan:bass:centre", "pan:chords:wide", "eq:counter:low-cut"]
+
+[[step]]
+kind = "make"
+id = "rehearsal-note"
+tool = "notebook"
+text = "One line: the step that took longest today, and why you think it did."
+targets = ["words:10"]

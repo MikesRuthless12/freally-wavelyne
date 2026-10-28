@@ -1,0 +1,85 @@
+day = 157
+title = "Ghost notes in slap"
+minutes = 25
+gate = "slap-ghosts"
+
+[[step]]
+kind = "review"
+item = "day-156/octave-progression"
+text = "Warm up: octaves through Am, F, C and G."
+
+[[step]]
+kind = "read"
+text = """
+In slap, ghost notes are the ticking clock between the real notes. A slapped ghost is the thumb striking a string the fretting hand only **touches**: a dry, percussive click with no pitch, marked **x**. With ghosts the forearm can keep rocking in steady sixteenths, thumb and pop, while only some strokes sound as notes.
+
+Today's figure, sixteenths on **E**: thumb on the root, thumb on a ghost, pop the octave, thumb on a ghost. “**Boom** tick **pop** tick.”
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-thumb"
+view = "front"
+text = "Root, ghost, pop, ghost: watch the fretting hand mute for the ghosts."
+
+[[step]]
+kind = "try"
+exercise = "ghost-thumb"
+text = "Wait mode, slowly: real note, ghost, pop, ghost."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-thumb"
+text = "In time. The ghosts soft and dry; the root and the pop full."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now the figure through **E, E, A, E**, twice: on A the root is the open A and the pop at the G string's fret 2. The forearm never stops rocking; the fretting hand decides what sounds.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-ghosts"
+view = "front"
+text = "The ghost-note figure through E and A."
+
+[[step]]
+kind = "timed"
+exercise = "slap-ghosts"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slap-ghosts"
+text = "One take, ticking like a clock."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 157: slap ghosts. Tomorrow they become full sixteenth-note grooves.
+"""
+
+[[exercise]]
+id = "ghost-thumb"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 4:0 w T"
+check = { window = 90 }
+
+[[exercise]]
+id = "slap-ghosts"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T, 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T, 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T, 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T | 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T, 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T, 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T, 3:0 s T, 3:0 s x T, 1:2 s pop, 3:0 s x T | 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 4:0 w T"
+check = { window = 90 }

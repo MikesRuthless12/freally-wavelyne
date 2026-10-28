@@ -1,0 +1,86 @@
+day = 40
+title = "Sixteenth kicks under sixteenth hats"
+minutes = 25
+gate = "sixteenth-groove"
+
+[[step]]
+kind = "review"
+item = "day-039/two-bar-groove"
+text = "Warm up: the two-bar groove, question and answer."
+
+[[step]]
+kind = "read"
+text = """
+This week the kick learned the sixteenth spots under eighth hats. Today the hat goes back to sixteenths, index and middle taking turns, and the kick keeps its new spots underneath.
+
+Now every kick on an "e" or an "a" lands together with a **middle-finger** hat. That's a new pairing: until now the kick has always landed with the index. Listen for one sound, not two.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hats-and-a"
+slow = true
+view = "top"
+text = "Slowly: sixteenth hats, the snare on 2 and 4, and the kick on 1, the “a” of 2 and 3."
+
+[[step]]
+kind = "try"
+exercise = "hats-and-a"
+text = "At your own pace. On the “a” of 2, the left thumb and the right middle finger land together."
+
+[[step]]
+kind = "timed"
+exercise = "hats-and-a"
+text = "With the click. The right hand's stream doesn't change at all; only the thumb moves."
+
+[[step]]
+kind = "break"
+text = "Let both arms hang by your sides and shake your hands loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The full groove is two bars. The question bar has the kick on the "a" of 2; the answer bar has it on the "e" of 3 and the "and" of 4.
+
+This is a lot to hold at once, so build it up: if a take falls apart, go back to Wait mode for a bar or two, then try again in tempo. Slow and right beats fast and messy.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-groove"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-groove"
+text = "Four bars, a little faster each time you pass. Hat soft and even, kicks placed."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenth-groove"
+text = "One take, start to finish, the bar numbers counted on each 1."
+
+[[step]]
+kind = "read"
+text = """
+That's sixteenths in both the hat and the kick. Tomorrow something quite different: a groove where the eighths aren't even at all.
+"""
+
+[[exercise]]
+id = "hats-and-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... ...x x... ....", snare = ".... x... .... x... | .... x... .... x...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "sixteenth-groove"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. ..x. | x... ...x x... .... | x... .... .x.. ..x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3" }
+check = { window = 100 }

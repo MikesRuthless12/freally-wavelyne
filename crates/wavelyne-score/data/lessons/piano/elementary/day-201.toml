@@ -1,0 +1,46 @@
+day = 201
+title = "Polish and reading"
+minutes = 25
+gate = "g1-sight-more"
+
+[[step]]
+kind = "review"
+item = "day-198/g1-clockwork"
+text = "Warm up: Clockwork."
+
+[[step]]
+kind = "read"
+text = "Two Days to go. Polish the bar that went least well in yesterday's mock, then a little extra sight-reading — the skill that gains most from a little every day."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item."
+
+[[step]]
+kind = "try"
+exercise = "g1-sight-more"
+text = "Sight-reading: six bars, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "g1-sight-more-rh"
+text = "Sight-reading: six bars, right hand."
+
+[[exercise]]
+id = "g1-sight-more"
+tempo = 63
+meter = [3, 4]
+read = { hand = "left", position = "C", bars = 6, lengths = ["q", "h", "h."], seed = 2011 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g1-sight-more-rh"
+tempo = 63
+meter = [4, 4]
+read = { hand = "right", position = "F", bars = 6, lengths = ["q", "h", "w"], seed = 2012 }
+check = { window = 100 }

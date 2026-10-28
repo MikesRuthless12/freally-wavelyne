@@ -1,0 +1,67 @@
+day = 47
+title = "Only the ands"
+minutes = 25
+gate = "ands-only"
+
+[[step]]
+kind = "review"
+item = "day-046/syncopation-two-hands"
+text = "Warm up: syncopation over the left hand's steady beat."
+
+[[step]]
+kind = "read"
+text = """
+An **eighth rest** is half a beat of silence. Put one on every beat and the notes fall only on the "ands": "(one) AND (two) AND (three) AND (four) AND". That is the **off-beat**, the sound of a reggae guitar chop or the open hi-hat in a house groove.
+
+The hard part is not drifting onto the beat. Say the numbers out loud and press only on "and". The numbers are silent for the key but not for your voice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "and-taps"
+slow = true
+text = "Every note halfway between two clicks, then a long note back on the beat."
+
+[[step]]
+kind = "timed"
+exercise = "and-taps"
+text = "Numbers out loud, presses only on “and”. Let the key rise during each rest so the silence is real."
+
+[[step]]
+kind = "read"
+text = """
+Now the ands mix with notes on the beat: half a bar on, half a bar off. The moment of change is where the slips happen, so look ahead to it on the sheet before you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ands-only"
+text = "Eight bars, moving between the beat and the off-beat."
+
+[[step]]
+kind = "timed"
+exercise = "ands-only"
+text = "With the click on every beat: it should sound between your off-beat notes, never on top of them."
+
+[[step]]
+kind = "break"
+text = "Stand up and clap the off-beat softly while you say the numbers, then sit down."
+
+[[step]]
+kind = "perform"
+exercise = "ands-only"
+text = "One take without stopping: each off-beat exactly halfway, each rest a real silence."
+
+[[exercise]]
+id = "and-taps"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "re e re e re e re e | re e re e re e re e | re e re e h | w" }
+
+[[exercise]]
+id = "ands-only"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q re e re e | re e re e q q | re e re e re e re e | h h | q re e q re e | re e q re e q | re e re e re e q | w" }

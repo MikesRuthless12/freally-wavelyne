@@ -1,0 +1,81 @@
+day = 125
+title = "The thumb walks: an alternating bass"
+minutes = 25
+gate = "thumb-walk"
+
+[[step]]
+kind = "review"
+item = "day-124/waltz-ballad"
+text = "Warm up: the ballad in three-four."
+
+[[step]]
+kind = "read"
+text = """
+So far the thumb has played one bass string per chord. In country and folk fingerpicking it **alternates** between two: the chord's **root** on beats one and three, and **another bass note** of the chord on beats two and four. The bass walks back and forth like a bass player's, steady as a clock, and the fingers will soon play over it.
+
+Today the thumb alone, so it learns to walk without thinking.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On **C** the root is on string 5 at the third fret; the other bass note is string 4 at the second. Then, for more movement, many players play beat three on **string 6 at the third fret** instead (a G, also in the chord): move your ring finger across from string 5 to string 6 and back. So: 5, 4, 6, 4.
+
+On **Am**: string 5 open, string 4, string 6 open, string 4. On **G**: string 6, string 4 open, string 5 at the second fret, string 4.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-thumb"
+view = "front"
+text = "The thumb alone on C: strings 5, 4, 6, 4, the ring finger hopping between 5 and 6."
+
+[[step]]
+kind = "try"
+exercise = "c-thumb"
+text = "Your turn. Rest your fingers lightly on strings 3, 2 and 1 to steady the hand."
+
+[[step]]
+kind = "timed"
+exercise = "c-thumb"
+text = "With the click: a bass note on every beat, evenly."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down. Wiggle your thumb, then shake out the whole hand."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-walk"
+text = "The walking thumb through C, Am, G and back to C."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-walk"
+text = "One take, the thumb steady as a clock."
+
+[[step]]
+kind = "read"
+text = """
+That's the alternating bass. After tomorrow's review the fingers join it, and you'll have the most famous fingerpicking pattern of all.
+"""
+
+[[exercise]]
+id = "c-thumb"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "5:3 q 3 p free, 4:2 q 2 p free, 6:3 q 3 p free, 4:2 q 2 p free | 5:3 q 3 p free, 4:2 q 2 p free, 6:3 q 3 p free, 4:2 q 2 p free | 5:3 q 3 p free, 4:2 q 2 p free, 6:3 q 3 p free, 4:2 q 2 p free | 5:3 w 3 p free"
+check = { window = 100 }
+
+[[exercise]]
+id = "thumb-walk"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 64, to = 84, step = 4 }
+tab = "5:3 q 3 p free, 4:2 q 2 p free, 6:3 q 3 p free, 4:2 q 2 p free | 5:3 q 3 p free, 4:2 q 2 p free, 6:3 q 3 p free, 4:2 q 2 p free | 5:0 q 0 p free, 4:2 q 2 p free, 6:0 q 0 p free, 4:2 q 2 p free | 5:0 q 0 p free, 4:2 q 2 p free, 6:0 q 0 p free, 4:2 q 2 p free | 6:3 q 2 p free, 4:0 q 0 p free, 5:2 q 1 p free, 4:0 q 0 p free | 6:3 q 2 p free, 4:0 q 0 p free, 5:2 q 1 p free, 4:0 q 0 p free | 5:3 q 3 p free, 4:2 q 2 p free, 6:3 q 3 p free, 4:2 q 2 p free | 5:3+3:0+2:1+1:0 w 3+0+1+0 p+i+m+a free"
+check = { window = 100 }

@@ -1,0 +1,48 @@
+day = 48
+title = "The drum map"
+minutes = 30
+gate = "match"
+
+[[step]]
+kind = "read"
+text = """
+A **drum chart** is the drummer's map of the song: for each section, what the kick, the snare and the hats do. Drummers read one the way a singer reads a lyric sheet, and arrangers write one to check their plan.
+
+This week you've thinned hats, doubled them, written a fill, tried half-time and let the drums sit out. Today you write the whole drum part down and set it against your energy plan.
+"""
+
+[[step]]
+kind = "make"
+id = "chart"
+tool = "notebook"
+text = "Write your song's drum chart: one line per section with what the kick, snare and hats do there, such as 'Verse 1 — kick on one and three, crossed stick, hats in eighths'."
+minutes = 10
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your R&B song. Play it through with your chart beside you, and mark the one section where the drums don't do what your plan needs."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your back."
+
+[[step]]
+kind = "make"
+id = "match"
+tool = "song"
+text = "Fix that one section's drums so they match the plan: thinner or busier hats, a lighter or fuller snare, a fill or none. Check wants the first hook above the first verse and above the first bridge in energy."
+minutes = 8
+targets = ["energy:hook:verse", "energy:hook:bridge"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which section did you fix, and which layer did the work?"
+targets = ["items:1"]

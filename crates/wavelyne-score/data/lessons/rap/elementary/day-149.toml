@@ -1,0 +1,52 @@
+day = 149
+title = "Show the first step"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "read"
+text = """
+Verse 1 is the road's first step, and its first four bars must show the frame without announcing it. *This song counts down to midnight* tells. *Ten minutes left and the kettle's still warm* shows — the listener hears a clock start and leans in.
+
+Then the verse walks its step, building through its four blocks the way any verse does, and its last bar points at the next step: the listener should finish Verse 1 wanting to know what happens at nine minutes, at the next stop, in the next room.
+"""
+
+[[step]]
+kind = "make"
+id = "first-lines"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: write five first lines that show your road without naming it."
+targets = ["items:5", "timer"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "flow"
+text = "Write and tap Verse 1: the road plain by bar 4, the first step walked and built through its blocks, and a last bar that points at the next step."
+start = { style = "lofi-hiphop", seed = 148, song = true }
+targets = ["lines:verse:16", "fits", "pocket:50", "multis:3"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Read bar 4 aloud as you walk."
+
+[[step]]
+kind = "read"
+text = """
+Read bars 1 to 4 again as if you'd never seen the plan. By the end of bar 4, would you know the road? If the frame only becomes clear in bar 7, move the clue earlier or sharpen it.
+"""
+
+[[step]]
+kind = "make"
+id = "earlier-clue"
+tool = "flow"
+text = "Move or sharpen one clue so the road is plain by the end of bar 4. Tap the changed bars."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "step-note"
+tool = "notebook"
+text = "Save a version called 'verse one'. Write the word that gives the road away, and the bar it's in."
+targets = ["items:1"]

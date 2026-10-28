@@ -1,0 +1,53 @@
+day = 73
+title = "Who's telling it?"
+minutes = 30
+gate = "first-person"
+
+[[step]]
+kind = "read"
+text = """
+Who tells a story changes what the story can say.
+
+- **First person** ("I"): close and confessional. The singer was there — and might not be telling the whole truth.
+- **Second person** ("you"): someone spoken to. It can feel intimate, or accusing, and pulls the listener in.
+- **Third person** ("she", "he", "they"): a storyteller's distance. We watch.
+
+Writers often try a verse all three ways before settling. Today you do the same with verse 1, saving each as a named version so you can hear them side by side.
+"""
+
+[[step]]
+kind = "make"
+id = "third"
+tool = "lyrics"
+text = "Save verse 1 as it stands, in the third person, as 'Song 6 – third'."
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["pov:verse:third"]
+
+[[step]]
+kind = "make"
+id = "first-person"
+tool = "lyrics"
+text = "Rewrite verse 1 in the first person — the person in the scene tells it — and save it as 'Song 6 – first'."
+minutes = 8
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["pov:verse:first", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and read the first-person verse aloud once."
+
+[[step]]
+kind = "make"
+id = "second-person"
+tool = "lyrics"
+text = "Now the second person: someone tells the person in the scene what they're doing — 'you fold the letter twice'. Save it as 'Song 6 – second'."
+minutes = 8
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["pov:verse:second", "fits"]
+
+[[step]]
+kind = "make"
+id = "choose"
+tool = "notebook"
+text = "Play the three versions in turn. Choose one, bring that version back, and write a line on what that voice lets the song say."
+targets = ["items:1"]

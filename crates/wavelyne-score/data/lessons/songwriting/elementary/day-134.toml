@@ -1,0 +1,46 @@
+day = 134
+title = "The bridge goes somewhere new"
+minutes = 30
+gate = "bridge-angle"
+
+[[step]]
+kind = "make"
+id = "buts"
+tool = "notebook"
+minutes = 4
+text = "Five sentences about your song's situation that start with *But*: what the verses haven't said, what the singer hasn't admitted."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+The **bridge** comes once, usually after the second chorus, and takes the song somewhere it hasn't been. In the words: the reason why, a confession, a different time, the other person's side. In the music: different chords, often starting away from home, a different rhythm, fewer parts.
+
+Then the last chorus comes back with the same words it had before, and they mean more, because the bridge has shown something new. A bridge that says the chorus again in other words leaves the last chorus nothing to add.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-angle"
+tool = "lyrics"
+minutes = 10
+text = "If the song has no bridge, insert an eight-bar Bridge after the second chorus with a chorus after it. Write the bridge: four lines that say something the verses and choruses haven't, sharing no line with the chorus."
+targets = ["has:bridge", "lines:bridge:4", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Read the chorus, then the bridge, then the chorus again. Does the last chorus sound different after the bridge, even with the same words? If it does, the bridge is doing its job. If the bridge only repeats the chorus's idea, ask what the singer has been holding back, and start there.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-why"
+tool = "notebook"
+minutes = 3
+text = "One line: what the bridge shows that the rest of the song doesn't."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *bridge words*. Tomorrow the bridge gets a sound of its own."

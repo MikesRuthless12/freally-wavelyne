@@ -1,0 +1,7 @@
+{
+  "about": "E minor pentatonic in 7th position, up and back: the index on the 7th fret and one finger a fret above the 5th — the ring on the 9th, the little on the 10th — no open string",
+  "instrument": "pluckBass",
+  "style": "rock",
+  "slices": "40 43 45 47 50 52 50 47 45 43 40",
+  "want": "1:7:1 1:10:4 2:7:1 2:9:3 3:7:1 3:9:3 3:7:1 2:9:3 2:7:1 1:10:4 1:7:1"
+}

@@ -1,0 +1,60 @@
+day = 564
+title = "The second chorus"
+minutes = 25
+gate = "blues-rh-13-24"
+
+[[step]]
+kind = "review"
+item = "day-563/blues-1-12"
+text = "Warm up: chorus one, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Chorus two lifts the tune up an octave and adds **accents** (>): those notes clearly louder, like a horn player's punch.
+
+Bar 20 starts with a rest. Feel beat 1 in the silence, and come in on beat 2.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blues-rh-13-18"
+text = "Bars 13–18, right hand."
+
+[[step]]
+kind = "try"
+exercise = "blues-rh-19-24"
+text = "Bars 19–24, right hand, to the final chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "blues-rh-13-24"
+text = "Chorus two, right hand, every accent clear."
+
+[[exercise]]
+id = "blues-rh-13-18"
+tempo = 88
+meter = [4, 4]
+swing = true
+right = "F5 e 1, Ab5 e 2, A5 e 3, C6 e 4, A5 q 3 >, F5 q 1 | Ab5 q 4 >, F5 e 3, D5 e 2, Bb4 q 1, F5 q 4 | F5 e 2, Ab5 e 3, A5 e 4, F5 e 2, C5 e 1, Eb5 e 3, C5 q 1 | A4 e 1, C5 e 2, Eb5 e 4, F5 e 5, r h | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | F5 e 5, Eb5 e 4, D5 e 3, C5 e 2, Bb4 h 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "blues-rh-19-24"
+tempo = 88
+meter = [4, 4]
+swing = true
+right = "A4 q 3 >, C5 q 5, A4 e 3, Ab4 e 2, F4 q 1 | r q, C5 e 2, Eb5 e 4, F5 q 5, r q | E5 e 2, G5 e 3, Bb5 e 5, G5 e 3, E5 q 2, C5 q 1 | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, A4 q 3, C5 q 5 | A4+C5+Eb5+F5 h 1+2+4+5, r h"
+check = { window = 80 }
+
+[[exercise]]
+id = "blues-rh-13-24"
+tempo = 92
+meter = [4, 4]
+swing = true
+right = "F5 e 1, Ab5 e 2, A5 e 3, C6 e 4, A5 q 3 >, F5 q 1 | Ab5 q 4 >, F5 e 3, D5 e 2, Bb4 q 1, F5 q 4 | F5 e 2, Ab5 e 3, A5 e 4, F5 e 2, C5 e 1, Eb5 e 3, C5 q 1 | A4 e 1, C5 e 2, Eb5 e 4, F5 e 5, r h | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | F5 e 5, Eb5 e 4, D5 e 3, C5 e 2, Bb4 h 1 | A4 q 3 >, C5 q 5, A4 e 3, Ab4 e 2, F4 q 1 | r q, C5 e 2, Eb5 e 4, F5 q 5, r q | E5 e 2, G5 e 3, Bb5 e 5, G5 e 3, E5 q 2, C5 q 1 | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, A4 q 3, C5 q 5 | A4+C5+Eb5+F5 h 1+2+4+5, r h"
+check = { window = 80 }

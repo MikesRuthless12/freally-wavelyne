@@ -1,0 +1,52 @@
+day = 1050
+title = "Review: waltz and bells"
+minutes = 25
+review = true
+gate = "rev1050-aw"
+
+[[step]]
+kind = "read"
+text = "Review Day. Autumn Waltz as a performance, and a duet with the stage. Two reviews first."
+
+[[step]]
+kind = "review"
+item = "day-1043/rev1043"
+text = "Still Water."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whatever is due."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "rev1050-aw"
+text = "Autumn Waltz: a performance."
+
+[[step]]
+kind = "perform"
+exercise = "rev1050-bh"
+text = "Bells over the Harbour: the primo, with the stage."
+
+[[exercise]]
+id = "rev1050-aw"
+tempo = 120
+meter = [3, 4]
+rit = 2
+breathe = [8]
+chords = { key = "B", mode = "minor", progression = "i iv V7 i VI iv V7 i III iv III V7 i iv V7 i", hand = "left", pattern = "waltz" }
+right = "F#5 h, D5 q | E5 q., G5 e, B4 q | A#4 h, C#5 q | B4 h, F#4 q | G4 q., A4 e, B4 q | E5 h, D5 q | C#5 q, E5 q, A#4 q | B4 h, A4 q | D5 q., E5 e, F#5 q | G5 h, E5 q | F#5 q., E5 e, D5 q | C#5 h, F#5 q | D5 q., C#5 e, B4 q | G5 h, E5 q | F#5 q, E5 q, A#4 q | B4 h."
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "rev1050-bh"
+tempo = 96
+meter = [6, 8]
+along = "left"
+right = "C6 q, A5 e, F5 q, A5 e | D6 q, Bb5 e, F5 q. | E5 q, G5 e, Bb5 q, G5 e | A5 q., F5 q. | C6 q, A5 e, F5 q, A5 e | D6 q, C6 e, A5 q, F5 e | Bb5 q, G5 e, E5 q, C5 e | F5 h. | F5 q, Bb5 e, D6 q, Bb5 e | C6 q, A5 e, F5 q, C6 e | Bb5 q, G5 e, D6 q. | C6 q, Bb5 e, G5 q, E5 e | F5 q, A5 e, D6 q, A5 e | Bb5 q, D6 e, F6 q. | E6 q, D6 e, C6 q, Bb5 e | A5 q, C6 e, F5 q."
+left = "F2 q, C3 e, A3 q, C3 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, A3 q, C3 e | F2 q, C3 e, A3 q, C3 e | D2 q, A2 e, F3 q, A2 e | G2 q, D3 e, C3 q, Bb2 e | F2 q, C3 e, F3 q. | Bb1 q, F2 e, D3 q, F2 e | F2 q, C3 e, A3 q, C3 e | G2 q, D3 e, Bb3 q, D3 e | C2 q, G2 e, E3 q, Bb2 e | D2 q, A2 e, F3 q, A2 e | Bb1 q, F2 e, D3 q, F2 e | C2 q, G2 e, E3 q, Bb2 e | F2 q, C3 e, F2 q."
+check = { window = 60 }

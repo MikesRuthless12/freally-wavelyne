@@ -1,0 +1,63 @@
+day = 744
+title = "Moorings at Dusk: the tune"
+minutes = 25
+gate = "harb744-rh"
+
+[[step]]
+kind = "review"
+item = "day-743/ped743"
+text = "Warm up: the slow tune with the pedal changing each bar."
+
+[[step]]
+kind = "read"
+text = """
+**Moorings at Dusk** is a slow piece in A flat major, in three: a long singing tune over one held chord a bar, with the pedal joining everything. Picture boats rocking in a harbour as the lights come on.
+
+The tune's first phrase, bars 1–8, rises from C to the high A flat in bar 6 and then drifts down to rest on B flat. Shape it like a sentence: grow towards bar 6, then let the voice drop. Play it as smoothly as the fingers allow — the pedal will help later, but the legato starts in the hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "harb744-whole"
+text = "The whole piece, to hear the mood."
+
+[[step]]
+kind = "try"
+exercise = "harb744-rh"
+text = "Bars 1–8, right hand, smoothly."
+
+[[step]]
+kind = "timed"
+exercise = "harb744-rh"
+text = "In time. Lean towards bar 6, then let it go."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read744"
+text = "Sight-reading: eight bars in A flat major, in three."
+
+[[exercise]]
+id = "harb744-whole"
+tempo = 72
+meter = [3, 4]
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+
+[[exercise]]
+id = "harb744-rh"
+tempo = 60
+meter = [3, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "read744"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 7441 }
+check = { window = 90 }

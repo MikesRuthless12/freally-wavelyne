@@ -1,0 +1,50 @@
+day = 122
+title = "The verse paints the room"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "place"
+tool = "notebook"
+minutes = 5
+text = "Five minutes of object writing about the place your song happens: what you would see, hear, smell and touch standing in it. Full sentences aren't needed."
+targets = ["words:60"]
+
+[[step]]
+kind = "read"
+text = """
+A verse and a chorus do different jobs. The **verse** shows: who, where, when, through things a listener can see and hear. The **chorus** says what it all means. If the verse already says the big feeling, the chorus has nothing left to say.
+
+Think of the verse as a camera. *The kettle clicks off in the dark kitchen* puts us somewhere. *I feel so alone* tells us about it. Showing first makes the telling land harder when it comes.
+
+The words box takes a line to a bar, but a lyric line can run over two bars: end each line with a mark — a comma, a full stop, a question mark — and the lane reads every bar up to the mark as one line.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+minutes = 10
+text = "Write verse 1 under the song's verse melody: four lines over its eight bars, in the first person, each line ending with a mark. Put the listener somewhere — a time, a place, one thing in someone's hand."
+targets = ["lines:verse:4", "fits", "pov:verse:first", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Today's Check reads four things. **Lines** counts the verse's lines. **Fits** passes when no line runs long: the rhythm counter beside each line says *fits*, *long by 2* (two syllables more than the bar has notes) or *notes free* (notes left with no syllable, which is allowed — the melody plays on without words). **Person** reads the pronouns — *I* and *we* are the first person. **Clichés** counts stock phrases and stock rhyme pairs, the ones a listener hears coming.
+
+A line that runs long: cut a word, or choose a shorter one. Notes free where you meant to sing: add a word, or hold one syllable over two notes with an underscore.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-fit"
+tool = "lyrics"
+minutes = 5
+text = "Take the line the counter marks, or the one that shows least, and rewrite it until it fits and puts something in front of the listener's eyes."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse 1*, then play the verse into the chorus. Listen for one picture you can see."

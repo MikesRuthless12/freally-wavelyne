@@ -1,0 +1,52 @@
+day = 1121
+title = "Blue Hour: the tune from memory"
+minutes = 25
+gate = "m-blr"
+
+[[step]]
+kind = "review"
+item = "day-1116/fsm6-1116"
+text = "Warm up: F♯ minor a sixth apart."
+
+[[step]]
+kind = "read"
+text = """
+Blue Hour from memory. Jazz players learn a tune by ear and by its chords, so learn it that way: sing the melody in your head, then play it from memory. Then say the chords — F, D minor seven, G minor seven, C seven, and on — and play the voicings from memory, the left hand alone.
+"""
+
+[[step]]
+kind = "try"
+exercise = "m-blr"
+memory = true
+text = "The melody from memory."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "m-bll"
+memory = true
+text = "The left hand's voicings, from memory."
+
+[[step]]
+kind = "timed"
+exercise = "m-blr"
+memory = true
+text = "The melody from memory, in time."
+
+[[exercise]]
+id = "m-blr"
+tempo = 63
+meter = [4, 4]
+swing = true
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "m-bll"
+tempo = 63
+meter = [4, 4]
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 70, spread = 40, pedal = "legato" }

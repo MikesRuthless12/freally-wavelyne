@@ -1,0 +1,35 @@
+day = 69
+title = "Turning the camera"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a phone screen at two in the morning. The glow on the ceiling, the message half typed, the heat of the phone in your palm."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+A song spoken to *you* all the way through can turn the camera round in its Bridge: for a few lines, *I* talks about *I*. The *you* has had the whole song; now the singer admits something about themselves. A change of person is contrast, just as a change of tune or of line length is.
+
+Keep the Bridge short and different in shape, and let its last line lean back towards the Hook.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "lyrics"
+start = { style = "dance-pop", seed = 64, song = true }
+text = "Open Lyric seven and write a Bridge in the first person, inserting a Bridge before the last Hook if your song has none."
+targets = ["has:bridge", "pov:bridge:first", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: what the singer admits in the Bridge, and how the last Hook sounds after it."
+targets = ["words:12"]

@@ -1,0 +1,58 @@
+day = 563
+title = "Chorus one, hands together"
+minutes = 25
+gate = "blues-1-12"
+
+[[step]]
+kind = "review"
+item = "day-562/blues-rh-1-12"
+text = "Warm up: the tune, right hand."
+
+[[step]]
+kind = "read"
+text = "Hands together. The left hand is the band; the right hand sings over it. If the hands tangle, play the left hand alone and hum the tune over it, then join them again slowly."
+
+[[step]]
+kind = "try"
+exercise = "blues-1-12-slow"
+text = "Chorus one, hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "blues-1-12"
+text = "In time. The left hand keeps walking whatever the right hand does."
+
+[[step]]
+kind = "timed"
+exercise = "lk563-chr"
+text = "The chromatic scale from A♭, two octaves, hands together: 3 on every black key."
+
+[[exercise]]
+id = "blues-1-12-slow"
+tempo = 80
+meter = [4, 4]
+swing = true
+right = "F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | F4 e 1, Ab4 e 2, Bb4 e 3, C5 e 4, D5 q 5, Bb4 q 3 | C5 e 4, Bb4 e 3, A4 e 2, F4 e 1, Ab4 e 2, A4 e 3, F4 q 1 | F4 h 1, r q, A4 e 1, C5 e 2 | D5 q 3, F5 e 5, D5 e 3, Ab4 q 1, Bb4 q 2 | F5 e 5, D5 e 3, Ab4 e 1, Bb4 e 2, D5 h 4 | F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | Eb5 e 5, D5 e 4, C5 e 3, A4 e 2, F4 h 1 | G4 e 1, Bb4 e 2, C5 e 3, E5 e 1, G5 q 3, E5 q 1 | F5 e 5, D5 e 4, Bb4 e 3, Ab4 e 2, F4 q 1, D5 q 5 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, r h | C5 q 5, Bb4 q 4, G4 q 2, E4 q 1"
+left = "F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1"
+check = { window = 80, balance = 6 }
+
+[[exercise]]
+id = "blues-1-12"
+tempo = 84
+meter = [4, 4]
+ladder = { from = 84, to = 100, step = 4 }
+swing = true
+right = "F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | F4 e 1, Ab4 e 2, Bb4 e 3, C5 e 4, D5 q 5, Bb4 q 3 | C5 e 4, Bb4 e 3, A4 e 2, F4 e 1, Ab4 e 2, A4 e 3, F4 q 1 | F4 h 1, r q, A4 e 1, C5 e 2 | D5 q 3, F5 e 5, D5 e 3, Ab4 q 1, Bb4 q 2 | F5 e 5, D5 e 3, Ab4 e 1, Bb4 e 2, D5 h 4 | F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | Eb5 e 5, D5 e 4, C5 e 3, A4 e 2, F4 h 1 | G4 e 1, Bb4 e 2, C5 e 3, E5 e 1, G5 q 3, E5 q 1 | F5 e 5, D5 e 4, Bb4 e 3, Ab4 e 2, F4 q 1, D5 q 5 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, r h | C5 q 5, Bb4 q 4, G4 q 2, E4 q 1"
+left = "F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1"
+check = { window = 75, balance = 6 }
+
+[[exercise]]
+id = "lk563-chr"
+tempo = 66
+ladder = { from = 66, to = 76, step = 5 }
+scale = { key = "Ab", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

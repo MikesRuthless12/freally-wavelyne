@@ -1,0 +1,83 @@
+day = 77
+title = "Review: pentatonics, fills and sixteenths"
+minutes = 25
+review = true
+gate = "week-eleven-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the minor and major pentatonics, fills, the open-position riff with its blue note, the checkpoint, and sixteenth notes. Each comes back once; then a new groove puts sixteenths and the pentatonic together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-071/pent-riff"
+text = "The minor pentatonic riff."
+
+[[step]]
+kind = "review"
+item = "day-072/major-pent-line"
+text = "The major pentatonic line."
+
+[[step]]
+kind = "review"
+item = "day-073/fill-groove"
+text = "Grooves and fills."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-074/e-pent-riff"
+text = "The E minor riff."
+
+[[step]]
+kind = "review"
+item = "day-076/sixteenth-groove"
+text = "The sixteenth-note groove."
+
+[[step]]
+kind = "read"
+text = """
+The new groove is in **E minor**, in the seventh position: **Em, C, D, Em**, twice. Each bar mixes eighths and sixteenth gallops, using the notes of the chord and the pentatonic. The fourth bar ends with a short pentatonic run instead of the gallops: a fill.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-eleven-groove"
+view = "front"
+text = "Em, C, D, Em: eighths, gallops and a fill."
+
+[[step]]
+kind = "try"
+exercise = "week-eleven-groove"
+text = "Wait mode first, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "week-eleven-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-eleven-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Eleven weeks. Next week: more sixteenths, **ghost notes**, and your first **funk**.
+"""
+
+[[exercise]]
+id = "week-eleven-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "3:7 e, 3:7 s, 3:7 s, 3:10 e, 2:7 e, 3:7 e, 3:7 s, 3:7 s, 2:9 e, 1:7 e | 4:8 e, 4:8 s, 4:8 s, 3:7 e, 3:10 e, 4:8 e, 4:8 s, 4:8 s, 3:10 e, 2:10 e | 4:10 e, 4:10 s, 4:10 s, 3:9 e, 2:7 e, 4:10 e, 4:10 s, 4:10 s, 2:7 e, 3:9 e | 3:7 e, 3:7 s, 3:7 s, 3:10 e, 2:7 e, 2:9 e, 1:7 e, 1:9 e, 1:7 e | 3:7 e, 3:7 s, 3:7 s, 3:10 e, 2:7 e, 3:7 e, 3:7 s, 3:7 s, 2:9 e, 1:7 e | 4:8 e, 4:8 s, 4:8 s, 3:7 e, 3:10 e, 4:8 e, 4:8 s, 4:8 s, 3:10 e, 2:10 e | 4:10 e, 4:10 s, 4:10 s, 3:9 e, 2:7 e, 4:10 e, 4:10 s, 4:10 s, 2:7 e, 3:9 e | 3:7 e, 3:7 s, 3:7 s, 3:10 e, 2:7 e, 2:9 e, 1:7 e, 1:9 e, 1:7 e | 3:7 w"
+check = { window = 100 }

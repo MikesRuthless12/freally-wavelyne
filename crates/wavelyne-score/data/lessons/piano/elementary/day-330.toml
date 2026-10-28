@@ -1,0 +1,40 @@
+day = 330
+title = "Two pedals a bar"
+minutes = 25
+gate = "pedal-two"
+
+[[step]]
+kind = "review"
+item = "day-329/gavotte-review"
+text = "Warm up: the Gavotte."
+
+[[step]]
+kind = "read"
+text = "When the harmony changes twice in a bar, the pedal changes twice: just after each new chord. The foot has half the time it used to — so the change must be quick and clean: up and straight down, like a blink."
+
+[[step]]
+kind = "watch"
+exercise = "pedal-two"
+view = "side"
+text = "From the side: a quick blink of the foot on beats one and three."
+
+[[step]]
+kind = "try"
+exercise = "pedal-two"
+text = "Two chords a bar, the pedal with each."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "pedal-two"
+text = "In time."
+
+[[exercise]]
+id = "pedal-two"
+tempo = 66
+meter = [4, 4]
+left = "C3+G3 h 5+1, A2+E3 h 5+1 | D3+A3 h 5+1, G2+D3 h 5+1 | C3+G3 h 5+1, E3+B3 h 5+1 | F3+C4 h 5+1, C3+G3 h 5+1 | D3+A3 h 5+1, A2+E3 h 5+1 | F2+C3 h 5+1, G2+D3 h 5+1 | C3+G3 h 5+1, G2+F3 h 5+1 | C3+G3 w 5+1"
+check = { spread = 40, pedal = "legato" }

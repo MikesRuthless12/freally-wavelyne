@@ -1,0 +1,78 @@
+day = 14
+title = "Review: reading on two strings"
+minutes = 25
+review = true
+gate = "lightly-row"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the left hand began to play: E, F and G on the first string, B, C and D on the second, one finger for each fret, read from the staff with the TAB under it. Today each piece comes back once, then a new tune that uses all of it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/e-f-read"
+text = "E and F, the space and the line."
+
+[[step]]
+kind = "review"
+item = "day-009/efg-read"
+text = "E, F and G on the first string."
+
+[[step]]
+kind = "review"
+item = "day-010/b-c-read"
+text = "B and C on the second string."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and sit back down with the guitar's neck rising toward your eyes."
+
+[[step]]
+kind = "review"
+item = "day-011/second-string-tune"
+text = "The tune on two strings."
+
+[[step]]
+kind = "review"
+item = "day-012/ode-to-joy"
+text = "Ode to Joy."
+
+[[step]]
+kind = "review"
+item = "day-013/jingle-bells"
+text = "Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+The new tune is **Lightly Row**, an old folk song, in our own arrangement. It opens with a skip down, G to E, and it repeats notes often: keep i and m taking turns on every repeated note, so the line stays even.
+
+Look through it before you play: two phrases that begin the same way, and a last bar that comes home to C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lightly-row"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "lightly-row"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "lightly-row"
+text = "One take, start to finish, without stopping."
+
+[[exercise]]
+id = "lightly-row"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 76, step = 4 }
+right = "G4 q, E4 q, E4 h | F4 q, D4 q, D4 h | C4 q, D4 q, E4 q, F4 q | G4 q, G4 q, G4 h | G4 q, E4 q, E4 h | F4 q, D4 q, D4 h | C4 q, E4 q, G4 q, G4 q | C4 w"
+check = { window = 150 }

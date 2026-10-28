@@ -1,0 +1,64 @@
+day = 747
+title = "Moorings at Dusk: the second phrase"
+minutes = 30
+gate = "harb747-b"
+
+[[step]]
+kind = "review"
+item = "day-746/harb746-a"
+text = "Warm up: bars 1–8, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The second phrase starts high, on the A flat the first phrase only reached once, and works its way down and up again. Bar 10's chord has C at the bottom: the home chord standing on its third, lighter than the root. Bars 13 and 14 climb once more to the high A flat — the real high point of the piece — and then the tune sinks to rest on C.
+
+End softly. The last chord and the last C should feel like a lamp going out, not a door closing.
+"""
+
+[[step]]
+kind = "try"
+exercise = "harb747-rh"
+text = "Bars 9–16, right hand."
+
+[[step]]
+kind = "try"
+exercise = "harb747-lh"
+text = "Bars 9–16, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "harb747-b"
+text = "Bars 9–16, hands together, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "harb747-b"
+text = "In time, up the ladder. Grow to bar 14, then fade."
+
+[[exercise]]
+id = "harb747-rh"
+tempo = 60
+meter = [3, 4]
+right = "Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "harb747-lh"
+tempo = 60
+meter = [3, 4]
+left = "Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 70, spread = 40, pedal = "legato" }
+
+[[exercise]]
+id = "harb747-b"
+tempo = 56
+meter = [3, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 60, balance = 10, pedal = "legato" }

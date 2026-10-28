@@ -1,0 +1,41 @@
+day = 104
+title = "A demo mix for song 5"
+minutes = 30
+gate = "mix5"
+
+[[step]]
+kind = "read"
+text = """
+Five moves make a songwriter's demo mix, and you've practised each: **balance** with the Melody leading, **pan** to clear the centre, **EQ** to give each part its space, **Room** for depth, and **headroom** at the top. A compressor on the Melody is the sixth, when it needs it.
+
+Today you run the whole chain on a loop in song 5's style, from every fader down to a finished balance.
+"""
+
+[[step]]
+kind = "make"
+id = "mix5"
+tool = "mixer"
+text = "From every fader down: balance with the Melody leading, pan the Counter out, cut the Chords' lows, give the Melody a little Room, and keep the peak under −6 dBFS."
+minutes = 15
+start = { style = "pop-2000s", seed = 561, bars = 8 }
+targets = ["lead:melody:2", "pan:counter:wide", "eq:chords:low-cut", "send:melody:room", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for two minutes."
+
+[[step]]
+kind = "make"
+id = "recheck"
+tool = "mixer"
+text = "Listen once more at a low volume and fix whatever disappears or pokes out."
+minutes = 4
+start = { style = "pop-2000s", seed = 561, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "recipe"
+tool = "notebook"
+text = "Write your mix as a recipe, a line per move, so you can repeat it on any demo."
+targets = ["items:5"]

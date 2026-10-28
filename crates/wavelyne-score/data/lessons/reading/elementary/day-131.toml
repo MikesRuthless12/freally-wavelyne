@@ -1,0 +1,83 @@
+day = 131
+title = "Broken chords"
+minutes = 25
+gate = "broken-tune"
+
+[[step]]
+kind = "review"
+item = "day-130/rh-chords"
+text = "Warm up: chords in the right hand."
+
+[[step]]
+kind = "read"
+text = """
+A chord doesn't have to be struck all at once. Spread out, one note after another, it's a **broken chord** — and on the page it looks like a little staircase of thirds: line, line, line, or space, space, space.
+
+Spot the staircase and you've read three or four notes in one glance. Left-hand parts are full of them; so are tunes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "broken-tune"
+text = "Listen: the right hand's tune climbs through broken chords, over a rippling left hand."
+
+[[step]]
+kind = "try"
+exercise = "broken-tune"
+text = "Read each staircase as one chord shape. The left hand's pattern repeats — read only its changes."
+
+[[step]]
+kind = "timed"
+exercise = "broken-tune"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Let your wrists go loose and shake them gently."
+
+[[step]]
+kind = "try"
+exercise = "alberti-read"
+text = "A left-hand pattern you'll meet in a lot of older music: low, high, middle, high. Read the chord, then the pattern plays itself."
+
+[[step]]
+kind = "timed"
+exercise = "alberti-read"
+text = "In time, the left hand light and even."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor. In your look, find any broken-chord staircases."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "broken-tune"
+tempo = 72
+meter = [4, 4]
+right = "D4 e, F4 e, A4 e, D5 e, A4 q, F4 q | E4 e, G4 e, Bb4 e, C#5 e, A4 h | F4 e, A4 e, C5 e, F5 e, E5 q, D5 q | C#5 e, A4 e, E4 e, C#4 e, D4 h"
+chords = { key = "D", mode = "minor", progression = "i V7 III-iv V-i", hand = "left", pattern = "broken" }
+
+[[exercise]]
+id = "alberti-read"
+tempo = 72
+meter = [4, 4]
+right = "A4 h, F4 h | G4 q, A4 q, E4 h | F4 q, G4 q, A4 q, Bb4 q | A4 h, G4 q, E4 q | F4 h, D4 h"
+chords = { key = "D", mode = "minor", progression = "i V7 i iv-V i", hand = "left", pattern = "alberti" }
+check = { balance = 5 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1311 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1312 }
+check = { notes = 0.85 }

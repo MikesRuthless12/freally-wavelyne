@@ -1,0 +1,37 @@
+day = 154
+title = "Review: the hip-hop song, played through"
+minutes = 25
+review = true
+gate = "hh-review"
+
+[[step]]
+kind = "read"
+text = "Review Day, and the end of the hip-hop module. Play the finished song, make one change to the trap sketch, and describe what you made in craft words."
+
+[[step]]
+kind = "make"
+id = "hh-review"
+tool = "song"
+minutes = 9
+text = "Play the hip-hop song from start to finish, then Check its hook and its stresses."
+targets = ["grade:hookStrength", "grade:hookReturns", "stress:70"]
+
+[[step]]
+kind = "make"
+id = "trap-revisit"
+tool = "lyrics"
+minutes = 6
+text = "Open the trap sketch and rewrite the hook line you would most like to change. It can stay a sketch for now; sketches are where ideas wait."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "hh-describe"
+tool = "notebook"
+minutes = 4
+text = "Three sentences: what the hook does, how the verses move, what the beat asked of the words."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Two hip-hop songs in the portfolio now, one finished and one a sketch. Next week: country, and the story song."

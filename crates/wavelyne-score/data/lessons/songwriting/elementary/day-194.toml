@@ -1,0 +1,50 @@
+day = 194
+title = "The solo section"
+minutes = 30
+gate = "rock-solo"
+
+[[step]]
+kind = "free"
+exercise = "solo"
+seconds = 90
+text = "Over the loop, improvise for ninety seconds: start low and slow, finish high and fast. Nothing is checked."
+
+[[step]]
+kind = "read"
+text = """
+Many rock songs hand the middle of the song to an instrument: the **solo**, eight or sixteen bars over the verse's chords, the chorus's, or new ones. Many solos have a shape — they start simply, climbs, and peaks just before the last chorus returns — and often quotes the vocal melody or the riff, so the listener stays oriented.
+
+In the Song view the solo is a section with no words: use the Bridge, renamed *Solo*, with the solo in its Melody row.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-solo"
+tool = "song"
+minutes = 10
+text = "Rename the bridge Solo, make it eight bars, and record a solo into its Melody cell that starts low and climbs to finish high."
+targets = ["has:bridge", "bars:bridge:8", "melody:bridge", "grade:melodyRange"]
+
+[[step]]
+kind = "read"
+text = """
+If the solo climbs above the chorus's highest note, the chorus loses its lift, and hook strength will say so; a solo that reaches far past the song's range can push melody range over nineteen semitones too. Either keep the solo's peak just under the chorus's top note, or mark it intended: a solo that soars over the whole song is a classic rock move.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-solo-quote"
+tool = "song"
+minutes = 5
+text = "Make the solo's first bar quote the riff or the chorus melody, so the listener knows where they are."
+targets = ["fours"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *solo*."
+
+[[exercise]]
+id = "solo"
+tempo = 100
+meter = [4, 4]
+chords = { key = "E", progression = "I IV V IV", hand = "left", pattern = "fifths" }

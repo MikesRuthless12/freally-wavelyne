@@ -1,0 +1,47 @@
+day = 25
+title = "Major and minor, anywhere"
+minutes = 20
+gate = "third-on-e"
+
+[[step]]
+kind = "review"
+item = "day-024/tune-five"
+text = "Warm up: five-finger tunes in C."
+
+[[step]]
+kind = "read"
+text = """
+One more root for major and minor: the E above Middle C. Major on E has G sharp in the middle; minor has plain G.
+
+You have now heard major and minor on five different roots, and the colour has been the same each time. Teachers often say the ear learns a sound faster than the mind learns a rule — so trust the first impression. Bright or dark? Then play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "third-on-e"
+memory = true
+text = "Listen to a few chords on E."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-e"
+text = "A chord on E: G sharp for major, G for minor."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and take three slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "higher-wide"
+text = "Two notes anywhere over two octaves of C major: play the higher one."
+
+[[exercise]]
+id = "third-on-e"
+tempo = 72
+ear = { kind = "third", seed = 251, count = 8, qualities = ["major", "minor"], range = ["E4", "B5"] }
+
+[[exercise]]
+id = "higher-wide"
+tempo = 72
+ear = { kind = "higher", seed = 252, count = 8, range = ["C3", "C5"] }

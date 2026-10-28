@@ -1,0 +1,175 @@
+day = 90
+title = "Checkpoint: the end of the Beginner section"
+minutes = 40
+review = true
+checkpoint = true
+gate = "final-minuet"
+
+[[step]]
+kind = "read"
+text = """
+Ninety Days. Today is the Beginner section's last checkpoint — a look back over everything, in five parts: technique, three contrasting pieces, sight-reading, ears, and how you sit.
+
+Take it in your own time. Rest between the pieces. And whatever happens today, remember Day 1: you were finding the groups of black keys.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "final-c-scale"
+text = "Technique: C major, right hand, then left."
+
+[[step]]
+kind = "timed"
+exercise = "final-c-scale-lh"
+text = "C major, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "final-d-minor"
+text = "D minor, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "final-d-minor-lh"
+text = "D minor, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "final-contrary"
+text = "C major in contrary motion, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "final-primary-f"
+text = "F, B♭, C7, F."
+
+[[step]]
+kind = "timed"
+exercise = "final-arp"
+text = "Broken chords over a fifth in G, both hands."
+
+[[step]]
+kind = "break"
+text = "A break before the pieces."
+
+[[step]]
+kind = "perform"
+exercise = "final-march"
+text = "The march: loud, short, steady."
+
+[[step]]
+kind = "perform"
+exercise = "final-grace"
+text = "Amazing Grace: soft and singing, with the pedal."
+
+[[step]]
+kind = "break"
+text = "Breathe. One more piece."
+
+[[step]]
+kind = "perform"
+exercise = "final-minuet"
+text = "The Minuet in G: graceful, in three."
+
+[[step]]
+kind = "perform"
+exercise = "final-sight"
+text = "Sight-reading: four bars you've never seen, in C or D minor."
+
+[[step]]
+kind = "watch"
+exercise = "final-echo"
+memory = true
+text = "Ears: listen to the phrase."
+
+[[step]]
+kind = "try"
+exercise = "final-echo"
+memory = true
+text = "Play it back."
+
+[[step]]
+kind = "read"
+text = """
+Last, how you sit: forearms level with the keys, feet flat, shoulders easy, wrists level. Check it in the side view one more time.
+
+That's the Beginner section. You can read both staves, play in keys major and minor, pass the thumb under, pedal, shape a phrase, play from chord symbols, and play three real pieces. The Elementary section starts tomorrow — with longer pieces, two-octave scales and new keys.
+"""
+
+[[exercise]]
+id = "final-c-scale"
+tempo = 54
+scale = { key = "C", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 100, touch = "legato" }
+
+[[exercise]]
+id = "final-c-scale-lh"
+tempo = 54
+scale = { key = "C", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 100, touch = "legato" }
+
+[[exercise]]
+id = "final-d-minor"
+tempo = 54
+scale = { key = "D", mode = "natural-minor", octaves = 1, hand = "right", length = "e" }
+check = { window = 100, touch = "legato" }
+
+[[exercise]]
+id = "final-d-minor-lh"
+tempo = 54
+scale = { key = "D", mode = "natural-minor", octaves = 1, hand = "left", length = "e" }
+check = { window = 100, touch = "legato" }
+
+[[exercise]]
+id = "final-contrary"
+tempo = 54
+scale = { key = "C", mode = "major", octaves = 1, hand = "both", contrary = true, length = "e" }
+check = { window = 100, spread = 60 }
+
+[[exercise]]
+id = "final-primary-f"
+tempo = 72
+chords = { key = "F", progression = "I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40 }
+
+[[exercise]]
+id = "final-arp"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "both", span = "fifth" }
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "final-march"
+tempo = 96
+meter = [2, 4]
+right = "G4 e 1, B4 e 3, D5 q 5 | D5 e 5, C5 e 4, B4 q 3 | A4 e 2, B4 e 3, C5 e 4, A4 e 2 | B4 q 3, G4 q 1 | G4 e 1, B4 e 3, D5 q 5 | C5 e 4, B4 e 3, A4 q 2 | A4 e 2, C5 e 4, B4 e 3, A4 e 2 | G4 q 1, r q"
+left = "G2+D3 q 5+1, r q | G2+D3 q 5+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q | G2+D3 q 5+1, r q | G2+C3+E3 q 5+2+1, r q | F#2+C3+D3 q 5+2+1, r q | G2+B2+D3 q 5+3+1, r q"
+check = { window = 80, touch = "staccato", soft_loud = "loud", spread = 60 }
+
+[[exercise]]
+id = "final-grace"
+tempo = 72
+classic = "amazing-grace"
+bars = [1, 15]
+hands = "both"
+check = { window = 80, soft_loud = "soft", balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "final-minuet"
+tempo = 84
+classic = "minuet-in-g"
+bars = [1, 16]
+hands = "both"
+check = { window = 100, spread = 60, balance = 8 }
+
+[[exercise]]
+id = "final-sight"
+tempo = 60
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], seed = 901 }
+check = { window = 120 }
+
+[[exercise]]
+id = "final-echo"
+tempo = 66
+read = { hand = "right", position = "C", bars = 2, lengths = ["q", "h"], seed = 902 }
+check = { window = 200 }

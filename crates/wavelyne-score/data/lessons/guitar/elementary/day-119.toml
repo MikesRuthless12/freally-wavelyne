@@ -1,0 +1,90 @@
+day = 119
+title = "Review: faster legato, and two pentatonics"
+minutes = 25
+review = true
+gate = "review-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the legato moves got quicker, in triplets and sixteenths; slides learned to scoop into notes; phrases started talking to each other; the major pentatonic arrived; and the first half of the solo. Each comes back now, then a short piece that uses both pentatonics, one after the other.
+"""
+
+[[step]]
+kind = "review"
+item = "day-113/triplet-down"
+text = "Down the box in triplets."
+
+[[step]]
+kind = "review"
+item = "day-114/sixteenth-down"
+text = "The pull-off run in sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-115/slide-drill"
+text = "Quick slides into the seventh fret."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-116/call-answer"
+text = "The call and the answer in the second box."
+
+[[step]]
+kind = "review"
+item = "day-117/major-box"
+text = "The A major pentatonic box."
+
+[[step]]
+kind = "review"
+item = "day-118/solo-first"
+text = "The first half of the solo."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is four bars over A. The first two use the **major** pentatonic at the second fret: bright, with hammer-ons and pull-offs, landing on the low A. The next two answer in the **minor** box at the fifth fret, with its slide, and land on the A on string 4.
+
+Mixing the two over the same chord is one of the oldest colours in blues and rock: sunshine, then shade.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-mix"
+view = "side"
+text = "Listen once: the major box, then the minor."
+
+[[step]]
+kind = "timed"
+exercise = "review-mix"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-mix"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Tomorrow the whole solo, over the blues.
+"""
+
+[[exercise]]
+id = "review-mix"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+picking = "pick"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "3:2 e 1, 3:4 e 3 H, 2:2 e 1, 2:5 e 4 H, 2:2 e 1 P, 3:4 e 3, 3:2 q 1 P | 4:4 e 3, 4:2 e 1 P, 5:4 e 3, 5:2 e 1 P, 6:5 h 4 | 3:5 e 1, 3:7 e 1 S, 2:5 e 1, 2:8 e 4 H, 2:5 q 1 P, r q | 3:7 e 3, 3:5 e 1 P, 4:7 h. 3"
+check = { window = 100 }

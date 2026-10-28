@@ -1,0 +1,48 @@
+day = 120
+title = "Every chord, upside down"
+minutes = 25
+gate = "chord-all-inv"
+
+[[step]]
+kind = "review"
+item = "day-119/int-high"
+text = "Warm up: intervals up high."
+
+[[step]]
+kind = "read"
+text = """
+All seven kinds of chord, in every position. This is the fullest chord question there is: what kind of chord, and which of its notes is in the bass.
+
+Take it in order. Count the notes: three or four. Name the kind by its colour. Then place the bass: for a triad, is the lit note the root, the third or the fifth? For a seventh, find the close pair — the seventh and the root side by side — and the rest follows.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-all-inv"
+memory = true
+text = "Listen to chords of every kind, in every position."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all-inv"
+text = "Play the lit note, then the chord above it, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk around the room once, and come back."
+
+[[step]]
+kind = "ask"
+exercise = "prog-d-b"
+text = "Progressions in D: play each bass line back."
+
+[[exercise]]
+id = "chord-all-inv"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1201, count = 10, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "prog-d-b"
+tempo = 72
+ear = { kind = "progression", seed = 1202, count = 4, key = "D", progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I"], range = ["A2", "A5"] }

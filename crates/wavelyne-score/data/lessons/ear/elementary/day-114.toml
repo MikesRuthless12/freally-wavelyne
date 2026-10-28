@@ -1,0 +1,49 @@
+day = 114
+title = "Two-bar rhythms, everything in"
+minutes = 20
+gate = "clap-two-bars-elem"
+
+[[step]]
+kind = "review"
+item = "day-113/tune-four-am-wide"
+text = "Warm up: long minor tunes."
+
+[[step]]
+kind = "read"
+text = """
+Two-bar rhythms with everything you know: dotted notes, sixteenths, syncopation and rests. Eight beats is a lot to carry, so listen in beats rather than notes. Ask of each beat: was it plain, split in two, split in four, or pushed?
+
+Saying the rhythm in syllables while it plays — ta, ta-te, ta-ka-te-ka — gives your memory something to hold on to.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-two-bars-elem"
+memory = true
+text = "Listen to a few two-bar rhythms."
+
+[[step]]
+kind = "ask"
+exercise = "clap-two-bars-elem"
+text = "Tap each two-bar rhythm back."
+
+[[step]]
+kind = "break"
+text = "Tap a steady beat with your foot and breathe out slowly. Then rest."
+
+[[step]]
+kind = "ask"
+exercise = "tune-octave-b"
+text = "Octave-wide tunes in C. The first note of each bar is lit."
+
+[[exercise]]
+id = "clap-two-bars-elem"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1141, count = 5, rhythms = ["q. e e. s q h q q", "e q e s s s s q h. q", "s s e e s s q q q. e h", "re e q q e e h q q", "e. s e. s q q e q e h", "q s e s q q w"] }
+
+[[exercise]]
+id = "tune-octave-b"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1142, count = 5, bars = 2, span = 8, lengths = ["q", "e", "h"] }

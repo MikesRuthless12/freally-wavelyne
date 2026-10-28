@@ -1,0 +1,111 @@
+day = 4
+title = "The right foot: the kick drum"
+minutes = 25
+gate = "kick-under-singles"
+
+[[step]]
+kind = "review"
+item = "day-003/accent-eighths"
+text = "Warm up with yesterday's accents: high strokes on the beats, low taps between."
+
+[[step]]
+kind = "read"
+text = """
+The **kick drum** (the bass drum) is played by the right foot on a pedal. It's the low thump under every beat, and from today it's yours.
+
+Place your whole right foot on the pedal's footboard, the ball of the foot about two-thirds of the way up, and let the heel rest on the bottom of the pedal. That's **heel-down**: the ankle does the work, lifting the toes and pressing them down again, the way you'd tap your foot to music.
+
+Press, and let the beater **come back off the head**. If you hold the pedal down after the stroke, the beater stays buried in the drum and the sound chokes. Strike and release, like a stick's bounce.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-quarters"
+view = "side"
+text = "From the side: the heel stays down, the toes press, and the beater springs back off the head."
+
+[[step]]
+kind = "try"
+exercise = "kick-quarters"
+text = "Your turn, in Wait mode: one kick at a time, letting the beater come back each time."
+
+[[step]]
+kind = "timed"
+exercise = "kick-quarters"
+text = "With the click: a kick on every beat, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your right leg out, and sit back down with both feet flat."
+
+[[step]]
+kind = "read"
+text = """
+Now a hand and a foot together. First the kick on "one" and "three" and the snare on "two" and "four", your left hand on the snare as it will be in every beat you play. **Boom, crack, boom, crack**: the hand and the foot take turns.
+
+Then the harder part: both at once. The right hand plays single strokes in eighths with the left, and the kick lands on every number, **exactly with the right hand**. Listen for one sound on each beat, not a stick and then a kick a moment later.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-backbeat"
+view = "front"
+text = "The kick on “one” and “three”, the snare on “two” and “four”."
+
+[[step]]
+kind = "timed"
+exercise = "kick-backbeat"
+text = "Boom, crack, boom, crack, with the click on every beat."
+
+[[step]]
+kind = "watch"
+exercise = "kick-under-singles"
+view = "front"
+slow = true
+text = "At half speed: single strokes on the snare, and the kick with every right-hand stroke."
+
+[[step]]
+kind = "try"
+exercise = "kick-under-singles"
+text = "Wait mode: on every beat the stage waits for the stick and the kick together."
+
+[[step]]
+kind = "timed"
+exercise = "kick-under-singles"
+text = "Four bars, a little faster each time you pass. The kick and the right hand as one."
+
+[[step]]
+kind = "perform"
+exercise = "kick-under-singles"
+text = "One take from start to finish, heel down, the beater bouncing back every time."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 4: the kick drum with the heel down, and a hand and a foot landing as one. Tomorrow the left foot finds the hi-hat.
+"""
+
+[[exercise]]
+id = "kick-quarters"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, kick = "xxxx xxxx" }
+check = { window = 150 }
+
+[[exercise]]
+id = "kick-backbeat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, kick = "x.x. x.x. x.x. x.x.", snare = ".x.x .x.x .x.x .x.x", sticking = "LL LL LL LL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "kick-under-singles"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+kit = { steps = 8, kick = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", snare = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "RLRLRLRL RLRLRLRL RLRLRLRL RLRLRLRL" }
+check = { window = 120 }

@@ -1,0 +1,66 @@
+day = 59
+title = "A melody over the three chords"
+minutes = 25
+gate = "tune-over-chords"
+
+[[step]]
+kind = "review"
+item = "day-058/primary-c"
+text = "Warm up: C, F, G7, C."
+
+[[step]]
+kind = "read"
+text = """
+Now the right hand sings a tune while the left holds the three chords — one chord per bar, the chord symbols above.
+
+Learn it in layers. First the left hand alone, until the chord changes feel easy. Then the right hand alone. Then together, slowly: on each new bar, both hands move at once.
+"""
+
+[[step]]
+kind = "try"
+exercise = "tune-chords-only"
+text = "The left hand alone: the chords of the piece."
+
+[[step]]
+kind = "try"
+exercise = "tune-melody-only"
+text = "The right hand alone: the tune."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "tune-over-chords"
+
+[[step]]
+kind = "try"
+exercise = "tune-over-chords"
+text = "Together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "tune-over-chords"
+text = "In time. Let the tune sing over the chords."
+
+[[exercise]]
+id = "tune-chords-only"
+tempo = 60
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40 }
+
+[[exercise]]
+id = "tune-melody-only"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, C4 q 1, E4 q 3 | F4 h 4, C4 h 1 | D4 q 2, F4 q 4, G4 q 5, F4 q 4 | E4 w 3 | G4 q 5, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, C4 q 1, F4 h 4 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | C4 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "tune-over-chords"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, C4 q 1, E4 q 3 | F4 h 4, C4 h 1 | D4 q 2, F4 q 4, G4 q 5, F4 q 4 | E4 w 3 | G4 q 5, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, C4 q 1, F4 h 4 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | C4 w 1"
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "blocked" }
+check = { window = 120, spread = 60, balance = 8 }

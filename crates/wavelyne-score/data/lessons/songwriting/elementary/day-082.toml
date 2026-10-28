@@ -1,0 +1,44 @@
+day = 82
+title = "Song 6, version 2"
+minutes = 30
+gate = "song6-v2"
+
+[[step]]
+kind = "read"
+text = """
+Song 6's documented rewrite. Story songs reward three passes in particular:
+
+1. **Show, don't tell**: any line left that names a feeling instead of showing it.
+2. **One voice**: the person and tense the same throughout, except where a change is the point.
+3. **The thread**: could someone follow the story on a single hearing, at the speed of the song?
+
+'Song 6 – v1' was saved on Day 79; the diff will show what you change.
+"""
+
+[[step]]
+kind = "make"
+id = "song6-v2"
+tool = "lyrics"
+text = "Make version 2 of song 6 with the three passes, one at a time."
+minutes = 15
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["cliches:0", "stress:80", "grade:syllables", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk away from it for two minutes."
+
+[[step]]
+kind = "make"
+id = "diff6"
+tool = "song"
+text = "Open the diff between 'Song 6 – v1' and now, and play verse 3 both ways."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons6"
+tool = "notebook"
+text = "A line for each pass: what changed and why. Save 'Song 6 – v2'."
+targets = ["items:3"]

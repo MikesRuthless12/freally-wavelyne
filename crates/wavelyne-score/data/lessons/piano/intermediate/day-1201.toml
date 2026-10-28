@@ -1,0 +1,72 @@
+day = 1201
+title = "The top of the storm"
+minutes = 30
+gate = "ll916"
+
+[[step]]
+kind = "review"
+item = "day-1200/two-three"
+text = "Two against three."
+
+[[step]]
+kind = "read"
+text = """
+Bars 13 to 16 hold the piece's highest note, the C in bar 13, over A flat. Arrive at it with the arm's weight, not a jab, and let the phrase fall away from it.
+
+Bar 15 is G7, the dominant of C minor; bar 16 is B flat 7, the dominant of E flat. That surprise step is the door back home: let it sound like a question.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ll1316"
+text = "Bars 13 to 16, hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "ll916"
+text = "Bars 9 to 16 in time, from ♩ = 52."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "b-dim7"
+text = "The diminished seventh on B — B, D, F, A flat — hands together, from ♩ = 80."
+
+[[step]]
+kind = "perform"
+exercise = "read1201"
+text = "Sight-reading: eight bars in B flat minor."
+
+[[exercise]]
+id = "ll1316"
+tempo = 52
+meter = [3, 4]
+right = "(C6 h 5, Bb5 e 4, Ab5 e 3 | Ab5 q. 3, G5 e 2, F5 q 1 | G5 q. 3, F5 e 2, D5 q 1 | F5 q 4, D5 q 2, Ab4 q 1)"
+left = "Ab1 t 5, Eb2 t, Ab2 t, C3 t, Ab2 t, Eb2 t, C3 t, Ab2 t, Eb2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | Bb1 t 5, F2 t, Bb2 t, D3 t, Bb2 t, F2 t, Ab2 t, F2 t, D2 t"
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "ll916"
+tempo = 52
+meter = [3, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "(Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2) | (C6 h 5, Bb5 e 4, Ab5 e 3 | Ab5 q. 3, G5 e 2, F5 q 1 | G5 q. 3, F5 e 2, D5 q 1 | F5 q 4, D5 q 2, Ab4 q 1)"
+left = "C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | Ab1 t 5, Eb2 t, Ab2 t, C3 t, Ab2 t, Eb2 t, C3 t, Ab2 t, Eb2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | Bb1 t 5, F2 t, Bb2 t, D3 t, Bb2 t, F2 t, Ab2 t, F2 t, D2 t"
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "b-dim7"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+arpeggio = { key = "B", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1201"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Bbm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12011, marks = true }
+check = { window = 90 }

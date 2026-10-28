@@ -1,0 +1,48 @@
+day = 130
+title = "Words with energy"
+minutes = 30
+gate = "match-energy"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a swimming pool at opening time. The flat water, the chlorine, the first swimmer's splash, the echo off the tiles."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The Song view shows each section's **energy**, one to five, from its parts: how many play, how busy, how loud, how high. Words have energy too. More syllables in a bar, shorter notes, more rhymes and harder consonants raise it; fewer syllables, held vowels and plain line ends lower it.
+
+When words and music agree, the section feels whole. When they pull against each other, the song can feel strange, which is sometimes the point: a quiet, sparse verse over a loud band can sound like someone trying to stay calm.
+"""
+
+[[step]]
+kind = "make"
+id = "energy-count"
+tool = "notebook"
+minutes = 5
+text = "For each section of Lyric fourteen, write its energy readout and the number of syllables in its busiest bar, one section to a line."
+targets = ["timer", "items:5"]
+
+[[step]]
+kind = "make"
+id = "match-energy"
+tool = "lyrics"
+minutes = 10
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and change the words of the one section whose busyness pulls hardest against its energy, unless you want that pull."
+targets = ["syllables:1:12", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Do something with high energy for twenty seconds, then something slow for twenty."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Energy*. One line: the section you changed, and whether its words now rise or fall with the music."
+targets = ["words:12"]

@@ -1,0 +1,65 @@
+day = 149
+title = "Ready for the checkpoint"
+minutes = 25
+gate = "sight-3"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint at the end of the Elementary section. Today is a calm rehearsal of the kind of thing it holds, so nothing tomorrow is a surprise: a few things you've practised, then sight-reading in several keys and times.
+
+Treat every sight-read the same way: the full look, a tempo you can keep, a bar counted in, eyes ahead, no stopping.
+"""
+
+[[step]]
+kind = "review"
+item = "day-132/minuet-full"
+text = "The whole minuet."
+
+[[step]]
+kind = "review"
+item = "day-125/d-minor-sixteen"
+text = "Sixteen bars from the map."
+
+[[step]]
+kind = "break"
+text = "A short break before the sight-reading."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Right hand, high, in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Both hands, D minor, eight bars."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "Both hands, E minor, in three."
+
+[[step]]
+kind = "read"
+text = """
+That's the rehearsal. Sleep on it — reading settles overnight. Tomorrow, the same routine, one item at a time.
+"""
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { level = 10, seed = 1491 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 80
+sight = { level = 11, seed = 1492 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 80
+sight = { seed = 1493 }
+check = { notes = 0.85 }

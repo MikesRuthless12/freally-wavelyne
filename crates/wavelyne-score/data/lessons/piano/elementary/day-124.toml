@@ -1,0 +1,56 @@
+day = 124
+title = "Clockwork: the right hand"
+minutes = 25
+gate = "clockwork-rh"
+
+[[step]]
+kind = "review"
+item = "day-123/questions"
+text = "Warm up: Questions and Answers."
+
+[[step]]
+kind = "read"
+text = """
+**Clockwork** is a little machine: the right hand ticks in staccato eighths while the left hand turns slowly underneath in smooth half notes. Today, the right hand.
+
+Fast staccato comes from the fingertips, not the arm: small, quick, close to the keys. If the arm bounces at this speed, it will tire and the ticks will be uneven.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clockwork"
+
+[[step]]
+kind = "try"
+exercise = "clockwork-rh"
+text = "The right hand, slowly, staccato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "clockwork-rh"
+text = "On the ladder: tick, tick, tick."
+
+[[step]]
+kind = "review"
+item = "day-115/arps-four"
+text = "And four arpeggios in a row."
+
+[[exercise]]
+id = "clockwork-rh"
+tempo = 72
+ladder = { from = 66, to = 96, step = 6 }
+meter = [4, 4]
+right = "G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, G4 q 1 | A4 e 2, C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 e 2, B4 q 3 | D5 q 5, r q, G4 q 1, r q | G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | G4 q 1, r q, r h"
+check = { window = 80, touch = "staccato" }
+
+[[exercise]]
+id = "clockwork"
+tempo = 84
+meter = [4, 4]
+right = "G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, G4 q 1 | A4 e 2, C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 e 2, B4 q 3 | D5 q 5, r q, G4 q 1, r q | G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | G4 q 1, r q, r h"
+left = "G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | A2 h 4, D3 h 1 | G2 h 5, D3 h 1 | G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | C3 h 2, D3 h 1 | G2 w 5"
+check = { window = 80, touch = { right = "staccato", left = "legato" } }

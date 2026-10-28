@@ -1,0 +1,48 @@
+day = 26
+title = "Melody and chords"
+minutes = 25
+gate = "make-a-lane"
+
+[[step]]
+kind = "read"
+text = """
+The second common case of masking happens in the middle. Chords are many notes at once, often in the same range as the melody, and a full chord can swallow a single line. The usual first fix, pushing the melody's fader up, works for a while, until the melody is too loud and still not clear.
+
+Try the cut first. Turning the chords' Mid down a few decibels opens a lane around 1 kHz, the range where a melody's presence lives. The chords lose a little honk, which in the full mix you hardly miss, and the melody steps forward without getting louder.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "mixer"
+text = "Balance and pan the loop, the melody first, the chords off to one side."
+start = { style = "lofi-hiphop", seed = 26, bars = 8 }
+targets = ["lead:melody:1", "pan:chords:wide", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "make-a-lane"
+tool = "mixer"
+text = "Turn the chords' Mid down 2 to 5 dB, listening to the melody, not the chords. Then see whether the melody's fader can come down a little and stay just as clear."
+start = { style = "lofi-hiphop", seed = 26, bars = 8 }
+targets = ["eq:chords:mid-cut", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "make"
+id = "lane-check"
+tool = "mixer"
+text = "Solo the chords for one loop, where they may sound hollow, then unsolo and listen to the whole. Judge the cut in the full mix, never in solo."
+minutes = 2
+start = { style = "lofi-hiphop", seed = 26, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "lane-note"
+tool = "notebook"
+text = "One line: how the chords sounded alone with the cut, and how they sounded in the mix."
+targets = ["words:10"]

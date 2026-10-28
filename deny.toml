@@ -97,6 +97,11 @@ allow = [
   "Unicode-DFS-2016",
   "Zlib",
   "CC0-1.0",
+  "Unlicense",     # A public-domain dedication, no conditions at all, as
+                   # `scripts/check-licences.mjs` already accepts it. `midly`, the
+                   # SMF reader, under `freally-extract` and `engine` (2026-10-28:
+                   # `cargo deny` had been red since `freally-extract` came in on
+                   # 10-25, unseen because it runs only with `--slow`).
   "BSL-1.0",
   "OpenSSL",       # ⚠ The dual OpenSSL/SSLeay text, which is BSD-shaped. Only
                    # reachable transitively via `ring`-family crates.
@@ -205,4 +210,15 @@ unknown-git = "deny"
 # ⛔ crates.io only. A git dependency is a moving target with no audit trail and
 # no licence guarantee, and it is exactly how an unvetted crate gets in.
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+# ⛔ **One exception: the Freally family's own shared crates**, from Freally MIDI
+# Master's repository (the owner's decision: Wavelyne takes them *by tag,
+# always*, and never copies them; the roadmap's TASK-301 (b), TASK-312). Each is
+# pinned to an annotated tag, and `Cargo.lock` records that tag's commit, so it
+# is not a moving target. No other git source is allowed. ⚠ The list had been
+# empty while `freally-extract` came in on 2026-10-25, so `cargo deny` (run only
+# with `--slow`) was red and nobody saw it.
+allow-git = ["https://github.com/MikesRuthless12/freally-midi-master"]
+# ⛔ **"By tag, always", enforced rather than promised.** A git dependency named
+# by branch, or by nothing, fails; `tag` admits a tag or a `rev`, the stricter
+# pin.
+required-git-spec = "tag"

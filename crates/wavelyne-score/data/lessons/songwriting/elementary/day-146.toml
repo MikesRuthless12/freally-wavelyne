@@ -1,0 +1,42 @@
+day = 146
+title = "Verse two turns it over"
+minutes = 30
+gate = "hh-verse-two"
+
+[[step]]
+kind = "make"
+id = "hh-unknowns"
+tool = "notebook"
+minutes = 4
+text = "Six things the listener doesn't know yet after verse 1."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+In hip-hop the second verse often turns the picture over: the other side of the story, the cost of what verse 1 was proud of, the same street ten years on. After it, the hook — the same words — means something new.
+
+The rhymes can grow too. A **multisyllabic rhyme** rhymes more than one syllable in a row: *open door* with *broken floor*, where two vowel sounds match one after the other. The **multis** target counts them.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-verse-two"
+tool = "flow"
+minutes = 12
+text = "Tap and write verse 2: sixteen bars that turn verse 1 over, using something from your list, with at least two multisyllabic rhymes."
+targets = ["multis:2", "syllables:4:14", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+The swap test works here too. Read verse 2 before verse 1. If nothing breaks, verse 2 hasn't turned anything over yet; if it only makes sense after verse 1, the song is moving.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-turn"
+tool = "notebook"
+minutes = 3
+text = "One line: what verse 2 turns over. Then save a named version called *verse 2*."
+targets = ["items:1"]

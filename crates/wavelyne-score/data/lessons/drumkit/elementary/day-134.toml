@@ -1,0 +1,132 @@
+day = 134
+title = "Jazz: a phrase under the ride"
+minutes = 30
+gate = "jazz-phrase"
+
+[[step]]
+kind = "review"
+item = "day-132/bossa-groove"
+text = "Warm up: bossa nova."
+
+[[step]]
+kind = "read"
+text = """
+In **jazz** the ride cymbal carries the time: the swing pattern you know, “ding, ding-a ding, ding-a”. The hi-hat foot closes on two and four, and the kick is feathered on all four beats, felt more than heard, like a bass player's shadow.
+
+Those three together are the time. Get them steady and relaxed before anything else; today they carry a whole **jazz phrase**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jazz-time"
+view = "side"
+text = "The ride's swing pattern, the hi-hat foot on two and four, the feathered kick."
+
+[[step]]
+kind = "timed"
+exercise = "jazz-time"
+text = "In time, the click on two and four. The kick barely there."
+
+[[step]]
+kind = "read"
+text = """
+Over the time, the left hand comps: short comments on the snare, most often on a “let”, the last triplet of a beat, answering the music rather than repeating a pattern. Today's four bars each have their own figure; one day you'll make your own up as you go.
+
+Keep the comps light. They are conversation, not backbeats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jazz-comp"
+view = "front"
+text = "Four bars of time, the snare comping on the “let”s."
+
+[[step]]
+kind = "try"
+exercise = "jazz-comp"
+text = "In Wait mode, so the comps find their places against the ride."
+
+[[step]]
+kind = "timed"
+exercise = "jazz-comp"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and let your hands hang loose."
+
+[[step]]
+kind = "read"
+text = """
+A **jazz fill** is short: in bar eight the ride stops after beat two, and two beats of triplets go from the snare to the high tom and the floor tom, landing on the crash with the kick. The phrase is eight bars: the four comping figures, three of them again, and the fill in bar eight.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jazz-phrase"
+view = "top"
+text = "Eight bars of time and comping, the triplet fill, the crash."
+
+[[step]]
+kind = "timed"
+exercise = "jazz-phrase"
+text = "The click on two and four, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "jazz-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+The ride, the foot, the feathered kick and a left hand that talks. Tomorrow, a style built on drum machines, played on a real kit: trap.
+"""
+
+[[exercise]]
+id = "jazz-time"
+tempo = 112
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 96, to = 112, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+ride     = "x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x"
+kick     = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.."
+pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.."
+
+[[exercise]]
+id = "jazz-comp"
+tempo = 112
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 96, to = 112, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+ride     = "x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x"
+snare    = "... ..x ... ... | ... ... ..x ..x | ..x ... ... ... | ... ..x ... ..x"
+kick     = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.."
+pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.."
+
+[[exercise]]
+id = "jazz-phrase"
+tempo = 112
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 96, to = 112, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+crash    = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ..."
+ride     = "x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x x.. x.x | x.. x.x ... ... | ... ... ... ..."
+tom1     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... x.. | ... ... ... ..."
+tom3     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... .xx | ... ... ... ..."
+snare    = "... ..x ... ... | ... ... ..x ..x | ..x ... ... ... | ... ..x ... ..x | ... ..x ... ... | ... ... ..x ..x | ..x ... ... ... | ... ... xxx ... | ... ... ... ..."
+kick     = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. ... ... | x.. ... ... ..."
+pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... ... ... ..."
+sticking = "-------  --------  -------  --------  -------  --------  -------  --- RLR LRL  -"

@@ -1,0 +1,46 @@
+day = 88
+title = "A style new to you"
+minutes = 30
+gate = "new-style-mix"
+
+[[step]]
+kind = "read"
+text = """
+Sooner or later every mixer is handed a style they have never mixed. The way in is the one this course has taught: listen first, to the loop and to a reference, and describe what you hear before deciding anything.
+
+Today's loop is afrobeats. Before you touch a fader, play a reference and ask the checklist's questions. What leads? Where does the low end sit, and how do the drums' rhythms and the bass share it? How wide, how bright, how deep? Then mix to what you heard, not to what you would do in a style you know.
+"""
+
+[[step]]
+kind = "make"
+id = "new-reference"
+tool = "notebook"
+text = "Play an afrobeats reference and write the five checklist items for it: balance, low end, width, brightness, depth."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "new-style-mix"
+tool = "mixer"
+text = "Mix the loop to what your reference notes describe, the Master at 0 dB and peaks at −6 dBFS or under, the bass centred."
+start = { style = "afrobeats", seed = 88, bars = 8 }
+targets = ["peak-db:-6", "pan:bass:centre", "lead:melody:1"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "new-reference-print"
+tool = "mixer"
+text = "Bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under, and compare with your reference at matched loudness."
+start = { style = "afrobeats", seed = 88, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "mix-notes"
+tool = "notebook"
+text = "Mix notes, as if handing the mix on: what leads, how the low end is shared, and the two prints' numbers."
+targets = ["items:3"]

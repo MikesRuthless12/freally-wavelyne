@@ -1,0 +1,69 @@
+day = 929
+title = "Study in B: the second half"
+minutes = 25
+gate = "stu-929"
+
+[[step]]
+kind = "review"
+item = "day-928/c3-928"
+text = "Warm up: C major a third apart."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 12 travel: E major, D sharp minor, C sharp minor to F sharp 7, and home to B. Each bar is one chord broken, so name the chord before you play the bar.
+
+Bar 12 runs up to a long B: let it ring for its full two beats. Then G sharp minor, hands together for the first time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "stu-r-929"
+text = "Right hand, bars 9–12."
+
+[[step]]
+kind = "try"
+exercise = "stu-929"
+text = "Hands together."
+
+[[step]]
+kind = "timed"
+exercise = "stu-929"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "gsm-929"
+text = "G sharp harmonic minor, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "gsm-929"
+text = "In time from ♩ = 66."
+
+[[exercise]]
+id = "stu-r-929"
+tempo = 72
+meter = [4, 4]
+right = "B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2, B4 e 1, E5 e 2 | A#4 e 1, D#5 e 2, F#5 e 3, A#5 e 5, F#5 e 3, D#5 e 2, A#4 e 1, D#5 e 2 | G#4 e 1, C#5 e 2, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, A#5 e 4, B5 h 5"
+check = { window = 70 }
+
+[[exercise]]
+id = "stu-929"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 66, to = 78, step = 4 }
+right = "B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2, B4 e 1, E5 e 2 | A#4 e 1, D#5 e 2, F#5 e 3, A#5 e 5, F#5 e 3, D#5 e 2, A#4 e 1, D#5 e 2 | G#4 e 1, C#5 e 2, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, A#5 e 4, B5 h 5"
+left = "E2 h, B2 h | D#3 h, A#2 h | C#3 h, F#2 h | B2 h, B1+B2 h 5+1"
+check = { window = 70 }
+
+[[exercise]]
+id = "gsm-929"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "G#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

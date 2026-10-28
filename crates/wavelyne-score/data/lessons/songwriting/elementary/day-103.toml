@@ -1,0 +1,45 @@
+day = 103
+title = "Evening out the voice"
+minutes = 30
+gate = "comp"
+
+[[step]]
+kind = "read"
+text = """
+A melody's loudest notes and its quietest can be far apart, and in a mix the quiet ones get lost — often the words that matter. A **compressor** narrows that gap: when the part gets louder than its **threshold**, it's turned down by the **ratio** (2:1 is gentle, 4:1 firmer). **Attack** is how quickly it reacts, **release** how quickly it lets go, and **make-up** gain brings the whole part back up afterwards.
+
+For a demo melody, gentle is plenty: a low ratio, a medium attack so the start of each note still speaks, and just enough make-up to restore its level. The aim is a voice that stays at one distance from the listener.
+"""
+
+[[step]]
+kind = "make"
+id = "comp"
+tool = "mixer"
+text = "Switch on the Melody's compressor. Start at a 2:1 ratio and lower the threshold until the loudest notes are gently held, then use make-up to restore its level."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["comp:melody", "lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet for your ears."
+
+[[step]]
+kind = "read"
+text = "Switch the compressor off and on while the loop plays. If the Melody sounds squashed or lifeless with it on, raise the threshold or lower the ratio; compression for a demo should be felt more than heard."
+
+[[step]]
+kind = "make"
+id = "comp-ab"
+tool = "mixer"
+text = "Compare the Melody with the compressor off and on, and back it off if it sounds squashed."
+minutes = 4
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["comp:melody"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: your threshold, ratio, attack, release and make-up."
+targets = ["items:1"]

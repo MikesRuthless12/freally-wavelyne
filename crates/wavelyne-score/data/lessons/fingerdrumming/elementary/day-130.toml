@@ -1,0 +1,94 @@
+day = 130
+title = "Variations: the open hat and the ride"
+minutes = 25
+gate = "hat-ride-phrase"
+
+[[step]]
+kind = "read"
+text = """
+The other easy variation is in the cymbals. Open the hat on a single “and” and the groove takes a breath. Move the hand to the **ride** and the whole groove changes colour while the drums stay put.
+
+First the open hat: three bars of closed hats, then a fourth bar with the hat opened on the “and” of four, a little splash into the next bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-hat-bar"
+view = "top"
+text = "Two four-bar phrases: the hat opens at the end of each."
+
+[[step]]
+kind = "timed"
+exercise = "open-hat-bar"
+text = "The click on one. The open hat exactly on the “and” of four."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap. Roll your wrists slowly, both ways."
+
+[[step]]
+kind = "read"
+text = """
+Now the ride. The phrase is eight bars: four on the closed hats, the hat opening in bar four, then a crash on bar five and four bars on the ride, with the big fill in bar eight.
+
+Find the ride's pad on the stage before you start.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-ride-phrase"
+view = "top"
+text = "Eight bars: four on the hats, four on the ride, and the landing."
+
+[[step]]
+kind = "timed"
+exercise = "hat-ride-phrase"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "hat-ride-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+The same kick and snare, different cymbals, and the music feels as if it's moved somewhere new. Tomorrow, sixteen bars.
+"""
+
+[[exercise]]
+id = "open-hat-bar"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat     = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x..."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "hat-ride-phrase"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

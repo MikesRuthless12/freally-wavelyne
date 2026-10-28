@@ -1,0 +1,72 @@
+day = 56
+title = "Review: fills and phrases"
+minutes = 25
+review = true
+gate = "review-phrase"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was all about fills: a beat of sixteenths on the snare, two beats moving onto the toms, a whole bar down the toms, fills with space, and then the eight-bar phrase with a small fill and a big one. Today each comes back, plus one item from further back, then an eight-bar phrase with ghost notes in the groove.
+"""
+
+[[step]]
+kind = "review"
+item = "day-051/fill-on-four"
+text = "The one-beat fill on the snare."
+
+[[step]]
+kind = "review"
+item = "day-052/two-beat-fill"
+text = "Two beats: the snare, then the toms."
+
+[[step]]
+kind = "review"
+item = "day-053/four-bar-phrase"
+text = "Three bars of groove and a bar-long fill."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-054/spaced-fill"
+text = "A fill with space in it."
+
+[[step]]
+kind = "review"
+item = "day-055/eight-bar-fills"
+text = "Eight bars, two fills."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is an eight-bar phrase. The groove has accented backbeats and a ghost note on the "a" of 2, so all three heights are back. Bar 4 ends with the two-beat fill, from the snare onto the toms; bar 8 is the bar-long fill, down all four drums; and the phrase lands on the crash.
+
+The fills are played at plain height, and the click is on beat one only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-phrase"
+text = "Follow the sheet and count the bar numbers along with it."
+
+[[step]]
+kind = "perform"
+exercise = "review-phrase"
+text = "One take, all eight bars and the landing."
+
+[[exercise]]
+id = "review-phrase"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... X..g .... X... | .... X..g .... X... | .... X..g .... X... | .... X..g xxxx .... | .... X..g .... X... | .... X..g .... X... | .... X..g .... X... | xxxx .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 R2 L2 R2 L2 - - - -  L1- R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 100, accents = "written" }

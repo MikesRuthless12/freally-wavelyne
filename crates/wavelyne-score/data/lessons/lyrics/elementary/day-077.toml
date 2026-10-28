@@ -1,0 +1,39 @@
+day = 77
+title = "Review: Lyric eight"
+minutes = 35
+review = true
+gate = "lyric-eight"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric eight is finished today: a verse–chorus song with a bridge, made of things you can see, hear and touch. Play it from the top once before you change anything.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-eight"
+tool = "lyrics"
+start = { style = "rock", seed = 71, song = true }
+text = "Put Lyric eight together: Verse, Hook, Verse, Hook, Bridge, Hook, the Hook's words under every Hook. If an Intro or Outro changes how the check reads the form and the shape is the one you mean, mark it intended."
+targets = ["form:verse-chorus-bridge", "title:hook", "fits", "stress:85", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Questions for you to answer, in craft terms. Is there a verse line that tells a feeling instead of showing it? Does the camera move between the verses? Does the central image carry from the first verse to the bridge? Is there a verb that could act harder?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric eight, draft*. Make one rewrite, at the place your answers pointed to."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Lyric eight*. One line: what the rewrite changed, and why."
+targets = ["words:12"]

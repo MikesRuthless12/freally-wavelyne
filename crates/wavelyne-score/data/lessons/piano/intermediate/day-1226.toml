@@ -1,0 +1,82 @@
+day = 1226
+title = "Arpeggios at speed"
+minutes = 30
+gate = "arp-eb"
+
+[[step]]
+kind = "review"
+item = "day-1225/ll-mem"
+text = "Last Light."
+
+[[step]]
+kind = "read"
+text = """
+Arpeggios cover the keyboard quickly, so the thumb has farther to travel under the hand. At speed, don't wait for the thumb's turn: start moving it under as soon as the previous note is played, and let the wrist stay level as the arm carries the hand along.
+
+The sevenths come too: the dominant seventh on E flat (the V7 of A flat) and the diminished seventh on C sharp, both four notes to the octave.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "arp-eb"
+text = "The E flat major arpeggio, hands together, from ♩ = 92."
+
+[[step]]
+kind = "timed"
+exercise = "arp-cm"
+text = "The C minor arpeggio, from ♩ = 92."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "eb7-arp"
+text = "The dominant seventh on E flat, hands together, from ♩ = 84."
+
+[[step]]
+kind = "timed"
+exercise = "csdim7"
+text = "The diminished seventh on C sharp, from ♩ = 84."
+
+[[step]]
+kind = "perform"
+exercise = "card25"
+text = "D minor: the melodic minor's B natural and C sharp going up, the B flat elsewhere."
+
+[[exercise]]
+id = "arp-eb"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arp-cm"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "C", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "eb7-arp"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "csdim7"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "C#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "card25"
+tempo = 63
+meter = [4, 4]
+right = "D5 q, E5 q, F5 q, D5 q | A4 q, B4 q, C#5 q, D5 q | Bb4 q, G4 q, D5 q, Bb4 q | A4 q, C#5 q, E5 q, G5 q | F5 h, E5 q, D5 q | D5 q, Bb4 q, F4 q, Bb4 q | G4 q, Bb4 q, A4 q, C#5 q | A4+D5 w"
+left = "D3+A3 w | A2+E3 w | G2+D3 w | A2+G3 w | D3+A3 w | Bb2+F3 w | G2+D3 h, A2+E3 h | D2+A2 w"
+check = { window = 90 }

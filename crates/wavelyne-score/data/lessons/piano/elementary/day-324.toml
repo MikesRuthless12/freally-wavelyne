@@ -1,0 +1,39 @@
+day = 324
+title = "Ornaments: the turn"
+minutes = 25
+gate = "turn"
+
+[[step]]
+kind = "review"
+item = "day-323/mordent"
+text = "Warm up: mordents."
+
+[[step]]
+kind = "read"
+text = "The **turn** (a sideways S, ∽) circles the note: the note above, the note, the note below, the note. On D: E–D–C♯–D. It's smooth and rounded — think of it as a small curl, not four separate notes."
+
+[[step]]
+kind = "watch"
+exercise = "turn"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "turn"
+text = "Turns on a slow line."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "turn"
+text = "In time: round and even."
+
+[[exercise]]
+id = "turn"
+tempo = 60
+meter = [4, 4]
+right = "E5 s 4, D5 s 3, C#5 s 2, D5 s 3, B4 h 1, r q | F#5 s 5, E5 s 4, D5 s 3, E5 s 4, C#5 h 2, r q | D5 w 3"
+check = { window = 60 }

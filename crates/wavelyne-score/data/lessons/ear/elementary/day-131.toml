@@ -1,0 +1,49 @@
+day = 131
+title = "Octave-wide minor tunes"
+minutes = 25
+gate = "tune-octave-am"
+
+[[step]]
+kind = "review"
+item = "day-130/prog-long-minor"
+text = "Warm up: long minor progressions."
+
+[[step]]
+kind = "read"
+text = """
+Minor tunes across a whole octave, from home A up to the A above. With the raised seventh, G sharp, sitting just below the top A, a tune that climbs high often strains upwards at the very end of its climb.
+
+Big leaps will come, and in minor some of them have colours you know well: the minor third from home, the minor sixth's bittersweet stretch, the tense step and a half from F to G sharp.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-octave-am"
+memory = true
+text = "Listen to a few octave-wide minor tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-octave-am"
+text = "Play each tune back from home A. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and listen to the room for a few seconds."
+
+[[step]]
+kind = "ask"
+exercise = "int-together-wide-c"
+text = "Any interval together, high or low."
+
+[[exercise]]
+id = "tune-octave-am"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1311, count = 5, bars = 2, span = 8, lengths = ["q", "e", "h"], key = "Am" }
+
+[[exercise]]
+id = "int-together-wide-c"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1312, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "together", range = ["C3", "C6"] }

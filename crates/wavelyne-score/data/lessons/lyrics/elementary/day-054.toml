@@ -1,0 +1,40 @@
+day = 54
+title = "The senses, closer up"
+minutes = 25
+gate = "destination"
+
+[[step]]
+kind = "read"
+text = """
+Object writing has a bigger cousin: **destination writing**. Instead of an object you choose a place, put someone in it, and fix a time — then write through the senses as before. A *where*, a *who* and a *when* give the senses something to happen to.
+
+Reach further into the body's own senses today: the temperature on your skin, your balance, hunger, your heartbeat, the tiredness behind your eyes. A listener feels these rather than sees them, and they pull a lyric close.
+"""
+
+[[step]]
+kind = "make"
+id = "destination"
+tool = "notebook"
+minutes = 10
+text = "Destination writing: a beach in winter, with someone there, at a time of day you choose. Ten minutes, every sense, the body's own especially."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "make"
+id = "sense-map"
+tool = "notebook"
+text = "Read it back and copy the strongest line for each of the seven senses, one to a line."
+targets = ["items:7"]
+
+[[step]]
+kind = "read"
+text = """
+Many lyrics move between the close-up and the wide view: a few lines of sense detail, then one plain line that says what it means. The detail makes the statement believable; the statement tells the listener why they were looking.
+"""
+
+[[step]]
+kind = "make"
+id = "zoom"
+tool = "notebook"
+text = "Three close-up lines from your sense map, then one wide line that says what the scene feels like."
+targets = ["items:4"]

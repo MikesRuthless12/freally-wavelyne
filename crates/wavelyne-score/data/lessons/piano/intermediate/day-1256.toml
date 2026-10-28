@@ -1,0 +1,86 @@
+day = 1256
+title = "Technique without the guides"
+minutes = 30
+gate = "t-gm6"
+
+[[step]]
+kind = "review"
+item = "day-1255/lamp-one"
+text = "Night Window."
+
+[[step]]
+kind = "read"
+text = """
+At the checkpoint you will be told the key and the kind of scale, and nothing more. So today the sheet and the key guides are hidden: you must know where each scale starts, which finger begins, and where the thumbs cross.
+
+If one won't come, say its fingering aloud, slowly, before you try again.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "t-csm"
+memory = true
+text = "C sharp harmonic minor, hands together, without the guides."
+
+[[step]]
+kind = "timed"
+exercise = "t-e3"
+memory = true
+text = "E major a third apart, without the guides."
+
+[[step]]
+kind = "timed"
+exercise = "t-gm6"
+memory = true
+text = "G harmonic minor a sixth apart, without the guides."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t-arp"
+memory = true
+text = "The A flat arpeggio, without the guides."
+
+[[step]]
+kind = "timed"
+exercise = "t-d7"
+memory = true
+text = "The dominant seventh on D, without the guides."
+
+[[exercise]]
+id = "t-csm"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-e3"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-gm6"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-arp"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "Ab", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-d7"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }

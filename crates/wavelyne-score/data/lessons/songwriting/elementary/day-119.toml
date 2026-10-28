@@ -1,0 +1,54 @@
+day = 119
+title = "Review: four new songs"
+minutes = 30
+review = true
+gate = "playlist"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Since the Beginner checkpoint you've written four songs, each from a different way in: song 5 from a title, song 6 from a story, song 7 from its chords, song 8 in a week. Today you play all four from their latest versions, one after another, and Check each.
+"""
+
+[[step]]
+kind = "make"
+id = "p5"
+tool = "lyrics"
+text = "Song 5: play it through and Check it."
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["form:verse-chorus-bridge", "title:last"]
+
+[[step]]
+kind = "make"
+id = "p6"
+tool = "lyrics"
+text = "Song 6: play it through and Check it."
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["form:verse-chorus", "grade:refrain"]
+
+[[step]]
+kind = "break"
+text = "Halfway: stand up, stretch, rest your ears."
+
+[[step]]
+kind = "make"
+id = "p7"
+tool = "lyrics"
+text = "Song 7: play it through and Check it."
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["form:verse-chorus-bridge", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "p8"
+tool = "lyrics"
+text = "Song 8: play it through and Check it."
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["form:verse-chorus-bridge", "grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "playlist"
+tool = "notebook"
+text = "A line per song: the moment in it you'd point a listener to first."
+targets = ["items:4"]

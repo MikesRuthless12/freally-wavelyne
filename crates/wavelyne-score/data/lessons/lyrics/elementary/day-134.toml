@@ -1,0 +1,50 @@
+day = 134
+title = "A song that spans years"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: an old school report. The teacher's handwriting, the grades, the comment that still stings or still makes you smile, the envelope it came home in."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric fifteen covers years. Each Verse is one moment in a life, and the gaps between the Verses are the years nobody sings about. The listener fills them in, which is why so few words can hold so much time.
+
+Three moments are enough: one long ago, one now, one still to come (or one that never happened). The Hook is the thing that stays true across all three, so it lives in the present tense: not *I loved*, not *I will*, but *I do*, *it is*, *we are*.
+
+You have shifted tense on purpose before, a past-tense Verse into a present-tense Hook. This song is built out of those shifts.
+"""
+
+[[step]]
+kind = "make"
+id = "three-moments"
+tool = "notebook"
+minutes = 5
+text = "Three moments from one life, years apart, one to a line: the age, the place, and the one thing in the speaker's hands."
+targets = ["timer", "items:3"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+minutes = 12
+start = { style = "rock", seed = 134, song = true }
+text = "Start a new song from today's example and make the first Verse eight bars. Write the first moment in the past tense: four lines, two bars each, in the first person."
+targets = ["lines:verse:4", "pov:verse:first", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Find something in the room older than you are, and something newer than this year."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric fifteen, verse 1*. One line: how old the speaker is in verse 1, and how a listener would know."
+targets = ["words:12"]

@@ -1,0 +1,64 @@
+day = 478
+title = "Tiptoe Serenade: the hands swap"
+minutes = 25
+gate = "ts-b"
+
+[[step]]
+kind = "review"
+item = "day-477/ts-a"
+text = "Warm up: Tiptoe Serenade, the first half."
+
+[[step]]
+kind = "read"
+text = """
+In the second half the tune moves down to the left hand — the same melody, an octave lower — and the right hand takes over the tiptoeing, with short chords on the second and fourth beats.
+
+So the touches swap too: now the left hand is legato and the right hand staccato. The off-beat chords are the tricky part: count the rests on beats one and three, so the chords land exactly between the left hand's notes.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ts-b-lh"
+text = "The tune in the left hand, legato."
+
+[[step]]
+kind = "try"
+exercise = "ts-b-rh"
+text = "The right hand's off-beat chords, staccato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "ts-b"
+text = "Both hands, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "ts-b"
+text = "In time, up the ladder: the tune smooth below, the chords light above."
+
+[[exercise]]
+id = "ts-b-lh"
+tempo = 72
+meter = [4, 4]
+left = "A3 h 3, G3 q 4, F3 q 5 | G3 q 4, A3 q 3, Bb3 h 2 | A3 q 3, C4 q 1, A3 q 3, F3 q 5 | G3 w 4 | A3 h 3, Bb3 q 2, C4 q 1 | Bb3 h 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, G3 q 4 | F3 w 5"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "ts-b-rh"
+tempo = 72
+meter = [4, 4]
+right = "r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+C5 q 1+2+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, G4+Bb4+D5 q 1+3+5, r q, G4+Bb4+D5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r h"
+check = { window = 70, touch = "staccato", spread = 50 }
+
+[[exercise]]
+id = "ts-b"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 66, to = 88, step = 6 }
+right = "r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+C5 q 1+2+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, G4+Bb4+D5 q 1+3+5, r q, G4+Bb4+D5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r h"
+left = "A3 h 3, G3 q 4, F3 q 5 | G3 q 4, A3 q 3, Bb3 h 2 | A3 q 3, C4 q 1, A3 q 3, F3 q 5 | G3 w 4 | A3 h 3, Bb3 q 2, C4 q 1 | Bb3 h 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, G3 q 4 | F3 w 5"
+check = { window = 70, touch = { right = "staccato", left = "legato" } }

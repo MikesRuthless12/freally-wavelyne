@@ -1,0 +1,106 @@
+day = 26
+title = "Two-bar echoes"
+minutes = 25
+gate = "four-four-echo"
+
+[[step]]
+kind = "review"
+item = "day-025/eight-bar-reading"
+text = "Warm up: yesterday's eight bars, eyes a beat ahead."
+
+[[step]]
+kind = "read"
+text = """
+Today's calls are two bars long, in four, with eighths and rests. Two bars is more than you can hold note by note, so listen in shapes instead: "a busy start, then a long note", or "a rest, then a quick pair".
+
+Count quietly under the call, and say its shape back to yourself in words before you play: "one, two-and, three, (four)".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-four-a"
+memory = true
+text = "Listen: two bars. Where do the eighths fall?"
+
+[[step]]
+kind = "timed"
+exercise = "echo-four-a"
+memory = true
+text = "Play both bars back after the count-in."
+
+[[step]]
+kind = "watch"
+exercise = "echo-four-b"
+memory = true
+text = "A busy bar, then a long one. Count how long the last note lasts."
+
+[[step]]
+kind = "timed"
+exercise = "echo-four-b"
+memory = true
+text = "Play it back, holding the last note to the end of the bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch and take a sip of water if you have some."
+
+[[step]]
+kind = "watch"
+exercise = "echo-four-c"
+memory = true
+text = "This one starts with a silence. Listen for when the first note comes."
+
+[[step]]
+kind = "timed"
+exercise = "echo-four-c"
+memory = true
+text = "Play it back, the first eighth exactly on beat two."
+
+[[step]]
+kind = "watch"
+exercise = "four-four-echo"
+memory = true
+text = "The last call: eighths, a rest, and a run."
+
+[[step]]
+kind = "timed"
+exercise = "four-four-echo"
+memory = true
+text = "Answer it in time, from memory."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Make up two-bar calls of your own on Middle C and play each one twice, as call and answer. Keep counting; nothing is checked."
+
+[[exercise]]
+id = "echo-four-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e h | q q h" }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo-four-b"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e q q | w" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "echo-four-c"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "rq e e q q | h h" }
+check = { window = 120 }
+
+[[exercise]]
+id = "four-four-echo"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q rq | e e e e h" }
+check = { window = 120 }

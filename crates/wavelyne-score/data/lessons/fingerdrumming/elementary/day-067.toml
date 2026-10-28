@@ -1,0 +1,79 @@
+day = 67
+title = "Just the count-in"
+minutes = 25
+gate = "count-in-phrase"
+
+[[step]]
+kind = "review"
+item = "day-065/phrases-bar-two"
+text = "Warm up: two four-bar phrases with the click every other bar."
+
+[[step]]
+kind = "read"
+text = """
+The click's next stage: it counts you in, then stops. From your first hit on, the only beat is the one you carry. The app still measures every hit against the tempo you were counted in at, so any drift shows in the take's summary.
+
+On the pads you have one big advantage: your own kick and snare are a click. Listen to the backbeat you're playing, and keep the count going under your breath on every beat of every bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "count-in-rock"
+text = "Four bars of the sixteenth-note rock beat. The click counts one bar in, then falls silent."
+
+[[step]]
+kind = "timed"
+exercise = "count-in-rock"
+text = "Alone after the count-in. Count every beat out loud, and listen to your own snare on 2 and 4."
+
+[[step]]
+kind = "read"
+text = """
+Grooves are the easy test, because something lands on almost every beat. Fills and rests are harder: a fill tempts you to rush toward the crash, and a gap tempts you to come in early. Both are just the beat moving without you noticing.
+
+The gate adds ghost notes to the groove and ends the phrase with the bar-long fill. Keep counting through the fill, then land.
+"""
+
+[[step]]
+kind = "break"
+text = "Close your eyes and count four bars in your head, slowly, tapping each 1 on your knee."
+
+[[step]]
+kind = "watch"
+exercise = "count-in-phrase"
+text = "The four-bar phrase with ghost notes and a fill, after the count-in only."
+
+[[step]]
+kind = "timed"
+exercise = "count-in-phrase"
+text = "A little faster each time you pass, with only your own count to keep you steady."
+
+[[step]]
+kind = "perform"
+exercise = "count-in-phrase"
+text = "One take, start to finish. The count is the click now."
+
+[[step]]
+kind = "read"
+text = """
+That's the count-in only: the beat now lives in your hands. Tomorrow the phrase gets loud and soft halves, still without the click.
+"""
+
+[[exercise]]
+id = "count-in-rock"
+tempo = 84
+meter = [4, 4]
+click = "first"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 L1R2 R3" }
+check = { window = 80 }
+
+[[exercise]]
+id = "count-in-phrase"
+tempo = 88
+meter = [4, 4]
+click = "first"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... X..g .... X... | .... Xg.. .g.. X... | .... X..g .... X..g | xxxx .... .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 80, accents = "written" }

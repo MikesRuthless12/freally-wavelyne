@@ -1,0 +1,79 @@
+day = 74
+title = "An E minor riff in the open position"
+minutes = 25
+gate = "e-pent-riff"
+
+[[step]]
+kind = "review"
+item = "day-073/fill-groove"
+text = "Warm up: groove and fills in A minor."
+
+[[step]]
+kind = "read"
+text = """
+The minor pentatonic in **E** lies around the open strings, and it's where a great many heavy riffs live: the open E is the lowest, biggest note on the bass. Its notes: **E, G, A, B, D**, then E and G again.
+
+On the neck: the open E and G at fret 3; the open A and B at fret 2; the open D and E at fret 2; the open G. Use the middle finger for fret 2 and the little finger for fret 3, as in the first position.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-pent-open"
+view = "side"
+text = "E minor pentatonic in the open position, up and down."
+
+[[step]]
+kind = "timed"
+exercise = "e-pent-open"
+text = "In time. Mute the open strings as soon as you leave them."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your plucking hand."
+
+[[step]]
+kind = "read"
+text = """
+The riff: the open E is home, and every bar comes back to it. The fourth bar adds one extra note between A and B: **B♭**, the A string's fret 1, a **blue note**, the sound that makes a pentatonic line sound like the blues. Play it with weight, and keep the open strings from ringing into each other.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-pent-riff"
+view = "front"
+text = "The E minor riff, eight bars."
+
+[[step]]
+kind = "timed"
+exercise = "e-pent-riff"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-pent-riff"
+text = "One take, heavy and clean."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 74: the open-position pentatonic and the blue note. Tomorrow, the mid-section **checkpoint**.
+"""
+
+[[exercise]]
+id = "e-pent-open"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 q, 4:3 q 4, 3:0 q, 3:2 q 2 | 2:0 q, 2:2 q 2, 1:0 q, 1:2 q 2 | 1:2 q 2, 1:0 q, 2:2 q 2, 2:0 q | 3:2 q 2, 3:0 q, 4:3 q 4, 4:0 q | 4:0 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "e-pent-riff"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 84, to = 116, step = 4 }
+bass = "4:0 e, 4:0 e, 4:3 e, 4:0 e, 3:0 e, 4:0 e, 3:2 e, 3:0 e | 4:0 e, 4:0 e, 4:3 e, 4:0 e, 2:0 e, 3:2 e, 3:0 e, 4:3 e | 3:0 e, 3:0 e, 2:0 e, 3:0 e, 2:2 e, 2:0 e, 3:2 e, 3:0 e | 4:0 e, 4:0 e, 4:3 e, 4:0 e, 3:0 e, 3:1 e, 3:2 q | 4:0 e, 4:0 e, 4:3 e, 4:0 e, 3:0 e, 4:0 e, 3:2 e, 3:0 e | 4:0 e, 4:0 e, 4:3 e, 4:0 e, 2:0 e, 3:2 e, 3:0 e, 4:3 e | 3:0 e, 3:0 e, 2:0 e, 3:0 e, 2:2 e, 2:0 e, 3:2 e, 3:0 e | 4:0 e, 4:0 e, 4:3 e, 4:0 e, 3:0 e, 3:1 e, 3:2 q | 4:0 w"
+check = { window = 100 }

@@ -1,0 +1,84 @@
+day = 97
+title = "Triplet hats and the shuffle"
+minutes = 25
+gate = "shuffle-four"
+
+[[step]]
+kind = "review"
+item = "day-096/double-paradiddle"
+text = "Warm up: double paradiddles."
+
+[[step]]
+kind = "read"
+text = """
+Triplets on the hats make a groove that rolls instead of marching. The right hand plays every triplet on the closed hat, the left plays the snare on two and four, and a thumb plays the kick on one and three.
+
+Keep the right hand light: three hits a beat from one finger is a lot. Small movements, close to the pad.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-hats"
+view = "top"
+text = "Triplet hats over the backbeat."
+
+[[step]]
+kind = "try"
+exercise = "triplet-hats"
+text = "In Wait mode, the hat and the snare together on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-hats"
+text = "In time, rolling along."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let them hang loose for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Leave out the middle hit of every triplet and you have the **shuffle**: long, short, long, short. You've felt it before as swing. Here it's written in triplets, so the grid shows exactly where each hit goes.
+
+The second and fourth bars add a kick on the last triplet of beat two, which gives the shuffle its push.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-four"
+text = "Four bars of the shuffle."
+
+[[step]]
+kind = "try"
+exercise = "shuffle-four"
+text = "In Wait mode, finding the push in bars two and four."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-four"
+text = "Faster as you pass. Long, short, long, short."
+
+[[step]]
+kind = "perform"
+exercise = "shuffle-four"
+text = "One take, rolling all the way."
+
+[[exercise]]
+id = "triplet-hats"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 12, kick = "x.. ... x.. ... | x.. ... x.. ...", snare = "... x.. ... x.. | ... x.. ... x..", hat = "xxx xxx xxx xxx | xxx xxx xxx xxx", sticking = "-RRR LRRR -RRR LRRR -RRR LRRR -RRR LRRR" }
+check = { window = 80 }
+
+[[exercise]]
+id = "shuffle-four"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 12, kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x", sticking = "-RR LRR -RR LRR -RR LR-R -RR LRR -RR LRR -RR LRR -RR LR-R -RR LRR" }
+check = { window = 80 }

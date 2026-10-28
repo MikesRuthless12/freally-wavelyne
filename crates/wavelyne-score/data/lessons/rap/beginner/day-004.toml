@@ -1,0 +1,65 @@
+day = 4
+title = "Tap it in"
+minutes = 25
+gate = "tapped-four"
+
+[[step]]
+kind = "review"
+item = "day-003/grid-line"
+text = "Warm up: *COUNT it OFF and TAKE it to the TOP*, stresses on the beats."
+
+[[step]]
+kind = "read"
+text = """
+Today is about the take itself: tapping a flow into the Melody row so the grid can read it.
+
+Say the bar quietly a few times with the beat before you record. Then tap with one finger on one key, short and light, one tap for each syllable. The grid listens to when each tap starts, not how long you hold it, so there is no need to press hard or hold on.
+
+If the counter says a bar is *long by 1* when you are sure you tapped every syllable, the dictionary may be hearing a word differently from you. Type dashes to show your own syllables: *ev-ry* if you say two, *ev-er-y* if you say three. And when a take slips, simply record another.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tap-four"
+text = "Four bars tapped: *Late at night, the corner shop / hums a tune behind the till / milk and bread and a paper for Dad / and a light above the door*."
+
+[[step]]
+kind = "try"
+exercise = "tap-four"
+text = "Tap it at your own pace, saying the words; the third bar is the busy one."
+
+[[step]]
+kind = "timed"
+exercise = "tap-four"
+text = "Now in time with the click on two and four."
+
+[[step]]
+kind = "make"
+id = "tapped-four"
+tool = "flow"
+text = "Clear the verse and write four bars about a shop, a stop or a street you pass every day, eight to twelve syllables each. Tap them in, recording again until every bar fits."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "syllables:8:12", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk round the room once, counting your steps in fours."
+
+[[step]]
+kind = "read"
+text = """
+Look at the pocket readout. It is the average distance between your taps and the grid. A first take often sits at 40 or 50 milliseconds; a settled one gets closer as the words stop being new in your mouth. Knowing the words by heart helps more than anything else.
+"""
+
+[[step]]
+kind = "make"
+id = "second-take"
+tool = "flow"
+text = "Say your four bars through three times without tapping, then record a fresh take and see whether the pocket number shrinks."
+targets = ["fits", "pocket:40"]
+
+[[exercise]]
+id = "tap-four"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e e e q | e e e e e e q | s s s s e e e e q | e e e e e e q" }

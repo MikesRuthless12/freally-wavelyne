@@ -1,0 +1,91 @@
+day = 62
+title = "A one-beat triplet fill"
+minutes = 25
+gate = "triplet-fill-one"
+
+[[step]]
+kind = "review"
+item = "day-061/shuffle-swing"
+text = "Warm up: shuffle and swing, switching every two bars."
+
+[[step]]
+kind = "read"
+text = """
+You've played triplet fills after a bar of straight eighths. In a **shuffle** they're at home: the fill is made of the same three-to-a-beat as the groove, while a straight sixteenth fill in a shuffle sounds like it fell in from another song.
+
+The smallest is a **one-beat fill**: on beat four the hats stop, and the snare plays the whole triplet, hand to hand, **R L R**. Then the crash and the kick land together on the next 1.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The right hand leads the fill, so its last stroke is also its springboard: from the "let" of four it goes straight up to the crash. Keep that last stroke low and the move is short.
+
+On the stage the drummer's right hand leaves the hats after the "let" of three, plays the fill's first and last notes, and swings up to the crash on 1. The left hand slips in the middle note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "snare-triplet-fill"
+view = "front"
+text = "A bar of the shuffle, a bar with the fill on four, and the landing."
+
+[[step]]
+kind = "try"
+exercise = "snare-triplet-fill"
+text = "In Wait mode: right, left, right on four, then the crash and the kick together."
+
+[[step]]
+kind = "timed"
+exercise = "snare-triplet-fill"
+text = "With the click. “Four-trip-let, CRASH.”"
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out loosely by your sides."
+
+[[step]]
+kind = "read"
+text = """
+Now two fills in a four-bar phrase. The first, at the end of bar two, is on the snare. The second, at the end of bar four, moves to the toms: two strokes on the high tom and the last on the second tom, still R L R.
+
+Each lands on a crash and the kick, and in bar three the shuffle picks up again straight after: the right hand back on the hats for the "let" of 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-fill-one"
+text = "Four bars and the landing: a fill on the snare, then a fill on the toms."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-fill-one"
+text = "Faster as you pass. Land every fill right on the 1."
+
+[[step]]
+kind = "perform"
+exercise = "triplet-fill-one"
+text = "One take, both fills, both landings."
+
+[[step]]
+kind = "read"
+text = """
+That's the one-beat triplet fill. Tomorrow is review day; after it, the fills grow to two beats and a whole bar.
+"""
+
+[[exercise]]
+id = "snare-triplet-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x ... | ... ... ... ...", snare = "... x.. ... x.. | ... x.. ... xxx | ... ... ... ...", crash = "... ... ... ... | ... ... ... ... | x.. ... ... ...", kick = "x.. ... x.. ... | x.. ... x.. ... | x.. ... ... ...", sticking = "----------  -------RLR  -" }
+check = { window = 100 }
+
+[[exercise]]
+id = "triplet-fill-one"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 12, hat = "..x x.x x.x x.x | x.x x.x x.x ... | ..x x.x x.x x.x | x.x x.x x.x ... | ... ... ... ...", crash = "x.. ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | x.. ... ... ...", snare = "... x.. ... x.. | ... x.. ... xxx | ... x.. ... x.. | ... x.. ... ... | ... ... ... ...", tom1 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xx. | ... ... ... ...", tom2 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..x | ... ... ... ...", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... ... ...", sticking = "----------  -------RLR  ----------  -------RLR  -" }
+check = { window = 80 }

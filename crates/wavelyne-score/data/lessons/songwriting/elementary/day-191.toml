@@ -1,0 +1,43 @@
+day = 191
+title = "Write a riff"
+minutes = 30
+gate = "rock-riff"
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Play short figures on the lower keys, a bar or two each, with a gap to breathe in every one. Repeat the one you'd happily hear twenty times."
+
+[[step]]
+kind = "read"
+text = """
+A riff is short — one or two bars — rhythmic, and built to repeat. Most riffs have a gap, a rest where the drums can punch through, and one note that surprises: a step outside the chord, or an accent off the beat. Played low by guitar and bass together, even a plain riff sounds enormous.
+
+Record the riff into the intro's Counter cell, then into the chorus's too, so it comes home there. The hit-readiness check **variety** looks for this kind of return: a clip heard again in another section, and at least three kinds of section.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-riff"
+tool = "song"
+minutes = 10
+text = "Record a two-bar riff into the intro's Counter cell, then record it again into the chorus's Counter cell so the riff comes back."
+targets = ["grade:variety", "more-parts:hook:verse"]
+
+[[step]]
+kind = "read"
+text = """
+Play the intro, then the chorus. Does the riff sound like the same idea coming home? If it fights the chorus melody, move it down an octave in the part editor, or leave a gap in it where the title is sung.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-riff-away"
+tool = "song"
+minutes = 5
+text = "Switch the Counter off in the verses, so the riff has somewhere to come back from."
+targets = ["drop-out"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *riff*."

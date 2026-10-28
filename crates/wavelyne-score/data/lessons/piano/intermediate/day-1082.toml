@@ -1,0 +1,63 @@
+day = 1082
+title = "Two voices in one hand"
+minutes = 25
+gate = "tv6-r"
+
+[[step]]
+kind = "timed"
+exercise = "farp1082"
+text = "Warm up: the F major arpeggio, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Until now each hand has mostly played one line, or chords that move as a block. Now one hand plays **two voices** at once: a melody on top and a second line underneath it. The top voice sings; the lower voice is softer, there to support it.
+
+Lean the hand slightly towards the little finger: the fourth and fifth fingers carry the melody, while the thumb plays the lower voice more lightly. Today's study, **Sixths Song**, moves in sixths in the right hand over a simple bass.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tv6-r"
+text = "Listen for the top voice above the lower one."
+
+[[step]]
+kind = "try"
+exercise = "tv6-r"
+text = "The right hand alone, the top voice louder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "tv6-r"
+text = "In time, the top voice singing."
+
+[[step]]
+kind = "try"
+exercise = "tv6"
+text = "With the left hand's bass."
+
+[[exercise]]
+id = "farp1082"
+tempo = 88
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "tv6-r"
+tempo = 72
+meter = [4, 4]
+right = "A4+F5 q, Bb4+G5 q, C5+A5 h | D5+Bb5 q, C5+A5 q, Bb4+G5 h | A4+F5 q, G4+E5 q, F4+D5 q, E4+C5 q | F4+D5 h, E4+C5 h | A4+F5 q, C5+A5 q, Bb4+G5 q, A4+F5 q | G4+E5 q, Bb4+G5 q, A4+F5 q, G4+E5 q | F4+D5 q, E4+C5 q, G4+E5 q, E4+C5 q | A4+F5 w"
+check = { window = 70, top = 10 }
+
+[[exercise]]
+id = "tv6"
+tempo = 72
+meter = [4, 4]
+rit = 1
+right = "A4+F5 q, Bb4+G5 q, C5+A5 h | D5+Bb5 q, C5+A5 q, Bb4+G5 h | A4+F5 q, G4+E5 q, F4+D5 q, E4+C5 q | F4+D5 h, E4+C5 h | A4+F5 q, C5+A5 q, Bb4+G5 q, A4+F5 q | G4+E5 q, Bb4+G5 q, A4+F5 q, G4+E5 q | F4+D5 q, E4+C5 q, G4+E5 q, E4+C5 q | A4+F5 w"
+left = "F3 w | G3 h, C3 h | F3 h, Bb2 h | Bb2 h, C3 h | F3 h, E3 h | C3 h, F3 h | Bb2 h, C3 h | F3 w"
+check = { window = 70, top = 10, balance = 8 }

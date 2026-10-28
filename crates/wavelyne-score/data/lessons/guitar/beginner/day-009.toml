@@ -1,0 +1,92 @@
+day = 9
+title = "A major: three fingers in one fret"
+minutes = 20
+gate = "a-quarters"
+
+[[step]]
+kind = "review"
+item = "day-008/em-quarters"
+text = "Warm up: four bars of Em, down-strums on the beat."
+
+[[step]]
+kind = "read"
+text = """
+Your second chord is **A major**, written simply **A**. Three fingers sit side by side in fret 2: the **first finger** on the D string (4), the **second** on the G string (3) and the **third** on the B string (2). The high E rings open.
+
+Three fingers in one fret is a squeeze. They don't all fit right behind the fret, so they sit at a slight slant, the first finger a little further back. That's fine, as long as every note rings.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The chord's lowest note is its name, A: the open A string. So the low E is **not played**. Aim the strum at the A string and let the pick start there.
+
+Test it first, string by string. The open high E is the one to listen for: if the third finger leans on it, it goes dull. Arch that finger a little more.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-strings"
+view = "side"
+text = "The A shape, and its five strings picked in turn."
+
+[[step]]
+kind = "try"
+exercise = "a-strings"
+text = "Wait mode: hold A and pick each string. Five clear notes."
+
+[[step]]
+kind = "break"
+text = "Let go, shake your fretting hand out, and rest it on your knee for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now strum it: four down-strums a bar, starting on the A string. If the low E sneaks in now and then, don't worry; aim a little lower each time, and it will go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-quarters"
+view = "front"
+text = "Four down-strums a bar from the A string."
+
+[[step]]
+kind = "try"
+exercise = "a-quarters"
+text = "Wait mode: one strum for each beat."
+
+[[step]]
+kind = "timed"
+exercise = "a-quarters"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "a-quarters"
+text = "One take: four bars of A, five strings ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 9: A major, three fingers in one fret. Tomorrow comes the real skill of playing chords: changing between them.
+"""
+
+[[exercise]]
+id = "a-strings"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "5:0 q, 4:2 q 1, 3:2 q 2, 2:2 q 3 | 1:0 q, 2:2 q 3, 3:2 q 2, 4:2 q 1 | 5:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "a-quarters"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+shape = { chord = "A", strum = "D . D . D . D .", bars = 4 }
+check = { window = 150 }

@@ -1,0 +1,56 @@
+day = 552
+title = "Evening Lake: the left hand and the pedal"
+minutes = 25
+gate = "lake-1-4-lh"
+
+[[step]]
+kind = "review"
+item = "day-551/lake-1-4-rh"
+text = "Warm up: yesterday's bars, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand plays a bass note on beat 1 and a chord on beat 3, and the pedal joins each one smoothly to the next.
+
+This is **legato pedalling**, as in Für Elise: the pedal comes up at the moment a new bass note or chord sounds, and goes down again just after it. Change it with every left-hand note or chord, and each one rings into the next without blurring.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lake-1-4-lh"
+view = "front"
+text = "Watch the hand move from bass to chord early, during beat 2, so the chord is ready."
+
+[[step]]
+kind = "try"
+exercise = "lake-1-4-lh"
+text = "Bars 1–4, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break: rest your hands in your lap."
+
+[[step]]
+kind = "timed"
+exercise = "lk552-eb"
+text = "E♭ major, two octaves, hands together, up the ladder to ♩ = 80."
+
+[[step]]
+kind = "timed"
+exercise = "lake-1-4-lh"
+text = "The left hand again, in time. Listen for clean pedal changes: no blur, no gap."
+
+[[exercise]]
+id = "lake-1-4-lh"
+tempo = 60
+meter = [4, 4]
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "lk552-eb"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

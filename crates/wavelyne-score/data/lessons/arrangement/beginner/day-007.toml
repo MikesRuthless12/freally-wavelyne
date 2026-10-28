@@ -1,0 +1,56 @@
+day = 7
+title = "Review: before and after"
+minutes = 30
+review = true
+gate = "after"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day. Today you hear the week's work against where it started.
+
+Comparing two versions of something, one straight after the other, is called **A/B listening**. The trick is to compare one thing at a time: play the same section in each version, back to back, and listen for one question only, such as "which hook arrives harder?"
+"""
+
+[[step]]
+kind = "make"
+id = "now"
+tool = "song"
+text = "Play this week's song from the top as it stands now, all the way through, without stopping."
+start = { style = "pop-2020s", seed = 4, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "diff"
+tool = "song"
+text = "Compare the song with your version 'As generated': the diff lists every change. Then play the first hook in each, back to back."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Now one more pass with all four of the week's moves. Subtract, so the intro is the barest section and each verse lighter than its hook. Give each part its own register. Make the hook busier than the verse. Let the counter answer the melody.
+
+Change one thing at a time, and play the section after each change.
+"""
+
+[[step]]
+kind = "make"
+id = "after"
+tool = "song"
+text = "Make one more pass with the week's four moves, then save the song as a version called 'Week 1'. Check runs four of the week's checks together."
+minutes = 10
+targets = ["more-parts:hook:verse", "energy:hook:verse", "peak:hook", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute before you write."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Write two or three sentences: what changed between 'As generated' and 'Week 1', and why you made each change. Check counts thirty words or more."
+targets = ["words:30"]

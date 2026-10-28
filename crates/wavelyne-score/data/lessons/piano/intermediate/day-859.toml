@@ -1,0 +1,58 @@
+day = 859
+title = "The whole Gigue"
+minutes = 25
+gate = "gig-859"
+
+[[step]]
+kind = "review"
+item = "day-858/csm-858"
+text = "Warm up: C sharp minor, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Today the halves join. The upbeat leads into bar 1; in bar 8 the right hand rests, then its E becomes the upbeat into the second half. Keep counting two in a bar through the rest.
+
+A gigue should sound light. Play the eighths a little detached, lean just slightly on the long note of each long-short pair, and never let the left hand grow heavy.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gig-859"
+text = "The whole Gigue."
+
+[[step]]
+kind = "try"
+exercise = "gig-859"
+text = "Your turn, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gig-859"
+text = "In time from ♩ = 76."
+
+[[step]]
+kind = "timed"
+exercise = "fm-859"
+text = "F melodic minor, hands together: up melodic, down natural."
+
+[[exercise]]
+id = "gig-859"
+tempo = 76
+meter = [6, 8]
+pickup = 1
+ladder = { from = 76, to = 88, step = 4 }
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q, E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 70 }
+
+[[exercise]]
+id = "fm-859"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "F", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

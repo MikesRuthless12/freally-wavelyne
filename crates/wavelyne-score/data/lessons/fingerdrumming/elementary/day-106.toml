@@ -1,0 +1,78 @@
+day = 106
+title = "A groove with ghost notes"
+minutes = 25
+gate = "ghost-groove-eight"
+
+[[step]]
+kind = "review"
+item = "day-093/para-groove-four"
+text = "Warm up: the paradiddle groove with the kick."
+
+[[step]]
+kind = "read"
+text = """
+The last stretch of the rudiments puts everything together: a groove with ghost notes, a paradiddle fill, and the click stepping back. First, the groove.
+
+The right hand plays the hats in eighths. The left hand plays the backbeat, accented, and three ghost notes in between, barely touching the pad. A thumb plays the kick. Three levels again: loud backbeats, ordinary hats and kick, whispering ghosts.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-groove"
+view = "top"
+slow = true
+text = "At half speed: listen for the ghosts between the backbeats."
+
+[[step]]
+kind = "try"
+exercise = "ghost-groove"
+text = "In Wait mode, the ghosts as soft as you can make them."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-groove"
+text = "In time. The ghosts are felt more than heard."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now eight bars, in pairs: the second bar of each pair moves the last kick from the “and” of three to the “and” of four. The click is on every beat today, so give all your attention to the levels.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-groove-eight"
+text = "Eight bars of the ghost-note groove."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-groove-eight"
+text = "Faster as you pass, the ghosts still soft."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-groove-eight"
+text = "One take, three levels all the way."
+
+[[exercise]]
+id = "ghost-groove"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x.", snare = ".... X..g .g.. X..g | .... X..g .g.. X..g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "-RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "ghost-groove-eight"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x.", snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "-RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL" }
+check = { window = 80, accents = "written" }

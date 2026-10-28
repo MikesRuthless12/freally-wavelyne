@@ -1,0 +1,118 @@
+day = 148
+title = "Getting ready: rudiments and grooves"
+minutes = 30
+gate = "prep-grooves"
+
+[[step]]
+kind = "review"
+item = "day-146/rock-form-none"
+text = "Warm up: the rock form with no click."
+
+[[step]]
+kind = "read"
+text = """
+The checkpoint is two Days away. It comes in parts: the rolls; the ratamacues; the grooves of the styles; and the long form with no click. Today, the first three.
+
+The rolls come as the ladder: two five-stroke rolls, a seven, a nine from each hand. The accents clearly louder, the doubles even.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "prep-rolls"
+text = "The ladder of rolls, the click on one, faster as you pass."
+
+[[step]]
+kind = "read"
+text = """
+The ratamacues: a bar of single ratamacues, then a bar of doubles. Say them as you play: “ra-ta-ma-**CUE**”, then “ra, **ra**-ta-ma-**CUE**”.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "prep-ratamacues"
+text = "Single, then double. The click on one."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, shake your hands out, and stretch."
+
+[[step]]
+kind = "read"
+text = """
+The grooves come as a **medley**: two bars each of rock, funk, boom-bap and the train beat, one straight after another, and a crash to finish. Each style keeps its own sound: rock's accented hats and rimshot, funk's ghost notes, boom-bap's big backbeat, the train's soft taps and accents. The click every other bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prep-grooves"
+view = "top"
+text = "Rock, funk, boom-bap, the train beat."
+
+[[step]]
+kind = "try"
+exercise = "prep-grooves"
+text = "In Wait mode first, to feel each change."
+
+[[step]]
+kind = "timed"
+exercise = "prep-grooves"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "prep-grooves"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Rudiments and grooves, ready. Tomorrow, the long form, and the style you'll choose for your encore.
+"""
+
+[[exercise]]
+id = "prep-rolls"
+tempo = 80
+meter = [4, 4]
+click = "one"
+ladder = { from = 68, to = 80, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+snare    = "xxxx X... xxxx X... | ..xx xxxx X... .... | xxxx xxxx X... .... | xxxx xxxx X... ...."
+kick     = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...."
+pedalhat = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+sticking = "RRLLR LLRRL  LLRRLLR  RRLLRRLLR  LLRRLLRRL"
+
+[[exercise]]
+id = "prep-ratamacues"
+tempo = 66
+meter = [4, 4]
+click = "one"
+ladder = { from = 54, to = 66, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 96
+snare    = "......................gg x...x...x...X........... ......................gg x...x...x...X........... | ..........ggx.........gg x...x...x...X........... ..........ggx.........gg x...x...x...X..........."
+kick     = "x....................... ........................ x....................... ........................ | x....................... ........................ x....................... ........................"
+pedalhat = "........................ x....................... ........................ x....................... | ........................ x....................... ........................ x......................."
+sticking = "LL RLRL  RR LRLR  LLR LLR LRL  RRL RRL RLR"
+
+[[exercise]]
+id = "prep-grooves"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | .xxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+snare    = ".... .... .... .... | .... .... .... .... | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X... .... X... | .... X... .... X... | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx XXXX | .... .... .... ...."
+rimshot  = ".... X... .... X... | .... X... .... X... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+kick     = "x... ..x. x... .... | x... ..x. x... .... | x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x... ...x ..x. .... | x... .... x.x. ...x | x... .... x... .... | x... .... x... .... | x... .... .... ...."
+pedalhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... .... x... | .... x... .... x... | .... .... .... ...."
+sticking = "----------  ----------  ---------------------  ---------------------  ----------  ----------  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  R"

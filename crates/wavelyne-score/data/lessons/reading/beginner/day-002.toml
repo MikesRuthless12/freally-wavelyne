@@ -1,0 +1,98 @@
+day = 2
+title = "Step, or stay"
+minutes = 20
+gate = "step-tune"
+
+[[step]]
+kind = "review"
+item = "day-001/first-tune"
+text = "Warm up: yesterday's first tune, read from the page."
+
+[[step]]
+kind = "read"
+text = """
+Every note in a tune does one of three things: it goes up, it goes down, or it stays where it is. Two words for today. A **step** moves to the very next key, up or down. A **repeat** plays the same key again.
+
+Ears first, as always.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "step-tune"
+memory = true
+text = "Listen for the repeats: twice, a key is played two times in a row."
+
+[[step]]
+kind = "try"
+exercise = "step-tune"
+memory = true
+text = "Play it back by ear. It starts on D, under your second finger."
+
+[[step]]
+kind = "read"
+text = """
+Now look. Music is written on lines with spaces between them. A step moves from a line to the space right next to it, or from a space to the next line — the smallest move on the page.
+
+A repeat doesn't move at all: the two notes sit at exactly the same height.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "step-tune"
+text = "The tune again with the music. Find the two repeats by eye as you hear them."
+
+[[step]]
+kind = "try"
+exercise = "step-tune"
+text = "Play it from the page."
+
+[[step]]
+kind = "try"
+exercise = "step-read"
+text = "A new line you haven't heard. Before each note, ask yourself: step up, step down, or stay?"
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and sit back down."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading. Look first for the steps and the repeats, then play it through without stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more, fresh. The same short look, the same steady pace."
+
+[[step]]
+kind = "read"
+text = """
+Steps and repeats are the commonest moves in music, so reading them quickly is worth a great deal. Tomorrow: long notes and short ones.
+"""
+
+[[exercise]]
+id = "step-tune"
+tempo = 60
+meter = [4, 4]
+right = "D4 q 2, D4 q 2, E4 q 3, F4 q 4 | E4 q 3, D4 q 2, C4 q 1, C4 q 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "step-read"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, D4 q 2, E4 q 3 | F4 q 4, F4 q 4, E4 q 3, D4 q 2 | E4 q 3, E4 q 3, D4 q 2, C4 q 1 | D4 q 2, D4 q 2, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 21 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 56
+sight = { seed = 22 }
+check = { notes = 0.8, window = 150 }

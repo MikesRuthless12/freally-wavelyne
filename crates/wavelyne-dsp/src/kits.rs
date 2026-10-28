@@ -27,7 +27,8 @@
 //! generators in one workspace and a permanent question about which one a given
 //! sound came from.
 //!
-//! So the audio itself is the import, exactly as `synth/` and `factory/` are.
+//! So the audio itself is the import, exactly as MIDI Master's shared `synth`
+//! and `freally_library::presets` are, pinned at `shared-v25`.
 //!
 //! ## ⚠ Every sample is CC0 by construction
 //!

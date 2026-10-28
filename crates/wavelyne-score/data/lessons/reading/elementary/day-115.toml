@@ -1,0 +1,84 @@
+day = 115
+title = "A carol in six-eight"
+minutes = 25
+gate = "ships-a"
+
+[[step]]
+kind = "review"
+item = "day-114/six-along"
+text = "Warm up: the six-eight play-along."
+
+[[step]]
+kind = "read"
+text = """
+An old carol in G, in six-eight, at sight. Three things to catch in your look: the key signature's F♯, an upbeat of a single eighth before the first full bar, and the steady quarter-eighth lilt all the way through.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "ships-sight"
+text = "At sight: the look, then the upbeat on the last eighth of the count-in bar. Keep going."
+
+[[step]]
+kind = "try"
+exercise = "ships-a"
+text = "Now read it slowly, bar by bar."
+
+[[step]]
+kind = "timed"
+exercise = "ships-a"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "timed"
+exercise = "ships-along"
+text = "Along with the stage's chords: you read the tune."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "ships-sight"
+tempo = 72
+classic = "i-saw-three-ships"
+bars = [1, 5]
+hands = "right"
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "ships-a"
+tempo = 76
+classic = "i-saw-three-ships"
+bars = [1, 9]
+hands = "right"
+
+[[exercise]]
+id = "ships-along"
+tempo = 80
+classic = "i-saw-three-ships"
+bars = [1, 9]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 1151 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 1152 }
+check = { notes = 0.85, window = 100 }

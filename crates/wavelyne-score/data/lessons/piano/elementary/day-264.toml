@@ -1,0 +1,43 @@
+day = 264
+title = "Reading swing"
+minutes = 25
+gate = "sight-swing"
+
+[[step]]
+kind = "review"
+item = "day-263/blues"
+text = "Warm up: Twelve-Bar Walk."
+
+[[step]]
+kind = "read"
+text = "Swing is written in plain eighths — the word *Swing* at the top does the rest. Read as usual, then play the pairs long–short."
+
+[[step]]
+kind = "try"
+exercise = "sight-swing"
+text = "Four bars, swung, right hand."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-swing-both"
+text = "A performance take: four bars, both hands, swung."
+
+[[exercise]]
+id = "sight-swing"
+tempo = 80
+meter = [4, 4]
+swing = true
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "e", "h"], seed = 2641 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-swing-both"
+tempo = 72
+meter = [4, 4]
+swing = true
+read = { hand = "both", position = "F", bars = 4, lengths = ["q", "e", "h"], seed = 2642 }
+check = { window = 100 }

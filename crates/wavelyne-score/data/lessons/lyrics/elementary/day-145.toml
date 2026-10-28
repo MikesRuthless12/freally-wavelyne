@@ -1,0 +1,50 @@
+day = 145
+title = "Can a stranger follow it?"
+minutes = 30
+gate = "signpost-fix"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a tent in the rain. The drum of drops on the fabric, the damp sleeping bag, the torch beam, the zip you don't want to open."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+You know the life in Lyric fifteen; a listener hears it once, at the speed of the song. So test it as a stranger would.
+
+Play the song and retell it in three plain sentences, using only what the words say: how old, where, what happens. Anything you know that the lyric doesn't say, leave out.
+
+If a retelling sentence comes out vague (*some time later*, *somewhere*), the Verse behind it needs a clearer signpost or a sharper thing to see.
+"""
+
+[[step]]
+kind = "make"
+id = "retell"
+tool = "notebook"
+minutes = 6
+text = "Retell Lyric fifteen as a stranger would, from the words alone: one sentence per Verse, with the age, the place and what happens."
+targets = ["timer", "items:3"]
+
+[[step]]
+kind = "make"
+id = "signpost-fix"
+tool = "lyrics"
+minutes = 10
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and sharpen the Verse whose retelling came out vaguest: a clearer time signpost, or one sharper thing to see."
+targets = ["fits", "cliches:1", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Tell someone nearby, or the room, what your song is about in one sentence."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Clearer*. One line: the vague retelling, and the words that fixed it."
+targets = ["words:12"]

@@ -17,9 +17,9 @@
 //!
 //! ▶ **TASK-091B says the family axis is the crate's and the role axis is
 //! Wavelyne's own, "authored beside the import". That is out of date: BOTH were
-//! already authored upstream** — `wavelyne_factory::Instrument::roles()` is a
-//! many-to-many role set, derived-with-overrides, written against the owner's
-//! own words of 2026-08-27.
+//! already authored upstream** — `freally_library::presets::Instrument::roles()`
+//! is a many-to-many role set, derived-with-overrides, written against the
+//! owner's own words of 2026-08-27.
 //!
 //! ⛔⛔ **AND NOTHING IN WAVELYNE CALLED IT.** `roles()` had **zero** callers;
 //! `role()` had exactly one, asking only *"is this pitched?"*. **Instance eight
@@ -46,8 +46,9 @@ use ts_rs::TS;
 /// ⛔ **What a part NEEDS — Wavelyne's axis.**
 ///
 /// ⚠ **Five, and `Percussion` is the one that is not upstream's.** The other
-/// four map one-for-one onto `wavelyne_factory::Role`, so a producer filtering
-/// here and a generator asking there cannot mean different things by *Bassline*.
+/// four map one-for-one onto `freally_library::presets::Role`, so a producer
+/// filtering here and a generator asking there cannot mean different things by
+/// *Bassline*.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
@@ -160,8 +161,8 @@ pub fn roles_of(instrument: wavelyne_dsp::secretarium::FactoryInstrument) -> Vec
 
 /// ⛔⛔ **THE INDEX — BUILT ONCE, NEVER A SCAN PER KEYSTROKE.**
 ///
-/// ▶ TASK-091B: *"It has to scale to the crate that is coming."* `synth/`'s own
-/// Phase 4.8 takes it from 248 instruments to **975** across 37 engines. ⚠ **A
+/// ▶ TASK-091B: *"It has to scale to the crate that is coming."* The synth's own
+/// Phase 4.8 (MIDI Master's shared `synth`, pinned at `shared-v25`) takes it from 248 instruments to **975** across 37 engines. ⚠ **A
 /// browser that is usable at 248 and unusable at 975 is a browser that fails on
 /// the day the import lands**, so the filter reads a map rather than walking the
 /// taxonomy and calling `roles()` for every row on every keystroke.

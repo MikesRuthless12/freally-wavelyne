@@ -1,0 +1,59 @@
+day = 103
+title = "From two into four"
+minutes = 25
+gate = "two-to-four"
+
+[[step]]
+kind = "review"
+item = "day-102/minor-walk"
+text = "Warm up: the walk in A minor."
+
+[[step]]
+kind = "read"
+text = """
+A jazz tune usually starts with the bass **in two**, half notes, calm. Then, at the next chorus or when the soloist starts, the bass **goes into four**: it starts walking, and the whole band suddenly lifts. Getting that moment right, without hurrying or slowing down, is one of the jazz bassist's big jobs.
+
+Today: eight bars of the two–five–one in F in two, then the same eight bars walking. The quarter notes are exactly twice as many as the half notes, no faster.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-to-four"
+view = "front"
+text = "Eight bars in two, then eight walking."
+
+[[step]]
+kind = "try"
+exercise = "two-to-four"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Count the beats out loud while tapping half notes, then quarter notes, without the tempo moving."
+
+[[step]]
+kind = "timed"
+exercise = "two-to-four"
+text = "In time, a little faster each time you pass. Feel the lift as the walk begins."
+
+[[step]]
+kind = "perform"
+exercise = "two-to-four"
+text = "One take: two choruses, the band lifting."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 103: from two into four. Tomorrow, the turnaround: chords two to a bar.
+"""
+
+[[exercise]]
+id = "two-to-four"
+tempo = 108
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 100, to = 140, step = 4 }
+bass = "3:10 h, 4:10 h | 4:8 h, 3:10 h | 3:8 h, 4:8 h | 3:8 h, 3:9 h | 3:10 h, 4:10 h | 4:8 h, 3:10 h | 3:8 h, 4:8 h | 3:8 h, 3:9 h | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 4:8 q, 4:10 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 4:8 q, 4:10 q, 3:9 q | 3:10 w"
+check = { window = 90 }

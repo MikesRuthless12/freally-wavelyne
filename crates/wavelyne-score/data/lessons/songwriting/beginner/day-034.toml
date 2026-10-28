@@ -1,0 +1,44 @@
+day = 34
+title = "Rewriting the AABA"
+minutes = 30
+gate = "song3-v2"
+
+[[step]]
+kind = "read"
+text = """
+Song 3's rewrite today, with the moves you know from song 1 and one more that belongs to this form:
+
+1. A **sense detail** in place of a general word.
+2. A **cut**: a word, a line or a note that repeats nothing useful.
+3. **Each A earns its place.** Read the three A sections one after another. If two say the same thing in different words, one of them needs a new job.
+
+'Song 3 – v1' should already be saved from yesterday.
+"""
+
+[[step]]
+kind = "make"
+id = "song3-v2"
+tool = "lyrics"
+text = "Make version 2 of song 3 with all three moves, keeping the AABA shape and the refrain."
+minutes = 14
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["cliches:1", "grade:refrain", "form:aaba", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk away for two minutes and come back to listen."
+
+[[step]]
+kind = "make"
+id = "diff3"
+tool = "song"
+text = "Open the diff between 'Song 3 – v1' and now, and play the two versions' second A."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons3"
+tool = "notebook"
+text = "A line for each move: what changed, and why. Save 'Song 3 – v2' — song 3's documented rewrite."
+targets = ["items:3"]

@@ -1,0 +1,81 @@
+day = 876
+title = "Arpeggios at tempo"
+minutes = 25
+gate = "arpe-876"
+
+[[step]]
+kind = "review"
+item = "day-875/blu-875"
+text = "Warm up: the blues."
+
+[[step]]
+kind = "read"
+text = """
+Arpeggios hands together over two octaves: each thumb passes under on the root, sometimes with the other hand's and sometimes not. Practise the crossings slowly; the leaps in between look after themselves.
+
+Then a dominant seventh, hands together. Keep the arms moving smoothly sideways, like a level road, rather than lifting at each crossing.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "arpe-876"
+text = "E major arpeggio, hands together, ♩ = 80 to 88."
+
+[[step]]
+kind = "timed"
+exercise = "arpab-876"
+text = "A flat major."
+
+[[step]]
+kind = "timed"
+exercise = "arpcs-876"
+text = "C sharp minor."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "eb7-876"
+text = "E flat 7, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "rd-876"
+text = "Sight-reading in A minor, in six-eight."
+
+[[exercise]]
+id = "arpe-876"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+arpeggio = { key = "E", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpab-876"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+arpeggio = { key = "Ab", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpcs-876"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+arpeggio = { key = "C#", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "eb7-876"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-876"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "Am", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8761 }
+check = { window = 80 }

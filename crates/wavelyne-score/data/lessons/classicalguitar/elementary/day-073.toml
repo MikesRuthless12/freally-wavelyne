@@ -1,0 +1,85 @@
+day = 73
+title = "The checkpoint study: the second half, and the whole"
+minutes = 25
+gate = "second-study"
+
+[[step]]
+kind = "review"
+item = "day-072/study-two-first"
+text = "Warm up: the study's first half."
+
+[[step]]
+kind = "read"
+text = """
+The study's second half turns to the brighter chords of G major: G, D, C, then B, before coming home to E minor. It has a **tie**: the F sharp at the end of bar twelve rings on into bar thirteen, and then the melody steps down E, D sharp to the E. The last bars sink to the bass strings and end on a pinch of the two lowest Es.
+
+Shape it as a swell: growing from bar nine toward the tied F sharp, the high point, and fading after it to a soft, settled ending.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "study-two-second"
+view = "front"
+text = "The last eight bars: up through G, D and C to the tied F sharp, and home."
+
+[[step]]
+kind = "try"
+exercise = "study-two-second"
+text = "Wait mode: read both parts and the tie."
+
+[[step]]
+kind = "timed"
+exercise = "study-two-second"
+text = "With the click: growing to the F sharp, fading after it."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole study. The two halves are a contrast: the first dark and firm in E minor, the second opening into G major and finding its way back. Keep the beat steady across the middle, from bar eight to bar nine, where the music changes colour.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "second-study"
+view = "front"
+text = "Listen once: the whole study, sixteen bars."
+
+[[step]]
+kind = "timed"
+exercise = "second-study"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "second-study"
+text = "One take of the whole study, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 73: the whole checkpoint study. Tomorrow a last duet with the stage, and the study once more, before the checkpoint.
+"""
+
+[[exercise]]
+id = "study-two-second"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "Em"
+ladder = { from = 60, to = 80, step = 4 }
+right = "G2+B3 q, D4 q, G4 q | D3+F#4 q, E4 q, D4 q | C3+E4 q, G4 q, E4 q | B2+D#4 h, F#4 q ~ | F#4 q, E4 q, D#4 q | E2+E4 q, B3 q, G3 q | B2+A3 q, F#3 q, D#3 q | E2+E3 h."
+check = { window = 100, dynamics = "swell" }
+
+[[exercise]]
+id = "second-study"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "Em"
+ladder = { from = 60, to = 80, step = 4 }
+right = "E2+G3 q, B3 q, E4 q | A2+C4 q, E4 q, A3 q | B2+B3 q, D#4 q, F#4 q | E2+E4 h, r q | E2+G4 q, F#4 q, E4 q | C3+E4 q, D4 q, C4 q | B2+F#4 q, E4 q, D#4 q | E2+E4 h. | G2+B3 q, D4 q, G4 q | D3+F#4 q, E4 q, D4 q | C3+E4 q, G4 q, E4 q | B2+D#4 h, F#4 q ~ | F#4 q, E4 q, D#4 q | E2+E4 q, B3 q, G3 q | B2+A3 q, F#3 q, D#3 q | E2+E3 h."
+check = { window = 100 }

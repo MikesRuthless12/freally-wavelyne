@@ -1,0 +1,45 @@
+day = 163
+title = "Cut a line"
+minutes = 30
+gate = "cut"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pair of kitchen scissors. The loose rivet, the blades that won't quite meet, the things they've cut, the drawer they live in."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The hardest rewrite is a cut, because every line cost something to write.
+
+Two kinds of line usually earn the cut. A line whose job another line already does: two pictures of the same feeling, two ways of saying *I miss you*. And a line that explains the image just before it: *the porch light's on* followed by *because I'm waiting up for you*.
+
+Cut it, then write a line only this song could have. Or leave the bars without words and let the music speak; just remember an odd number of lines leans where four would settle.
+"""
+
+[[step]]
+kind = "make"
+id = "cut"
+tool = "lyrics"
+minutes = 12
+text = "Open one of Lyrics seven, eight or ten and save a version. Find a line whose job another line already does, cut it, and write in its place a line only this song could have."
+targets = ["fits", "cliches:0"]
+
+[[step]]
+kind = "break"
+text = "Cut a strip of paper, write the line you cut on it, and set it aside. It isn't lost."
+
+[[step]]
+kind = "read"
+text = "Play the section with its new line. If the song misses the old line, it may have been doing a job you didn't see. The diff keeps it; you can always go back."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Cut*. One line: the job the cut line was doubling, and the job its replacement does."
+targets = ["words:12"]

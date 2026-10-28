@@ -1,0 +1,104 @@
+day = 114
+title = "Heel and toe, and the gallop"
+minutes = 25
+gate = "gallop-groove"
+
+[[step]]
+kind = "review"
+item = "day-113/kick-bursts"
+text = "Warm up: bursts of sixteenths on the double pedal."
+
+[[step]]
+kind = "read"
+text = """
+An idea for later, in words only today: **heel-toe**. Some drummers get two strokes from one foot in a single motion. The foot rises with the heel up; the first stroke comes as the heel drops, pressing the pedal down with the middle of the foot; then, as the beater comes back off the head, the toes snap the front of the pedal down for the second stroke.
+
+It takes months to make even, and you don't need it yet: two feet alternating will carry you a long way. But it's worth knowing the motion exists, and why fast players' feet seem to rock on the pedals.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Now the **gallop**: an eighth and two sixteenths, over and over. Count it “**one**, and-a, **two**, and-a”: a kick on the beat, then two quick ones on the “and” and the “a”.
+
+The right foot takes the beat and the “and”; the left foot slips in the quick “a” between them, so the fast part is always foot to foot: R, R L, R, R L.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gallop"
+view = "side"
+slow = true
+text = "At half speed: the gallop on the kick, the ride on every beat."
+
+[[step]]
+kind = "try"
+exercise = "gallop"
+text = "In Wait mode: right, right-left, right, right-left."
+
+[[step]]
+kind = "timed"
+exercise = "gallop"
+text = "In time, the click on every beat."
+
+[[step]]
+kind = "break"
+text = "Stand up and roll each ankle round a few times, both ways."
+
+[[step]]
+kind = "read"
+text = """
+The gallop groove: the crash to open, then the right crash on every beat, the backbeat on two and four, and the gallop underneath. It drives forward like hoofbeats, so keep it from running away: the beats stay exactly where the click puts them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gallop-groove"
+view = "front"
+text = "Four bars of the gallop under the crash and the backbeat."
+
+[[step]]
+kind = "timed"
+exercise = "gallop-groove"
+text = "The click on two and four, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "gallop-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+The gallop, and the heel-toe idea to keep in mind. Tomorrow: how to climb a tempo ladder without tightening up.
+"""
+
+[[exercise]]
+id = "gallop"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+ride = "x... x... x... x... | x... x... x... x..."
+kick = "x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx"
+feet = "RRL RRL RRL RRL  RRL RRL RRL RRL"
+
+[[exercise]]
+id = "gallop-groove"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 92, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash  = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+crash2 = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick   = "x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx"
+feet   = "RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL RRL"

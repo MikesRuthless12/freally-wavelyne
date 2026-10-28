@@ -1,0 +1,46 @@
+day = 111
+title = "Every line, every section"
+minutes = 30
+gate = "lines"
+
+[[step]]
+kind = "read"
+text = """
+Five weeks of lines, now in one plan. For every line in the song, decide what it does in every section: **single**, **doubled**, **harmonised**, **answering**, **leading** or **resting**. A line's role can change from section to section, and those changes are the arrangement.
+
+Rests count. A doubling or a counter that sits out a section makes its return mean something.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Carry on with your rock song and write the plan: one line per section, with the role of the melody, the counter and the riff in each."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "lines"
+tool = "song"
+text = "Make the song follow the plan, section by section. Check wants a part sitting out between two sections it plays in, and the first hook fuller than verse 1."
+start = { style = "rock", seed = 106, song = true }
+minutes = 12
+targets = ["drop-out", "more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+Play the song once following only the counter, then once following only the melody. Each should tell its own story, and the two stories should fit together: when one leads, the other supports.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Lines plan'. One line: which section changes the most lines at once, and is that where the song needs its biggest change?"
+targets = ["items:1"]

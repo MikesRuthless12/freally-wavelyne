@@ -1,0 +1,62 @@
+day = 28
+title = "Review: the chords of a key"
+minutes = 25
+review = true
+gate = "review-28"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you met the 2-, the 3- and the 7°, the three chord families, and four cadences. Each comes back once, then one new key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/three-minus"
+text = "1 3- 4 5, with its rising roots."
+
+[[step]]
+kind = "review"
+item = "day-023/seven-chords-f-lh"
+text = "The seven chords of F."
+
+[[step]]
+kind = "review"
+item = "day-024/long-five"
+text = "The long 5 before the chorus."
+
+[[step]]
+kind = "review"
+item = "day-025/cadence-melody"
+text = "Question and answer: the tune over two cadences."
+
+[[step]]
+kind = "review"
+item = "day-026/deceptive"
+text = "The deceptive cadence."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new key."
+
+[[step]]
+kind = "read"
+text = """
+E major: four sharps (F♯, C♯, G♯, D♯). Its 1 is E, 2- is F♯ minor, 4 is A, 5 is B, 6- is C♯ minor. Plenty of black keys — but the numbers don't care.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-28"
+text = "In E: 1 6- 2- 5, then 1 4, a 5_4 split, and 1."
+
+[[step]]
+kind = "timed"
+exercise = "review-28"
+memory = true
+text = "Sheet hidden, in time: 1 6- 2- 5, 1 4 5_4 1 in E."
+
+[[exercise]]
+id = "review-28"
+tempo = 72
+chords = { key = "E", numbers = "1 6- 2- 5 1 4 5_4 1", hand = "left", pattern = "blocked" }

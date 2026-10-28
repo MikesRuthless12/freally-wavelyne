@@ -143,6 +143,14 @@ if (drift.length > 0) {
 // `#[ts(...)]` type in the workspace is read out of the Rust, its TypeScript
 // name resolved (`rename` wins), and two types claiming one name is an error
 // naming both files.
+//
+// ⚠ **`src/bindings/score.ts` is the one file of many types** (Phase M1,
+// TASK-315): `wavelyne-score`'s `export_bindings_score` test writes it whole —
+// Freally Handscore's types with the shared engine's types they reach, which
+// export to a path of the engine's own and cannot be written per type here.
+// Those types carry no `export`, so this scan does not see them; that test
+// fails instead when two Rust types reach one name inside the file. The drift
+// check above holds `score.ts` like every other binding.
 // -----------------------------------------------------------------------------
 
 const claimed = new Map();

@@ -1,0 +1,57 @@
+day = 86
+title = "Three pieces, two: a slow song"
+minutes = 25
+gate = "grace-both"
+
+[[step]]
+kind = "review"
+item = "day-085/march"
+text = "Warm up: the march, crisp and loud."
+
+[[step]]
+kind = "read"
+text = """
+The second piece is the opposite of the march: **Amazing Grace**, a slow hymn tune in G, in three. Everything is smooth and soft — legato in the right hand, the legato pedal under every chord, no note poking out.
+
+It starts with an upbeat on D. Some bars have two eighth notes on "three" — let them flow into the next bar like a breath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "grace-both"
+
+[[step]]
+kind = "try"
+exercise = "grace-rh"
+text = "The tune alone: smooth, soft, singing."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "grace-both"
+text = "With the left hand's chords and the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "grace-both"
+text = "In time: slow and even, as if you were singing it."
+
+[[exercise]]
+id = "grace-rh"
+tempo = 66
+classic = "amazing-grace"
+bars = [1, 15]
+hands = "right"
+check = { window = 120, touch = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "grace-both"
+tempo = 66
+ladder = { from = 60, to = 76, step = 4 }
+classic = "amazing-grace"
+bars = [1, 15]
+hands = "both"
+check = { window = 120, soft_loud = "soft", balance = 8, pedal = "legato" }

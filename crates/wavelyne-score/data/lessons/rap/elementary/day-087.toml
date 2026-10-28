@@ -1,0 +1,49 @@
+day = 87
+title = "The hook names the frame"
+minutes = 30
+gate = "concept-hook"
+
+[[step]]
+kind = "read"
+text = """
+In a concept song the hook says the frame plainly, and the title usually names it: *Ten to One*, *Room by Room*, *Leave a Message*. The verses can be as clever as you like; the hook is where a first-time listener catches on.
+
+Because the verses keep moving the frame on, each return of the hook should land a little differently, even with the same words. A countdown hook means something new when the count is at three.
+
+*TEN, NINE, EIGHT, SEV-en*
+*COUNT-ing DOWN the HOURS*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "countdown-hook"
+text = "A countdown hook: four counts, then a line, then the counts again and a held ending."
+
+[[step]]
+kind = "timed"
+exercise = "countdown-hook"
+text = "Tap it with the click on two and four."
+
+[[step]]
+kind = "make"
+id = "concept-hook"
+tool = "flow"
+text = "Type your title, then write an eight-bar hook that states the frame plainly, with a line that returns; tap it in."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the hook aloud once, quietly."
+
+[[step]]
+kind = "read"
+text = """
+Test the hook on its own: if someone heard only this, would they know the frame? If not, the title or the first line needs to name it more directly. Save a version called *Concept, hook*.
+"""
+
+[[exercise]]
+id = "countdown-hook"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q q e e | e e e e q rq | q q q e e | e e e e h" }

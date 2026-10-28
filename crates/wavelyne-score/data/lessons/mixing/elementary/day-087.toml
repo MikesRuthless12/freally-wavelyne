@@ -1,0 +1,39 @@
+day = 87
+title = "Pop: the lead in front"
+minutes = 30
+gate = "pop-mix"
+
+[[step]]
+kind = "read"
+text = """
+Modern pop puts the lead further forward than almost any other style: loud, bright, compressed so it is steady, and clear on every speaker. Under it, a strong, controlled low end, a wide picture full of detail at the sides, and a finished loudness at the streaming reference.
+
+It is the most demanding balance in this course, because everything else must stay full while giving way to the lead. Cut before boost still holds: clear the lane first, then a small lift on the lead's High if it still wants one.
+"""
+
+[[step]]
+kind = "make"
+id = "pop-mix"
+tool = "mixer"
+text = "Mix the loop: the melody compressed, brightened a little, and leading by at least 3 LU, the chords' Mid turned down to make its lane, the bass centred."
+start = { style = "pop-2020s", seed = 87, bars = 8 }
+targets = ["comp:melody", "eq:melody:high-boost", "lead:melody:3", "eq:chords:mid-cut", "pan:bass:centre"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers; bright mixes tire the ear."
+
+[[step]]
+kind = "make"
+id = "pop-reference"
+tool = "mixer"
+text = "Bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under. Compare the lead's level with a pop reference at matched loudness."
+start = { style = "pop-2020s", seed = 87, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1", "lead:melody:3"]
+
+[[step]]
+kind = "make"
+id = "lead-note"
+tool = "notebook"
+text = "One line: how far in front your lead ended up compared with the reference."
+targets = ["words:10"]

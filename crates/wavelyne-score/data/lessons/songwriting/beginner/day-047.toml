@@ -1,0 +1,58 @@
+day = 47
+title = "Hooks in other styles"
+minutes = 30
+gate = "hook-notes"
+
+[[step]]
+kind = "read"
+text = """
+Every style has its own habits about hooks. Today you listen to three, through the Mixer — it plays a loop in each style without touching your song. Solo and mute the strips to find where each loop's hook lives.
+
+In **trap**, the hook is often a short sung or chanted phrase over the beat, four or eight bars, repeated. In **house**, the hook may not be sung at all: a riff or a chopped vocal that arrives when the beat drops back in. In **rock**, the riff carries it.
+"""
+
+[[step]]
+kind = "make"
+id = "trap-loop"
+tool = "mixer"
+text = "A trap loop: solo the Melody, then the Counter, then the Drums. Which one would you hum later?"
+minutes = 3
+start = { style = "trap", seed = 471, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "house-loop"
+tool = "mixer"
+text = "A house loop: mute the Drums for a pass, then bring them back. Where does the energy come from?"
+minutes = 3
+start = { style = "house", seed = 472, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "rock-loop"
+tool = "mixer"
+text = "A rock loop: solo the Bass and the Melody together. Is there a riff?"
+minutes = 3
+start = { style = "rock", seed = 473, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you write."
+
+[[step]]
+kind = "make"
+id = "hook-notes"
+tool = "notebook"
+text = "A line per loop: where its hook lives (which strip), what kind of hook it is, and how it differs from song 2's."
+minutes = 6
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "habit"
+tool = "notebook"
+text = "One line: a habit from one of those styles you could try in a pop chorus — not a tune, a habit."
+targets = ["items:1"]

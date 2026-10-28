@@ -1,0 +1,80 @@
+day = 118
+title = "Rock: eighths at speed"
+minutes = 25
+gate = "rock-drive"
+
+[[step]]
+kind = "review"
+item = "day-117/pop-melodic"
+text = "Warm up: the pop counter-line."
+
+[[step]]
+kind = "read"
+text = """
+Fast rock and punk ask one thing of the plucking hand above all: **stamina**. Eighth notes at a hundred and forty beats a minute and more, for a whole song, every one even. The secret isn't strength; it's economy. Small strokes, the fingers close to the strings, the wrist and forearm relaxed, the thumb anchored so the hand doesn't wander.
+
+First a stamina drill on the open strings: eighths on the E, then rocking between the E and the A. Climb the tempo ladder only when the notes stay even.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stamina-eighths"
+view = "front"
+text = "Even eighths, then rocking between strings."
+
+[[step]]
+kind = "timed"
+exercise = "stamina-eighths"
+text = "In time, a little faster each time you pass. Stay loose."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Let both arms hang and shake them out from the shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Now a driving rock line in **E**: **E, C, D, A**, twice, eighths all the way, with an octave jump in every bar to keep it moving. C and D in the third position, the index on C, the little finger on D.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-drive"
+view = "front"
+text = "Driving rock eighths."
+
+[[step]]
+kind = "timed"
+exercise = "rock-drive"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rock-drive"
+text = "One take, driving to the end."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 118: stamina. Tomorrow is the review Day for the blues-scale and funk week.
+"""
+
+[[exercise]]
+id = "stamina-eighths"
+tempo = 120
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 112, to = 160, step = 6 }
+bass = "4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m | 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m, 4:0 e i, 4:0 e m | 4:0 e i, 3:0 e m, 4:0 e i, 3:0 e m, 4:0 e i, 3:0 e m, 4:0 e i, 3:0 e m | 4:0 e i, 3:0 e m, 4:0 e i, 3:0 e m, 4:0 e i, 3:0 e m, 4:0 e i, 3:0 e m | 4:0 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "rock-drive"
+tempo = 132
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 120, to = 168, step = 6 }
+bass = "4:0 e, 4:0 e, 4:0 e, 4:0 e, 2:2 e, 4:0 e, 4:0 e, 4:0 e | 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 1:5 e 4, 3:3 e 1, 3:3 e 1, 3:3 e 1 | 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 1:7 e, 3:5 e 4, 3:5 e 4, 3:5 e 4 | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 1:2 e, 3:0 e, 3:0 e, 3:0 e | 4:0 e, 4:0 e, 4:0 e, 4:0 e, 2:2 e, 4:0 e, 4:0 e, 4:0 e | 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 1:5 e 4, 3:3 e 1, 3:3 e 1, 3:3 e 1 | 3:5 e 4, 3:5 e 4, 3:5 e 4, 3:5 e 4, 1:7 e, 3:5 e 4, 3:5 e 4, 3:5 e 4 | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 1:2 e, 3:0 e, 3:0 e, 3:0 e | 4:0 w"
+check = { window = 90 }

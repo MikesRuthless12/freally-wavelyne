@@ -1,0 +1,93 @@
+day = 990
+title = "Weak spots in the four pieces"
+minutes = 25
+gate = "pre-x-990"
+
+[[step]]
+kind = "review"
+item = "day-989/stu-989"
+text = "Warm up: Study in B."
+
+[[step]]
+kind = "read"
+text = """
+One passage from each piece, the places that most often slip: the Study's bars 9 to 11, the Prelude's diminished seventh in bars 11 to 13, the Waltz's turn for home in bars 12 to 14, and the storm in Lighthouse, bars 11 to 13.
+
+Slowly first, perfectly; then in time, three right in a row.
+"""
+
+[[step]]
+kind = "try"
+exercise = "stu-x-990"
+text = "Study, bars 9–11."
+
+[[step]]
+kind = "try"
+exercise = "pre-x-990"
+text = "Prelude, bars 11–13."
+
+[[step]]
+kind = "try"
+exercise = "wal-x-990"
+text = "Waltz, bars 12–14."
+
+[[step]]
+kind = "try"
+exercise = "lig-x-990"
+text = "Lighthouse, bars 11–13."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "stu-x-990"
+text = "The Study's bars, in time."
+
+[[step]]
+kind = "timed"
+exercise = "pre-x-990"
+text = "The Prelude's."
+
+[[step]]
+kind = "timed"
+exercise = "wal-x-990"
+text = "The Waltz's."
+
+[[step]]
+kind = "timed"
+exercise = "lig-x-990"
+text = "Lighthouse's."
+
+[[exercise]]
+id = "stu-x-990"
+tempo = 96
+meter = [4, 4]
+right = "B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2, B4 e 1, E5 e 2 | A#4 e 1, D#5 e 2, F#5 e 3, A#5 e 5, F#5 e 3, D#5 e 2, A#4 e 1, D#5 e 2 | G#4 e 1, C#5 e 2, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, C#5 e 2"
+left = "E2 h, B2 h | D#3 h, A#2 h | C#3 h, F#2 h"
+check = { window = 50 }
+
+[[exercise]]
+id = "pre-x-990"
+tempo = 80
+meter = [4, 4]
+right = "Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2"
+left = "Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h"
+check = { window = 50, pedal = "legato" }
+
+[[exercise]]
+id = "wal-x-990"
+tempo = 124
+meter = [3, 4]
+right = "F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2"
+chords = { key = "Db", progression = "vi ii V7", hand = "left", pattern = "waltz" }
+check = { window = 50, balance = 8 }
+
+[[exercise]]
+id = "lig-x-990"
+tempo = 66
+meter = [4, 4]
+right = "G#5 q. 4, F#5 e 3, E5 q 2, B5 q 5 | C#6 h 5, A#5 q 4, E5 q 1 | B5 q 5, A#5 q 4, G#5 q 3, D#5 q 1"
+left = "E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | G2 e 5, C#3 e 2, E3 e 1, C#3 e 2, G2 e 5, C#3 e 2, E3 e 1, C#3 e 2 | D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2, D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2"
+check = { window = 50, pedal = "legato" }

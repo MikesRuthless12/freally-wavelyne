@@ -1,0 +1,49 @@
+day = 143
+title = "Long progressions in E minor"
+minutes = 25
+gate = "prog-em-long"
+
+[[step]]
+kind = "review"
+item = "day-142/chord-all-wide"
+text = "Warm up: chords anywhere."
+
+[[step]]
+kind = "read"
+text = """
+Eight-chord progressions in E minor. The bass line starts on the E below Middle C; iv is A, V is B, VI is C.
+
+A long minor progression is like a short piece of film music: it sets a mood, builds, and resolves — or refuses to. Listen to how each half ends. A half that stops on V is a held breath; a half that lands on i is a sigh of relief.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-em-long"
+memory = true
+text = "Listen to a few long progressions in E minor."
+
+[[step]]
+kind = "ask"
+exercise = "prog-em-long"
+text = "Eight chords in E minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, then sit back down tall."
+
+[[step]]
+kind = "ask"
+exercise = "tune-waltz-am-four"
+text = "Four-bar waltz tunes in A minor. The first note of each bar is lit."
+
+[[exercise]]
+id = "prog-em-long"
+tempo = 76
+ear = { kind = "progression", seed = 1431, count = 3, key = "Em", progressions = ["i VI iv V i iv V i", "i iv VI V i VI iv V", "i iv i V i VI iv i"], range = ["G2", "G5"] }
+
+[[exercise]]
+id = "tune-waltz-am-four"
+tempo = 88
+meter = [3, 4]
+given = "first"
+ear = { kind = "melody", seed = 1432, count = 3, bars = 4, span = 6, lengths = ["q", "e", "h", "h."], key = "Am" }

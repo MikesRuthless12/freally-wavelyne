@@ -1,0 +1,78 @@
+day = 12
+title = "Chords: the C major triad"
+minutes = 25
+gate = "triad-under-melody"
+
+[[step]]
+kind = "review"
+item = "day-011/c-major-minor"
+text = "Warm up: C major and C minor, and listen to the difference."
+
+[[step]]
+kind = "read"
+text = """
+A **chord** is notes sounding together. The most important chord of all is the **triad**: three notes, each a skip apart. Start on any note — the **root** — skip one to the **third**, skip one more to the **fifth**.
+
+C major's triad is C, E and G. In the right hand, play it with fingers 1, 3 and 5; in the left hand, with 5, 3 and 1. G major's triad is G, B and D.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triads-blocked"
+view = "top"
+text = "From above: the three fingers go down as one, like a single key."
+
+[[step]]
+kind = "try"
+exercise = "triads-blocked"
+text = "C and G triads, **blocked** — all three notes together — right hand, then left."
+
+[[step]]
+kind = "try"
+exercise = "triads-broken"
+text = "Now **broken**: the same notes one at a time, up and down."
+
+[[step]]
+kind = "break"
+text = "Spread your fingers wide, then make a loose fist, three times."
+
+[[step]]
+kind = "read"
+text = """
+Here's where chords become music: the left hand plays a C major triad on the first beat of each bar while the right hand plays the melody above. The chord gives the melody somewhere to stand.
+
+Make the three notes of the chord land together, as one sound, and keep it a little softer than the tune.
+"""
+
+[[step]]
+kind = "try"
+exercise = "triad-under-melody"
+text = "Left-hand triad on beat one, right-hand melody over it."
+
+[[step]]
+kind = "timed"
+exercise = "triad-under-melody"
+text = "In time: chords together, melody on top."
+
+[[exercise]]
+id = "triads-blocked"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, r h | G4+B4+D5 h 1+3+5, r h | r w | r w"
+left = "r w | r w | C3+E3+G3 h 5+3+1, r h | G2+B2+D3 h 5+3+1, r h"
+check = { spread = 40, held = 0.8 }
+
+[[exercise]]
+id = "triads-broken"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | C4 h 1, r h | G4 q 1, B4 q 3, D5 q 5, B4 q 3 | G4 h 1, r h"
+check = { window = 120 }
+
+[[exercise]]
+id = "triad-under-melody"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, E4 q 3, G4 q 5 | F4 q 4, E4 q 3, D4 h 2 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 q 2, E4 q 3, C4 h 1"
+left = "C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1"
+check = { window = 120, spread = 40, balance = 8 }

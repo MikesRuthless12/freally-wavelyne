@@ -1,0 +1,40 @@
+day = 71
+title = "Listening to a reference"
+minutes = 25
+gate = "reference-notes"
+
+[[step]]
+kind = "read"
+text = """
+A **reference** is a finished record in the same style as your mix, chosen to compare against. Mixers use one to keep their ears honest: after an hour on one loop, anything can start to sound normal, and a reference shows what normal really is for the style.
+
+Choose one you know well and like the sound of, in the loop's style; today that is a modern pop record. Listen on your usual speakers at your usual level. Then describe it with the words you have used since Day 1: the low end, the width, the lead's level, and now also the brightness and the depth.
+
+A reference is never a target to copy. Finished records differ widely, even within a style. What it shows is a range, and your job is to decide where your mix sits within it.
+"""
+
+[[step]]
+kind = "make"
+id = "reference-notes"
+tool = "notebook"
+text = "Play your reference and write five lines on it: its low end, width, lead level, brightness and depth."
+targets = ["items:5"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "own-mix"
+tool = "mixer"
+text = "Mix the loop with your reference notes beside you, the Master at 0 dB, the melody leading by at least 2 LU and peaks at −6 dBFS or under."
+start = { style = "pop-2020s", seed = 71, bars = 8 }
+targets = ["lead:melody:2", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "same-words"
+tool = "notebook"
+text = "The same five lines for your own mix, then one line on where it sits against the reference."
+targets = ["items:6"]

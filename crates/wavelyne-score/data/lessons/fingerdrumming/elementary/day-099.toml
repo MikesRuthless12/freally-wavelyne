@@ -1,0 +1,78 @@
+day = 99
+title = "Triplet fills"
+minutes = 25
+gate = "shuffle-fill"
+
+[[step]]
+kind = "review"
+item = "day-097/shuffle-four"
+text = "Warm up: four bars of the shuffle."
+
+[[step]]
+kind = "read"
+text = """
+Triplets make lovely fills: they tumble. Today, single strokes in triplets around the toms, a beat on each: **R L R** on the high tom, **L R L** on the mid tom, **R L R** on the low tom, **L R L** on the floor tom.
+
+Remember that the lead swaps every beat, so it's the left hand that leads onto the mid tom and the floor tom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-toms"
+slow = true
+text = "At half speed: a bar of triplets on the snare, a bar down the toms, the crash."
+
+[[step]]
+kind = "try"
+exercise = "triplet-toms"
+text = "In Wait mode. Watch which hand leads onto each tom."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-toms"
+text = "In time, the triplets even across every beat."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now in the shuffle: three bars of it, the triplet fill, and the crash. Going from the shuffle's long-short into even triplets is a small jolt at first. Think of the fill as the shuffle with its missing middle hits filled in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-fill"
+view = "top"
+text = "The shuffle, then triplets down the toms."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-fill"
+text = "Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "shuffle-fill"
+text = "One take, and let the crash ring."
+
+[[exercise]]
+id = "triplet-toms"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 12, snare = "xxx xxx xxx xxx | ... ... ... ... | ... ... ... ...", crash = "... ... ... ... | ... ... ... ... | x.. ... ... ...", tom1 = "... ... ... ... | xxx ... ... ... | ... ... ... ...", tom2 = "... ... ... ... | ... xxx ... ... | ... ... ... ...", tom3 = "... ... ... ... | ... ... xxx ... | ... ... ... ...", floor = "... ... ... ... | ... ... ... xxx | ... ... ... ...", sticking = "RLR LRL RLR LRL RLR LRL RLR LRL R" }
+check = { window = 80 }
+
+[[exercise]]
+id = "shuffle-fill"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 68, to = 80, step = 4 }
+pads = { steps = 12, kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | ... ... ... ... | x.. ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... ... ... ... | ... ... ... ...", hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", tom1 = "... ... ... ... | ... ... ... ... | ... ... ... ... | xxx ... ... ... | ... ... ... ...", tom2 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... xxx ... ... | ... ... ... ...", tom3 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xxx ... | ... ... ... ...", floor = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xxx | ... ... ... ...", sticking = "-RR LRR -RR LRR -RR LR-R -RR LRR -RR LRR -RR LRR RLR LRL RLR LRL -R" }
+check = { window = 80 }

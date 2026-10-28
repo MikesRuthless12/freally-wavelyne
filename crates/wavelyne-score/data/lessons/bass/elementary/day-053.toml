@@ -1,0 +1,79 @@
+day = 53
+title = "The bossa nova"
+minutes = 25
+gate = "bossa-line"
+
+[[step]]
+kind = "review"
+item = "day-052/country-walks"
+text = "Warm up: the country tune with its walks."
+
+[[step]]
+kind = "read"
+text = """
+The **bossa nova** comes from Brazil: soft, swaying, and played very gently. Its bass line is simple and always the same shape: the **root** on beat one, held a beat and a half, then the **fifth** on the “and” of two, tied over and held through beat three and four. Feel it in two big beats, not four.
+
+That early fifth is the bossa's heartbeat: it arrives just before beat three, like a step taken slightly early. Play it softly, with the pads of the fingers, near the neck.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bossa-feel"
+view = "front"
+text = "Root, then the fifth tied over: on Am and Dm."
+
+[[step]]
+kind = "timed"
+exercise = "bossa-feel"
+text = "In time. Hold the tied fifth: don't pluck it again on three."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and tap the rhythm on your knee: “one … and (three) …”."
+
+[[step]]
+kind = "read"
+text = """
+Now four jazz chords, the kind a bossa loves: **Dm7, G7, Cmaj7, A7**, twice. The fifth goes **below** the root where it can, one string down at the same fret: under D, the A on the E string; under G, the D on the A string. For C and A it goes above.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bossa-line"
+view = "front"
+text = "The bossa line through Dm7, G7, Cmaj7 and A7."
+
+[[step]]
+kind = "timed"
+exercise = "bossa-line"
+text = "In time, a little faster each time you pass. Gentle and even."
+
+[[step]]
+kind = "perform"
+exercise = "bossa-line"
+text = "One take, softly swaying."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 53: the bossa nova. Tomorrow, reading ties and syncopation on the staff.
+"""
+
+[[exercise]]
+id = "bossa-feel"
+tempo = 88
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q., 3:7 e ~, 3:7 h | 4:5 q., 3:7 e ~, 3:7 h | 3:5 q., 4:5 e ~, 4:5 h | 3:5 q., 4:5 e ~, 4:5 h | 4:5 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "bossa-line"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 88, to = 120, step = 4 }
+bass = "3:5 q., 4:5 e ~, 4:5 h | 2:5 q., 3:5 e ~, 3:5 h | 4:8 q., 3:10 e ~, 3:10 h | 4:5 q., 3:7 e ~, 3:7 h | 3:5 q., 4:5 e ~, 4:5 h | 2:5 q., 3:5 e ~, 3:5 h | 4:8 q., 3:10 e ~, 3:10 h | 4:5 q., 3:7 e ~, 3:7 h | 3:5 w"
+check = { window = 120 }

@@ -1,0 +1,57 @@
+day = 104
+title = "Three hills"
+minutes = 30
+gate = "peak"
+
+[[step]]
+kind = "make"
+id = "last-lines"
+tool = "notebook"
+text = "Warm-up: copy the last line of each verse of the concept song, in order. Read the three as a ladder."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+With three verses, the song's shape is three hills. Each verse dips after the hook — the listener needs a moment — and then climbs past the verse before it, so Verse 3's block four becomes the highest point of the song. In a concept song that peak is also the frame at its furthest: the last stop, the last hour, the last word of the letter.
+
+When the hills are out of order — Verse 2's peak higher than Verse 3's — the song seems to finish early and then carry on. That can be a choice. More often it's a sign that Verse 3 needs its block four pushed harder.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Compare the three block fours on the grid. Count the coloured cells in bars 13 to 16 of each verse, and the syllables in each bar. These are descriptions, not scores, but they show you whether each hill is taller than the last.
+"""
+
+[[step]]
+kind = "make"
+id = "peak"
+tool = "flow"
+text = "Rework one bar in Verse 3's block four so it carries more than any bar in the other two block fours — an extra rhyme, a tighter run, or the frame pushed further. Tap it."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "fits", "multis:8"]
+
+[[step]]
+kind = "break"
+text = "A short break: get a glass of water and say the song's title out loud on the way."
+
+[[step]]
+kind = "read"
+text = """
+Now the dip. Verse 3's first bar comes straight after a hook or the bridge. If it starts as busy as Verse 2 ended, there is no valley before the last hill. Plainer words, fewer rhymes or a calmer gear in bars 1 and 2 give the climb somewhere to start from.
+"""
+
+[[step]]
+kind = "make"
+id = "valley"
+tool = "flow"
+text = "If Verse 3's first two bars are as busy as Verse 2's last two, make them plainer. Tap any bar you change."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "three-hills"
+tool = "notebook"
+text = "Save a version called 'three hills'. Write the coloured-cell count of each verse's block four, in order."
+targets = ["items:3"]

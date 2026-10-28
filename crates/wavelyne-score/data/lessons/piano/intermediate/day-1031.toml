@@ -1,0 +1,58 @@
+day = 1031
+title = "Still Water: the left hand's waves"
+minutes = 25
+gate = "no-l1"
+
+[[step]]
+kind = "timed"
+exercise = "dbarp1031"
+text = "Warm up: the D♭ major arpeggio, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The nocturne's left hand is a wave: a low bass note, up through the chord to a note more than an octave above it, and back. That's wider than a hand can hold, so the hand travels with it, light and loose, and the pedal holds what the fingers let go.
+
+Start with the **skeleton**: only the bass note of each harmony, the pedal changing on every one. Then play the full waves, changing the pedal in the same places.
+"""
+
+[[step]]
+kind = "try"
+exercise = "no-b1"
+text = "The skeleton, bars 1–4: bass notes and pedal only."
+
+[[step]]
+kind = "try"
+exercise = "no-l1"
+text = "Now the waves, bars 1–4, the pedal changing where the skeleton's did."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "no-l1"
+text = "In time from ♩ = 44: soft, even waves."
+
+[[exercise]]
+id = "dbarp1031"
+tempo = 80
+ladder = { from = 72, to = 84, step = 4 }
+arpeggio = { key = "Db", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "no-b1"
+tempo = 56
+meter = [12, 8]
+left = "Db2 w. | Gb2 w. | Eb2 h., Ab1 h. | Db2 w."
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "no-l1"
+tempo = 56
+meter = [12, 8]
+ladder = { from = 44, to = 56, step = 4 }
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e"
+check = { window = 70, soft_loud = "soft" }

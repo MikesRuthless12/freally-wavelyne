@@ -1,0 +1,78 @@
+day = 48
+title = "One melody across six strings"
+minutes = 25
+gate = "six-string-song"
+
+[[step]]
+kind = "review"
+item = "day-047/low-song"
+text = "Warm up with Low Song, for the thumb."
+
+[[step]]
+kind = "read"
+text = """
+Reading at sight first, over an octave from C on the first ledger line to the C in the third space. Look first: the key signature, the first note, the highest and lowest. Then play without stopping.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sight-octave"
+text = "Look for a few seconds, then play it in time."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now a melody of our own that uses all six strings: **Six-String Song**, in A minor. It starts on the open A, climbs the A minor chord into the treble, rises to the E on the first string, then falls back through a G sharp to the low E and home to A.
+
+When a melody travels this far, the right hand hands it over on the way: the thumb for the bass strings, i and m for the treble. Listen for the join. It should sound like one voice, not two.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-string-song"
+view = "front"
+text = "Listen once and follow the line from low to high and back."
+
+[[step]]
+kind = "try"
+exercise = "six-string-song"
+text = "Wait mode: read every note, and every sign."
+
+[[step]]
+kind = "timed"
+exercise = "six-string-song"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "six-string-song"
+text = "One take from start to finish, one voice from the bottom to the top."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 48: one melody over all six strings. Tomorrow is a review Day, the last one for the reading block.
+"""
+
+[[exercise]]
+id = "sight-octave"
+tempo = 60
+meter = [4, 4]
+click = "all"
+shift = -12
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], range = 8, seed = 48 }
+check = { window = 100 }
+
+[[exercise]]
+id = "six-string-song"
+tempo = 64
+meter = [4, 4]
+click = "all"
+key = "Am"
+ladder = { from = 56, to = 72, step = 4 }
+right = "A2 q, C3 q, E3 q, A3 q | C4 q, B3 e, A3 e, E3 h | F3 q, A3 q, C4 q, F4 q | E4 h, C4 h | D4 q, B3 q, G#3 q, E3 q | B2 q, E3 q, G#3 q, B3 q | C4 q, A3 q, E3 q, E2 q | A2 w"
+check = { window = 100 }

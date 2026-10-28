@@ -1,0 +1,40 @@
+day = 138
+title = "Finishing the pop song"
+minutes = 30
+gate = "pop-finish"
+
+[[step]]
+kind = "read"
+text = """
+A song is **finished** when every section has its parts, every sung bar has words that fit, the title is clear, and it plays from the first bar to the last without a gap. It doesn't have to be perfect; it has to be whole. A finished song teaches more than a half-finished one, because you only hear what a song is when you can play it through.
+
+Today, fill every gap. Type the chorus words under the last chorus and the post-choruses, decide on an ending — an outro, or a clean stop at the end of the last chorus — and play it all.
+"""
+
+[[step]]
+kind = "make"
+id = "pop-finish"
+tool = "song"
+minutes = 12
+text = "Fill every gap — words, melody and an ending — then play the song from the first bar to the last."
+targets = ["form:verse-chorus-bridge", "grade:hookReturns", "grade:syllables", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+**Syllables**, a hit-readiness check, reads every sung line of the whole song: at least four in five fitting their bars, and no word broken in two by a rest.
+
+The grade beside the timeline reads twelve checks like it, each a rule of thumb measured on your notes and words. It never guesses how a song will do; it describes what is there. Read its list now and note the checks that miss. Some will be choices you made on purpose: mark those intended.
+"""
+
+[[step]]
+kind = "make"
+id = "read-aloud"
+tool = "lyrics"
+minutes = 6
+text = "Read the whole lyric aloud, start to end, and change any word that trips your tongue."
+targets = ["cliches:0", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*. Play it once more without stopping, whatever you hear."

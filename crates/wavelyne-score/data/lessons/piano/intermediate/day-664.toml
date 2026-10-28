@@ -1,0 +1,53 @@
+day = 664
+title = "Technique: C♯ and F minor, hands together"
+minutes = 25
+gate = "t664-fm"
+
+[[step]]
+kind = "review"
+item = "day-663/t663-e"
+text = "Warm up: E major, hands together."
+
+[[step]]
+kind = "read"
+text = "The new minor keys, hands together. In the melodic minor both hands change from the raised notes to the natural ones at the top of the scale, at the same moment. Think of the turn at the top as a corner you've walked many times."
+
+[[step]]
+kind = "timed"
+exercise = "t664-csm"
+text = "C♯ harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t664-fm"
+text = "F harmonic minor, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t664-fm-mel"
+text = "F melodic minor: D♮ and E♮ going up, E♭ and D♭ coming down."
+
+[[exercise]]
+id = "t664-csm"
+tempo = 64
+ladder = { from = 64, to = 76, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t664-fm"
+tempo = 64
+ladder = { from = 64, to = 76, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 65, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t664-fm-mel"
+tempo = 60
+ladder = { from = 60, to = 70, step = 5 }
+scale = { key = "F", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 70, spread = 40, touch = "legato" }

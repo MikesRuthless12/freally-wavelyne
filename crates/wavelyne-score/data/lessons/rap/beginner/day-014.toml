@@ -1,0 +1,56 @@
+day = 14
+title = "Review: an eight-bar verse"
+minutes = 25
+review = true
+gate = "verse-of-eight"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the rhymes took shape: couplets stacked into AABB, rhymes that bend, ABAB, XAXA, chains, and the landings at bars 4 and 8. First the drills, then an eight-bar verse finished and tapped in one take.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/march"
+text = "AABB: *up at six and the sky's still grey*."
+
+[[step]]
+kind = "review"
+item = "day-009/bend"
+text = "Bent rhymes: *night* and *time*, *road* and *hope*."
+
+[[step]]
+kind = "review"
+item = "day-010/weave"
+text = "ABAB: *rain on the roof*."
+
+[[step]]
+kind = "review"
+item = "day-012/chain"
+text = "The chain on *ay*."
+
+[[step]]
+kind = "break"
+text = "A short rest before the verse."
+
+[[step]]
+kind = "make"
+id = "verse-of-eight"
+tool = "flow"
+text = "Finish R13's eight bars, or write a fresh eight, with the rhymes on four and a firm landing at bar 8, then tap the whole verse in one take."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:8", "on-four:6", "fits", "pocket:40"]
+
+[[step]]
+kind = "make"
+id = "schemes-note"
+tool = "notebook"
+text = "Name the scheme of each half of your verse, and write a line on what each scheme does to how it moves."
+targets = ["words:30"]
+
+[[step]]
+kind = "read"
+text = """
+Save the verse as *Week 2*. Next week rhymes get longer: two and three syllables matched at once, the sound that gives rap verses their weight.
+"""

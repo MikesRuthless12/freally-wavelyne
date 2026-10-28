@@ -1,0 +1,89 @@
+day = 911
+title = "Weak spots in the pieces"
+minutes = 25
+gate = "gig-x-911"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+The usual weak spots, one more time: the Gigue's leaps in bar 14, Lantern Song's stretch in bar 7 and its two-note chord in bar 8, and the blues' run in bar 11 with its ending.
+
+Play each slowly first, perfectly, then in time. Three right in a row before you move on.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gig-x-911"
+text = "The Gigue, bars 13–15."
+
+[[step]]
+kind = "try"
+exercise = "lan-x-911"
+text = "Lantern Song, bars 6–8."
+
+[[step]]
+kind = "try"
+exercise = "blu-x-911"
+text = "The blues, bars 10–12."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gig-x-911"
+text = "The Gigue's bars, in time."
+
+[[step]]
+kind = "timed"
+exercise = "lan-x-911"
+text = "Lantern Song's."
+
+[[step]]
+kind = "timed"
+exercise = "blu-x-911"
+text = "The blues'."
+
+[[step]]
+kind = "perform"
+exercise = "rd-911"
+text = "Sight-reading in E flat, in three."
+
+[[exercise]]
+id = "gig-x-911"
+tempo = 112
+meter = [6, 8]
+ladder = { from = 112, to = 120, step = 4 }
+right = "D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1"
+left = "D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q."
+check = { window = 50 }
+
+[[exercise]]
+id = "lan-x-911"
+tempo = 64
+meter = [4, 4]
+right = "Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q"
+left = "C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2"
+check = { window = 50, pedal = "legato", top = 10 }
+
+[[exercise]]
+id = "blu-x-911"
+tempo = 108
+meter = [4, 4]
+swing = true
+right = "D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+left = "Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 50 }
+
+[[exercise]]
+id = "rd-911"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9111 }
+check = { window = 80 }

@@ -1,0 +1,38 @@
+day = 56
+title = "Review: tense and family"
+minutes = 30
+review = true
+gate = "revise-two"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought family rhyme, the present and the past tense, destination writing, and the small words on the high notes. Today they go back to work on an older lyric.
+"""
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a laundrette. The drums turning, the dry heat, the clean smell, the plastic chairs and the waiting."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "make"
+id = "revise-two"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Open Lyric two. Read each section for its tense and make each one steady; then find a rhyme that bent a line out of shape to be perfect, and swap it for a family rhyme."
+targets = ["rhyme:family", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play the old version and the new one back to back. A version's diff shows every word you changed, line by line."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: the tense slip or the forced rhyme you found, and what replaced it."
+targets = ["words:12"]

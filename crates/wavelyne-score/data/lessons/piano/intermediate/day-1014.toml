@@ -1,0 +1,53 @@
+day = 1014
+title = "Lantern Walk: the secondo"
+minutes = 25
+gate = "lw-s1"
+
+[[step]]
+kind = "timed"
+exercise = "arp1014"
+text = "Warm up: the D major arpeggio, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Today swap parts: you play the **secondo** and the stage plays the tune. The secondo is the engine of a duet — a bass note on beats one and three, a light chord on two and four. It keeps the beat for both players, so keep it steady and a little quieter than the tune.
+
+The jumps from bass to chord are the hard part. Look ahead to the next bass note while you're still playing the chord.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lw-s1"
+text = "Listen to the secondo under the tune."
+
+[[step]]
+kind = "try"
+exercise = "lw-s1"
+text = "The secondo, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lw-s1"
+text = "With the stage: steady as a clock."
+
+[[exercise]]
+id = "arp1014"
+tempo = 84
+ladder = { from = 76, to = 88, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lw-s1"
+tempo = 92
+meter = [4, 4]
+ladder = { from = 76, to = 92, step = 8 }
+along = "right"
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"
+check = { window = 70 }

@@ -1,0 +1,85 @@
+day = 92
+title = "The paradiddle on the hats"
+minutes = 25
+gate = "para-groove-hands"
+
+[[step]]
+kind = "review"
+item = "day-089/paradiddle-alone"
+text = "Warm up: paradiddles with the count-in only."
+
+[[step]]
+kind = "read"
+text = """
+Here's where the paradiddle becomes a groove. Put the right hand on the **closed hat** and the left hand on the **snare**, and play the paradiddle exactly as before. The right hand's hits now make a hat pattern, and the left hand's fill in on the snare.
+
+Nothing about the sticking changes, only where each hand plays. It looks odd on the grid; play it slowly and it'll start to sound right.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "para-hat-snare"
+view = "top"
+slow = true
+text = "At half speed: the right hand on the hat, the left on the snare."
+
+[[step]]
+kind = "try"
+exercise = "para-hat-snare"
+text = "In Wait mode, the sticking just as before."
+
+[[step]]
+kind = "timed"
+exercise = "para-hat-snare"
+text = "In time, even and steady."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let them rest for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now it becomes music. Two of the left hand's hits fall on beats two and four, the **backbeat**, so accent them. Every other left-hand hit becomes a **ghost note**, barely touching the pad. The hats stay at an ordinary level in between.
+
+Three levels at once: loud backbeats, ordinary hats, whispering ghosts. That's the sound of a funky paradiddle groove.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "para-groove-hands"
+text = "Listen for the three levels."
+
+[[step]]
+kind = "try"
+exercise = "para-groove-hands"
+text = "In Wait mode, finding each hand's levels."
+
+[[step]]
+kind = "timed"
+exercise = "para-groove-hands"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "para-groove-hands"
+text = "One take: four bars of the paradiddle groove."
+
+[[exercise]]
+id = "para-hat-snare"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = ".x.. x.xx .x.. x.xx | .x.. x.xx .x.. x.xx", hat = "x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x..", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "para-groove-hands"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, snare = ".g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg", hat = "x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x..", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }

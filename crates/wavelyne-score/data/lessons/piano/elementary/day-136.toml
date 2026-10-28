@@ -1,0 +1,44 @@
+day = 136
+title = "Garden Minuet: the bass voice"
+minutes = 25
+gate = "garden-lh-a"
+
+[[step]]
+kind = "review"
+item = "day-135/garden-rh-a"
+text = "Warm up: the top voice, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+The bass voice is a tune too — not chords. Play it alone and sing it if you can: it walks down while the top voice climbs in bar 3, and the two meet at the cadence in bar 8.
+
+The left hand stays in G position, little finger on the low G. Give each note its full length; the bass is the floor the dance stands on.
+"""
+
+[[step]]
+kind = "try"
+exercise = "garden-lh-a"
+text = "Bars 1–8, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "garden-lh-a"
+text = "Bars 1–8 in time."
+
+[[step]]
+kind = "review"
+item = "day-093/g-two-lh"
+text = "And G major two octaves, left hand."
+
+[[exercise]]
+id = "garden-lh-a"
+tempo = 80
+ladder = { from = 72, to = 96, step = 6 }
+meter = [3, 4]
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5"
+check = { window = 80, held = 0.85 }

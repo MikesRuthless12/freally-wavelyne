@@ -1,0 +1,38 @@
+day = 46
+title = "What makes a major scale"
+minutes = 25
+gate = "scale-tune"
+
+[[step]]
+kind = "review"
+item = "day-045/c-scale-lh"
+text = "Warm up: the scale, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Every major scale follows the same pattern of steps: **whole, whole, half, whole, whole, whole, half**. In C major: C–D whole, D–E whole, E–F half, F–G whole, G–A whole, A–B whole, B–C half. The two half steps fall where there's no black key between: E–F and B–C.
+
+Start a major scale on any other note and you'll need black keys to keep that pattern. That's where sharps and flats come from — and why each key has its own.
+"""
+
+[[step]]
+kind = "try"
+exercise = "scale-tune"
+text = "A tune made from the scale: it climbs, turns, and comes home."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "scale-tune"
+text = "In time."
+
+[[exercise]]
+id = "scale-tune"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 1 | G4 q 2, A4 q 3, B4 q 4, C5 q 5 | B4 q 4, A4 q 3, G4 h 2 | F4 q 1, E4 q 3, D4 q 2, C4 q 1 | D4 h 2, G4 h 5 | C4 w 1"
+check = { window = 120, touch = "legato" }

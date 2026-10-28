@@ -1,0 +1,40 @@
+day = 154
+title = "Review: two concept songs"
+minutes = 25
+review = true
+gate = "two-concepts"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. You now have two concept songs: the first, with its frame and three verses, built over weeks and finished on R105; the second, a road walked step by step and finished in one week. Today you play both and set them side by side.
+"""
+
+[[step]]
+kind = "review"
+item = "day-120/pocket-taps"
+text = "The pocket drill: on, behind, ahead."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more drill, whichever is due."
+
+[[step]]
+kind = "make"
+id = "road-play"
+tool = "flow"
+text = "Play the second concept song from the top without stopping, and fix anything the Check still finds, or mark it intended."
+start = { style = "lofi-hiphop", seed = 148, song = true }
+targets = ["form:verse-chorus-bridge", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest. Then play the first concept song."
+
+[[step]]
+kind = "make"
+id = "two-concepts"
+tool = "notebook"
+text = "Compare the two concept songs in four lines: the kind of frame, how the rhythm carried it, where the turn or twist lands, and what the title does."
+targets = ["items:4"]

@@ -1,0 +1,76 @@
+day = 145
+title = "A long tune at sight"
+minutes = 30
+gate = "syne-along"
+
+[[step]]
+kind = "review"
+item = "day-139/carol-along"
+text = "Warm up: the carol in E minor, along with the stage."
+
+[[step]]
+kind = "read"
+text = """
+A well-known song for the end of the year, seventeen bars in G, read at sight from beginning to end. It has an upbeat, a dotted rhythm in almost every bar, and it climbs to the G just above the treble staff.
+
+The map first: four phrases of four bars, with lots of returning bars — the second, third and fourth phrases all open with the very same bar. Then find the highest note, and choose your tempo for the dotted rhythms.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "syne-sight"
+text = "The whole tune at sight, right hand. The map, the look, and no stopping."
+
+[[step]]
+kind = "try"
+exercise = "syne-both"
+text = "Now both hands, slowly: the left hand's chords once a bar, the tune on top."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and breathe out slowly."
+
+[[step]]
+kind = "timed"
+exercise = "syne-along"
+text = "Along with the stage's chords: the whole tune, warmly."
+
+[[step]]
+kind = "perform"
+exercise = "syne-along"
+text = "Perform it."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in E minor."
+
+[[exercise]]
+id = "syne-sight"
+tempo = 72
+classic = "auld-lang-syne"
+bars = [1, 17]
+hands = "right"
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "syne-both"
+tempo = 66
+classic = "auld-lang-syne"
+bars = [1, 17]
+hands = "both"
+check = { spread = 60 }
+
+[[exercise]]
+id = "syne-along"
+tempo = 76
+classic = "auld-lang-syne"
+bars = [1, 17]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 80
+sight = { seed = 1451 }
+check = { notes = 0.85 }

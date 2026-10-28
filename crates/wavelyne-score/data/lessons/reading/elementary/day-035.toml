@@ -1,0 +1,79 @@
+day = 35
+title = "Review: eighths and F"
+minutes = 25
+review = true
+gate = "f-eighths-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought eighth notes, F position and the flat, and the key signature at the head of every line. Today, a look back, one new piece in F, and plenty of reading.
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/eighth-tune"
+text = "The first tune with eighths."
+
+[[step]]
+kind = "review"
+item = "day-032/f-tune"
+text = "The tune in F position."
+
+[[step]]
+kind = "review"
+item = "day-033/f-signature-read"
+text = "The piece in F for both hands."
+
+[[step]]
+kind = "review"
+item = "day-034/bass-eighths-f"
+text = "Eighths in the bass, in F."
+
+[[step]]
+kind = "try"
+exercise = "f-eighths-piece"
+text = "A new piece in F. The five-question look first — key, time, place, shape, length — then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "f-eighths-piece"
+text = "In time with the click."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "f-eighths-piece"
+text = "Perform it: steady eighths, every B a B♭, no stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "And again, a fresh line."
+
+[[exercise]]
+id = "f-eighths-piece"
+tempo = 66
+meter = [4, 4]
+right = "F4 q 1, G4 e 2, A4 e 3, Bb4 q 4, A4 q 3 | G4 e 2, A4 e 3, G4 e 2, F4 e 1, G4 h 2 | A4 q 3, C5 q 5, Bb4 e 4, A4 e 3, G4 q 2 | A4 w 3 | C5 q 5, Bb4 e 4, A4 e 3, Bb4 q 4, G4 q 2 | A4 e 3, Bb4 e 4, A4 e 3, G4 e 2, A4 h 3 | G4 q 2, A4 e 3, Bb4 e 4, A4 q 3, G4 q 2 | F4 w 1"
+left = "F3 w 5 | C3 w 5 | F3 h 5, Bb3 h 2 | F3 w 5 | A3 h 3, Bb3 h 2 | F3 w 5 | C3 h 5, C4 h 1 | F3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 351 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 352 }
+check = { notes = 0.85, window = 120 }

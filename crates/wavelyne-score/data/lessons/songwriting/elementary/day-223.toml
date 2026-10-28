@@ -1,0 +1,42 @@
+day = 223
+title = "Notes come back"
+minutes = 30
+gate = "brief-notes"
+
+[[step]]
+kind = "read"
+text = """
+In real work, notes come back. Here are the director's, after hearing your song against the film:
+
+- *The chorus needs to arrive sooner — by forty seconds if you can.*
+- *The last chorus plays over the final shot and the credits; make it longer.*
+- *Give us one hopeful picture in the bridge, something she can see ahead.*
+
+Notes aren't a verdict on the song; they are what the film needs. Make the changes in a new version, so *delivered* stays as it was.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-notes"
+tool = "song"
+minutes = 14
+text = "Answer the director's notes: bring the first chorus forward, lengthen the last chorus, and put one hopeful picture in the bridge."
+targets = ["grade:chorusEarly", "grade:hookReturns", "intro:4", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Chorus early passes at a minute, but the note asks for forty seconds. At this tempo that is about eighteen bars before the first chorus: an intro of four bars or none and an eight-bar verse get you there, with a short pre-chorus or none at all.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-reply"
+tool = "notebook"
+minutes = 4
+text = "A short reply to the director: what you changed for each note."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *revised*, and compare it with *delivered* in the diff."

@@ -1,0 +1,37 @@
+day = 126
+title = "Review: the pop song's first week"
+minutes = 25
+review = true
+gate = "pop-week1"
+
+[[step]]
+kind = "read"
+text = "Review Day: no new idea today. Play the song, finish what is half done, and make one rewrite. Coming back to the week's work a few Days later is how you start to hear it the way a listener will."
+
+[[step]]
+kind = "make"
+id = "pop-week1"
+tool = "song"
+minutes = 10
+text = "Play the song from the top to the end of the second chorus. Fill any bar of verse or chorus that still has no words."
+targets = ["has:pre-chorus", "grade:chorusEarly", "grade:refrain", "fits"]
+
+[[step]]
+kind = "make"
+id = "pop-cut"
+tool = "lyrics"
+minutes = 8
+text = "Find a line in either verse that tells instead of shows, and replace it with a close-up."
+targets = ["fits", "cliches:0"]
+
+[[step]]
+kind = "make"
+id = "pop-notes"
+tool = "notebook"
+minutes = 4
+text = "Three lines in the notebook: what verse 1 shows, what verse 2 moves on, what the chorus says."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Next week: the pre-chorus, the ramp between verse and chorus, and how a melody can change from one section to the next."

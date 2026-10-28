@@ -1,0 +1,54 @@
+day = 73
+title = "Record the chords"
+minutes = 30
+gate = "comp"
+
+[[step]]
+kind = "read"
+text = """
+Today you play the chords yourself, as a keyboard player would in the band. You'll **comp** them in the hook: short chords in a rhythm of your own, leaving the backbeat to the snare.
+
+Use the voicings you know from Day 58: in the middle of the keyboard, the top note under the melody. Your right hand can play the chord while your left rests, so the bass keeps the bottom to itself.
+"""
+
+[[step]]
+kind = "make"
+id = "practise"
+tool = "song"
+text = "Carry on with your neo-soul song. Loop the first hook and comp along on your keyboard until you have a rhythm you can repeat."
+start = { style = "neo-soul", seed = 71, song = true }
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "comp"
+tool = "song"
+text = "Make the hook's Chords unique, then record a take of your comping into it and tidy it in the part editor. Check wants the grade's Section contrast, and the first hook above the first verse in energy."
+minutes = 10
+targets = ["grade:contrast", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands and ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now the verse. If its chords are already held, leave them: a held verse makes your comped hook stand out. If they're busy, record a second take into verse 1, this time holding each chord for its whole length.
+"""
+
+[[step]]
+kind = "make"
+id = "verse"
+tool = "song"
+text = "Make sure verse 1's chords hold while the hook's move: record a held take there if you need one, and play verse 1 into the hook."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'My chords'. One line: describe your comping rhythm in words, such as 'two short chords on the and of one and three'."
+targets = ["items:1"]

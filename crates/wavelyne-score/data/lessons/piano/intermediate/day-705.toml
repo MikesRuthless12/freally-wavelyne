@@ -1,0 +1,68 @@
+day = 705
+title = "Tram Stop Rag: the right hand"
+minutes = 25
+gate = "rag705-a-rh"
+
+[[step]]
+kind = "review"
+item = "day-704/rag704-a1"
+text = "Warm up: bars 1–4 of the rag, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Bars 5–8 move the hand. In bar 5 the thumb shifts up from G to A, so the little finger can reach the high E. Make the move during bar 4's long tied B — you have plenty of time there.
+
+Bar 7 brings a C sharp and bar 8 a C natural, a semitone apart: the first belongs to an A chord, the second to a D chord that wants to go home. Bar 8 ends on a held A, the halfway point of the rag. Let it ring for its full length.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rag705-b-rh"
+text = "Bars 5–8 alone. Thumb on A, little finger on E."
+
+[[step]]
+kind = "timed"
+exercise = "rag705-b-rh"
+text = "In time. Watch for the C sharp, then the C natural."
+
+[[step]]
+kind = "break"
+text = "A short break. Shake your right hand loose."
+
+[[step]]
+kind = "try"
+exercise = "rag705-a-rh"
+text = "Bars 1–8, right hand. Move the hand during bar 4."
+
+[[step]]
+kind = "timed"
+exercise = "rag705-a-rh"
+text = "In time, up the ladder. Three clean takes before each step up."
+
+[[step]]
+kind = "perform"
+exercise = "read705"
+text = "Sight-reading: eight bars in A flat major."
+
+[[exercise]]
+id = "rag705-b-rh"
+tempo = 60
+meter = [2, 4]
+right = "E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "rag705-a-rh"
+tempo = 60
+meter = [2, 4]
+ladder = { from = 56, to = 72, step = 4 }
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1"
+check = { window = 60 }
+
+[[exercise]]
+id = "read705"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 7051 }
+check = { window = 90 }

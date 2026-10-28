@@ -1,0 +1,92 @@
+day = 8
+title = "The left hand's first note: F"
+minutes = 20
+gate = "e-f-read"
+
+[[step]]
+kind = "review"
+item = "day-006/open-study"
+text = "Warm up with your open-string study: thumb and fingers in turn."
+
+[[step]]
+kind = "read"
+text = """
+Today the **left hand** starts to play. Its fingers are numbered: **1** the index, **2** the middle, **3** the ring and **4** the little finger. On the sheet a **0** means an open string, no finger at all.
+
+Set the left thumb on the back of the neck, its pad roughly behind the second finger, and keep it there. **The thumb stays behind the neck**, never hooked over the top. The wrist is fairly straight, the fingers curved so they stand on their tips like little hammers above the strings.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The first note is **F**: finger 1 on the first string, at the first fret. Press with the very tip, **just behind the fret**, not on top of it and not in the middle of the space. Close to the fret the note rings clearly with very little pressure; press only as hard as it takes to stop the buzz.
+
+On the staff, the open E sits in the top space and the F on the **top line**. The TAB under it shows a 1 on the top line: string 1, fret 1. Guitar music is written an octave higher than it sounds, so that its notes sit on the treble staff.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-f-tab"
+view = "front"
+text = "Watch the left hand: finger 1 lands just behind the first fret for F and lifts for the open E."
+
+[[step]]
+kind = "try"
+exercise = "e-f-tab"
+text = "Now you, in Wait mode. Put the finger down before the right hand plays the note."
+
+[[step]]
+kind = "timed"
+exercise = "e-f-tab"
+text = "With the click. The right hand keeps taking turns, i and m, as the left hand moves."
+
+[[step]]
+kind = "break"
+text = "Let the left hand drop to your lap and shake it out, then open and close it a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now read the same two notes from the staff, in a new order: the top space is E, the top line is F. Look a note ahead as you play, so the left finger is ready before the right hand plucks.
+
+In pieces read from the staff, the stage's right hand uses its own fingering: on the first string it often takes turns with **m and a**, the middle and ring fingers. That is just as good, as long as two fingers take turns. Keep to i and m for now; a joins you later.
+"""
+
+[[step]]
+kind = "try"
+exercise = "e-f-read"
+text = "Wait mode: read each note from the staff, E in the space, F on the line."
+
+[[step]]
+kind = "timed"
+exercise = "e-f-read"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-f-read"
+text = "One take from start to finish, reading from the staff: the left thumb behind the neck, the fingertip close to the fret."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 8: the left hand's fingers and thumb, and the note F. Tomorrow a third note on the first string, and the rule of one finger for each fret.
+"""
+
+[[exercise]]
+id = "e-f-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "1:0 q 0 i, 1:1 q 1 m, 1:0 q 0 i, 1:1 q 1 m | 1:1 h 1 i, 1:0 h 0 m | 1:0 q 0 i, 1:0 q 0 m, 1:1 q 1 i, 1:1 q 1 m | 1:0 w 0 i"
+check = { window = 150 }
+
+[[exercise]]
+id = "e-f-read"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+right = "E4 q, F4 q, F4 q, E4 q | F4 h, E4 h | E4 q, E4 q, F4 q, F4 q | E4 q, F4 q, E4 h | F4 q, F4 q, E4 q, E4 q | F4 q, E4 q, F4 q, E4 q | E4 w"
+check = { window = 150 }

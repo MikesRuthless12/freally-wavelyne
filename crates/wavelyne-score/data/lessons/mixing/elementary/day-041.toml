@@ -1,0 +1,42 @@
+day = 41
+title = "Compressors and peaks"
+minutes = 25
+gate = "lower-peaks"
+
+[[step]]
+kind = "read"
+text = """
+A compressor lowers a part's loudest moments, and those moments are what the peak meter reads. So compressing the parts that peak highest lets a whole mix sit a little louder for the same peak.
+
+Take it to the extreme, with a very high ratio and a very fast attack, and the compressor becomes a **limiter**: a ceiling the sound cannot pass. Limiters usually belong to the last stage, when a finished mix is made loud for release. Set a strip's compressor to 20:1 with the fastest attack and you can hear the idea on one part: the peaks stop dead, and so does some of the life.
+
+Today's trap loop has a heavy bass whose long notes swell. Compressing it, and the melody, gives the mix more even loudness under the same ceiling.
+"""
+
+[[step]]
+kind = "make"
+id = "limit-idea"
+tool = "mixer"
+text = "Hear the limiter idea: the melody's compressor at 20:1 with the fastest attack, Threshold down until the light is on for most notes. Then set it back to something gentle."
+minutes = 3
+start = { style = "trap", seed = 41, bars = 8 }
+targets = ["comp:melody", "timer"]
+
+[[step]]
+kind = "make"
+id = "lower-peaks"
+tool = "mixer"
+text = "Balance the loop, then compress the bass and the melody, each 3 to 6 dB, and raise their faders to keep the balance. The print keeps its headroom at −6 dBFS or under."
+start = { style = "trap", seed = 41, bars = 8 }
+targets = ["comp:bass", "comp:melody", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "peak-note"
+tool = "notebook"
+text = "One line: the peak the Check found before and after compressing, and whether the loop now feels louder."
+targets = ["words:12"]

@@ -1,0 +1,46 @@
+day = 4
+title = "Even and odd"
+minutes = 30
+gate = "three-lines"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: the window you look out of most. What's on the glass, what's beyond it, what you hear through it, how the sill feels under your elbows."
+targets = ["timer", "words:110"]
+
+[[step]]
+kind = "read"
+text = """
+Count the lines of a section and you already know something about how it feels. Four lines feel settled: two pairs, balanced, finished. Three or five feel unsettled: the ear waits for a line that never comes, so the section leans forward into whatever follows.
+
+Neither is better. A chorus usually wants to land, so it's often even. A section that lifts you into the chorus wants to lean, so it's often odd. Choose by the job the section has to do.
+"""
+
+[[step]]
+kind = "make"
+id = "four-lines"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 4, song = true }
+text = "Take one idea from today's object writing and write it as four lines under the first four bars of the first Hook — the Song view's name for the chorus."
+targets = ["lines:hook:4", "fits"]
+
+[[step]]
+kind = "make"
+id = "three-lines"
+tool = "lyrics"
+text = "Now say the same idea in three lines, under the first three bars of the first Verse. Don't pad it or squash it: let the third line leave something open."
+targets = ["lines:verse:3", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play the song from the Verse into the Hook. Listen for the three lines leaning forward and the four lines coming to rest."
+
+[[step]]
+kind = "make"
+id = "which"
+tool = "notebook"
+text = "A sentence or two: which version sounds finished, which sounds as if it's waiting, and which job each would suit."
+targets = ["words:15"]

@@ -1,0 +1,54 @@
+day = 794
+title = "Kite Sonatina: the second subject, together"
+minutes = 30
+gate = "kite794-b"
+
+[[step]]
+kind = "review"
+item = "day-790/kite790-rh"
+text = "Warm up: the second subject, right hand."
+
+[[step]]
+kind = "read"
+text = "The left hand's second subject stays in A major: the A chord as C sharp–A–E–A, and the E seventh as B–G sharp–D–G sharp. Bars 14 and 15 change chord halfway through the bar, so the hand moves twice as often there. Bar 16 is one held chord and a rest — the end of the exposition."
+
+[[step]]
+kind = "try"
+exercise = "kite794-lh"
+text = "Bars 9–16, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "kite794-lh"
+text = "In time. Change shape in the middle of bars 14 and 15."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite794-b"
+text = "Bars 9–16, hands together, gently."
+
+[[step]]
+kind = "timed"
+exercise = "kite794-b"
+text = "In time, up the ladder. The second subject sings softly."
+
+[[exercise]]
+id = "kite794-lh"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 76, step = 4 }
+left = "C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | A2+E3+A3 h 5+2+1, r h"
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "kite794-b"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 68, step = 4 }
+right = "E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G#5 s 4, A5 s 5, E5 q 3, C#5 q 1 | D5 e 4, C#5 e 3, B4 e 2, C#5 e 3, B4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | D5 q. 4, C#5 e 3, B4 q 2, D5 q 4 | C#5 s 3, D5 s 4, E5 s 5, D5 s 4, C#5 s 3, B4 s 2, A4 s 1, B4 s 2, D5 q 4, B4 q 2 | A4 h 1, r h"
+left = "C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | A2+E3+A3 h 5+2+1, r h"
+check = { window = 60, balance = 8 }

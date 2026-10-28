@@ -1,0 +1,69 @@
+day = 863
+title = "Night Bus Blues: the walking bass"
+minutes = 25
+gate = "blu-l-863"
+
+[[step]]
+kind = "review"
+item = "day-862/lan-862"
+text = "Warm up: Lantern Song, bars 9–12."
+
+[[step]]
+kind = "read"
+text = """
+The third piece is **Night Bus Blues**: a twelve-bar blues in F, swung. Its left hand is a **walking bass** — one note on every beat, up the chord (root, third, fifth, sixth) and back down through the flat seventh. It never stops, like the bus.
+
+Learn it alone first, until the hand walks without you thinking about it. Then the right hand has something steady to play against.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blu-l-863"
+text = "The walking bass, all twelve bars."
+
+[[step]]
+kind = "try"
+exercise = "blu-l-863"
+text = "Your turn: one note a beat, each the same length."
+
+[[step]]
+kind = "timed"
+exercise = "blu-l-863"
+text = "In time from ♩ = 88, steady as a clock."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "free"
+text = "Over the backing, play only F, A flat, A and C in the right hand, in any rhythm. Find a riff you like."
+seconds = 90
+exercise = "bk-863"
+
+[[step]]
+kind = "perform"
+exercise = "rd-863"
+text = "Sight-reading in E flat."
+
+[[exercise]]
+id = "blu-l-863"
+tempo = 88
+meter = [4, 4]
+ladder = { from = 88, to = 100, step = 4 }
+swing = true
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 70 }
+
+[[exercise]]
+id = "bk-863"
+tempo = 100
+swing = true
+chords = { key = "F", progression = "I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "rd-863"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8631 }
+check = { window = 80 }

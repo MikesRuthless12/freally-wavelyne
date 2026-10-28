@@ -1,0 +1,79 @@
+day = 59
+title = "Borrowed chords: the ♭7 and the ♭6"
+minutes = 25
+gate = "flat-seven"
+
+[[step]]
+kind = "review"
+item = "day-058/minor-four"
+text = "Warm up: 1 4 4- 1."
+
+[[step]]
+kind = "read"
+text = """
+Two more borrowed chords, both major, both on a lowered degree. A chart writes the flat before the number.
+
+The **♭7** — B♭ major, in C — sounds like rock and anthems: **1 ♭7 4 1**. You met it in Mixolydian. The **♭6** — A♭ major, in C — sounds like film and big ballads. **♭6 ♭7 1** is a rising rush into home, like a camera pulling back.
+"""
+
+[[step]]
+kind = "try"
+exercise = "flat-seven"
+text = "1 ♭7 4 1 in C: C, B♭, F, C. Left hand the roots, right hand the chords."
+
+[[step]]
+kind = "timed"
+exercise = "flat-seven"
+text = "In time. A steady rock pulse: no hurry into the ♭7."
+
+[[step]]
+kind = "try"
+exercise = "flat-six-seven"
+text = "1 ♭6 ♭7 1: C, A♭, B♭, C. The top line climbs G, A♭, B♭, C."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and roll your wrists."
+
+[[step]]
+kind = "read"
+text = """
+Where do they come from? C minor's scale — C D E♭ F G A♭ B♭ — holds them all: the 4- (F minor), the ♭6 (A♭), the ♭7 (B♭) and the **♭3** (E♭). Borrow any of them into C major for a darker, wider colour.
+"""
+
+[[step]]
+kind = "try"
+exercise = "borrowed-mix"
+text = "1 ♭3 4 4- 1: C, E♭, F, F minor, C. Three borrowed shades in five bars."
+
+[[step]]
+kind = "chart"
+style = "rock"
+seed = 59
+text = "Look for a flat before a number: ♭7, ♭6 or ♭3. If there isn't one, find a 4 where a ♭7 could go just before it."
+
+[[step]]
+kind = "timed"
+exercise = "borrowed-mix"
+text = "The borrowed chords in time, both hands."
+
+[[exercise]]
+id = "flat-seven"
+tempo = 92
+meter = [4, 4]
+right = "C4+E4+G4 w | Bb3+D4+F4 w | A3+C4+F4 w | G3+C4+E4 w"
+left = "C3 w | Bb2 w | F2 w | C3 w"
+
+[[exercise]]
+id = "flat-six-seven"
+tempo = 76
+meter = [4, 4]
+right = "C4+E4+G4 w | C4+Eb4+Ab4 w | D4+F4+Bb4 w | E4+G4+C5 w"
+left = "C3 w | Ab2 w | Bb2 w | C3 w"
+
+[[exercise]]
+id = "borrowed-mix"
+tempo = 76
+meter = [4, 4]
+right = "C4+E4+G4 w | Bb3+Eb4+G4 w | A3+C4+F4 w | Ab3+C4+F4 w | G3+C4+E4 w"
+left = "C3 w | Eb3 w | F2 w | F2 w | C3 w"

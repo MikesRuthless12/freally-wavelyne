@@ -1,0 +1,59 @@
+day = 108
+title = "Recovering in seven"
+minutes = 25
+gate = "odd-recovery"
+
+[[step]]
+kind = "review"
+item = "day-080/seven-eight-two-two-three"
+text = "Warm up: seven, grouped two, two, three."
+
+[[step]]
+kind = "read"
+text = """
+Coming back in after a stop is harder when the bar is uneven. In four you can count silently "one, two, three, four" and come back on "one". In seven you have to count the groups through the silence: "one-two, one-two, one-two-three", and come back after the three.
+
+So when the music stops, don't count eighths one by one. Count the groups, and feel the long one at the end of the bar pulling you back in.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "seven-drop-all"
+text = "With the click on every eighth. When the music stops, count the groups and come back on the next bar's “one”."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk the seven: step, step, long step; step, step, long step. Then sit down."
+
+[[step]]
+kind = "watch"
+exercise = "odd-recovery"
+text = "A new eight bars in seven, with the click only every other bar."
+
+[[step]]
+kind = "timed"
+exercise = "odd-recovery"
+text = "When the stage stops, keep the groups going in your head and come back in at the bar line."
+
+[[step]]
+kind = "perform"
+exercise = "odd-recovery"
+text = "One take. A stop is a chance to show the count never left you."
+
+[[exercise]]
+id = "seven-drop-all"
+tempo = 72
+meter = [7, 8]
+click = "all"
+drop = true
+rhythm = { key = "C4", pattern = "q q q. | e e e e q. | q q q. | q e e q. | q q q. | e e q q. | q q e e e | q q q." }
+check = { window = 100 }
+
+[[exercise]]
+id = "odd-recovery"
+tempo = 72
+meter = [7, 8]
+click = "bar-two"
+drop = true
+rhythm = { key = "C4", pattern = "q q q. | q e e q. | e e e e e e e | q q q. | e e q q. | q q e e e | q e e e e e | q q q." }
+check = { window = 100 }

@@ -1,0 +1,72 @@
+day = 1037
+title = "Still Water, bars 9–12: settling"
+minutes = 25
+gate = "no-3"
+
+[[step]]
+kind = "timed"
+exercise = "gb1037"
+text = "Warm up: G♭ major, two octaves, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The last four bars settle. The melody comes down from its high point, the turn returns in bar 11 with a new note in it — an E natural, just below the F — and the final bar is one long D♭ over a held chord.
+
+The right hand, then the left, then together.
+"""
+
+[[step]]
+kind = "try"
+exercise = "no-r3"
+text = "Right hand, bars 9–12."
+
+[[step]]
+kind = "try"
+exercise = "no-l3"
+text = "Left hand, bars 9–12."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "no-3"
+text = "Together, bars 9–12."
+
+[[step]]
+kind = "timed"
+exercise = "no-3"
+text = "In time, the last chord held until it fades."
+
+[[exercise]]
+id = "gb1037"
+tempo = 96
+ladder = { from = 84, to = 100, step = 4 }
+scale = { key = "Gb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "no-r3"
+tempo = 56
+meter = [12, 8]
+right = "Ab5 q., F5 q, Db5 e, Bb4 q., Db5 q. | Gb5 q., F5 q, Eb5 e, C5 q., Eb5 q. | F5 s, Gb5 s, F5 s, E5 s, F5 e, Eb5 q., Db5 h. | Db5 w."
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "no-l3"
+tempo = 56
+meter = [12, 8]
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Eb3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2+Ab2+Db3 w."
+check = { window = 70, soft_loud = "soft" }
+
+[[exercise]]
+id = "no-3"
+tempo = 56
+meter = [12, 8]
+ladder = { from = 44, to = 56, step = 4 }
+rit = 1
+right = "Ab5 q., F5 q, Db5 e, Bb4 q., Db5 q. | Gb5 q., F5 q, Eb5 e, C5 q., Eb5 q. | F5 s, Gb5 s, F5 s, E5 s, F5 e, Eb5 q., Db5 h. | Db5 w."
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Eb3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2+Ab2+Db3 w."
+check = { window = 70, balance = 10 }

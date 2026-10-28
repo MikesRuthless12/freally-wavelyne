@@ -1,0 +1,93 @@
+day = 988
+title = "A technique test"
+minutes = 30
+gate = "t-b-988"
+
+[[step]]
+kind = "read"
+text = """
+A test of this block's technique, run like a checkpoint: each item once, calmly, a breath between. Nothing rides on it; it simply shows where the new keys stand.
+
+B major, G sharp minor, D flat in contrary motion, E flat melodic minor, a diminished seventh, a scale a third apart, and an arpeggio.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "t-b-988"
+text = "B major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-gsm-988"
+text = "G sharp harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t-dbc-988"
+text = "D flat major, contrary motion."
+
+[[step]]
+kind = "timed"
+exercise = "t-ebmm-988"
+text = "E flat melodic minor."
+
+[[step]]
+kind = "break"
+text = "A breath. Shake out the hands."
+
+[[step]]
+kind = "timed"
+exercise = "t-dim-988"
+text = "The diminished seventh on C, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-f3-988"
+text = "F major a third apart."
+
+[[step]]
+kind = "timed"
+exercise = "t-arpb-988"
+text = "The B major arpeggio, hands together."
+
+[[exercise]]
+id = "t-b-988"
+tempo = 92
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-gsm-988"
+tempo = 88
+scale = { key = "G#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-dbc-988"
+tempo = 92
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-ebmm-988"
+tempo = 88
+scale = { key = "Eb", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-dim-988"
+tempo = 84
+arpeggio = { key = "C", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-f3-988"
+tempo = 80
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-arpb-988"
+tempo = 80
+arpeggio = { key = "B", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }

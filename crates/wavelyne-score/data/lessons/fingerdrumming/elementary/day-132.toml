@@ -1,0 +1,95 @@
+day = 132
+title = "Phrases from memory"
+minutes = 25
+gate = "memory-phrase"
+
+[[step]]
+kind = "read"
+text = """
+On a stage there's no sheet. A drummer keeps the form in their head: how many bars, where the fills go, when the crash comes. Today you play phrases from memory: watch and listen first, then play with the sheet and the pad guides hidden.
+
+Don't memorise a phrase hit by hit. Memorise its shape: the groove, how many bars, what changes and where. Then count the bars as you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "memory-short"
+view = "top"
+text = "Listen: four bars. Groove, answer, groove, small fill. What's the shape?"
+
+[[step]]
+kind = "timed"
+exercise = "memory-short"
+memory = true
+text = "Now play it from memory, the click on one."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a moment and hear the four bars again in your head."
+
+[[step]]
+kind = "read"
+text = """
+The longer phrase is eight bars: a crash, then the groove and its answer, the small fill in bar four; the groove again, the open hat at the end of bar six, the groove, and the big fill in bar eight before the landing.
+
+Say the shape out loud before you start: “groove, answer, groove, small fill; groove, open hat, groove, big fill”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "memory-phrase"
+view = "top"
+text = "Listen to the eight bars, saying the shape as it goes by."
+
+[[step]]
+kind = "timed"
+exercise = "memory-phrase"
+memory = true
+text = "From memory, the click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "memory-phrase"
+memory = true
+text = "One take from memory, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Playing from memory frees your eyes to watch the band, and your ears to listen to it. Tomorrow is a review.
+"""
+
+[[exercise]]
+id = "memory-short"
+tempo = 92
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx"
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "memory-phrase"
+tempo = 92
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 84, to = 92, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

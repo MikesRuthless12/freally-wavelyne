@@ -1,0 +1,85 @@
+day = 7
+title = "Review: the first week"
+minutes = 25
+review = true
+gate = "week-one-line"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day. Coming back to what you learned a few days ago, after a little time away, is what makes it stick. Today: the week's exercises one by one, then a new eight-bar line in A minor.
+"""
+
+[[step]]
+kind = "review"
+item = "day-002/e-steps"
+text = "E, F and G on the E string."
+
+[[step]]
+kind = "review"
+item = "day-003/e-a-line"
+text = "Across the E and A strings, the thumb following."
+
+[[step]]
+kind = "review"
+item = "day-004/all-four"
+text = "Every note of the first position, up and down."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the bass down, shake out your hands, and roll your shoulders."
+
+[[step]]
+kind = "review"
+item = "day-005/roots-quarters"
+text = "Roots in E, locked to the click."
+
+[[step]]
+kind = "review"
+item = "day-006/short-roots"
+text = "Roots with rests."
+
+[[step]]
+kind = "read"
+text = """
+In a performance you keep going, whatever happens. If a note goes wrong, don't stop to fix it: keep counting and put the next note on its beat. A band can play over a wrong note; it can't play over a bass that stops.
+
+Today's line is new: eight bars through **A minor**, **D minor** and **E minor**, using every string. Each chord starts on its root and climbs a few steps. Look through the TAB first, and find where the rests are.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-one-line"
+view = "front"
+text = "Eight bars in A minor, every string."
+
+[[step]]
+kind = "try"
+exercise = "week-one-line"
+text = "Wait mode first, to learn the notes."
+
+[[step]]
+kind = "timed"
+exercise = "week-one-line"
+text = "In time, counting out loud, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-one-line"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's your first week: the four open strings, eleven fretted notes, roots on the beat, rests and muting. Next week the sheet's top staff starts to make sense, the **bass clef**, and the roots learn to follow more chords, in eighth notes and with their fifths.
+"""
+
+[[exercise]]
+id = "week-one-line"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "3:0 q, 3:0 q, 3:2 q 2, 3:3 q 4 | 2:0 h, r h | 2:0 q, 2:0 q, 2:2 q 2, 2:3 q 4 | 2:2 h 2, r h | 4:0 q, 4:0 q, 4:1 q 1, 4:3 q 4 | 3:0 h, 3:2 h 2 | 3:3 q 4, 3:2 q 2, 3:0 q, 4:3 q 4 | 3:0 w"
+check = { window = 150 }

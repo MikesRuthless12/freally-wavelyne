@@ -1,0 +1,46 @@
+day = 110
+title = "Move when it holds"
+minutes = 25
+gate = "turns"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your rock song. Solo the Melody and Counter in the first hook and tap along to whichever line is moving."
+start = { style = "rock", seed = 106, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+One rule sums up most counter-melodies: **move when the melody holds, hold when it moves**. When the singer sustains a long note, the counter has room to move. When the singer is busy, the counter holds still or rests.
+
+Apply it bar by bar. Where both lines are busy at once, one of them has to give way, and it's almost always the counter.
+"""
+
+[[step]]
+kind = "make"
+id = "turns"
+tool = "song"
+text = "Go through the hook's unique Counter bar by bar: where the melody is busy, hold or rest; where it holds, let the counter move. Check wants the hook still above verse 1 in energy."
+minutes = 12
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Play the hook in full. When the rule works, the two lines sound like a conversation: never both talking at once, never both silent for long. If a bar feels empty, give the counter a single note there.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Taking turns'. One line: in how many bars of the hook does the counter now hold while the melody moves?"
+targets = ["items:1"]

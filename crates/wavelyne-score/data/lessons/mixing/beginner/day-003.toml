@@ -1,0 +1,55 @@
+day = 3
+title = "Meet the strips"
+minutes = 25
+gate = "jobs"
+
+[[step]]
+kind = "read"
+text = """
+The Mixer has a **strip** for each part of the loop: Chords, Melody, Counter (a second, quieter tune under the melody) and Bass, then Drums, and last the **Master**, the fader every part passes through on its way out.
+
+Each part's strip has a long **fader** for its level and, beside it, a **meter** that shows how high the part's level reaches as it plays. Above the fader is **Pan**, its place from left to right. Below it are **S**, which solos the part (you hear it alone), and **M**, which mutes it.
+
+Press **Knobs** at the top of the Mixer and more appears: Low, Mid and High for a part's tone, Room, Echo and Heat for its space and colour, and a row for its compressor. You will meet them one at a time over the coming weeks; for now, leave them where they are. The Mixer has its own Undo and Redo, a step for each move, so nothing you try is lost.
+"""
+
+[[step]]
+kind = "make"
+id = "solo-each"
+tool = "mixer"
+text = "Solo each strip in turn with its S key and listen to that part alone for a few loops, watching its meter; press S again to hear everything. Change nothing else."
+minutes = 5
+start = { style = "house", seed = 3, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Every part in a loop has a **job**. One keeps the beat, one gives the weight underneath, one holds the harmony, one carries the tune, one fills the gaps. Knowing each part's job comes before deciding how loud it should be: a part that holds everything up needs a different place from one that decorates.
+"""
+
+[[step]]
+kind = "make"
+id = "jobs"
+tool = "notebook"
+text = "Write one line for each of the five parts: the job it does in this loop, in your own words."
+targets = ["items:5"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch for a minute, away from the speakers."
+
+[[step]]
+kind = "make"
+id = "whole-again"
+tool = "mixer"
+text = "Play the whole loop again with nothing soloed. Listen for each part doing the job you wrote down."
+minutes = 2
+start = { style = "house", seed = 3, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+That's Day 3. Tomorrow: the top of the meters, and the space a mix leaves below it.
+"""

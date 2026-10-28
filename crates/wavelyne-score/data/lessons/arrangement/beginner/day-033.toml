@@ -1,0 +1,46 @@
+day = 33
+title = "The tag"
+minutes = 25
+gate = "tag"
+
+[[step]]
+kind = "read"
+text = """
+A **tag** repeats a line of the hook at the very end of the song, most often its last line, sometimes twice. Often the band thins out under it, or the last chord is left to ring. It's a way of saying: this line is the one to take home.
+
+To build one, copy the last hook and shorten the copy to four bars. It then replays the hook's first line, which makes a fine tag too. To tag the last line instead, move that line's notes to the start of the copy's Melody clip in the part editor.
+"""
+
+[[step]]
+kind = "make"
+id = "tag"
+tool = "song"
+text = "Carry on with your country song: Duplicate the last hook, set the copy's kind to Outro, name it 'Tag' and shorten it to four bars, then make its Melody unique and end it on the home note. If the song already ends in an outro, turn that outro into the tag instead."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 10
+targets = ["has:outro", "ends-home:outro"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "make"
+id = "ring"
+tool = "song"
+text = "Let the last chord ring: make the tag's Chords unique, lengthen its final chord to the end of the bar, and let every other part stop on the same beat."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Play the last hook into the tag. The words don't change, but hearing the line again after the hook has finished makes it land differently. Try it once with the drums switched off in the tag, and once with them on.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: drums in the tag or not, and what that choice does to the end."
+targets = ["items:1"]

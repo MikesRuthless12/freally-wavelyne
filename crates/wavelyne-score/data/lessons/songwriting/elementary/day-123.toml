@@ -1,0 +1,46 @@
+day = 123
+title = "The chorus says what it means"
+minutes = 30
+gate = "chorus-words"
+
+[[step]]
+kind = "make"
+id = "endings"
+tool = "notebook"
+minutes = 4
+text = "Five lines that each end on your title, as different as you can make them: a question, a promise, a shout, a whisper, a joke."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+The chorus is where the song says what it means, plainly, in words a listener could sing back after one hearing. It carries the **title**, often as its first line, its last line, or both.
+
+Set the title in the words box's title field so Check can find it. Then write the chorus: four lines over its eight bars. One hit-readiness check reads it today. **Refrain** passes when a line comes back word for word somewhere in the song — the line a listener sings along to.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-words"
+tool = "lyrics"
+minutes = 10
+text = "Write the chorus: four lines over its eight bars, with the title as the first line and again as the last. Let the middle lines say what the verse showed, in plain words."
+targets = ["title:first", "lines:hook:4", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Hum the chorus quietly along with the playback. Where does the title fall: on a long note? A high one? On the first beat of the bar? A title on a strong, long note is easy to hear and easy to remember. If yours slips past on a quick note, that's the line to work on next.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus-line"
+tool = "lyrics"
+minutes = 6
+text = "Rewrite the chorus line that says least. Keep the title where it is."
+targets = ["fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *chorus*. Play verse 1 into the chorus twice and listen to the hand-over between them."

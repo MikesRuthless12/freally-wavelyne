@@ -1,0 +1,78 @@
+day = 120
+title = "Planting: the fingers ready on their strings"
+minutes = 25
+gate = "plant-seq"
+
+[[step]]
+kind = "review"
+item = "day-119/little-dance"
+text = "Warm up: the little dance."
+
+[[step]]
+kind = "read"
+text = """
+**Planting** means placing a finger on its string *before* it plays: the fingertip touches the string, ready, and then plays it with a short, sure stroke. A planted finger can't miss its string, and it can't arrive late.
+
+There are two ways to plant in an arpeggio.
+
+**Full planting**: before an upward pattern like p i m a, place **all four** at once, thumb and fingers on their strings, then play them one by one. Placing them stops whatever was ringing, so it belongs where the music has a rest. In today's first exercise every group of four is followed by a rest: that rest is where you plant the next group, and your planting is what silences the strings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "plant-full"
+view = "front"
+text = "Plant all four in the rest, then p, i, m, a."
+
+[[step]]
+kind = "timed"
+exercise = "plant-full"
+text = "With the click. Plant in every rest; the rest truly silent."
+
+[[step]]
+kind = "break"
+text = "Shake out your right hand, then rest it on your knee for a moment."
+
+[[step]]
+kind = "read"
+text = """
+**Sequential planting**: one finger at a time, each placed **as the one before it plays**. It suits a downward pattern like **p a m i**: as the thumb plays, a lands on the first string; as a plays, m lands on the second; as m plays, i lands on the third. Each finger is ready just in time, and nothing that's ringing is stopped, because every finger lands on a string that is about to be played anyway.
+
+Keep the movements tiny. Planting is touching, not pressing.
+"""
+
+[[step]]
+kind = "try"
+exercise = "plant-seq"
+text = "In Wait mode, slowly: each finger planted as the one before plays."
+
+[[step]]
+kind = "timed"
+exercise = "plant-seq"
+text = "With the click, faster as you pass. Ready before every note."
+
+[[step]]
+kind = "perform"
+exercise = "plant-seq"
+text = "One take, every note planted."
+
+[[exercise]]
+id = "plant-full"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+tab = "6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, r h | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, r h | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, r h | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, r h | 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, r q, 6:0+3:0+2:0+1:0 q | 6:0+3:0+2:0+1:0 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "plant-seq"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:0 e p free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0 e p free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:0 e p free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free, 4:0 e p free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0 e p free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free, 6:0 e p free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0 e p free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0 e p free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:3 e 3 p free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 2 i free, 4:3 e 3 p free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 2 i free | 4:0 e p free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free, 4:0 e p free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0 e p free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free, 6:0 e p free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0+3:2+2:1+1:0 w 0+3+1+0"
+check = { window = 100 }

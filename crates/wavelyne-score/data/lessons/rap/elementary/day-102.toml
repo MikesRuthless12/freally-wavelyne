@@ -1,0 +1,75 @@
+day = 102
+title = "Thicker towards the end"
+minutes = 30
+gate = "back-half"
+
+[[step]]
+kind = "watch"
+exercise = "density-climb"
+text = "A warm-up that climbs: quarters, then eighths, then a mix, then a full bar of sixteenths. Watch it once."
+
+[[step]]
+kind = "timed"
+exercise = "density-climb"
+reps = 2
+text = "Tap it on one key with the click. Keep your hand loose as the notes crowd together."
+
+[[step]]
+kind = "read"
+text = """
+That drill is the shape of a building verse: the same four beats, more and more inside them.
+
+You know **rhyme density** as a description of style. In a building verse it also moves: block one might rhyme only the last word of each bar, and block four three or four syllables in every bar, so the colours on the flow grid crowd together as the verse ends. Here is a plain bar, then a dense one on the same idea:
+
+*I've been at this desk since the morning came,*
+
+*same desk, same page, but I'm making a name.*
+
+The second bar rhymes *same*, *page*, *making* and *name* on one long vowel. Nothing about it is cleverer; there is simply more rhyme in it, and the ear feels the pressure rise.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Bar 9 is the turn, as you know — and in a building verse it's also a step. Change the flow there (a different gear, a late start, a pause) so the climb has a ledge in it. Then let block four pack its rhyme tighter than anything before it. In a concept song's last verse, block four is also where the frame's last act lands.
+"""
+
+[[step]]
+kind = "make"
+id = "back-half"
+tool = "flow"
+text = "Write bars 9 to 16 of Verse 3: change the flow at bar 9, and let the rhyme thicken through bars 13 to 16. Tap them."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "fits", "multis:6"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a minute. Breathe out slowly twice."
+
+[[step]]
+kind = "read"
+text = """
+Now read the grid as a picture. Count the rhyme-coloured cells in bars 1 to 4 of Verse 3, then in bars 13 to 16. If block four has fewer, the verse rhymes most where it should be settling in, and least where it should be paying off.
+
+Multis help a payoff most: *making a name* against *taking the same* rhymes three syllables at once.
+"""
+
+[[step]]
+kind = "make"
+id = "densest-bar"
+tool = "flow"
+text = "Pick the bar in Verse 3's block four with the fewest coloured cells and give it one more rhyming syllable. Tap it again."
+targets = ["fits", "multis:7"]
+
+[[step]]
+kind = "make"
+id = "cell-count"
+tool = "notebook"
+text = "Write down two numbers for Verse 3: the coloured cells in bars 1 to 4, and in bars 13 to 16. Save a version called 'Verse 3, built'."
+targets = ["items:2"]
+
+[[exercise]]
+id = "density-climb"
+tempo = 92
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q q q | e e e e e e e e | e e s s s s e e s s s s | s s s s s s s s s s s s s s s s" }

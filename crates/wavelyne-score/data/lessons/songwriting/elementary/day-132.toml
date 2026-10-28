@@ -1,0 +1,46 @@
+day = 132
+title = "The pre-chorus climbs"
+minutes = 30
+gate = "pre-climb"
+
+[[step]]
+kind = "make"
+id = "handover"
+tool = "notebook"
+minutes = 4
+text = "Four pairs of words: the last word of a pre-chorus and the first word of a chorus that could follow it, like a baton passed between runners."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+The pre-chorus melody climbs. Its phrases are shorter than the verse's, each one starting a little higher than the last, and it stops somewhere unsettled — not on the home note — so that the chorus can settle it. The chord under its last bar often leans away from home too.
+
+The hand-over matters most. The pre-chorus's last word and the chorus's first word sit side by side. When the climb's last note sits just below the chorus's first note, the arrival sounds like a step up onto a stage.
+"""
+
+[[step]]
+kind = "make"
+id = "pre-climb"
+tool = "song"
+minutes = 10
+text = "Record a pre-chorus melody: three short phrases, each starting higher than the one before, ending away from the home note, with the fourth bar left empty."
+targets = ["melody:pre-chorus", "phrases:pre-chorus:3", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "read"
+text = """
+Play from the last bar of the verse to the second bar of the chorus, several times. Is the chorus's first note above the climb's last one? If the climb overshoots, the chorus sounds like a step down: bring the last phrase lower, or raise the chorus's first note.
+"""
+
+[[step]]
+kind = "make"
+id = "pre-climb-fit"
+tool = "lyrics"
+minutes = 6
+text = "Fit the pre-chorus words to the new melody, still three lines."
+targets = ["fits", "lines:pre-chorus:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *climb* and play the song from the top to the first chorus."

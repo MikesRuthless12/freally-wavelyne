@@ -1,0 +1,39 @@
+day = 72
+title = "Consonance, closer up"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a rusty gate. The flaking paint, the squeal of the hinge, the latch's cold, the path on the other side."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+**Consonance** is the bottom rung of the ladder: different vowels, the same final consonants. *Mend / find*, *lost / cast*, *cold / wild*, *step / hope*. The vowels pull apart while the endings agree, so the ear hears a likeness without a click.
+
+It's the most open of the common rhymes, and that makes it useful in two ways. It lets you rhyme words that have no perfect partner at all. And a run of consonance makes the perfect rhyme that follows it land harder, the way a chord resolves after a long stretch of tension.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "lyrics"
+start = { style = "rock", seed = 71, song = true }
+text = "Open Lyric eight and set its title. Write the first Hook: four lines sung twice, eight in all, with consonance between the inner lines and a perfect rhyme to close, the title somewhere in it."
+targets = ["lines:hook:8", "rhyme:consonance", "title:hook", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play the Hook and follow the rhyme colours in the lane: open, open, then closed. Listen for the last rhyme arriving like a door shutting after a draught."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: which consonance pair you like best, and why it sounds right to you."
+targets = ["words:12"]

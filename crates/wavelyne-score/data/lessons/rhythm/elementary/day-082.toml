@@ -1,0 +1,76 @@
+day = 82
+title = "Odd times with two hands"
+minutes = 25
+gate = "odd-hands"
+
+[[step]]
+kind = "review"
+item = "day-081/seven-eight-three-two-two"
+text = "Warm up: yesterday's three-two-two, the long group first."
+
+[[step]]
+kind = "read"
+text = """
+In an uneven bar, the left hand can be the map. Today it plays one note at the start of every group, so you *hear* the grouping, while the right hand fills in the eighths and figures above it.
+
+In five, grouped three and two, the left plays a dotted half and a half. In seven, grouped two, two, three, it plays quarter, quarter, dotted quarter. Wherever the left hand presses, a new group begins.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-hands"
+text = "Five beats grouped three and two: the left hand marks each group, the right hand plays above it."
+
+[[step]]
+kind = "timed"
+exercise = "five-hands"
+text = "Count “one-two-three, one-two” aloud. Both hands land together at the start of each group."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap. Let your shoulders drop and breathe out slowly."
+
+[[step]]
+kind = "watch"
+exercise = "odd-hands"
+slow = true
+text = "Now seven, grouped two, two, three: the left hand's three notes, the right hand's eighths."
+
+[[step]]
+kind = "timed"
+exercise = "odd-hands-all"
+text = "With the click on every eighth first. Listen for the left hand's long note at the end of each bar."
+
+[[step]]
+kind = "timed"
+exercise = "odd-hands"
+text = "Now the click sounds only on the first of each bar. The left hand keeps the groups for you."
+
+[[step]]
+kind = "perform"
+exercise = "odd-hands"
+text = "One take without stopping: the left hand marks the groups, the right hand stays light."
+
+[[exercise]]
+id = "five-hands"
+tempo = 80
+meter = [5, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q q | e e q q e e q | q e e q q q | h. h", left = "h. h | h. h | h. h | h. h", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "odd-hands-all"
+tempo = 72
+meter = [7, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e e e e | q e e q. | e e q e e e | q q q. | e e e e e e e | q e e e e e | e e q q. | q q q.", left = "q q q. | q q q. | q q q. | q q q. | q q q. | q q q. | q q q. | q q q.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "odd-hands"
+tempo = 72
+meter = [7, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "e e e e e e e | q e e q. | e e q e e e | q q q. | e e e e e e e | q e e e e e | e e q q. | q q q.", left = "q q q. | q q q. | q q q. | q q q. | q q q. | q q q. | q q q. | q q q.", left_key = "C3" }
+check = { window = 100 }

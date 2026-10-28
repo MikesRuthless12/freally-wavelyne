@@ -1,0 +1,100 @@
+day = 382
+title = "A mock checkpoint"
+minutes = 40
+gate = "mock-echo"
+
+[[step]]
+kind = "read"
+text = "A full rehearsal of Day 400, start to finish, nothing at stake. Notice how it feels to do everything in a row; that's what you're practising."
+
+[[step]]
+kind = "review"
+item = "day-372/t372-g"
+text = "Technique: G major hands together."
+
+[[step]]
+kind = "review"
+item = "day-375/t375-dm"
+text = "Technique: the D minor arpeggio."
+
+[[step]]
+kind = "review"
+item = "day-376/t376-chr"
+text = "Technique: the chromatic scale."
+
+[[step]]
+kind = "perform"
+exercise = "mock-a"
+text = "A: the Gavotte."
+
+[[step]]
+kind = "perform"
+exercise = "mock-b"
+text = "B: Für Elise."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "mock-c"
+text = "C: Sunday Swing."
+
+[[step]]
+kind = "perform"
+exercise = "mock-read"
+text = "Sight-reading: eight bars."
+
+[[step]]
+kind = "watch"
+exercise = "mock-echo"
+memory = true
+text = "Ears: listen."
+
+[[step]]
+kind = "try"
+exercise = "mock-echo"
+memory = true
+text = "Play it back."
+
+[[exercise]]
+id = "mock-a"
+tempo = 104
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "mock-b"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "mock-c"
+tempo = 112
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }
+
+[[exercise]]
+id = "mock-read"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 3821 }
+check = { window = 100 }
+
+[[exercise]]
+id = "mock-echo"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "G", bars = 2, lengths = ["q", "h", "e"], seed = 3822 }
+check = { window = 200 }

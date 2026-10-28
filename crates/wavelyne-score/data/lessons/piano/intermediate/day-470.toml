@@ -1,0 +1,75 @@
+day = 470
+title = "Sonatina in G: the first theme"
+minutes = 25
+gate = "so-a-rh"
+
+[[step]]
+kind = "review"
+item = "day-469/joy-469"
+text = "Warm up: Joy to the World."
+
+[[step]]
+kind = "review"
+item = "day-175/sonatina-final"
+text = "The Sonatina in C from the Elementary section — remember its style."
+
+[[step]]
+kind = "read"
+text = """
+A **sonatina** is a little sonata, in the Classical style of the late 1700s: clear, balanced tunes over a steady accompaniment. You know the style from the Sonatina in C. **Sonatina in G** goes further: its right hand runs in sixteenth-note scales, and it has a real second theme in a new key.
+
+Today the opening, right hand: a bold arpeggio, a falling answer, then a run up the G major scale. In bar 3 the thumb tucks under after B, and the run climbs on to G at the top. Bar 7's run is D major, from A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "so-a"
+text = "Listen to the first eight bars: a question, then an answer that lands in D major."
+
+[[step]]
+kind = "try"
+exercise = "so-a1-rh"
+text = "Bars 1–4, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "so-a1-rh"
+text = "Bars 1–4 in time, up the ladder. The run even, with no bump at the thumb."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "so-a-rh"
+text = "Bars 1–8, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "so-a-rh"
+text = "Bars 1–8 in time."
+
+[[exercise]]
+id = "so-a"
+tempo = 72
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-a1-rh"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 52, to = 72, step = 4 }
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-a-rh"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 52, to = 72, step = 4 }
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+check = { window = 70 }

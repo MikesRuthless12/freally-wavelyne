@@ -1,0 +1,41 @@
+day = 758
+title = "Sarabande: the decorated first half, together"
+minutes = 25
+gate = "sara758-a"
+
+[[step]]
+kind = "review"
+item = "day-757/sara757-rh"
+text = "Warm up: the decorated tune, bars 1–8."
+
+[[step]]
+kind = "read"
+text = "Hands together, the bass is your timekeeper. It moves in plain halves and quarters while the tune decorates above, and it must not wait for the ornaments. If an ornament makes the bass stumble, play that bar plain until the bass is steady, then put the ornament back."
+
+[[step]]
+kind = "try"
+exercise = "sara758-a"
+text = "Bars 1–8, both voices, decorated, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "sara758-a"
+text = "In time, up the ladder. Steady bass, light ornaments."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "sara758-a"
+text = "A performance of the first half. Lean into each second beat."
+
+[[exercise]]
+id = "sara758-a"
+tempo = 52
+meter = [3, 4]
+ladder = { from = 52, to = 64, step = 4 }
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h"
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h."
+check = { window = 60 }

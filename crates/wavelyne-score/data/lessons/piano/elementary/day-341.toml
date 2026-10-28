@@ -1,0 +1,41 @@
+day = 341
+title = "Reading the marks"
+minutes = 25
+gate = "g2-read-marks"
+
+[[step]]
+kind = "review"
+item = "day-340/g2-read-68"
+text = "Warm up: a reading in 6/8."
+
+[[step]]
+kind = "read"
+text = "Sight-reading isn't only notes: the dynamics, slurs and staccatos are part of the music. In your look first, find them too — where it's loud and soft, what's joined and what's short — and play them."
+
+[[step]]
+kind = "try"
+exercise = "g2-read-marks"
+text = "Eight bars with dynamics and touch marks."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-marks-2"
+text = "Another eight with marks."
+
+[[exercise]]
+id = "g2-read-marks"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "C", bars = 8, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 3411 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-read-marks-2"
+tempo = 60
+meter = [3, 4]
+read = { hand = "both", position = "Am", bars = 8, lengths = ["q", "h", "h."], range = 8, marks = true, seed = 3412 }
+check = { window = 100 }

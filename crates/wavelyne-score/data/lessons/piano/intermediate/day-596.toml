@@ -1,0 +1,93 @@
+day = 596
+title = "Rehearsing the technique"
+minutes = 25
+gate = "t596-fsm"
+
+[[step]]
+kind = "read"
+text = """
+On Day 600 you'll rehearse the whole checkpoint. Today, the technique part on its own, exactly as it will be: each item once, at ♩ = 80, no stops and no second goes.
+
+Before each one, hear the first few notes at the right speed in your head. Then play.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "t596-a"
+text = "A major, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "t596-eb"
+text = "E♭ major."
+
+[[step]]
+kind = "perform"
+exercise = "t596-fsm"
+text = "F♯ harmonic minor."
+
+[[step]]
+kind = "perform"
+exercise = "t596-gm"
+text = "G melodic minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "t596-arp-g"
+text = "The G major arpeggio, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "t596-arp-dm"
+text = "The D minor arpeggio, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "t596-chr"
+text = "The chromatic scale from A♭."
+
+[[exercise]]
+id = "t596-a"
+tempo = 80
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t596-eb"
+tempo = 80
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t596-fsm"
+tempo = 80
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t596-gm"
+tempo = 76
+scale = { key = "G", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t596-arp-g"
+tempo = 72
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t596-arp-dm"
+tempo = 72
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t596-chr"
+tempo = 80
+scale = { key = "Ab", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

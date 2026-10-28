@@ -1,0 +1,89 @@
+day = 25
+title = "The open hi-hat"
+minutes = 25
+gate = "open-hat-beat"
+
+[[step]]
+kind = "review"
+item = "day-005/feet-together"
+text = "Warm up with the feet alone: the kick on one and three, the chick on two and four."
+
+[[step]]
+kind = "read"
+text = """
+Until now your left foot has held the hats shut while the sticks played them. Lift the toes a little, so the two cymbals part by a finger's width, and strike them: you get a long, sizzling **tsss**, the **open hi-hat**. Press the foot down again and the sound stops with a **chick**.
+
+So the open hat is a job for two limbs: the stick strikes it, and the left foot **closes** it again on the next beat. Today's first exercise makes that motion clear. The right hand strikes the open hat on the "and" of one and of three, and the left foot closes it with a chick on "two" and "four", together with the snare. The kick and a closed hat take "one" and "three".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-chick"
+view = "side"
+text = "From the side: the foot lifts, the stick strikes the open hats, and the foot shuts them on the next beat."
+
+[[step]]
+kind = "try"
+exercise = "open-chick"
+text = "Wait mode: open on the “and”, closed by the foot on the beat."
+
+[[step]]
+kind = "timed"
+exercise = "open-chick"
+text = "In time: “one, tsss, chick, three, tsss, chick”."
+
+[[step]]
+kind = "break"
+text = "Stand up, flex both ankles a few times, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the open hat inside the beat. The hats play eighths as usual, but on the **"and" of four** at the end of every second bar the foot lifts and the stick strikes them open. The foot closes them again exactly on the next "one", as the stick plays the closed hat there, so the open sound is cut off right on the beat.
+
+Lift the foot only for that one note, and only just before it. Opened too early, the hats before it sound sloppy; closed too late, the next bar's "one" washes over.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-hat-beat"
+view = "front"
+text = "The beat with an open hat at the end of every second bar."
+
+[[step]]
+kind = "try"
+exercise = "open-hat-beat"
+text = "Wait mode: find the open hat on the “and” of four."
+
+[[step]]
+kind = "timed"
+exercise = "open-hat-beat"
+text = "Four bars, a little faster each time you pass. Open, then shut right on “one”."
+
+[[step]]
+kind = "perform"
+exercise = "open-hat-beat"
+text = "One take, start to finish, every open hat cut off cleanly."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 25: the open hi-hat, struck by the stick and closed by the foot. Tomorrow, fills in sixteenths.
+"""
+
+[[exercise]]
+id = "open-chick"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "x...x... x...x...", openhat = ".x...x.. .x...x..", snare = "..x...x. ..x...x.", pedalhat = "..x...x. ..x...x.", kick = "x...x... x...x..." }
+check = { window = 150 }
+
+[[exercise]]
+id = "open-hat-beat"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxx. xxxxxxxx xxxxxxx.", openhat = "........ .......x ........ .......x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...x... x...x... x...x..." }
+check = { window = 120 }

@@ -1,0 +1,48 @@
+day = 155
+title = "Same words, new truth"
+minutes = 30
+gate = "last-refrain"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a jar of honey with a spoon left standing in it. The slow drip, the sticky lid, the crystals at the bottom, the hand that always forgets the lid."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The last refrain of an unreliable narrator's ballad has two roads.
+
+Keep it **word for word**, and the narrator still claims it after everything. The listener no longer believes them, and hears the claim as sad, stubborn or chilling. This trusts the listener completely.
+
+Change **one word**, and the narrator cracks: *I did right by him* becomes *I did wrong by him*, or *I never left* becomes *I never came back*. The confession is small and the listener has been waiting for it.
+
+Neither is the answer. Try both and listen.
+"""
+
+[[step]]
+kind = "make"
+id = "last-refrain"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and save a version as it is. Change one word of the last refrain so the narrator cracks, save again, and play both endings."
+targets = ["grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the refrain both ways, quietly, as the narrator would on their own."
+
+[[step]]
+kind = "read"
+text = "Open the diff between the two versions: one word apart. Ask which ending this narrator would really give. Some people never crack; some only crack once."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Keep the ending you believe. One line: whether your narrator cracks, and why that is true to them."
+targets = ["words:12"]

@@ -1,0 +1,52 @@
+day = 94
+title = "Verse two goes deeper"
+minutes = 30
+gate = "deeper"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whichever drill your review list says is due."
+
+[[step]]
+kind = "read"
+text = """
+The second verse of a concept song keeps the same rules and goes a step further. Later in the countdown. Another room, nearer the back of the house. The key sees something it was never meant to see. The frame is familiar now, so the listener is free to feel what it shows.
+
+The back half of verse 2 is often where the turn you mapped on R86 begins to show. Hint at it here; the bridge or the last hook can land it fully. And bar 16 should leave the listener wanting what comes next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "deeper-drill"
+text = "A walking bar, a long landing, a bar of triplets, then a busy run to finish."
+
+[[step]]
+kind = "timed"
+exercise = "deeper-drill"
+text = "Tap it with the click; the third bar switches into triplets."
+
+[[step]]
+kind = "make"
+id = "deeper"
+tool = "flow"
+text = "Write bars 9 to 16 of the concept song's second verse, hinting at the turn and leaving bar 16 open towards what comes next; tap the whole verse."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "on-four:12", "multis:6", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Read verse 1 and verse 2 side by side, block by block. Each of verse 2's blocks should be a step further into the frame than the block beside it. If a pair says the same thing, push the second one further. Save a version called *Concept, two verses*.
+"""
+
+[[exercise]]
+id = "deeper-drill"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e e e q | e e e e h | t t t t t t t t t q | s s s s e e s s s s q" }
+check = { window = 70 }

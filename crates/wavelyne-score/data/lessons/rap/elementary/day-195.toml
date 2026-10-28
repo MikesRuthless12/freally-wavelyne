@@ -1,0 +1,39 @@
+day = 195
+title = "Listening back"
+minutes = 30
+gate = "listen-notes"
+
+[[step]]
+kind = "read"
+text = """
+A listening session, like the one that closed Beginner, now across this whole section. Choose three from different points in the section: one from around R112, one from the middle — the two-voice song, perhaps — and one from the last few weeks. Play them in order, start to finish, without stopping to fix anything.
+
+Listen as a stranger would. Don't judge them; notice them. Where does the rhyme sit? How many flows does each use? Where are the pockets? How does each hook arrive, and how does each song end? What do you hear in the third that wasn't in the first?
+"""
+
+[[step]]
+kind = "make"
+id = "three-songs"
+tool = "notebook"
+text = "Write the three songs you'll play, in order, with their styles."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+minutes = 12
+text = "Twelve minutes: play the three songs through, one after another, without changing anything."
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "listen-notes"
+tool = "notebook"
+minutes = 8
+text = "Eight minutes: write about what you heard — what the three songs share, what changed from the first to the third, and one habit you notice in all of them."
+targets = ["words:120", "timer"]

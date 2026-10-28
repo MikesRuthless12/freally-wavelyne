@@ -1,0 +1,89 @@
+day = 23
+title = "Sixteenths hand to hand"
+minutes = 25
+gate = "hand-to-hand-beat"
+
+[[step]]
+kind = "review"
+item = "day-022/sixteenth-hat-beat"
+text = "Warm up with yesterday's beat: sixteenth hats in the right hand over the backbeat."
+
+[[step]]
+kind = "read"
+text = """
+One hand can only play sixteenths so fast. For quicker beats, drummers share them between both hands, **hand to hand**: **R L R L** on the hats, the right on every number and every "and", the left on every "e" and every "a".
+
+Stay crossed: the right stick above, the left reaching the hats from underneath it. Both sticks strike the hats at the same small height, so the two hands sound like one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hand-to-hand-hats"
+view = "top"
+text = "From above: both sticks on the hats, right and left in turn."
+
+[[step]]
+kind = "try"
+exercise = "hand-to-hand-hats"
+text = "Wait mode: right, left, right, left on the hats."
+
+[[step]]
+kind = "timed"
+exercise = "hand-to-hand-hats"
+text = "In time, counting “one-e-and-a”. Even sixteenths, no limp."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, roll your wrists in slow circles, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now the backbeat. With both hands busy on the hats, who plays the snare? The **right hand**: on "two" and "four" it drops from the hats to the snare for one stroke, then goes straight back up, while the left keeps its "e"s and "a"s on the hats without a break.
+
+The sticking never changes: R L R L all the way. Only where the right hand lands changes. Watch the stage: the right stick dips to the snare on two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hand-to-hand-beat"
+view = "front"
+text = "Hand-to-hand hats, the right hand dropping to the snare on two and four."
+
+[[step]]
+kind = "try"
+exercise = "hand-to-hand-beat"
+text = "Wait mode: follow the right stick down to the snare and back."
+
+[[step]]
+kind = "timed"
+exercise = "hand-to-hand-beat"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "hand-to-hand-beat"
+text = "One take, start to finish: R L R L, the snare strong on two and four."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 23: sixteenths hand to hand, and the right hand finding the backbeat inside them. Tomorrow the right hand moves to a new cymbal: the ride.
+"""
+
+[[exercise]]
+id = "hand-to-hand-hats"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "hand-to-hand-beat"
+tempo = 88
+meter = [4, 4]
+click = "all"
+ladder = { from = 72, to = 88, step = 4 }
+kit = { steps = 16, hat = "xxxx .xxx xxxx .xxx | xxxx .xxx xxxx .xxx | xxxx .xxx xxxx .xxx | xxxx .xxx xxxx .xxx", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ....", sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL" }
+check = { window = 120 }

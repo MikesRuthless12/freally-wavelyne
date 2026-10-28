@@ -1,0 +1,44 @@
+day = 142
+title = "Garden Minuet in terraces"
+minutes = 25
+gate = "garden-terraced"
+
+[[step]]
+kind = "review"
+item = "day-141/echo-phrase"
+text = "Warm up: loud, then its echo."
+
+[[step]]
+kind = "read"
+text = """
+Now the minuet's first half the Baroque way: once forte, then repeated piano. The repeat is the same notes — only the level changes.
+
+Change level at the start of the repeat, not gradually before it. A terrace has a clean edge.
+"""
+
+[[step]]
+kind = "try"
+exercise = "garden-terraced"
+text = "Bars 1–8, forte; then bars 1–8 again, piano."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "garden-terraced"
+text = "In time."
+
+[[step]]
+kind = "review"
+item = "day-139/garden"
+text = "And the whole minuet, your choice of levels."
+
+[[exercise]]
+id = "garden-terraced"
+tempo = 88
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5"
+check = { window = 80, dynamics = "echo" }

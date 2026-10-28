@@ -10,6 +10,8 @@
  * Plumbing only, like `gate.mjs`: the runner owns the table and the verdict.
  */
 
+import { IN_THE_CONTAINER, legOf } from './ci-report.mjs';
+
 /**
  * ⛔ **Where Playwright's JSON reporter writes under `CI`.** `playwright.config.ts`
  * spells the same path, and `ci-plan.test.mjs` fails if the two disagree.
@@ -77,6 +79,32 @@ export function playwrightOn(argv) {
 export function needsBrowser(argv) {
   const only = onlyFrom(argv);
   return only === undefined ? playwrightOn(argv) : only.some((id) => PLAYWRIGHT_GATES.includes(id));
+}
+
+/**
+ * ⛔ **Why `cargo deny` runs on the Windows leg and not in `ci:linux`'s
+ * container.** `deny.toml`'s `[graph]` names every target Wavelyne ships to,
+ * Linux's included, so one run checks the whole graph wherever it runs, and the
+ * container's image has no `cargo-deny` to run it with. `ci-plan.test.mjs`
+ * holds the premise: a `[graph]` that stopped naming every target would make
+ * this sentence false.
+ */
+export const DENY_ON_WINDOWS =
+  'the graph is checked once, for every target, by the Windows leg; ' +
+  'the container image carries no cargo-deny';
+
+/**
+ * ⛔ **The note a gate is skipped with inside `ci:linux`'s container, or
+ * `undefined` when it runs.** A gate marked `notInTheContainer` carries its
+ * reason there, and the runner prints it as `skip`, never as a pass. ⚠ Whatever
+ * `--only=` or `--slow` say: a selection cannot put a tool in the image.
+ *
+ * @param {{ notInTheContainer?: string }} gate
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {string | undefined}
+ */
+export function containerSkip(gate, env) {
+  return legOf(env) === IN_THE_CONTAINER ? gate.notInTheContainer : undefined;
 }
 
 /**

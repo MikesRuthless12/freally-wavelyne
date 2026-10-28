@@ -1,0 +1,85 @@
+day = 23
+title = "Open hats in new places"
+minutes = 25
+gate = "open-phrase"
+
+[[step]]
+kind = "review"
+item = "day-022/open-close"
+text = "Warm up: the open hat on the “and” of four."
+
+[[step]]
+kind = "read"
+text = """
+The open hat can go on any "and". On the "and" of two it lifts the middle of the bar, a little splash just after the snare. On every "and" in turn it becomes the pulse of disco and house, open, closed, open, closed, which you'll meet soon.
+
+Today: first the "and" of two, then a four-bar phrase that saves the open hat for the end of every second bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-two"
+view = "top"
+text = "Snare, open hat, kick: listen to the splash in the middle of the bar."
+
+[[step]]
+kind = "try"
+exercise = "open-two"
+text = "Wait mode: the open hat right after the snare."
+
+[[step]]
+kind = "timed"
+exercise = "open-two"
+text = "In time, the open hat on the “and” of two and closed again on “three”."
+
+[[step]]
+kind = "break"
+text = "Stand, let your arms hang, and shake your hands out gently."
+
+[[step]]
+kind = "read"
+text = """
+Drummers often mark a two-bar phrase with the open hat. In today's phrase bars one and three keep the hats closed; in bars two and four the hat on the "and" of four opens, and a kick on that same "and" pushes into the next bar with it. The thumb and the right index land together there.
+
+The crash marks the top of the phrase, as on Day 17.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-phrase"
+text = "Four bars: the crash on top, an open hat and a kick at the end of bars two and four."
+
+[[step]]
+kind = "timed"
+exercise = "open-phrase"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "open-phrase"
+text = "One take, counting the bars out loud."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 23: the open hat on the "and" of two and marking the phrase. Tomorrow, your first fill.
+"""
+
+[[exercise]]
+id = "open-two"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x...x...", snare = "..x...x. ..x...x.", hat = "xxx.xxxx xxx.xxxx", openhat = "...x.... ...x....", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "open-phrase"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x..x x...x... x...x..x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = ".xxxxxxx xxxxxxx. xxxxxxxx xxxxxxx.", openhat = "........ .......x ........ .......x", crash = "x....... ........ ........ ........", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2" }
+check = { window = 120 }

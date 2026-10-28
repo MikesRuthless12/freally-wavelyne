@@ -1,0 +1,44 @@
+day = 57
+title = "Rewrite week: the words of song 1"
+minutes = 30
+gate = "words1"
+
+[[step]]
+kind = "read"
+text = """
+Rewrite week. Three songs, a Day each, and then the checkpoint. Song 1 first, the oldest of the four: you've learned a lot since you wrote it, and it will show.
+
+Today's focus is its words. Read the whole lyric top to bottom, away from the tune, as if a stranger had written it. Then three passes:
+
+1. **Clichés.** Every phrase the scan marks, and any it misses that you've heard a hundred times, becomes something only this song could say.
+2. **Stresses.** Every stressed syllable on a weak beat: is it a push you meant, or a stumble?
+3. **One image.** Find the line that tells a feeling, and make it show one.
+"""
+
+[[step]]
+kind = "make"
+id = "words1"
+tool = "lyrics"
+text = "Make song 1's next version with the three passes, saving 'Song 1 – before rewrite week' first."
+minutes = 15
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["cliches:0", "stress:80", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk away for two minutes."
+
+[[step]]
+kind = "make"
+id = "diff1"
+tool = "song"
+text = "Play the chorus from before and after, with the diff open."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons1"
+tool = "notebook"
+text = "A line for each pass: what changed and why. Save 'Song 1 – v3'."
+targets = ["items:3"]

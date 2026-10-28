@@ -1,0 +1,55 @@
+day = 76
+title = "Room for words"
+minutes = 30
+gate = "story-tune"
+
+[[step]]
+kind = "make"
+id = "talk"
+tool = "notebook"
+text = "Warm up: say verse 1 aloud at the speed you'd tell it to a friend, and count the syllables in each line. Write the counts down, a line per verse line."
+minutes = 4
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Stories need words, and words need notes. A storytelling verse usually stays close to speech: many short notes, lots of repeated notes and small steps, sitting low in the range where the voice can talk. The listener follows the words because the tune doesn't compete with them.
+
+Then the chorus does the opposite: fewer words, longer notes, higher. The story stops for a moment and the feeling opens up.
+
+The grade's **syllables** check looks at every sung line: eight in ten or more fitting their bars, and no word split by a rest of a beat or more.
+"""
+
+[[step]]
+kind = "make"
+id = "story-tune"
+tool = "lyrics"
+text = "Rework the verse melody to carry the words: more short notes, many of them repeated or stepping, low in the range, each line still one bar. Keep the chorus spare and high against it."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["grade:syllables", "grade:contrast", "stress:80"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your back, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+A tune close to speech can slide into monotony — the same note for a whole line, every line. The contour check catches it: too many repeated notes. Let each line move somewhere at its end, even a step, and the talking will still sound like singing.
+"""
+
+[[step]]
+kind = "make"
+id = "story-tune-2"
+tool = "lyrics"
+text = "Give each verse line a small move at its end — a step up or down — if it sits on one note all the way through."
+targets = ["grade:melodyContour", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 6 – story tune'. One line: syllables per bar in the verse, against the chorus."
+targets = ["items:1"]

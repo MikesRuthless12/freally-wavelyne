@@ -1,0 +1,63 @@
+day = 12
+title = "One step: the major second"
+minutes = 20
+gate = "step-up"
+
+[[step]]
+kind = "review"
+item = "day-011/clap-eighths"
+text = "Warm up: rhythms with eighths."
+
+[[step]]
+kind = "read"
+text = """
+The distance between two notes is called an **interval**. Today's is the one your fingers know best: a **step**, also called a **major second** — C to D, D to E, F to G.
+
+Think of walking up one stair. The second note sits close to the first, and the two together sound like the start of a scale: joined, simple, unhurried.
+
+A major second is always two keys up, counting the black keys too. From E, a step up is F sharp, not F. Today every question is a step up. The first note is lit; you find the second.
+"""
+
+[[step]]
+kind = "try"
+exercise = "steps-up"
+text = "Play these steps and listen to how close each pair sounds."
+
+[[step]]
+kind = "watch"
+exercise = "step-up"
+memory = true
+text = "Listen: a lit note, then a step above it."
+
+[[step]]
+kind = "ask"
+exercise = "step-up"
+text = "Play the lit note, then the note a step above it."
+
+[[step]]
+kind = "break"
+text = "Spread your fingers wide, then let them curl softly. Twice."
+
+[[step]]
+kind = "ask"
+exercise = "clap-eighths-again"
+text = "Rhythms with eighths once more."
+
+[[exercise]]
+id = "steps-up"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, D4 h | D4 h, E4 h | F4 h, G4 h | E4 h, F#4 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "step-up"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 121, count = 8, intervals = ["M2"], direction = "up", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "clap-eighths-again"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 122, count = 6, rhythms = ["e e q h", "q e e q q", "e e e e h", "q q e e q", "e e q e e q", "h e e q"] }

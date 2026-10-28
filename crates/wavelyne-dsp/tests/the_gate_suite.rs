@@ -35,10 +35,10 @@
 // ⚠ The crate's own dependencies are not this test binary's. `-W
 // unused-crate-dependencies` is on workspace-wide and is worth keeping, so the
 // ones a gate suite has no use for are named rather than the lint weakened.
-use wavelyne_factory as _;
-use wavelyne_synth as _;
+use freally_library as _;
 use serde as _;
 use serde_json as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 

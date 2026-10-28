@@ -1,0 +1,50 @@
+day = 181
+title = "A Verse in a lower room"
+minutes = 30
+gate = "verse-take"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a cellar. The steps down, the cold coming up to meet you, the single bulb, the jars and boxes, the smell of earth and damp."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A Verse melody usually lives in a lower room than its Hook. It sits lower, moves through a narrower range, uses more notes and shorter ones, and stays closer to speech, as if the singer is telling you something before they let go in the Hook.
+
+Make the Verse the same way you made the Hook: words first, said aloud; then a rhythm take on one key; then the shape. Keep its highest note below the Hook's peak.
+
+**melody:verse** checks the first Verse has melody notes.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-words"
+tool = "lyrics"
+minutes = 8
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen, make the first Verse eight bars, and write its four lines, two bars each, saying them aloud as you go."
+targets = ["lines:verse:4"]
+
+[[step]]
+kind = "break"
+text = "Speak the Verse's first line in a low, quiet voice, as if telling a secret."
+
+[[step]]
+kind = "make"
+id = "verse-take"
+tool = "lyrics"
+minutes = 12
+text = "Record a rhythm take into the first Verse's Melody cell, then shape it in the part editor: lower and narrower than the Hook, close to speech."
+targets = ["melody:verse", "peak:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Verse 1, own tune*. One line: how the Verse's melody differs from the Hook's."
+targets = ["words:12"]

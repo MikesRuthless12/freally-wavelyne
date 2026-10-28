@@ -1,0 +1,85 @@
+day = 97
+title = "Tempo words"
+minutes = 25
+gate = "rit-piece"
+
+[[step]]
+kind = "review"
+item = "day-096/legato-stacc"
+text = "Warm up: smooth over short."
+
+[[step]]
+kind = "read"
+text = """
+Above the first bar, music often names its speed in Italian. **Adagio** is slow, at ease. **Andante** is a walking pace. **Moderato** is moderate. **Allegro** is quick and lively. Sometimes there's a number too — ♩ = 72 means seventy-two beats a minute.
+
+When you sight-read, the marked tempo is where the piece is going, not where you must start. Choose the speed your hardest bar can keep. A steady andante beats a broken allegro every time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "tempo-ladder"
+text = "One piece at several speeds: first read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "tempo-ladder"
+text = "Now in time: each pass the tempo climbs a step, from andante towards allegro. Keep the notes as clean as the speed rises."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Two more words. **rit.** (*ritardando*) means gradually slow down — usually at the end. A **fermata**, a dot under an arch, means hold this note longer than written. After a slowing, **a tempo** means back to the original speed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rit-piece"
+text = "Listen to the last two bars slow down, and the final note held."
+
+[[step]]
+kind = "timed"
+exercise = "rit-piece"
+text = "Your turn. Keep a steady tempo until the rit., then slow evenly into the held last note."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D. Choose your tempo in the look."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "tempo-ladder"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 66, to = 108, step = 6 }
+right = "D4 q 1, F#4 q 3, E4 q 2, G4 q 4 | F#4 e 3, G4 e 4, A4 q 5, F#4 h 3 | G4 q 4, E4 q 2, F#4 q 3, D4 q 1 | E4 e 2, F#4 e 3, E4 q 2, D4 h 1"
+left = "D3 w 5 | D3 h 5, A3 h 1 | G3 h 2, D3 h 5 | A3 h 1, D3 h 5"
+
+[[exercise]]
+id = "rit-piece"
+tempo = 76
+meter = [4, 4]
+rit = 2
+right = "A4 q 5, F#4 q 3, G4 q 4, E4 q 2 | F#4 q 3, D4 q 1, E4 h 2 | F#4 q 3, G4 q 4, A4 e 5, G4 e 4, F#4 q 3 | E4 q 2, D4 q 1, E4 h 2 | F#4 q 3, A4 q 5, G4 q 4, E4 q 2 | D4 w 1"
+left = "D3 w 5 | D3 h 5, A3 h 1 | D3 h 5, F#3 h 3 | A3 w 1 | G3 h 2, A3 h 1 | D3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 971 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 972 }
+check = { notes = 0.85, window = 100 }

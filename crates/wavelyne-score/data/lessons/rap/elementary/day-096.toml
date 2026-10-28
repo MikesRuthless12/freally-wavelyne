@@ -1,0 +1,51 @@
+day = 96
+title = "The last hook turns"
+minutes = 25
+gate = "last-hook-turn"
+
+[[step]]
+kind = "review"
+item = "day-087/countdown-hook"
+text = "Warm up: the countdown hook."
+
+[[step]]
+kind = "read"
+text = """
+By the last hook, the listener knows the frame, has heard both verses and the bridge's turn. The hook's words are the same as ever, and they mean far more than they did the first time. That alone can land a concept song.
+
+Some songs go one step further and change a single line of the last hook so the frame completes: the countdown reaches zero, the voicemail is finally answered, the key is handed over. One line is enough. Change more and the hook stops being the hook.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "final-hook"
+text = "The hook rhythm with its last bar slowed: two quick words and a long held ending."
+
+[[step]]
+kind = "timed"
+exercise = "final-hook"
+text = "Tap it with the click; let the final word ring for its full two beats."
+
+[[step]]
+kind = "make"
+id = "last-hook-turn"
+tool = "flow"
+text = "Fill every hook of the concept song, then change one line of the last hook so the frame completes, and tap it."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["grade:hookReturns", "grade:refrain", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the changed line aloud once."
+
+[[step]]
+kind = "read"
+text = """
+Play the song from the bridge to the end. Does the changed line feel like the song arriving, or like a different song starting? If it jars, change a smaller word; if nobody would notice, change a bigger one. Save a version called *Concept, whole*.
+"""
+
+[[exercise]]
+id = "final-hook"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q q e e | e e e e q rq | q q q e e | e e q h" }

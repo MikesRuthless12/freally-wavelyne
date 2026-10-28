@@ -1,0 +1,195 @@
+day = 620
+title = "Checkpoint: about Grade 3"
+minutes = 45
+review = true
+checkpoint = true
+gate = "cp-lake"
+
+[[step]]
+kind = "read"
+text = """
+Day 620: the Grade 3 checkpoint. Four parts, as in an exam: technique, three contrasting pieces, sight-reading and listening.
+
+Take your time between parts. If something slips, keep going — a checkpoint is about the whole performance, not one note. And if a part isn't there yet, the course gives you a few Days on exactly that, and you come back to it.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "cp-a"
+text = "Technique: A major, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "cp-eb"
+text = "E♭ major, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "cp-fsm"
+text = "F♯ harmonic minor, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "cp-gm"
+text = "G melodic minor, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "cp-arp-g"
+text = "The G major arpeggio, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "cp-arp-dm"
+text = "The D minor arpeggio, two octaves, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "cp-chr"
+text = "The chromatic scale from A♭, two octaves, hands together."
+
+[[step]]
+kind = "break"
+text = "A break before the pieces."
+
+[[step]]
+kind = "perform"
+exercise = "cp-bourree"
+text = "Piece A, lively: Lantern Bourrée."
+
+[[step]]
+kind = "perform"
+exercise = "cp-lake"
+text = "Piece B, lyrical: Evening Lake."
+
+[[step]]
+kind = "break"
+text = "Breathe. One more piece."
+
+[[step]]
+kind = "perform"
+exercise = "cp-blues"
+text = "Piece C, another style: Back Porch Blues."
+
+[[step]]
+kind = "perform"
+exercise = "cp-sight"
+text = "Sight-reading: eight bars you've never seen."
+
+[[step]]
+kind = "ask"
+exercise = "cp-ear-mel"
+text = "Listening: hear each tune, then play it back."
+
+[[step]]
+kind = "ask"
+exercise = "cp-ear-third"
+text = "Listening: major or minor? Play each chord's third."
+
+[[step]]
+kind = "ask"
+exercise = "cp-ear-cad"
+text = "Listening: four chords at a time. Play the bass line back, and hear whether each phrase ends at home."
+
+[[step]]
+kind = "read"
+text = """
+That's the Grade 3 checkpoint.
+
+Since Day 401 you've added sixteenth notes, two-voice counterpoint, inversions, keys up to three sharps and flats, scales and arpeggios hands together at ♩ = 80, a sonatina in the Classical style — and now a Baroque dance, a Romantic character piece and a blues, all three learned by heart.
+
+Grade 4 begins tomorrow, gently.
+"""
+
+[[exercise]]
+id = "cp-a"
+tempo = 80
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cp-eb"
+tempo = 80
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cp-fsm"
+tempo = 80
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cp-gm"
+tempo = 80
+scale = { key = "G", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cp-arp-g"
+tempo = 72
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cp-arp-dm"
+tempo = 72
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cp-chr"
+tempo = 80
+scale = { key = "Ab", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cp-bourree"
+tempo = 96
+meter = [4, 4]
+pickup = 1
+right = "B4 q 3 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 3, F#4 q 1 | G4 e 2, F#4 e 1, G4 e 2, A4 e 3, B4 q 1, E5 q 4 | C5 e 2, B4 e 1, A4 e 3, G4 e 2, F#4 q 1, B4 q 1 | E5 q 3, G5 e 5, F#5 e 4, E5 q 3, B4 q 1 | C5 e 2, D5 e 3, E5 e 4, C5 e 2, A4 q 1, D5 q 4 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, E5 e 5, C5 e 3, A4 q 1 | B4 s 3, A4 s 2, G4 s 1, A4 s 2, G4 q 1, r q, D5 q 5 | G5 q 5, D5 e 3, B4 e 2, G4 q 1, B4 e 2, D5 e 3 | E5 q 4, C5 e 2, E5 e 4, D5 q 3, A4 q 1 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, C5 e 3, D5 e 4, E5 e 5, C5 e 3 | A5 e 4, G5 e 3, F#5 e 2, E5 e 1, D#5 q 2, B4 q 1 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 1, D#5 q 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+left = "r q | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 2, B2 q 5, C3 q 4, A2 q 5 | A2 e 5, B2 e 4, C3 e 3, A2 e 5, B2 h 4 | E3 e 5, F#3 e 4, G3 e 3, A3 e 2, B3 q 1, B2 q 5 | A2 q 5, C3 q 3, D3 q 2, F#3 q 1 | G2 q 5, B2 q 3, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, G2 h 5 | G3 e 1, F#3 e 2, G3 q 1, D3 q 4, B2 q 5 | C3 q 4, E3 q 2, D3 q 3, F#3 q 1 | E3 q 3, G3 q 1, C3 q 5, A2 q 5 | B2 q 5, D#3 q 3, F#3 q 1, B2 q 5 | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 1, E2 q 5, A2 q 2, B2 q 1 | E2 h. 5, r q"
+check = { window = 60 }
+
+[[exercise]]
+id = "cp-lake"
+tempo = 66
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q | Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1 | C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "cp-blues"
+tempo = 112
+meter = [4, 4]
+swing = true
+right = "F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | F4 e 1, Ab4 e 2, Bb4 e 3, C5 e 4, D5 q 5, Bb4 q 3 | C5 e 4, Bb4 e 3, A4 e 2, F4 e 1, Ab4 e 2, A4 e 3, F4 q 1 | F4 h 1, r q, A4 e 1, C5 e 2 | D5 q 3, F5 e 5, D5 e 3, Ab4 q 1, Bb4 q 2 | F5 e 5, D5 e 3, Ab4 e 1, Bb4 e 2, D5 h 4 | F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | Eb5 e 5, D5 e 4, C5 e 3, A4 e 2, F4 h 1 | G4 e 1, Bb4 e 2, C5 e 3, E5 e 1, G5 q 3, E5 q 1 | F5 e 5, D5 e 4, Bb4 e 3, Ab4 e 2, F4 q 1, D5 q 5 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, r h | C5 q 5, Bb4 q 4, G4 q 2, E4 q 1 | F5 e 1, Ab5 e 2, A5 e 3, C6 e 4, A5 q 3 >, F5 q 1 | Ab5 q 4 >, F5 e 3, D5 e 2, Bb4 q 1, F5 q 4 | F5 e 2, Ab5 e 3, A5 e 4, F5 e 2, C5 e 1, Eb5 e 3, C5 q 1 | A4 e 1, C5 e 2, Eb5 e 4, F5 e 5, r h | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | F5 e 5, Eb5 e 4, D5 e 3, C5 e 2, Bb4 h 1 | A4 q 3 >, C5 q 5, A4 e 3, Ab4 e 2, F4 q 1 | r q, C5 e 2, Eb5 e 4, F5 q 5, r q | E5 e 2, G5 e 3, Bb5 e 5, G5 e 3, E5 q 2, C5 q 1 | D5 e 2, F5 e 3, Ab5 e 5, F5 e 3, D5 q 2, Bb4 q 1 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, A4 q 3, C5 q 5 | A4+C5+Eb5+F5 h 1+2+4+5, r h"
+left = "F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+Bb3 q 5+1, C3+A3 q 5+1 | Bb2+F3 q 5+1, Bb2+G3 q 5+1, Bb2+Ab3 q 5+1, Bb2+G3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+Eb3 q 5+1, F2+D3 q 5+1 | F2+C3 h 5+1, r h"
+check = { window = 60, balance = 6 }
+
+[[exercise]]
+id = "cp-sight"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e", "q."], range = 8, marks = true, seed = 6201 }
+check = { window = 90 }
+
+[[exercise]]
+id = "cp-ear-mel"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 6202, count = 3, key = "Eb", bars = 2, span = 5, lengths = ["q", "h", "e"] }
+
+[[exercise]]
+id = "cp-ear-third"
+tempo = 60
+ear = { kind = "third", seed = 6203, count = 6, qualities = ["major", "minor"] }
+
+[[exercise]]
+id = "cp-ear-cad"
+tempo = 66
+ear = { kind = "progression", seed = 6204, count = 4, key = "Bb", progressions = ["I IV V I", "I IV I V", "I vi IV V", "I ii V I"] }

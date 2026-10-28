@@ -1,0 +1,81 @@
+day = 871
+title = "Technique at tempo: the majors"
+minutes = 25
+gate = "e-871"
+
+[[step]]
+kind = "review"
+item = "day-870/blu-870b"
+text = "Warm up: the blues, the click on two and four."
+
+[[step]]
+kind = "read"
+text = """
+For the next weeks the scales aim at ♩ = 100 in eighths, hands together. Speed comes from evenness, not effort: the same sound on every note, the thumb passing under without a bump, the hands exactly together.
+
+When a scale wobbles at a new tempo, drop back one rung, play it right three times, then climb again.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "e-871"
+text = "E major, hands together, ♩ = 92 to 100."
+
+[[step]]
+kind = "timed"
+exercise = "ab-871"
+text = "A flat major."
+
+[[step]]
+kind = "timed"
+exercise = "bb-871"
+text = "B flat major."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "ec-871"
+text = "E major in contrary motion: the hands mirror each other."
+
+[[step]]
+kind = "perform"
+exercise = "rd-871"
+text = "Sight-reading in A flat."
+
+[[exercise]]
+id = "e-871"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ab-871"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bb-871"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ec-871"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-871"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8711 }
+check = { window = 80 }

@@ -1,0 +1,99 @@
+day = 150
+title = "Checkpoint: the end of the Elementary section"
+minutes = 30
+checkpoint = true
+gate = "cp-reading"
+
+[[step]]
+kind = "read"
+text = """
+A hundred and fifty Days. Today is the Elementary section's checkpoint, in four parts: **barre chords**, **legato**, **fingerpicking**, and **reading**. You played all four pieces yesterday, so nothing here is new.
+
+The click sounds on beat one only: the beat is yours to keep. Rest between the parts, look at each piece before you play it, and take your time.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-barres"
+reps = 2
+text = "Part one, barre chords: Em, C, G, D high on the neck, with the pushes."
+
+[[step]]
+kind = "timed"
+exercise = "cp-legato"
+reps = 2
+text = "Part two, legato: hammer-ons, a slide, the triplet run and the low A."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stand, stretch, and shake out both hands."
+
+[[step]]
+kind = "timed"
+exercise = "cp-fingers"
+reps = 2
+text = "Part three, fingerpicking: the alternating bass and the arpeggios with pinches."
+
+[[step]]
+kind = "break"
+text = "A last rest before the song. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Part four is **Homeward**, the whole song, read from the staff: intro, verse, chorus and outro, twenty bars. Look through it once before you start, keep your eyes a bar ahead, and keep going whatever happens.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-reading"
+text = "Homeward, with the click on beat one."
+
+[[step]]
+kind = "perform"
+exercise = "cp-reading"
+text = "One take, start to finish, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's the checkpoint, and the Elementary section. Think back to Day 1: the open strings, one at a time, and a pick that didn't quite know where to go. Since then you've learned the open chords and the strums, the pentatonic and its licks, power chords and palm muting, riffs and the shuffle; then barre chords in every key, the hammer-on, the pull-off and the slide, fingerpicking from p i m a to the alternating bass and a melody with its bass, and reading music from the staff.
+
+What carries on from here is playing songs. Learn the ones you love, by ear, from TAB or from the staff; play with other people whenever you can; and keep a few minutes of barres, legato and fingerpicking in every practice. Everything you need to start is already in your hands.
+"""
+
+[[exercise]]
+id = "cp-barres"
+tempo = 76
+meter = [4, 4]
+click = "one"
+picking = "strum"
+tab = "5:7+4:9+3:9+2:8+1:7 q 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 q 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1 | 6:8+5:10+4:10+3:9+2:8+1:8 q 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 q 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1 | 5:10+4:12+3:12+2:12+1:10 q 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 q 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1 | 6:10+5:12+4:12+3:11+2:10+1:10 q 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 e 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 q 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 e 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 e 1+3+4+2+1+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1 ~ | 5:7+4:9+3:9+2:8+1:7 q 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 q 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1 | 6:8+5:10+4:10+3:9+2:8+1:8 q 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 q 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1, 6:8+5:10+4:10+3:9+2:8+1:8 e 1+3+4+2+1+1 | 5:10+4:12+3:12+2:12+1:10 q 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 q 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1, 5:10+4:12+3:12+2:12+1:10 e 1+2+3+4+1 | 6:10+5:12+4:12+3:11+2:10+1:10 q 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 e 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 q 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 e 1+3+4+2+1+1, 6:10+5:12+4:12+3:11+2:10+1:10 e 1+3+4+2+1+1, 5:7+4:9+3:9+2:8+1:7 e 1+3+4+2+1 ~ | 5:7+4:9+3:9+2:8+1:7 w 1+3+4+2+1"
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-legato"
+tempo = 72
+meter = [4, 4]
+click = "one"
+picking = "pick"
+tab = "4:5 e 1, 4:7 e 3 H, 3:5 e 1, 3:7 e 3 H, 2:5 e 1, 2:8 e 4 H, 2:5 e 1 P, 3:7 e 3 | 3:5 e 1 P, 4:7 e 3, 4:5 s 1, 4:7 e. 1 S ~, 4:7 h 1 | 1:8 t 4, 1:5 t 1 P, 2:8 t 4, 2:5 t 1 P, 3:7 t 3, 3:5 t 1 P, 4:7 h 3 | 5:5 e 1, 5:7 e 3 H, 5:5 e 1 P, 6:8 e 4, 6:5 h 1 P"
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-fingers"
+tempo = 68
+meter = [4, 4]
+click = "one"
+picking = "fingers"
+tab = "5:3+2:1 e 3+1 p+m free, 3:0 e 0 i free, 4:2 e 2 p free, 2:1 e 1 m free, 6:3 e 3 p free, 3:0 e 0 i free, 4:2 e 2 p free, 2:1 e 1 m free | 5:0+2:1 e 0+1 p+m free, 3:2 e 3 i free, 4:2 e 2 p free, 2:1 e 1 m free, 6:0 e 0 p free, 3:2 e 3 i free, 4:2 e 2 p free, 2:1 e 1 m free | 4:3+1:1 e 3+1 p+a free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free, 4:3 e 3 p free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free | 6:3+1:3 e 2+3 p+a free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free, 6:3 e 2 p free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free | 5:3+2:1 e 3+1 p+m free, 3:0 e 0 i free, 4:2 e 2 p free, 2:1 e 1 m free, 6:3 e 3 p free, 3:0 e 0 i free, 4:2 e 2 p free, 2:1 e 1 m free | 5:0+2:1 e 0+1 p+m free, 3:2 e 3 i free, 4:2 e 2 p free, 2:1 e 1 m free, 6:0 e 0 p free, 3:2 e 3 i free, 4:2 e 2 p free, 2:1 e 1 m free | 4:3+1:1 e 3+1 p+a free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free, 4:3 e 3 p free, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free | 6:3+1:3 e 2+3 p+a free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free, 6:3 e 2 p free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free | 5:3+3:0+2:1+1:0 w 3+0+1+0 p+i+m+a free"
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-reading"
+tempo = 76
+meter = [4, 4]
+click = "one"
+key = "G"
+right = "G3 q, B3 q, D4 q, B3 q | C4 q, A3 q, D4 h | G3 q, G3 e, A3 e, B3 q, G3 q | C4 q, B3 q, A3 h | A3 q, A3 e, B3 e, C4 q, A3 q | D4 q, C4 q, B3 h | G3 q, G3 e, A3 e, B3 q, D4 q | E4 q, D4 q, C4 q, B3 q | A3 q., B3 e, C4 q, A3 q | G3 w | D4 q, E4 q, F#4 q, G4 q | G4 q., F#4 e, E4 h | C4 q, D4 q, E4 q, C4 q | D4 h., r q | D4 q, E4 q, F#4 q, G4 q | G4 q., F#4 e, E4 q, D4 q | E4 s, D4 s, C4 e, B3 q, A3 q, D4 q | G3 w | B3 q, A3 q, G3 q, D3 q | G2+D3+G3+B3 w"
+check = { window = 100 }

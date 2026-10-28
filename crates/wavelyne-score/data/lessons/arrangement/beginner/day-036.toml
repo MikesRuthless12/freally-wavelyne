@@ -1,0 +1,56 @@
+day = 36
+title = "Same song, new clothes"
+minutes = 30
+gate = "replan"
+
+[[step]]
+kind = "read"
+text = """
+A **re-arrangement** keeps the song, its melody and its chords, and changes everything around them: the form, the parts, the energy shape. Songs are re-arranged all the time: a quiet acoustic version of a dance hit, a slow version of a fast one, a live version with a long ending.
+
+For the rest of this section you re-arrange your country song. First you study it as if someone else had made it.
+"""
+
+[[step]]
+kind = "make"
+id = "stranger"
+tool = "song"
+text = "Make sure your country song is saved as 'Country — finished', then play it once as if you had never heard it."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "map"
+tool = "notebook"
+text = "Map it as a stranger would: one line per section with its kind, bars, the parts playing and the readout."
+minutes = 6
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Now choose a direction. This time: a **stripped** re-arrangement with a new shape. It opens on the hook, uses fewer parts throughout, and holds its peak back until the last hook.
+
+Plan it before you touch anything. A re-arrangement without a plan tends to drift back towards the original.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch; come back with a fresh ear."
+
+[[step]]
+kind = "make"
+id = "replan"
+tool = "notebook"
+text = "Write the re-arrangement's plan: its form in order with bars, and an energy number for each section, keeping the highest number for the last hook."
+minutes = 6
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "feel"
+tool = "notebook"
+text = "One line: what should this version make a listener feel that the first one didn't?"
+targets = ["items:1"]

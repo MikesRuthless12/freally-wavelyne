@@ -1,0 +1,163 @@
+day = 70
+title = "Checkpoint: grooves, fills and phrases"
+minutes = 40
+checkpoint = true
+gate = "cp-final"
+
+[[step]]
+kind = "read"
+text = """
+Seventy Days. Today's checkpoint looks back over everything since Day 31, in three parts. First the grooves: sixteenths, ghosts and open hats, and the genres. Then the phrase: a fill with a crescendo into it. Last, eight bars with two fills, after the count-in only.
+
+The click gives very little help today, and at the end none. That's the point: the beat lives in your hands now. Each part is played twice in a row to pass. Rest between the parts, and take each one calmly.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-sixteenths"
+reps = 2
+text = "Sixteenth hats over the moving kick, after the count-in only."
+
+[[step]]
+kind = "timed"
+exercise = "cp-ghosts"
+reps = 2
+text = "Ghost notes and open hats, with the click every other bar. Three clear heights."
+
+[[step]]
+kind = "timed"
+exercise = "cp-funk"
+reps = 2
+text = "Funk: the busy kick and the ghosts, with the click every other bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the genres."
+
+[[step]]
+kind = "timed"
+exercise = "cp-house"
+reps = 2
+text = "House: four on the floor, the open hat on every “and”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-boom-bap"
+reps = 2
+text = "Boom-bap: swung and laid back."
+
+[[step]]
+kind = "timed"
+exercise = "cp-one-drop"
+reps = 2
+text = "The one-drop: nothing on 1, everything on 3."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "timed"
+exercise = "cp-build"
+reps = 2
+text = "A four-bar phrase, quiet at the start and building all the way into the fill and the crash."
+
+[[step]]
+kind = "read"
+text = """
+The final piece is eight bars and a landing, after the count-in only. A two-bar groove with ghost notes, the kick on the "a" and an open hat; the one-beat snare fill at the end of bar 4; rock on the ride from bar 5, opened by a crash; and the big fill in bar 8, down the toms to the floor tom and the kick, into the final crash.
+
+Count the bar numbers all the way, and if anything slips, keep going and find the next 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-final"
+text = "Follow the sheet once, counting the bar numbers."
+
+[[step]]
+kind = "perform"
+exercise = "cp-final"
+text = "The final piece: eight bars and the landing, one take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the checkpoint. Think back to Day 31: sixteenths were new, and two fingers of one hand on the hat took all your attention. Since then you've placed the kick on every sixteenth, swung, whispered ghost notes, opened the hat wherever you liked, filled around the toms, played five genres, shaped whole phrases loud and soft, and let the click go.
+
+What carries on from here is the count and the listening. Keep saying the bar numbers, keep hearing where your hits land, and keep taking the click away.
+"""
+
+[[exercise]]
+id = "cp-sixteenths"
+tempo = 84
+meter = [4, 4]
+click = "first"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. ..x. | x... ...x x... .... | x... .... .x.. ..x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-ghosts"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... .... | x... .... x... .... | x... .... x.x. ....", snare = ".... X..g .... X..g | .... Xg.. .... Xg.. | .... X..g .g.. X... | .... Xg.. .... X...", hat = "x.x. x.x. x.x. x.x. | x.x. x... x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", openhat = ".... .... .... .... | .... ..x. .... ..x. | .... .... .... .... | .... .... .... ...x", sticking = "L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 L2 R2 L1R2 R2 L2R2 L2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L1R2 L2R2 R2 R3" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-funk"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x.x. .... ..x. .x.. | x... ..x. ..x. .... | x.x. .... ..x. .x.. | x... ..x. ..x. ....", snare = ".... X..g .g.. X..g | .... Xg.. .g.. X..g | .... X..g .g.. X..g | .... Xg.. .g.. X..g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 R2 L2R2 L2 L1R2 R2 L2 L1R2 L2R2 R2 L2  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 R2 L2R2 L2 L1R2 R2 L2 L1R2 L2R2 R2 L2" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-house"
+tempo = 110
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x...", clap = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "...x ...x ...x ...x | ...x ...x ...x ...x | ...x ...x ...x ...x | ...x ...x ...x ...x", openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x.", sticking = "L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-boom-bap"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+swing = true
+fingers = "index-middle"
+pads = { steps = 8, kick = "x... .x.. | x..x .x.. | x... .x.. | x..x .x..", snare = "..x. ..x. | ..x. ..x. | ..x. ..x. | ..x. ..x.", hat = "xxxx xxxx | xxxx xxxx | xxxx xxxx | xxxx xxxx", sticking = "L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 L1R2 L2R2 R2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-one-drop"
+tempo = 76
+meter = [4, 4]
+click = "bar-two"
+swing = true
+fingers = "index-middle"
+pads = { steps = 8, kick = ".... x... | .... x... | .... x... | .... x...", sidestick = ".... x... | .... x... | .... x... | .... x...", hat = "xxxx xxxx | xxxx xxx. | xxxx xxxx | xxxx xxx.", openhat = ".... .... | .... ...x | .... .... | .... ...x", sticking = "R2 R2 R2 R2 L1-R2 R2 R2 R2  R2 R2 R2 R2 L1-R2 R2 R2 R2  R2 R2 R2 R2 L1-R2 R2 R2 R2  R2 R2 R2 R2 L1-R2 R2 R2 R2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-build"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 80, dynamics = "crescendo" }
+
+[[exercise]]
+id = "cp-final"
+tempo = 84
+meter = [4, 4]
+click = "first"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... x.x. | x... .... .... ....", snare = ".... X..g .... X... | .... Xg.. .... X... | .... X..g .... X... | .... Xg.. .... xxxx | .... X... .... X... | .... X... .... X... | .... X... .... X... | xxxx .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", openhat = ".... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ..xx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... x.x. | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 R2 L2 R2 L2  L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - L1- L1-  L1-" }
+check = { window = 80, accents = "written" }

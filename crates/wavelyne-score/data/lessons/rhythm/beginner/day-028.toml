@@ -1,0 +1,59 @@
+day = 28
+title = "Review: on your own"
+minutes = 25
+review = true
+gate = "week-four-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you came in after rests, held long notes beside short ones, read eight bars at sight, answered two-bar calls, and kept twelve bars steady with the click on "one". Today all of that comes back, then a performance with the click on "one".
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/rest-then-eighths"
+text = "Entrances after a rest."
+
+[[step]]
+kind = "review"
+item = "day-023/long-and-short"
+text = "Long notes and quick ones."
+
+[[step]]
+kind = "review"
+item = "day-024/three-four-eighths"
+text = "Eighths in three."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders and shake out your hands."
+
+[[step]]
+kind = "review"
+item = "day-026/four-four-echo"
+text = "A two-bar echo from memory."
+
+[[step]]
+kind = "review"
+item = "day-027/steady-alone"
+text = "Twelve bars with the click on “one”."
+
+[[step]]
+kind = "read"
+text = """
+Today's piece has a little of everything: a rest on beat one, runs of eighths, a tie across the middle of a bar, and a long note tied over the last bar line. Take your half minute to look before you play.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "week-four-piece"
+text = "One take with the click on “one”: count aloud, keep going, finish on the long note."
+
+[[exercise]]
+id = "week-four-piece"
+tempo = 76
+meter = [4, 4]
+click = "one"
+right = "r q, C4 e, C4 e, C4 q, C4 q | C4 e, C4 e, C4 e, C4 e, C4 h | C4 q, C4 q ~, C4 q, C4 q | C4 h., r q | C4 e, C4 e, C4 q, C4 e, C4 e, C4 q | C4 q, r q, C4 e, C4 e, C4 q | C4 h, C4 h ~ | C4 w"
+check = { window = 120, held = 0.8 }

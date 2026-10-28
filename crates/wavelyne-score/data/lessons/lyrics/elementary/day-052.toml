@@ -1,0 +1,35 @@
+day = 52
+title = "Past tense: the memory"
+minutes = 30
+gate = "past-verse"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: yesterday's room, remembered from a year away. What would you notice, looking back, that you didn't see while you sat in it?"
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Today yesterday's verse goes into the past tense, and more moves than the verbs. A memory has a narrator who knows how things turned out, so the details start to carry weight: the cup that was *still* warm, the coat that was *still* on its hook. The listener hears someone looking back, and wonders why.
+
+The past tense often wants a few words of distance — *that winter*, *back then*, *the last time*. One is usually enough.
+"""
+
+[[step]]
+kind = "make"
+id = "past-verse"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 51, song = true }
+text = "Save a named version called *Present*. Then rewrite the first Verse in the past tense, line for line."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "make"
+id = "which"
+tool = "notebook"
+text = "Play both versions. A few sentences: what does each tense do to the same eight lines?"
+targets = ["words:20"]

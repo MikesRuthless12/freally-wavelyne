@@ -1,0 +1,38 @@
+day = 229
+title = "Lead sheet and lyric sheet"
+minutes = 30
+gate = "sheets"
+
+[[step]]
+kind = "read"
+text = """
+A **lead sheet** is a song on one page: the melody, the chord symbols above it, the words under it. A **lyric sheet** is the words alone, set out by section, each labelled with its rhyme scheme. Both go into the portfolio with each song, and both come from what you have already made: the sheets follow the Melody row and the words box.
+
+A sheet shows what playback hides: a word split in the wrong place, a syllable left over, a section with the wrong name. Today, read your songs as sheets.
+"""
+
+[[step]]
+kind = "make"
+id = "sheets"
+tool = "lyrics"
+minutes = 14
+text = "Open a finished song with its sheets showing. Fix any word split in the wrong place, any syllable left over, and any section with the wrong name."
+targets = ["fits", "grade:syllables", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = """
+Hyphens mark where a word splits across notes: *win-dow*, *to-mor-row*. A word split in the wrong place prints wrongly on the lead sheet and sings wrongly in the lane.
+"""
+
+[[step]]
+kind = "make"
+id = "sheets-list"
+tool = "notebook"
+minutes = 4
+text = "One line for each song you checked as a sheet today, with what you fixed."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Read the rest of your songs as sheets before the checkpoint, a few each day."

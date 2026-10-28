@@ -1,0 +1,48 @@
+day = 113
+title = "Long minor tunes"
+minutes = 25
+gate = "tune-four-am-wide"
+
+[[step]]
+kind = "review"
+item = "day-112/int-low"
+text = "Warm up: intervals in the bass."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes in A minor, from home A up to F, with eighth notes. They are the longest minor tunes yet.
+
+Before you play, ask what kind of journey it was. Did the tune rise to a high point and come home? Did it circle around the middle? Did it fall towards home at the end? Knowing the journey makes the details easier to place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-am-wide"
+memory = true
+text = "Listen to a few long minor tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-am-wide"
+text = "Play each tune back, all four bars. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Hum the shape of the last tune — just its ups and downs — then rest."
+
+[[step]]
+kind = "ask"
+exercise = "prog-minor-mix-b"
+text = "Minor progressions in A minor: play each bass line back."
+
+[[exercise]]
+id = "tune-four-am-wide"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1131, count = 3, bars = 4, span = 6, lengths = ["q", "e", "h"], key = "Am" }
+
+[[exercise]]
+id = "prog-minor-mix-b"
+tempo = 72
+ear = { kind = "progression", seed = 1132, count = 4, key = "Am", progressions = ["i iv V i", "i VI iv V", "i iv VI V", "i VI iv i"], range = ["E2", "E5"] }

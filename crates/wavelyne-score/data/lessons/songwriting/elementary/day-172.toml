@@ -1,0 +1,45 @@
+day = 172
+title = "Loosen or tighten a rhyme"
+minutes = 30
+gate = "rw-rhyme"
+
+[[step]]
+kind = "read"
+text = """
+Move 4: **loosen or tighten a rhyme.** Rhymes come on a ladder, from closed to open:
+
+- **perfect**: the same vowel and the same sounds after it — *stone*, *phone*;
+- **family**: the same vowel, the sounds after it close cousins — *late*, *lake*;
+- **additive**: the second word adds a sound — *see*, *seed*;
+- **subtractive**: the second word drops one — *seed*, *see*;
+- **assonance**: the same vowel only — *home*, *road*;
+- **consonance**: different vowels, the same sounds after them — *home*, *same*.
+
+The closer the match, the more finished a line sounds. A perfect rhyme closes a section like a full stop; an open one keeps it moving like a comma. Choruses usually end closed; verses can stay open until they hand over.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-ladder"
+tool = "notebook"
+minutes = 5
+text = "Choose one line-end word from the old song and write a rhyme for it on every rung of the ladder, perfect to consonance."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "rw-rhyme"
+tool = "lyrics"
+minutes = 10
+text = "In the old song, open up one rhyme in a verse to keep it moving, and close the chorus's last pair with a perfect rhyme."
+targets = ["rhyme:assonance", "rhyme:perfect", "grade:rhyme", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+The lane colours each line end by its rhyme type. Read the colours down the song: closed where you want rest, open where you want motion. If the rhyme check misses, the song may simply be loosely rhymed; that can be its sound, and you can mark it intended.
+"""
+
+[[step]]
+kind = "read"
+text = "Save a named version called *rhymes*."

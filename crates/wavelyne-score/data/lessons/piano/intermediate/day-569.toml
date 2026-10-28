@@ -1,0 +1,67 @@
+day = 569
+title = "Lantern Bourrée: the lower voice"
+minutes = 25
+gate = "bourree-lh-1-8"
+
+[[step]]
+kind = "review"
+item = "day-568/bourree-rh-1-8"
+text = "Warm up: bars 1–8, right hand."
+
+[[step]]
+kind = "read"
+text = "The left hand is a real melody too: a walking bass that often moves in **contrary motion** to the right hand — one rising while the other falls. Play it alone until it sings; then you'll hear how it answers the top voice."
+
+[[step]]
+kind = "try"
+exercise = "bourree-lh-1-4"
+text = "Bars 1–4, left hand."
+
+[[step]]
+kind = "try"
+exercise = "bourree-lh-5-8"
+text = "Bars 5–8, left hand."
+
+[[step]]
+kind = "break"
+text = "Stand up and roll your shoulders."
+
+[[step]]
+kind = "timed"
+exercise = "bourree-lh-1-8"
+text = "Bars 1–8, left hand, in time."
+
+[[step]]
+kind = "timed"
+exercise = "lk569-em"
+text = "E harmonic minor, two octaves, hands together: the key of the Bourrée."
+
+[[exercise]]
+id = "bourree-lh-1-4"
+tempo = 72
+meter = [4, 4]
+pickup = 1
+left = "r q | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 2, B2 q 5, C3 q 4, A2 q 5 | A2 e 5, B2 e 4, C3 e 3, A2 e 5, B2 h 4"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-lh-5-8"
+tempo = 72
+meter = [4, 4]
+left = "E3 e 5, F#3 e 4, G3 e 3, A3 e 2, B3 q 1, B2 q 5 | A2 q 5, C3 q 3, D3 q 2, F#3 q 1 | G2 q 5, B2 q 3, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, G2 h 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-lh-1-8"
+tempo = 76
+meter = [4, 4]
+pickup = 1
+left = "r q | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 2, B2 q 5, C3 q 4, A2 q 5 | A2 e 5, B2 e 4, C3 e 3, A2 e 5, B2 h 4 | E3 e 5, F#3 e 4, G3 e 3, A3 e 2, B3 q 1, B2 q 5 | A2 q 5, C3 q 3, D3 q 2, F#3 q 1 | G2 q 5, B2 q 3, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, G2 h 5"
+check = { window = 75 }
+
+[[exercise]]
+id = "lk569-em"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

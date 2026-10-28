@@ -1,0 +1,36 @@
+day = 166
+title = "Finishing the country song"
+minutes = 30
+gate = "cty-finish"
+
+[[step]]
+kind = "read"
+text = """
+Finishing day for the story song: every verse and chorus with its words, the bridge in place, the turnaround and the tag where you want them. Then play it as a listener would. Does the story make sense the first time through? Would someone who has never met these people understand what happened?
+"""
+
+[[step]]
+kind = "make"
+id = "cty-finish"
+tool = "song"
+minutes = 12
+text = "Fill every gap and play the whole song once without stopping."
+targets = ["form:verse-chorus-bridge", "title:last", "grade:hookReturns", "grade:melodyRange", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Read the grade's checks. A story song often has more words and a narrower melody than a pop song. If melody range misses because the verses talk and the chorus barely lifts, decide whether that is the sound you want; if it is, mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-diff"
+tool = "notebook"
+minutes = 6
+text = "Open the diff between *plot* and the song now. Three changes, and why you made each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*."

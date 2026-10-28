@@ -487,9 +487,19 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
+/* Under the pointer: white (TASK-340, the toggles' look; every strip button
+ * takes it, so a tool and an action beside it answer the pointer alike). */
+.wavelyne-strip-button:hover:not(:disabled) {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
 /* ⛔ Never colour alone. Pressed differs in background AND ring AND text tone,
- * so the row still reads for anybody who cannot separate the hues. */
-.wavelyne-strip-button[aria-pressed='true'] {
+ * so the row still reads for anybody who cannot separate the hues.
+ * ⛔ And green under the pointer too (owner, 2026-10-23; TASK-340): the on
+ * rule's own `:hover` outranks the white one above. */
+.wavelyne-strip-button[aria-pressed='true'],
+.wavelyne-strip-button[aria-pressed='true']:hover:not(:disabled) {
   border-color: var(--color-primary-ink);
   background: var(--color-surface-2);
   color: var(--color-primary-ink);
@@ -576,9 +586,29 @@
   cursor: not-allowed;
 }
 
-.wavelyne-transport-button[data-role='play'][aria-pressed='true'] {
-  border-color: var(--color-success);
-  color: var(--color-success);
+/* ⛔⛔ **PLAY AND FLOAT ARE TOGGLES: GRAY, WHITE, GREEN** (owner, 2026-10-23,
+ * every toggle in every Freally app; TASK-340). Gray off, white under the
+ * pointer, Freally green on with the pointer over it or not — the metronome's
+ * look beside them. ⚠ Play was lit in `--color-success`, a second green that is
+ * not Freally's; and Float had no on look at all, so a floating prompter was a
+ * button that looked the same either way.
+ *
+ * ⛔ **Never Record.** Its red is the owner's own requirement (2026-08-26,
+ * below): no hover takes its colour and no green lights it.
+ *
+ * ⚠ Both rules carry `:not([data-role='record'])`, which keeps them off Record
+ * whatever their specificity — and the on rule's own `:hover` selector
+ * outranks the hover, so Play pressed under the pointer stays green. */
+.wavelyne-transport-button:not([data-role='record']):hover:not(:disabled) {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.wavelyne-transport-button:not([data-role='record'])[aria-pressed='true'],
+.wavelyne-transport-button:not([data-role='record'])[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--color-surface-2);
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
 }
 
 /* ── The Record button ─────────────────────────────────────────────────────
@@ -706,8 +736,11 @@
   background: var(--color-surface-2);
 }
 
-/* ⚠ It reads as ON at a glance, like Mute and Solo do. */
-.wavelyne-transport-beat[aria-pressed='true'] {
+/* ⚠ It reads as ON at a glance, like Mute and Solo do — and stays green under
+ * the pointer: the on rule's own `:hover` outranks the white one above
+ * (owner, 2026-10-23; TASK-340). */
+.wavelyne-transport-beat[aria-pressed='true'],
+.wavelyne-transport-beat[aria-pressed='true']:hover:not(:disabled) {
   color: var(--color-primary-ink);
   background: var(--color-surface-2);
   border-color: var(--color-primary-ink);

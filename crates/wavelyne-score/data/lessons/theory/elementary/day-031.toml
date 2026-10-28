@@ -1,0 +1,84 @@
+day = 31
+title = "Major sevenths: the floating 1"
+minutes = 25
+gate = "maj7-pair"
+
+[[step]]
+kind = "review"
+item = "day-030/two-five-one"
+text = "Warm up: the two-five-one in C."
+
+[[step]]
+kind = "read"
+text = """
+On the 1 and the 4 of a major key, the seventh from the scale is a **major seventh**: just a half step below the root's octave. In C, the 1 chord becomes C–E–G–B, said "one major seven". Charts write it with a small triangle after the number, or with *maj7*.
+
+It doesn't pull anywhere. It floats. Neo-soul, R&B, lo-fi and deep house chords lean on it for exactly that reason: warmth without hurry.
+"""
+
+[[step]]
+kind = "try"
+exercise = "maj7-pair"
+text = "Left hand: one major seven (C–E–G–B), then four major seven (F–A–C–E), back and forth. Let each ring."
+
+[[step]]
+kind = "read"
+text = """
+Compare it with the other seventh you know. C–E–G–B is a major seventh chord: calm. C–E–G–B♭ is a dominant seventh: it wants to move, the way the 57 does. One key apart, and a completely different feeling.
+"""
+
+[[step]]
+kind = "try"
+exercise = "maj7-vs-dom"
+text = "Right hand: the major seventh, then the dominant seventh on the same root — float, then pull. On C, then F."
+
+[[step]]
+kind = "timed"
+exercise = "maj7-pair"
+text = "The pair in time, slow. Hold every note down for its whole bar."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+In a groove, play the root low in the left hand and let the right hand take the rest of the chord. Over C, the right plays E, G and B; over F, it plays A, C and E. The major seventh sits on top, where it glows.
+"""
+
+[[step]]
+kind = "try"
+exercise = "maj7-groove"
+text = "Left hand: the root, held, with a soft pick-up on beat four. Right hand: the upper notes of one major seven and four major seven."
+
+[[step]]
+kind = "chart"
+style = "neo-soul"
+seed = 31
+text = "A neo-soul chart: find a 7 after a number and, if there is one, a major seven. Say each chord's full name."
+
+[[step]]
+kind = "timed"
+exercise = "maj7-groove"
+text = "The groove in time. Unhurried; let the chords breathe."
+
+[[exercise]]
+id = "maj7-pair"
+tempo = 60
+meter = [4, 4]
+left = "C3+E3+G3+B3 w 5+3+2+1 | F2+A2+C3+E3 w 5+3+2+1 | C3+E3+G3+B3 w 5+3+2+1 | F2+A2+C3+E3 w 5+3+2+1"
+check = { held = 0.85 }
+
+[[exercise]]
+id = "maj7-vs-dom"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4+B4 h 1+2+3+5, C4+E4+G4+Bb4 h 1+2+3+5 | F4+A4+C5+E5 h 1+2+3+5, F4+A4+C5+Eb5 h 1+2+3+5 | C4+E4+G4+B4 w 1+2+3+5"
+
+[[exercise]]
+id = "maj7-groove"
+tempo = 72
+meter = [4, 4]
+right = "E4+G4+B4 w | A4+C5+E5 w | E4+G4+B4 w | A4+C5+E5 w"
+left = "C3 h., C3 q | F2 h., F2 q | C3 h., C3 q | F2 h., F2 q"

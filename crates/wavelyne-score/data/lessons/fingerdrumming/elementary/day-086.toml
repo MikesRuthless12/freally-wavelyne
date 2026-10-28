@@ -1,0 +1,77 @@
+day = 86
+title = "Paradiddles in sixteenths"
+minutes = 20
+gate = "paradiddle-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-085/paradiddle-accents"
+text = "Warm up: accented paradiddles in eighths."
+
+[[step]]
+kind = "read"
+text = """
+In sixteenths a whole paradiddle fits into one beat, and its accent lands on every click: the right hand on one, the left on two, the right on three, the left on four.
+
+First the change of gear: a bar of eighths, a bar of sixteenths. The sticking doesn't change, only its speed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-gears"
+slow = true
+text = "At half speed: eighths, then sixteenths."
+
+[[step]]
+kind = "try"
+exercise = "paradiddle-gears"
+text = "In Wait mode, an accent on each “pa”."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-gears"
+text = "In time. In the sixteenth bars every group starts on its click."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Four bars of sixteenths. The doubles are where paradiddles go wrong: the second hit of the “did-dle” gets swallowed and the next group starts early. Give every double its full space.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-sixteenths"
+text = "Four bars of paradiddles in sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-sixteenths"
+text = "Faster as you pass, the doubles full."
+
+[[step]]
+kind = "perform"
+exercise = "paradiddle-sixteenths"
+text = "One take, an accent on every click."
+
+[[exercise]]
+id = "paradiddle-gears"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "X.x. x.x. X.x. x.x. | Xxxx Xxxx Xxxx Xxxx | X.x. x.x. X.x. x.x. | Xxxx Xxxx Xxxx Xxxx", sticking = "RL RR LR LL RLRR LRLL RLRR LRLL RL RR LR LL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "paradiddle-sixteenths"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 76, step = 4 }
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }

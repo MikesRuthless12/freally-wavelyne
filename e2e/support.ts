@@ -1,5 +1,14 @@
+import { readFileSync } from 'node:fs';
+
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+
+/**
+ * ⛔ The style every raw screenshot takes (`page.screenshot({ style: NO_CURSOR })`):
+ * the fleet's cursor hidden (`screenshot.css`, TASK-339). ESLint refuses a
+ * `.screenshot(` call in `e2e/` whose options have no `style`.
+ */
+export const NO_CURSOR = readFileSync(new URL('./screenshot.css', import.meta.url), 'utf8');
 
 /**
  * ⚠ The fallback when Playwright hands a test no `baseURL` — the same port
@@ -202,7 +211,7 @@ export async function paintsSomethingNew(
   clip: { x: number; y: number; width: number; height: number },
   before: Buffer,
 ): Promise<boolean> {
-  const after = await page.screenshot({ clip });
+  const after = await page.screenshot({ clip, style: NO_CURSOR });
   return !after.equals(before);
 }
 

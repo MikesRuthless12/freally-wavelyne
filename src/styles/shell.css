@@ -123,8 +123,15 @@
  *
  * ⚠ **The glyph and the ring are green INK, the glow is the lime** (the
  * Freally UI kit): a glyph is a line and a ring is a line, and the lime is
- * 1.6:1 on the light ground; the glow is light, which is what the lime is for. */
-.wavelyne-panel-button[aria-pressed='true'] {
+ * 1.6:1 on the light ground; the glow is light, which is what the lime is for.
+ *
+ * ⛔ **Gray off, white under the pointer, green on — with the pointer over it
+ * or not** (owner, 2026-10-23, every toggle in every Freally app; TASK-340).
+ * The `:hover` selector is the on rule's own, so it outranks the hover above
+ * rather than tying with it: a region switched on under the pointer turns
+ * green there and then (`toggles.test.ts`). */
+.wavelyne-panel-button[aria-pressed='true'],
+.wavelyne-panel-button[aria-pressed='true']:hover:not(:disabled) {
   background: var(--color-surface-2);
   border-color: var(--color-primary-ink);
   box-shadow: var(--glow-primary);

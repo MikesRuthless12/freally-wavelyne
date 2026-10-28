@@ -1,0 +1,51 @@
+day = 27
+title = "A minor piece, and sight-reading in minor"
+minutes = 25
+gate = "minor-piece"
+
+[[step]]
+kind = "review"
+item = "day-025/march"
+text = "Warm up: the march in two."
+
+[[step]]
+kind = "read"
+text = """
+A piece in a minor key often leans toward its home note in the end, the way a story comes back to where it began. Today's piece is in A minor. Listen for the moment it settles.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-piece"
+
+[[step]]
+kind = "try"
+exercise = "minor-piece"
+text = "The A minor piece, hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "minor-piece"
+text = "In time."
+
+[[step]]
+kind = "try"
+exercise = "sight-minor"
+text = "Sight-reading in A minor position."
+
+[[exercise]]
+id = "minor-piece"
+tempo = 60
+meter = [3, 4]
+right = "E5 q 5, D5 q 4, C5 q 3 | B4 h 2, C5 q 3 | D5 q 4, C5 q 3, B4 q 2 | A4 h. 1 | C5 q 3, D5 q 4, E5 q 5 | D5 h 4, C5 q 3 | B4 q 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "A2 h. 5 | E3 h. 1 | D3 h. 2 | A2 h. 5 | A2 h. 5 | D3 h. 2 | E3 h. 1 | A2 h. 5"
+check = { window = 120, balance = 8 }
+
+[[exercise]]
+id = "sight-minor"
+tempo = 60
+read = { hand = "right", position = "Am", bars = 4, lengths = ["q", "h"], seed = 271 }

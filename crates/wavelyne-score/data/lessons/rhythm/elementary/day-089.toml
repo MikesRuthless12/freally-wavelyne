@@ -1,0 +1,64 @@
+day = 89
+title = "Independence, every other bar"
+minutes = 25
+gate = "independence-bar-two"
+
+[[step]]
+kind = "review"
+item = "day-085/hands-in-turn"
+text = "Warm up: hands in turn, with the click on every beat."
+
+[[step]]
+kind = "read"
+text = """
+You've used the click on every other bar with one hand. With two hands it is, in a way, easier: whichever hand is steady becomes your click. When the hands take turns, the left hand's quarters are the pulse; when one hand holds and the other moves, the left hand's long notes mark the bars.
+
+So listen to your own steady hand more than to the app. The click on beat one of every other bar is only there to tell you whether you have drifted.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "turns-bar-two"
+text = "Hands in turn, with the click every other bar. Let the left hand's quarters carry the beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, look out of a window or across the room for a moment, then sit back down."
+
+[[step]]
+kind = "timed"
+exercise = "independence-one"
+text = "Hold and move, with the click on every beat one. The left hand's long notes mark the bars."
+
+[[step]]
+kind = "timed"
+exercise = "independence-bar-two"
+text = "The same eight bars with the click on every other bar. Count on through the silent bars."
+
+[[step]]
+kind = "perform"
+exercise = "independence-bar-two"
+text = "One take without stopping. Did you land with the click on bars three, five and seven?"
+
+[[exercise]]
+id = "turns-bar-two"
+tempo = 66
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "re e re e re e re e | re e re e re e re e | re e re e rh | rh re e re e | re e re e re e re e | re e re e re e q | re e re e re e re e | q rh.", left = "q q q q | q q q q | q q h | h q q | q q q q | q q q rq | q q q q | q rh.", left_key = "C3" }
+
+[[exercise]]
+id = "independence-one"
+tempo = 72
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q. e q q | e q e q q | q e q e q | s s e q h | e q e e q e | q. e q. e | e e e e q q | q rq h", left = "w | w | h h | w | w | h. q | h h | w", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "independence-bar-two"
+tempo = 72
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q. e q q | e q e q q | q e q e q | s s e q h | e q e e q e | q. e q. e | e e e e q q | q rq h", left = "w | w | h h | w | w | h. q | h h | w", left_key = "C3" }
+check = { held = 0.8 }

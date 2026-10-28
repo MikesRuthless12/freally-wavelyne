@@ -1,0 +1,50 @@
+day = 1
+title = "Ears first"
+minutes = 20
+gate = "three-lines"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to Mixing. A **mix** is where every part of a piece is set beside the others: how loud each one is, where it sits from left to right, how bright or warm it sounds, how near or far away. You will do all of it on Handscore's own Mixer, over short loops made for each lesson. Nothing you do here touches your own project's mix.
+
+Mixing starts with listening, and listening starts with your speakers or headphones. Choose one pair and keep to it for the whole course, so your ears learn how it sounds. Set a **moderate level**: about as loud as two people talking in a quiet room. Loud listening makes the deep notes and the high ones seem bigger than they are, and it tires your ears quickly.
+"""
+
+[[step]]
+kind = "make"
+id = "first-listen"
+tool = "mixer"
+text = "Play the loop and simply listen for three minutes, touching nothing on the Mixer. Set your speaker or headphone volume once, to a level you could talk over, and leave it there; the Check counts the minutes."
+minutes = 3
+start = { style = "pop-2020s", seed = 1, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Now put what you heard into plain words. Mixers describe a sound in the same few ways again and again.
+
+The **low end** is the deep part of the sound, the bass and the kick drum: is it thin, full or boomy? The **width** is how far the sound spreads between your left and right ear: narrow, as if from one speaker, or wide? And the **level** of the melody: does it sit on top of everything, or hide among the other parts?
+
+There are no right answers today. These words are tools, and the more you use them, the more you will hear.
+"""
+
+[[step]]
+kind = "make"
+id = "three-lines"
+tool = "notebook"
+text = "Write three lines: one on the low end, one on the width, and one on how loud the melody sits against the rest."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute: no music, no headphones."
+
+[[step]]
+kind = "read"
+text = """
+Each making step has a **Check**. Press it when you are done, and it says what it found: today, that you listened and that you wrote three lines. The Check measures craft facts, never taste. If you ever break a target on purpose, mark it *intended* and it passes.
+
+That's Day 1. Tomorrow: how your ears change with loudness and with time, and why mixers take breaks.
+"""

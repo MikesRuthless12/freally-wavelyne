@@ -1,0 +1,92 @@
+day = 151
+title = "Slap: the thumb"
+minutes = 25
+gate = "thumb-roots"
+
+[[step]]
+kind = "review"
+item = "day-146/pre-slap-groove"
+text = "Warm up with the slap-style groove, fingerstyle, one last time."
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Intermediate section, and to **slap**. The stage has the Slap Bass on it for these Days. Slap is played with the **thumb** striking the low strings and the fingers **popping** the high ones, and it's the brightest, most percussive sound a bass can make: funk, disco, R&B, fusion and pop all use it.
+
+Today, the thumb. Hold the hand loosely, the thumb pointing along the strings toward the neck. Instead of pushing the thumb into the string, **turn the forearm**, as if turning a door handle, so the bony side of the thumb's knuckle strikes the string right over the end of the neck, then **bounces off** at once. The string must ring: if the thumb stays on it, the note dies.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On the sheet and in the TAB, a slapped note is marked **T**. The fretting hand does the muting: let its fingers lie lightly across the strings you're not playing, or the slap sets them all ringing.
+
+First, the open E and the open A: quarters, then eighths. Slow and even, every slap the same volume.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-open"
+view = "front"
+text = "The thumb on the open E and A: watch the forearm turn and the thumb bounce."
+
+[[step]]
+kind = "try"
+exercise = "thumb-open"
+text = "Wait mode: one slap at a time, letting each note ring."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-open"
+text = "In time. Turn the forearm; don't push with the thumb."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your slapping arm. Slap uses new muscles: rest often this week."
+
+[[step]]
+kind = "read"
+text = """
+Now roots with the thumb, open and fretted: **E** and **G** on the E string, **A** and **C** on the A string. Each bar: the root, a rest, the root again on the “and”, then two more notes. The fretting hand frets as usual; the thumb strikes over the end of the neck whatever the fret.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-roots"
+view = "front"
+text = "Slapped roots on E and A."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-roots"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-roots"
+text = "One take, every slap ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 151: the slapping thumb. Tomorrow it learns to play lines on the E and A strings, and to mute.
+"""
+
+[[exercise]]
+id = "thumb-open"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "slap"
+bass = "4:0 q T, 4:0 q T, 4:0 q T, 4:0 q T | 4:0 e T, 4:0 e T, 4:0 e T, 4:0 e T, 4:0 e T, 4:0 e T, 4:0 e T, 4:0 e T | 3:0 q T, 3:0 q T, 3:0 q T, 3:0 q T | 3:0 e T, 3:0 e T, 3:0 e T, 3:0 e T, 3:0 e T, 3:0 e T, 3:0 e T, 3:0 e T | 4:0 w T"
+check = { window = 100 }
+
+[[exercise]]
+id = "thumb-roots"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "4:0 q T, r e, 4:0 e T, 4:3 q T, 3:0 q T | 3:0 q T, r e, 3:0 e T, 3:3 q T, 4:3 q T | 4:0 q T, r e, 4:0 e T, 4:3 q T, 3:0 q T | 3:0 q T, r e, 3:0 e T, 4:3 q T, 4:2 q T | 4:0 q T, r e, 4:0 e T, 4:3 q T, 3:0 q T | 3:0 q T, r e, 3:0 e T, 3:3 q T, 4:3 q T | 4:0 q T, r e, 4:0 e T, 4:3 q T, 3:0 q T | 3:0 q T, r e, 3:0 e T, 4:3 q T, 4:2 q T | 4:0 w T"
+check = { window = 100 }

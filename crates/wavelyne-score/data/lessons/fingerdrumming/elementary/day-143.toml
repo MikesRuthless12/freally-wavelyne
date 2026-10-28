@@ -1,0 +1,126 @@
+day = 143
+title = "Intros and endings"
+minutes = 25
+gate = "intro-ending"
+
+[[step]]
+kind = "read"
+text = """
+A song has to start, and it has to stop. Drummers often start one with a **build**: one piece, then two, then the whole groove, so the band can feel the tempo before the verse begins. And they end it with a **stop**: a fill, then everything together on the last downbeat, the crash left ringing.
+
+Today's intro is four bars: the kick alone on every beat; then the hats join; then the snare comes in and the kick settles onto one and three; then the snare crescendo, from ghost notes to accents, into the verse's crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "intro"
+view = "top"
+text = "The four-bar build, then four bars of verse."
+
+[[step]]
+kind = "timed"
+exercise = "intro"
+text = "The click on one. Keep the kicks in the first bar exactly even: they set the tempo."
+
+[[step]]
+kind = "read"
+text = """
+The ending: three bars of chorus, the chorus fill, then the crash and the kick together on one, and nothing after. Let it ring. The hardest part of an ending is not playing on.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ending"
+view = "top"
+text = "The chorus, its fill, and the stop."
+
+[[step]]
+kind = "timed"
+exercise = "ending"
+text = "The click on one. Land the last crash together with the kick, then stop."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole shape: the intro, four bars of verse, four of chorus, and the ending, thirteen bars from the first kick to the last crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "intro-ending"
+view = "top"
+text = "The whole thing once through."
+
+[[step]]
+kind = "timed"
+exercise = "intro-ending"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "intro-ending"
+text = "One take, from the first kick to the last crash."
+
+[[step]]
+kind = "read"
+text = """
+A start, a middle and an end. Tomorrow they become a short song.
+"""
+
+[[exercise]]
+id = "intro"
+tempo = 100
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... x... x... x... | x... x... x... x... | x... .... x... .... | .... .... .... .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. ...."
+snare = ".... .... .... .... | .... .... .... .... | .... x... .... x... | gggg xxxx xxxx XXXX | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = ".... .... .... .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "ending"
+tempo = 100
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... .... | x... .... .... ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ...."
+openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "intro-ending"
+tempo = 100
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 92, to = 100, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick    = "x... x... x... x... | x... x... x... x... | x... .... x... .... | .... .... .... .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... .... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... .... | x... .... .... ...."
+snare   = ".... .... .... .... | .... .... .... .... | .... x... .... x... | gggg xxxx xxxx XXXX | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = ".... .... .... .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ...."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

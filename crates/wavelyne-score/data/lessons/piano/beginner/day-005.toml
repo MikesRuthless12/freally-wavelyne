@@ -1,0 +1,88 @@
+day = 5
+title = "The left hand in C position; hands take turns"
+minutes = 20
+gate = "turns"
+
+[[step]]
+kind = "review"
+item = "day-004/c-five-rh"
+text = "Warm up: the right hand's five-finger pattern, up and down, legato."
+
+[[step]]
+kind = "read"
+text = """
+Now the left hand gets its home, an octave lower. Put finger 5 — the little finger — on the C below Middle C. Fingers 4, 3, 2 and 1 rest on D, E, F and G. The thumb ends up on G, close to the middle of the keyboard.
+
+Going up the keyboard, the left hand plays 5, 4, 3, 2, 1 — the mirror of the right hand's 1, 2, 3, 4, 5. Same shape, same rounded bridge, same level wrist.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-five-lh"
+view = "side"
+slow = true
+text = "Watch the left hand: the little finger stands on its tip, not flat on its side."
+
+[[step]]
+kind = "try"
+exercise = "each-finger-lh"
+text = "Each finger alone, four times, evenly."
+
+[[step]]
+kind = "try"
+exercise = "c-five-lh"
+text = "Up from C to G and back, legato."
+
+[[step]]
+kind = "timed"
+exercise = "c-five-lh"
+text = "With the beat now, smooth and even."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms above your head, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now a tune where the hands take turns, like a conversation: the right hand asks a question for two bars, and the left hand answers for two bars. The hands never play at the same time yet — while one plays, the other waits quietly on its keys.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turns"
+
+[[step]]
+kind = "try"
+exercise = "turns"
+text = "Question and answer, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "turns"
+text = "And in time. Keep the beat going as the music passes from hand to hand."
+
+[[step]]
+kind = "review"
+item = "day-003/letters"
+text = "To finish, the letter drill once more."
+
+[[exercise]]
+id = "each-finger-lh"
+tempo = 60
+five = { key = "C", mode = "major", hand = "left", pattern = "each" }
+check = { window = 120 }
+
+[[exercise]]
+id = "c-five-lh"
+tempo = 60
+five = { key = "C", mode = "major", hand = "left", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "turns"
+tempo = 72
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 q 2, E4 q 3, F4 h 4 | r w | r w | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | E4 q 3, D4 q 2, C4 h 1 | r w | r w"
+left = "r w | r w | G3 q 1, F3 q 2, E3 q 3, F3 q 2 | G3 q 1, E3 q 3, C3 h 5 | r w | r w | E3 q 3, D3 q 4, E3 q 3, F3 q 2 | E3 q 3, D3 q 4, C3 h 5"
+check = { window = 120 }

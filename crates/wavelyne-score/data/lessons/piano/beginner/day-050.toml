@@ -1,0 +1,55 @@
+day = 50
+title = "G major scale"
+minutes = 25
+gate = "g-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-047/c-scale-rh-60"
+text = "Warm up: C major on the ladder."
+
+[[step]]
+kind = "read"
+text = """
+**G major** has one sharp: F♯. Keep the major pattern — whole, whole, half, whole, whole, whole, half — and starting on G, the seventh note has to be F♯ to make the half step up to G.
+
+The fingering is the same as C major's in both hands. Right hand: 1–2–3, thumb under, 1–2–3–4–5, with finger 4 on F♯. Left hand: 5–4–3–2–1, 3 over, 2–1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-scale-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "g-scale-rh"
+text = "G major scale, right hand."
+
+[[step]]
+kind = "try"
+exercise = "g-scale-lh"
+text = "G major scale, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g-scale-rh"
+text = "Right hand on the ladder."
+
+[[exercise]]
+id = "g-scale-rh"
+tempo = 54
+ladder = { from = 50, to = 62, step = 4 }
+scale = { key = "G", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "g-scale-lh"
+tempo = 54
+scale = { key = "G", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 120, touch = "legato" }

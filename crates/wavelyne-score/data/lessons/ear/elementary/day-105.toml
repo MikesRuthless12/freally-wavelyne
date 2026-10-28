@@ -1,0 +1,57 @@
+day = 105
+title = "Review: gallops, six-eight and minor loops"
+minutes = 25
+review = true
+gate = "prog-em"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought gallops of sixteenths, wide tunes, six-eight, progressions in F, more minor progressions and long tunes with quick notes. Visit each, then hear minor progressions in E minor.
+"""
+
+[[step]]
+kind = "review"
+item = "day-099/clap-sixteenth-mix"
+text = "Sixteenths in twos."
+
+[[step]]
+kind = "review"
+item = "day-101/clap-six-eight"
+text = "Rhythms in six-eight."
+
+[[step]]
+kind = "review"
+item = "day-103/prog-minor-mix"
+text = "Minor progressions in A minor."
+
+[[step]]
+kind = "review"
+item = "day-104/tune-four-eighths"
+text = "Four-bar tunes with eighths."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "read"
+text = """
+E minor: home is E, iv is A minor, V is B major (with a D sharp), and VI is C major. The bass line starts on the E below Middle C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-em"
+memory = true
+text = "Listen to a few progressions in E minor."
+
+[[step]]
+kind = "ask"
+exercise = "prog-em"
+text = "Four chords in E minor: play the bass line back."
+
+[[exercise]]
+id = "prog-em"
+tempo = 72
+ear = { kind = "progression", seed = 1051, count = 4, key = "Em", progressions = ["i iv V i", "i VI iv V", "i iv i V"], range = ["G2", "G5"] }

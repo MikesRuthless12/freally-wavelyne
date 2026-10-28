@@ -1,0 +1,97 @@
+day = 32
+title = "The E minor pentatonic"
+minutes = 20
+gate = "em-penta-eighths"
+
+[[step]]
+kind = "review"
+item = "day-031/alt-frets"
+text = "Warm up: alternate picking across the top two strings."
+
+[[step]]
+kind = "read"
+text = """
+A **scale** is a set of notes in order, the notes a tune or a solo is made from. The **minor pentatonic** has five ("penta" means five). In E minor they are **E, G, A, B and D**.
+
+Near the nut they lie as **two notes on every string**: the open string and fret 3 on the low E; the open string and fret 2 on the A, D and G strings; the open string and fret 3 on the B and high E. This one shape is the sound of countless rock and blues solos.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Fret 2 belongs to the second finger and fret 3 to the third. Climb from the low E to the G on the high E, then come back down.
+
+Notice the three **E**s on the way, the scale's home notes: the open low E, the D string's fret 2 and the open high E. A phrase that ends on one of them sounds finished.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-penta-up-down"
+view = "front"
+text = "The E minor pentatonic, up and down, two notes a string."
+
+[[step]]
+kind = "try"
+exercise = "em-penta-up-down"
+text = "Wait mode: learn where the twelve notes are."
+
+[[step]]
+kind = "timed"
+exercise = "em-penta-up-down"
+text = "With the click, one note a beat."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, shake your hands out, and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Two notes a string suits alternate picking perfectly: going up, each string gets a down-stroke for its first note and an up-stroke for its second. Today in eighth notes, two to a beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-penta-eighths"
+view = "front"
+text = "The scale in eighths, alternate picked."
+
+[[step]]
+kind = "try"
+exercise = "em-penta-eighths"
+text = "Wait mode: down, up, down, up, whatever string you're on."
+
+[[step]]
+kind = "timed"
+exercise = "em-penta-eighths"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "em-penta-eighths"
+text = "One take: up and down the scale, every note even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 32: your first scale. Tomorrow you'll play it in little patterns that climb.
+"""
+
+[[exercise]]
+id = "em-penta-up-down"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:0 q, 6:3 q 3, 5:0 q, 5:2 q 2 | 4:0 q, 4:2 q 2, 3:0 q, 3:2 q 2 | 2:0 q, 2:3 q 3, 1:0 q, 1:3 q 3 | 1:0 q, 2:3 q 3, 2:0 q, 3:2 q 2 | 3:0 q, 4:2 q 2, 4:0 q, 5:2 q 2 | 5:0 q, 6:3 q 3, 6:0 h"
+check = { window = 100 }
+
+[[exercise]]
+id = "em-penta-eighths"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "6:0 e, 6:3 e 3, 5:0 e, 5:2 e 2, 4:0 e, 4:2 e 2, 3:0 e, 3:2 e 2 | 2:0 e, 2:3 e 3, 1:0 e, 1:3 e 3, 1:0 e, 2:3 e 3, 2:0 e, 3:2 e 2 | 3:0 e, 4:2 e 2, 4:0 e, 5:2 e 2, 5:0 e, 6:3 e 3, 6:0 q"
+check = { window = 100 }

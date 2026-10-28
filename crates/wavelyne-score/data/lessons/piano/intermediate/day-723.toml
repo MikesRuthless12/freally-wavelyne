@@ -1,0 +1,58 @@
+day = 723
+title = "Staccato chords"
+minutes = 25
+gate = "chst723"
+
+[[step]]
+kind = "review"
+item = "day-722/ls722-a"
+text = "Warm up: E major, smooth above and short below."
+
+[[step]]
+kind = "read"
+text = """
+A staccato chord is played by the whole hand as one unit. Shape the chord just above the keys, drop into it from the wrist, and let the keys throw the hand back up. All the notes must start together — if they spread, the chord sounds like a stumble.
+
+Today's chords are cadences you know: home, the chord on four, the dominant seventh, and home again. First in E major, then the same shapes in A flat. The left hand adds a single short bass note under each.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chst723"
+view = "side"
+text = "From the side: the hand drops in and springs out."
+
+[[step]]
+kind = "try"
+exercise = "chst723"
+text = "The cadences in E and A flat, staccato, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "chst723"
+text = "In time, up the ladder. Every chord together, every chord short."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read723"
+text = "Sight-reading: eight bars in F sharp minor."
+
+[[exercise]]
+id = "chst723"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 66, to = 88, step = 6 }
+right = "E4+G#4+B4 q 1+3+5, r q, E4+A4+C#5 q 1+3+5, r q | D#4+A4+B4 q 1+4+5, r q, E4+G#4+B4 q 1+3+5, r q | Ab4+C5+Eb5 q 1+3+5, r q, Ab4+Db5+F5 q 1+3+5, r q | G4+Db5+Eb5 q 1+4+5, r q, Ab4+C5+Eb5 q 1+3+5, r q"
+left = "E2 q 5, r q, A2 q 5, r q | B2 q 5, r q, E2 q 5, r q | Ab2 q 5, r q, Db3 q 5, r q | Eb3 q 5, r q, Ab2 q 5, r q"
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "read723"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "F#m", bars = 8, lengths = ["q", "e", "h"], range = 7, seed = 7231 }
+check = { window = 90 }

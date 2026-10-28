@@ -1,0 +1,41 @@
+day = 83
+title = "The style's own shape"
+minutes = 30
+gate = "song-six-shape"
+
+[[step]]
+kind = "review"
+item = "day-082/threes"
+text = "Warm up: groups of three against the bar."
+
+[[step]]
+kind = "read"
+text = """
+Songs 1 to 5 all ran verse, hook, verse, hook. Not every style wants that. UK drill songs often lean on their verses, sometimes three of them, with a bridge and few hooks. Jersey club songs often open on a long hook and keep their verses short. Plugg verses are short and its hooks melodic. A Memphis chant hook can come round many times.
+
+Let Song 6 take the shape its style suggests. The generated example's sections are a good guide: count them, and their bars, before you change anything. Whatever the shape, the title still lives in the hook.
+"""
+
+[[step]]
+kind = "make"
+id = "song-six-shape"
+tool = "flow"
+text = "Give Song 6 the shape its style suggests, write the sections that are still empty, and tap them in."
+targets = ["has:hook", "title:hook", "fours", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk round the room once before you listen back."
+
+[[step]]
+kind = "make"
+id = "shape-note"
+tool = "notebook"
+text = "Write Song 6's sections in order with their bar counts, and a line on why its style suits that shape."
+targets = ["words:25"]
+
+[[step]]
+kind = "read"
+text = """
+Play the whole song. Does its shape feel natural for the beat, or did you bend it towards the shape you are used to? Either can be right. Save a version called *Song 6, whole*.
+"""

@@ -1,0 +1,62 @@
+day = 949
+title = "Minor scales a third apart"
+minutes = 25
+gate = "am3-949"
+
+[[step]]
+kind = "review"
+item = "day-948/dim-cs-948"
+text = "Warm up: the diminished seventh on C sharp."
+
+[[step]]
+kind = "read"
+text = """
+The harmonic minor a third apart. Each hand meets the wide step — the augmented second — at a different moment, so listen to each line as well as to the pair.
+
+A minor first (left hand on A, right on the C a tenth above), then E minor. Then a reading in B major, to keep the new key in the eyes as well as the hands.
+"""
+
+[[step]]
+kind = "try"
+exercise = "am3-949"
+text = "A harmonic minor a third apart, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "am3-949"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "timed"
+exercise = "em3-949"
+text = "E harmonic minor a third apart."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "rd-949"
+text = "Sight-reading in B major."
+
+[[exercise]]
+id = "am3-949"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "em3-949"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-949"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "B", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9491 }
+check = { window = 80 }

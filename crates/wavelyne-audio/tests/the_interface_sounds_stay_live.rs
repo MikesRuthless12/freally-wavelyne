@@ -90,7 +90,10 @@ fn function<'a>(text: &'a str, head: &str) -> &'a str {
 fn the_voice_is_built_in_exactly_one_place_the_live_stream() {
     let root = root();
     let mut files = Vec::new();
-    for dir in ["crates", "src-tauri/src", "synth", "factory"] {
+    // ⚠ `synth/` and `factory/` were scanned too until TASK-312 took them out of
+    // the tree: the synth is Freally MIDI Master's now, pinned by tag, and a
+    // missing folder here would be scanned as nothing rather than refused.
+    for dir in ["crates", "src-tauri/src"] {
         sources(&root.join(dir), &mut files);
     }
     assert!(

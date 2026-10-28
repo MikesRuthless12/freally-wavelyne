@@ -1,0 +1,32 @@
+day = 68
+title = "A chorus that settles"
+minutes = 30
+gate = "settle"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a mirror ball. The slow turn, the spots of light crossing faces, the dust it shows in the air."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+After a restless Pre-Chorus, the Hook can be the steadiest section in the song: an even number of lines, matched lengths, a closed rhyme at its end, and the title on the last line, where everything comes to rest. The listener has climbed to get there, and the stability is what they climbed for.
+
+Hold your Hook's four lines up to the four levers from Day 66. Which of them still lean?
+"""
+
+[[step]]
+kind = "make"
+id = "settle"
+tool = "lyrics"
+start = { style = "dance-pop", seed = 64, song = true }
+text = "Open Lyric seven and settle the Hook: matched lines, a perfect rhyme on its last pair, and the title as its last line (both times it's sung)."
+targets = ["title:last", "rhyme:perfect", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play the Pre-Chorus into the Hook and listen for the landing. If the title sits on a short or low note, try it on the Hook's longest one."

@@ -1,0 +1,45 @@
+day = 337
+title = "Grade 2 reading: D major"
+minutes = 25
+gate = "g2-read-d"
+
+[[step]]
+kind = "review"
+item = "day-225/d-scale-rh"
+text = "Warm up: D major."
+
+[[step]]
+kind = "read"
+text = """
+Grade 2 sight-reading: about eight bars, hands together, with the right hand moving beyond its five-finger position. Keys up to two sharps or one flat, and their minors.
+
+This week, a reading Day for each key. Today D major: name the sharps, F♯ and C♯, before you start, and find them in the music.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g2-read-d"
+text = "Eight bars in D, both hands."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-d-2"
+text = "Another eight: keep going."
+
+[[exercise]]
+id = "g2-read-d"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 3371 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-read-d-2"
+tempo = 60
+meter = [3, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "h."], range = 8, seed = 3372 }
+check = { window = 100 }

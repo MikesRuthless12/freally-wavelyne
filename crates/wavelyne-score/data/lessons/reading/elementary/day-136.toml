@@ -1,0 +1,100 @@
+day = 136
+title = "E minor"
+minutes = 25
+gate = "e-minor-read"
+
+[[step]]
+kind = "review"
+item = "day-046/g-key-read"
+text = "Warm up: eight bars in G, one sharp, from Day 46."
+
+[[step]]
+kind = "read"
+text = """
+The last new key of this section. Listen first: it shares its key signature with G major.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-minor-tune"
+memory = true
+text = "Listen: in three, minor and a little wistful, always returning to E. One black key — F♯."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-tune"
+memory = true
+text = "Play it back by ear. Right thumb on the E in the bottom line of the treble staff."
+
+[[step]]
+kind = "read"
+text = """
+**E minor** is the relative minor of G. Both have one sharp, F♯, so one sharp means G major *or* E minor. The look decides, as always: an ending on E, a bass leaning on E and B, and the occasional D♯ all say E minor.
+
+You now know three pairs of relatives: C major and A minor (no sharps or flats), F major and D minor (one flat), G major and E minor (one sharp).
+"""
+
+[[step]]
+kind = "try"
+exercise = "e-minor-five"
+text = "E minor position: E, F♯, G, A, B. Thumb on the bottom line."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-read"
+text = "Eight bars in E minor for both hands, in three. Key and home note first in the look."
+
+[[step]]
+kind = "timed"
+exercise = "e-minor-read"
+text = "In time."
+
+[[step]]
+kind = "read"
+text = """
+From today the sight-reading is in E minor: both hands, in three, eight bars, with dotted quarters and a printed dynamic. The right hand may span seven notes, from E up to D.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "The full look — key and home note included — then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another in E minor."
+
+[[exercise]]
+id = "e-minor-tune"
+tempo = 76
+meter = [3, 4]
+right = "E4 q 1, G4 q 3, B4 q 5 | A4 q 4, G4 q 3, F#4 q 2 | G4 h 3, E4 q 1 | F#4 h. 2 | G4 q 3, A4 q 4, B4 q 5 | A4 q 4, F#4 q 2, G4 q 3 | F#4 q 2, E4 q 1, F#4 q 2 | E4 h. 1"
+
+[[exercise]]
+id = "e-minor-five"
+tempo = 76
+five = { key = "E", mode = "minor", hand = "right", pattern = "up-down" }
+
+[[exercise]]
+id = "e-minor-read"
+tempo = 76
+meter = [3, 4]
+right = "B4 q, G4 q, E4 q | F#4 q., G4 e, A4 q | B4 h, C5 q | B4 h. | A4 q, B4 e, A4 e, G4 q | F#4 q, A4 q, F#4 q | G4 q., F#4 e, E4 q | E4 h."
+left = "E3 h. | D3 h. | C3 h. | G2 h. | A2 h. | B2 h. | B2 h. | E3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1361 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1362 }
+check = { notes = 0.85 }

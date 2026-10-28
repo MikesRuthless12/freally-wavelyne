@@ -1,0 +1,86 @@
+day = 58
+title = "Arpeggios: the minor triad"
+minutes = 25
+gate = "minor-arpeggio-groove"
+
+[[step]]
+kind = "review"
+item = "day-057/arpeggio-pop"
+text = "Warm up: major arpeggios through C, F, G and C."
+
+[[step]]
+kind = "read"
+text = """
+The **minor third** is one fret lower than the major: three frets above the root. With the index on the root, it's under the **little** finger on the same string. Then the fifth is a string up with the **ring** finger, and the octave beside it.
+
+So the minor arpeggio: **index** on the root, **little** finger three frets up, **ring** finger on the next string, and the octave next to it. Today on **Am**, **Dm**, **Em** and Am, all from the minor shape you know.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-arpeggio"
+view = "side"
+text = "Root, minor third, fifth, octave: on Am, Dm, Em and Am."
+
+[[step]]
+kind = "timed"
+exercise = "minor-arpeggio"
+text = "In time. Compare the sound with yesterday's major: darker, softer."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Most songs mix major and minor chords, so the hand must switch shapes. Today's groove: **Am, F, G, Am**. Am uses the minor shape; F and G the major shape from yesterday, on the A string.
+
+The rhythm: the root as a quarter, the third and fifth as eighths, then the octave and the fifth as quarters.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-arpeggio-groove"
+view = "front"
+text = "Minor and major arpeggios through Am, F, G and Am."
+
+[[step]]
+kind = "try"
+exercise = "minor-arpeggio-groove"
+text = "Wait mode once, for the change of shape."
+
+[[step]]
+kind = "timed"
+exercise = "minor-arpeggio-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minor-arpeggio-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 58: the minor arpeggio, and switching between the two shapes. Tomorrow, arpeggios up and down through a whole progression.
+"""
+
+[[exercise]]
+id = "minor-arpeggio"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q 1, 4:8 q 4, 3:7 q 3, 2:7 q | 3:5 q 1, 3:8 q 4, 2:7 q 3, 1:7 q | 3:7 q 1, 3:10 q 4, 2:9 q 3, 1:9 q | 4:5 q 1, 4:8 q 4, 3:7 q 3, 2:7 q | 4:5 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "minor-arpeggio-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "4:5 q 1, 4:8 e 4, 3:7 e 3, 2:7 q, 3:7 q 3 | 3:8 q 2, 2:7 e 1, 2:10 e 4, 1:10 q, 2:10 q 4 | 3:10 q 2, 2:9 e 1, 2:12 e 4, 1:12 q, 2:12 q 4 | 4:5 q 1, 4:8 e 4, 3:7 e 3, 2:7 q, 3:7 q 3 | 4:5 q 1, 4:8 e 4, 3:7 e 3, 2:7 q, 3:7 q 3 | 3:8 q 2, 2:7 e 1, 2:10 e 4, 1:10 q, 2:10 q 4 | 3:10 q 2, 2:9 e 1, 2:12 e 4, 1:12 q, 2:12 q 4 | 4:5 q 1, 4:8 e 4, 3:7 e 3, 2:7 q, 3:7 q 3 | 4:5 w 1"
+check = { window = 120 }

@@ -1,0 +1,32 @@
+day = 34
+title = "The bridge: a new angle"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write about the opposite of your object: if the suitcase means leaving, write about something that never moves — a doorstep, a tree, a kitchen table."
+targets = ["timer", "words:150"]
+
+[[step]]
+kind = "read"
+text = """
+A **bridge** usually comes once, after the second chorus, and looks at the song from a new angle: the reason why, the other person's side, what happens next. It sounds different on purpose — a new melody, lines longer or shorter than the verse's, a different rhyme scheme, often an odd number of lines.
+
+A bridge doesn't settle. It leaves the listener ready for the last chorus, which now has one more thing to mean.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 30, song = true }
+text = "Open Lyric three. If there's no Bridge before the last Hook, insert one. Write three lines in it: your metaphor from a new angle, in lines longer or shorter than the Verse's."
+targets = ["has:bridge", "lines:bridge:3", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play from the second Hook through the Bridge into the last Hook. Three lines leave the Bridge leaning forward; listen for the last Hook arriving like a door opening."

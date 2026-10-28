@@ -1,0 +1,77 @@
+day = 425
+title = "Weathervane: the second half"
+minutes = 25
+gate = "wv2"
+
+[[step]]
+kind = "review"
+item = "day-424/wv1-rh"
+text = "Warm up: Weathervane, bars 1–8, right hand."
+
+[[step]]
+kind = "read"
+text = "The second half starts like the first, spins in bar 11, climbs in bar 13 and turns for home. Under it the left hand walks — C, D, then G — and the last bar is short, because the upbeat at the very start borrowed its missing eighth."
+
+[[step]]
+kind = "try"
+exercise = "wv2-rh"
+text = "The second half, right hand, from its upbeat."
+
+[[step]]
+kind = "try"
+exercise = "wv2-lh"
+text = "The second half, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "wv2"
+text = "The second half, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "wv2"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "try"
+exercise = "wv-whole"
+text = "Now the whole dance, slowly, from the first upbeat to the last note."
+
+[[exercise]]
+id = "wv2-rh"
+tempo = 60
+meter = [3, 8]
+pickup = 1
+right = "D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 s 3, C5 s 4, B4 s 3, A4 s 2, G4 e 1 | C5 q 4, A4 e 2 | B4 e 3, D5 e 5, B4 e 3 | C5 s 4, B4 s 3, A4 s 2, G4 s 1, A4 e 2 | A4 e 2, G4 e 1, F#4 e 3 | G4 q 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "wv2-lh"
+tempo = 60
+meter = [3, 8]
+pickup = 1
+left = "r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | E2 q 5, B2 e 2 | C3 q 1, A2 e 3 | D3 q 1, B2 e 3 | C3 q 2, A2 e 4 | D3 q 1, A2 e 3 | G2 q 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "wv2"
+tempo = 56
+meter = [3, 8]
+pickup = 1
+ladder = { from = 56, to = 72, step = 4 }
+right = "D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 s 3, C5 s 4, B4 s 3, A4 s 2, G4 e 1 | C5 q 4, A4 e 2 | B4 e 3, D5 e 5, B4 e 3 | C5 s 4, B4 s 3, A4 s 2, G4 s 1, A4 e 2 | A4 e 2, G4 e 1, F#4 e 3 | G4 q 1"
+left = "r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | E2 q 5, B2 e 2 | C3 q 1, A2 e 3 | D3 q 1, B2 e 3 | C3 q 2, A2 e 4 | D3 q 1, A2 e 3 | G2 q 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "wv-whole"
+tempo = 56
+meter = [3, 8]
+pickup = 1
+right = "D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 q 3, G4 e 1 | A4 q. 2 | B4 e 3, C5 e 4, D5 e 5 | C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 e 2 | A4 s 2, B4 s 3, A4 s 2, G4 s 1, F#4 e 3 | G4 q 1, D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 s 3, C5 s 4, B4 s 3, A4 s 2, G4 e 1 | C5 q 4, A4 e 2 | B4 e 3, D5 e 5, B4 e 3 | C5 s 4, B4 s 3, A4 s 2, G4 s 1, A4 e 2 | A4 e 2, G4 e 1, F#4 e 3 | G4 q 1"
+left = "r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | G2 q 5, B2 e 3 | A2 q. 4 | G2 q 5, B2 e 3 | C3 q. 2 | D3 q 1, C3 e 2 | B2 q 3, r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | E2 q 5, B2 e 2 | C3 q 1, A2 e 3 | D3 q 1, B2 e 3 | C3 q 2, A2 e 4 | D3 q 1, A2 e 3 | G2 q 5"
+check = { window = 80 }

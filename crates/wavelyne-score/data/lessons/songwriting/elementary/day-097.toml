@@ -1,0 +1,44 @@
+day = 97
+title = "Into and out of the song"
+minutes = 30
+gate = "edges"
+
+[[step]]
+kind = "read"
+text = """
+A demo's first seconds tell a listener whether to keep listening, and its last seconds are what they remember. Song 1 got an intro and an ending in the Beginner Days; song 7 gets them today, as a demo.
+
+A demo intro is short and borrowed from the song: the chorus chords, or the counter-melody without the voice. A demo ending lets the song come to rest — an outro where parts drop away one by one, or a last chorus that stops cleanly on home.
+"""
+
+[[step]]
+kind = "make"
+id = "edges"
+tool = "song"
+text = "Give song 7 an intro of 4 bars or fewer, borrowed from the chorus, and a short Outro where parts drop away. Keep every section a multiple of four bars."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["intro:4", "has:outro", "fours", "grade:introLength"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = "Play just the first fifteen seconds, then just the last fifteen. Imagine they're all a listener heard. Does the start say what kind of song this is? Does the end let it go?"
+
+[[step]]
+kind = "make"
+id = "edges-listen"
+tool = "song"
+text = "Play the first fifteen seconds, then the last fifteen, three times each."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – intro and outro'. One line each: what the intro borrows, and how the outro ends."
+targets = ["items:2"]

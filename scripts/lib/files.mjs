@@ -13,7 +13,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 
@@ -96,6 +96,36 @@ export function withoutIgnored(paths) {
     }
   }
   return paths.filter((path) => !ignored.has(repoPath(path)));
+}
+
+/**
+ * ⛔ **Every file a commit would carry**, as git sees it rather than the
+ * filesystem: tracked, and untracked but not ignored (one `git add -A` away).
+ * Repository paths, forward slashes, sorted, each once.
+ *
+ * ⚠ `-z`, so git never quotes a path it finds unusual. ⚠ A file deleted from
+ * the tree but still in the index leaves with the next commit, so it is not
+ * listed.
+ *
+ * @param {string} [root] the repository root
+ * @param {readonly string[]} [pathspec] what to list (`['docs']`); everything by default
+ * @returns {string[]}
+ */
+export function committableFiles(root = ROOT, pathspec = []) {
+  const list = (args) =>
+    execFileSync('git', [...args, '-z', '--', ...pathspec], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .split('\0')
+      .map((path) => path.replaceAll('\\', '/'))
+      .filter((path) => path !== '');
+  const files = new Set([
+    ...list(['ls-files']),
+    ...list(['ls-files', '--others', '--exclude-standard']),
+  ]);
+  return [...files].filter((path) => existsSync(join(root, path))).sort();
 }
 
 /**

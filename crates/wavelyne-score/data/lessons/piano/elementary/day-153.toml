@@ -1,0 +1,43 @@
+day = 153
+title = "Reading Classical phrases"
+minutes = 25
+gate = "sight-classical"
+
+[[step]]
+kind = "review"
+item = "day-152/son-a-shaped"
+text = "Warm up: the sonatina, shaped."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading in the Classical style: a tune in the right hand and a simple left hand. In your look first, find the phrase ends — the half cadence and the full cadence. Knowing where the music is going makes it easier to read.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-classical"
+text = "Four bars, both hands, in C."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-classical-g"
+text = "A performance take: four new bars in G."
+
+[[exercise]]
+id = "sight-classical"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "C", bars = 4, lengths = ["h", "q", "e"], seed = 1531 }
+check = { window = 80 }
+
+[[exercise]]
+id = "sight-classical-g"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "G", bars = 4, lengths = ["h", "q", "e"], seed = 1532 }
+check = { window = 80 }

@@ -1,0 +1,81 @@
+day = 197
+title = "The checkpoint's technique"
+minutes = 25
+gate = "g1-g-two"
+
+[[step]]
+kind = "read"
+text = """
+Day 203 is the Grade 1 checkpoint. This week gets you there calmly, one part a Day.
+
+Today the technique, at the checkpoint's speed: ♩ = 60 in eighth notes, about two notes a second. Every scale two octaves, hands separately; C major hands together; five arpeggios; the chromatic scale.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g1-g-two"
+text = "G major, two octaves, right hand then left."
+
+[[step]]
+kind = "timed"
+exercise = "g1-f-two-lh"
+text = "F major, two octaves, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "g1-am-two"
+text = "A harmonic minor, two octaves, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "g1-dm-two-lh"
+text = "D harmonic minor, two octaves, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g1-c-together"
+text = "C major, one octave, hands together."
+
+[[step]]
+kind = "review"
+item = "day-115/arps-four"
+text = "Four arpeggios in a row."
+
+[[step]]
+kind = "review"
+item = "day-155/chromatic-rh"
+text = "The chromatic scale, right hand."
+
+[[exercise]]
+id = "g1-g-two"
+tempo = 60
+scale = { key = "G", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-f-two-lh"
+tempo = 60
+scale = { key = "F", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-am-two"
+tempo = 60
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-dm-two-lh"
+tempo = 60
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-c-together"
+tempo = 60
+scale = { key = "C", mode = "major", octaves = 1, hand = "both", length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }

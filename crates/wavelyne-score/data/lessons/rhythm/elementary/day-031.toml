@@ -1,0 +1,70 @@
+day = 31
+title = "The dotted quarter"
+minutes = 25
+gate = "dotted-quarter"
+
+[[step]]
+kind = "review"
+item = "day-016/tie-over-bar"
+text = "Warm up with ties: one press, held right through the tied note."
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. You know that a dot after a note adds half its length again: a dotted half lasts three beats. Put a dot after a quarter note and it lasts a beat and a half. That is the **dotted quarter**.
+
+Its usual partner is an eighth note, which fills the half beat that is left. Count it "one, two-and": press on "one", hold through "two", and play the eighth exactly on "and". The dotted quarter is really a quarter tied to an eighth, written in a shorter way.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tied-version"
+slow = true
+text = "Here it is written with ties first. Listen for the press on “one” and the short note on the “and” of two."
+
+[[step]]
+kind = "timed"
+exercise = "tied-version"
+text = "Count “one, two-and, three, four” out loud, and don't press again for the tied note."
+
+[[step]]
+kind = "watch"
+exercise = "dotted-quarter"
+text = "The same sound, written with dots. Follow the sheet and count along."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-quarter"
+text = "Eight bars of dotted quarters. Hold the long note its full length, then place the eighth on “and”, neither early nor late."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back and let your arms hang loose for a moment."
+
+[[step]]
+kind = "read"
+text = """
+The most common slip is cutting the dotted quarter short and rushing the eighth, so the rhythm sounds like two even eighths. Keep saying "two" out loud as you hold: the eighth only comes after it.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "dotted-quarter"
+text = "One take without stopping, counting all the way through."
+
+[[exercise]]
+id = "tied-version"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C4 q ~, C4 e, C4 e, C4 q, C4 q | C4 q ~, C4 e, C4 e, C4 h | C4 q ~, C4 e, C4 e, C4 q ~, C4 e, C4 e | C4 w"
+check = { window = 100, held = 0.8 }
+
+[[exercise]]
+id = "dotted-quarter"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w | q. e q. e | q q h | q. e q q | w" }
+check = { held = 0.8 }

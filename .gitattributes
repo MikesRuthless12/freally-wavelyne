@@ -21,6 +21,9 @@ public/ui/fader/** -text
 
 # ⛔ The Freally UI kit, held to its source byte for byte (`check-ui-kit.mjs`).
 src/ui-kit/** -text
+# ⛔ The Freally cursor kit, synced from `Freally Bugs/cursor-kit` and held to it
+# byte for byte the same way (`check-cursor-kit.mjs`, TASK-339).
+src/cursor-kit/** -text
 # ⛔ Held byte for byte to the Freally playbook by `sync-ui-sfx.mjs --check`
 # (code review, 2026-10-09): the playbook writes on Windows, and a line-ending
 # rewrite on a fresh clone would fail the gate everywhere but here.

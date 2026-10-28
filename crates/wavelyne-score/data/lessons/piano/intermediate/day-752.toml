@@ -1,0 +1,46 @@
+day = 752
+title = "Moorings at Dusk: room to breathe"
+minutes = 25
+gate = "harb752"
+
+[[step]]
+kind = "review"
+item = "day-750/harb750"
+text = "Warm up: Moorings at Dusk, in time."
+
+[[step]]
+kind = "read"
+text = """
+A singer breathes between phrases, and a pianist can too. At the end of bar 8, where the first phrase settles on B flat, allow the smallest pause before the second phrase begins — the beat waits for you, then carries on.
+
+At the end, slow down over the last two bars and hold the final chord. Both should feel natural, as if the music itself were tired at the end of the day, not as if you were applying the brakes.
+"""
+
+[[step]]
+kind = "try"
+exercise = "harb752"
+text = "The whole piece with its breath after bar 8 and its slowing at the end."
+
+[[step]]
+kind = "timed"
+exercise = "harb752"
+text = "In time. The breath is small; the slowing is gradual."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "harb752"
+text = "A performance of Moorings at Dusk. Imagine someone listening across the water."
+
+[[exercise]]
+id = "harb752"
+tempo = 72
+meter = [3, 4]
+breathe = [8]
+rit = 2
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 55, balance = 10, pedal = "legato" }

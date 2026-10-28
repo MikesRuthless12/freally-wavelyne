@@ -1,0 +1,45 @@
+day = 234
+title = "The G arpeggio over two octaves"
+minutes = 25
+gate = "arp2-g-rh"
+
+[[step]]
+kind = "review"
+item = "day-233/arp2-c-lh"
+text = "Warm up: the C arpeggio, left hand."
+
+[[step]]
+kind = "read"
+text = "G major uses C's fingering: right hand 1–2–3, thumb under, 1–2–3–5; left hand 5–4–2–1, 4 over, 2–1."
+
+[[step]]
+kind = "try"
+exercise = "arp2-g-rh"
+text = "G major, two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "arp2-g-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp2-g-rh"
+text = "The right hand on the ladder."
+
+[[exercise]]
+id = "arp2-g-rh"
+tempo = 54
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 50, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp2-g-lh"
+tempo = 54
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "left", span = "octave" }
+check = { window = 80, touch = "legato" }

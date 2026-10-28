@@ -1,0 +1,44 @@
+day = 64
+title = "Who is 'you'?"
+minutes = 30
+gate = "you-hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a voicemail you never deleted. The voice, the background noise, where you were when it came in, how the phone feels in your hand when you play it."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric seven is written in the **second person**: a song that talks to *you*. Before a line is written, decide who *you* is, because there are several:
+
+- someone the singer speaks to: a lover, a friend, a rival, a parent;
+- the listener, spoken to directly;
+- the singer's own self, as if in a mirror;
+- a general *you*, meaning anyone: *you learn to sleep through anything*.
+
+Speaking straight to someone is one of the commonest ways into a song, and it can turn static: line after line of *you always*, *you never*. Give the *you* something to do and somewhere to be, and the conversation moves.
+"""
+
+[[step]]
+kind = "make"
+id = "three-yous"
+tool = "notebook"
+text = "Write the same four lines three times, to three different yous: a person, the listener, yourself. Change only what has to change."
+targets = ["items:12"]
+
+[[step]]
+kind = "make"
+id = "you-hook"
+tool = "lyrics"
+start = { style = "dance-pop", seed = 64, song = true }
+text = "Start a new song from today's example. Write the first Hook in the second person — four lines, sung twice to fill its eight bars — with your title in it."
+targets = ["lines:hook:8", "pov:hook:second", "title:hook", "fits"]
+
+[[step]]
+kind = "read"
+text = "Who is your *you*? Write it at the top of your notebook page, so that tomorrow's verse speaks to the same person."

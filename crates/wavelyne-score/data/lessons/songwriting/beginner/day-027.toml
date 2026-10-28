@@ -1,0 +1,53 @@
+day = 27
+title = "The varied ending"
+minutes = 30
+gate = "ending"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes: the last thing you see before you fall asleep."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+One of the oldest shapes in melody is *say it, say it again, then go somewhere*. Two statements of an idea set up an expectation; the third breaks it and finishes the thought. It works in four bars and in a whole chorus.
+
+How a phrase ends matters as much as how it begins. Ending on the home note **closes** — the thought is complete. Ending elsewhere leaves it **open**, and the music has to go on. A chorus that closes, then a verse that starts again, gives the song a rhythm of rest and restlessness.
+"""
+
+[[step]]
+kind = "make"
+id = "ending"
+tool = "lyrics"
+text = "In song 2's chorus, keep phrases one to three, and change phrase four: a new rhythm, a long note on the title, and the home note at the very end."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["ends-home:hook", "grade:hookStrength", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the keys."
+
+[[step]]
+kind = "read"
+text = """
+Play the chorus four times in a row, as a listener might hear it across the song. Does the ending still land the fourth time, or does it start to wear? Sometimes a held note a beat longer, or a rest before the last word, keeps it fresh.
+"""
+
+[[step]]
+kind = "make"
+id = "ending-2"
+tool = "lyrics"
+text = "Play the chorus four times through. If the ending wears, change its last note's length or put a rest before it."
+targets = ["ends-home:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – ending'. One line: what the last phrase does that the first three don't."
+targets = ["items:1"]

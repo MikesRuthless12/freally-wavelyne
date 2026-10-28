@@ -1,0 +1,41 @@
+day = 168
+title = "Review: writing against the clock"
+minutes = 25
+review = true
+gate = "drill-final"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the clock was a tool: a hook in six minutes, twelve bars in fifteen, a verse full of placeholders and a fix pass to clear them, a timed finishing session, and a whole short song in one sitting. Today: two drills, the UK drill song's last pass, and what you learned about your own pace.
+"""
+
+[[step]]
+kind = "review"
+item = "day-164/off-kicks"
+text = "Off-beat taps."
+
+[[step]]
+kind = "review"
+item = "day-157/drill-bounce"
+text = "The drill bounce, three-three-two."
+
+[[step]]
+kind = "make"
+id = "drill-final"
+tool = "flow"
+minutes = 8
+text = "Eight minutes: play the UK drill song from the top and fix one thing the Check finds, or mark it intended."
+start = { style = "uk-drill", seed = 162, song = true }
+targets = ["timer", "form:verse-chorus", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "pace-notes"
+tool = "notebook"
+text = "Write three lines about your pace: how long a hook takes you, how long a 16-bar verse takes you, and the habit that saved you most time."
+targets = ["items:3"]

@@ -1,0 +1,85 @@
+day = 25
+title = "Fills in eighths"
+minutes = 25
+gate = "eighth-fill-phrase"
+
+[[step]]
+kind = "review"
+item = "day-024/quarter-fill-phrase"
+text = "Warm up with yesterday's fill and its landing."
+
+[[step]]
+kind = "read"
+text = """
+Twice the notes, the same idea: today's fill is in eighths, two hits on each drum, the snare, the high tom, the mid tom and the floor tom. Count it "one-and-two-and-three-and-four-and", a hit on every word.
+
+The stage shows which finger takes each drum; follow it, and keep every hit the same small drop. A fill that gets louder and louder as it goes is a common habit. For now, keep it even and let the falling toms do the work.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-fill"
+view = "top"
+text = "Two hits on each drum, high to low, then the landing."
+
+[[step]]
+kind = "try"
+exercise = "eighth-fill"
+text = "Wait mode: find each pair."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-fill"
+text = "In time, saying every “and”."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back a few times and let your hands rest."
+
+[[step]]
+kind = "read"
+text = """
+A fill doesn't have to take the whole bar. A **half-bar fill** keeps the groove for beats one and two and fills only three and four: a smaller lift, often at the end of a phrase's second bar, with the big fill saved for the fourth.
+
+Today's phrase has both: a half-bar fill on the snare and the floor tom in bar two, the whole-bar fill in bar four, and the crash and the kick to land.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-fill-phrase"
+text = "A small fill in bar two, a big one in bar four, and the landing."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-fill-phrase"
+text = "A little faster each time you pass. Count the bars out loud."
+
+[[step]]
+kind = "perform"
+exercise = "eighth-fill-phrase"
+text = "One take: out of the groove, through the fills, and back in on “one”."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 25: fills in eighths, a half bar and a whole one. Tomorrow, a groove in three.
+"""
+
+[[exercise]]
+id = "eighth-fill"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, snare = "xx...... ........", tom1 = "..xx.... ........", tom2 = "....xx.. ........", floor = "......xx ........", crash = "........ x.......", kick = "........ x......." }
+check = { window = 120 }
+
+[[exercise]]
+id = "eighth-fill-phrase"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x....... x...x... ........ x.......", snare = "..x...x. ..x.xx.. ..x...x. xx...... ........", hat = ".xxxxxxx xxxx.... xxxxxxxx ........ ........", crash = "x....... ........ ........ ........ x.......", tom1 = "........ ........ ........ ..xx.... ........", tom2 = "........ ........ ........ ....xx.. ........", floor = "........ ......xx ........ ......xx ........", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 - - - -  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  - - - - - - - -  L1R2" }
+check = { window = 120 }

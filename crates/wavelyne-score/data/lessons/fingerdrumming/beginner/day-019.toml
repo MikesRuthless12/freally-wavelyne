@@ -1,0 +1,83 @@
+day = 19
+title = "Thumb kicks between the beats"
+minutes = 25
+gate = "thumb-phrase"
+
+[[step]]
+kind = "review"
+item = "day-018/thumbs-beat"
+text = "Warm up with the basic beat, the thumb on the kick."
+
+[[step]]
+kind = "read"
+text = """
+The kicks you moved onto the "and"s in the second week come back today, on the thumb. They're easier now: your left index finger stays over the snare, and the thumb plays every kick without the hand moving.
+
+Two kicks in a row are the thumb's test. Keep its drop small and let it spring back, just as the fingers do. A thumb pressed into the pad has to be lifted before it can play again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-kicks"
+view = "top"
+text = "Two kicks on “three-and”, then the pickup kick on the “and” of four."
+
+[[step]]
+kind = "try"
+exercise = "thumb-kicks"
+text = "Wait mode: let the thumb find the extra kicks while the index finger waits over the snare."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-kicks"
+text = "In time, counting every “and” out loud."
+
+[[step]]
+kind = "break"
+text = "Circle your thumbs slowly, a few times each way, then rest your hands."
+
+[[step]]
+kind = "read"
+text = """
+Today's phrase puts the kick somewhere new in every bar, like the one on Day 10, but now with the thumb, a little faster, and with the crash marking the top of the phrase.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-phrase"
+text = "The crash on top, then a different kick in every bar."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-phrase"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-phrase"
+text = "One take, the hats steady under every kick."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 19: the thumb taking the kicks between the beats. Tomorrow, half-time on the thumbs, and three fingers landing at once.
+"""
+
+[[exercise]]
+id = "thumb-kicks"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...xx.. x...x..x", snare = "..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "thumb-phrase"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 8, kick = "x...x... x....x.. x..xx... x...x..x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = ".xxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", crash = "x....... ........ ........ ........", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2" }
+check = { window = 120 }

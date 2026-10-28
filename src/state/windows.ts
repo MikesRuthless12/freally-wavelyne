@@ -71,8 +71,9 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   // their own gestures, and after nothing else — so a peer's edit, an undo or an
   // arrangement trim left them drawing what was no longer true. ⚠ Registered
   // HERE because every window runs this and the seam cannot import either
-  // without a cycle; `absorb` and the paths that know they moved the project
-  // under this window say so through `projectMovedUnder`.
+  // without a cycle; every path that moves the project under this window lands
+  // through `arrangement.ts`'s `projectChanged`, and it — or `absorb`, for a
+  // peer's answer — says so through `projectMovedUnder`.
   const stopFollowing = whenProjectMovesUnder(followTheProject);
 
   // ⚠ What this window last acted on. Module-local to the closure, because
@@ -96,7 +97,14 @@ export function connectWindows(region: DetachableId | undefined): () => void {
     // session's own serial whenever a body moved it (IT1), so an undo, an open
     // or a peer's edit in another window reaches this one too. So the window that made the edit is
     // already equal and does not re-read what it has, and a window that is
-    // behind re-reads exactly once. ⚠ A per-answer counter was the first
+    // behind re-reads exactly once.
+    //
+    // ⛔⛔ **"What it has" is the seam, NOT the clip window** — `/code-review`,
+    // 2026-10-28. ▶ The answer carries the tracks and not the clips, so a
+    // command that answered within a frame left its own window equal here and
+    // drawing the clips from before it. ⚠ That window's half is not this
+    // check's: every door that changes the project lands through
+    // `arrangement.ts`'s `projectChanged`, which fetches them itself. ⚠ A per-answer counter was the first
     // shape and it is a feedback loop: the re-read bumped the counter that
     // caused it, and every window chased every other at frame rate.
     //

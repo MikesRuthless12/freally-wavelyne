@@ -11,6 +11,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { mountCursor } from './cursor-kit/cursor.js';
+import './cursor-kit/cursor.css';
 import './styles/index.css';
 import i18n, { initialLocale } from './i18n';
 import App from './App';
@@ -22,7 +24,7 @@ import { panelRegion } from './state/panels';
 import { loadPreferences, usePreferences } from './state/preferences';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
-import { applyMotion } from './state/motion';
+import { applyMotion, reducedMotion } from './state/motion';
 // ⛔ Imported for its registration: another window's language reaches this one.
 import './state/language';
 import { setCountIn } from './state/transport';
@@ -35,6 +37,22 @@ if (container === null) {
 }
 
 const root = createRoot(container);
+
+// ⛔⛔ **THE FLEET'S CURSOR, A RING AND ITS DOT — TASK-339** (owner, 2026-10-23:
+// *"you can see the actual regular mouse cursor for a brief second"*).
+// `src/cursor-kit`, synced from `Freally Bugs/cursor-kit` and never edited here.
+//
+// ⚠ **Here, before the preferences are even asked for**, not after the read
+// with the theme: the system's arrow is what shows until the mount, and the
+// read can be a long frame on a slow disk. The mount takes over every rule in
+// the stylesheets that asks for the arrow or the hand, so the first frame the
+// pointer sees is already the ring's. ⚠ `reducedMotion` is asked every frame,
+// so a stored *Reduce* that arrives with the read still drops the trail.
+//
+// ⚠ On `<body>`, outside `#root`: the overlay is `position: fixed`, and the
+// window's scale (`--ui-scale`) never touches it. A detached panel is this
+// same entry, so it gets the same cursor.
+mountCursor({ reducedMotion });
 
 // ⚠ The read is awaited, the render is not deferred behind anything else. If
 // the preferences cannot be read at all — no backend, a locked file, a browser

@@ -1,0 +1,58 @@
+day = 134
+title = "Tunes in B flat"
+minutes = 25
+gate = "tune-bb"
+
+[[step]]
+kind = "review"
+item = "day-133/prog-a"
+text = "Warm up: progressions in A."
+
+[[step]]
+kind = "read"
+text = """
+B flat major, with two flats: B flat and E flat. Home is the B flat above Middle C, a black key, and the scale climbs through C, D, E flat, F and G.
+
+Black keys can make a familiar tune look strange under the fingers, but the ear doesn't care which colour the keys are. Hear the tune in scale steps — 1, 2, 3 — and let the hand find the keys. A tune that sounds like 1–2–3–2–1 is the same tune in any key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bb-scale"
+text = "B flat major up and down, to set the key in your ear and your hand."
+
+[[step]]
+kind = "watch"
+exercise = "tune-bb"
+memory = true
+text = "Listen to a few tunes in B flat."
+
+[[step]]
+kind = "ask"
+exercise = "tune-bb"
+text = "Play each tune back from home B flat. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "prog-long-b"
+text = "Eight-chord progressions in C: play each bass line back."
+
+[[exercise]]
+id = "bb-scale"
+tempo = 72
+scale = { key = "Bb", mode = "major", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "tune-bb"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1341, count = 5, bars = 2, span = 6, lengths = ["q", "e", "h"], key = "Bb" }
+
+[[exercise]]
+id = "prog-long-b"
+tempo = 76
+ear = { kind = "progression", seed = 1342, count = 3, progressions = ["I vi IV V I IV V I", "I V vi IV I IV V I", "I IV I V vi IV V I"] }

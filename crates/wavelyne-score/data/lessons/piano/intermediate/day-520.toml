@@ -1,0 +1,51 @@
+day = 520
+title = "Memory: the Sonatina's middle"
+minutes = 25
+gate = "so-b-mem"
+
+[[step]]
+kind = "review"
+item = "day-519/so-a-mem"
+text = "Warm up: bars 1–8 — from memory if you can."
+
+[[step]]
+kind = "read"
+text = "Bars 9–16 from memory. Their map: the second theme in D, over D and A7, ending with the turn onto D; then the development — E minor, A minor, the D7 run and the pause. Say it aloud before you play."
+
+[[step]]
+kind = "try"
+exercise = "so-b-mem"
+memory = true
+text = "Bars 9–16 from memory, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "so-b-mem"
+memory = true
+text = "From memory, in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "so-13-mem"
+memory = true
+text = "A new landmark: start at bar 13, the development, from memory."
+
+[[exercise]]
+id = "so-b-mem"
+tempo = 64
+meter = [4, 4]
+right = "F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1 | G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-13-mem"
+tempo = 64
+meter = [4, 4]
+right = "E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1"
+left = "G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5"
+check = { window = 70 }

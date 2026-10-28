@@ -1,0 +1,118 @@
+day = 111
+title = "The double pedal"
+minutes = 30
+gate = "dp-groove"
+
+[[step]]
+kind = "review"
+item = "day-110/cp-eight"
+text = "Warm up: the eight-bar form on both crashes, the count-in only."
+
+[[step]]
+kind = "read"
+text = """
+From today, a new piece of the kit: the **double pedal**. It puts a second beater on the kick drum, worked by a pedal under your left foot and joined to the first by a shaft. Now both feet can play the kick: the right foot on its own pedal as always, the left foot on the second. Runs of kicks too fast for one foot go foot to foot: R L R L.
+
+To play it, the left foot leaves the hi-hat pedal, and the hi-hat opens. That's why double-pedal grooves usually ride the ride cymbal, a crash or the china instead. On the stage, watch both feet: the drummer's left foot sits on the second pedal, and the two beaters take turns.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Sit centred between the two pedals, both feet the same distance from the drum. Each stroke comes from the ankle, and the beater comes straight back off the head after it.
+
+The left foot is usually the weaker one. Listen for the two beaters sounding the same: equally loud, and evenly spaced.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dp-quarters"
+view = "side"
+text = "Quarter notes on the kick, foot to foot: right, left, right, left."
+
+[[step]]
+kind = "try"
+exercise = "dp-quarters"
+text = "In Wait mode. Right foot, left foot, each stroke the same."
+
+[[step]]
+kind = "timed"
+exercise = "dp-quarters"
+text = "With the click on every beat. Say “right, left” as you play."
+
+[[step]]
+kind = "break"
+text = "Stand up and shake your legs out, one foot then the other."
+
+[[step]]
+kind = "read"
+text = """
+Now **eighths** on the kick, R L R L. The right hand plays the ride on every beat and the left hand the backbeat on two and four. The right foot plays with the right hand on every beat; the left foot fills the “and”s in between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dp-eighths"
+view = "side"
+text = "Eighth notes on the double pedal under the ride and the backbeat."
+
+[[step]]
+kind = "timed"
+exercise = "dp-eighths"
+text = "In time, the click on every beat. Even eighths from both feet."
+
+[[step]]
+kind = "watch"
+exercise = "dp-groove"
+view = "front"
+text = "Four bars: the crash to start, then the ride, the backbeat and the eighths underneath."
+
+[[step]]
+kind = "timed"
+exercise = "dp-groove"
+text = "The click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "dp-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Two feet on one drum. For the next few Days the feet get faster, a step at a time. Don't rush the steps: even and relaxed beats fast and tight.
+"""
+
+[[exercise]]
+id = "dp-quarters"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+kit = { steps = 4, kick = "xxxx  xxxx  xxxx  xxxx", feet = "RLRL  RLRL  RLRL  RLRL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "dp-eighths"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 76, step = 4 }
+kit = { steps = 8, ride = "x.x.x.x.  x.x.x.x.", snare = "..x...x.  ..x...x.", kick = "xxxxxxxx  xxxxxxxx", feet = "RLRLRLRL  RLRLRLRL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "dp-groove"
+tempo = 90
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 72, to = 90, step = 6 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 8
+crash = "x.......  ........  ........  ........"
+ride  = "..x.x.x.  x.x.x.x.  x.x.x.x.  x.x.x.x."
+snare = "..x...x.  ..x...x.  ..x...x.  ..x...x."
+kick  = "xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx"
+feet  = "RLRLRLRL  RLRLRLRL  RLRLRLRL  RLRLRLRL"

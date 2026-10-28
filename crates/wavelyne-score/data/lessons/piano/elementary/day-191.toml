@@ -1,0 +1,71 @@
+day = 191
+title = "Two, three or four in a bar?"
+minutes = 25
+gate = "pulse"
+
+[[step]]
+kind = "review"
+item = "day-190/sight-g1-3"
+text = "Warm up: a sight-reading take."
+
+[[step]]
+kind = "read"
+text = """
+Ears: **the pulse**. Every piece has a beat, and the beats group in twos, threes or fours, with the first of each group a little stronger.
+
+The stage plays a short piece with the music hidden. Tap the beat on Middle C, and lean on the beat you hear as "one". The course listens to where you lean: in two, three or four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pulse-listen"
+memory = true
+text = "Listen. Feel where the strong beats fall."
+
+[[step]]
+kind = "try"
+exercise = "pulse"
+text = "Tap the beat on Middle C, leaning on \"one\"."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "pulse-listen-2"
+memory = true
+text = "Another piece: listen."
+
+[[step]]
+kind = "try"
+exercise = "pulse-2"
+text = "Tap its beat."
+
+[[exercise]]
+id = "pulse-listen"
+tempo = 96
+classic = "minuet-in-g"
+bars = [1, 8]
+hands = "both"
+
+[[exercise]]
+id = "pulse"
+tempo = 96
+meter = [3, 4]
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | q q q" }
+check = { window = 100, accents = "one" }
+
+[[exercise]]
+id = "pulse-listen-2"
+tempo = 100
+classic = "the-entertainer"
+bars = [1, 4]
+hands = "both"
+
+[[exercise]]
+id = "pulse-2"
+tempo = 100
+meter = [2, 4]
+rhythm = { key = "C4", pattern = "q q | q q | q q | q q | q q | q q | q q | q q" }
+check = { window = 100, accents = "one" }

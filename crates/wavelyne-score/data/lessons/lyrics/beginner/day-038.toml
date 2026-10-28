@@ -1,0 +1,39 @@
+day = 38
+title = "Rhyme against the music"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a waiting room. The chairs, the clock, the magazines, the names called, the feeling in your stomach."
+targets = ["timer", "words:150"]
+
+[[step]]
+kind = "read"
+text = """
+Every key has a **home note**, the one the music feels settled on. A melody that ends there sounds finished; one that ends elsewhere sounds as if it's still going. **Ends home** in the check means a section's last melody note is the key's home note.
+
+Words and music can agree: a closed rhyme on the home note is a full stop. They can also disagree on purpose. An open rhyme over a melody that comes home sounds finished in the music and unfinished in the words — a pull that's useful at the end of a verse, leading the listener into the chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "home"
+tool = "lyrics"
+start = { style = "country-pop", seed = 36, song = true }
+text = "Open Lyric four and play the first Hook. If its melody doesn't end on the home note, change the last note in the part editor; if it ends elsewhere on purpose, mark it intended."
+targets = ["ends-home:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+text = "Write Verse 2, shaped like Verse 1, but end it on an open rhyme — consonance, the most open of the common rungs — so it pulls into the Hook."
+targets = ["fits", "stress:80", "rhyme:consonance"]
+
+[[step]]
+kind = "read"
+text = "Play Verse 2 into the Hook. The Verse's last word should leave something hanging, and the Hook's closed ending should catch it."

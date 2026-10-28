@@ -1,0 +1,52 @@
+day = 6
+title = "Louder seems better"
+minutes = 20
+gate = "fair-level"
+
+[[step]]
+kind = "read"
+text = """
+Play two copies of the same sound, one a little louder, and almost everyone prefers the louder one. It seems fuller, brighter and closer. It is a trick of the ear, and it fools mixers every day: nearly any move that makes something louder sounds like an improvement for a moment.
+
+The cure is the **level-matched comparison**. Before you decide whether a change helped, make the before and the after equally loud, then listen again. You will use it all through this course.
+"""
+
+[[step]]
+kind = "make"
+id = "the-trick"
+tool = "mixer"
+text = "Raise the Master 3 dB with Page Up and listen for a loop, then Page Down and listen again. Go back and forth a few times and notice which seems better, knowing that only the level changed."
+minutes = 3
+start = { style = "pop-2020s", seed = 6, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "trick-note"
+tool = "notebook"
+text = "Write what the louder version seemed to have that the quieter one lacked."
+targets = ["words:10"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "read"
+text = """
+Now the same trick on one part. Raise the melody's fader 2 dB and the whole loop seems to improve, partly because it simply got louder. Lower it back and the loop seems to sag, for the same reason. The fair question is never "is it louder?" but "is the balance better?", and you can only hear that at a matched level.
+"""
+
+[[step]]
+kind = "make"
+id = "fair-level"
+tool = "mixer"
+text = "Try the melody 2 dB up and back a few times, then leave it where the balance serves the loop. Finish with the Master at 0 dB and the strips set so the print peaks at −6 dBFS or under."
+start = { style = "pop-2020s", seed = 6, bars = 8 }
+targets = ["peak-db:-6"]
+
+[[step]]
+kind = "read"
+text = """
+That's Day 6. Tomorrow is a review Day: the week's loops again, with the ears you have now.
+"""

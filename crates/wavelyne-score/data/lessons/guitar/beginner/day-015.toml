@@ -1,0 +1,115 @@
+day = 15
+title = "E major: one more finger"
+minutes = 20
+gate = "e-a-bars"
+
+[[step]]
+kind = "review"
+item = "day-014/week-two-song"
+text = "Warm up with last week's song: down, down, down-hold."
+
+[[step]]
+kind = "read"
+text = """
+Hold Em. Now add the **first finger** on the G string (3) at fret 1. That's **E major**, written **E**: all six strings, three fingers.
+
+Major and minor differ by a single note. In Em the G string rings open; in E the first finger raises it one fret. Strum the two one after the other and listen: the minor chord sounds darker, the major one brighter.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-strings"
+view = "side"
+text = "The E shape, and its six strings picked in turn."
+
+[[step]]
+kind = "try"
+exercise = "e-strings"
+text = "Wait mode: six clear notes. Listen for the G string under the first finger."
+
+[[step]]
+kind = "read"
+text = """
+From Em to E, only the first finger moves: down onto the G string, and up again for Em. The other two stay exactly where they are.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-e-bars"
+view = "front"
+text = "A bar of Em, a bar of E: one finger on, one finger off."
+
+[[step]]
+kind = "timed"
+exercise = "em-e-bars"
+text = "In time. Hear the chord brighten and darken."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, shake out your hands, and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+E to A is a bigger move: every finger changes string. Think of A as one block of three fingers in fret 2, and land the block as a whole. Going back, the E shape lands as a whole too: the second and third fingers side by side in fret 2, the first finger one fret behind, one string higher.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-a-bars"
+view = "front"
+text = "E to A and back, a bar each."
+
+[[step]]
+kind = "try"
+exercise = "e-a-bars"
+text = "Wait mode: land each shape as a whole."
+
+[[step]]
+kind = "timed"
+exercise = "e-a-bars"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "One minute: E to A and back, one strum each. Count your clean changes."
+
+[[step]]
+kind = "perform"
+exercise = "e-a-bars"
+text = "One take: E to A, twice, the strum never stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 15: E major, and the difference one finger makes. Tomorrow the strumming hand learns to play on the way up as well as down.
+"""
+
+[[exercise]]
+id = "e-strings"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:0 q, 5:2 q 2, 4:2 q 3, 3:1 q 1 | 2:0 q, 1:0 q, 2:0 q, 3:1 q 1 | 4:2 q 3, 5:2 q 2, 6:0 h"
+check = { window = 120 }
+
+[[exercise]]
+id = "em-e-bars"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0"
+check = { window = 120 }
+
+[[exercise]]
+id = "e-a-bars"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 52, to = 68, step = 4 }
+tab = "6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0"
+check = { window = 120 }

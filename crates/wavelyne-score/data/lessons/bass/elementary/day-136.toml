@@ -1,0 +1,85 @@
+day = 136
+title = "A rock song, with a bridge"
+minutes = 30
+gate = "rock-song"
+
+[[step]]
+kind = "review"
+item = "day-135/soul-song"
+text = "Warm up: the soul song."
+
+[[step]]
+kind = "read"
+text = """
+Today's song is **rock**, in **A**, and it has a third section: a **bridge**, a contrasting part that comes once, usually after the second chorus, before the last.
+
+- **Verse**: **A, G, D, A** in driving eighths, an octave jump in each bar.
+- **Chorus**: **D, A, E, E**, with **pushes**: the next chord tied in on the last “and”.
+
+First the verse and chorus together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-verse-chorus"
+view = "front"
+text = "Verse and chorus."
+
+[[step]]
+kind = "timed"
+exercise = "rock-verse-chorus"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your plucking hand."
+
+[[step]]
+kind = "read"
+text = """
+The **bridge** changes everything: half the notes, long and held, **F#m, D, E**, then a bar with a stop and a little run that falls into the last chorus. After the bridge the chorus feels twice as big.
+
+The song: verse, chorus, bridge, chorus, and a last A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-song"
+view = "front"
+text = "The whole rock song."
+
+[[step]]
+kind = "timed"
+exercise = "rock-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rock-song"
+text = "One take, with energy."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 136: a rock song with a bridge. Tomorrow, a whole jazz chorus.
+"""
+
+[[exercise]]
+id = "rock-verse-chorus"
+tempo = 104
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 128, step = 4 }
+bass = "4:5 e, 4:5 e, 4:5 e, 2:7 e, 4:5 e, 4:5 e, 3:7 e, 4:5 e | 4:3 e, 4:3 e, 4:3 e, 2:5 e, 4:3 e, 4:3 e, 3:5 e, 4:3 e | 3:5 e, 3:5 e, 3:5 e, 1:7 e, 3:5 e, 3:5 e, 2:7 e, 3:5 e | 4:5 e, 4:5 e, 4:5 e, 2:7 e, 4:5 e, 4:5 e, 3:7 e, 3:5 e ~ | 3:5 q, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 4:5 e ~ | 4:5 q, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 3:7 e ~ | 3:7 q, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e | 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 4:7 e, 4:4 e | 4:5 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "rock-song"
+tempo = 108
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 100, to = 132, step = 4 }
+bass = "4:5 e, 4:5 e, 4:5 e, 2:7 e, 4:5 e, 4:5 e, 3:7 e, 4:5 e | 4:3 e, 4:3 e, 4:3 e, 2:5 e, 4:3 e, 4:3 e, 3:5 e, 4:3 e | 3:5 e, 3:5 e, 3:5 e, 1:7 e, 3:5 e, 3:5 e, 2:7 e, 3:5 e | 4:5 e, 4:5 e, 4:5 e, 2:7 e, 4:5 e, 4:5 e, 3:7 e, 3:5 e ~ | 3:5 q, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 4:5 e ~ | 4:5 q, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 3:7 e ~ | 3:7 q, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e | 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e | 2:4 h., 2:4 q | 3:5 h., 3:5 q | 3:7 h., 3:7 q | 3:7 q, r q, 3:7 e, 4:7 e, 4:6 e, 3:5 e ~ | 3:5 q, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 4:5 e ~ | 4:5 q, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 3:7 e ~ | 3:7 q, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e | 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 4:7 e, 4:4 e | 4:5 q, r q, r h"
+check = { window = 90 }

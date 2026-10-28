@@ -1,0 +1,50 @@
+day = 854
+title = "Review: a seventh, a gigue and a hymn"
+minutes = 25
+review = true
+gate = "hym-854"
+
+[[step]]
+kind = "read"
+text = "Review Day. Three items from the week, then a take of the whole hymn with the pedal: change it with each chord, up and down again just after the new chord sounds."
+
+[[step]]
+kind = "review"
+item = "day-851/g7l-851"
+text = "The G seventh, left hand."
+
+[[step]]
+kind = "review"
+item = "day-852/gig-a-852"
+text = "The Gigue's first half."
+
+[[step]]
+kind = "review"
+item = "day-853/hym-r-853"
+text = "The hymn's right hand: the top note sings."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "hym-854"
+text = "The hymn, both hands, with the pedal. One voice singing over a quiet choir."
+
+[[step]]
+kind = "read"
+text = "Listen back in your mind. Could you hear the tune on top all the way through? Which chord let it sink? That chord is tomorrow's warm-up."
+
+[[exercise]]
+id = "hym-854"
+tempo = 60
+meter = [4, 4]
+right = "Eb4+Ab4+C5 h 1+3+5, Eb4+G4+Bb4 h 1+3+5 | C4+F4+Ab4 h 1+3+5, F4+Ab4+Db5 h 1+2+5 | Eb4+Ab4+C5 h 1+3+5, Eb4+G4+Db5 h 1+2+5 | Eb4+Ab4+C5 w 1+3+5 | F4+Ab4+Db5 h 1+2+5, Ab4+C5+Eb5 h 1+3+5 | Ab4+Db5+F5 h 1+3+5, G4+Bb4+Eb5 h 1+2+5 | F4+Bb4+Db5 h 1+3+5, Eb4+G4+Bb4 h 1+3+5 | C4+Eb4+Ab4 w 1+2+5"
+left = "Ab2 h, G2 h | F2 h, Db3 h | Eb3 h, Eb2 h | Ab2 w | Db3 h, C3 h | Bb2 h, Eb3 h | Db3 h, Eb3 h | Ab2 w"
+check = { window = 70, spread = 40, top = 10, pedal = "legato" }

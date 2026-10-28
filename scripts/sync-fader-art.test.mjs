@@ -20,13 +20,26 @@ const inGit =
     encoding: 'utf8',
   }).stdout.trim() === 'true';
 
-/** What git does to `path`'s bytes as it is committed and checked out. */
-function textAttribute(path) {
-  const out = spawnSync('git', ['check-attr', 'text', '--', path], {
+/**
+ * What git does to each path's bytes as it is committed and checked out.
+ *
+ * ⚠ **One `git check-attr --stdin` for every path**, never one process per
+ * file. The per-file form spawned hundreds of gits and crossed vitest's 5 s
+ * budget under a full parallel run once the tree grew (Phase M1's imports,
+ * 2026-10-28), so a gate went red on time while git's answer was right.
+ */
+function textAttributes(paths) {
+  const out = spawnSync('git', ['check-attr', '--stdin', 'text'], {
     cwd: ROOT,
     encoding: 'utf8',
+    input: `${paths.join('\n')}\n`,
   });
-  return out.stdout.trim().split(': ').pop();
+  const answers = new Map();
+  for (const line of out.stdout.split(/\r?\n/)) {
+    const at = line.lastIndexOf(': text: ');
+    if (at !== -1) answers.set(line.slice(0, at), line.slice(at + ': text: '.length));
+  }
+  return paths.map((path) => answers.get(path));
 }
 
 /**
@@ -39,9 +52,10 @@ describe('the hardware set in git', () => {
   it.skipIf(!inGit)('is never normalised: every file kept as the playbook wrote it', () => {
     const files = [...setFiles(DEST), 'manifest.json'];
     expect(files.filter((f) => f.startsWith('light/')).length).toBeGreaterThan(0);
-    for (const name of files) {
-      expect(textAttribute(join('public', 'ui', 'fader', name)), name).toBe('unset');
-    }
+    // ⚠ git answers with forward slashes, whatever the platform.
+    const paths = files.map((name) => `public/ui/fader/${name}`);
+    const attributes = textAttributes(paths);
+    files.forEach((name, at) => expect(attributes[at], name).toBe('unset'));
   });
 });
 

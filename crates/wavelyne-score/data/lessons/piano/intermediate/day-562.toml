@@ -1,0 +1,60 @@
+day = 562
+title = "Back Porch Blues: the tune"
+minutes = 25
+gate = "blues-rh-1-12"
+
+[[step]]
+kind = "review"
+item = "day-561/blues-lh-1-12"
+text = "Warm up: the shuffle, twelve bars."
+
+[[step]]
+kind = "read"
+text = """
+The tune opens with a **blue note**: A♭ moving straight up to A. In the blues the third of the chord sits somewhere between minor and major, and this little slide is the piano's way of bending it.
+
+Swing the eighths — long, short — and let the tune sit lazily on the beat.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blues-rh-1-6"
+text = "Bars 1–6, right hand."
+
+[[step]]
+kind = "try"
+exercise = "blues-rh-7-12"
+text = "Bars 7–12, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "blues-rh-1-12"
+text = "All twelve bars, right hand, swung."
+
+[[exercise]]
+id = "blues-rh-1-6"
+tempo = 88
+meter = [4, 4]
+swing = true
+right = "F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | F4 e 1, Ab4 e 2, Bb4 e 3, C5 e 4, D5 q 5, Bb4 q 3 | C5 e 4, Bb4 e 3, A4 e 2, F4 e 1, Ab4 e 2, A4 e 3, F4 q 1 | F4 h 1, r q, A4 e 1, C5 e 2 | D5 q 3, F5 e 5, D5 e 3, Ab4 q 1, Bb4 q 2 | F5 e 5, D5 e 3, Ab4 e 1, Bb4 e 2, D5 h 4"
+check = { window = 80 }
+
+[[exercise]]
+id = "blues-rh-7-12"
+tempo = 88
+meter = [4, 4]
+swing = true
+right = "F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | Eb5 e 5, D5 e 4, C5 e 3, A4 e 2, F4 h 1 | G4 e 1, Bb4 e 2, C5 e 3, E5 e 1, G5 q 3, E5 q 1 | F5 e 5, D5 e 4, Bb4 e 3, Ab4 e 2, F4 q 1, D5 q 5 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, r h | C5 q 5, Bb4 q 4, G4 q 2, E4 q 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "blues-rh-1-12"
+tempo = 92
+meter = [4, 4]
+swing = true
+right = "F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | F4 e 1, Ab4 e 2, Bb4 e 3, C5 e 4, D5 q 5, Bb4 q 3 | C5 e 4, Bb4 e 3, A4 e 2, F4 e 1, Ab4 e 2, A4 e 3, F4 q 1 | F4 h 1, r q, A4 e 1, C5 e 2 | D5 q 3, F5 e 5, D5 e 3, Ab4 q 1, Bb4 q 2 | F5 e 5, D5 e 3, Ab4 e 1, Bb4 e 2, D5 h 4 | F4 e 1, Ab4 e 2, A4 e 3, C5 e 4, D5 q 5, C5 q 4 | Eb5 e 5, D5 e 4, C5 e 3, A4 e 2, F4 h 1 | G4 e 1, Bb4 e 2, C5 e 3, E5 e 1, G5 q 3, E5 q 1 | F5 e 5, D5 e 4, Bb4 e 3, Ab4 e 2, F4 q 1, D5 q 5 | C5 e 4, A4 e 3, Ab4 e 2, F4 e 1, r h | C5 q 5, Bb4 q 4, G4 q 2, E4 q 1"
+check = { window = 80 }

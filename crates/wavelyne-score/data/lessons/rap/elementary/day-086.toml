@@ -1,0 +1,51 @@
+day = 86
+title = "The rules of the frame"
+minutes = 25
+gate = "concept-map"
+
+[[step]]
+kind = "review"
+item = "day-075/time-jump"
+text = "Warm up: *three months on*, a time jump."
+
+[[step]]
+kind = "read"
+text = """
+A frame comes with **rules**. A key that tells its story can only know the doors it has opened. A countdown has to count down. A route has to go stop by stop, in order. Write the rules down before you write a bar, and keep them; breaking one should only ever be a choice.
+
+A concept song also needs a **turn**: a moment where the frame shows something the listener did not expect. The voicemail is never answered. The countdown is not to a launch but to a goodbye. The key belongs to a house that is being sold. The turn is usually where the song's feeling lives.
+
+Then make a **map**: the title, what the hook says, what each verse does, and where the turn falls.
+"""
+
+[[step]]
+kind = "make"
+id = "concept-rules"
+tool = "notebook"
+text = "Write your frame's rules, one to a line: what it lets the song do, and what it never allows."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Stretch your arms above your head and let them drop."
+
+[[step]]
+kind = "make"
+id = "concept-map"
+tool = "notebook"
+text = "Map the song: a working title, what the hook says, verse 1's job, verse 2's job, and where the turn falls."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "concept-start"
+tool = "song"
+text = "Start the concept song by asking for today's example, a generated boom-bap song, or generate one in any style you prefer; leave its words empty for now."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["has:verse", "has:hook"]
+
+[[step]]
+kind = "read"
+text = """
+Play the beat while you read your map. Does the style suit the frame? A countdown might want a driving beat; a voicemail might want something slow and close. If it does not suit, generate another before you start writing.
+"""

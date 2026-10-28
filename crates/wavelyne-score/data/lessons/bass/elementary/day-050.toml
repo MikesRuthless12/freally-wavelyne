@@ -1,0 +1,92 @@
+day = 50
+title = "Reggae: space and the one drop"
+minutes = 25
+gate = "one-drop-line"
+
+[[step]]
+kind = "review"
+item = "day-049/week-seven-groove"
+text = "Warm up with the E minor groove: walks and pushes."
+
+[[step]]
+kind = "read"
+text = """
+In reggae the bass is almost a lead instrument: deep, round, melodic, and as loud as anything in the band. Its drummers often play the **one drop**: nothing on beat one, the kick and the snare together on **three**. The guitar's short chords, the skank, fall on **two and four**, which is exactly where today's click sounds.
+
+The bass line breathes with that feel. It often **leaves beat one empty** and comes in just after it, and it leaves long spaces. The space is as much the line as the notes.
+"""
+
+[[step]]
+kind = "read"
+text = """
+For the tone, pluck over the end of the neck rather than near the bridge, with the soft pads of the fingers: the sound gets rounder and deeper. Play gently and let the notes bloom.
+
+The first exercise is the feel alone: a rest on one, two eighths, then a long note, on **Am** and **Dm**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "reggae-space"
+view = "front"
+text = "Rest, two eighths, a long note."
+
+[[step]]
+kind = "timed"
+exercise = "reggae-space"
+text = "In time, the click on two and four. Don't rush into the rest."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Sway to the click, stepping on two and four."
+
+[[step]]
+kind = "read"
+text = """
+Now a melodic reggae line in **A minor**, in the fifth position: **Am, Am, Dm, Em**, twice. Each phrase starts after a rest, climbs a little, then settles on a long note. The last bar comes home to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-drop-line"
+view = "front"
+text = "Eight bars of reggae bass."
+
+[[step]]
+kind = "try"
+exercise = "one-drop-line"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "one-drop-line"
+text = "In time, a little faster each time you pass, but always laid back."
+
+[[step]]
+kind = "perform"
+exercise = "one-drop-line"
+text = "One take: deep, round, and unhurried."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 50: reggae, and the music in the spaces. Tomorrow, soul: melodic lines with chromatic steps.
+"""
+
+[[exercise]]
+id = "reggae-space"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+bass = "r q, 4:5 e, 4:5 e, 4:5 h | r q, 3:5 e, 3:5 e, 3:5 h | r q, 4:5 e, 4:5 e, 4:5 h | r q, 3:5 e, 3:5 e, 3:5 h"
+check = { window = 120 }
+
+[[exercise]]
+id = "one-drop-line"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 84, step = 3 }
+bass = "r q, 4:5 e, 4:5 e, 4:8 q, 3:7 e, 3:5 e | 4:5 h, r q, 4:7 e, 4:8 e | r q, 3:5 e, 3:5 e, 3:8 q, 2:7 e, 2:5 e | 3:7 h, r q, 4:8 e, 4:7 e | r q, 4:5 e, 4:5 e, 4:8 q, 3:7 e, 3:5 e | 4:5 h, r q, 4:7 e, 4:8 e | r q, 3:5 e, 3:5 e, 3:8 q, 3:7 e, 3:5 e | 3:7 q, 4:7 q, 4:5 h"
+check = { window = 120 }

@@ -1,0 +1,72 @@
+day = 845
+title = "Scales at ♩ = 100, the round-up"
+minutes = 25
+gate = "sc845-a"
+
+[[step]]
+kind = "read"
+text = "A round-up of scales at the top tempo: the keys not yet taken to ♩ = 100, plus contrary motion. Interleave them as listed rather than repeating one key over and over, and finish with the one you find hardest."
+
+[[step]]
+kind = "timed"
+exercise = "sc845-a"
+text = "A major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc845-cm"
+text = "C harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc845-bb"
+text = "B flat major, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sc845-am"
+text = "A melodic minor, hands together — sharpened sixth and seventh going up, natural coming down."
+
+[[step]]
+kind = "timed"
+exercise = "sc845-con"
+text = "A flat major in contrary motion, two octaves."
+
+[[exercise]]
+id = "sc845-a"
+tempo = 96
+ladder = { from = 96, to = 100, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc845-cm"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc845-bb"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc845-am"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "A", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc845-con"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

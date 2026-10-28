@@ -1,0 +1,39 @@
+day = 1058
+title = "Loud, then its echo"
+minutes = 25
+gate = "ss-echo"
+
+[[step]]
+kind = "review"
+item = "day-1054/ss-all"
+text = "Warm up: Spinning Song."
+
+[[step]]
+kind = "read"
+text = """
+Bars 5 and 6 of Spinning Song repeat bars 1 and 2. A repeat invites an **echo**: bars 1–4 strong, bars 5–8 soft, as if the wheel were heard from further away.
+
+Change level all at once at bar 5, then hold the new level. Steps rather than slopes — that's **terraced dynamics**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ss-echo"
+text = "Bars 1–8: strong, then its echo."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ss-echo"
+text = "In time, the echo clearly softer."
+
+[[exercise]]
+id = "ss-echo"
+tempo = 63
+meter = [2, 4]
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, B5 s, C6 s, A5 s | F5 s, E5 s, D5 s, F5 s, E5 s, D5 s, C5 s, B4 s"
+left = "A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+B2 e, E2 e, r e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | D2 e, F2+A2 e, E2 e, G#2+D3 e"
+check = { window = 60, touch = { right = "legato", left = "staccato" }, dynamics = "echo" }

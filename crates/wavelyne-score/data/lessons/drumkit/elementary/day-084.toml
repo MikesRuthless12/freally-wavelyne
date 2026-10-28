@@ -1,0 +1,76 @@
+day = 84
+title = "Review: brushes, rods and the big chorus"
+minutes = 25
+review = true
+gate = "review-chorus"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week brought new things to hold: brushes, tapping and sweeping in swing and in a ballad, and rods for quiet songs. Then back to sticks for the left foot on the "and"s and the bell on the backbeat. Each comes back now, then an eight-bar piece with sticks that grows from a whisper to a big chorus.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/brush-swing"
+text = "The brush swing pattern: tap with the right, sweep with the left."
+
+[[step]]
+kind = "review"
+item = "day-079/brush-time"
+text = "Brushes and feet in swing."
+
+[[step]]
+kind = "review"
+item = "day-080/brush-ballad"
+text = "The brush ballad in straight eighths."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and swap the brushes for rods."
+
+[[step]]
+kind = "review"
+item = "day-081/rods-ballad"
+text = "Rods: cross-stick verse, ride chorus."
+
+[[step]]
+kind = "review"
+item = "day-082/foot-ands"
+text = "Sticks again: the left foot on the “and”s."
+
+[[step]]
+kind = "review"
+item = "day-083/big-chorus"
+text = "The big chorus on the bell."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars with sticks. Two bars of cross-stick verse under the hats. A crash on the 1 of bar three, then two bars on the ride with four on the floor and the left foot on the "and"s. Another crash on the 1 of bar five, and four bars of the big chorus: bow and bell, the accented snare, every kick heel-up, with a crash on the 1 of bar seven too.
+
+The click is on beat one only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-chorus"
+text = "Follow the sheet once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "review-chorus"
+text = "One take, from a whisper to the big chorus."
+
+[[exercise]]
+id = "review-chorus"
+tempo = 92
+meter = [4, 4]
+click = "one"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx ........ ........ ........ ........ ........ ........", crossstick = "..x...x. ..x...x. ........ ........ ........ ........ ........ ........", crash = "........ ........ x....... ........ x....... ........ x....... ........", ride = "........ ........ ..x.x.x. x.x.x.x. .x.xxx.x xx.xxx.x .x.xxx.x xx.xxx.x", bell = "........ ........ ........ ........ ..x...x. ..x...x. ..x...x. ..x...x.", snare = "........ ........ ..x...x. ..x...x. ..X...X. ..X...X. ..X...X. ..X...X.", pedalhat = "........ ........ .x.x.x.x .x.x.x.x ........ ........ ........ ........", kick = "x...x... x...x.x. x.x.x.x. x.x.x.x. X...X... X...X.X. X...X... X.X.X.X." }
+check = { window = 80, accents = "written" }

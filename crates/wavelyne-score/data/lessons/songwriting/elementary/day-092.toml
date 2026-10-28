@@ -1,0 +1,52 @@
+day = 92
+title = "The bridge leaves home"
+minutes = 30
+gate = "bridge7"
+
+[[step]]
+kind = "read"
+text = """
+A bridge's chords are its quickest way to sound new. Three habits:
+
+- **Don't start on 1.** Starting on 4 or 6- tells the ear at once that this is somewhere else.
+- **Use a chord the song hasn't used yet**, if there is one — the 2-, the 3-, or a borrowed one.
+- **End on 5.** The pull back home makes the last chorus feel like a return.
+
+Some songs go further and move the last chorus up a step into a new key, for a final lift. The Song view keeps a song in one key, so for now that's something to listen for rather than to write.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Plan the bridge's chords in numbers: eight bars, not starting on 1, ending on 5."
+minutes = 4
+targets = ["items:1"]
+
+[[step]]
+kind = "make"
+id = "bridge7"
+tool = "lyrics"
+text = "Add an 8-bar Bridge before the last chorus, record your planned chords into its Chords cell, and write four lines with a new angle on a melody unlike the verse's."
+minutes = 14
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["form:verse-chorus-bridge", "bars:bridge:8", "lines:bridge:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "bridge7-listen"
+tool = "song"
+text = "Play from the second chorus through the bridge into the last chorus, twice."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – bridge'. One line: the bridge's numbers, and what its last chord does."
+targets = ["items:1"]

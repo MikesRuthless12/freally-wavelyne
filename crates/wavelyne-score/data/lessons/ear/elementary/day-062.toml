@@ -1,0 +1,61 @@
+day = 62
+title = "The full stop and the soft close"
+minutes = 25
+gate = "cad-perfect-plagal"
+
+[[step]]
+kind = "review"
+item = "day-061/int-together-sharp"
+text = "Warm up: seconds, sevenths and tritones, together."
+
+[[step]]
+kind = "read"
+text = """
+From intervals to chords in a row. A phrase of music ends with a **cadence**: two chords that close it, like the punctuation at the end of a sentence.
+
+The strongest is the **perfect cadence**, V to I. In C that is the chord on G moving to the chord on C. It sounds like a full stop: final, settled, done. A gentler ending is the **plagal cadence**, IV to I — F to C. It is a soft close, a warm sigh rather than a full stop.
+
+Today the stage plays four chords, one a bar, and you answer with the **bass line**: the lowest note of each chord, one a bar. Every bass note sits between the C below Middle C and the B above it, and the first chord is always home, C. Listen most closely to the last two.
+"""
+
+[[step]]
+kind = "try"
+exercise = "cadences-feel"
+text = "Play the two phrases with the left hand: first the one that ends G to C, then the one that ends F to C."
+
+[[step]]
+kind = "watch"
+exercise = "cad-perfect-plagal"
+memory = true
+text = "Listen to a few phrases and their bass lines."
+
+[[step]]
+kind = "ask"
+exercise = "cad-perfect-plagal"
+text = "Four chords: play the bass line back, one note a bar. Did the phrase close from G or from F?"
+
+[[step]]
+kind = "break"
+text = "Stand up, walk around the room once, and come back."
+
+[[step]]
+kind = "ask"
+exercise = "int-together-all"
+text = "Every interval, the two notes together."
+
+[[exercise]]
+id = "cadences-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "C", progression = "I IV V I I vi IV I", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "cad-perfect-plagal"
+tempo = 72
+ear = { kind = "progression", seed = 621, count = 4, progressions = ["I IV V I", "I vi IV I"] }
+
+[[exercise]]
+id = "int-together-all"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 622, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "together", range = ["C3", "C5"] }

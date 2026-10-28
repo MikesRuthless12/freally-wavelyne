@@ -1,0 +1,100 @@
+day = 70
+title = "Checkpoint: ten weeks"
+minutes = 30
+review = true
+checkpoint = true
+gate = "ten-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Ten weeks: a checkpoint. Since the last one you've learned to pass the thumb under, four scales, the three main chords in three keys, chord symbols, and three left-hand patterns. Today: technique, a sixteen-bar piece, sight-reading, and your ears.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "check-g-scale"
+text = "G major scale, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "check-f-scale-lh"
+text = "F major scale, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "check-primary-g"
+text = "G, C, D7, G."
+
+[[step]]
+kind = "watch"
+exercise = "ten-week-piece"
+
+[[step]]
+kind = "try"
+exercise = "ten-week-piece"
+text = "Learn the checkpoint piece: sixteen bars in G over broken chords. Let it grow towards bar 12, then settle."
+
+[[step]]
+kind = "break"
+text = "A proper break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "ten-week-piece"
+text = "Perform it, start to finish."
+
+[[step]]
+kind = "perform"
+exercise = "check-sight"
+text = "Sight-reading: six bars that leave the position. Look first."
+
+[[step]]
+kind = "try"
+exercise = "check-ears"
+text = "Ears: two chords — which is major, which is minor? Play them and listen."
+
+[[step]]
+kind = "read"
+text = """
+And last, how you sit: bench at a height where your forearms are level with the keys, feet flat, shoulders down, wrists neither high nor sagging. Check it now in the side view. If anything has crept, put it back before you finish.
+"""
+
+[[exercise]]
+id = "check-g-scale"
+tempo = 66
+scale = { key = "G", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "check-f-scale-lh"
+tempo = 60
+scale = { key = "F", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "check-primary-g"
+tempo = 72
+chords = { key = "G", progression = "I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40 }
+
+[[exercise]]
+id = "ten-week-piece"
+tempo = 66
+meter = [4, 4]
+right = "G4 q 1, B4 q 3, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | B4 w 3 | D5 q 5, C5 q 4, B4 q 3, G4 q 1 | C5 h 4, G4 h 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | G4 w 1 | C5 q 4, D5 q 5, C5 h 4 | B4 q 3, A4 q 2, G4 h 1 | B4 q 3, C5 q 4, D5 h 5 | D5 w 5 | C5 q 4, B4 q 3, C5 q 4, D5 q 5 | A4 h 2, C5 h 4 | B4 q 3, D5 q 5, B4 q 3, A4 q 2 | G4 w 1"
+chords = { key = "G", progression = "I IV V7 I I IV V7 I IV IV I I IV V7 I I", hand = "left", pattern = "broken" }
+check = { window = 80, balance = 10, dynamics = "swell" }
+
+[[exercise]]
+id = "check-sight"
+tempo = 60
+read = { hand = "right", position = "G", bars = 6, lengths = ["q", "h", "e"], range = 8, seed = 701 }
+check = { window = 120 }
+
+[[exercise]]
+id = "check-ears"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | C4+Eb4+G4 w 1+3+5"
+check = { spread = 60 }

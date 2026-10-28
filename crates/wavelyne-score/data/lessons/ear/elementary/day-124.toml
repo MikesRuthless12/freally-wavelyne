@@ -1,0 +1,48 @@
+day = 124
+title = "Minor tunes, nothing lit"
+minutes = 25
+gate = "tune-em-unlit"
+
+[[step]]
+kind = "review"
+item = "day-123/prog-em-all"
+text = "Warm up: progressions in E minor."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes in E minor with nothing lit. Home is E, the E above Middle C; set your thumb there before the first tune.
+
+In a minor key, the home note can feel less certain than in major — minor tunes often hover around the third and fifth before settling. Keep home in your ear the whole time: hum it quietly between questions if that helps.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-em-unlit"
+memory = true
+text = "Listen to a few tunes in E minor."
+
+[[step]]
+kind = "ask"
+exercise = "tune-em-unlit"
+text = "Thumb on home E. Play each tune back, all four bars."
+
+[[step]]
+kind = "break"
+text = "Hum home E for a few seconds, then let your voice rest."
+
+[[step]]
+kind = "ask"
+exercise = "int-high-b"
+text = "Intervals up high, rising or falling."
+
+[[exercise]]
+id = "tune-em-unlit"
+tempo = 80
+ear = { kind = "melody", seed = 1241, count = 3, bars = 4, span = 6, lengths = ["q", "h"], key = "Em" }
+
+[[exercise]]
+id = "int-high-b"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1242, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C5", "C7"] }

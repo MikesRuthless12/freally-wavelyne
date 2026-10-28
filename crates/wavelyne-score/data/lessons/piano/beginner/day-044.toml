@@ -1,0 +1,45 @@
+day = 44
+title = "The C major scale, right hand"
+minutes = 25
+gate = "c-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-043/thumb-under-rh"
+text = "Warm up: the thumb passing under."
+
+[[step]]
+kind = "read"
+text = """
+A **scale** is the eight notes from one key up to the same letter an octave higher, in order. **C major**: C, D, E, F, G, A, B, C.
+
+The right hand's fingering: 1–2–3, thumb under to F, then 1–2–3–4–5. Coming down: 5–4–3–2–1, finger 3 crosses over the thumb onto E, then 3–2–1.
+
+Count it in eighth notes, slowly — evenness first, speed much later.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-scale-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "c-scale-rh"
+text = "The C major scale, right hand, one octave up and down."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "c-scale-rh"
+text = "In time, slowly: every note the same length, no bump at the thumb."
+
+[[exercise]]
+id = "c-scale-rh"
+tempo = 50
+scale = { key = "C", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 120, touch = "legato" }

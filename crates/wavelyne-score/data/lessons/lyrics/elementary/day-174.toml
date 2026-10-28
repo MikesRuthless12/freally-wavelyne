@@ -1,0 +1,46 @@
+day = 174
+title = "Same words, another tune"
+minutes = 30
+gate = "other-tune"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a jukebox in a café. The glow, the list of songs behind glass, the coin dropping, the arm reaching for the record."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Words written for one melody rarely fit another. Today's experiment shows why.
+
+You'll open a new song in a different style and put Lyric seventeen's Hook words under its first Hook. Then fit them, changing as few words as you can. Some lines will drop straight in; others will be long by three syllables, or have their stresses on the wrong notes.
+
+Counting what survives teaches more about setting words than any rule: it shows how much of a lyric belongs to its tune. Lyric seventeen itself stays as it is.
+"""
+
+[[step]]
+kind = "make"
+id = "other-tune"
+tool = "lyrics"
+minutes = 14
+start = { style = "afrobeats", seed = 174, song = true }
+text = "Start a new song from today's example and type Lyric seventeen's Hook words under its first Hook. Fit them to these notes, changing as few words as you can."
+targets = ["fits", "title:hook", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Say the Hook's first line in two different rhythms, quick and slow. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Compare the two Hooks, the original and the refitted one. Which words survived unchanged? Usually it's the title and the strongest nouns; the small words around them bend to each tune."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "One line: how many words of the Hook survived the move, and which ones had to change."
+targets = ["words:12"]

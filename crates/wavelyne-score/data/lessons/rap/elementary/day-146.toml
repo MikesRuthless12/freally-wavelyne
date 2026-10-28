@@ -1,0 +1,45 @@
+day = 146
+title = "Each voice alone"
+minutes = 30
+gate = "voice-pass"
+
+[[step]]
+kind = "read"
+text = """
+Today's edit reads the song one voice at a time. Copy out only the first voice's bars, in order, into the notebook, and read them as if it were a verse on its own. Then the second voice's.
+
+Read alone, each voice should sound like one person: the same kind of words, the same habits, a point of view that holds. Look for **leaks** — a bar where the first voice uses the second's word, or suddenly flows in the second's gear. Unless the leak is the point (one voice starting to sound like the other as they agree), it blurs the cast.
+"""
+
+[[step]]
+kind = "make"
+id = "voice-copy"
+tool = "notebook"
+minutes = 10
+text = "Copy each voice's bars into the notebook, one voice after the other. Mark any bar where one voice leaks into the other."
+targets = ["items:16", "timer"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off before the rewrite."
+
+[[step]]
+kind = "make"
+id = "voice-pass"
+tool = "flow"
+text = "Rewrite each leaking bar in its own voice's words and gear, or mark it intended if the leak is the point. Tap the changed bars."
+start = { style = "boom-bap", seed = 141, song = true }
+targets = ["fits", "multis:6"]
+
+[[step]]
+kind = "read"
+text = """
+Open the diff against 'last word'. Each changed bar should be a change of voice, not of meaning: the same thing said by the right person.
+"""
+
+[[step]]
+kind = "make"
+id = "voice-note"
+tool = "notebook"
+text = "Save a version called 'two voices kept'. Write one word or habit that belongs only to each voice."
+targets = ["items:2"]

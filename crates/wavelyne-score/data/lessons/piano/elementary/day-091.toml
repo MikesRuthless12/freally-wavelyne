@@ -1,0 +1,52 @@
+day = 91
+title = "Welcome to Elementary"
+minutes = 25
+review = true
+gate = "welcome-minuet"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the **Elementary** section. Over the next three hundred Days you'll play scales over two octaves and hands together, arpeggios, music in two voices, a Classical sonatina, swing, 6/8, lead sheets and your own improvising — up to about the level of a Grade 2 exam.
+
+Two things change from today. The timing window gets tighter: a note now counts as on time within about a twentieth of a second, not an eighth. And pieces get longer, so you'll learn them in sections over several Days.
+
+First, a review of the Beginner section's last weeks.
+"""
+
+[[step]]
+kind = "review"
+item = "day-090/final-c-scale"
+text = "C major, right hand."
+
+[[step]]
+kind = "review"
+item = "day-090/final-d-minor-lh"
+text = "D minor, left hand."
+
+[[step]]
+kind = "review"
+item = "day-090/final-arp"
+text = "Broken chords over a fifth in G."
+
+[[step]]
+kind = "review"
+item = "day-086/grace-both"
+text = "Amazing Grace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "welcome-minuet"
+text = "The Minuet in G, with the new, tighter timing."
+
+[[exercise]]
+id = "welcome-minuet"
+tempo = 84
+classic = "minuet-in-g"
+bars = [1, 16]
+hands = "both"
+check = { window = 80, spread = 60, balance = 8 }

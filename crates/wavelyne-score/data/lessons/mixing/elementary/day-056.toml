@@ -1,0 +1,45 @@
+day = 56
+title = "Steady, deep and warm"
+minutes = 30
+review = true
+gate = "three-tools"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Three tools from the last three weeks in one fresh mix: the compressor for steadiness, Room and Echo for depth, Heat for colour. Before each move, say to yourself what it is for. A move without a reason is the one most likely to be undone later.
+"""
+
+[[step]]
+kind = "make"
+id = "listen-first"
+tool = "mixer"
+text = "Two minutes of listening first. Decide which part needs steadying, which should stand back, and which could use some warmth."
+minutes = 2
+start = { style = "pop-2020s", seed = 56, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "three-tools"
+tool = "mixer"
+text = "Mix the loop: balance, pan and EQ, then a steady bass, Room on the chords, and Heat wherever your listening said. The melody leads by at least 2 LU and the print peaks at −6 dBFS or under."
+start = { style = "pop-2020s", seed = 56, bars = 8 }
+targets = ["comp:bass", "send:chords:room", "lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "reasons"
+tool = "notebook"
+text = "One line for each effect you used: the part, the effect, and its reason."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+Next week the attention moves from the parts to the whole: hearing what each part contributes, and then the master, where the mix leaves the Mixer.
+"""

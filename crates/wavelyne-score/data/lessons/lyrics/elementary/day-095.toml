@@ -1,0 +1,32 @@
+day = 95
+title = "Holding the breath"
+minutes = 30
+gate = "breath"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write a held breath from the inside: the chest full, the throat closed, the pulse loud in your ears, the moment before letting go."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A pre-chorus of just two short lines can feel like a held breath, especially when the second line is a **question** the chorus answers. *Who's still awake at this hour?* — and the chorus says.
+
+Short lines, no rhyme or an open one, a melody that climbs: everything about it says *not yet*.
+"""
+
+[[step]]
+kind = "make"
+id = "breath"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 92, song = true }
+text = "Open Lyric ten. If there's no Pre-Chorus before the first Hook, insert one. Write two short lines in it, the second a question that the Hook's first line answers."
+targets = ["has:pre-chorus", "lines:pre-chorus:2", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play from the Verse through the Pre-Chorus into the Hook. The silence after the question should feel like the moment before the answer."

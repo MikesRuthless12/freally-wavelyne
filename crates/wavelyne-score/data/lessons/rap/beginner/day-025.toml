@@ -1,0 +1,63 @@
+day = 25
+title = "Sixteen bars, four blocks"
+minutes = 30
+gate = "block-one"
+
+[[step]]
+kind = "read"
+text = """
+The **16-bar verse** is rap's standard verse. Writers rarely think of it as sixteen separate lines; they think of it as four **blocks** of four bars, each with a job.
+
+Bars 1 to 4 set the scene or make the claim. Bars 5 to 8 build on it and land at bar 8, the first big landing. Bars 9 to 12 turn: a new angle, a new time, often a new rhythm. Bars 13 to 16 drive to the strongest line of the verse, which lands at bar 16.
+
+Listeners feel bars 8 and 16 coming, even if they could not tell you why. Those are the two places to save your best.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bar-ones"
+text = "The hand taps only the first beat of each bar, sixteen bars: count them aloud as it goes."
+
+[[step]]
+kind = "timed"
+exercise = "bar-ones"
+text = "Your turn: tap beat one of every bar and count the bars aloud, *one* to *sixteen*, feeling the blocks of four."
+
+[[step]]
+kind = "read"
+text = """
+From today, the boom-bap song you have practised in becomes **Song 1**. Save what is there as a version called *Practice*, then clear the first verse: Song 1's verse starts on a clean page.
+
+Choose a subject you know from the inside: a job, a place, a person, a habit, a street. The more specific, the more there is to say for sixteen bars.
+"""
+
+[[step]]
+kind = "make"
+id = "four-blocks"
+tool = "notebook"
+text = "Write Song 1's subject on the first line, then one line for each block: what bars 1 to 4, 5 to 8, 9 to 12 and 13 to 16 will say."
+targets = ["items:5"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you write."
+
+[[step]]
+kind = "make"
+id = "block-one"
+tool = "flow"
+text = "Write bars 1 to 4 of Song 1's first verse from your plan, with rhymes on four and any layers you like, and tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "on-four:2", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Read the block against its line in your plan. Does it do that job, and only that job? If it already says what block two was meant to say, move the idea and save it for later. Save a version called *Song 1, block 1*.
+"""
+
+[[exercise]]
+id = "bar-ones"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh. | q rh." }

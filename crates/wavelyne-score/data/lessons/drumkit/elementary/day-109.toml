@@ -1,0 +1,112 @@
+day = 109
+title = "Getting ready: every fill in one form"
+minutes = 30
+gate = "prep-form"
+
+[[step]]
+kind = "review"
+item = "day-108/fill-cycle"
+text = "Warm up: the fills in turn, no click."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a checkpoint. Today is the rehearsal: the fills one after another, then one long form that holds them all.
+
+The fills come in growing sizes: one beat on the snare, two beats round the toms, four beats from the high tom to the low floor tom. Each one ends on a crash with the kick, and the groove goes on after it. The click is on two and four for the fills.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prep-fills"
+view = "top"
+text = "A one-beat fill, a two-beat fill, a four-beat fill, and the landing."
+
+[[step]]
+kind = "try"
+exercise = "prep-fills"
+text = "In Wait mode, so your hands know the way round."
+
+[[step]]
+kind = "timed"
+exercise = "prep-fills"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+The form is twelve bars in three lines, each line with its own sound. The first on the hats, with the splash pushing the end of bar two and a one-beat fill closing bar four. The second opens on the right crash and rides the china, the two-beat fill closing bar eight. The last opens on the right crash again and rides the ride, and the bar-long fill closes it into both crashes.
+
+No click after the count-in. Count the bars, and take a breath at every crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prep-form"
+view = "top"
+text = "Hats, china, ride, and both crashes to finish."
+
+[[step]]
+kind = "timed"
+exercise = "prep-form"
+text = "No click. Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "prep-form"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Every fill and every colour in one form. Rest well: tomorrow's checkpoint is made of exactly these.
+"""
+
+[[exercise]]
+id = "prep-fills"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash    = ".... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+hat      = "x.x. x.x. x.x. .... | ..x. x.x. .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... xx.. .... | xxxx .... .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... ..xx .... | .... xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... xx.. | .... .... xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... ..xx | .... .... .... xxxx | .... .... .... ...."
+snare    = ".... x... .... xxxx | .... x... .... .... | .... .... .... .... | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... .... .... | x... .... x... .... | x... .... .... ...."
+sticking = "-----------  -------------  RLRL RLRL RLRL RLRL  -"
+
+[[exercise]]
+id = "prep-form"
+tempo = 88
+meter = [4, 4]
+click = "none"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+splash   = ".... .... .... .... | .... .... .... ..X. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+china    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x.x. x.x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x.x. .... x.x. .... | x.x. .... x.x. .... | x.x. .... x.x. .... | x... .... .... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  -----------  ------  ------  ------  -------------  ----------  ----------  ----------  RLRL RLRL RLRL RLRL  LR"

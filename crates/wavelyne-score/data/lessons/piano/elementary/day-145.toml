@@ -1,0 +1,64 @@
+day = 145
+title = "Bourrée in A minor, together"
+minutes = 25
+gate = "bourree"
+
+[[step]]
+kind = "review"
+item = "day-144/bourree-rh"
+text = "Warm up: the top voice."
+
+[[step]]
+kind = "read"
+text = """
+Put the voices together, slowly. A bourrée has a spring in its step: lean slightly on beats one and three, and keep the eighth notes light.
+
+Then the Baroque terraces: the first four bars forte, the last four piano.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bourree-slow"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "bourree"
+text = "Up to speed, on the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "bourree-terraced"
+text = "Bars 1–4 forte, bars 5–8 piano."
+
+[[exercise]]
+id = "bourree-slow"
+tempo = 66
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 80, held = 0.85 }
+
+[[exercise]]
+id = "bourree"
+tempo = 76
+ladder = { from = 72, to = 100, step = 4 }
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 80, held = 0.85 }
+
+[[exercise]]
+id = "bourree-terraced"
+tempo = 88
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 80, dynamics = "echo" }

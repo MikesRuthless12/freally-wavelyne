@@ -1,0 +1,56 @@
+day = 16
+title = "Where a phrase starts"
+minutes = 30
+gate = "hook2"
+
+[[step]]
+kind = "make"
+id = "hum"
+tool = "song"
+text = "Loop song 2's Hook and hum over it for three minutes. Each time round, start your hum at a different moment: on the beat, just before it, a little after."
+minutes = 3
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Where a phrase starts changes what it says. A phrase that starts **on the beat** sounds square and declared, like an announcement. One that starts **before the beat** — a **pickup** — leans in, eager. One that starts **after the beat** sounds conversational and laid back, as if the singer took a breath first.
+
+Dance-pop hooks often start just after beat one, leaving the downbeat to the kick drum, and then land hard on the next strong beat. Endings matter in the same way: a phrase that ends on a strong beat feels closed; one that ends off it stays open.
+
+For today, start every phrase after beat one; that keeps each phrase's words on its own line of the box.
+"""
+
+[[step]]
+kind = "make"
+id = "hook2"
+tool = "lyrics"
+text = "Choose song 2's title from yesterday's list and set it in the title field. Write the Hook: four phrases, each starting after beat one, with the title as the first line."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["phrases:hook:4", "title:first", "fits", "stress:75"]
+
+[[step]]
+kind = "break"
+text = "Stand, shake out your arms, and clap the hook's rhythm once."
+
+[[step]]
+kind = "read"
+text = """
+Say the hook aloud over the track. A stressed syllable just before the beat can sound pushed and exciting, or just early. If Check reports one off a strong position and it's the groove you meant, mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "hook2-b"
+tool = "lyrics"
+text = "Save the hook as a version, then try its first phrase starting on beat one instead. Play both; keep one."
+targets = ["stress:75", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: which start you kept for the first phrase, and what it does to the title."
+targets = ["items:1"]

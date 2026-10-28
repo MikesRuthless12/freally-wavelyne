@@ -1,0 +1,50 @@
+day = 1074
+title = "Character in sight-reading"
+minutes = 25
+gate = "read1074b"
+
+[[step]]
+kind = "timed"
+exercise = "e1074"
+text = "Warm up: E major, two octaves, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading with character. Before you begin, decide what kind of piece it is — a song, a dance, a march — from its time signature, its key and its rhythms, and play it that way. A reading with a character is easier to keep going than a string of notes.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "read1074a"
+text = "Eight bars in E major, in three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1074b"
+text = "Eight bars in G minor."
+
+[[exercise]]
+id = "e1074"
+tempo = 104
+ladder = { from = 92, to = 104, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1074a"
+tempo = 76
+meter = [3, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 10741, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1074b"
+tempo = 69
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10742, marks = true }
+check = { window = 90 }

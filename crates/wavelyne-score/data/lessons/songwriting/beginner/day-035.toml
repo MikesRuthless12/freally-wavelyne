@@ -1,0 +1,41 @@
+day = 35
+title = "Review: song 3, finished"
+minutes = 25
+review = true
+gate = "song3"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Song 3 is an AABA: one tune heard three times, a refrain that comes back word for word, a bridge that turns it. Today you finish it, and give it a simple demo shape.
+
+In the verse–chorus songs the chorus carried the title. Here the title rides at the end of a tune you hear three times — a quieter kind of hook, but a sticky one.
+"""
+
+[[step]]
+kind = "make"
+id = "song3"
+tool = "lyrics"
+text = "Play song 3 through and Check it. Fix what Check reports first, then play it once more."
+minutes = 10
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["form:aaba", "bars:verse:8", "grade:refrain", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "demo3"
+tool = "song"
+text = "Switch the Drums off in the Bridge, so the B sounds set apart and the last A returns in full."
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["drop-out"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "self3"
+tool = "notebook"
+text = "Three lines: what the AABA shape made you do that verse–chorus didn't. Then save 'Song 3 – finished'."
+targets = ["items:3"]

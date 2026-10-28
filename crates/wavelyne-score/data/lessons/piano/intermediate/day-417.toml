@@ -1,0 +1,60 @@
+day = 417
+title = "G minor in eighths"
+minutes = 25
+gate = "gm-two-ht-e"
+
+[[step]]
+kind = "review"
+item = "day-416/lm-a-416"
+text = "Warm up: Lamplight Minuet, bars 1–8."
+
+[[step]]
+kind = "read"
+text = "G minor goes into eighths today, hands together. In the left hand the F♯ falls under the 2, in the right hand under the 4: the two hands play it with different fingers, but always together."
+
+[[step]]
+kind = "try"
+exercise = "gm-two-ht-e"
+text = "Hands together in eighths, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "gm-two-ht-e"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sw-417"
+text = "Spinning Wheel, a step faster than last week. Keep the sixteenths small and even."
+
+[[step]]
+kind = "perform"
+exercise = "read417"
+text = "Sight-reading in D minor, in three: the C♯ is the note to watch for."
+
+[[exercise]]
+id = "gm-two-ht-e"
+tempo = 56
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "sw-417"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5 | G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1 | C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 s 3, F4 s 4, D4 s 2, C4 q 1 | G4 s 5, F4 s 4, E4 s 3, D4 s 2, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 h 2 | C4 s 1, E4 s 3, G4 s 5, E4 s 3, C4 h. 1"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | C3 q 5, A3 q 1, F3 q 2, A3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3+E3+G3 w 5+3+1"
+check = { window = 60 }
+
+[[exercise]]
+id = "read417"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Dm", bars = 8, lengths = ["q", "h", "h."], range = 7, seed = 4171 }
+check = { window = 90 }

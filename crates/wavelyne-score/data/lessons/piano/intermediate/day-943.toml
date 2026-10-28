@@ -1,0 +1,52 @@
+day = 943
+title = "Snowfall Waltz: the second half"
+minutes = 25
+gate = "wal-943"
+
+[[step]]
+kind = "review"
+item = "day-942/wal-942"
+text = "Warm up: the waltz, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 16 move to G flat major, and the tune climbs to its highest note, the D flat in bar 10. Then it turns for home through B flat minor and E flat minor, and ends quietly on D flat.
+
+The top of a phrase is its loudest point, but only just. Waltzes are graceful, never shouted.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wal-r-943"
+text = "Right hand, bars 9–16."
+
+[[step]]
+kind = "try"
+exercise = "wal-943"
+text = "Hands together, bars 9–16."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "wal-943"
+text = "In time from ♩ = 108."
+
+[[exercise]]
+id = "wal-r-943"
+tempo = 108
+meter = [3, 4]
+right = "Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+check = { window = 70 }
+
+[[exercise]]
+id = "wal-943"
+tempo = 108
+meter = [3, 4]
+ladder = { from = 108, to = 120, step = 4 }
+right = "Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 70, balance = 8 }

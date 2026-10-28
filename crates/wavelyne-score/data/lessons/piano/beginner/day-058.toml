@@ -1,0 +1,44 @@
+day = 58
+title = "The three main chords and their names"
+minutes = 25
+gate = "primary-c"
+
+[[step]]
+kind = "review"
+item = "day-057/one-four"
+text = "Warm up: I and IV."
+
+[[step]]
+kind = "read"
+text = """
+**I**, **IV** and **V7** are the three main chords of a key — together they can carry thousands of songs. Today you play all three in a row: I, IV, V7, I.
+
+Music for singers and bands often shows chords by their letter names, written above the staff. These are **chord symbols**. In C major, I is **C**, IV is **F**, and V7 is **G7**. A plain letter means a major chord; a small m after it means minor (**Am**); a 7 adds the seventh.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "primary-c"
+view = "top"
+text = "Watch the fingers: from IV to V7, the little finger moves down to B, finger 2 stays on F, the thumb moves to G."
+
+[[step]]
+kind = "try"
+exercise = "primary-c"
+text = "C, F, G7, C. Read the chord symbols over the staff as you go."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "primary-c"
+text = "In time."
+
+[[exercise]]
+id = "primary-c"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+chords = { key = "C", progression = "I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40, held = 0.8 }

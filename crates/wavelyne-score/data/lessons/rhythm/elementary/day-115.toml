@@ -1,0 +1,90 @@
+day = 115
+title = "Groove echoes"
+minutes = 25
+gate = "groove-echo"
+
+[[step]]
+kind = "review"
+item = "day-114/two-hand-groove"
+text = "Warm up: yesterday's groove, with its fills."
+
+[[step]]
+kind = "read"
+text = """
+Grooves are made to be copied: players learn them by ear far more often than from paper. Today the stage plays a groove on two keys and you play it back.
+
+Listen to the low key first, the kick drum: where does it land? Then the high key: is it on the backbeat, on the "ands", or both? Once you have the two layers, the groove almost plays itself.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "groove-echo-a"
+memory = true
+text = "The simplest groove of all. Where does the low key play, and where the high?"
+
+[[step]]
+kind = "timed"
+exercise = "groove-echo-a"
+memory = true
+text = "Play it back, both hands, in time."
+
+[[step]]
+kind = "watch"
+exercise = "groove-echo-b"
+memory = true
+text = "A busier groove. Listen for the one place both hands land together."
+
+[[step]]
+kind = "timed"
+exercise = "groove-echo-b"
+memory = true
+text = "Your answer, both hands."
+
+[[step]]
+kind = "break"
+text = "Stand up and tap the last groove on your thighs: left thigh low, right thigh high."
+
+[[step]]
+kind = "ask"
+exercise = "groove-clap-back"
+text = "Six quick rhythms on one key, a bar each: listen, then play each straight back."
+
+[[step]]
+kind = "watch"
+exercise = "groove-echo"
+memory = true
+text = "Two bars: the same high-key pattern twice, but the kick drum changes in the second bar."
+
+[[step]]
+kind = "timed"
+exercise = "groove-echo"
+memory = true
+text = "Both bars back. Keep the high key exactly the same and let the low key change."
+
+[[exercise]]
+id = "groove-echo-a"
+tempo = 80
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "rq q rq q", left = "q rq q rq", left_key = "C3" }
+
+[[exercise]]
+id = "groove-echo-b"
+tempo = 80
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "re e q re e q", left = "q rq e e rq", left_key = "C3" }
+
+[[exercise]]
+id = "groove-clap-back"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ear = { kind = "rhythm", rhythms = ["e q e q q", "s e s q h", "q. e e e q", "t t t q h", "e. s e. s h", "q s e s q q"], seed = 115, count = 6 }
+
+[[exercise]]
+id = "groove-echo"
+tempo = 80
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "re e q re e q | re e q re e q", left = "q rq e e rq | q e e rq q", left_key = "C3" }

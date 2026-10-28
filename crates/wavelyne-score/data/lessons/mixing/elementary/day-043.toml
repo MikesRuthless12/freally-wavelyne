@@ -1,0 +1,40 @@
+day = 43
+title = "Near and far"
+minutes = 25
+gate = "push-back"
+
+[[step]]
+kind = "read"
+text = """
+Panning places a part left or right. A mix also has **depth**: some parts seem close to you, others further back. Three things make a sound seem near. It is louder; it is brighter, with plenty of top; and it is drier, with little of the room around it. Turn a part down, take off some top and add more room, and it seems to move away.
+
+The **Room** knob on each strip adds the sound of a space around the part: a reverb. Handscore's instruments already carry a little room of their own, and the knob starts at that amount; turning it up adds more, turning it all the way down leaves the part dry. The Check reads whether you turned it up.
+"""
+
+[[step]]
+kind = "make"
+id = "three-rooms"
+tool = "mixer"
+text = "Solo the chords and listen with Room fully down, then where it started, then at about 60 %. Unsolo and listen to the three in the full mix too."
+minutes = 5
+start = { style = "rnb-2000s", seed = 43, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "room-notes"
+tool = "notebook"
+text = "A line for each setting: where the chords seemed to stand."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "push-back"
+tool = "mixer"
+text = "Balance the loop, then set the chords back behind the melody by turning up their Room and adjusting their fader. The melody stays in front, at least 1 LU ahead."
+start = { style = "rnb-2000s", seed = 43, bars = 8 }
+targets = ["send:chords:room", "lead:melody:1", "peak-db:-6"]

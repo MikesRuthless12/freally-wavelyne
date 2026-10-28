@@ -1,0 +1,94 @@
+day = 458
+title = "The technique set so far"
+minutes = 30
+gate = "t458-bb"
+
+[[step]]
+kind = "review"
+item = "day-457/p457-hb"
+text = "Warm up: Harbour Bourrée."
+
+[[step]]
+kind = "read"
+text = "Everything technical from these weeks in one sitting: the four new scales at speed, the chords in their positions with both hands, and a broken inversion over two octaves — a new stretch for the right hand."
+
+[[step]]
+kind = "timed"
+exercise = "t458-d"
+text = "D major."
+
+[[step]]
+kind = "timed"
+exercise = "t458-gm"
+text = "G minor."
+
+[[step]]
+kind = "timed"
+exercise = "t458-em"
+text = "E minor."
+
+[[step]]
+kind = "timed"
+exercise = "t458-bb"
+text = "B♭ major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t458-inv"
+text = "G major's positions, both hands."
+
+[[step]]
+kind = "try"
+exercise = "t458-arp"
+text = "The G arpeggio from B, over two octaves, right hand. Keep the hand open and let the arm carry it into the second octave."
+
+[[step]]
+kind = "timed"
+exercise = "t458-arp"
+text = "In time."
+
+[[exercise]]
+id = "t458-d"
+tempo = 66
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 66, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t458-gm"
+tempo = 66
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 66, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t458-em"
+tempo = 66
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 66, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t458-bb"
+tempo = 63
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t458-inv"
+tempo = 66
+meter = [4, 4]
+right = "G3+B3+D4 h 1+3+5, B3+D4+G4 h 1+2+5 | D4+G4+B4 h 1+3+5, G4+B4+D5 h 1+3+5 | D4+G4+B4 h 1+3+5, B3+D4+G4 h 1+2+5 | G3+B3+D4 w 1+3+5"
+left = "G2+B2+D3 h 5+3+1, B2+D3+G3 h 5+3+1 | D3+G3+B3 h 5+2+1, G3+B3+D4 h 5+3+1 | D3+G3+B3 h 5+2+1, B2+D3+G3 h 5+3+1 | G2+B2+D3 w 5+3+1"
+check = { window = 60, spread = 50 }
+
+[[exercise]]
+id = "t458-arp"
+tempo = 56
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "right", span = "octave", inversion = 1 }
+check = { window = 70, touch = "legato" }

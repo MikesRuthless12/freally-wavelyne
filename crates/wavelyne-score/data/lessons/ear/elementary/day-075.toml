@@ -1,0 +1,59 @@
+day = 75
+title = "The dominant seventh"
+minutes = 25
+gate = "chord-dom7"
+
+[[step]]
+kind = "review"
+item = "day-074/tune-two-eighths"
+text = "Warm up: two-bar tunes with eighths."
+
+[[step]]
+kind = "read"
+text = """
+Add one more note to a major chord — a minor seventh above its root — and you have a **dominant seventh** chord: C, E, G, B flat. It is the chord built on V in a key, and it carries a strong pull towards home, like a question that demands its answer.
+
+Against a plain major chord it sounds restless and a little bluesy. To build it, play the major chord, then add the note three keys above its top.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dom7-feel"
+text = "C major, then C seventh. Then G seventh resolving to C: feel the pull and the release."
+
+[[step]]
+kind = "watch"
+exercise = "chord-dom7"
+memory = true
+text = "Listen to major chords and dominant sevenths."
+
+[[step]]
+kind = "ask"
+exercise = "chord-dom7"
+text = "Play the lit note, then the chord: a plain major chord, or a dominant seventh."
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute: eyes closed, breathing slowly."
+
+[[step]]
+kind = "ask"
+exercise = "cad-four-c"
+text = "The four endings in C: play each bass line back."
+
+[[exercise]]
+id = "dom7-feel"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w | C4+E4+G4+Bb4 w | G3+B3+D4+F4 w | C4+E4+G4 w"
+
+[[exercise]]
+id = "chord-dom7"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 751, count = 8, qualities = ["major", "dominant-7"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "cad-four-c"
+tempo = 72
+ear = { kind = "progression", seed = 752, count = 4, progressions = ["I IV V I", "I vi IV I", "I IV I V", "I IV V vi"] }

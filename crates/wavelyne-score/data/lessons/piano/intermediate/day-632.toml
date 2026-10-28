@@ -1,0 +1,55 @@
+day = 632
+title = "The rocking left hand"
+minutes = 25
+gate = "barc-1-4"
+
+[[step]]
+kind = "review"
+item = "day-631/barc-1-4-rh"
+text = "Warm up: bars 1–4, right hand."
+
+[[step]]
+kind = "read"
+text = "The left hand: a bass note on the first beat, a chord on the second, each joined to the next by the pedal. Count \"**one**-two-three **four**-five-six\" and change the pedal on \"one\" and on \"four\"."
+
+[[step]]
+kind = "try"
+exercise = "barc-1-4-lh"
+text = "Bars 1–4, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "barc-1-4-slow"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "barc-1-4"
+text = "Bars 1–4 in time, both hands."
+
+[[exercise]]
+id = "barc-1-4-lh"
+tempo = 60
+meter = [6, 8]
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "barc-1-4-slow"
+tempo = 52
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e"
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1"
+check = { window = 80, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "barc-1-4"
+tempo = 56
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e"
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }

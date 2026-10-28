@@ -1,0 +1,41 @@
+day = 110
+title = "A song in a week: the demo"
+minutes = 30
+gate = "demo8"
+
+[[step]]
+kind = "read"
+text = """
+Day five: the demo, in two halves. First the shape in the Song view — which parts play where, a short intro, an outro. Then the mix, on a loop in song 8's style, with your recipe.
+
+Work quickly; you've done each move before.
+"""
+
+[[step]]
+kind = "make"
+id = "demo8"
+tool = "song"
+text = "Shape song 8 as a demo: at most three parts in each verse, more in the choruses, an intro of 4 bars or fewer and a short Outro."
+minutes = 10
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["parts:verse:3", "more-parts:hook:verse", "intro:4", "has:outro"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms."
+
+[[step]]
+kind = "make"
+id = "mix8"
+tool = "mixer"
+text = "Mix a loop in song 8's style with your recipe, from every fader down."
+minutes = 10
+start = { style = "dance-pop", seed = 888, bars = 8 }
+targets = ["lead:melody:2", "send:melody:room", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 8 – v1'. One line: how this week's speed felt against the slower songs."
+targets = ["items:1"]

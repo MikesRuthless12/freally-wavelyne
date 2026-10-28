@@ -1,0 +1,77 @@
+day = 468
+title = "E♭ major"
+minutes = 25
+gate = "eb-two-rh"
+
+[[step]]
+kind = "review"
+item = "day-467/joy"
+text = "Warm up: Joy to the World."
+
+[[step]]
+kind = "read"
+text = """
+**E♭ major** has three flats: B♭, E♭ and A♭. Like B♭ major, its fingering follows the black keys, and the thumbs stay on white ones.
+
+Right hand: it starts on 3, the thumb plays F and C, and the 4 plays B♭ — just as in B♭ major. Left hand: it starts on 3 too, the thumb plays G and D, and the 4 plays A♭.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eb-two-rh"
+view = "top"
+text = "Watch the right thumb tuck under onto F straight after the first note."
+
+[[step]]
+kind = "try"
+exercise = "eb-one-rh"
+text = "One octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "eb-two-rh"
+text = "Two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "eb-one-lh"
+text = "One octave, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "eb-two-lh"
+text = "Two octaves, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "eb-two-rh"
+text = "Two octaves, right hand, in time."
+
+[[exercise]]
+id = "eb-one-rh"
+tempo = 56
+scale = { key = "Eb", mode = "major", octaves = 1, hand = "right", length = "q" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "eb-two-rh"
+tempo = 56
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "right", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "eb-one-lh"
+tempo = 56
+scale = { key = "Eb", mode = "major", octaves = 1, hand = "left", length = "q" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "eb-two-lh"
+tempo = 56
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 70, touch = "legato" }

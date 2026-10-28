@@ -1,0 +1,42 @@
+day = 100
+title = "Day 100: rewritten from the top"
+minutes = 35
+gate = "rewrite"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "A hundred Days ago your first object was your front-door key. Write about it again, ten minutes, every sense — then glance back at that first page."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A hundred Days. Compare today's key with Day 1's: the senses you reach for now, the details you notice, how quickly the specific thing arrives.
+
+Today you rewrite one of your Beginner lyrics from the top, with everything since. Make one big change — its **point of view**, its **tense**, or its **form** — and let the rest follow: a song told by *I* that becomes a story about *her* needs new details; a verse–chorus song that becomes AAA needs its chorus boiled down to one refrain line. Then put the two side by side in the diff.
+"""
+
+[[step]]
+kind = "make"
+id = "rewrite"
+tool = "lyrics"
+text = "Open one of Lyrics one to four and save a named version of it as it stands. Rewrite it from the top with one big change — its person, its tense or its form — and everything you've learnt."
+targets = ["fits", "stress:85", "cliches:0"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Look at the diff between the two versions. A few sentences: the big change, what followed from it, and what the new version can do that the old one couldn't."
+targets = ["words:40"]
+
+[[step]]
+kind = "read"
+text = """
+Keep both versions. The first one isn't a mistake; it's how you got here.
+
+Ahead in this section: more lyrics in the forms you know, each taken further, with new voices and new ways of telling, until the section's ten are written, set and revised.
+"""

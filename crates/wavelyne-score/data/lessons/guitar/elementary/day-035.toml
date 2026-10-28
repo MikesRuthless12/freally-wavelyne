@@ -1,0 +1,80 @@
+day = 35
+title = "Review: alternate picking and the pentatonic"
+minutes = 25
+review = true
+gate = "e-minor-melody"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the picking hand learned to alternate, and you learned the E minor pentatonic: straight, in fours, and turned into licks. Today each comes back once, then a melody made from the scale.
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/alt-frets"
+text = "Alternate picking across two strings."
+
+[[step]]
+kind = "review"
+item = "day-032/em-penta-eighths"
+text = "The E minor pentatonic in eighths."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-033/fours-up"
+text = "The scale in fours."
+
+[[step]]
+kind = "review"
+item = "day-034/e-licks"
+text = "The two licks."
+
+[[step]]
+kind = "read"
+text = """
+Today's melody is eight bars, all from the five notes of E minor pentatonic. It begins on the E on the D string, rises to the B and D on the B string, wanders down and back up, and comes home to the same E it started on.
+
+Play it as a tune, not as an exercise: let the half notes ring, and make the eighth notes light.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-minor-melody"
+view = "front"
+text = "Eight bars of E minor pentatonic."
+
+[[step]]
+kind = "try"
+exercise = "e-minor-melody"
+text = "Wait mode first, to learn the notes."
+
+[[step]]
+kind = "timed"
+exercise = "e-minor-melody"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-minor-melody"
+text = "One take, start to finish: a tune, not an exercise."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next week the scale moves up the neck to the 5th fret, into a new key: A minor.
+"""
+
+[[exercise]]
+id = "e-minor-melody"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "4:2 q 2, 3:0 q, 3:2 q 2, 2:0 q | 2:3 h 3, 2:0 h | 3:2 e 2, 2:0 e, 3:2 e 2, 3:0 e, 4:2 h 2 | 4:0 q, 4:2 q 2, 3:0 h | 1:0 q, 2:3 q 3, 2:0 q, 2:3 q 3 | 1:0 e, 1:3 e 3, 1:0 e, 2:3 e 3, 2:0 h | 3:2 q 2, 3:0 q, 4:2 e 2, 4:0 e, 5:2 q 2 | 4:2 w 2"
+check = { window = 100 }

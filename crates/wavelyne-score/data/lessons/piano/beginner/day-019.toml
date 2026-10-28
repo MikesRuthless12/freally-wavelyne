@@ -1,0 +1,57 @@
+day = 19
+title = "Back to G: Ode to Joy"
+minutes = 25
+gate = "ode"
+
+[[step]]
+kind = "review"
+item = "day-010/g-five-rh"
+text = "Warm up: G position, right hand — it's been a week since you were here."
+
+[[step]]
+kind = "read"
+text = """
+Today's classic is the great hymn-like tune from the last movement of a famous symphony, written nearly two hundred years ago: **Ode to Joy**. It fits your right hand's G position exactly — G, A, B, C and D — and moves almost entirely by step.
+
+Two places to watch. Some notes repeat — play them again with the same finger, letting the key rise a little between. And the end of each phrase uses a dotted rhythm: a longer note, then a short one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ode"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "ode-first"
+text = "The first eight bars, at your own pace."
+
+[[step]]
+kind = "try"
+exercise = "ode"
+text = "All sixteen bars."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ode"
+text = "Ode to Joy in time."
+
+[[exercise]]
+id = "ode-first"
+tempo = 80
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }
+
+[[exercise]]
+id = "ode"
+tempo = 88
+classic = "ode-to-joy"
+bars = [1, 16]
+hands = "right"
+check = { window = 120 }

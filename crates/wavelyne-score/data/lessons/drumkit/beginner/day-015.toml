@@ -1,0 +1,90 @@
+day = 15
+title = "The paradiddle"
+minutes = 25
+gate = "paradiddle-accents"
+
+[[step]]
+kind = "review"
+item = "day-009/doubles-sixteenths"
+text = "Warm up with double strokes: right, right, left, left."
+
+[[step]]
+kind = "read"
+text = """
+The third rudiment joins the first two together. The **paradiddle** is two single strokes and a double: **R L R R**, then the same from the other hand, **L R L L**. Say it and you'll hear where the name comes from: "pa-ra-did-dle, pa-ra-did-dle".
+
+The double at the end of each group swaps the hands, so every group starts with the other hand. That's what makes the paradiddle so useful: either hand can lead, without a stop. Start slowly, in eighths, saying the sticking out loud.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-plain"
+view = "front"
+slow = true
+text = "At half speed: “pa-ra-did-dle, pa-ra-did-dle”, right then left."
+
+[[step]]
+kind = "try"
+exercise = "paradiddle-plain"
+text = "Wait mode: say the sticking out loud as you play it."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-plain"
+text = "In time, in eighths, slow and even."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The paradiddle comes alive with an **accent on the first note of each group**: **R** L R R **L** R L L. The other three notes are taps.
+
+That asks each hand to change height in the right place. The accenting hand comes down from high and **stays low** for its taps. Meanwhile the other hand, on its last tap before its own accent, **lifts up high**, ready. Watch the drummer's sticks on the stage from the side: one rising while the other falls.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-accents"
+view = "side"
+text = "From the side: an accent on each group's first note, the next hand rising as the other lands."
+
+[[step]]
+kind = "try"
+exercise = "paradiddle-accents"
+text = "Wait mode: high for the accents, low for the taps."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-accents"
+text = "Four bars, a little faster each time you pass. Loud, soft, soft, soft."
+
+[[step]]
+kind = "perform"
+exercise = "paradiddle-accents"
+text = "One take, start to finish, the accents clear and the taps low."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 15: the paradiddle, with its accents. Tomorrow it speeds up into sixteenths.
+"""
+
+[[exercise]]
+id = "paradiddle-plain"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "xxxxxxxx xxxxxxxx", sticking = "RLRR LRLL RLRR LRLL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "paradiddle-accents"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 76, step = 4 }
+kit = { steps = 8, snare = "XxxxXxxx XxxxXxxx XxxxXxxx XxxxXxxx", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 120, accents = "written" }

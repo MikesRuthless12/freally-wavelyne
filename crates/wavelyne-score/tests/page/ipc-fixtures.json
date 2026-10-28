@@ -1,0 +1,2467 @@
+[
+  {
+    "arrangement": {
+      "bars": 2,
+      "bpm": 96.0,
+      "id": "0",
+      "keyRoot": 0,
+      "loopTicks": 7680,
+      "lyrics": [],
+      "origin": {
+        "id": "fixture-scale",
+        "type": "classic"
+      },
+      "parts": [
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "melody",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 0,
+              "lenTicks": 480,
+              "pitch": 60,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 1,
+              "lenTicks": 480,
+              "pitch": 62,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 480,
+              "vel": 84
+            },
+            {
+              "id": 2,
+              "lenTicks": 480,
+              "pitch": 64,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 960,
+              "vel": 84
+            },
+            {
+              "id": 3,
+              "lenTicks": 480,
+              "pitch": 65,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 1440,
+              "vel": 84
+            },
+            {
+              "id": 4,
+              "lenTicks": 480,
+              "pitch": 67,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 1920,
+              "vel": 84
+            },
+            {
+              "id": 5,
+              "lenTicks": 480,
+              "pitch": 69,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 2400,
+              "vel": 84
+            },
+            {
+              "id": 6,
+              "lenTicks": 480,
+              "pitch": 71,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 2880,
+              "vel": 84
+            },
+            {
+              "id": 7,
+              "lenTicks": 480,
+              "pitch": 72,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3360,
+              "vel": 84
+            },
+            {
+              "id": 8,
+              "lenTicks": 480,
+              "pitch": 71,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 9,
+              "lenTicks": 480,
+              "pitch": 69,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4320,
+              "vel": 84
+            },
+            {
+              "id": 10,
+              "lenTicks": 480,
+              "pitch": 67,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4800,
+              "vel": 84
+            },
+            {
+              "id": 11,
+              "lenTicks": 480,
+              "pitch": 65,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5280,
+              "vel": 84
+            },
+            {
+              "id": 12,
+              "lenTicks": 480,
+              "pitch": 64,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5760,
+              "vel": 84
+            },
+            {
+              "id": 13,
+              "lenTicks": 480,
+              "pitch": 62,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 6240,
+              "vel": 84
+            },
+            {
+              "id": 14,
+              "lenTicks": 960,
+              "pitch": 60,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 6720,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        },
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "bass",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 100,
+              "lenTicks": 480,
+              "pitch": 48,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 101,
+              "lenTicks": 480,
+              "pitch": 50,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 480,
+              "vel": 84
+            },
+            {
+              "id": 102,
+              "lenTicks": 480,
+              "pitch": 52,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 960,
+              "vel": 84
+            },
+            {
+              "id": 103,
+              "lenTicks": 480,
+              "pitch": 53,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 1440,
+              "vel": 84
+            },
+            {
+              "id": 104,
+              "lenTicks": 480,
+              "pitch": 55,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 1920,
+              "vel": 84
+            },
+            {
+              "id": 105,
+              "lenTicks": 480,
+              "pitch": 57,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 2400,
+              "vel": 84
+            },
+            {
+              "id": 106,
+              "lenTicks": 480,
+              "pitch": 59,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 2880,
+              "vel": 84
+            },
+            {
+              "id": 107,
+              "lenTicks": 480,
+              "pitch": 60,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3360,
+              "vel": 84
+            },
+            {
+              "id": 108,
+              "lenTicks": 480,
+              "pitch": 59,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 109,
+              "lenTicks": 480,
+              "pitch": 57,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4320,
+              "vel": 84
+            },
+            {
+              "id": 110,
+              "lenTicks": 480,
+              "pitch": 55,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4800,
+              "vel": 84
+            },
+            {
+              "id": 111,
+              "lenTicks": 480,
+              "pitch": 53,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5280,
+              "vel": 84
+            },
+            {
+              "id": 112,
+              "lenTicks": 480,
+              "pitch": 52,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5760,
+              "vel": 84
+            },
+            {
+              "id": 113,
+              "lenTicks": 480,
+              "pitch": 50,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 6240,
+              "vel": 84
+            },
+            {
+              "id": 114,
+              "lenTicks": 960,
+              "pitch": 48,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 6720,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        }
+      ],
+      "ppq": 960,
+      "scale": "major",
+      "timeSig": [
+        4,
+        4
+      ],
+      "voicing": "playable"
+    },
+    "handPlan": {
+      "anchors": [
+        {
+          "hand": "left",
+          "spanHigh": 55,
+          "spanLow": 48,
+          "thumbPitch": 55,
+          "tick": 0
+        },
+        {
+          "hand": "right",
+          "spanHigh": 64,
+          "spanLow": 60,
+          "thumbPitch": 60,
+          "tick": 0
+        },
+        {
+          "hand": "right",
+          "spanHigh": 72,
+          "spanLow": 65,
+          "thumbPitch": 65,
+          "tick": 1440
+        },
+        {
+          "hand": "left",
+          "spanHigh": 60,
+          "spanLow": 57,
+          "thumbPitch": 60,
+          "tick": 2400
+        },
+        {
+          "hand": "left",
+          "spanHigh": 55,
+          "spanLow": 48,
+          "thumbPitch": 55,
+          "tick": 4800
+        },
+        {
+          "hand": "right",
+          "spanHigh": 64,
+          "spanLow": 60,
+          "thumbPitch": 60,
+          "tick": 5760
+        }
+      ],
+      "arrangementId": "0",
+      "cost": 52.0,
+      "events": [
+        {
+          "finger": 5,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 100,
+          "part": "bass",
+          "pitch": 48,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 0,
+          "part": "melody",
+          "pitch": 60,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 4,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 101,
+          "part": "bass",
+          "pitch": 50,
+          "startTick": 480,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 1,
+          "part": "melody",
+          "pitch": 62,
+          "startTick": 480,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 102,
+          "part": "bass",
+          "pitch": 52,
+          "startTick": 960,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 2,
+          "part": "melody",
+          "pitch": 64,
+          "startTick": 960,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 103,
+          "part": "bass",
+          "pitch": 53,
+          "startTick": 1440,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 3,
+          "part": "melody",
+          "pitch": 65,
+          "startTick": 1440,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 104,
+          "part": "bass",
+          "pitch": 55,
+          "startTick": 1920,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 4,
+          "part": "melody",
+          "pitch": 67,
+          "startTick": 1920,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 105,
+          "part": "bass",
+          "pitch": 57,
+          "startTick": 2400,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 5,
+          "part": "melody",
+          "pitch": 69,
+          "startTick": 2400,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 106,
+          "part": "bass",
+          "pitch": 59,
+          "startTick": 2880,
+          "vel": 84
+        },
+        {
+          "finger": 4,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 6,
+          "part": "melody",
+          "pitch": 71,
+          "startTick": 2880,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 107,
+          "part": "bass",
+          "pitch": 60,
+          "startTick": 3360,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 7,
+          "part": "melody",
+          "pitch": 72,
+          "startTick": 3360,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 108,
+          "part": "bass",
+          "pitch": 59,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 4,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 8,
+          "part": "melody",
+          "pitch": 71,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 109,
+          "part": "bass",
+          "pitch": 57,
+          "startTick": 4320,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 9,
+          "part": "melody",
+          "pitch": 69,
+          "startTick": 4320,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 110,
+          "part": "bass",
+          "pitch": 55,
+          "startTick": 4800,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 10,
+          "part": "melody",
+          "pitch": 67,
+          "startTick": 4800,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 111,
+          "part": "bass",
+          "pitch": 53,
+          "startTick": 5280,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 11,
+          "part": "melody",
+          "pitch": 65,
+          "startTick": 5280,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 112,
+          "part": "bass",
+          "pitch": 52,
+          "startTick": 5760,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 12,
+          "part": "melody",
+          "pitch": 64,
+          "startTick": 5760,
+          "vel": 84
+        },
+        {
+          "finger": 4,
+          "hand": "left",
+          "lenTicks": 480,
+          "noteId": 113,
+          "part": "bass",
+          "pitch": 50,
+          "startTick": 6240,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 13,
+          "part": "melody",
+          "pitch": 62,
+          "startTick": 6240,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "left",
+          "lenTicks": 960,
+          "noteId": 114,
+          "part": "bass",
+          "pitch": 48,
+          "startTick": 6720,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 960,
+          "noteId": 14,
+          "part": "melody",
+          "pitch": 60,
+          "startTick": 6720,
+          "vel": 84
+        }
+      ],
+      "frets": [],
+      "instrument": {
+        "piano": "grand"
+      },
+      "offPads": [],
+      "pads": [],
+      "strokes": [],
+      "unreachable": []
+    },
+    "id": "scale",
+    "name": "C major scale, hands together",
+    "notes": [
+      [
+        0,
+        480,
+        48
+      ],
+      [
+        0,
+        480,
+        60
+      ],
+      [
+        480,
+        480,
+        50
+      ],
+      [
+        480,
+        480,
+        62
+      ],
+      [
+        960,
+        480,
+        52
+      ],
+      [
+        960,
+        480,
+        64
+      ],
+      [
+        1440,
+        480,
+        53
+      ],
+      [
+        1440,
+        480,
+        65
+      ],
+      [
+        1920,
+        480,
+        55
+      ],
+      [
+        1920,
+        480,
+        67
+      ],
+      [
+        2400,
+        480,
+        57
+      ],
+      [
+        2400,
+        480,
+        69
+      ],
+      [
+        2880,
+        480,
+        59
+      ],
+      [
+        2880,
+        480,
+        71
+      ],
+      [
+        3360,
+        480,
+        60
+      ],
+      [
+        3360,
+        480,
+        72
+      ],
+      [
+        3840,
+        480,
+        59
+      ],
+      [
+        3840,
+        480,
+        71
+      ],
+      [
+        4320,
+        480,
+        57
+      ],
+      [
+        4320,
+        480,
+        69
+      ],
+      [
+        4800,
+        480,
+        55
+      ],
+      [
+        4800,
+        480,
+        67
+      ],
+      [
+        5280,
+        480,
+        53
+      ],
+      [
+        5280,
+        480,
+        65
+      ],
+      [
+        5760,
+        480,
+        52
+      ],
+      [
+        5760,
+        480,
+        64
+      ],
+      [
+        6240,
+        480,
+        50
+      ],
+      [
+        6240,
+        480,
+        62
+      ],
+      [
+        6720,
+        960,
+        48
+      ],
+      [
+        6720,
+        960,
+        60
+      ]
+    ]
+  },
+  {
+    "arrangement": {
+      "bars": 4,
+      "bpm": 84.0,
+      "id": "0",
+      "keyRoot": 0,
+      "loopTicks": 15360,
+      "lyrics": [],
+      "origin": {
+        "id": "fixture-two-five-one",
+        "type": "classic"
+      },
+      "parts": [
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "chords",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 0,
+              "lenTicks": 3840,
+              "pitch": 62,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 1,
+              "lenTicks": 3840,
+              "pitch": 65,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 2,
+              "lenTicks": 3840,
+              "pitch": 69,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 3,
+              "lenTicks": 3840,
+              "pitch": 72,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 4,
+              "lenTicks": 3840,
+              "pitch": 62,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 5,
+              "lenTicks": 3840,
+              "pitch": 65,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 6,
+              "lenTicks": 3840,
+              "pitch": 67,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 7,
+              "lenTicks": 3840,
+              "pitch": 71,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 8,
+              "lenTicks": 7680,
+              "pitch": 60,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 7680,
+              "vel": 84
+            },
+            {
+              "id": 9,
+              "lenTicks": 7680,
+              "pitch": 64,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 7680,
+              "vel": 84
+            },
+            {
+              "id": 10,
+              "lenTicks": 7680,
+              "pitch": 67,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 7680,
+              "vel": 84
+            },
+            {
+              "id": 11,
+              "lenTicks": 7680,
+              "pitch": 71,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 7680,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        },
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "bass",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 100,
+              "lenTicks": 3840,
+              "pitch": 50,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 101,
+              "lenTicks": 3840,
+              "pitch": 43,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 102,
+              "lenTicks": 7680,
+              "pitch": 48,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 7680,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        }
+      ],
+      "ppq": 960,
+      "scale": "major",
+      "timeSig": [
+        4,
+        4
+      ],
+      "voicing": "playable"
+    },
+    "handPlan": {
+      "anchors": [
+        {
+          "hand": "left",
+          "spanHigh": 50,
+          "spanLow": 50,
+          "thumbPitch": 50,
+          "tick": 0
+        },
+        {
+          "hand": "right",
+          "spanHigh": 72,
+          "spanLow": 62,
+          "thumbPitch": 62,
+          "tick": 0
+        },
+        {
+          "hand": "left",
+          "spanHigh": 43,
+          "spanLow": 43,
+          "thumbPitch": 47,
+          "tick": 3840
+        },
+        {
+          "hand": "left",
+          "spanHigh": 48,
+          "spanLow": 48,
+          "thumbPitch": 48,
+          "tick": 7680
+        },
+        {
+          "hand": "right",
+          "spanHigh": 71,
+          "spanLow": 60,
+          "thumbPitch": 60,
+          "tick": 7680
+        }
+      ],
+      "arrangementId": "0",
+      "cost": 21.214284896850586,
+      "events": [
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 3840,
+          "noteId": 100,
+          "part": "bass",
+          "pitch": 50,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 0,
+          "part": "chords",
+          "pitch": 62,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 1,
+          "part": "chords",
+          "pitch": 65,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 4,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 2,
+          "part": "chords",
+          "pitch": 69,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 3,
+          "part": "chords",
+          "pitch": 72,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "left",
+          "lenTicks": 3840,
+          "noteId": 101,
+          "part": "bass",
+          "pitch": 43,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 4,
+          "part": "chords",
+          "pitch": 62,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 5,
+          "part": "chords",
+          "pitch": 65,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 6,
+          "part": "chords",
+          "pitch": 67,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "right",
+          "lenTicks": 3840,
+          "noteId": 7,
+          "part": "chords",
+          "pitch": 71,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 7680,
+          "noteId": 102,
+          "part": "bass",
+          "pitch": 48,
+          "startTick": 7680,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 7680,
+          "noteId": 8,
+          "part": "chords",
+          "pitch": 60,
+          "startTick": 7680,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 7680,
+          "noteId": 9,
+          "part": "chords",
+          "pitch": 64,
+          "startTick": 7680,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 7680,
+          "noteId": 10,
+          "part": "chords",
+          "pitch": 67,
+          "startTick": 7680,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "right",
+          "lenTicks": 7680,
+          "noteId": 11,
+          "part": "chords",
+          "pitch": 71,
+          "startTick": 7680,
+          "vel": 84
+        }
+      ],
+      "frets": [],
+      "instrument": {
+        "piano": "grand"
+      },
+      "offPads": [],
+      "pads": [],
+      "strokes": [],
+      "unreachable": []
+    },
+    "id": "two-five-one",
+    "name": "ii–V–I in C",
+    "notes": [
+      [
+        0,
+        3840,
+        50
+      ],
+      [
+        0,
+        3840,
+        62
+      ],
+      [
+        0,
+        3840,
+        65
+      ],
+      [
+        0,
+        3840,
+        69
+      ],
+      [
+        0,
+        3840,
+        72
+      ],
+      [
+        3840,
+        3840,
+        43
+      ],
+      [
+        3840,
+        3840,
+        62
+      ],
+      [
+        3840,
+        3840,
+        65
+      ],
+      [
+        3840,
+        3840,
+        67
+      ],
+      [
+        3840,
+        3840,
+        71
+      ],
+      [
+        7680,
+        7680,
+        48
+      ],
+      [
+        7680,
+        7680,
+        60
+      ],
+      [
+        7680,
+        7680,
+        64
+      ],
+      [
+        7680,
+        7680,
+        67
+      ],
+      [
+        7680,
+        7680,
+        71
+      ]
+    ]
+  },
+  {
+    "arrangement": {
+      "bars": 3,
+      "bpm": 92.0,
+      "id": "0",
+      "keyRoot": 0,
+      "loopTicks": 11520,
+      "lyrics": [],
+      "origin": {
+        "id": "fixture-arpeggio",
+        "type": "classic"
+      },
+      "parts": [
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "melody",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 0,
+              "lenTicks": 480,
+              "pitch": 60,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 1,
+              "lenTicks": 480,
+              "pitch": 64,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 480,
+              "vel": 84
+            },
+            {
+              "id": 2,
+              "lenTicks": 480,
+              "pitch": 67,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 960,
+              "vel": 84
+            },
+            {
+              "id": 3,
+              "lenTicks": 480,
+              "pitch": 72,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 1440,
+              "vel": 84
+            },
+            {
+              "id": 4,
+              "lenTicks": 480,
+              "pitch": 76,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 1920,
+              "vel": 84
+            },
+            {
+              "id": 5,
+              "lenTicks": 480,
+              "pitch": 79,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 2400,
+              "vel": 84
+            },
+            {
+              "id": 6,
+              "lenTicks": 480,
+              "pitch": 84,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 2880,
+              "vel": 84
+            },
+            {
+              "id": 7,
+              "lenTicks": 480,
+              "pitch": 79,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3360,
+              "vel": 84
+            },
+            {
+              "id": 8,
+              "lenTicks": 480,
+              "pitch": 76,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 9,
+              "lenTicks": 480,
+              "pitch": 72,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4320,
+              "vel": 84
+            },
+            {
+              "id": 10,
+              "lenTicks": 480,
+              "pitch": 67,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4800,
+              "vel": 84
+            },
+            {
+              "id": 11,
+              "lenTicks": 480,
+              "pitch": 64,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5280,
+              "vel": 84
+            },
+            {
+              "id": 12,
+              "lenTicks": 480,
+              "pitch": 60,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5760,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        },
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "bass",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 100,
+              "lenTicks": 3840,
+              "pitch": 48,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 101,
+              "lenTicks": 3840,
+              "pitch": 43,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 102,
+              "lenTicks": 3840,
+              "pitch": 48,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 7680,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        }
+      ],
+      "ppq": 960,
+      "scale": "major",
+      "timeSig": [
+        4,
+        4
+      ],
+      "voicing": "playable"
+    },
+    "handPlan": {
+      "anchors": [
+        {
+          "hand": "left",
+          "spanHigh": 48,
+          "spanLow": 48,
+          "thumbPitch": 48,
+          "tick": 0
+        },
+        {
+          "hand": "right",
+          "spanHigh": 60,
+          "spanLow": 60,
+          "thumbPitch": 60,
+          "tick": 0
+        },
+        {
+          "hand": "right",
+          "spanHigh": 64,
+          "spanLow": 64,
+          "thumbPitch": 62,
+          "tick": 480
+        },
+        {
+          "hand": "right",
+          "spanHigh": 67,
+          "spanLow": 67,
+          "thumbPitch": 64,
+          "tick": 960
+        },
+        {
+          "hand": "right",
+          "spanHigh": 72,
+          "spanLow": 72,
+          "thumbPitch": 72,
+          "tick": 1440
+        },
+        {
+          "hand": "right",
+          "spanHigh": 76,
+          "spanLow": 76,
+          "thumbPitch": 74,
+          "tick": 1920
+        },
+        {
+          "hand": "right",
+          "spanHigh": 79,
+          "spanLow": 79,
+          "thumbPitch": 76,
+          "tick": 2400
+        },
+        {
+          "hand": "right",
+          "spanHigh": 84,
+          "spanLow": 84,
+          "thumbPitch": 77,
+          "tick": 2880
+        },
+        {
+          "hand": "right",
+          "spanHigh": 79,
+          "spanLow": 79,
+          "thumbPitch": 76,
+          "tick": 3360
+        },
+        {
+          "hand": "left",
+          "spanHigh": 43,
+          "spanLow": 43,
+          "thumbPitch": 47,
+          "tick": 3840
+        },
+        {
+          "hand": "right",
+          "spanHigh": 76,
+          "spanLow": 76,
+          "thumbPitch": 74,
+          "tick": 3840
+        },
+        {
+          "hand": "right",
+          "spanHigh": 72,
+          "spanLow": 72,
+          "thumbPitch": 72,
+          "tick": 4320
+        },
+        {
+          "hand": "right",
+          "spanHigh": 67,
+          "spanLow": 67,
+          "thumbPitch": 64,
+          "tick": 4800
+        },
+        {
+          "hand": "right",
+          "spanHigh": 64,
+          "spanLow": 64,
+          "thumbPitch": 62,
+          "tick": 5280
+        },
+        {
+          "hand": "right",
+          "spanHigh": 60,
+          "spanLow": 60,
+          "thumbPitch": 60,
+          "tick": 5760
+        },
+        {
+          "hand": "left",
+          "spanHigh": 48,
+          "spanLow": 48,
+          "thumbPitch": 48,
+          "tick": 7680
+        }
+      ],
+      "arrangementId": "0",
+      "cost": 57.0,
+      "events": [
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 3840,
+          "noteId": 100,
+          "part": "bass",
+          "pitch": 48,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 0,
+          "part": "melody",
+          "pitch": 60,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 1,
+          "part": "melody",
+          "pitch": 64,
+          "startTick": 480,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 2,
+          "part": "melody",
+          "pitch": 67,
+          "startTick": 960,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 3,
+          "part": "melody",
+          "pitch": 72,
+          "startTick": 1440,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 4,
+          "part": "melody",
+          "pitch": 76,
+          "startTick": 1920,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 5,
+          "part": "melody",
+          "pitch": 79,
+          "startTick": 2400,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 6,
+          "part": "melody",
+          "pitch": 84,
+          "startTick": 2880,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 7,
+          "part": "melody",
+          "pitch": 79,
+          "startTick": 3360,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "left",
+          "lenTicks": 3840,
+          "noteId": 101,
+          "part": "bass",
+          "pitch": 43,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 8,
+          "part": "melody",
+          "pitch": 76,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 9,
+          "part": "melody",
+          "pitch": 72,
+          "startTick": 4320,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 10,
+          "part": "melody",
+          "pitch": 67,
+          "startTick": 4800,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 11,
+          "part": "melody",
+          "pitch": 64,
+          "startTick": 5280,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 12,
+          "part": "melody",
+          "pitch": 60,
+          "startTick": 5760,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 3840,
+          "noteId": 102,
+          "part": "bass",
+          "pitch": 48,
+          "startTick": 7680,
+          "vel": 84
+        }
+      ],
+      "frets": [],
+      "instrument": {
+        "piano": "grand"
+      },
+      "offPads": [],
+      "pads": [],
+      "strokes": [],
+      "unreachable": []
+    },
+    "id": "arpeggio",
+    "name": "C major arpeggio",
+    "notes": [
+      [
+        0,
+        3840,
+        48
+      ],
+      [
+        0,
+        480,
+        60
+      ],
+      [
+        480,
+        480,
+        64
+      ],
+      [
+        960,
+        480,
+        67
+      ],
+      [
+        1440,
+        480,
+        72
+      ],
+      [
+        1920,
+        480,
+        76
+      ],
+      [
+        2400,
+        480,
+        79
+      ],
+      [
+        2880,
+        480,
+        84
+      ],
+      [
+        3360,
+        480,
+        79
+      ],
+      [
+        3840,
+        3840,
+        43
+      ],
+      [
+        3840,
+        480,
+        76
+      ],
+      [
+        4320,
+        480,
+        72
+      ],
+      [
+        4800,
+        480,
+        67
+      ],
+      [
+        5280,
+        480,
+        64
+      ],
+      [
+        5760,
+        480,
+        60
+      ],
+      [
+        7680,
+        3840,
+        48
+      ]
+    ]
+  },
+  {
+    "arrangement": {
+      "bars": 3,
+      "bpm": 88.0,
+      "id": "0",
+      "keyRoot": 0,
+      "loopTicks": 11520,
+      "lyrics": [],
+      "origin": {
+        "id": "fixture-crossing",
+        "type": "classic"
+      },
+      "parts": [
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "melody",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 0,
+              "lenTicks": 480,
+              "pitch": 72,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            },
+            {
+              "id": 1,
+              "lenTicks": 480,
+              "pitch": 76,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 480,
+              "vel": 84
+            },
+            {
+              "id": 2,
+              "lenTicks": 480,
+              "pitch": 79,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 960,
+              "vel": 84
+            },
+            {
+              "id": 3,
+              "lenTicks": 480,
+              "pitch": 76,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 1440,
+              "vel": 84
+            },
+            {
+              "id": 4,
+              "lenTicks": 480,
+              "pitch": 45,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 3840,
+              "vel": 84
+            },
+            {
+              "id": 5,
+              "lenTicks": 480,
+              "pitch": 47,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4320,
+              "vel": 84
+            },
+            {
+              "id": 6,
+              "lenTicks": 480,
+              "pitch": 48,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 4800,
+              "vel": 84
+            },
+            {
+              "id": 7,
+              "lenTicks": 480,
+              "pitch": 47,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5280,
+              "vel": 84
+            },
+            {
+              "id": 8,
+              "lenTicks": 480,
+              "pitch": 45,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 5760,
+              "vel": 84
+            },
+            {
+              "id": 9,
+              "lenTicks": 480,
+              "pitch": 72,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 7680,
+              "vel": 84
+            },
+            {
+              "id": 10,
+              "lenTicks": 480,
+              "pitch": 76,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 8160,
+              "vel": 84
+            },
+            {
+              "id": 11,
+              "lenTicks": 480,
+              "pitch": 79,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 8640,
+              "vel": 84
+            },
+            {
+              "id": 12,
+              "lenTicks": 480,
+              "pitch": 84,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 9120,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        },
+        {
+          "compressor": {
+            "attackMs": 10.0,
+            "kneeDb": 6.0,
+            "makeupDb": 0.0,
+            "mix": 1.0,
+            "on": false,
+            "ratio": 4.0,
+            "releaseMs": 150.0,
+            "thresholdDb": -18.0
+          },
+          "kind": "bass",
+          "label": null,
+          "level": 0.0,
+          "locked": false,
+          "muted": false,
+          "notes": [
+            {
+              "id": 100,
+              "lenTicks": 3840,
+              "pitch": 52,
+              "slideMs": null,
+              "slideTo": null,
+              "startTick": 0,
+              "vel": 84
+            }
+          ],
+          "pan": 0.0,
+          "solo": false,
+          "sound": {
+            "echo": null,
+            "granular": 0.0,
+            "heat": null,
+            "high": 0.0,
+            "low": 0.0,
+            "mid": 0.0,
+            "room": null
+          },
+          "takeSeed": null
+        }
+      ],
+      "ppq": 960,
+      "scale": "major",
+      "timeSig": [
+        4,
+        4
+      ],
+      "voicing": "playable"
+    },
+    "handPlan": {
+      "anchors": [
+        {
+          "hand": "left",
+          "spanHigh": 52,
+          "spanLow": 52,
+          "thumbPitch": 52,
+          "tick": 0
+        },
+        {
+          "hand": "right",
+          "spanHigh": 79,
+          "spanLow": 72,
+          "thumbPitch": 72,
+          "tick": 0
+        },
+        {
+          "hand": "right",
+          "spanHigh": 76,
+          "spanLow": 76,
+          "thumbPitch": 76,
+          "tick": 1440
+        },
+        {
+          "hand": "right",
+          "spanHigh": 48,
+          "spanLow": 45,
+          "thumbPitch": 43,
+          "tick": 3840
+        },
+        {
+          "hand": "right",
+          "spanHigh": 72,
+          "spanLow": 72,
+          "thumbPitch": 72,
+          "tick": 7680
+        },
+        {
+          "hand": "right",
+          "spanHigh": 76,
+          "spanLow": 76,
+          "thumbPitch": 74,
+          "tick": 8160
+        },
+        {
+          "hand": "right",
+          "spanHigh": 79,
+          "spanLow": 79,
+          "thumbPitch": 76,
+          "tick": 8640
+        },
+        {
+          "hand": "right",
+          "spanHigh": 84,
+          "spanLow": 84,
+          "thumbPitch": 77,
+          "tick": 9120
+        }
+      ],
+      "arrangementId": "0",
+      "cost": 193.5,
+      "events": [
+        {
+          "finger": 1,
+          "hand": "left",
+          "lenTicks": 3840,
+          "noteId": 100,
+          "part": "bass",
+          "pitch": 52,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 0,
+          "part": "melody",
+          "pitch": 72,
+          "startTick": 0,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 1,
+          "part": "melody",
+          "pitch": 76,
+          "startTick": 480,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 2,
+          "part": "melody",
+          "pitch": 79,
+          "startTick": 960,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 3,
+          "part": "melody",
+          "pitch": 76,
+          "startTick": 1440,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 4,
+          "part": "melody",
+          "pitch": 45,
+          "startTick": 3840,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 5,
+          "part": "melody",
+          "pitch": 47,
+          "startTick": 4320,
+          "vel": 84
+        },
+        {
+          "finger": 4,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 6,
+          "part": "melody",
+          "pitch": 48,
+          "startTick": 4800,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 7,
+          "part": "melody",
+          "pitch": 47,
+          "startTick": 5280,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 8,
+          "part": "melody",
+          "pitch": 45,
+          "startTick": 5760,
+          "vel": 84
+        },
+        {
+          "finger": 1,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 9,
+          "part": "melody",
+          "pitch": 72,
+          "startTick": 7680,
+          "vel": 84
+        },
+        {
+          "finger": 2,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 10,
+          "part": "melody",
+          "pitch": 76,
+          "startTick": 8160,
+          "vel": 84
+        },
+        {
+          "finger": 3,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 11,
+          "part": "melody",
+          "pitch": 79,
+          "startTick": 8640,
+          "vel": 84
+        },
+        {
+          "finger": 5,
+          "hand": "right",
+          "lenTicks": 480,
+          "noteId": 12,
+          "part": "melody",
+          "pitch": 84,
+          "startTick": 9120,
+          "vel": 84
+        }
+      ],
+      "frets": [],
+      "instrument": {
+        "piano": "grand"
+      },
+      "offPads": [],
+      "pads": [],
+      "strokes": [],
+      "unreachable": []
+    },
+    "id": "crossing",
+    "name": "A hand crossing over",
+    "notes": [
+      [
+        0,
+        3840,
+        52
+      ],
+      [
+        0,
+        480,
+        72
+      ],
+      [
+        480,
+        480,
+        76
+      ],
+      [
+        960,
+        480,
+        79
+      ],
+      [
+        1440,
+        480,
+        76
+      ],
+      [
+        3840,
+        480,
+        45
+      ],
+      [
+        4320,
+        480,
+        47
+      ],
+      [
+        4800,
+        480,
+        48
+      ],
+      [
+        5280,
+        480,
+        47
+      ],
+      [
+        5760,
+        480,
+        45
+      ],
+      [
+        7680,
+        480,
+        72
+      ],
+      [
+        8160,
+        480,
+        76
+      ],
+      [
+        8640,
+        480,
+        79
+      ],
+      [
+        9120,
+        480,
+        84
+      ]
+    ]
+  }
+]

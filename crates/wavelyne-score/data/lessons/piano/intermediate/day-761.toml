@@ -1,0 +1,55 @@
+day = 761
+title = "Sarabande in G minor, complete"
+minutes = 30
+gate = "sara761"
+
+[[step]]
+kind = "review"
+item = "day-760/sara760-b"
+text = "Warm up: the decorated second half."
+
+[[step]]
+kind = "read"
+text = """
+The two halves join at bar 8, where the first half ends on its open D major chord. Allow a small breath there — the double bar of a dance is a place to breathe — then start the second half as a fresh sentence.
+
+At the very end, ease the tempo a little into the last G. A sarabande ends with dignity: no rush to finish.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sara761-seam"
+text = "Bars 7–10, the join."
+
+[[step]]
+kind = "timed"
+exercise = "sara761"
+text = "The whole sarabande in time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "sara761"
+text = "A performance of the Sarabande in G minor."
+
+[[exercise]]
+id = "sara761-seam"
+tempo = 56
+meter = [3, 4]
+right = "D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h"
+left = "D3 h. | D2 h. | Bb2 h, A2 q | F2 h."
+check = { window = 60 }
+
+[[exercise]]
+id = "sara761"
+tempo = 56
+meter = [3, 4]
+ladder = { from = 56, to = 66, step = 4 }
+breathe = [8]
+rit = 1
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 55 }

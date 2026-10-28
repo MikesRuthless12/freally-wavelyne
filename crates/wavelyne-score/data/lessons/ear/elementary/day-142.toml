@@ -1,0 +1,49 @@
+day = 142
+title = "Chords anywhere"
+minutes = 25
+gate = "chord-all-wide"
+
+[[step]]
+kind = "review"
+item = "day-141/tune-four-d"
+text = "Warm up: long tunes in D."
+
+[[step]]
+kind = "read"
+text = """
+Every kind of chord, in every position, anywhere from deep in the bass to above Middle C. No two questions sit in the same place.
+
+By now the order of questions should feel automatic: three notes or four, the colour, then the bass's place in the chord. When a chord sits low, look past the rumble; when it sits high, listen for the colour in its brightness.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-all-wide"
+memory = true
+text = "Listen to a few chords, high and low."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all-wide"
+text = "Play the lit note, then the chord above it, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and let them rest."
+
+[[step]]
+kind = "ask"
+exercise = "int-high-c"
+text = "Intervals up high, rising or falling."
+
+[[exercise]]
+id = "chord-all-wide"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1421, count = 10, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["C2", "C6"] }
+
+[[exercise]]
+id = "int-high-c"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1422, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C5", "C7"] }

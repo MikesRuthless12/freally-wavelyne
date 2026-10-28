@@ -1,0 +1,52 @@
+day = 1124
+title = "Two voices in the left hand"
+minutes = 25
+gate = "tvl"
+
+[[step]]
+kind = "review"
+item = "day-1119/lt1119"
+text = "Warm up: Lullaby in Thirds."
+
+[[step]]
+kind = "read"
+text = """
+The left hand can carry two voices too. In **Low Voices** it plays a bass line and a tenor line at once: often the bass falls while the tenor rises or stays still. The right hand has a simple melody on top.
+
+Play the left hand alone first and follow each of its voices in turn — one take listening only to the bass, one only to the tenor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "tvl-l"
+text = "Left hand alone: bass and tenor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "tvl"
+text = "With the melody."
+
+[[step]]
+kind = "timed"
+exercise = "tvl"
+text = "In time, the pedal changing with every left-hand pair."
+
+[[exercise]]
+id = "tvl-l"
+tempo = 66
+meter = [4, 4]
+left = "D3+A3 h, C3+A3 h | Bb2+G3 h, A2+A3 h | D3+A3 h, F3+C4 h | G2+D3 h, A2+G3 h | D3+A3 h, C3+A3 h | Bb2+F3 h, G2+D3 h | A2+E3 h, A2+G3 h | D3+A3 w"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "tvl"
+tempo = 66
+meter = [4, 4]
+rit = 1
+right = "F5 h, E5 h | D5 h, E5 h | F5 h, A5 h | G5 h, E5 h | F5 h, E5 h | D5 h, Bb4 h | C#5 h, E5 h | D5 w"
+left = "D3+A3 h, C3+A3 h | Bb2+G3 h, A2+A3 h | D3+A3 h, F3+C4 h | G2+D3 h, A2+G3 h | D3+A3 h, C3+A3 h | Bb2+F3 h, G2+D3 h | A2+E3 h, A2+G3 h | D3+A3 w"
+check = { window = 70, pedal = "legato", balance = 8 }

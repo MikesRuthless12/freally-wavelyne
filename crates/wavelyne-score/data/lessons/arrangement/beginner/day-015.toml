@@ -1,0 +1,55 @@
+day = 15
+title = "Study a pop arrangement"
+minutes = 30
+gate = "sooner"
+
+[[step]]
+kind = "read"
+text = """
+This week you arrange a pop song from start to finish: the first of three arrangements, each in its own genre. It starts, as every genre week will, with a **Study Day**.
+
+Studying an arrangement has four steps. Mark where each section starts and name it. Count its bars. Note which parts come in and which drop out. Read its energy. What you find becomes a skeleton you can use for your own song.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the pop song you'll arrange all week, and play it through once without stopping."
+start = { style = "pop-2020s", seed = 15, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, its bars, the parts playing and its energy readout, such as 'Verse 1 — 16 bars — drums, bass, chords, melody — 3'."
+minutes = 10
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Three things to notice in pop. How soon the hook arrives: pop listeners don't wait long, and a first hook inside the first minute is the habit. The **pre-chorus**, which rises out of the verse like a ramp. And the verses, which leave room for the story.
+
+Look at your study notes. Where does the song spend its first minute?
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you change anything."
+
+[[step]]
+kind = "make"
+id = "sooner"
+tool = "song"
+text = "Bring the first hook sooner: shorten the intro to four bars or fewer, and verse 1 to 8 bars if you need to. Check looks for a short intro, and for the grade's *The hook comes early*, which passes when the first hook starts within the first minute."
+minutes = 6
+targets = ["intro:4", "grade:chorusEarly"]
+
+[[step]]
+kind = "make"
+id = "seconds"
+tool = "notebook"
+text = "One line: how many seconds in does the first hook start now, and how many before?"
+targets = ["items:1"]

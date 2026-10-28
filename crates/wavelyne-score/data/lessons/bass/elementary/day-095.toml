@@ -1,0 +1,65 @@
+day = 95
+title = "Walking a jazz blues in F"
+minutes = 25
+gate = "f-blues-walk"
+
+[[step]]
+kind = "review"
+item = "day-094/chromatic-approach"
+text = "Warm up: walking with chromatic approaches."
+
+[[step]]
+kind = "read"
+text = """
+Today you walk the whole **jazz blues in F**, the form you played in two on Day 92. Twelve bars, a note on every beat: chord notes on the strong beats, chromatic approaches on the fourth, and in the last two bars two chords each, two beats apiece.
+
+Learn it in two halves: bars 1 to 6, then bars 7 to 12. Then join them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-blues-walk"
+view = "front"
+text = "Twelve bars of walking bass."
+
+[[step]]
+kind = "try"
+exercise = "f-blues-walk"
+text = "Wait mode, to learn the line."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and walk around the room, counting four beats to a step."
+
+[[step]]
+kind = "read"
+text = """
+Now in time. Keep the quarter notes long and even, and let the swing come from the click on two and four: lean a little on those beats, as a drummer's hi-hat would. If you lose your place, find beat one of the next chord and carry on.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "f-blues-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "f-blues-walk"
+text = "One chorus of walking blues, and the last F."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 95: a whole walking chorus. Tomorrow, walking with arpeggios.
+"""
+
+[[exercise]]
+id = "f-blues-walk"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 140, step = 4 }
+bass = "3:8 q, 2:7 q, 2:10 q, 2:9 q | 2:8 q, 1:7 q, 2:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 2:10 q, 2:9 q, 2:7 q | 2:8 q, 1:7 q, 1:10 q, 1:7 q | 2:8 q, 1:7 q, 2:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 4:9 q | 4:10 q, 3:9 q, 2:7 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 4:10 q, 3:9 q | 3:10 q, 2:8 q, 4:8 q, 3:7 q | 3:8 w"
+check = { window = 100 }

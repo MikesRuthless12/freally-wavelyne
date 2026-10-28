@@ -1,0 +1,60 @@
+day = 26
+title = "The landing at bar eight"
+minutes = 30
+gate = "block-two"
+
+[[step]]
+kind = "review"
+item = "day-025/bar-ones"
+text = "Warm up: beat one of each bar, counting all sixteen."
+
+[[step]]
+kind = "read"
+text = """
+Bar 8 is the halfway mark of the verse and its first big landing. Whatever the first block set up, the second block builds on, and bar 8 delivers: the clearest image, the firmest rhyme, the line a listener might repeat afterwards.
+
+Three things help a landing land. A **perfect rhyme** or a **multi** closes harder than a bent single. The **stressed syllable right on four** sounds certain. And **space after it** (a rest at the start of bar 9, or a slower bar 8) gives the line a moment to sink in.
+
+The drill below is bars 5 to 8 of a verse: three busy bars, then a roomy landing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "land-eight"
+text = "Two running bars, a bar that starts to slow, and a landing held long."
+
+[[step]]
+kind = "timed"
+exercise = "land-eight"
+text = "Tap it with the click, and let the last bar breathe."
+
+[[step]]
+kind = "make"
+id = "block-two"
+tool = "flow"
+text = "Write bars 5 to 8 of Song 1's verse from your plan, building on block one and landing its strongest line on bar 8, then tap all eight bars."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:8", "on-four:4", "multis:2", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk round the room once and come back to the verse fresh."
+
+[[step]]
+kind = "read"
+text = """
+Play the eight bars and stop after bar 8. Does it feel like an arrival? If bar 6 or 7 is stronger than bar 8, swap the ideas: keep the order of the story, but move the best image to the landing.
+"""
+
+[[step]]
+kind = "make"
+id = "bar-eight"
+tool = "flow"
+text = "Rewrite bar 8 until it is the strongest of the eight, keeping its rhyme on four, and tap it again."
+targets = ["on-four:4", "fits"]
+
+[[exercise]]
+id = "land-eight"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s e e s s s s e e | s s s s e e s s s s e e | s s s s e e e e q | e e e e h" }

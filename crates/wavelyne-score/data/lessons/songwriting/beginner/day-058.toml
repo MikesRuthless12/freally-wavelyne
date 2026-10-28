@@ -1,0 +1,42 @@
+day = 58
+title = "Rewrite week: the AABA"
+minutes = 30
+gate = "aaba-3"
+
+[[step]]
+kind = "read"
+text = """
+Song 3 today. An AABA leans hard on two things: the refrain line, heard three times, and the bridge, heard once. Rewrite with those in mind.
+
+- **The refrain**: does it sit on the strongest beat and the longest note in its A? Does it mean a little more each time?
+- **The bridge**: is its turn clear in its first line? Does its last line hand over to the last A?
+- **The tune**: the A melody is heard three times — any note that sounds awkward the first time sounds worse the third.
+"""
+
+[[step]]
+kind = "make"
+id = "aaba-3"
+tool = "lyrics"
+text = "Bring back 'Song 3 – finished' and make its next version with those three in mind."
+minutes = 15
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["form:aaba", "grade:refrain", "stress:80", "cliches:0"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "diff3"
+tool = "song"
+text = "Play the B into the last A, before and after."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons3"
+tool = "notebook"
+text = "A line for each change, and why. Save 'Song 3 – v3'."
+targets = ["items:3"]

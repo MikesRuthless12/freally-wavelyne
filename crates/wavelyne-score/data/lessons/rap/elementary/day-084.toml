@@ -1,0 +1,55 @@
+day = 84
+title = "Review: the tour and Song 6"
+minutes = 30
+review = true
+gate = "song-six"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Song 6's finishing Day. This week toured four styles: UK drill, Memphis rap, plugg and jersey club, each with its own drums, tempo and shape, and grouped stresses in threes against the bar. First the drills, then Song 6 finished.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/drill-stab"
+text = "UK drill: slide and stab."
+
+[[step]]
+kind = "review"
+item = "day-079/memphis-roll"
+text = "Memphis: the triplet roll and the chant."
+
+[[step]]
+kind = "review"
+item = "day-080/float"
+text = "Plugg: the floating line."
+
+[[step]]
+kind = "review"
+item = "day-081/kick-332"
+text = "Jersey club: the five-kick pattern."
+
+[[step]]
+kind = "break"
+text = "A short rest before the finishing pass."
+
+[[step]]
+kind = "make"
+id = "song-six"
+tool = "flow"
+text = "Play Song 6 from the top, retake anything the Check points to, and save it as *Song 6, finished*."
+targets = ["has:hook", "title:hook", "fits", "pocket:45"]
+
+[[step]]
+kind = "make"
+id = "tour-note"
+tool = "notebook"
+text = "A line for each of the four styles: what it asked of your words, and whether you would write in it again."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Six songs. Next comes the biggest piece of the Elementary section so far: a **concept song**, one idea carried through every verse, hook and bar.
+"""

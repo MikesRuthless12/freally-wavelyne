@@ -1,0 +1,46 @@
+day = 775
+title = "Pedal colour, once more"
+minutes = 25
+gate = "moor775"
+
+[[step]]
+kind = "review"
+item = "day-181/danny"
+text = "Warm up: Danny Boy, listening to the pedal's colour."
+
+[[step]]
+kind = "read"
+text = """
+A last look at colour before the next stretch. Play Moorings at Dusk twice. The first time, a full, deep pedal: rich, warm, the harbour lit up. The second time, a shallower foot — just enough to join the chords: cooler, clearer, the mist coming in.
+
+The check is the same both times: a clean change just after each new chord. What changes is only the colour, and that's for your ears to judge. Which version do you prefer? There's no wrong answer — but having a preference is the start of having a sound of your own.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "moor775"
+text = "Moorings at Dusk with a deep, full pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "moor775"
+text = "Again, with a shallower pedal. Listen to the difference."
+
+[[step]]
+kind = "review"
+item = "day-751/green751"
+text = "Greensleeves, in whichever colour you liked best."
+
+[[exercise]]
+id = "moor775"
+tempo = 72
+meter = [3, 4]
+breathe = [8]
+rit = 2
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 50, balance = 10, pedal = "legato" }

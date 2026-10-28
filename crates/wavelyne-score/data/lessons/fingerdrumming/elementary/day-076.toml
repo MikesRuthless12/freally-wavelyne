@@ -1,0 +1,103 @@
+day = 76
+title = "Around the toms"
+minutes = 25
+gate = "around-to-crash"
+
+[[step]]
+kind = "review"
+item = "day-075/two-pads-beats"
+text = "Warm up: a beat on the snare, a beat on the tom."
+
+[[step]]
+kind = "read"
+text = """
+There are four toms on your pads: the **high tom**, the **mid tom**, the **low tom** and the **floor tom**, from the highest pitch to the lowest. Running round them from high to low is the sound of the classic fill, a run that tumbles down the kit and lands.
+
+Today, single strokes around all four, a beat on each. The right hand leads onto every new tom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "toms-eighths"
+view = "top"
+text = "Eighths first: two hits on each tom, high to low."
+
+[[step]]
+kind = "try"
+exercise = "toms-eighths"
+text = "In Wait mode. Find each tom with your eyes before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "toms-eighths"
+text = "In time, gliding low from tom to tom."
+
+[[step]]
+kind = "read"
+text = """
+Now sixteenths: four hits on each tom, a beat each. The moves come quicker, so keep your fingers close to the pads and your hands loose.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "toms-sixteenths"
+slow = true
+text = "At half speed: high, mid, low, floor, a beat each."
+
+[[step]]
+kind = "timed"
+exercise = "toms-sixteenths"
+text = "In time. Every tom gets its full four hits."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back a few times, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+A run around the toms is usually a **fill**, and a fill ends on the **crash**, on the next beat one. Here it is: a bar of single strokes on the snare, a bar around the toms, the same again, and the crash with the right hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "around-to-crash"
+text = "Snare, toms, snare, toms, crash."
+
+[[step]]
+kind = "timed"
+exercise = "around-to-crash"
+text = "In time, faster as you pass. Land the crash right on the one."
+
+[[step]]
+kind = "perform"
+exercise = "around-to-crash"
+text = "One take, and let the crash ring."
+
+[[exercise]]
+id = "toms-eighths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, tom1 = "xx .. .. .. | xx .. .. ..", tom2 = ".. xx .. .. | .. xx .. ..", tom3 = ".. .. xx .. | .. .. xx ..", floor = ".. .. .. xx | .. .. .. xx", sticking = "RLRL RLRL RLRL RLRL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "toms-sixteenths"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, tom1 = "xxxx .... .... .... | xxxx .... .... ....", tom2 = ".... xxxx .... .... | .... xxxx .... ....", tom3 = ".... .... xxxx .... | .... .... xxxx ....", floor = ".... .... .... xxxx | .... .... .... xxxx", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "around-to-crash"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | .... .... .... .... | xxxx xxxx xxxx xxxx | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | xxxx .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... xxxx .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL R" }
+check = { window = 80 }

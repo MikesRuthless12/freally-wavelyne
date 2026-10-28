@@ -1,0 +1,217 @@
+day = 120
+title = "Checkpoint: linear grooves and four styles"
+minutes = 40
+checkpoint = true
+gate = "cp-final"
+
+[[step]]
+kind = "read"
+text = """
+Checkpoint Day. Since the last one you've learned linear grooves, in eighths and sixteenths, with ghost notes and as a fill, and four grooves from four styles: drum & bass, reggaeton, afrobeats and trap. Today each one comes back for a check, and then a final phrase.
+
+The click steps back today: on beat one for the grooves, and only the count-in for the final phrase. Rest between the parts, and take each one calmly.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-linear"
+reps = 2
+text = "The linear groove in sixteenths, with its ghost notes. One piece at a time."
+
+[[step]]
+kind = "timed"
+exercise = "cp-linear-fill"
+reps = 2
+text = "Three bars of groove and the linear fill, landing on the crash."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out."
+
+[[step]]
+kind = "timed"
+exercise = "cp-two-step"
+reps = 2
+text = "Drum & bass, counted in half, the kick slipping in bar four."
+
+[[step]]
+kind = "timed"
+exercise = "cp-dembow"
+reps = 2
+text = "The dembow: four kicks, the snare catching each half, a fill into the crash."
+
+[[step]]
+kind = "timed"
+exercise = "cp-afrobeats"
+reps = 2
+text = "Afrobeats: the sidestick talking, the kick in three-three-two."
+
+[[step]]
+kind = "break"
+text = "A short rest. Roll your shoulders back a few times."
+
+[[step]]
+kind = "timed"
+exercise = "cp-trap"
+reps = 2
+text = "Trap: sixteenth hats over a slow backbeat."
+
+[[step]]
+kind = "timed"
+exercise = "cp-trap-triplets"
+reps = 2
+text = "And the hats in triplets."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The final phrase is eight bars of linear groove: a crash to start, ghost notes throughout, the tom fill in bar four, a crash on bar five, the fill again in bar eight, and a crash to land on. After the count-in there's no click.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-final"
+text = "Count-in only. Steady and even, one piece at a time."
+
+[[step]]
+kind = "perform"
+exercise = "cp-final"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the checkpoint. A single line round the kit, and four grooves from four styles: that's real range on sixteen pads.
+
+Next comes dynamics: how loud and how soft, inside a groove.
+"""
+
+[[exercise]]
+id = "cp-linear"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x"
+
+[[exercise]]
+id = "cp-linear-fill"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "cp-two-step"
+tempo = 85
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.."
+snare = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "cp-dembow"
+tempo = 92
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... .... .... ...."
+snare = "...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x xxxx | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "cp-afrobeats"
+tempo = 104
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick      = "x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... .... .... ...."
+sidestick = ".... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... xxxx | .... .... .... ...."
+hat       = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | .... .... .... ...."
+crash     = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "cp-trap"
+tempo = 72
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... ..x. .... | x... ...x .... ..x. | x... .... ..x. .... | x... ...x .... ..x."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+
+[[exercise]]
+id = "cp-trap-triplets"
+tempo = 72
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 12
+kick  = "x.. ... ..x ... | x.. ..x ... ... | x.. ... ..x ... | x.. ..x ... ..."
+snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.."
+hat   = "xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx"
+
+[[exercise]]
+id = "cp-final"
+tempo = 84
+meter = [4, 4]
+click = "first"
+fingers = "full"
+ladder = { from = 76, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

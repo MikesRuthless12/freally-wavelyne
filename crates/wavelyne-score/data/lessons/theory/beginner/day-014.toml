@@ -1,0 +1,62 @@
+day = 14
+title = "Review: triads and chord numbers"
+minutes = 25
+review = true
+gate = "d-major-numbers"
+
+[[step]]
+kind = "read"
+text = """
+A review Day. This week you met thirds, triads, major and minor chords, and the first chord numbers: 1, 4, 5 and 6-. Each comes back once today. Then one new key, played from its numbers.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/major-minor-thirds"
+text = "Major third, minor third."
+
+[[step]]
+kind = "review"
+item = "day-010/c-triads-quality"
+text = "The major chords of C, then the minor ones."
+
+[[step]]
+kind = "review"
+item = "day-011/one-four-five-c"
+text = "1 4 5 1 in C."
+
+[[step]]
+kind = "review"
+item = "day-012/one-six-four-five-g"
+text = "1 6- 4 5 in G."
+
+[[step]]
+kind = "review"
+item = "day-013/home-away-melody"
+text = "The tune over 1 4 5 1."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new key."
+
+[[step]]
+kind = "read"
+text = """
+Today's new key is D major. Find the 1 (D), the 4 (G), the 5 (A) and the 6- (B minor). Build each triad from D's scale — remember D major has F♯ and C♯.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-major-numbers"
+text = "In D: 1 4 5 1, then 1 6- 4 5. The A chord holds a C♯; the B minor chord an F♯."
+
+[[step]]
+kind = "timed"
+exercise = "d-major-numbers"
+memory = true
+text = "Sheet hidden: play 1 4 5 1, 1 6- 4 5 in D from the numbers alone, in time."
+
+[[exercise]]
+id = "d-major-numbers"
+tempo = 66
+chords = { key = "D", numbers = "1 4 5 1 1 6- 4 5", hand = "left", pattern = "blocked" }

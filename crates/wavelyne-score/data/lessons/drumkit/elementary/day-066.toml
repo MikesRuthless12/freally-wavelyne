@@ -1,0 +1,91 @@
+day = 66
+title = "The drag"
+minutes = 25
+gate = "drag-eighths"
+
+[[step]]
+kind = "review"
+item = "day-065/four-bar-triplet"
+text = "Warm up: three bars of the shuffle and a bar of triplets round the kit."
+
+[[step]]
+kind = "read"
+text = """
+You know the flam: one soft grace note just before the main stroke. The **drag** has **two**: two very soft, very quick grace notes from one hand, then the main stroke from the other. Said out loud it's "**brrr-UP**": a little rumble, then the note.
+
+Written down, the drag is "**ll R**" when the right hand plays the main stroke (the left plays the two graces) and "**rr L**" when the left does. On the sheet the two graces are small notes tucked just before the main one.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The two graces are a **double stroke** at its smallest: drop the stick from barely above the head and let it bounce once, a quick double with almost no height at all. The main stroke comes from high, an accent.
+
+So once again two heights at once: one hand very low, the other high. Watch the stage: the grace hand hardly lifts and the main hand rises as if for an accent. If your drag sounds like three equal notes, the graces are too loud.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drag-taps"
+view = "front"
+text = "A tap, then a drag, from alternate hands: R, ll R, L, rr L."
+
+[[step]]
+kind = "try"
+exercise = "drag-taps"
+text = "In Wait mode, slowly. Let the grace hand bounce; don't play the two graces separately."
+
+[[step]]
+kind = "timed"
+exercise = "drag-taps"
+text = "With the click. Tap, brrr-UP, tap, brrr-UP."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, let your hands hang, and give them a loose shake."
+
+[[step]]
+kind = "read"
+text = """
+Now the drag among eighth notes, hand to hand: R L R L R L R L, with a drag on two and on four. The left hand plays the "and" of one, then straight away its two graces before beat two, then the "and" of two. It's busy, so keep it low.
+
+Bar two adds a drag on three as well. The accents fall where the drags land: two and four in the first bar, two, three and four in the second.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drag-eighths"
+text = "Two bars of eighths with drags."
+
+[[step]]
+kind = "timed"
+exercise = "drag-eighths"
+text = "A little faster each time you pass. Graces low, main strokes high, the taps in between."
+
+[[step]]
+kind = "perform"
+exercise = "drag-eighths"
+text = "One take, every drag a single sound."
+
+[[step]]
+kind = "read"
+text = """
+That's the drag. Tomorrow you'll use it the way drummers often do: in a fill, dragging into each drum.
+"""
+
+[[exercise]]
+id = "drag-taps"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 64, snare = "x.............gg X............... x.............gg X............... | x.............gg X............... x.............gg X...............", sticking = "RLLRLRRL RLLRLRRL" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "drag-eighths"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+kit = { steps = 64, snare = "x.......x.....gg X.......x....... x.......x.....gg X.......x....... | x.......x.....gg X.......x.....gg X.......x.....gg X.......x.......", sticking = "RLLLRLRLLLRL RLLLRLLLRLLLRL" }
+check = { window = 100, accents = "written" }

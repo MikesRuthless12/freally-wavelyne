@@ -1,0 +1,62 @@
+day = 928
+title = "Scales a third apart"
+minutes = 25
+gate = "c3-928"
+
+[[step]]
+kind = "review"
+item = "day-927/stu-927"
+text = "Warm up: Study in B, bars 1–4."
+
+[[step]]
+kind = "read"
+text = """
+A new way to play scales hands together: a **third apart** — in fact a tenth, a third plus an octave. The left hand starts on C, the right on the E above middle C, and the two hands sing in parallel tenths, one of the sweetest sounds the piano makes.
+
+Each hand keeps its own fingering; the thumbs cross at different moments. Go slowly, listening for the two lines as a pair.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c3-928"
+text = "C major a third apart: listen to the two lines."
+
+[[step]]
+kind = "try"
+exercise = "c3-928"
+text = "Your turn, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "c3-928"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "stu-928"
+text = "Study in B, bars 5–8, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "stu-928"
+text = "In time."
+
+[[exercise]]
+id = "c3-928"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "stu-928"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 66, to = 78, step = 4 }
+right = "G#4 e 1, B4 e 2, D#5 e 3, G#5 e 5, D#5 e 3, B4 e 2, G#4 e 1, B4 e 2 | C#5 e 1, E5 e 2, G#5 e 4, E5 e 2, C#5 e 1, D#5 e 2, E5 e 3, F#5 e 4 | E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2 | D#5 q 2, F#5 q 3, B5 q 5, r q"
+left = "G#2 h, B2 h | C#3 h, E3 h | F#2 h, A#2 h | B2 h., r q"
+check = { window = 70 }

@@ -1,0 +1,61 @@
+day = 11
+title = "Breakdowns, builds and drops"
+minutes = 30
+gate = "breakdown"
+
+[[step]]
+kind = "read"
+text = """
+Club music makes its biggest moments from taking away and giving back. A **breakdown** strips out the drums and bass but keeps something moving: the chords, a counter line. A **build** brings the energy back: the drums return, the notes get faster, and just before the peak everything stops for a beat or two. The **drop** is the full groove coming back, the bass most of all.
+
+Builds often use effects too, such as rising noise and filter sweeps. Today the lift comes from the parts alone: what plays, how busy it is, and silence.
+"""
+
+[[step]]
+kind = "make"
+id = "club"
+tool = "song"
+text = "Load today's example, a house track, and play it once. Which section is the fullest, and which part would you miss most if it went?"
+start = { style = "house", seed = 11, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+The Song view's section kinds are Intro, Verse, Pre-Chorus, Hook, Bridge and Outro, so club sections borrow them. A breakdown is a Bridge named 'Breakdown'. A build is a Pre-Chorus named 'Build'. A drop is a Hook named 'Drop'. Rename a section in its menu; its kind stays the same.
+"""
+
+[[step]]
+kind = "make"
+id = "breakdown"
+tool = "song"
+text = "After the second hook, insert an 8-bar section, make it a Bridge named 'Breakdown', paste the hook's clips in and switch everything off except the Chords and the Counter. Check allows at most two parts in each bridge, and wants more parts in the first hook than the first bridge."
+minutes = 8
+targets = ["parts:bridge:2", "more-parts:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and come back in a minute."
+
+[[step]]
+kind = "make"
+id = "build"
+tool = "song"
+text = "After the breakdown, insert a 4-bar Pre-Chorus named 'Build' with the drums back in, take new takes until its drums get busier, and give it a 2-beat Drop-out at its end. Check looks for a pre-chorus, and every section a multiple of four bars."
+minutes = 6
+targets = ["has:pre-chorus", "fours"]
+
+[[step]]
+kind = "make"
+id = "drop"
+tool = "song"
+text = "After the build, insert a Hook named 'Drop' with every part playing, then play from the breakdown into the drop. Check compares the energy readouts: the first hook above the first bridge."
+targets = ["energy:hook:bridge"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line on the moment the drop arrives: which part's return do you notice first?"
+targets = ["items:1"]

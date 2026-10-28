@@ -1,0 +1,85 @@
+day = 26
+title = "The melody in front, the bass behind"
+minutes = 25
+gate = "melody-on-top"
+
+[[step]]
+kind = "review"
+item = "day-025/echo-song"
+text = "Warm up with yesterday's echo: forte, then piano."
+
+[[step]]
+kind = "read"
+text = """
+When a bass and a melody sound together, the listener should hear the **melody in front**. The bass is the floor under it: there, steady, but quieter.
+
+So the two parts of the right hand play at two loudnesses at once. The thumb plays its basses **piano**, gently, and the fingers play the melody a little stronger, with a full rest stroke. First the thumb practises being soft on its own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "soft-bass"
+view = "side"
+text = "The thumb alone on the basses, gentle and even."
+
+[[step]]
+kind = "timed"
+exercise = "soft-bass"
+text = "Piano: the thumb gentle on every bass, still in time with the click."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar on your lap and let your hands hang loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now a study of our own in two voices. This time the bass moves twice in each bar, on beats one and three, and on each of them the melody plays with it. Between the pinches the melody plays alone.
+
+Listen as you play: does the melody sing out above the bass? If the bass is just as loud, lighten the thumb, not the fingers.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "melody-on-top"
+view = "front"
+text = "Listen once: the melody in front, the bass behind it."
+
+[[step]]
+kind = "try"
+exercise = "melody-on-top"
+text = "Wait mode: read both parts, and play every pinch together."
+
+[[step]]
+kind = "timed"
+exercise = "melody-on-top"
+text = "With the click, a little faster each time you pass: the bass gentle, the melody singing."
+
+[[step]]
+kind = "perform"
+exercise = "melody-on-top"
+text = "One take from start to finish, the melody in front."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 26: two loudnesses at once, the melody in front. Tomorrow a whole piece with a bass, a melody, and both forte and piano.
+"""
+
+[[exercise]]
+id = "soft-bass"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "5:0 q, 5:0 q, 6:0 q, 6:0 q | 5:0 q, 5:0 q, 5:0 h | 4:0 q, 4:0 q, 5:0 q, 5:0 q | 6:0 h, 6:0 h"
+check = { window = 120, soft_loud = "soft" }
+
+[[exercise]]
+id = "melody-on-top"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 68, step = 4 }
+right = "A2+C4 q, E4 q, E2+B3 q, E4 q | A2+C4 q, E4 q, A2+A3 h | D3+D4 q, F4 q, A2+C4 q, E4 q | E2+B3 h, E2+E4 h | A2+C4 q, E4 q, E2+B3 q, D4 q | D3+F4 q, E4 q, D3+D4 q, F4 q | E2+E4 q, D4 q, E2+B3 q, D4 q | A2+A3 w"
+check = { window = 120 }

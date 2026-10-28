@@ -1,0 +1,79 @@
+day = 6
+title = "Intervals by number"
+minutes = 25
+gate = "intervals-up"
+
+[[step]]
+kind = "review"
+item = "day-005/bass-145"
+text = "Warm up: the 1 4 5 1 bassline, left hand."
+
+[[step]]
+kind = "read"
+text = """
+An **interval** is the distance between two notes. Name it by counting letters, and count both ends. C to E is C, D, E: three letters, so a **third**. C to G is C, D, E, F, G: a **fifth**. C up to the next C is eight letters: an **octave**.
+
+The rest follow the same way: C to D is a **second**, C to F a **fourth**, C to A a **sixth**, C to B a **seventh**.
+
+Played one after the other, an interval is *melodic*. Played together, it's *harmonic*. You'll do both.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "intervals-up"
+text = "Each interval from C: the two notes one after the other, then together. Second, third, fourth, fifth, sixth, seventh, octave."
+
+[[step]]
+kind = "try"
+exercise = "intervals-up"
+text = "Your turn. Name each interval in your head before you play it."
+
+[[step]]
+kind = "read"
+text = """
+The same intervals live in every key. In G major, 1 to 5 is G to D — still a fifth. Count the letters and you'll always know.
+
+Producers lean on three of them all the time. The **octave** doubles a bass or a lead to make it fatter. The **fifth** is the bare frame of a chord: a root and its fifth, with nothing between, is the power chord of rock and the low end of many a synth bass. The **third** decides whether a chord is major or minor — more on that over the next few Days.
+"""
+
+[[step]]
+kind = "try"
+exercise = "fifths-and-octaves"
+text = "Left hand: the root and its fifth, then the root and its octave, on 1, 4, 5 and 1 in C. Bare and solid."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "ask"
+exercise = "interval-ear"
+text = "Listen to each pair of notes, then play both back. Before you play, guess: a third, a fifth or an octave?"
+
+[[step]]
+kind = "timed"
+exercise = "intervals-up"
+text = "The intervals in time. Keep the two-note chords even: both keys down at once."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a review Day: half steps, the scale, the degrees and the intervals, all once more.
+"""
+
+[[exercise]]
+id = "intervals-up"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, C4+D4 h 1+2 | C4 q 1, E4 q 3, C4+E4 h 1+3 | C4 q 1, F4 q 4, C4+F4 h 1+4 | C4 q 1, G4 q 5, C4+G4 h 1+5 | C4 q 1, A4 q 5, C4+A4 h 1+5 | C4 q 1, B4 q 5, C4+B4 h 1+5 | C4 q 1, C5 q 5, C4+C5 h 1+5"
+
+[[exercise]]
+id = "fifths-and-octaves"
+tempo = 66
+meter = [4, 4]
+left = "C3+G3 h 5+1, C3+C4 h 5+1 | F2+C3 h 5+1, F2+F3 h 5+1 | G2+D3 h 5+1, G2+G3 h 5+1 | C3+G3 w 5+1"
+
+[[exercise]]
+id = "interval-ear"
+tempo = 72
+ear = { kind = "interval", intervals = ["M3", "P5", "P8"], direction = "up", seed = 6, count = 6 }

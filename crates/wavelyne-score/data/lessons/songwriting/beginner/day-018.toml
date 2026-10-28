@@ -1,0 +1,58 @@
+day = 18
+title = "The hook's figure"
+minutes = 30
+gate = "figure"
+
+[[step]]
+kind = "make"
+id = "tap-along"
+tool = "song"
+text = "Play song 2's Hook three times and tap its rhythm on one key along with it — without recording. Notice which bars you could tap without listening."
+minutes = 2
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+What makes a chorus catch? Two things you can measure help a lot.
+
+The first is a **figure**: a rhythm that repeats. If half or more of the chorus's bars share a rhythm with another of its bars, the ear learns it on the first hearing and expects it on the second.
+
+The second is **lift**: the chorus reaching at least as high as anything else in the song. When the song's highest note is in the chorus, the chorus is the summit.
+
+The grade's **hook strength** check asks for both. Today Check also asks that the song's highest melody note sits in a Hook.
+"""
+
+[[step]]
+kind = "make"
+id = "figure"
+tool = "lyrics"
+text = "Make the Hook's phrases share rhythms — phrases one and three alike, two and four alike — with new words on the repeated figure if you want them. Then put the song's highest note in the Hook."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:hookStrength", "peak:hook", "title:hook"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch your hands and wrists."
+
+[[step]]
+kind = "read"
+text = """
+Repetition can tip into sameness. One way to keep a repeated figure fresh: keep its rhythm and change just the last note or two the final time round. The listener gets the comfort of the figure and a small surprise at the end.
+"""
+
+[[step]]
+kind = "make"
+id = "figure-2"
+tool = "lyrics"
+text = "Change the last two notes of the Hook's final phrase so the chorus ends on the home note, keeping its rhythm."
+targets = ["ends-home:hook", "grade:hookStrength"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – hook'. One line: which bars share a figure, and where the peak falls."
+targets = ["items:1"]

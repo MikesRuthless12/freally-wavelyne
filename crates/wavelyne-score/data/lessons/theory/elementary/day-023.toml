@@ -1,0 +1,75 @@
+day = 23
+title = "The 7°: the diminished chord"
+minutes = 25
+gate = "seven-dim-resolve"
+
+[[step]]
+kind = "review"
+item = "day-022/two-minus-five"
+text = "Warm up: 1 2- 5 1, 6- 2- 5 1."
+
+[[step]]
+kind = "read"
+text = """
+The triad on 7 is B–D–F in C. It's built from two minor thirds, so its outer notes are only six half steps apart: the restless **diminished fifth** (the tritone) you heard on Day 8. A triad like that is **diminished**, and a chart writes it **7°**, with a small circle.
+
+It acts like a 5 chord with its root left off: B, D and F are all in G7. So it pulls home just as hard. B rises to C; F falls to E.
+"""
+
+[[step]]
+kind = "try"
+exercise = "seven-dim-resolve"
+text = "Right hand: 7° to 1, then 5 to 1, then 7° to 1 again. Feel the B rise and the F fall."
+
+[[step]]
+kind = "timed"
+exercise = "seven-dim-resolve"
+text = "In time. Let the 7° sound tense, then let it go."
+
+[[step]]
+kind = "read"
+text = """
+Now all seven chords of a major key, in order: **1 2- 3- 4 5 6- 7°**. Major, minor, minor, major, major, minor, diminished. It's the same in every major key. Today in F, where the 7° is E–G–B♭.
+"""
+
+[[step]]
+kind = "try"
+exercise = "seven-chords-f-lh"
+text = "Left hand, F major: 1, 2-, 3-, 4, 5, 6-, 7° and 1 again. Name each one as you play it."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms wide."
+
+[[step]]
+kind = "ask"
+exercise = "dim-ear"
+text = "Major, minor or diminished? Each question plays a root and its chord: play both back."
+
+[[step]]
+kind = "timed"
+exercise = "seven-chords-f-lh"
+text = "The seven chords of F in time, fingers 5, 3 and 1 on every one."
+
+[[step]]
+kind = "read"
+text = """
+In pop the 7° turns up less than the others; the 5 usually does its job. In film music, R&B and jazz you'll hear it more — as a passing chord, and as the top of a seventh chord you'll meet next week.
+"""
+
+[[exercise]]
+id = "seven-dim-resolve"
+tempo = 63
+meter = [4, 4]
+right = "B3+D4+F4 h 1+2+4, C4+E4+G4 h 1+3+5 | B3+D4+G4 h 1+2+5, C4+E4+G4 h 1+3+5 | B3+D4+F4 h 1+2+4, C4+E4+G4 h 1+3+5 | C4+E4+G4 w 1+3+5"
+
+[[exercise]]
+id = "seven-chords-f-lh"
+tempo = 60
+meter = [4, 4]
+left = "F2+A2+C3 h 5+3+1, G2+Bb2+D3 h 5+3+1 | A2+C3+E3 h 5+3+1, Bb2+D3+F3 h 5+3+1 | C3+E3+G3 h 5+3+1, D3+F3+A3 h 5+3+1 | E3+G3+Bb3 h 5+3+1, F3+A3+C4 h 5+3+1"
+
+[[exercise]]
+id = "dim-ear"
+tempo = 72
+ear = { kind = "chord", qualities = ["major", "minor", "diminished"], seed = 23, count = 6 }

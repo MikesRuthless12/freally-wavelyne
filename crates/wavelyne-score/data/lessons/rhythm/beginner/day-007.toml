@@ -1,0 +1,64 @@
+day = 7
+title = "Review: the first week"
+minutes = 20
+review = true
+gate = "week-one-piece"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day. Coming back to what you learned a few days ago, after a little time away, is what makes it stick. Today: the week's rhythms, then a short performance that uses all of them.
+"""
+
+[[step]]
+kind = "review"
+item = "day-002/halves-and-quarters"
+text = "Quarters and halves."
+
+[[step]]
+kind = "review"
+item = "day-003/three-lengths"
+text = "Three lengths, with the whole note held all four beats."
+
+[[step]]
+kind = "review"
+item = "day-004/quarter-rests"
+text = "Quarter rests on every beat of the bar."
+
+[[step]]
+kind = "review"
+item = "day-005/half-rests"
+text = "Half rests and a whole bar of silence."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand, stretch, and sit back down ready."
+
+[[step]]
+kind = "review"
+item = "day-006/echo-two-bars"
+text = "Call and response: listen, then answer from memory."
+
+[[step]]
+kind = "read"
+text = """
+In a performance you keep going, whatever happens. If a note comes in early or late, don't stop and fix it. Keep counting, and land the next note on its beat. Listeners notice a stopped beat far more than one misplaced note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-one-piece"
+text = "Eight bars using everything from this week. Count along once with the stage."
+
+[[step]]
+kind = "perform"
+exercise = "week-one-piece"
+text = "Your first rhythm performance: start to finish, counting out loud, without stopping."
+
+[[exercise]]
+id = "week-one-piece"
+tempo = 76
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q h | q rq q q | h h | w | q q q rq | h rh | rq q h | w" }
+check = { window = 120, held = 0.8 }

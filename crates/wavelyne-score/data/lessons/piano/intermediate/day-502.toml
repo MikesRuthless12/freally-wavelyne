@@ -1,0 +1,54 @@
+day = 502
+title = "Pachelbel's Canon with both hands"
+minutes = 25
+gate = "pc"
+
+[[step]]
+kind = "review"
+item = "day-501/chr-two-ht"
+text = "Warm up: the chromatic scale, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Both hands, with the damper pedal changing on every chord: as each new chord sounds, let the pedal up and press it down again just after. That gives the left hand's chords a smooth, joined sound.
+
+The tune must sing above the ground bass. Keep the left hand soft and even, like a calm heartbeat, and let the right hand carry the music.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pc"
+text = "Both hands, slowly, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "pc"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "pc-502"
+text = "As a performance: the tune singing, the chords soft, the pedal clean."
+
+[[exercise]]
+id = "pc"
+tempo = 52
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "both"
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "pc-502"
+tempo = 60
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "both"
+rit = 1
+check = { window = 60, balance = 10, pedal = "legato" }

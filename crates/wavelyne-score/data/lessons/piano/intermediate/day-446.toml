@@ -1,0 +1,69 @@
+day = 446
+title = "Rain on the Roof"
+minutes = 25
+gate = "rr-lh"
+
+[[step]]
+kind = "review"
+item = "day-445/bb-two-ht-e"
+text = "Warm up: B♭ major in eighths, hands together."
+
+[[step]]
+kind = "review"
+item = "day-439/lh-alberti-s"
+text = "The Alberti bass in sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+**Rain on the Roof** is a study for the left hand. It patters in sixteenths — the double-speed Alberti bass you practised last week — while the right hand sings a slow tune in A minor above it.
+
+The tune must float over the rain. Play the left hand lighter than the right, its notes even but never loud: the thumb's repeated note especially soft.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rr"
+text = "Listen: a slow tune above, quick light rain below."
+
+[[step]]
+kind = "try"
+exercise = "rr-lh"
+text = "The left hand alone, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "rr-lh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "rr-rh"
+text = "The right hand's tune alone: legato, singing, each long note held."
+
+[[exercise]]
+id = "rr"
+tempo = 60
+meter = [4, 4]
+right = "E5 h 5, C5 q 3, A4 q 1 | D5 h 4, A4 h 1 | B4 q 2, C5 q 3, D5 q 4, B4 q 2 | C5 h 3, A4 h 1 | C5 h 3, A4 q 1, C5 q 3 | D5 q 4, E5 q 5, D5 q 4, C5 q 3 | B4 h 2, G#4 h 1 | A4 w 2"
+left = "A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h 5 | A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h. 5"
+check = { window = 70, balance = 10 }
+
+[[exercise]]
+id = "rr-lh"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 48, to = 64, step = 4 }
+left = "A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h 5 | A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1, A2 s 5, F3 s 1, C3 s 3, F3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, D3 s 2, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h. 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "rr-rh"
+tempo = 60
+meter = [4, 4]
+right = "E5 h 5, C5 q 3, A4 q 1 | D5 h 4, A4 h 1 | B4 q 2, C5 q 3, D5 q 4, B4 q 2 | C5 h 3, A4 h 1 | C5 h 3, A4 q 1, C5 q 3 | D5 q 4, E5 q 5, D5 q 4, C5 q 3 | B4 h 2, G#4 h 1 | A4 w 2"
+check = { window = 80, touch = "legato", held = 0.85 }

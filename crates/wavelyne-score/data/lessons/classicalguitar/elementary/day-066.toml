@@ -1,0 +1,86 @@
+day = 66
+title = "Minuet in G with a thumb bass"
+minutes = 25
+gate = "minuet-bass"
+
+[[step]]
+kind = "review"
+item = "day-065/minuet"
+text = "Warm up: the whole Minuet melody."
+
+[[step]]
+kind = "read"
+text = """
+Today the Minuet gets its bass: one note on the first beat of every bar. The thumb's part walks: G, B, C, B, A, G, then A and D at the end of the first half, the same again in the second, ending on G.
+
+First the thumb alone. Every bass is a dotted half, held for the whole bar. Some are open strings, A and D; the others are fretted: G at the third fret of the sixth string, B at the second fret and C at the third of the fifth.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minuet-basses"
+view = "front"
+text = "The thumb's walking bass, a note to every bar."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-basses"
+text = "With the click: each bass on the first beat, held for the bar."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, open and close your left hand slowly, and shake it out."
+
+[[step]]
+kind = "read"
+text = """
+Now together. On every first beat the bass sounds with the melody's quarter note, a pinch, and the run or the quarters follow above it. The left hand now holds a bass and plays a melody at once: put the bass finger down first, and keep it there while the melody moves, as long as the melody lets it.
+
+Go slowly in Wait mode until both parts feel sure. The dance can wait.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minuet-bass"
+view = "front"
+text = "Listen once: the Minuet in two voices."
+
+[[step]]
+kind = "try"
+exercise = "minuet-bass"
+text = "Wait mode: the bass finger first, then the melody."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-bass"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minuet-bass"
+text = "One take from start to finish: light melody, gentle walking bass."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 66: the Minuet in two voices. Tomorrow a round with the stage: the same tune, started at two different times.
+"""
+
+[[exercise]]
+id = "minuet-basses"
+tempo = 76
+meter = [3, 4]
+click = "all"
+key = "G"
+right = "G2 h. | B2 h. | C3 h. | B2 h. | A2 h. | G2 h. | A2 h. | D3 h. | G2 h. | B2 h. | C3 h. | B2 h. | A2 h. | G2 h. | D3 h. | G2 h."
+check = { window = 100 }
+
+[[exercise]]
+id = "minuet-bass"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "G"
+ladder = { from = 60, to = 80, step = 4 }
+right = "G2+D4 q, G3 e, A3 e, B3 e, C4 e | B2+D4 q, G3 q, G3 q | C3+E4 q, C4 e, D4 e, E4 e, F#4 e | B2+G4 q, G3 q, G3 q | A2+C4 q, D4 e, C4 e, B3 e, A3 e | G2+B3 q, C4 e, B3 e, A3 e, G3 e | A2+F#3 q, G3 e, A3 e, B3 e, G3 e | D3+A3 h. | G2+D4 q, G3 e, A3 e, B3 e, C4 e | B2+D4 q, G3 q, G3 q | C3+E4 q, C4 e, D4 e, E4 e, F#4 e | B2+G4 q, G3 q, G3 q | A2+C4 q, D4 e, C4 e, B3 e, A3 e | G2+B3 q, C4 e, B3 e, A3 e, G3 e | D3+A3 q, B3 e, A3 e, G3 e, F#3 e | G2+G3 h."
+check = { window = 100 }

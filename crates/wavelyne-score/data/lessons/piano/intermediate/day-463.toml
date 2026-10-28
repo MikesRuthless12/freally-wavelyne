@@ -1,0 +1,66 @@
+day = 463
+title = "A major over two octaves"
+minutes = 25
+gate = "a-two-ht-q"
+
+[[step]]
+kind = "review"
+item = "day-461/arp-c-ht"
+text = "Warm up: the C arpeggio, both hands."
+
+[[step]]
+kind = "review"
+item = "day-226/a-scale-rh"
+text = "A major over one octave, right hand, as you first learned it."
+
+[[step]]
+kind = "read"
+text = """
+**A major** has three sharps: F♯, C♯ and G♯. Its fingering is the familiar pattern — right 1 2 3, 1 2 3 4; left 5 4 3 2 1, 3 2 1. The landmarks: the right hand's 4 on G♯, the left hand's 4 on B.
+
+Over two octaves the right hand starts on the A below middle C and the left hand an octave lower, so both hands begin lower than usual. Sit centred and let the left arm reach comfortably.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-two-rh"
+text = "Right hand, two octaves."
+
+[[step]]
+kind = "try"
+exercise = "a-two-lh"
+text = "Left hand, two octaves."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "a-two-ht-q"
+view = "top"
+text = "Both hands, three sharps each: watch for the 4s."
+
+[[step]]
+kind = "timed"
+exercise = "a-two-ht-q"
+text = "Hands together in quarter notes, up the ladder."
+
+[[exercise]]
+id = "a-two-rh"
+tempo = 60
+scale = { key = "A", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "a-two-lh"
+tempo = 60
+scale = { key = "A", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "a-two-ht-q"
+tempo = 60
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "q" }
+ladder = { from = 56, to = 72, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

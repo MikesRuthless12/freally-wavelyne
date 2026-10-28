@@ -1,0 +1,45 @@
+day = 140
+title = "Review: two moments and a Hook"
+minutes = 30
+review = true
+gate = "tense-pass"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Lyric fifteen has two moments, years apart, and a Hook that holds across both. Before the third moment arrives, check that the first two stand in their own times.
+
+A slip of tense inside a Verse sounds like a mistake; a change of tense between Verses sounds like the years passing. Today you read every verb.
+"""
+
+[[step]]
+kind = "make"
+id = "verb-times"
+tool = "notebook"
+minutes = 6
+text = "Every verb in Lyric fifteen so far, one to a line, with its time beside it: past, present or future."
+targets = ["timer", "items:8"]
+
+[[step]]
+kind = "make"
+id = "tense-pass"
+tool = "lyrics"
+minutes = 12
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and fix any verb that slips out of its Verse's time. Check the Hook stays in the present throughout."
+targets = ["pov:verse:first", "title:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Look at something outside that will look different in ten years."
+
+[[step]]
+kind = "read"
+text = "Play the two Verses and the Hook. Can you hear the years between the Verses? If the jump sounds like a day, the signpost at the top of verse 2 needs to say more."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Two moments*. One line: how many years sit between your Verses, and the words that tell us."
+targets = ["words:12"]

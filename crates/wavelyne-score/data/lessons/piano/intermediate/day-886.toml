@@ -1,0 +1,90 @@
+day = 886
+title = "The hardest bars"
+minutes = 25
+gate = "gig-x-886"
+
+[[step]]
+kind = "review"
+item = "day-885/blu-885b"
+text = "Warm up: the blues from memory."
+
+[[step]]
+kind = "read"
+text = """
+Today, only the hardest bars: the Gigue's leaps in bars 13 to 15, Lantern Song's last phrase, and the blues' run in bars 9 to 11. Rotate between them — a few tries at one, then the next, then the next — rather than drilling one for ten minutes.
+
+Switching feels less smooth than repeating. That is the point: each time you come back, you have to find it again, and that is what makes it stay.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gig-x-886"
+text = "The Gigue, bars 13–15."
+
+[[step]]
+kind = "try"
+exercise = "lan-x-886"
+text = "Lantern Song, bars 13–15."
+
+[[step]]
+kind = "try"
+exercise = "blu-x-886"
+text = "The blues, bars 9–11."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gig-x-886"
+text = "The Gigue's bars again, in time."
+
+[[step]]
+kind = "timed"
+exercise = "lan-x-886"
+text = "Lantern Song's, in time."
+
+[[step]]
+kind = "timed"
+exercise = "blu-x-886"
+text = "The blues', in time."
+
+[[step]]
+kind = "perform"
+exercise = "rd-886"
+text = "Sight-reading in D, in six-eight."
+
+[[exercise]]
+id = "gig-x-886"
+tempo = 108
+meter = [6, 8]
+ladder = { from = 100, to = 116, step = 8 }
+right = "D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1"
+left = "D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q."
+check = { window = 60 }
+
+[[exercise]]
+id = "lan-x-886"
+tempo = 60
+meter = [4, 4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, Bb5 e 5 | Eb5+C6 h 1+5, Eb5+Cb6 h 1+5 | G5 q. 3, Bb5 e 5, F5 q. 2, D5 e 1"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | Bb2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2"
+check = { window = 60, pedal = "legato", top = 10 }
+
+[[exercise]]
+id = "blu-x-886"
+tempo = 104
+meter = [4, 4]
+ladder = { from = 100, to = 112, step = 4 }
+swing = true
+right = "r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1"
+left = "C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1"
+check = { window = 60 }
+
+[[exercise]]
+id = "rd-886"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8861 }
+check = { window = 80 }

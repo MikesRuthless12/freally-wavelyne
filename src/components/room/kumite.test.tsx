@@ -76,7 +76,10 @@ function seat(index: number, holder: string, from: number, to: number): Seat {
 
 /** ⚠ The battle arriving the way it arrives in the product: in the view. */
 function battle(host: string, seats: Seat[]): void {
-  const view = { ppq: 960, timeSigMap: [] } as unknown as ArrangementView;
+  // ⚠ `tracks` because every real view has them: a battle's answer fetches the
+  // clip window over them (`projectChanged`), and a view without the field is a
+  // shape no backend sends.
+  const view = { ppq: 960, timeSigMap: [], tracks: [] } as unknown as ArrangementView;
   act(() => {
     useArrangement.setState({ view: { ...view, battle: { host, seats } } });
   });

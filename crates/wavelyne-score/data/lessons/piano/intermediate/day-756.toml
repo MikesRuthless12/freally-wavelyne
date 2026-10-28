@@ -1,0 +1,47 @@
+day = 756
+title = "Review: lyrical playing"
+minutes = 25
+review = true
+gate = "harb756"
+
+[[step]]
+kind = "read"
+text = "Review Day: two weeks of singing lines. Greensleeves, the ornaments, the sarabande's first half — and Moorings at Dusk as a full performance, with its breath and its slowing."
+
+[[step]]
+kind = "review"
+item = "day-751/green751"
+text = "Greensleeves, the whole tune."
+
+[[step]]
+kind = "review"
+item = "day-753/orn753-mordent"
+text = "Mordents in G minor."
+
+[[step]]
+kind = "review"
+item = "day-755/sara755-a"
+text = "The sarabande's first half, plain."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "harb756"
+text = "Moorings at Dusk: a breath after bar 8, a gentle slowing at the end."
+
+[[step]]
+kind = "read"
+text = "Think back over the take. Did the tune float above the chords? Was every pedal change clean? Did the ending fade or stop? One of those is the thing to listen for next time."
+
+[[exercise]]
+id = "harb756"
+tempo = 72
+meter = [3, 4]
+breathe = [8]
+rit = 2
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 55, balance = 10, pedal = "legato" }
