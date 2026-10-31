@@ -41,6 +41,13 @@ wavelyne-explorer.workspace = true
 # can be tested without a window.
 freally-extract.workspace = true
 
+# ⛔ **Freally Handscore's core, behind the score bridge** — Phase M2
+# (TASK-351, TASK-362, TASK-364): the model the page's `arrangement_get`
+# speaks, the intake that splits a file into parts, and the hit-readiness
+# grade. ⚠ No generation came with it (M1, TASK-315), so linking it here links
+# none.
+wavelyne-score.workspace = true
+
 # ⚠ The project model, the operation log, undo and the `.wavelyne` container.
 # `session` is what a producer's *Save*, *Undo* and *Open recent* actually
 # reach, and it lives here rather than in `src-tauri` for the same reason

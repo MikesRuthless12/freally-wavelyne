@@ -45,6 +45,7 @@ import {
 
 import { FloatingPrompter } from '../lyrics/PrompterView';
 import { TransportBar } from '../transport/TransportBar';
+import { FloatingGrade } from '../../score/components/Grade/GradePanel';
 
 import { Region } from './Region';
 import { contentFor } from './regionContent';
@@ -266,6 +267,13 @@ export function AppFrame() {
           `FloatingPrompter` reads the flag itself so this frame does not
           re-render its whole layout when a singer raises the words. */}
       <FloatingPrompter />
+
+      {/* ⛔ **The hit-readiness grade's mount point** — TASK-364. A layer
+          beside the floating prompter's, for its reasons: it reads the
+          arrangement, so it sits over it rather than taking a column from it,
+          and it reads its own flag so opening it re-renders nothing here. It
+          draws nothing until View ▸ *Hit-readiness grade* is chosen. */}
+      <FloatingGrade />
     </main>
   );
 }

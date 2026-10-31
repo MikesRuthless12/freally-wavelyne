@@ -17,7 +17,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DROP_DROPPED, DROP_NONE, DROP_OVER, type MeterSnapshot } from '../lib/meterBridge';
 
-import { absorb, dragNow, resetDropForTest, takeDrop, watchDrops, windowLabel } from './drop';
+import i18n from '../i18n';
+
+import {
+  absorb,
+  dismissLanded,
+  dragNow,
+  fetchLanded,
+  landedLines,
+  resetDropForTest,
+  takeDrop,
+  useDropLanded,
+  watchDrops,
+  windowLabel,
+  type DropLanded,
+} from './drop';
 
 import { idleSignals } from '../test/snapshot';
 
@@ -181,5 +195,96 @@ describe('the drag courier', () => {
     // drag look like somebody else's.
     expect(windowLabel(undefined)).toBe('main');
     expect(windowLabel('arrangement')).toBe('panel-arrangement');
+  });
+});
+
+describe('what a drop says it landed — TASK-361C, TASK-361D', () => {
+  // ⚠ **Through the real catalogue**, so a key that is missing renders as the
+  // key and fails here rather than on a producer's screen.
+  const en = i18n.getFixedT('en');
+
+  const song: DropLanded = {
+    tracks: 3,
+    sections: 4,
+    defaultSound: ['FMM Drums'],
+    signatureSound: ['FMM Chords', 'FMM Counter'],
+  };
+
+  it('⛔ a song says how many tracks and sections landed', () => {
+    expect(landedLines(song, en)[0]).toBe('Dropped — tracks: 3, sections: 4');
+  });
+
+  it('⛔⛔ names every part that did not keep its sound', () => {
+    // ▶ A part on the wrong instrument is one the producer HEARS wrong, so it
+    // is named rather than counted — five tracks are not audited by ear.
+    expect(landedLines(song, en)).toEqual([
+      'Dropped — tracks: 3, sections: 4',
+      "On the instrument's own factory sound, not MIDI Master's exact preset: FMM Chords and FMM Counter",
+      'On the default sound (no preset Wavelyne has): FMM Drums',
+    ]);
+  });
+
+  it('⚠ a drop of one loop says nothing — that is noise, not news', () => {
+    expect(
+      landedLines({ tracks: 1, sections: 0, defaultSound: [], signatureSound: [] }, en),
+    ).toEqual([]);
+  });
+
+  it('⚠ a part that fell back is named even when nothing else is worth saying', () => {
+    expect(
+      landedLines({ tracks: 1, sections: 0, defaultSound: ['Line'], signatureSound: [] }, en),
+    ).toEqual(['On the default sound (no preset Wavelyne has): Line']);
+  });
+
+  it('⚠ in the producer’s own language, list and all', () => {
+    const lines = landedLines(song, i18n.getFixedT('de'), 'de');
+    expect(lines[0]).toBe('Abgelegt — Spuren: 3, Abschnitte: 4');
+    expect(lines[1]).toContain('FMM Chords und FMM Counter');
+  });
+});
+
+describe('what a drop landed, handed over by the seam — TASK-361C', () => {
+  const song: DropLanded = {
+    tracks: 3,
+    sections: 4,
+    defaultSound: [],
+    signatureSound: ['FMM Bass'],
+  };
+
+  beforeEach(() => {
+    vi.mocked(callBackendResult).mockReset();
+    dismissLanded();
+  });
+
+  it('⛔ asks `drop_landed` and keeps what Rust handed over', async () => {
+    vi.mocked(callBackendResult).mockResolvedValue({ value: song });
+    await fetchLanded();
+    expect(callBackendResult).toHaveBeenCalledWith('drop_landed');
+    expect(useDropLanded.getState().landed).toEqual(song);
+  });
+
+  it('⛔ a drop that landed nothing to tell of clears the last one', async () => {
+    // ▶ `drop_landed` TAKES what it holds, so a second drop that made one loop
+    // answers `null` — and the old song's tracks must not stay announced.
+    vi.mocked(callBackendResult).mockResolvedValue({ value: song });
+    await fetchLanded();
+    vi.mocked(callBackendResult).mockResolvedValue({ value: null });
+    await fetchLanded();
+    expect(useDropLanded.getState().landed).toBeNull();
+  });
+
+  it('⚠ a seam that refused the ask clears it rather than keeping a stale one', async () => {
+    vi.mocked(callBackendResult).mockResolvedValue({ value: song });
+    await fetchLanded();
+    vi.mocked(callBackendResult).mockResolvedValue({ error: 'gone' });
+    await fetchLanded();
+    expect(useDropLanded.getState().landed).toBeNull();
+  });
+
+  it('⚠ dismissing it forgets it', async () => {
+    vi.mocked(callBackendResult).mockResolvedValue({ value: song });
+    await fetchLanded();
+    dismissLanded();
+    expect(useDropLanded.getState().landed).toBeNull();
   });
 });

@@ -30,17 +30,27 @@ import { fileFraction, overallFraction, useExportOptions } from '../../state/exp
 
 import { percentOf } from './layout';
 import { ProgressBar } from './ProgressBar';
+import { StatusBar } from './StatusBar';
 
 export function ExportBar() {
   const { t } = useTranslation();
   const bouncing = useExportOptions((state) => state.bouncing);
+  const starting = useExportOptions((state) => state.starting);
 
-  if (bouncing === null) return null;
+  if (bouncing === null) {
+    // ⛔⛔ **TASK-368B — the seconds before file 1.** An export starts every
+    // hosted plugin in a sandbox of its own first — a process each, its state
+    // handed over, activated — and the page showed nothing while it did, which
+    // reads as an export that never began. ⚠ No bar: nothing is being written
+    // yet, and an empty bar would say a file was.
+    if (!starting) return null;
+    return <StatusBar testId="export-starting">{t('export.startingPlugins')}</StatusBar>;
+  }
 
   const file = percentOf(fileFraction(bouncing));
 
   return (
-    <p className="wavelyne-convert" role="status" data-testid="export-progress">
+    <StatusBar testId="export-progress">
       {/* ⛔ **"File 7 of 24" — the number TASK-097A names.** */}
       <span className="wavelyne-convert-what" data-testid="export-which">
         {t('export.writing', { file: bouncing.file, files: bouncing.files })}
@@ -57,6 +67,6 @@ export function ExportBar() {
       <span className="wavelyne-convert-note" data-testid="export-file-percent">
         {t('export.thisFile', { percent: file })}
       </span>
-    </p>
+    </StatusBar>
   );
 }

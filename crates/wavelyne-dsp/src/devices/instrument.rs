@@ -121,6 +121,10 @@ struct Authored {
     drive: f32,
     /// The bowed engine's own vibrato width, in cents.
     vibrato: f32,
+    /// A wavetable patch's own LFO 1 → pitch route (the library's
+    /// `vibrato()`): whether it was on, and how deep.
+    lfo_pitch_on: bool,
+    lfo_pitch: f32,
 }
 
 /// `Crucible`'s control indices, in panel order.
@@ -245,6 +249,10 @@ impl Crucible {
         // ⛔ **Captured the moment the engine changes**, before any macro has
         // been written into it.
         let patch = &self.engine.patch;
+        let lfo_pitch = patch
+            .mod_matrix
+            .iter()
+            .find(|route| route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch);
         self.authored = Authored {
             reverb_on: patch.fx.reverb.enabled,
             reverb_mix: patch.fx.reverb.mix,
@@ -252,6 +260,8 @@ impl Crucible {
             delay_mix: patch.fx.delay.mix,
             drive: patch.fx.drive,
             vibrato: patch.model.bowed.vibrato_depth,
+            lfo_pitch_on: lfo_pitch.is_some_and(|route| route.enabled),
+            lfo_pitch: lfo_pitch.map_or(0.0, |route| route.amount),
         };
     }
 
@@ -326,19 +336,36 @@ impl Crucible {
         // used to be pushed from this function, which runs in `process`: a
         // `Vec` growing on the audio thread the first block after the knob
         // moved. `route_pitch` adds it where the knob moves, off the thread.
+        //
+        // ⛔⛔ **And it adds to the patch's own route, like the rest of the
+        // row** — TASK-361J (owner, 2026-10-30: *"Fix it now"*). Writing
+        // `enabled = pitch > 0` switched off the vibrato every wavetable
+        // preset built with the library's `vibrato()` ships with, so they
+        // played flat here and alive in MIDI Master. At zero the route is
+        // exactly as authored.
         if engine == EngineKind::Wavetable {
             const MAX_LFO_DEPTH: f64 = 0.35;
             #[allow(clippy::cast_possible_truncation)]
             let amount = (pitch * MAX_LFO_DEPTH) as f32;
-            // ⚠ No route is nothing to move: `route_pitch` has not been asked
-            // for one, because the knob is at zero.
+            let own = if authored.lfo_pitch_on {
+                authored.lfo_pitch
+            } else {
+                0.0
+            };
+            // ⚠ No route is nothing to move: the patch shipped none, and
+            // `route_pitch` has not been asked for one, because the knob is at
+            // zero.
             if let Some(route) = patch
                 .mod_matrix
                 .iter_mut()
                 .find(|route| route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch)
             {
-                route.amount = amount;
-                route.enabled = pitch > 0.0;
+                route.enabled = authored.lfo_pitch_on || pitch > 0.0;
+                route.amount = if pitch > 0.0 {
+                    own + amount
+                } else {
+                    authored.lfo_pitch
+                };
             }
         }
     }

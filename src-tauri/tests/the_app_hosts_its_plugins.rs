@@ -51,6 +51,9 @@
 #[cfg(all(unix, not(target_os = "macos")))]
 use webkit2gtk as _;
 
+// ⚠ Linked on every platform (TASK-367).
+use freally_drag as _;
+
 use std::fs;
 
 // ⛔ Every dependency this test crate links, acknowledged in one place — see
@@ -642,9 +645,12 @@ fn the_rack_and_a_load_do_not_clone_the_roster() {
             !text.contains("scan.index()"),
             "`{name}` clones the whole roster to resolve hosted plugins"
         );
+        // ⚠ `resolvable()` since TASK-361A / TASK-368B: the scan plus the three
+        // bundled plugins Wavelyne's installer put down, and still never the
+        // roster, so a bundled plugin added on a fresh profile resolves.
         assert!(
-            text.contains("scan.scanned()"),
-            "`{name}` no longer reads the scan"
+            text.contains("scan.resolvable()"),
+            "`{name}` no longer reads the scan and the bundled plugins"
         );
     }
 }

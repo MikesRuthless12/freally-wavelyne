@@ -30,6 +30,7 @@ import './state/language';
 import { setCountIn } from './state/transport';
 import { watchDrops } from './state/drop';
 import { connectWindows } from './state/windows';
+import { mountScore } from './score/mount';
 
 const container = document.getElementById('root');
 if (container === null) {
@@ -117,6 +118,15 @@ void loadPreferences().then(async () => {
   // takes the region because the arrangement is detachable and one snapshot
   // serves every window — see `state/drop.ts`.
   watchDrops(region);
+
+  // ⛔⛔ **HANDSCORE'S STORES, STARTED ONCE, IN THE APPLICATION WINDOW** —
+  // TASK-352, TASK-364. The score page's feeds (`score/mount.ts`): the build's
+  // facts, the transport from the meter snapshot every window already reads,
+  // the song, and the hit-readiness grade while its panel is open. ⚠ Only the
+  // application window: no detached region draws a score view, and a second
+  // feed would ask the bridge twice for every change. They run for the
+  // window's life, so nothing stops them.
+  if (region === undefined) mountScore();
 
   root.render(
     <StrictMode>

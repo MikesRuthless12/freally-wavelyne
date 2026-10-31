@@ -1,7 +1,7 @@
 {
   "$comment": [
     "TASK-319A (owner, 2026-10-28: \"i want every closeout to add the features that were added to coverage.json so that way when we get to v2.0.0 and v3.0.0 it will have them all as features to be tested\").",
-    "Every feature Freally Wavelyne has, Phase 0 through M1, one entry each: id <area>.<feature>, its name, specs (the app-leg spec files that drive it, tagged @<id>) and tasks (the roadmap tasks that built it).",
+    "Every feature Freally Wavelyne has, Phase 0 through M2, one entry each: id <area>.<feature>, its name, specs (the app-leg spec files that drive it, tagged @<id>) and tasks (the roadmap tasks that built it).",
     "specs stays empty until Phase MR builds the app leg (TASK-320 to TASK-334A); that is when scripts/check-app-coverage.mjs adds the rule that every feature has its spec. Until then it holds the shape: ids unique and well-formed, every entry named and with a task.",
     "Every closeout adds its phase’s features here (THE DEFINITION OF DONE step 5a), before v1.0.0 and after it."
   ],
@@ -170,9 +170,9 @@
     },
     {
       "id": "clips.convert-to-midi",
-      "name": "A right-clicked audio clip becomes its notes, heard through the shared extractor",
+      "name": "A right-clicked audio clip becomes its notes, heard through the shared extractor, where they sound even after a lead-in",
       "specs": [],
-      "tasks": ["TASK-099A", "TASK-150C", "TASK-337"]
+      "tasks": ["TASK-099A", "TASK-150C", "TASK-337", "TASK-362"]
     },
     {
       "id": "clips.convert-to-audio",
@@ -502,7 +502,7 @@
       "id": "mixer.pdc",
       "name": "Plugin-delay compensation, graph-wide",
       "specs": [],
-      "tasks": ["TASK-072"]
+      "tasks": ["TASK-072", "TASK-368B"]
     },
     {
       "id": "mixer.midi-from",
@@ -605,6 +605,12 @@
       "name": "The pianos ring a released note out until a pedal change damps it",
       "specs": [],
       "tasks": ["TASK-150D", "TASK-338"]
+    },
+    {
+      "id": "instruments.variants",
+      "name": "Every factory preset variant plays as the library makes it, its own vibrato included, its name on the rack card",
+      "specs": [],
+      "tasks": ["TASK-361I", "TASK-361J"]
     },
     {
       "id": "devices.rack",
@@ -1066,7 +1072,7 @@
       "id": "host.latency",
       "name": "The rack card’s reported latency",
       "specs": [],
-      "tasks": ["TASK-071A", "TASK-072"]
+      "tasks": ["TASK-071A", "TASK-072", "TASK-368B"]
     },
     {
       "id": "host.state",
@@ -1078,7 +1084,7 @@
       "id": "host.missing-placeholder",
       "name": "A missing plugin’s placeholder",
       "specs": [],
-      "tasks": ["TASK-073"]
+      "tasks": ["TASK-073", "TASK-368B"]
     },
     {
       "id": "explorer.places",
@@ -1571,6 +1577,126 @@
       "name": "An export’s speed against real time",
       "specs": [],
       "tasks": ["TASK-097"]
+    },
+    {
+      "id": "arrange.drop-song",
+      "name": "A whole song dropped from MIDI Master's Song Mode lands as tracks, its tempo map and its sections, in one undo, and the notice says what landed",
+      "specs": [],
+      "tasks": ["TASK-361C"]
+    },
+    {
+      "id": "arrange.drop-song-sound",
+      "name": "Each part of a dropped song plays on its own preset, or on the default sound and is named",
+      "specs": [],
+      "tasks": ["TASK-361D", "TASK-361I"]
+    },
+    {
+      "id": "arrange.grade",
+      "name": "The hit-readiness grade: A to F and out of 100 from the markers and MIDI tracks, with the drop and drop-out suggestions",
+      "specs": [],
+      "tasks": ["TASK-364", "TASK-353"]
+    },
+    {
+      "id": "clips.follow-the-project",
+      "name": "Every clip edit (the audio editor's, the piano roll's, a landed take) redraws that clip in the same frame, and a fader drag reads no clips",
+      "specs": [],
+      "tasks": ["TASK-368A"]
+    },
+    {
+      "id": "export.hosted",
+      "name": "An export carries every hosted plugin, run offline in its own process, and names a plugin it could not run",
+      "specs": [],
+      "tasks": ["TASK-368", "TASK-368B"]
+    },
+    {
+      "id": "drag.midi",
+      "name": "A track, several tracks or the whole arrangement dragged out as MIDI: a .mid per part, or one type-1 file",
+      "specs": [],
+      "tasks": ["TASK-367"]
+    },
+    {
+      "id": "drag.audio",
+      "name": "A track, several tracks or the whole arrangement dragged out as audio, with the mix kept",
+      "specs": [],
+      "tasks": ["TASK-367"]
+    },
+    {
+      "id": "browser.bundled",
+      "name": "MIDI Master, Flipcopy and Takelight listed as stock plugins on a fresh profile with no scan, Add only, and loading from Common Files",
+      "specs": [],
+      "tasks": ["TASK-361A", "TASK-368B"]
+    },
+    {
+      "id": "import.audio",
+      "name": "An audio file (WAV, AIFF, FLAC, MP3, M4A, OGG) comes in as its melody, chords and bass on MIDI tracks, the drums left out",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "import.midi",
+      "name": "A .mid comes in split into its parts on MIDI tracks",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "import.overlay",
+      "name": "The intake's bar: its progress, Cancel, what it found and what it could not hear, a refused format named",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "import.matching",
+      "name": "The intake's match check: a melody that matches a known one is said",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "score.seam",
+      "name": "The score bridge: each of Handscore's commands M2 answers, through the one score command; a refused one carries its fate",
+      "specs": [],
+      "tasks": ["TASK-351", "TASK-352"]
+    },
+    {
+      "id": "score.clock",
+      "name": "The score page reads Wavelyne's one clock: play, stop, the loop and the tempo map",
+      "specs": [],
+      "tasks": ["TASK-366"]
+    },
+    {
+      "id": "score.catalogs",
+      "name": "Handscore's strings in the score namespace, in all 18 languages",
+      "specs": [],
+      "tasks": ["TASK-354"]
+    },
+    {
+      "id": "generate.midi-master",
+      "name": "MIDI Master hosted on a MIDI track: it follows the tempo, a part recorded to a clip, its state saved with the project",
+      "specs": [],
+      "tasks": ["TASK-361"]
+    },
+    {
+      "id": "copy.flipcopy",
+      "name": "Flipcopy hosted: a scan from a track, and a page's MIDI dropped back as a clip",
+      "specs": [],
+      "tasks": ["TASK-361F"]
+    },
+    {
+      "id": "vocal.takelight",
+      "name": "Takelight on a recorded vocal: a chain loaded, its sidechain from the beat, the delay compensated, its state saved",
+      "specs": [],
+      "tasks": ["TASK-361H"]
+    },
+    {
+      "id": "shell.tutorial",
+      "name": "The in-app walkthrough of MIDI Master, Flipcopy and Takelight: every step reachable, its target real",
+      "specs": [],
+      "tasks": ["TASK-361G"]
+    },
+    {
+      "id": "clips.import-as-parts",
+      "name": "An audio clip's menu brings its file in as parts from the clip's start, one undo; a clip with no file is refused by name",
+      "specs": [],
+      "tasks": ["TASK-362"]
     }
   ]
 }

@@ -238,6 +238,11 @@ export async function refreshOpenEditors(): Promise<void> {
  * ⚠ It answers with a `SeamState`, so a note drawn lights Undo and marks the
  * project unsaved in one round trip — and then the view is re-read, because the
  * notes it drew now have ids only the model knows.
+ *
+ * ⛔ **And the arrangement draws the new notes without being asked** —
+ * TASK-368A. ▶ The pattern's outline was cached until a project was replaced,
+ * so the clip went on showing the notes from before the edit. The answer's clip
+ * revision moved, and `absorb` fetches the window and asks for the outline again.
  */
 export async function edit(change: EditorEdit): Promise<boolean> {
   const landed = await commitSeam('editor_edit', { edit: change }, refuseEditor);

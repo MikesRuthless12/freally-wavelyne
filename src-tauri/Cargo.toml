@@ -156,6 +156,15 @@ serde_json.workspace = true
 serde.workspace = true
 ts-rs.workspace = true
 
+# ⛔⛔ **DRAGS OUT OF THE DAW — TASK-367.** A track, several tracks or the whole
+# arrangement dragged to the desktop or another program, as MIDI or as audio.
+# Freally MIDI Master's shared drag source, at the workspace's shared tag: the
+# native drag on all three platforms, the spool and the never-delete-audio rule.
+# ⚠ Here and not in `wavelyne-app`: what is dragged is rendered there, as plain
+# names and bytes, so that crate tests without this dependency's Windows half
+# (see the workspace manifest's note on it).
+freally-drag.workspace = true
+
 # ── ⛔⛔ THE CAMERA AND MICROPHONE PERMISSION PLUMBING — TASK-109A ────────────
 #
 # ⚠ **NOT ONE OF THESE IS A NEW CRATE.** `wry` already pulls all three, and they

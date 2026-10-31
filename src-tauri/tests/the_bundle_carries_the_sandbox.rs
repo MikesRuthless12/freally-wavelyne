@@ -33,6 +33,9 @@
 #[cfg(all(unix, not(target_os = "macos")))]
 use webkit2gtk as _;
 
+// ⚠ Linked on every platform (TASK-367).
+use freally_drag as _;
+
 // ⛔ Every dependency this test crate links, acknowledged in one place — see
 // `tests/common/mod.rs`. ⚠ `unused_crate_dependencies` is a per-crate lint, so a
 // `use` inside this module satisfies it for the whole binary.

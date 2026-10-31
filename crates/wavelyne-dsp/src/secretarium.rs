@@ -39,6 +39,50 @@
 //! instrument from the same owner instruction those two were written for — a
 //! tuba at C2 and a piccolo at C6 rather than a family average. Keeping local
 //! copies would be a second opinion about what a violin sounds like.
+//!
+//! ## ⛔⛔ Every factory preset, not only each instrument's signature — TASK-361I
+//!
+//! ▶ Owner, 2026-10-29: *"Yes, every variant, in M2"*. A part dragged from
+//! MIDI Master's Song Mode names its preset by MIDI Master's `format_id` —
+//! `instrument.genre.variation.articulation.tone` — and every row above is one
+//! preset of its instrument: the **signature**, `<instrument>.0.0.0.0`. Any
+//! other genre, variation, articulation or tone landed on that signature.
+//!
+//! ⛔ **A variant is a type id**: `factory.<instrument>@<genre>.<variation>.
+//! <articulation>.<tone>` — `factory.cello@3.5.0.0` — the last four fields
+//! exactly as `freally_library::library::format_id` writes them, and read back
+//! by its own `parse_id`, so this file forks none of the library's code.
+//!
+//! ⚠ **Why a type id and not the device's state or a control**, which is the
+//! smallest change to the model that carries a variant everywhere a project
+//! goes:
+//!
+//! - **The model does not change.** `DeviceKind::Stock { type_id }` is already
+//!   a string, and a save and a load, an undo, a recipe line and a peer in a
+//!   room all carry it as it is. The project format is untouched, and a project
+//!   saved before this opens exactly as it did: a signature keeps its plain
+//!   `factory.<instrument>`.
+//! - **The render graph builds a device from its type id alone**
+//!   (`registry::build`, then the saved controls), so the id is the one thing
+//!   that reaches the patch. A variant in `Device::state` or in a control would
+//!   need every door that builds a device widened to carry it, and a control
+//!   would add a knob to Crucible's panel that turns between every preset the
+//!   library has.
+//! - **The instrument by its slug, the rest by MIDI Master's indices.** The
+//!   slug is this file's rule — inserting an instrument must not renumber the
+//!   ones after it. The genre, variation, articulation and tone lists are
+//!   append-only upstream because MIDI Master's own sessions store those same
+//!   indices.
+//!
+//! ⛔ **One spelling per sound.** The signature is the plain id and never
+//! `@0.0.0.0`, and a variant reads back only in the form [`id_of`] writes —
+//! no leading zero, no `+`, no fifth field — because a type id is compared as a
+//! string (the render graph's carry, the latency cache, a peer's copy), and two
+//! spellings of one sound would be two devices that disagree about whether they
+//! are the same.
+
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
 use freally_library::presets::{engine_map::EngineChoice, Genre, PresetId};
 use synth::engine_kind::EngineKind;
@@ -108,6 +152,41 @@ pub struct Instrument {
     /// asks the expansion tables; a second opinion in this file is how a pack
     /// ends up with 349 instruments on one screen and 350 on another.
     pub collection: freally_library::presets::Collection,
+    /// ⛔⛔ **WHICH PRESET IT PLAYS** — TASK-361I.
+    ///
+    /// ▶ The instrument's signature for every row of the [`catalogue`], and the
+    /// variant's own for a row [`find`] makes for `factory.<instrument>@…`.
+    /// [`patch_for`] builds exactly this, so the id a device holds and the
+    /// sound it makes are one fact rather than two kept in step.
+    pub preset: PresetId,
+}
+
+impl Instrument {
+    /// ⚠ **Whether this is its instrument's signature** — a row of the
+    /// [`catalogue`], which is what the browser lists.
+    #[must_use]
+    pub fn is_signature(&self) -> bool {
+        self.preset == signature_preset(self.instrument)
+    }
+
+    /// ⛔ **Its instrument's signature row** — itself, for a catalogue row; the
+    /// row a variant is a variant of, otherwise. ⚠ The browser lists this one,
+    /// so a caller that finds a device through the browser's index finds a
+    /// variant's instrument here.
+    #[must_use]
+    pub fn signature(&self) -> Option<&'static Self> {
+        CATALOGUE
+            .iter()
+            .find(|row| row.instrument == self.instrument)
+    }
+
+    /// The preset's own name — *"Cinematic Dark Cello Legato 02"* — as MIDI
+    /// Master's browser shows it. ⚠ The taxonomy's proper nouns, untranslated,
+    /// which is how upstream treats it too (`PresetId::name`).
+    #[must_use]
+    pub fn preset_name(&self) -> String {
+        self.preset.name()
+    }
 }
 
 /// ⛔⛔ **WHICH ENGINES CAN HAVE THEIR PITCH MODULATED.**
@@ -136,12 +215,43 @@ pub const fn has_pitch_mod(engine: EngineKind) -> bool {
 /// ⛔ **The genre every browser row is built at.**
 ///
 /// ⚠ A `PresetId` needs one, and the DAW's browser lists *instruments* rather
-/// than the 410,688 presets. `Genre::ALL[0]` is the neutral archetype —
-/// variation 0 of the first genre is the **signature** preset for the pair, per
-/// `PresetId::build`. A producer who wants the other 409,000 reaches the genre
-/// and variation on the device panel, not in a list this long.
+/// than every preset. `Genre::ALL[0]` is the neutral archetype — variation 0 of
+/// the first genre is the **signature** preset for the pair, per
+/// `PresetId::build`. ⚠ Every other preset is reached by its id
+/// (`factory.<instrument>@…`, TASK-361I) — a part dragged from MIDI Master
+/// carries one — and not by a list millions of rows long.
 fn browser_genre() -> Genre {
     Genre::ALL[0]
+}
+
+/// ⛔ **An instrument's signature preset** — the browser's genre, variation 0,
+/// sustained and natural: what `format_id` writes as `<instrument>.0.0.0.0`.
+fn signature_preset(instrument: freally_library::presets::Instrument) -> PresetId {
+    PresetId::new(instrument, browser_genre(), 0)
+}
+
+/// ⛔ **What separates an instrument's id from one of its presets** —
+/// `factory.cello@3.5.0.0`. See the module note.
+pub const VARIANT_MARK: char = '@';
+
+/// ⛔⛔ **THE TYPE ID A PROJECT HOLDS FOR A PRESET** — TASK-361I.
+///
+/// ▶ The signature is its instrument's plain id, `factory.cello`, exactly as
+/// before; any other preset is that id, [`VARIANT_MARK`], and the last four
+/// fields of MIDI Master's own `format_id` — written by its function, not
+/// re-spelled here. ⚠ The one writer: [`find`] reads back only what this
+/// writes.
+#[must_use]
+pub fn id_of(preset: PresetId) -> String {
+    let instrument = format!("factory.{}", slug(preset.instrument));
+    if preset == signature_preset(preset.instrument) {
+        return instrument;
+    }
+    let address = freally_library::library::format_id(&preset);
+    // ⚠ `format_id` always writes five fields; the first is the instrument,
+    // which the slug has already said.
+    let fields = address.split_once('.').map_or("", |(_, rest)| rest);
+    format!("{instrument}{VARIANT_MARK}{fields}")
 }
 
 /// The short token used in an id, so `factory.cello` is readable in a project
@@ -250,6 +360,7 @@ fn build_catalogue() -> Vec<Instrument> {
                 pitched: pitched(instrument),
                 pitch_mod: has_pitch_mod(engine),
                 collection: instrument.collection(),
+                preset: signature_preset(instrument),
             }
         })
         .collect()
@@ -262,12 +373,157 @@ fn build_catalogue() -> Vec<Instrument> {
 /// stops resolving takes its automation's meaning with it — FR-042's whole
 /// point. ⚠ The alias is a *read* path only: nothing writes an `engine.index` id
 /// any more, so it drains as projects are re-saved rather than living for ever.
+///
+/// ⛔⛔ **And every variant, `factory.<instrument>@…`** — TASK-361I — answered
+/// with a row of its own: its instrument's name, family, note and shelf, and
+/// **its own preset and the engine that preset plays on.** ⚠ The engine is
+/// the reason it is a row of its own and not the instrument's: a Pizzicato
+/// moves a bowed instrument onto the String engine (`articulation::apply`),
+/// and the Engine selector a device is seeded with is read off this row
+/// (`wavelyne_app::panel::defaults_of`) — a selector that disagreed with the
+/// patch would un-pin it, and a Pizzicato cello would play the bowed engine's
+/// default sound. See `variant` below.
 #[must_use]
 pub fn find(id: &str) -> Option<&'static Instrument> {
+    // ⚠ No catalogue id holds the mark, so a variant never matches a row below,
+    // and a signature never reaches the parser.
+    if id.contains(VARIANT_MARK) {
+        return variant(id);
+    }
     if let Some(hit) = CATALOGUE.iter().find(|i| i.id == id) {
         return Some(hit);
     }
     legacy(id)
+}
+
+/// ⛔ **A preset by MIDI Master's own id** — `format_id`'s
+/// `instrument.genre.variation.articulation.tone` — as the row [`find`]
+/// answers for it: the catalogue's for a signature, a variant's otherwise.
+///
+/// ⚠ **Read by MIDI Master's own `parse_id`**, which range-checks every field
+/// against the taxonomy, and then held to be exactly what `format_id` writes
+/// back — the one-spelling rule the module note gives, at the other door. A
+/// field this build's library does not have is `None`.
+#[must_use]
+pub fn find_by_format_id(text: &str) -> Option<&'static Instrument> {
+    let preset = freally_library::library::parse_id(text)?;
+    if freally_library::library::format_id(&preset) != text {
+        return None;
+    }
+    // ⚠ Read once: the instrument's row is the signature's, and any other
+    // preset is that row's variant — never parsed again through its type id.
+    let base = CATALOGUE
+        .iter()
+        .find(|row| row.instrument == preset.instrument)?;
+    if preset == base.preset {
+        return Some(base);
+    }
+    let id = id_of(preset);
+    if let Some(&hit) = variants().get(&id) {
+        return Some(hit);
+    }
+    kept(&id, base, preset)
+}
+
+/// ⛔⛔ **THE MOST VARIANT ROWS ONE PROCESS MAKES.**
+///
+/// ⚠ A variant's row is made once and kept for the life of the process —
+/// [`find`] answers `&'static`, as it always has, and every caller across the
+/// workspace relies on that. So the rows are bounded: a hostile project naming
+/// a million distinct variants must not grow this table for ever. ⚠ Past it a
+/// new variant is `None`: a named placeholder that keeps its position and its
+/// state, exactly what a device this build does not know already is.
+///
+/// ⛔⛔ **A HOSTILE INPUT'S BOUND, NEVER A PRODUCER'S** — B-8 of the M2
+/// closeout review. ▶ It was sixteen thousand, and a long session could
+/// spend it: every variant after that — a Song Mode drop included — played as
+/// a placeholder until the application restarted. ⚠ **Why not an LRU**: a row
+/// is leaked to be `&'static`, so a table that forgot one could not free it,
+/// and the next ask would leak a fresh copy — every plan rebuild asks for every
+/// device it builds, fifty times a second while automation plays, so a session
+/// one row past the table would leak a row per device per rebuild. A table
+/// that never forgets leaks each distinct variant once. ▶ So the ceiling is
+/// sized in memory instead: a quarter of a million rows is some tens of
+/// megabytes at worst, and only a stream of distinct ids nobody's sessions
+/// would name reaches it — every row comes from a project or a drop.
+const MAX_VARIANTS: usize = 262_144;
+
+/// Every variant row made so far, by its id.
+static VARIANTS: LazyLock<Mutex<HashMap<String, &'static Instrument>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// ⚠ The table, whatever a panicking holder left it as: an insert either
+/// happened or did not, so a poisoned lock still holds rows that are whole.
+fn variants() -> MutexGuard<'static, HashMap<String, &'static Instrument>> {
+    VARIANTS.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// ⛔ **A variant's row, made the first time its id is asked for.**
+fn variant(id: &str) -> Option<&'static Instrument> {
+    if let Some(&hit) = variants().get(id) {
+        return Some(hit);
+    }
+    let (base, preset) = parse_variant(id)?;
+    kept(id, base, preset)
+}
+
+/// ⛔ **`preset`'s row, made and kept under `id`** — `base`, its instrument's
+/// signature row, on the preset and the engine its patch plays.
+///
+/// ⚠ The patch is built OUTSIDE the lock — it is the slow half, microseconds
+/// rather than nanoseconds — and the table is asked again before the row is
+/// kept, so two threads racing one id keep one row.
+///
+/// ⛔ **And never for a row the table will refuse** — B-8. The cap was looked
+/// at after the build, so every lookup past it built a patch only to throw it
+/// away, on every ask.
+fn kept(id: &str, base: &'static Instrument, preset: PresetId) -> Option<&'static Instrument> {
+    {
+        let held = variants();
+        if let Some(&hit) = held.get(id) {
+            return Some(hit);
+        }
+        if held.len() >= MAX_VARIANTS {
+            return None;
+        }
+    }
+    // ⛔ **The engine its patch plays on, asked of the patch** — never decided
+    // here from the articulation. `PresetId::build` is the one place that knows.
+    let engine = preset.build().engine;
+
+    let mut held = variants();
+    if let Some(&hit) = held.get(id) {
+        return Some(hit);
+    }
+    if held.len() >= MAX_VARIANTS {
+        return None;
+    }
+    let row: &'static Instrument = Box::leak(Box::new(Instrument {
+        id: id.to_owned(),
+        engine,
+        pitch_mod: has_pitch_mod(engine),
+        preset,
+        ..base.clone()
+    }));
+    held.insert(id.to_owned(), row);
+    Some(row)
+}
+
+/// ⛔ **A variant id read back** — its instrument's catalogue row and the
+/// preset — or `None`.
+///
+/// ⚠ The instrument by its catalogue id only — never a legacy alias — and the
+/// four fields through MIDI Master's `parse_id`, which refuses an index past
+/// any of the taxonomy's lists. ⛔ Then the one-spelling rule: the preset must
+/// write back as exactly `id`, so `@0.0.0.0` (the signature's plain id),
+/// `@03.5.0.0` and `@+3.5.0.0` are not variants.
+fn parse_variant(id: &str) -> Option<(&'static Instrument, PresetId)> {
+    let (instrument, fields) = id.split_once(VARIANT_MARK)?;
+    // ⚠ The catalogue is `Instrument::ALL` in its own order, so its position is
+    // the index `format_id` writes — and the round trip below proves it.
+    let at = CATALOGUE.iter().position(|row| row.id == instrument)?;
+    let preset = freally_library::library::parse_id(&format!("{at}.{fields}"))?;
+    (id_of(preset) == id).then(|| (&CATALOGUE[at], preset))
 }
 
 /// The previous roster's `engine.index` ids, resolved through the engine's own
@@ -331,9 +587,14 @@ fn legacy_name(engine: &str, index: usize) -> Option<&'static str> {
 /// function in the same crate, MIDI Master's own at the shared tag (TASK-312),
 /// and `tests/the_factory_sounds_the_same.rs` holds every preset's render to
 /// what it was.
+///
+/// ⛔ **The row's own preset** — TASK-361I. A catalogue row's is the signature
+/// this always built, `PresetId::new(instrument, Genre::ALL[0], 0)`, so every
+/// signature's patch is the one it was to the bit; a variant row's is its own
+/// (`tests/a_variant_sounds_as_the_library_makes_it.rs`).
 #[must_use]
 pub fn patch_for(instrument: &Instrument) -> Patch {
-    PresetId::new(instrument.instrument, browser_genre(), 0).build()
+    instrument.preset.build()
 }
 
 #[cfg(test)]
@@ -553,6 +814,124 @@ mod tests {
                 "{} claims one engine and builds another",
                 row.name
             );
+        }
+    }
+
+    // ── TASK-361I: every factory preset ────────────────────────────────────
+
+    fn cello() -> &'static Instrument {
+        find("factory.cello").expect("Cello is missing")
+    }
+
+    /// A preset of the Cello by MIDI Master's four indices.
+    fn cello_at(genre: usize, variation: usize, articulation: usize, tone: usize) -> PresetId {
+        PresetId {
+            genre: Genre::ALL[genre],
+            articulation: freally_library::library::ARTICULATIONS[articulation],
+            tone: freally_library::library::TONES[tone],
+            ..PresetId::new(cello().instrument, Genre::ALL[0], variation)
+        }
+    }
+
+    #[test]
+    fn a_preset_s_id_is_its_instrument_s_and_four_of_midi_master_s_fields() {
+        // ⛔ The signature keeps the id every project already holds.
+        assert_eq!(id_of(cello_at(0, 0, 0, 0)), "factory.cello");
+        // ⛔ Any other is the instrument, the mark, and `format_id`'s last four.
+        let variant = cello_at(3, 5, 6, 2);
+        assert_eq!(id_of(variant), "factory.cello@3.5.6.2");
+        let address = freally_library::library::format_id(&variant);
+        assert!(address.ends_with(".3.5.6.2"), "{address}");
+        // ⚠ And it reads back as that preset.
+        let found = find("factory.cello@3.5.6.2").expect("a variant id does not resolve");
+        assert_eq!(found.preset, variant);
+        assert_eq!(found.id, "factory.cello@3.5.6.2");
+        // ⛔ Every catalogue row is its own signature, under the id it had.
+        for row in catalogue() {
+            assert!(row.is_signature(), "{} is not a signature", row.id);
+            assert_eq!(id_of(row.preset), row.id);
+        }
+    }
+
+    #[test]
+    fn a_preset_has_one_spelling_and_nothing_else_resolves() {
+        // ⛔ A type id is compared as a string; two spellings of one sound would
+        // be two devices. And a field the library does not have is not guessed.
+        for refused in [
+            "factory.cello@0.0.0.0",
+            "factory.cello@03.5.0.0",
+            "factory.cello@+3.5.0.0",
+            "factory.cello@3.5.0",
+            "factory.cello@3.5.0.0.0",
+            "factory.cello@3.24.0.0",
+            "factory.cello@69.0.0.0",
+            "factory.cello@0.0.14.0",
+            "factory.cello@0.0.0.10",
+            "factory.cello@3.5.0.0@1",
+            "factory.cello@",
+            "@3.5.0.0",
+            "bowed.2@3.5.0.0",
+            "factory.there-is-no-such-instrument@3.5.0.0",
+        ] {
+            assert!(find(refused).is_none(), "{refused} resolved");
+        }
+    }
+
+    #[test]
+    fn a_variant_is_its_instrument_on_the_engine_its_patch_plays() {
+        // ⛔ Pizzicato moves a bowed instrument onto the String engine; the row
+        // says so, or the Engine selector a device is seeded with un-pins it.
+        let pizzicato = find("factory.cello@0.0.6.0").expect("the Pizzicato does not resolve");
+        assert_eq!(pizzicato.engine, EngineKind::String);
+        assert_eq!(patch_for(pizzicato).engine, EngineKind::String);
+        assert!(!pizzicato.pitch_mod);
+        assert!(!pizzicato.is_signature());
+        // ⚠ Everything else is the instrument's.
+        let cello = cello();
+        assert_eq!(pizzicato.name, cello.name);
+        assert_eq!(pizzicato.family, cello.family);
+        assert_eq!(pizzicato.note, cello.note);
+        assert_eq!(pizzicato.collection, cello.collection);
+        assert_eq!(
+            pizzicato.signature().map(|row| row.id.as_str()),
+            Some("factory.cello")
+        );
+        assert!(pizzicato.preset_name().contains("Cello"));
+        // ⚠ A variant on its own engine keeps it.
+        assert_eq!(
+            find("factory.cello@3.5.0.0").map(|row| row.engine),
+            Some(EngineKind::Bowed)
+        );
+    }
+
+    #[test]
+    fn a_variant_row_is_made_once() {
+        let first = find("factory.cello@7.1.0.4").expect("resolves");
+        let again = find("factory.cello@7.1.0.4").expect("resolves");
+        assert!(
+            std::ptr::eq(first, again),
+            "⛔ a second ask made a second row"
+        );
+    }
+
+    #[test]
+    fn midi_master_s_id_finds_the_same_row() {
+        let at = catalogue()
+            .iter()
+            .position(|row| row.id == "factory.cello")
+            .expect("Cello is missing");
+        let signature = find_by_format_id(&format!("{at}.0.0.0.0")).expect("the signature");
+        assert!(std::ptr::eq(signature, cello()));
+        let variant = find_by_format_id(&format!("{at}.3.5.6.2")).expect("a variant");
+        assert_eq!(variant.id, "factory.cello@3.5.6.2");
+        // ⚠ MIDI Master's spelling only, and only what its library has.
+        for refused in [
+            format!("{at}.03.5.6.2"),
+            format!("{at}.3.5.6"),
+            format!("{at}.3.24.0.0"),
+            "999999.0.0.0.0".to_owned(),
+        ] {
+            assert!(find_by_format_id(&refused).is_none(), "{refused} resolved");
         }
     }
 

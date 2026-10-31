@@ -51,8 +51,11 @@ import { playheadNow, watchMeters } from '../../state/meters';
 import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 
 import { ConvertBar } from './ConvertBar';
+import { DropNotice } from './DropNotice';
 import { bounceToAudio } from '../../state/convert';
 import { ExportBar } from './ExportBar';
+import { DismissButton } from './StatusBar';
+import { IntakeBar } from './IntakeBar';
 import { Readout } from './Readout';
 import { rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
@@ -63,6 +66,8 @@ import { LyricLane } from '../lyrics/LyricLane';
 import { PeerCursors } from '../room/PeerCursors';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
+import { DragOutBar } from './DragOut';
+import { loadDragSupport } from '../../state/dragout';
 import { HardButton, HardToggle } from '../hardware/HardButton';
 
 /**
@@ -179,6 +184,12 @@ export function Arrangement() {
   useEffect(() => {
     // ⚠ `refreshArrangement` reads the clips too — see its note.
     void refreshArrangement();
+  }, []);
+
+  // ⛔ Whether this build can drag a file out at all — Rust's answer, asked
+  // before a single drag handle is drawn (TASK-367).
+  useEffect(() => {
+    void loadDragSupport();
   }, []);
 
   // ⛔ **The playhead comes from the meter snapshot**, so the poller has to be
@@ -580,6 +591,11 @@ export function Arrangement() {
           ⇱
         </button>
 
+        {/* ⛔⛔ **AND THE WAY OUT** — TASK-367. MIDI or audio, and a handle for
+            the whole arrangement; every header carries its own track's. It
+            draws nothing where this build has no drag source. */}
+        <DragOutBar tracks={view.tracks} />
+
         {/* ⛔⛔ **THE LYRIC LANE'S ONE AFFORDANCE** — TASK-118, § F-14.
 
             ⚠ **A toggle with `aria-pressed`, like Follow**, because it is a mode
@@ -622,6 +638,13 @@ export function Arrangement() {
           It draws nothing when none is running and none has finished. */}
       <ConvertBar />
 
+      {/* ⛔ **A file coming in as its parts, and what it found** — TASK-362. */}
+      <IntakeBar />
+
+      {/* ⛔ **What a dropped song made, and any part that lost its sound** —
+          TASK-361C. It draws nothing for a drop of one loop. */}
+      <DropNotice />
+
       {/* ⛔⛔ **How far through a companion export is** — TASK-097A. It draws
           nothing when none is running, and it is here beside the conversion bar
           because both are long jobs a producer starts from a menu and then
@@ -631,14 +654,7 @@ export function Arrangement() {
       {problem !== undefined && (
         <p className="wavelyne-arr-problem" role="status" data-testid="arrangement-problem">
           {problem}
-          <button
-            type="button"
-            className="wavelyne-strip-button"
-            aria-label={t('project.dismiss')}
-            onClick={dismissArrangementProblem}
-          >
-            ✕
-          </button>
+          <DismissButton onClick={dismissArrangementProblem} />
         </p>
       )}
 

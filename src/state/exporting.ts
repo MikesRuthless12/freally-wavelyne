@@ -8,11 +8,12 @@
  */
 
 import { create } from 'zustand';
+import { shallow } from 'zustand/shallow';
 
 import type { Bouncing } from '../bindings/Bouncing';
 import type { Options } from '../bindings/Options';
 import { callBackend } from '../lib/backend';
-import type { MeterSnapshot } from '../lib/meterBridge';
+import { EXPORT_STARTING_PLUGINS, type MeterSnapshot } from '../lib/meterBridge';
 
 import { onSnapshot } from './meters';
 
@@ -26,6 +27,15 @@ interface ExportStore {
    * draws an empty bar — the same distinction the indexer makes.
    */
   readonly bouncing: Bouncing | null;
+  /**
+   * ⛔⛔ **An export is starting its own plugins**, before its first file —
+   * TASK-368B, layout 9's `exportState`.
+   *
+   * ⚠ Beside `bouncing` rather than inside it: no file is being written yet,
+   * so there is no file, no count and no fraction to carry — and a `Bouncing`
+   * at file 0 is the off state on the wire.
+   */
+  readonly starting: boolean;
 }
 
 const EMPTY: Options = { formats: [], rates: [], depths: [] };
@@ -33,6 +43,7 @@ const EMPTY: Options = { formats: [], rates: [], depths: [] };
 export const useExportOptions = create<ExportStore>(() => ({
   options: EMPTY,
   bouncing: null,
+  starting: false,
 }));
 
 /** ⚠ Asked for once — the lists are compiled in. */
@@ -61,28 +72,29 @@ export async function refreshExportOptions(): Promise<void> {
  * the same value on the wire.
  */
 export function absorbBouncing(snapshot: MeterSnapshot): void {
-  const { exportFile, exportFiles, exportPermille } = snapshot.signals;
+  const { exportFile, exportFiles, exportPermille, exportState } = snapshot.signals;
   const running = exportFile > 0 && exportFiles > 0;
   const next: Bouncing | null = running
     ? { file: exportFile, files: exportFiles, permille: exportPermille }
     : null;
+  // ⛔ TASK-368B: the seconds before file 1, while the export's own plugins
+  // start. ⚠ A code this build does not know reads as "not starting", the
+  // conservative answer — the version field is what refuses a layout change.
+  const starting = exportState === EXPORT_STARTING_PLUGINS;
 
   // ⚠ **Only when it changed.** This runs at frame rate, and an unconditional
   // `setState` is sixty store writes and sixty listener sweeps a second for
-  // three numbers that move a handful of times. ▶ The rule `state/drop.ts` and
-  // `state/convert.ts` both follow on this channel.
-  const held = useExportOptions.getState().bouncing;
-  if (held === null && next === null) return;
-  if (
-    held !== null &&
-    next !== null &&
-    held.file === next.file &&
-    held.files === next.files &&
-    held.permille === next.permille
-  ) {
-    return;
-  }
-  useExportOptions.setState({ bouncing: next });
+  // four numbers that move a handful of times. ▶ The rule `state/drop.ts` and
+  // `state/convert.ts` both follow on this channel. ⚠ `shallow`, which
+  // `seam.ts` compares strips by: two nulls are the same, a null and a
+  // `Bouncing` are not, and two `Bouncing`s are the same field by field.
+  const held = useExportOptions.getState();
+  const sameStarting = held.starting === starting;
+  const sameBouncing = shallow(held.bouncing, next);
+  if (sameStarting && sameBouncing) return;
+  // ⚠ The held `Bouncing` kept when only `starting` moved, so a subscriber
+  // comparing it by identity sees no change it has to draw.
+  useExportOptions.setState({ bouncing: sameBouncing ? held.bouncing : next, starting });
 }
 
 /** ⛔ **Connects this window's export bar to the backend.** Returns a disconnect. */
@@ -118,5 +130,5 @@ export function fileFraction(progress: Bouncing): number {
 
 /** ⚠ For a test that needs the store not to leak between cases. */
 export function resetExportForTest(): void {
-  useExportOptions.setState({ options: EMPTY, bouncing: null });
+  useExportOptions.setState({ options: EMPTY, bouncing: null, starting: false });
 }

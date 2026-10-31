@@ -55,6 +55,20 @@ const LADDER_VERSION =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:beta|rc)(?:\.(?:0|[1-9]\d*))?)?$/;
 
 /**
+ * ⚠ **The same rule, for a version on its own** — no tag, no manifests.
+ * `check-bundled-pins.mjs` reads each bundled plugin's version with it, and
+ * it is exactly `versionProblems`' verdict on `tagOf(version)` with both
+ * manifests agreeing: the shelved spelling and every other off-ladder string
+ * are refused alike.
+ *
+ * @param {unknown} version
+ * @returns {boolean}
+ */
+export function isLadderVersion(version) {
+  return typeof version === 'string' && LADDER_VERSION.test(version);
+}
+
+/**
  * The version each manifest declares.
  *
  * ⛔ **`Cargo.toml` is read with a line match rather than a TOML parser, and it

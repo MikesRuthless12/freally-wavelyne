@@ -33,6 +33,8 @@ import type { DeviceCard as DeviceCardData } from '../../bindings/DeviceCard';
 import { dragMember, startPointerDrag, type PointerDrag } from '../../lib/pointerDrag';
 
 import { HardToggle } from '../hardware/HardButton';
+import { TrackSourcePicker } from '../mixer/TrackSourcePicker';
+import type { TrackSource } from '../mixer/trackSources';
 import { ParamKnob } from './ParamKnob';
 
 /**
@@ -143,6 +145,22 @@ interface DeviceCardProps {
   readonly reorder: PointerDrag;
   /** True while this card is the one being dragged. */
   readonly dragging: boolean;
+  /**
+   * ⛔⛔ **Where this track's side chain comes from, and the tracks it could
+   * come from** — TASK-361H. Drawn only on a running hosted plugin that has a
+   * side-chain input (`card.sidechain`); absent, the card draws no picker.
+   */
+  readonly sidechain?: SidechainChoice;
+}
+
+/** ⛔ What the card's *Sidechain from* picker reads and writes — TASK-361H. */
+export interface SidechainChoice {
+  /** The track keying this one now, or `null`. */
+  readonly from: string | null;
+  /** Every other track it could key from, by id and name (`mixer/trackSources.ts`). */
+  readonly sources: readonly TrackSource[];
+  /** A pick — a track's id, or `null` for none. */
+  readonly onChange: (source: string | null) => void;
 }
 
 export function DeviceCardView({
@@ -156,6 +174,7 @@ export function DeviceCardView({
   onParam,
   reorder,
   dragging,
+  sidechain,
 }: DeviceCardProps) {
   const { t } = useTranslation();
 
@@ -323,6 +342,33 @@ export function DeviceCardView({
           <div className="wavelyne-device-plate" data-testid={`device-plate-${card.id}`}>
             {card.vendor === '' ? card.badge : card.vendor}
           </div>
+        ) : null}
+
+        {/* ⛔⛔ **SIDECHAIN FROM** — TASK-361H. ▶ Freally Takelight hears the
+            key for its *Auto Key* from the beat on its side-chain input, and
+            nothing could name the beat. ⚠ **Only on a running plugin that HAS
+            a side-chain input** — `card.sidechain` is the plugin's own answer,
+            as it loaded: a picker on a reverb that cannot hear a key would be a
+            control that can only fail. ⚠ The TRACK's key (the mixer's *MIDI
+            From* beside it is the same shape): every plugin on the track with a
+            side chain hears it. *None* is always offered, so a key can be
+            undone — a picker you cannot back out of is a trap.
+            ⚠ `card.sidechain` alone decides: Rust fills it only for a running
+            plugin, so a stock device and a missing one never carry it. */}
+        {card.sidechain === true &&
+        sidechain !== undefined &&
+        (sidechain.sources.length > 0 || sidechain.from !== null) ? (
+          <TrackSourcePicker
+            className="wavelyne-device-sidechain"
+            title={t('devices.sidechainWhy')}
+            label={t('devices.sidechainFrom')}
+            ariaLabel={t('devices.sidechainFromFor', { name: card.name })}
+            none={t('devices.sidechainNone')}
+            value={sidechain.from}
+            sources={sidechain.sources}
+            onChange={sidechain.onChange}
+            testId={`device-sidechain-${card.id}`}
+          />
         ) : null}
 
         {card.knobs.length > 0 && !card.missing ? (

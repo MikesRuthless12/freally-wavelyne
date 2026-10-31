@@ -63,6 +63,24 @@ settings: ProjectSettings,
  */
 lengthSeconds: number, 
 /**
+ * ⛔⛔ **WHICH CLIPS THIS ANSWER IS ABOUT** — TASK-368A, M1's reviews of
+ * 2026-10-28. See [`clip_revision`].
+ *
+ * ▶ The clips are a separate read (the window, [`clips`]), so a seam answer
+ * said nothing about whether the clips under it had moved — and every door
+ * that changed them had to remember to fetch them again. The audio editor,
+ * the piano roll and a take landing did not. ⛔ It moves with every change
+ * to a clip or to what one is drawn from, and never for a fader, so the
+ * page fetches the window when, and only when, this differs from the one
+ * it holds.
+ *
+ * ⚠ **An opaque token: compare it, never order it.** ⚠ Optional on the
+ * page's side and never empty here: a view the page did not get from
+ * [`view`] carries none, and a page that has no revision to trust reads the
+ * clips itself.
+ */
+clipRevision?: string, 
+/**
  * ⛔⛔ **THE KUMITE BATTLE THE PROJECT HOLDS, TURN BY TURN** — CRB5, RC
  * review of 2026-09-24.
  *

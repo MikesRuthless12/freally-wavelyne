@@ -11,6 +11,11 @@
     "canvas": "Linimasa",
     "colourNumber": "Warna {{number}}",
     "colours": "Warna trek",
+    "drop": {
+      "defaultSound": "Memakai suara bawaan (Wavelyne tidak punya preset itu): {{parts}}",
+      "landed": "Dijatuhkan — trek: {{tracks}}, bagian: {{sections}}",
+      "signatureSound": "Memakai suara pabrik instrumennya, bukan preset persis dari MIDI Master: {{parts}}"
+    },
     "fit": "Muat seluruh lagu",
     "follow": "Ikuti kepala pemutar",
     "hasGenerator": "Trek ini memiliki instrumen.",
@@ -674,7 +679,28 @@
     "switchOn": "Nyalakan",
     "ungroup": "Batalkan grup",
     "addToGroup": "Tambahkan yang dicentang",
-    "addToGroupHint": "Menambahkan perangkat yang dicentang ke grup ini"
+    "addToGroupHint": "Menambahkan perangkat yang dicentang ke grup ini",
+    "sidechainFrom": "Sidechain dari",
+    "sidechainFromFor": "Sumber sidechain {{name}}",
+    "sidechainNone": "Tidak ada",
+    "sidechainWhy": "Suara trek lain di input sidechain plugin ini, diambil setelah perangkat trek itu dan sebelum fadernya, jadi trek yang dibisukan tetap mengendalikannya. Setiap plugin di trek ini yang punya input sidechain mendengarnya."
+  },
+  "dragout": {
+    "format": "Seret sebagai",
+    "formatHint": "Pilih apa yang dibawa saat menyeret: MIDI, atau audio dengan mix-nya",
+    "handle": "Seret {{track}} keluar sebagai berkas",
+    "hint": "Seret ke desktop atau program lain. Klik untuk memilih trek yang ikut bersama.",
+    "preparing": "Sedang disiapkan…",
+    "preparingPercent": "Sedang disiapkan… {{percent}}%",
+    "previewTracks": "Trek: {{tracks}}",
+    "previewWhole": "Seluruh aransemen",
+    "stalled": "Itu berhenti berjalan",
+    "tellAudioPlain": "Satu berkas audio per trek ({{files}})",
+    "tellAudioStacked": "Satu berkas audio, dicampur",
+    "tellMidiPlain": "Satu berkas MIDI per bagian ({{files}})",
+    "tellMidiStacked": "Satu berkas MIDI berisi semua bagian",
+    "whole": "Seret seluruh aransemen keluar sebagai berkas",
+    "wholeHint": "Seret semua trek ke desktop atau program lain. Tahan Ctrl (⌘ di Mac) untuk satu berkas."
   },
   "editor": {
     "acrossClips_other": "Di {{count}} klip",
@@ -887,6 +913,7 @@
     "notBuilt": "tidak ada di build ini",
     "overall": "Sudah sejauh mana seluruh ekspornya",
     "sampleRate": "Laju sampel",
+    "startingPlugins": "Menjalankan plugin untuk ekspor…",
     "stemPattern": "Nama stem",
     "stemPatternHint": "{{project}} dan {{track}} diisikan.",
     "tail": "Ekor",
@@ -919,6 +946,44 @@
     "title": "Folder",
     "unavailable": "Tidak tersedia",
     "up": "Naik"
+  },
+  "gradePanel": {
+    "bars": "birama {{from}}–{{to}}",
+    "before": "Birama sebelum birama {{bar}}, tempat penanda pertama, tidak termasuk bagian mana pun dan tidak dinilai.",
+    "close": "Tutup kesiapan hit",
+    "drop": {
+      "bringIn": "Masukkan: {{parts}}.",
+      "named": "Drop-nya adalah “{{name}}”, mulai birama {{bar}}.",
+      "none": "Tidak ada reff yang energinya naik dari bagian sebelumnya. Bangunan yang lebih tenang sebelum reff adalah tempat sebuah drop.",
+      "ready": "Drum dan bas masuk, melodi keluar: terdengar sebagai drop.",
+      "suggested": "Drop bisa ditempatkan di “{{name}}”, mulai birama {{bar}}: di situlah energi paling naik dari bagian sebelumnya, dari {{from}} ke {{to}}.",
+      "takeOut": "Keluarkan: {{parts}}."
+    },
+    "dropOut": {
+      "none": "Tidak ada reff yang mengikuti bagian lain, jadi tidak ada tempat untuk drop-out.",
+      "present": "Sebelum “{{name}}”: ketukan terakhir birama {{bar}} sudah hening.",
+      "suggested": "Sebelum “{{name}}”: satu ketukan hening di akhir birama {{bar}} membuatnya masuk lebih kuat."
+    },
+    "drops": "Drop dan drop-out",
+    "energy": "energi {{energy}} dari 5",
+    "menu": "Kesiapan hit",
+    "noWords": "Belum ada lembar lirik, jadi pemeriksaan kata tidak dihitung.",
+    "ownKind": "jenis tersendiri, dihitung bersama bridge",
+    "readFrom": "Dibaca dari",
+    "reading": "Membaca aransemen…",
+    "sections": "Bagian",
+    "sitsOut": {
+      "no": "Tidak ada instrumen yang beristirahat satu bagian di antara dua bagian tempat ia bermain. Membiarkan satu beristirahat memberi ruang bagi bagian berikutnya.",
+      "yes": "Satu instrumen beristirahat satu bagian di antara dua bagian tempat ia bermain."
+    },
+    "unavailable": "Kesiapan hit tidak dapat dibaca dari aransemen.",
+    "ungraded": {
+      "longSection": "“{{name}}” lebih dari 128 birama. Tambahkan penanda di tempat bagian berikutnya dimulai.",
+      "noNotes": "Belum ada trek MIDI yang berisi not. Penilaian membaca trek MIDI: empat yang pertama sebagai akor, melodi, kontramelodi, dan bas, serta drum kit sebagai drum.",
+      "noSections": "Belum ada bagian. Tambahkan penanda di tempat setiap bagian dimulai dan beri nama: Intro, Bait, Pra-reff, Reff, Jembatan, atau Outro. Setiap bagian berlangsung sampai penanda berikutnya.",
+      "tooBig": "Aransemen ini melebihi yang dibaca penilaian: paling banyak 64 bagian, 1.024 birama, dan 4.096 not per instrumen."
+    },
+    "words": "Kata-kata dari lembar lirik {{track}}."
   },
   "hints": {
     "addTrack": "Tambahkan trek ke mixer.",
@@ -1703,5 +1768,95 @@
     "activity": "Aktivitas not",
     "nothingArmed": "Tidak ada trek yang siap rekam, jadi keyboard tidak punya tempat untuk bermain. Siapkan sebuah trek untuk mendengarnya.",
     "unsaved": "Pilihan ini tidak dapat disimpan, jadi hanya berlaku sampai Wavelyne ditutup."
+  },
+  "intake": {
+    "action": "Impor sebagai bagian",
+    "decoding": "Mendekode {{name}}…",
+    "drumsLeftOut": "Drumnya ditinggalkan.",
+    "hearing": "Mencari bagian-bagian di {{name}}…",
+    "matches": "Cocok dengan {{song}}: {{parts}}.",
+    "matchesKnown": "Cocok dengan melodi terkenal: {{parts}}.",
+    "menu": "Tindakan berkas",
+    "notHeard": "Tidak terdengar: {{parts}}.",
+    "pick": "Impor sebagai bagian…",
+    "pickHint": "Pilih berkas audio atau MIDI dan bawa melodi, akor, dan basnya sebagai trek MIDI, mulai dari playhead",
+    "reading": "Membaca {{name}}…",
+    "refused": {
+      "codec": "Berkas {{format}} itu memakai codec yang tidak bisa didekode Wavelyne.",
+      "noFormat": "Wavelyne tidak bisa mengimpor berkas itu sebagai bagian — WAV, AIFF, FLAC, MP3, M4A, OGG, atau MIDI.",
+      "nothingHeard": "Tidak ada yang terdengar sebagai not di berkas itu.",
+      "replaced": "Proyek diganti saat berkas itu dibaca, jadi tidak ada yang masuk.",
+      "silent": "Berkas itu senyap.",
+      "tooMuch": "Isi berkas itu lebih banyak daripada yang bisa diimpor Wavelyne sebagai bagian.",
+      "undecodable": "Wavelyne tidak bisa membaca berkas {{format}} itu.",
+      "unsupported": "Wavelyne tidak bisa mengimpor berkas {{format}} sebagai bagian — WAV, AIFF, FLAC, MP3, M4A, OGG, atau MIDI.",
+      "vocalOnly": "Berkas itu hanya berisi vokal — dibiarkan apa adanya."
+    },
+    "tempo": "Terbaca pada {{bpm}} BPM; proyek berjalan pada {{project}} BPM.",
+    "truncated": "Berkas itu sepanjang {{bars}} birama — 32 birama pertamanya masuk.",
+    "vocalAlone": "Vokalnya dibiarkan apa adanya — tanpa trek melodi."
+  },
+  "tutorial": {
+    "menu": "Tutorial: MIDI Master, Flipcopy, dan Takelight",
+    "step": "Langkah {{step}} dari {{steps}}",
+    "back": "Kembali",
+    "next": "Berikutnya",
+    "finish": "Selesai",
+    "close": "Tutup tutorial",
+    "finished": "Sudah selesai",
+    "find": {
+      "title": "Temukan ketiganya di peramban",
+      "about": "{{name}} disertakan bersama Wavelyne, jadi perambannya mencantumkan mereka di Plugin, di samping perangkatnya sendiri."
+    },
+    "addMidiMaster": {
+      "title": "Pasang MIDI Master di trek MIDI",
+      "about": "MIDI Master menulis not dan memainkannya dengan suaranya sendiri, jadi tempatnya di trek MIDI."
+    },
+    "openMidiMaster": {
+      "title": "Bangun lagu di MIDI Master",
+      "about": "Buka jendelanya. Di tab Lagu, pilih artis lalu tekan Buat: ia menyusun satu lagu utuh, dari intro sampai outro."
+    },
+    "dragSong": {
+      "title": "Seret lagu utuh ke aransemen",
+      "about": "Di jendela MIDI Master, buka Stem: chip MIDI di baris Lagu membawa seluruh lagu. Seret keluar dari jendela."
+    },
+    "dropNotice": {
+      "title": "Baca apa yang mendarat",
+      "about": "Lagu utuh memberi tahu apa yang dibuatnya: berapa trek dan bagian, dan setiap partisi yang tidak bisa mempertahankan suaranya."
+    },
+    "flipcopy": {
+      "title": "Salin loop ke MIDI dan kembali dengan Flipcopy",
+      "about": "Flipcopy adalah mesin fotokopi untuk klip: audio di kacanya mencetak MIDI, MIDI mencetak audio, dan setiap salinan keluar sebagai halaman yang Anda seret."
+    },
+    "takelight": {
+      "title": "Pasang Takelight di vokal yang direkam",
+      "about": "Takelight adalah rantai vokal lengkap untuk satu artis dan satu era: penalaan, EQ, kompresi, de-essing, delay, dan reverb."
+    },
+    "say": {
+      "theThree": "Ini dia, dengan lencana Wavelyne. Tambah memasang salah satunya di trek yang dipilih.",
+      "openPlugins": "Buka Plugin untuk menemukan {{name}}.",
+      "noneFit": "Tidak ada di sini yang cocok dengan trek yang dipilih. Pilih trek MIDI untuk MIDI Master, atau trek audio untuk Flipcopy dan Takelight.",
+      "backToPlaces": "Kembali ke kategori peramban dengan panah ini, lalu buka Plugin.",
+      "showExplorer": "Tampilkan Penjelajah Berkas: perambannya mencantumkan {{name}} di Plugin.",
+      "onRack": "{{name}} ada di rak perangkat trek ini. Tekan Berikutnya.",
+      "add": "Tekan Tambah: {{name}} dipasang di trek yang dipilih.",
+      "selectTrack": "Belum ada trek yang dipilih. Tekan nama sebuah trek di sini, lalu Tambah pada {{name}}.",
+      "selectVocal": "Pilih trek tempat vokal Anda direkam: tekan namanya di sini, lalu Tambah pada {{name}}.",
+      "chooseMidi": "Pilih MIDI: trek MIDI baru, terpilih dan siap untuk {{name}}.",
+      "chooseAudio": "Pilih Audio: trek audio baru, terpilih dan siap untuk {{name}}.",
+      "midiTrack": "{{name}} dipasang di trek MIDI. Pilih satu di aransemen, atau buat di menu ini: Trek ▸ MIDI.",
+      "audioTrack": "{{name}} dipasang di trek audio. Pilih satu di aransemen, atau buat di menu ini: Trek ▸ Audio.",
+      "open": "Tekan Buka: jendela {{name}} terbuka.",
+      "noWindow": "{{name}} ada di trek ini, tetapi sistem ini tidak bisa menampilkan jendela plugin.",
+      "rackTab": "Buka tab Rak perangkat: perangkat trek yang dipilih ada di sana.",
+      "notOnTrack": "{{name}} tidak ada di trek ini. Pilih trek tempat Anda memasangnya, atau mundur satu langkah.",
+      "showEditor": "Tampilkan Penyunting: tab Rak perangkat di dalamnya memuat perangkat trek yang dipilih.",
+      "dropHere": "Lepaskan di sini, di area kosong di bawah trek terakhir: lagu mendarat utuh, sebagai trek dan bagian.",
+      "showArrangement": "Tampilkan aransemen: lagu mendarat di sana.",
+      "noticeHere": "Inilah barisnya. Tombol ✕-nya menyingkirkannya setelah Anda membacanya.",
+      "noticeAfter": "Baris ini muncul di atas aransemen begitu lagu utuh mendarat. Satu loop tidak mengatakan apa-apa.",
+      "flipOpen": "Tekan Buka. Taruh loop di kaca dan tekan START, lalu seret halaman bertanda SERET KE DAW ke aransemen: ia mendarat sebagai klip.",
+      "takeOpen": "Tekan Buka. Ketik artis di Cari artis, pilih salah satu eranya, lalu peran di era itu: Lead, Ad-lib, Double, Harmoni, atau FX."
+    }
   }
 }

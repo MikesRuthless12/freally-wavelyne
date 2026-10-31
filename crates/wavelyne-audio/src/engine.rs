@@ -669,15 +669,13 @@ pub fn render_block(
                 )
             }),
         );
-        // ⚠ **The meter is per BLOCK and that is fine** — it is a property of
-        // where the bar is, and no plugin reads it sample-accurately. ⛔ The
-        // playhead in SECONDS is not: it is set per span, beside `set_span`,
-        // because the two have to describe the same moment. See below.
-        let signature = transport.signatures().at(transport.tick());
-        plan.set_time_sig(
-            u16::from(signature.numerator),
-            u16::from(signature.denominator),
-        );
+        // ⛔⛔ **The meter is set PER SPAN, below, beside the tempo** —
+        // TASK-361. ▶ It was set here, once per block, from where the block
+        // began, and called that fine because no plugin reads it
+        // sample-accurately. ⚠ But a loop wrapping mid-block from a 7/8 bar to
+        // a 4/4 one hands the span after the wrap the bar it LEFT, beside the
+        // loop start's tempo and position — and a generator that places its
+        // part against the bar it is told places it wrongly for that span.
     }
 
     // ⛔ **The metronome switch reaches the transport here and nowhere else.**
@@ -723,35 +721,38 @@ pub fn render_block(
         // ⚠ Pushed in before the render, exactly as `set_rolling` is: the
         // transport belongs to this thread and the plan does not.
         if let Some(plan) = audio.current() {
-            plan.set_span(
+            // ⛔⛔ **THE SPAN, AND THE TEMPO, METER AND SECONDS AT ITS START, FROM
+            // ONE TICK** — `RenderPlan::place`, the door the bounce goes through
+            // too, so the two cannot drift.
+            //
+            // ⛔ **TICKS.** `set_tempo` was handed `span.start_subtick` raw —
+            // **65 536× too large** — so `index_at` binary-searched past every
+            // tempo point and returned the **last** one in the map from the first
+            // block onward. Every synced device and every hosted plugin was told
+            // the end of the tempo map from the downbeat. ⚠ Invisible in the
+            // single-point map every test uses, and `subticks_per_sample` three
+            // hundred lines away has divided correctly all along.
+            //
+            // ⛔ TASK-361: **and the meter where THIS span is** — see the note
+            // where it used to be set once per block.
+            //
+            // ⛔⛔ **AND THE SECONDS, HERE, NOT ONCE PER BLOCK.** They were set
+            // from `transport.seconds()` before `advance`, while `playhead_ticks`
+            // comes from `span_from` — so on a block that WRAPS a loop, span 1
+            // got the loop start in ticks and the block start in seconds. A
+            // plugin was handed `projectTimeMusic` at bar 5 beside a
+            // `projectTimeSamples` at bar 9, **once per loop repetition**: the
+            // exact "sample clock disagrees with the music clock by the distance
+            // jumped" defect this whole thread exists to remove, reintroduced by
+            // setting it at the wrong granularity.
+            plan.place(
+                transport,
                 span.start_subtick,
                 ends.get(at).copied().unwrap_or(span.start_subtick),
             );
             // ⛔ R1 (review item 1): which pass of the loop this span is in, so
             // the note rings drain only its own events. See `Span::lap`.
             plan.set_lap(span.lap);
-            // ⛔⛔ **TICKS. `bpm_at` AND `seconds_at` BOTH TAKE TICKS.**
-            //
-            // ⛔ `set_tempo` was handed `span.start_subtick` raw — **65 536× too
-            // large** — so `index_at` binary-searched past every tempo point and
-            // returned the **last** one in the map from the first block onward.
-            // Every synced device and every hosted plugin was told the end of
-            // the tempo map from the downbeat. ⚠ Invisible in the single-point
-            // map every test uses, and `subticks_per_sample` three hundred lines
-            // away has divided correctly all along.
-            let tick = span.start_subtick / crate::transport::SUBTICKS_PER_TICK;
-            plan.set_tempo(transport.tempo().bpm_at(tick));
-            // ⛔⛔ **AND THE SECONDS, HERE, NOT ONCE PER BLOCK.**
-            //
-            // ⛔ It was set from `transport.seconds()` before `advance`, while
-            // `playhead_ticks` comes from `span_from` — so on a block that WRAPS
-            // a loop, span 1 got the loop start in ticks and the block start in
-            // seconds. A plugin was handed `projectTimeMusic` at bar 5 beside a
-            // `projectTimeSamples` at bar 9, **once per loop repetition**: the
-            // exact "sample clock disagrees with the music clock by the distance
-            // jumped" defect this whole thread exists to remove, reintroduced by
-            // setting it at the wrong granularity.
-            plan.set_seconds(transport.tempo().seconds_at(tick));
             // ⛔⛔ **AND WHETHER IT IS WRITING, PER SPAN** — TASK-089 and CRPA10.
             // A producer auditions with the transport rolling far more often
             // than they record; capturing then would fill the note ring with
@@ -1777,6 +1778,54 @@ mod tests {
             plan.seconds() < 2.0,
             "two beats at 90 bpm is 1.33 s, not the end of the map — got {}",
             plan.seconds()
+        );
+    }
+
+    /// ⛔⛔ **THE METER A DEVICE IS TOLD IS THE METER WHERE ITS SPAN IS** —
+    /// TASK-361, and the reason a hosted generator follows a 7/8 bar.
+    ///
+    /// ▶ Freally MIDI Master places its part against the bars the host hands
+    /// it. The meter was set ONCE per block, from where the block began — so a
+    /// loop wrapping mid-block from a 7/8 bar back to a 4/4 one handed the
+    /// span after the wrap the 7/8 it had left, beside a tempo and a position
+    /// that were both the loop start's.
+    ///
+    /// ⚠ Read back after the block: the last span is the one after the wrap.
+    #[test]
+    fn the_meter_after_a_loop_wrap_is_the_loop_starts() {
+        use crate::transport::{TimeSignature, TimeSignatureMap, SUBTICKS_PER_TICK};
+        let mut harness = harness();
+        let bar_two = u64::from(crate::transport::PPQ) * 4;
+        let mut signatures = TimeSignatureMap::new(TimeSignature::new(4, 4));
+        signatures.set(bar_two, TimeSignature::new(7, 8));
+        harness.transport.set_signatures(signatures);
+        // ⚠ The loop runs from the 4/4 bar into the 7/8 one.
+        let loop_end = bar_two + 960;
+        harness.transport.set_loop(Some(LoopRegion {
+            start: 0,
+            end: loop_end,
+            enabled: true,
+        }));
+        // ⚠ Five ticks before the loop's end: a 64-frame block moves 2.56
+        // ticks at 120 bpm, and the 256-frame one after it wraps.
+        harness.controls.locate((loop_end - 5) * SUBTICKS_PER_TICK);
+        harness.controls.play();
+        block(&mut harness, 64);
+        assert_eq!(
+            harness.audio.current().expect("a plan").time_sig(),
+            (7, 8),
+            "the playhead is in the 7/8 bar"
+        );
+        block(&mut harness, 256);
+        assert!(
+            harness.transport.tick() < loop_end - 5,
+            "the block did not wrap the loop, so this gate proves nothing"
+        );
+        assert_eq!(
+            harness.audio.current().expect("a plan").time_sig(),
+            (4, 4),
+            "⛔ the span after the wrap is back in the 4/4 bar and the devices were told 7/8 — \
+             the meter was taken once, where the block began"
         );
     }
 

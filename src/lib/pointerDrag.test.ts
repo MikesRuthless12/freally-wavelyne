@@ -212,6 +212,19 @@ describe('the pointer drag', () => {
     expect(onEnd).not.toHaveBeenCalled();
   });
 
+  it('⛔ the Escape that abandons a drag is the drag’s alone', () => {
+    // ▶ The review of M2's review fixes (2026-10-30): the key abandoned the
+    // drag and went on to close the grade or the walkthrough as well, because
+    // nothing claimed it. `useLayerEscape` and the dispatcher both stand down
+    // for a key already claimed.
+    const { a, b } = family();
+    startPointerDrag(press(a), 'a', { group: 'strip', onEnd: vi.fn() });
+    fire(b, 'pointermove', 100, 0);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    window.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+  });
+
   it('⛔ leaves nothing behind on the document when it ends', () => {
     // ⚠ `data-dragging` suppresses text selection for the length of the drag.
     // Left set, every selection in the application is dead for the session.

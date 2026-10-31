@@ -11,13 +11,14 @@
  * that carried one in its own source would be the defect it tests for.
  */
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { duplicateIds, textHygiene } from './lib/text-hygiene.mjs';
+import { ROOT } from './lib/files.mjs';
+import { controlCharacters, duplicateIds, textHygiene } from './lib/text-hygiene.mjs';
 
 const BEL = String.fromCharCode(7);
 const REPLACEMENT = String.fromCharCode(0xfffd);
@@ -94,6 +95,40 @@ describe('textHygiene — the characters that must never be published', () => {
     const { problems } = textHygiene(tree({ 'SECURITY.md': null }));
     expect(problems.join('\n')).toContain('SECURITY.md');
   });
+});
+
+/**
+ * ⛔⛔ **AND NONE REACHES THE WINDOW EITHER — TASK-354.**
+ *
+ * ▶ The site is not the only published text. Every string a producer reads in
+ * Wavelyne comes out of a catalogue, and the catalogues are written the way
+ * the changelog's BEL got in: eighteen languages at a time, by scripts. Handscore's
+ * eighteen came in as the `score` namespace — ~1,300 strings a language —
+ * through exactly that kind of script.
+ *
+ * ⚠ **The real tree, not a temporary one**, because the question is whether the
+ * shipped files are clean, and `locales.test.ts`'s mojibake check looks for
+ * a Latin-1 round trip, not for a C0 control: a BEL passes it.
+ */
+describe('the app’s catalogues — the characters that must never reach the window', () => {
+  for (const dir of ['src/i18n/locales', 'src/i18n/score']) {
+    it(`⛔⛔ ${dir}/*.json carries no control character`, () => {
+      const files = readdirSync(join(ROOT, dir)).filter((name) => name.endsWith('.json'));
+      // ⛔ Anti-vacuity: eighteen catalogues at the least, or the scan read nothing.
+      expect(
+        files.length,
+        `${dir} holds no catalogue — the scan read nothing`,
+      ).toBeGreaterThanOrEqual(18);
+      const found = [];
+      for (const name of files) {
+        const text = readFileSync(join(ROOT, dir, name), 'utf8');
+        for (const hit of controlCharacters(text)) {
+          found.push(`${dir}/${name}:${hit.line}:${hit.column} U+${hit.code.toString(16)}`);
+        }
+      }
+      expect(found).toEqual([]);
+    });
+  }
 });
 
 describe('duplicateIds — one page, one of each id', () => {

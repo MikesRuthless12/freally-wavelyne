@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bundlesFor,
   hasPreRelease,
+  isLadderVersion,
   readVersions,
   tagOf,
   versionOf,
@@ -73,6 +74,44 @@ describe('tagOf — the inverse', () => {
       'v2.2.0',
     ]) {
       expect(tagOf(versionOf(tag))).toBe(tag);
+    }
+  });
+});
+
+/**
+ * ⚠ The ladder's one rule, asked of a version alone — `check-bundled-pins.mjs`
+ * reads every plugin's version with it. It used to ask `versionProblems` with a
+ * tag and two manifests made up for the purpose, which is the same answer by a
+ * longer road.
+ */
+describe('isLadderVersion — the one rule, for a version on its own', () => {
+  it('takes every rung the ladder writes', () => {
+    for (const version of ['0.7.0', '0.16.0', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-rc', '2.2.0']) {
+      expect(isLadderVersion(version), version).toBe(true);
+    }
+  });
+
+  it('⛔ refuses the shelved spelling, a tag, a leading zero, other suffixes and a non-string', () => {
+    for (const version of [
+      '1.0.0RC',
+      '1.0.0b',
+      'v1.0.0',
+      '01.0.0',
+      '1.0.0-alpha',
+      '1.0.0-rc2',
+      '',
+    ]) {
+      expect(isLadderVersion(version), version).toBe(false);
+    }
+    expect(isLadderVersion(undefined)).toBe(false);
+    expect(isLadderVersion(100)).toBe(false);
+  });
+
+  it('agrees with versionProblems on every one of them', () => {
+    for (const version of ['0.7.0', '1.0.0-rc', '1.0.0RC', 'v1.0.0', '1.0.0-alpha', '01.0.0']) {
+      const viaProblems =
+        versionProblems({ tag: tagOf(version), npm: version, cargo: version }).length === 0;
+      expect(isLadderVersion(version), version).toBe(viaProblems);
     }
   });
 });

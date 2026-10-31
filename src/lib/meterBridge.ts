@@ -39,14 +39,14 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 8;
+export const METER_LAYOUT_VERSION = 9;
 
 /** Bytes before the first channel. */
 // ⚠ 60 since layout 4, which added the three cross-window counters; 76 since
 // layout 5's drag courier; 84 since layout 6's conversion progress; 96 since
-// layout 7's export courier; 100 since layout 8's preferences counter — see
-// [[Signals]].
-export const METER_HEADER_BYTES = 100;
+// layout 7's export courier; 100 since layout 8's preferences counter; 104
+// since layout 9's export state — see [[Signals]].
+export const METER_HEADER_BYTES = 104;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -157,7 +157,23 @@ export interface Signals {
    * focused. A window whose copy of this differs re-reads the document.
    */
   readonly prefs: number;
+  /**
+   * ⛔⛔ **What a companion export is doing before its first file** —
+   * TASK-368B, layout 9: `EXPORT_STARTING_PLUGINS` while it starts plugins of
+   * its own, else `EXPORT_NONE`.
+   *
+   * ▶ An export runs every hosted plugin in a sandbox of its own, and starting
+   * them (a process each, its state loaded, activated) can take seconds before
+   * file 1 begins — seconds in which the page showed nothing, which reads as
+   * an export that never started.
+   */
+  readonly exportState: number;
 }
+
+/** No export is starting anything. ⚠ Mirrors `wavelyne_audio::meter::export_state`. */
+export const EXPORT_NONE = 0;
+/** An export is starting its own plugins, before its first file. */
+export const EXPORT_STARTING_PLUGINS = 1;
 
 /** No drag is in flight. ⚠ Mirrors `wavelyne_audio::meter::drop_state`. */
 export const DROP_NONE = 0;
@@ -304,6 +320,8 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     exportPermille: view.getUint32(92, true),
     // ⛔ Layout 8: the preferences counter — CRS4.
     prefs: view.getUint32(96, true),
+    // ⛔ Layout 9: what an export is doing before its first file — TASK-368B.
+    exportState: view.getUint32(100, true),
   };
 
   const channels: ChannelReading[] = [];

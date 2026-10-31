@@ -67,6 +67,235 @@ pub struct Midi {
     pub seconds: f64,
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ A WHOLE SONG, TRACK BY TRACK, IN TICKS — TASK-361C
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// ▶ Owner, 2026-10-28: Song Mode's song is **dragged onto the arrangement** as
+// tracks and sections. [`Midi`] cannot carry that — it merges every track into
+// one stream of seconds, which is right for a preview and is exactly the
+// information a song drop needs kept apart. ⛔ **So this is a second READING of
+// the same file, not a second reader**: [`read_song`] walks the bytes with the
+// same `Reader`, the same running status, the same note pairing and the same
+// hostile bounds as [`read`], and answers in TICKS, track by track, with the
+// meta events a song is made of.
+//
+// ⚠ **Ticks, not seconds, and the asymmetry with [`Note`] is deliberate.** A
+// song brings its own tempo map into the project, and ticks are the project's
+// truth (`wavelyne_project::timeline`); converting to seconds here and back
+// again there would put a rounding error into every note of every part.
+
+/// ⛔ **One note in a song, in the file's own ticks.**
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TickNote {
+    /// Where it starts, in ticks from the start of the file.
+    pub start_tick: u64,
+    /// How long it lasts, in ticks. ⚠ **May be zero** — a note-on with its
+    /// note-off on the same tick is legal MIDI. The floor is the caller's,
+    /// because only the caller knows what one tick is worth on its grid.
+    pub length_ticks: u64,
+    /// MIDI key, 0–127.
+    pub key: u8,
+    /// MIDI velocity, 1–127.
+    pub velocity: u8,
+    /// The channel its note-on was sent on, 0–15.
+    pub channel: u8,
+}
+
+/// One controller message (`Bn cc vv`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Controller {
+    /// When it was sent.
+    pub tick: u64,
+    /// Which channel, 0–15.
+    pub channel: u8,
+    /// Which controller, 0–127.
+    pub controller: u8,
+    /// Its value, 0–127.
+    pub value: u8,
+}
+
+/// One Set Tempo meta event (`FF 51`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TempoChange {
+    /// Where it takes effect.
+    pub tick: u64,
+    /// ⚠ **What the file stores: microseconds per quarter note, never BPM.**
+    pub micros_per_quarter: u32,
+}
+
+impl TempoChange {
+    /// The same tempo in beats per minute.
+    #[must_use]
+    pub fn bpm(&self) -> f64 {
+        60_000_000.0 / f64::from(self.micros_per_quarter.max(1))
+    }
+}
+
+/// One Time Signature meta event (`FF 58`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Metre {
+    /// Where it takes effect.
+    pub tick: u64,
+    /// Beats per bar.
+    pub numerator: u8,
+    /// ⛔ **The beat itself — 4, 8, 16 — not the power of two the file
+    /// stores.** Converted here, once; a reader that handed the power on would
+    /// have every caller learn the format's one surprising field.
+    pub denominator: u8,
+}
+
+/// One Marker meta event (`FF 06`) — what a DAW draws on its ruler, and what
+/// Song Mode writes at every section.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MarkerAt {
+    /// Where it sits.
+    pub tick: u64,
+    /// What it says. ⚠ Read leniently as UTF-8: a marker in another encoding
+    /// is still a marker at a place, and a lost accent is better than a lost
+    /// section.
+    pub text: String,
+}
+
+/// One Sequencer-Specific meta event (`FF 7F`), kept whole.
+///
+/// ⚠ **Its bytes are not interpreted here.** The format says only that a
+/// reader skips one it does not recognise; what is inside belongs to whoever
+/// wrote it, and the one this product reads (TASK-361D's preset carrier) is
+/// decoded where it is used, in `wavelyne_app::smf_import`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SequencerSpecific {
+    /// When it was sent.
+    pub tick: u64,
+    /// Everything after the length.
+    pub payload: Vec<u8>,
+}
+
+/// ⛔ **One `MTrk` of a song**, kept apart from the others.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SongTrack {
+    /// Its first Track Name (`FF 03`), if it has one.
+    pub name: Option<String>,
+    /// Its notes, paired exactly as [`read`] pairs them, **sorted by start
+    /// tick and then by key**.
+    pub notes: Vec<TickNote>,
+    /// Its controllers, in the order the file sent them.
+    pub controllers: Vec<Controller>,
+    /// Its `FF 7F` events, in file order.
+    pub sequencer_specific: Vec<SequencerSpecific>,
+    /// The tick its End of Track sits on, or its last event's.
+    pub end_tick: u64,
+}
+
+/// ⛔⛔ **What a `.mid` is, as a song.**
+///
+/// ⚠ **The tempo map, the metres and the markers are the FILE's**, gathered
+/// from every track: format 1 puts them on the conductor track, and a reader
+/// that looked for them only there would lose every one a looser writer put
+/// elsewhere — the same trap [`read`]'s tempo note describes.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Song {
+    /// 0 (one track) or 1 (a track per part).
+    pub format: u16,
+    /// Ticks per quarter note — the file's own division.
+    pub ticks_per_quarter: u16,
+    /// Every `MTrk`, in file order — the conductor track included.
+    pub tracks: Vec<SongTrack>,
+    /// ⛔ **Every tempo event, in tick order, none merged.** A ramp is written
+    /// in MIDI as a run of consecutive tempo events, and keeping every one is
+    /// what lets the file's own timing land unchanged.
+    pub tempo: Vec<TempoChange>,
+    /// Every time signature, in tick order.
+    pub metres: Vec<Metre>,
+    /// Every marker, in tick order (file order within a tick).
+    pub markers: Vec<MarkerAt>,
+    /// The last tick anything in the file happens on.
+    pub end_tick: u64,
+}
+
+impl Song {
+    /// The tracks that play something, each with its place in
+    /// [`Self::tracks`] — what becomes a track on the arrangement
+    /// (`wavelyne_app::smf_import::shape`). ⚠ The conductor track has no
+    /// notes and is not one.
+    pub fn parts(&self) -> impl Iterator<Item = (usize, &SongTrack)> {
+        self.tracks
+            .iter()
+            .enumerate()
+            .filter(|(_, track)| !track.notes.is_empty())
+    }
+}
+
+/// ⛔⛔ **READ A STANDARD MIDI FILE AS A SONG: TRACK BY TRACK, IN TICKS.**
+///
+/// Formats 0 and 1, refused exactly as [`read`] refuses — the two share every
+/// step from the header to the note pairing.
+///
+/// # Errors
+/// [`SmfError`], one variant per reason.
+pub fn read_song(bytes: &[u8]) -> Result<Song, SmfError> {
+    let (mut file, format, division) = header(bytes)?;
+
+    let mut song = Song {
+        format,
+        ticks_per_quarter: division,
+        ..Song::default()
+    };
+    // ⛔ **The same hostile bounds [`read`] keeps**, counted across every
+    // track AS each is walked — and on everything only this reading collects.
+    // See [`MAX_EVENTS`].
+    let mut counts = Counts::default();
+
+    while let Some(chunk) = next_track(&mut file)? {
+        // ⛔ Asked before the track is walked, so the one past the bound is
+        // never kept — see [`MAX_TRACKS`].
+        if song.tracks.len() >= MAX_TRACKS {
+            return Err(SmfError::Truncated);
+        }
+        let walked = read_track(chunk, Detail::Song, &mut counts)?;
+
+        song.tempo
+            .extend(walked.tempo.iter().map(|&(tick, micros)| TempoChange {
+                tick,
+                micros_per_quarter: micros,
+            }));
+        song.metres.extend(walked.metres);
+        song.markers.extend(walked.markers);
+        song.end_tick = song.end_tick.max(walked.end_tick);
+
+        let mut track_edges = walked.edges;
+        track_edges.sort_by_key(|edge| edge.tick);
+        let mut notes: Vec<TickNote> = pair(&track_edges)
+            .into_iter()
+            .map(|paired| TickNote {
+                start_tick: paired.from,
+                length_ticks: paired.to.saturating_sub(paired.from),
+                key: paired.key,
+                // ⚠ Floored at 1 for the reason `note_between` floors it.
+                velocity: paired.velocity.max(1),
+                channel: paired.channel,
+            })
+            .collect();
+        notes.sort_by_key(|note| (note.start_tick, note.key));
+
+        song.tracks.push(SongTrack {
+            name: walked.name,
+            notes,
+            controllers: walked.controllers,
+            sequencer_specific: walked.sequencer_specific,
+            end_tick: walked.end_tick,
+        });
+    }
+
+    // ⚠ **Stable sorts**, so two events on one tick keep the order the file
+    // gave them — which, for two markers on one section's downbeat, is the
+    // order the writer meant them read in.
+    song.tempo.sort_by_key(|change| change.tick);
+    song.metres.sort_by_key(|metre| metre.tick);
+    song.markers.sort_by_key(|marker| marker.tick);
+    Ok(song)
+}
+
 /// Why a `.mid` could not be read.
 ///
 /// ⚠ **Each one is a different sentence**, because "this file is not MIDI" and
@@ -111,6 +340,48 @@ pub const DEFAULT_MICROS_PER_QUARTER: u32 = 500_000;
 /// allocations before anybody hears anything. ▶ The longest real MIDI files in
 /// a sample library are a few thousand notes.
 pub const MAX_NOTES: usize = 100_000;
+
+/// ⛔ **The most of any one kind of event a file may carry** — note edges,
+/// controllers, tempo events, metres, markers, `FF 7F` payloads — a bound
+/// against a hostile file, not a product limit: every one kept is an
+/// allocation, and a `String` or a `Vec` for some.
+///
+/// ⛔⛔ **Counted AS the walk goes** — B-3, review of 2026-10-30. ▶ The note
+/// edges and the controllers were counted only after a whole `MTrk` had been
+/// walked and kept, so one track of thirty million mod-wheel messages was half
+/// a gigabyte before the check; and the markers, metres, tempo events and
+/// payloads were never counted at all.
+pub const MAX_EVENTS: usize = MAX_NOTES * 2;
+
+/// ⛔ **The most `MTrk` chunks a song reading keeps** — a `SongTrack` each,
+/// empty ones included, so a file of nothing but empty chunks was a struct per
+/// eight bytes. ⚠ A song is a few dozen tracks; a file past this is refused,
+/// and a drop then lands it as the one clip it always was.
+pub const MAX_TRACKS: usize = 1_024;
+
+/// ⛔ **How many of each kind of event the walk has kept so far**, across
+/// every track of the file — see [`MAX_EVENTS`].
+#[derive(Debug, Default)]
+struct Counts {
+    edges: usize,
+    controllers: usize,
+    tempo: usize,
+    metres: usize,
+    markers: usize,
+    sequencer_specific: usize,
+}
+
+impl Counts {
+    /// ⛔ **One more of a kind, or the refusal** — asked BEFORE it is kept.
+    fn one_more(count: &mut usize) -> Result<(), SmfError> {
+        *count += 1;
+        if *count > MAX_EVENTS {
+            Err(SmfError::Truncated)
+        } else {
+            Ok(())
+        }
+    }
+}
 
 /// A cursor over a byte slice that cannot run off the end.
 struct Reader<'a> {
@@ -175,6 +446,44 @@ impl<'a> Reader<'a> {
 /// # Errors
 /// [`SmfError`], one variant per reason, so the caller can say which.
 pub fn read(bytes: &[u8]) -> Result<Midi, SmfError> {
+    let (mut file, _format, division) = header(bytes)?;
+    let ticks_per_quarter = f64::from(division);
+
+    // ⛔⛔ **TEMPO IS A PROPERTY OF THE FILE, NOT OF A TRACK.**
+    //
+    // ⚠ In format 1 the tempo map lives in track 1 and the notes live in the
+    // others, so a reader that converted ticks to seconds *as it walked each
+    // track* would convert every note in track 2 before it had read the tempo
+    // that applies to them. **Every event is collected in TICKS first**, and the
+    // whole timeline is converted once, afterwards, against the assembled map.
+    let mut tempo_map: Vec<(u64, u32)> = Vec::new();
+    let mut events: Vec<Edge> = Vec::new();
+    let mut end_tick: u64 = 0;
+    let mut counts = Counts::default();
+
+    while let Some(chunk) = next_track(&mut file)? {
+        // ⛔ The note edges and tempo events are bounded AS they are walked —
+        // see [`MAX_EVENTS`].
+        let walked = read_track(chunk, Detail::Notes, &mut counts)?;
+        tempo_map.extend(walked.tempo);
+        events.extend(walked.edges);
+        end_tick = end_tick.max(walked.end_tick);
+    }
+
+    tempo_map.sort_by_key(|(tick, _)| *tick);
+    events.sort_by_key(|edge| edge.tick);
+
+    let notes = pair_notes(&events, &tempo_map, ticks_per_quarter);
+    let last_note = notes.iter().map(Note::end).fold(0.0_f64, f64::max);
+    let seconds = seconds_at(end_tick, &tempo_map, ticks_per_quarter).max(last_note);
+
+    Ok(Midi { notes, seconds })
+}
+
+/// ⛔ **The header, checked, and the file left at its first chunk** — one
+/// door for [`read`] and [`read_song`], so the two refuse exactly the same
+/// files for exactly the same reasons.
+fn header(bytes: &[u8]) -> Result<(Reader<'_>, u16, u16), SmfError> {
     let mut file = Reader::new(bytes);
 
     if file.take(4)? != b"MThd" {
@@ -200,51 +509,66 @@ pub fn read(bytes: &[u8]) -> Result<Midi, SmfError> {
     if division == 0 {
         return Err(SmfError::ZeroDivision);
     }
-    let ticks_per_quarter = f64::from(division);
+    Ok((file, format, division))
+}
 
-    // ⛔⛔ **TEMPO IS A PROPERTY OF THE FILE, NOT OF A TRACK.**
-    //
-    // ⚠ In format 1 the tempo map lives in track 1 and the notes live in the
-    // others, so a reader that converted ticks to seconds *as it walked each
-    // track* would convert every note in track 2 before it had read the tempo
-    // that applies to them. **Every event is collected in TICKS first**, and the
-    // whole timeline is converted once, afterwards, against the assembled map.
-    let mut tempo_map: Vec<(u64, u32)> = Vec::new();
-    let mut events: Vec<(u64, u8, u8, bool)> = Vec::new();
-    let mut end_tick: u64 = 0;
-
+/// The next `MTrk` chunk's bytes, or `None` at the end of the file.
+fn next_track<'a>(file: &mut Reader<'a>) -> Result<Option<&'a [u8]>, SmfError> {
     while file.left() >= 8 {
         let kind = file.take(4)?;
         let len = file.u32()? as usize;
         let chunk = file.take(len.min(file.left()))?;
         // ⚠ **An unknown chunk is skipped, not refused.** The specification
         // says so, and files in the wild carry vendor chunks.
-        if kind != b"MTrk" {
-            continue;
-        }
-        read_track(chunk, &mut tempo_map, &mut events, &mut end_tick)?;
-        if events.len() > MAX_NOTES * 2 {
-            return Err(SmfError::Truncated);
+        if kind == b"MTrk" {
+            return Ok(Some(chunk));
         }
     }
-
-    tempo_map.sort_by_key(|(tick, _)| *tick);
-    events.sort_by_key(|(tick, _, _, _)| *tick);
-
-    let notes = pair_notes(&events, &tempo_map, ticks_per_quarter);
-    let last_note = notes.iter().map(Note::end).fold(0.0_f64, f64::max);
-    let seconds = seconds_at(end_tick, &tempo_map, ticks_per_quarter).max(last_note);
-
-    Ok(Midi { notes, seconds })
+    Ok(None)
 }
 
-/// Walks one `MTrk`, collecting note events and tempo changes **in ticks**.
-fn read_track(
-    chunk: &[u8],
-    tempo_map: &mut Vec<(u64, u32)>,
-    events: &mut Vec<(u64, u8, u8, bool)>,
-    end_tick: &mut u64,
-) -> Result<(), SmfError> {
+/// One edge of a note — its on or its off — in ticks.
+#[derive(Clone, Copy, Debug)]
+struct Edge {
+    tick: u64,
+    key: u8,
+    velocity: u8,
+    on: bool,
+    channel: u8,
+}
+
+/// ⚠ **How much of a track a walk keeps.** The preview needs notes and tempo
+/// and nothing else, and collecting a song's controllers and markers for it
+/// would be allocations a browser click pays for and throws away.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Detail {
+    /// [`read`]: notes and tempo.
+    Notes,
+    /// [`read_song`]: everything a song is made of.
+    Song,
+}
+
+/// What one `MTrk` contributed, in ticks. ⚠ The fields after `end_tick` stay
+/// empty under [`Detail::Notes`].
+#[derive(Default)]
+struct Walked {
+    edges: Vec<Edge>,
+    tempo: Vec<(u64, u32)>,
+    end_tick: u64,
+    name: Option<String>,
+    controllers: Vec<Controller>,
+    metres: Vec<Metre>,
+    markers: Vec<MarkerAt>,
+    sequencer_specific: Vec<SequencerSpecific>,
+}
+
+/// Walks one `MTrk`, collecting its events **in ticks**.
+///
+/// ⛔ Every event it keeps is counted into `counts` as it is kept, and the walk
+/// stops at the first one past [`MAX_EVENTS`].
+fn read_track(chunk: &[u8], detail: Detail, counts: &mut Counts) -> Result<Walked, SmfError> {
+    let song = detail == Detail::Song;
+    let mut walked = Walked::default();
     let mut track = Reader::new(chunk);
     let mut tick: u64 = 0;
     // ⛔ **Running status: a MIDI event may omit its status byte** and mean the
@@ -281,13 +605,51 @@ fn read_track(
                         let micros =
                             u32::from(data[0]) << 16 | u32::from(data[1]) << 8 | u32::from(data[2]);
                         if micros > 0 {
-                            tempo_map.push((tick, micros));
+                            Counts::one_more(&mut counts.tempo)?;
+                            walked.tempo.push((tick, micros));
                         }
                     }
                     // End of Track.
                     0x2F => {
-                        *end_tick = (*end_tick).max(tick);
-                        return Ok(());
+                        walked.end_tick = walked.end_tick.max(tick);
+                        return Ok(walked);
+                    }
+                    // ── What only a song reads ──────────────────────────────
+                    // Track Name — the FIRST one, which is the track's; a
+                    // later one is a writer's afterthought.
+                    0x03 if song && walked.name.is_none() => {
+                        walked.name = Some(String::from_utf8_lossy(data).into_owned());
+                    }
+                    // Marker.
+                    0x06 if song => {
+                        Counts::one_more(&mut counts.markers)?;
+                        walked.markers.push(MarkerAt {
+                            tick,
+                            text: String::from_utf8_lossy(data).into_owned(),
+                        });
+                    }
+                    // Time Signature — the numerator, then the denominator as
+                    // a POWER OF TWO. ⚠ A zero numerator is no metre at all, and
+                    // a power past 7 is not a beat a byte can hold; both are
+                    // damage, skipped rather than guessed at.
+                    0x58 if song && data.len() >= 2 => {
+                        let (numerator, power) = (data[0], data[1]);
+                        if numerator > 0 && power <= 7 {
+                            Counts::one_more(&mut counts.metres)?;
+                            walked.metres.push(Metre {
+                                tick,
+                                numerator,
+                                denominator: 1 << power,
+                            });
+                        }
+                    }
+                    // Sequencer-Specific — kept whole; see the type.
+                    0x7F if song => {
+                        Counts::one_more(&mut counts.sequencer_specific)?;
+                        walked.sequencer_specific.push(SequencerSpecific {
+                            tick,
+                            payload: data.to_vec(),
+                        });
                     }
                     _ => {}
                 }
@@ -300,6 +662,7 @@ fn read_track(
             }
             _ => {
                 let message = byte & 0xF0;
+                let channel = byte & 0x0F;
                 let first = track.u8()?;
                 // ⚠ Program change and channel pressure carry ONE data byte;
                 // everything else carries two. Reading two for those two
@@ -315,49 +678,91 @@ fn read_track(
                         // most files in the wild are written that way rather
                         // than with `0x80`. Treating it as an on leaves every
                         // note sounding for ever.
-                        events.push((tick, first & 0x7F, second & 0x7F, second > 0));
+                        Counts::one_more(&mut counts.edges)?;
+                        walked.edges.push(Edge {
+                            tick,
+                            key: first & 0x7F,
+                            velocity: second & 0x7F,
+                            on: second > 0,
+                            channel,
+                        });
                     }
-                    0x80 => events.push((tick, first & 0x7F, 0, false)),
+                    0x80 => {
+                        Counts::one_more(&mut counts.edges)?;
+                        walked.edges.push(Edge {
+                            tick,
+                            key: first & 0x7F,
+                            velocity: 0,
+                            on: false,
+                            channel,
+                        });
+                    }
+                    0xB0 if song => {
+                        Counts::one_more(&mut counts.controllers)?;
+                        walked.controllers.push(Controller {
+                            tick,
+                            channel,
+                            controller: first & 0x7F,
+                            value: second & 0x7F,
+                        });
+                    }
                     _ => {}
                 }
             }
         }
     }
-    *end_tick = (*end_tick).max(tick);
-    Ok(())
+    walked.end_tick = walked.end_tick.max(tick);
+    Ok(walked)
 }
 
-/// ⛔ **Pairs note-ons with their note-offs**, in tick order, converting to
-/// seconds against the tempo map.
+/// One note, paired, in ticks — before anybody has decided what a tick is
+/// worth.
+struct Paired {
+    from: u64,
+    to: u64,
+    key: u8,
+    velocity: u8,
+    channel: u8,
+}
+
+/// ⛔⛔ **PAIRS NOTE-ONS WITH THEIR NOTE-OFFS — THE ONE PAIRING RULE.**
+///
+/// ⚠ **Both readings go through this**, the preview's seconds and the song's
+/// ticks, so a dropped song cannot play different notes from the preview of
+/// the same file. The pairs come back in the order they closed, dangling ones
+/// last; each caller sorts on its own clock.
 ///
 /// ⚠ **A stack per key, not one open note per key.** The same key can be struck
 /// again before the first is released — a sustained pedal chord, or two merged
 /// tracks playing in unison — and keeping one slot makes the second on discard
 /// the first, so a note that sounded never appears.
-fn pair_notes(
-    events: &[(u64, u8, u8, bool)],
-    tempo_map: &[(u64, u32)],
-    ticks_per_quarter: f64,
-) -> Vec<Note> {
-    let mut open: HashMap<u8, Vec<(u64, u8)>> = HashMap::new();
-    let mut notes: Vec<Note> = Vec::new();
+///
+/// ⛔⛔ **And a stack per CHANNEL and key** — B-9, review of 2026-10-30. ▶ A
+/// note-off closed the oldest open note of its key on ANY channel, so a kick on
+/// channel 10 letting go of key 36 ended the bass holding 36 on channel 2, and
+/// the bass's own off then ended the kick: two notes, both the wrong length. A
+/// note-off is a message to one channel, as a synthesiser hears it.
+fn pair(edges: &[Edge]) -> Vec<Paired> {
+    let mut open: HashMap<(u8, u8), Vec<(u64, u8)>> = HashMap::new();
+    let mut notes: Vec<Paired> = Vec::new();
 
-    for &(tick, key, velocity, on) in events {
-        if on {
-            open.entry(key).or_default().push((tick, velocity));
-        } else if let Some(stack) = open.get_mut(&key) {
+    for edge in edges {
+        if edge.on {
+            open.entry((edge.channel, edge.key))
+                .or_default()
+                .push((edge.tick, edge.velocity));
+        } else if let Some(stack) = open.get_mut(&(edge.channel, edge.key)) {
             // ⚠ **First in, first out.** A note-off releases the OLDEST sounding
-            // copy of that key, which is what a synthesiser does.
+            // copy of that key on its channel, which is what a synthesiser does.
             if !stack.is_empty() {
-                let (start_tick, started_at) = stack.remove(0);
-                notes.push(note_between(
-                    start_tick,
-                    tick,
-                    key,
-                    started_at,
-                    tempo_map,
-                    ticks_per_quarter,
-                ));
+                let (from, velocity) = stack.remove(0);
+                notes.push(Paired {
+                    from,
+                    to: edge.tick,
+                    key: edge.key,
+                    velocity,
+                    channel: edge.channel,
+                });
             }
         }
         if notes.len() >= MAX_NOTES {
@@ -369,26 +774,47 @@ fn pair_notes(
     // by accident and by hardware that lost a message; dropping them would make
     // a preview silent for a file a producer can hear elsewhere. It runs to the
     // end of the last thing that happened.
-    let last = events.last().map_or(0, |&(tick, _, _, _)| tick);
-    let mut dangling: Vec<(u8, u64, u8)> = open
+    let last = edges.last().map_or(0, |edge| edge.tick);
+    let mut dangling: Vec<(u8, u64, u8, u8)> = open
         .into_iter()
-        .flat_map(|(key, stack)| stack.into_iter().map(move |(tick, vel)| (key, tick, vel)))
+        .flat_map(|((channel, key), stack)| {
+            stack
+                .into_iter()
+                .map(move |(tick, velocity)| (key, tick, velocity, channel))
+        })
         .collect();
     dangling.sort_unstable();
-    for (key, start_tick, velocity) in dangling {
+    for (key, from, velocity, channel) in dangling {
         if notes.len() >= MAX_NOTES {
             break;
         }
-        notes.push(note_between(
-            start_tick,
-            last.max(start_tick),
+        notes.push(Paired {
+            from,
+            to: last.max(from),
             key,
             velocity,
-            tempo_map,
-            ticks_per_quarter,
-        ));
+            channel,
+        });
     }
+    notes
+}
 
+/// ⛔ **The pairs, as notes in seconds** against the tempo map — the
+/// preview's reading.
+fn pair_notes(edges: &[Edge], tempo_map: &[(u64, u32)], ticks_per_quarter: f64) -> Vec<Note> {
+    let mut notes: Vec<Note> = pair(edges)
+        .into_iter()
+        .map(|paired| {
+            note_between(
+                paired.from,
+                paired.to,
+                paired.key,
+                paired.velocity,
+                tempo_map,
+                ticks_per_quarter,
+            )
+        })
+        .collect();
     notes.sort_by(|a, b| a.start.total_cmp(&b.start).then(a.key.cmp(&b.key)));
     notes
 }
@@ -561,6 +987,163 @@ mod tests {
         let midi = read(&file(480, &track)).expect("read");
 
         assert_eq!(midi.notes.len(), 2, "a re-struck key lost a note");
+    }
+
+    #[test]
+    fn a_note_off_closes_its_own_channels_note_and_not_another_channels_same_key() {
+        // ⛔⛔ **Two parts on one key, on two channels.** A format-0 file — or a
+        // multi-channel `MTrk` — carries every part in one stream: a bass on
+        // channel 2 holding key 36 for two beats, and a kick on channel 10
+        // striking key 36 under it. Paired by key alone, the kick's note-off
+        // closes the OLDEST 36 sounding, which is the bass, and the bass's own
+        // note-off then closes the kick: two notes, both the wrong length, and
+        // the kick on the bass's track for as long as the bass should ring.
+        let mut track = at(0, &[0x91, 36, 100]); // bass, channel 2
+        track.extend(at(240, &[0x99, 36, 120])); // kick, channel 10, at 240
+        track.extend(at(120, &[0x89, 36, 0])); // the kick's off, at 360
+        track.extend(at(600, &[0x81, 36, 0])); // the bass's off, at 960
+        track.extend_from_slice(&END);
+        let bytes = file(480, &track);
+
+        let song = read_song(&bytes).expect("read");
+        assert_eq!(
+            song.tracks[0].notes,
+            vec![
+                TickNote {
+                    start_tick: 0,
+                    length_ticks: 960,
+                    key: 36,
+                    velocity: 100,
+                    channel: 1,
+                },
+                TickNote {
+                    start_tick: 240,
+                    length_ticks: 120,
+                    key: 36,
+                    velocity: 120,
+                    channel: 9,
+                },
+            ],
+            "⛔ a note-off on one channel closed another channel's note of the same key"
+        );
+
+        // ⚠ The preview pairs through the same rule, so it hears the same two:
+        // the bass a whole second (960 ticks at 120 BPM), the kick an eighth.
+        let preview = read(&bytes).expect("read");
+        let lengths: Vec<f64> = preview.notes.iter().map(|note| note.duration).collect();
+        assert_eq!(lengths.len(), 2);
+        assert!((lengths[0] - 1.0).abs() < 1e-9, "the bass: {lengths:?}");
+        assert!((lengths[1] - 0.125).abs() < 1e-9, "the kick: {lengths:?}");
+    }
+
+    #[test]
+    fn two_channels_struck_together_on_one_key_each_keep_their_own_length() {
+        // ⛔⛔ B-9: **a note-off closes ITS channel's note.** A bass on channel 2
+        // and a kick on channel 10, both on key 36 at tick 0, the bass written
+        // first; the kick lets go ten ticks later and the bass at 480. Paired
+        // by key alone, the kick's off closed the oldest 36 — the bass.
+        let mut track = at(0, &[0x91, 36, 100]); // bass, channel 2
+        track.extend(at(0, &[0x99, 36, 120])); // kick, channel 10
+        track.extend(at(10, &[0x89, 36, 0])); // the kick's off
+        track.extend(at(470, &[0x81, 36, 0])); // the bass's off
+        track.extend_from_slice(&END);
+
+        let song = read_song(&file(480, &track)).expect("read");
+        let lengths: Vec<(u8, u64)> = song.tracks[0]
+            .notes
+            .iter()
+            .map(|note| (note.channel, note.length_ticks))
+            .collect();
+        let mut lengths = lengths;
+        lengths.sort_unstable();
+        assert_eq!(
+            lengths,
+            vec![(1, 480), (9, 10)],
+            "⛔ the kick's note-off closed the bass's note"
+        );
+    }
+
+    // ── B-3: every list the walk keeps is bounded AS it is walked ──────────
+
+    /// A note track: one note on `key`.
+    fn one_note(key: u8) -> Vec<u8> {
+        let mut track = at(0, &[0x90, key, 100]);
+        track.extend(at(480, &[0x80, key, 0]));
+        track.extend_from_slice(&END);
+        track
+    }
+
+    #[test]
+    fn a_song_carrying_more_markers_metres_tempi_or_payloads_than_the_bound_is_refused() {
+        // ⛔ B-3: the markers, metres, tempo events and `FF 7F` payloads were
+        // never bounded at all — a String or a Vec each, as many as the file
+        // held.
+        for (what, kind, data) in [
+            ("markers", 0x06, vec![b'M']),
+            ("metres", 0x58, vec![4, 2, 24, 8]),
+            ("tempo events", 0x51, vec![0x07, 0xA1, 0x20]),
+            ("payloads", 0x7F, vec![0x7D]),
+        ] {
+            let mut conductor = Vec::new();
+            for _ in 0..=MAX_NOTES * 2 {
+                conductor.extend(meta(1, kind, &data));
+            }
+            conductor.extend_from_slice(&END);
+            let bytes = type1(480, &[conductor, one_note(60), one_note(64)]);
+            assert_eq!(
+                read_song(&bytes).map(|song| song.tracks.len()),
+                Err(SmfError::Truncated),
+                "⛔ a song of {} {what} was read",
+                MAX_NOTES * 2 + 1
+            );
+        }
+    }
+
+    #[test]
+    fn a_track_of_too_many_controllers_is_refused_while_it_is_walked() {
+        // ⛔ B-3: the controllers were bounded only after a whole `MTrk` had
+        // been walked and kept — thirty million mod-wheel messages in one track
+        // were half a gigabyte before the check. ⚠ Twice the bound here, and
+        // the walk must stop one past it.
+        let mut track = at(0, &[0xB0, 1, 0]);
+        for n in 0..MAX_NOTES * 4 {
+            #[allow(clippy::cast_possible_truncation)]
+            track.extend(at(1, &[1, (n % 128) as u8])); // running status
+        }
+        track.extend_from_slice(&END);
+        let mut counts = Counts::default();
+        let walked = read_track(&track, Detail::Song, &mut counts);
+        assert!(
+            walked.is_err(),
+            "⛔ a track past the bound was walked whole"
+        );
+        assert_eq!(
+            counts.controllers,
+            MAX_NOTES * 2 + 1,
+            "⛔ the walk kept going past the bound"
+        );
+        assert_eq!(
+            read_song(&file(480, &track)).map(|song| song.tracks.len()),
+            Err(SmfError::Truncated)
+        );
+    }
+
+    #[test]
+    fn a_song_of_more_tracks_than_the_reader_keeps_is_refused() {
+        // ⛔ A `SongTrack` per `MTrk`, empty ones included: a file of nothing
+        // but empty chunks was a struct per eight bytes.
+        let bytes = type1(480, &vec![END.to_vec(); MAX_TRACKS + 1]);
+        assert_eq!(
+            read_song(&bytes).map(|song| song.tracks.len()),
+            Err(SmfError::Truncated),
+            "⛔ {} tracks were kept",
+            MAX_TRACKS + 1
+        );
+        let bytes = type1(480, &vec![END.to_vec(); MAX_TRACKS]);
+        assert_eq!(
+            read_song(&bytes).map(|song| song.tracks.len()),
+            Ok(MAX_TRACKS)
+        );
     }
 
     #[test]
@@ -749,6 +1332,266 @@ mod tests {
         // over the whole file and overflow the accumulator on the way.
         let track = vec![0xFF_u8; 64];
         let _ = read(&file(480, &track));
+    }
+
+    // ── TASK-361C: the same file, read as a song ───────────────────────────
+
+    /// A type-1 file of these tracks at `division` ticks per quarter.
+    fn type1(division: u16, tracks: &[Vec<u8>]) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.extend_from_slice(b"MThd");
+        out.extend_from_slice(&6_u32.to_be_bytes());
+        out.extend_from_slice(&1_u16.to_be_bytes());
+        out.extend_from_slice(&u16::try_from(tracks.len()).expect("fits").to_be_bytes());
+        out.extend_from_slice(&division.to_be_bytes());
+        for track in tracks {
+            out.extend_from_slice(b"MTrk");
+            out.extend_from_slice(&u32::try_from(track.len()).expect("fits").to_be_bytes());
+            out.extend_from_slice(track);
+        }
+        out
+    }
+
+    /// `delta`, then a meta event: `FF kind len data`.
+    fn meta(delta: u32, kind: u8, data: &[u8]) -> Vec<u8> {
+        let mut bytes = vec![0xFF, kind];
+        bytes.extend(varint(u32::try_from(data.len()).expect("fits")));
+        bytes.extend_from_slice(data);
+        at(delta, &bytes)
+    }
+
+    /// `delta`, then Set Tempo at `micros` per quarter.
+    fn tempo(delta: u32, micros: u32) -> Vec<u8> {
+        let b = micros.to_be_bytes();
+        meta(delta, 0x51, &[b[1], b[2], b[3]])
+    }
+
+    /// A conductor track: a ramp of four tempo events, two metres and three
+    /// markers — the shape Song Mode's conductor has, ramp included.
+    fn conductor() -> Vec<u8> {
+        let mut track = meta(0, 0x03, b"Song");
+        track.extend(tempo(0, 500_000)); // 120
+        track.extend(meta(0, 0x58, &[4, 2, 24, 8])); // 4/4
+        track.extend(meta(0, 0x06, b"INTRO"));
+        // ⚠ The ramp, as MIDI writes one: consecutive tempo events.
+        track.extend(tempo(480, 480_000)); // 125
+        track.extend(tempo(480, 461_538)); // 130
+        track.extend(tempo(480, 444_444)); // 135
+        track.extend(meta(480, 0x06, b"VERSE")); // tick 1920
+        track.extend(meta(1_920, 0x58, &[6, 3, 24, 8])); // 6/8 at 3840
+        track.extend(meta(0, 0x06, "Pont é".as_bytes()));
+        track.extend(at(960, &[0xFF, 0x2F, 0x00])); // ends at 4800
+        track
+    }
+
+    /// A part track: its name, a preset payload, two notes and a mod-wheel.
+    fn part(name: &[u8], channel: u8, key: u8) -> Vec<u8> {
+        let mut track = meta(0, 0x03, name);
+        track.extend(meta(0, 0x7F, &[0x7D, b'X', b'Y', key]));
+        track.extend(at(0, &[0xB0 | channel, 1, 10]));
+        track.extend(at(0, &[0x90 | channel, key, 100]));
+        track.extend(at(480, &[0xB0 | channel, 1, 90]));
+        track.extend(at(0, &[0x80 | channel, key, 0]));
+        // ⚠ Running status on the second note, and a note-on of velocity
+        // zero for its release — the two shapes most files are written in.
+        track.extend(at(480, &[0x90 | channel, key + 7, 80]));
+        track.extend(at(240, &[key + 7, 0]));
+        track.extend_from_slice(&END);
+        track
+    }
+
+    fn song_file() -> Vec<u8> {
+        type1(
+            480,
+            &[conductor(), part(b"Bass", 1, 36), part(b"Keys", 2, 60)],
+        )
+    }
+
+    #[test]
+    fn a_song_keeps_every_track_apart_with_its_name() {
+        let song = read_song(&song_file()).expect("read");
+
+        assert_eq!(song.format, 1);
+        assert_eq!(song.ticks_per_quarter, 480);
+        assert_eq!(song.tracks.len(), 3, "the conductor is a track too");
+        assert_eq!(
+            song.parts().map(|(at, _)| at).collect::<Vec<_>>(),
+            [1, 2],
+            "each part keeps its place among the tracks"
+        );
+        let parts: Vec<&SongTrack> = song.parts().map(|(_, track)| track).collect();
+        assert_eq!(parts.len(), 2, "⛔ the conductor was counted as a part");
+        assert_eq!(parts[0].name.as_deref(), Some("Bass"));
+        assert_eq!(parts[1].name.as_deref(), Some("Keys"));
+        assert_eq!(
+            parts[0].notes,
+            vec![
+                TickNote {
+                    start_tick: 0,
+                    length_ticks: 480,
+                    key: 36,
+                    velocity: 100,
+                    channel: 1,
+                },
+                TickNote {
+                    start_tick: 960,
+                    length_ticks: 240,
+                    key: 43,
+                    velocity: 80,
+                    channel: 1,
+                },
+            ],
+            "⛔ a part's notes did not land on their own ticks"
+        );
+        assert_eq!(parts[1].notes[0].key, 60, "Keys took Bass's notes");
+        assert_eq!(parts[1].notes[0].channel, 2);
+    }
+
+    #[test]
+    fn every_tempo_event_is_kept_in_ticks_so_a_ramp_lands_as_written() {
+        // ⛔ **A ramp in MIDI IS a run of tempo events.** Merging or thinning
+        // them here would change the file's own timing before anybody had
+        // decided to.
+        let song = read_song(&song_file()).expect("read");
+        assert_eq!(
+            song.tempo,
+            vec![
+                TempoChange {
+                    tick: 0,
+                    micros_per_quarter: 500_000,
+                },
+                TempoChange {
+                    tick: 480,
+                    micros_per_quarter: 480_000,
+                },
+                TempoChange {
+                    tick: 960,
+                    micros_per_quarter: 461_538,
+                },
+                TempoChange {
+                    tick: 1_440,
+                    micros_per_quarter: 444_444,
+                },
+            ]
+        );
+        assert!((song.tempo[1].bpm() - 125.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_time_signature_is_read_as_its_beat_not_its_power_of_two() {
+        // ⛔ The file stores 8 as 3. Handing the 3 on is the classic error.
+        let song = read_song(&song_file()).expect("read");
+        assert_eq!(
+            song.metres,
+            vec![
+                Metre {
+                    tick: 0,
+                    numerator: 4,
+                    denominator: 4,
+                },
+                Metre {
+                    tick: 3_840,
+                    numerator: 6,
+                    denominator: 8,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn markers_come_back_at_their_ticks_with_their_text() {
+        let song = read_song(&song_file()).expect("read");
+        let markers: Vec<(u64, &str)> = song
+            .markers
+            .iter()
+            .map(|marker| (marker.tick, marker.text.as_str()))
+            .collect();
+        assert_eq!(
+            markers,
+            vec![(0, "INTRO"), (1_920, "VERSE"), (3_840, "Pont é")]
+        );
+    }
+
+    #[test]
+    fn controllers_and_sequencer_specific_events_stay_with_their_track() {
+        let song = read_song(&song_file()).expect("read");
+        let parts: Vec<&SongTrack> = song.parts().map(|(_, track)| track).collect();
+        assert_eq!(
+            parts[0].controllers,
+            vec![
+                Controller {
+                    tick: 0,
+                    channel: 1,
+                    controller: 1,
+                    value: 10,
+                },
+                Controller {
+                    tick: 480,
+                    channel: 1,
+                    controller: 1,
+                    value: 90,
+                },
+            ]
+        );
+        assert_eq!(
+            parts[1].sequencer_specific,
+            vec![SequencerSpecific {
+                tick: 0,
+                payload: vec![0x7D, b'X', b'Y', 60],
+            }],
+            "⛔ Keys's payload is not Keys's"
+        );
+        assert!(song.tracks[0].sequencer_specific.is_empty());
+    }
+
+    #[test]
+    fn the_end_of_the_song_is_its_last_event() {
+        let song = read_song(&song_file()).expect("read");
+        assert_eq!(song.end_tick, 4_800);
+    }
+
+    #[test]
+    fn the_song_reading_and_the_preview_agree_about_the_notes() {
+        // ⛔⛔ **One reader, two readings.** If these ever disagree, a dropped
+        // song plays different notes from the browser's preview of the same
+        // file.
+        let bytes = song_file();
+        let preview = read(&bytes).expect("read");
+        let song = read_song(&bytes).expect("read");
+        let mut from_song: Vec<u8> = song
+            .parts()
+            .flat_map(|(_, part)| part.notes.iter().map(|note| note.key))
+            .collect();
+        let mut from_preview: Vec<u8> = preview.notes.iter().map(|note| note.key).collect();
+        from_song.sort_unstable();
+        from_preview.sort_unstable();
+        assert_eq!(from_song, from_preview);
+    }
+
+    #[test]
+    fn a_song_reading_refuses_what_the_preview_refuses() {
+        let mut track = at(0, &[0x90, 60, 100]);
+        track.extend_from_slice(&END);
+        assert_eq!(read_song(b"RIFF....WAVEfmt "), Err(SmfError::NotMidi));
+        assert_eq!(read_song(&[]), Err(SmfError::Truncated));
+        assert_eq!(
+            read_song(&file(0xE728, &track)),
+            Err(SmfError::SmpteDivision)
+        );
+        assert_eq!(read_song(&file(0, &track)), Err(SmfError::ZeroDivision));
+        let mut two = Vec::new();
+        two.extend_from_slice(b"MThd");
+        two.extend_from_slice(&6_u32.to_be_bytes());
+        two.extend_from_slice(&2_u16.to_be_bytes());
+        two.extend_from_slice(&1_u16.to_be_bytes());
+        two.extend_from_slice(&480_u16.to_be_bytes());
+        assert_eq!(read_song(&two), Err(SmfError::UnsupportedFormat(2)));
+        // ⚠ And every prefix of a real song, because "it does not panic" is a
+        // claim about all of them.
+        let whole = song_file();
+        for cut in 0..whole.len() {
+            let _ = read_song(&whole[..cut]);
+        }
     }
 }
 

@@ -29,7 +29,7 @@
 //! else opened.
 
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use wavelyne_audio::graph::{CHANNELS, MAX_BLOCK_FRAMES};
@@ -684,11 +684,17 @@ pub fn retune(entries: &[Arc<HostedSandbox>], rate: f64) -> usize {
     retuned
 }
 
-/// ⛔ **The delay a running plugin reports now** — its own plus the block this
-/// design runs behind — or `None` for one that is not running. ⚠ Atomics, no
-/// round trip: a save asks every plugin this so the file carries THIS
-/// machine's figure (H1, review item 5 — a peer's whole-track write carries
-/// theirs).
+/// ⛔ **The delay a running plugin reports now** — the PLUGIN'S OWN — or
+/// `None` for one that is not running. ⚠ Atomics, no round trip: a save asks
+/// every plugin this so the file carries THIS machine's figure (H1, review
+/// item 5 — a peer's whole-track write carries theirs).
+///
+/// ⛔⛔ **Never the block a live voice runs behind** — TASK-368B. It answered
+/// the plugin's delay plus the 8,192-frame activation block, and a file is
+/// played on machines without the plugin, where its placeholder is delayed by
+/// exactly what the file says: ~170 ms of a delay that was this host's, not
+/// the plugin's. The block belongs to the plan that runs the live voice —
+/// `HostedVoices::take` asks the voice, which counts it once.
 #[must_use]
 pub fn reported_latency(entry: &HostedSandbox) -> Option<u32> {
     let slot = entry.lock();
@@ -730,6 +736,12 @@ pub struct Hosted {
     watched: Mutex<Option<Arc<SandboxState>>>,
     /// ⛔ **The delay last compensated for, or last noticed** — IT4.
     seen: AtomicU32,
+    /// ⛔ **Whether the installed plugin has a side-chain input** — TASK-361H,
+    /// from its layout, set by [`Self::install`]. See [`Self::takes_key`].
+    keyed: AtomicBool,
+    /// ⛔ **Whether the installed plugin has a note output** — B-1, from its
+    /// layout, set by [`Self::install`]. See [`Self::emits_notes`].
+    emits: AtomicBool,
 }
 
 impl Hosted {
@@ -742,6 +754,8 @@ impl Hosted {
             name,
             watched: Mutex::new(None),
             seen: AtomicU32::new(0),
+            keyed: AtomicBool::new(false),
+            emits: AtomicBool::new(false),
         }
     }
 
@@ -751,9 +765,24 @@ impl Hosted {
     /// ⚠ The figure it reports NOW is taken as seen: the load that installs a
     /// voice asks for a plan of its own (`load_device` answers `installed`),
     /// and that plan compensates exactly this.
+    ///
+    /// ⛔ TASK-361H: and whether it has a side chain, which its layout fixed
+    /// when it loaded — with the scratch's key lanes for one that does, here,
+    /// off the audio thread. ⚠ The scratch is `try_lock`ed by the audio
+    /// thread, so a block during an install is silence, as a block whose cell
+    /// is being swapped already is.
     pub fn install(&self, voice: SandboxVoice) -> Option<SandboxVoice> {
         let state = Arc::clone(voice.state());
         self.seen.store(state.total_latency(), Ordering::Relaxed);
+        let keyed = state.key_channels() > 0;
+        if keyed {
+            if let Ok(mut scratch) = self.scratch.lock() {
+                scratch.make_keys();
+            }
+        }
+        self.keyed.store(keyed, Ordering::Relaxed);
+        // ⛔ B-1: and whether it has a note output, which its layout fixed too.
+        self.emits.store(state.emits_notes(), Ordering::Relaxed);
         if let Ok(mut watched) = self.watched.lock() {
             *watched = Some(state);
         }
@@ -787,6 +816,36 @@ impl Hosted {
         };
         now.is_some_and(|now| self.seen.swap(now, Ordering::Relaxed) != now)
     }
+
+    /// ⛔ **Whether the loaded plugin has a side-chain input** — TASK-361H,
+    /// from the layout it loaded with. ⚠ A relaxed load of a flag
+    /// [`Self::install`] set: asked for every plugin on every plan rebuild,
+    /// fifty times a second while automation plays, so no lock.
+    #[must_use]
+    pub fn takes_key(&self) -> bool {
+        self.keyed.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **Whether the loaded plugin makes notes another track can play** —
+    /// B-1, from the layout it loaded with. ⚠ A relaxed load, for the same
+    /// reason as [`Self::takes_key`].
+    #[must_use]
+    pub fn emits_notes(&self) -> bool {
+        self.emits.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **The callback the live voice runs behind**, as it measured it —
+    /// what the notes it emits are late by (the review of B-1). `0` until it
+    /// has measured one; ⚠ the plan is rebuilt when it does (IT4: the figure
+    /// is part of [`SandboxState::total_latency`]).
+    #[must_use]
+    pub fn runs_behind(&self) -> u32 {
+        self.watched
+            .lock()
+            .ok()
+            .and_then(|watched| watched.as_ref().map(|state| state.runs_behind()))
+            .unwrap_or(0)
+    }
 }
 
 /// ⛔⛔ **DOES A LOADED PLUGIN NEED A NEW PLAN?** — IT4. See
@@ -817,6 +876,10 @@ struct Scratch {
     /// Per-channel f32 in, because the plugin wants `&[&[f32]]` and the rack
     /// speaks planar `f64`.
     inputs: Vec<Vec<f32>>,
+    /// ⛔ **The side chain, the same shape** — TASK-361H. ⚠ **Empty until the
+    /// plugin is known to take one** ([`Self::make_keys`]): 64 kB a plugin, and
+    /// nearly none has a side chain.
+    keys: Vec<Vec<f32>>,
     /// Where the plugin writes. Same shape.
     outputs: Vec<Vec<f32>>,
     /// Notes going in, converted from the engine's own note type.
@@ -828,24 +891,59 @@ struct Scratch {
 impl Scratch {
     fn new() -> Self {
         Self {
-            inputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
-            outputs: (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect(),
+            inputs: Self::lanes(),
+            keys: Vec::new(),
+            outputs: Self::lanes(),
             events_in: Vec::with_capacity(wavelyne_host::device::MAX_BLOCK_EVENTS),
             events_out: EventList::new(),
         }
     }
+
+    /// One block's lanes, `MAX_BLOCK_FRAMES` each.
+    fn lanes() -> Vec<Vec<f32>> {
+        (0..CHANNELS).map(|_| vec![0.0; MAX_BLOCK_FRAMES]).collect()
+    }
+
+    /// ⛔ **Lanes for a side chain**, for a plugin that has one. Off the audio
+    /// thread; a second call allocates nothing.
+    fn make_keys(&mut self) {
+        if self.keys.is_empty() {
+            self.keys = Self::lanes();
+        }
+    }
 }
 
-/// ⛔⛔ **A HOSTED PLUGIN, AS THE RENDER GRAPH SEES IT.**
+/// ⛔ **Where a voice's blocks go** — the live cell ([`Hosted`]) or an export's
+/// own sandbox, in step ([`Offline`]). The one thing the two voices do
+/// differently; everything else they share is [`Voice`].
+trait Renders: Send + Sync {
+    /// What to call it.
+    fn name(&self) -> &str;
+
+    /// ⛔ **One block through the plugin, with or without a key**, by
+    /// [`through_plugin`]. Answers how late the notes it handed back are —
+    /// TASK-361, see [`SandboxVoice::notes_late_by`] — and `0` for none.
+    fn render(
+        &self,
+        samples: &mut [f64],
+        key: Option<&[f64]>,
+        notes: &[wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: &wavelyne_dsp::device::Context<'_>,
+    ) -> u32;
+}
+
+/// ⛔⛔ **A HOSTED PLUGIN, AS THE RENDER GRAPH SEES IT** — the live session's
+/// ([`HostedVoice`]) or an export's ([`OfflineVoice`]).
 ///
-/// ⚠ **Everything it needs per block is allocated HERE**, in a constructor that
-/// runs off the audio thread. A `Vec` grown inside the callback is a `malloc` in
-/// a 2.6 ms budget, and it is the failure that only shows up on the machine with
-/// the slowest allocator.
-struct HostedVoice {
-    /// ⛔ **The plugin's shared state — cell, scratch and name.** ⚠ Never
-    /// owned, and never rebuilt: see [`Hosted`].
-    shared: Arc<Hosted>,
+/// ⚠ **Everything it needs per block is allocated in `P`**, when the plugin
+/// loads, off the audio thread. A `Vec` grown inside the callback is a `malloc`
+/// in a 2.6 ms budget, and it is the failure that only shows up on the machine
+/// with the slowest allocator.
+struct Voice<P> {
+    /// ⛔ **The plugin's shared state — scratch, name and wherever its blocks
+    /// go.** ⚠ Never owned, and never rebuilt: see [`Hosted`].
+    shared: Arc<P>,
     /// ⛔ **The delay the plugin declared**, read once when the plan was built.
     ///
     /// ⚠ Not re-read per block: `latency_samples` is asked while the plan is
@@ -853,13 +951,90 @@ struct HostedVoice {
     /// fresh plan on the next republish. Asking inside the callback would mean
     /// taking the cell to answer a question the graph has already used.
     latency: u32,
+    /// ⛔ **Whether the plugin has a side-chain input** — TASK-361H, read when
+    /// the plan was built. ⛔ An export keys its instance exactly as the live
+    /// mix does, or the bounce is not the mix.
+    keyed: bool,
+    /// ⛔ **How late what it emits arrives, if it has a note output** — B-1,
+    /// read when the plan was built: the block a live voice runs behind,
+    /// nothing for an export's instance — never the plugin's own delay.
+    emitted: Option<u32>,
+    /// ⛔ **How late the notes it handed back last block are** — TASK-361,
+    /// [`Renders::render`]'s answer, kept here so the graph can ask after the
+    /// block without taking the cell again.
+    late: u32,
 }
 
-impl HostedVoice {
+/// The live session's plugin, through its cell.
+type HostedVoice = Voice<Hosted>;
+
+/// ⛔ **An export's instance**, rendering in step — TASK-368.
+type OfflineVoice = Voice<Offline>;
+
+impl<P: Renders> Voice<P> {
     /// ⛔ **Two pointer clones and a `u32`.** Everything a block needs was
     /// allocated when the plugin loaded — see [`Hosted`].
-    const fn new(shared: Arc<Hosted>, latency: u32) -> Self {
-        Self { shared, latency }
+    const fn new(shared: Arc<P>, latency: u32, keyed: bool, emitted: Option<u32>) -> Self {
+        Self {
+            shared,
+            latency,
+            keyed,
+            emitted,
+            late: 0,
+        }
+    }
+}
+
+impl Renders for Hosted {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// ⛔⛔ **ONE BLOCK, THROUGH A PLUGIN IN ANOTHER PROCESS.**
+    ///
+    /// ⚠ **Silence rather than the previous block** on every path that cannot
+    /// render: no plugin in the cell, the cell contended, a frame count past the
+    /// scratch. ⛔ Leaving the caller's buffer alone would replay the last block
+    /// at block rate, which is a buzz — `ProcessBlock::silence_outputs` says the
+    /// same thing from the other side.
+    fn render(
+        &self,
+        samples: &mut [f64],
+        key: Option<&[f64]>,
+        notes: &[wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: &wavelyne_dsp::device::Context<'_>,
+    ) -> u32 {
+        // ⛔ **`try_lock`, never `lock`** — the same argument `VoiceCell::with`
+        // makes, and for the same reason. ⚠ Two plans can hold this at once
+        // (the retiring one and the live one) and only one is ever rendering,
+        // so the only contention is the install/remove window. A block of
+        // silence there is the honest answer; waiting is not.
+        let Ok(mut scratch) = self.scratch.try_lock() else {
+            samples.fill(0.0);
+            return 0;
+        };
+        let mut late = 0;
+        through_plugin(
+            &mut scratch,
+            samples,
+            key,
+            notes,
+            events_out,
+            context,
+            |block| {
+                // ⛔ **`with`, so a UI thread loading a plugin cannot stall the
+                // audio callback** — see `VoiceCell::with`.
+                self.cell
+                    .with(|voice| {
+                        voice.process(block);
+                        // ⛔ TASK-361: what the notes it just played are owed.
+                        late = voice.notes_late_by();
+                    })
+                    .is_some()
+            },
+        );
+        late
     }
 }
 
@@ -912,8 +1087,14 @@ const MAX_KEY: u8 = 127;
 /// ⛔ **Dropped rather than clamped**, because a note nobody asked for at pitch
 /// 127 is as wrong as one at 72 — and out-of-range is a plugin misbehaving,
 /// which is a thing to ignore rather than to guess at.
+///
+/// ⛔⛔ **AND ITS VELOCITY IS A LEVEL, 0 TO 1** — B-2 of the M2 closeout
+/// review. ▶ It was cast straight to `f32`, so a NaN reached a stock voice as
+/// a NaN gain and a stray 2.5 played two and a half times full scale. See
+/// [`unit_velocity`]. ⚠ The note's frame is the plugin's own, and may lie past
+/// the block it is handed on in — the rack puts it back inside
+/// (`wavelyne_audio::rack`), the one door every hosted device's notes leave by.
 fn as_note(event: &Event) -> Option<wavelyne_dsp::device::TimedNote> {
-    #[allow(clippy::cast_possible_truncation)]
     match *event {
         Event::NoteOn {
             sample_offset,
@@ -924,7 +1105,7 @@ fn as_note(event: &Event) -> Option<wavelyne_dsp::device::TimedNote> {
             frame: sample_offset,
             message: wavelyne_dsp::device::NoteMessage::On {
                 note: key,
-                velocity: velocity as f32,
+                velocity: unit_velocity(velocity),
             },
         }),
         Event::NoteOff {
@@ -939,14 +1120,25 @@ fn as_note(event: &Event) -> Option<wavelyne_dsp::device::TimedNote> {
     }
 }
 
-impl ForeignDevice for HostedVoice {
-    /// ⛔⛔ **ONE BLOCK, THROUGH A PLUGIN IN ANOTHER PROCESS.**
-    ///
-    /// ⚠ **Silence rather than the previous block** on every path that cannot
-    /// render: no plugin in the cell, the cell contended, a frame count past the
-    /// scratch. ⛔ Leaving the caller's buffer alone would replay the last block
-    /// at block rate, which is a buzz — `ProcessBlock::silence_outputs` says the
-    /// same thing from the other side.
+/// ⛔ **A plugin's note-on velocity as the engine's**: clamped to 1/127–1, and
+/// a NaN — which has no direction to clamp in — at full velocity. ⚠ Never
+/// zero: a note the plugin plainly sent is heard and recorded, and a
+/// zero-velocity note-on is a release to a clip (`capture`'s `wire_velocity`
+/// writes it as 0) — so a −0.5, a −∞ or a 0 is the softest note MIDI has (the
+/// review of B-2). A note-off carries no velocity here at all.
+#[allow(clippy::cast_possible_truncation)]
+fn unit_velocity(velocity: f64) -> f32 {
+    /// The softest note-on there is: velocity 1 of 127.
+    const SOFTEST: f64 = 1.0 / 127.0;
+    if velocity.is_nan() {
+        1.0
+    } else {
+        velocity.clamp(SOFTEST, 1.0) as f32
+    }
+}
+
+impl<P: Renders + 'static> ForeignDevice for Voice<P> {
+    /// ⛔ One block — see [`Renders::render`].
     fn process_foreign(
         &mut self,
         samples: &mut [f64],
@@ -954,119 +1146,36 @@ impl ForeignDevice for HostedVoice {
         events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
         context: wavelyne_dsp::device::Context,
     ) {
-        let frames = samples.len() / CHANNELS;
-
-        // ⛔⛔ **ZERO FRAMES IS A NOTE DEVICE, NOT AN ERROR.**
-        //
-        // ▶ **This guard read `frames == 0 || frames > MAX_BLOCK_FRAMES` and
-        // returned, and that made every hosted MIDI EFFECT silently pass
-        // through.** `DeviceRack::process_note_chain` calls
-        // `process_foreign(&mut [], stream.input(), …)` — no audio at all,
-        // because a `Domain::Note` device sits between the arrangement and the
-        // instrument and there is no sound yet to be an effect on. So an
-        // arpeggiator, a chord device or Freally MIDI Master used as a MIDI
-        // effect never received its notes and never emitted any.
-        //
-        // ⚠ **And the gate was green over it.** `rack.rs`'s stub has no such
-        // guard, so `a_foreign_note_device_in_a_chain_rewrites_the_notes` tested
-        // a path the real adapter did not take — *every piece correct, nothing
-        // joining them, and the test agreeing*, which is the shape this file's
-        // own header was written to close. ⛔ Found by `/security-review`.
-        if frames > MAX_BLOCK_FRAMES {
-            samples.fill(0.0);
-            return;
-        }
-
-        // ⛔ **`try_lock`, never `lock`** — the same argument `VoiceCell::with`
-        // makes, and for the same reason. ⚠ Two plans can hold this at once (the
-        // retiring one and the live one) and only one is ever rendering, so the
-        // only contention is the install/remove window. A block of silence there
-        // is the honest answer; waiting is not.
-        let Ok(mut scratch) = self.shared.scratch.try_lock() else {
-            samples.fill(0.0);
-            return;
-        };
-        let scratch = &mut *scratch;
-
-        // ── The engine's planar f64 becomes the plugin's per-channel f32 ────
-        //
-        // ⚠ A no-op at zero frames, which is exactly right: a note device is
-        // given no audio and the loop below runs no iterations.
-        for (lane, row) in scratch.inputs.iter_mut().enumerate() {
-            for frame in 0..frames {
-                #[allow(clippy::cast_possible_truncation)]
-                {
-                    row[frame] = samples[lane * frames + frame] as f32;
-                }
-            }
-        }
-
-        scratch.events_in.clear();
-        scratch.events_in.extend(notes.iter().filter_map(as_event));
-        scratch.events_out.clear();
-
-        // ⚠ **Stack arrays, not `Vec`s.** `CHANNELS` is a constant, so the
-        // slice-of-slices a `ProcessBlock` wants is built on the stack — which
-        // is what keeps this function allocation-free.
-        let (first_in, rest_in) = scratch.inputs.split_at_mut(1);
-        let (first_out, rest_out) = scratch.outputs.split_at_mut(1);
-        let inputs: [&[f32]; CHANNELS] = [&first_in[0][..frames], &rest_in[0][..frames]];
-        let mut outputs: [&mut [f32]; CHANNELS] =
-            [&mut first_out[0][..frames], &mut rest_out[0][..frames]];
-
-        let mut block = ProcessBlock {
-            frames,
-            inputs: &inputs,
-            outputs: &mut outputs,
-            events_in: &scratch.events_in,
-            events_out: &mut scratch.events_out,
-            transport: transport_from(&context),
-        };
-
-        // ⛔ **`with`, so a UI thread loading a plugin cannot stall the audio
-        // callback** — see `VoiceCell::with`.
-        let rendered = self
+        self.late = self
             .shared
-            .cell
-            .with(|voice| voice.process(&mut block))
-            .is_some();
+            .render(samples, None, notes, events_out, &context);
+    }
 
-        if !rendered {
-            samples.fill(0.0);
-            return;
-        }
+    /// ⛔⛔ **A BLOCK WITH ANOTHER TRACK ON THE PLUGIN'S SIDE CHAIN** —
+    /// TASK-361H. The same voice and scratch, and the key in lanes of its own.
+    fn process_foreign_keyed(
+        &mut self,
+        samples: &mut [f64],
+        key: &[f64],
+        notes: &[wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: wavelyne_dsp::device::Context,
+    ) {
+        self.late = self
+            .shared
+            .render(samples, Some(key), notes, events_out, &context);
+    }
 
-        // ⚠ Also a no-op at zero frames — see the guard above.
-        for (lane, row) in scratch.outputs.iter().enumerate() {
-            for frame in 0..frames {
-                samples[lane * frames + frame] = f64::from(row[frame]);
-            }
-        }
+    fn takes_key(&self) -> bool {
+        self.keyed
+    }
 
-        // ⛔ **And what the plugin EMITTED.** This is the four-stage pipeline's
-        // missing consumer: `events_out` was drained from the plugin, carried
-        // across the pipe, and dropped because nothing in the engine had
-        // anywhere to put it.
-        //
-        // ⛔⛔ **BOUNDED BY THE CALLER'S CAPACITY, AND THAT IS A REAL-TIME
-        // RULE.** ▶ This line was an unbounded `extend`, and the two buffers it
-        // writes into are reserved to 64 (`graph.rs`) and 256 (`rack.rs`) while
-        // `EventList` is bounded at **512** — so a hosted arpeggiator emitting a
-        // dense bar reallocated a `Vec` inside the audio callback. ⚠ Found by
-        // `/simplify`; see `ForeignDevice::process_foreign`, which now says so.
-        //
-        // ⚠ **The remainder is DROPPED, not grown into.** A dropped note is a
-        // thing a producer can be told about; a `malloc` at 2.6 ms is a click
-        // nobody can explain.
-        let room = events_out.capacity().saturating_sub(events_out.len());
-        events_out.extend(
-            scratch
-                .events_out
-                .as_slice()
-                .iter()
-                .filter_map(as_note)
-                .take(room),
-        );
+    fn emitted_notes_late_by(&self) -> Option<u32> {
+        self.emitted
+    }
+
+    fn notes_late_by(&self) -> u32 {
+        self.late
     }
 
     fn latency_samples(&self) -> u32 {
@@ -1074,7 +1183,154 @@ impl ForeignDevice for HostedVoice {
     }
 
     fn name(&self) -> &str {
-        &self.shared.name
+        self.shared.name()
+    }
+}
+
+/// ⛔⛔ **ONE BLOCK OF THE ENGINE'S PLANAR `f64`, THROUGH A PLUGIN'S
+/// PER-CHANNEL `f32`, AND BACK** — the live voice's and an export's, one copy
+/// (TASK-368: the export's voice is the second caller, and the recipe written
+/// twice is the shape this file was made to close).
+///
+/// ⚠ `render` hands the block to the plugin and answers whether it did; on
+/// `false`, and on a frame count past the scratch, the block is silence.
+fn through_plugin(
+    scratch: &mut Scratch,
+    samples: &mut [f64],
+    key: Option<&[f64]>,
+    notes: &[wavelyne_dsp::device::TimedNote],
+    events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+    context: &wavelyne_dsp::device::Context<'_>,
+    render: impl FnOnce(&mut ProcessBlock<'_, '_>) -> bool,
+) {
+    let frames = samples.len() / CHANNELS;
+
+    // ⛔⛔ **ZERO FRAMES IS A NOTE DEVICE, NOT AN ERROR.**
+    //
+    // ▶ **This guard read `frames == 0 || frames > MAX_BLOCK_FRAMES` and
+    // returned, and that made every hosted MIDI EFFECT silently pass
+    // through.** `DeviceRack::process_note_chain` calls
+    // `process_foreign(&mut [], stream.input(), …)` — no audio at all,
+    // because a `Domain::Note` device sits between the arrangement and the
+    // instrument and there is no sound yet to be an effect on. So an
+    // arpeggiator, a chord device or Freally MIDI Master used as a MIDI
+    // effect never received its notes and never emitted any.
+    //
+    // ⚠ **And the gate was green over it.** `rack.rs`'s stub has no such
+    // guard, so `a_foreign_note_device_in_a_chain_rewrites_the_notes` tested
+    // a path the real adapter did not take — *every piece correct, nothing
+    // joining them, and the test agreeing*, which is the shape this file's
+    // own header was written to close. ⛔ Found by `/security-review`.
+    //
+    // ⛔⛔ **AND ZERO FRAMES WAS STILL NO TIME** — TASK-361. Past this guard
+    // the block reached the sandbox zero frames long, and both hosts answer
+    // such a block without calling the plugin, so a hosted note device was
+    // never run at all. `process_note_chain` now hands it the block's length
+    // in silence; zero stays legal here, and means what it says.
+    if frames > MAX_BLOCK_FRAMES {
+        samples.fill(0.0);
+        return;
+    }
+
+    // ── The engine's planar f64 becomes the plugin's per-channel f32 ────
+    //
+    // ⚠ A no-op at zero frames, which is exactly right: a note device is
+    // given no audio and the loop below runs no iterations.
+    narrow(samples, frames, &mut scratch.inputs);
+    // ⛔ TASK-361H: and the side chain the same way, into lanes of its own —
+    // which a plugin is given only when it has a side chain (`Scratch::keys`).
+    let keyed = match key {
+        Some(key) if scratch.keys.len() >= CHANNELS => {
+            narrow(key, frames, &mut scratch.keys);
+            true
+        }
+        _ => false,
+    };
+
+    scratch.events_in.clear();
+    scratch.events_in.extend(notes.iter().filter_map(as_event));
+    scratch.events_out.clear();
+
+    let rendered = {
+        // ⚠ **Stack arrays, not `Vec`s.** `CHANNELS` is a constant, so the
+        // slice-of-slices a `ProcessBlock` wants is built on the stack — which
+        // is what keeps this function allocation-free.
+        let (first_in, rest_in) = scratch.inputs.split_at_mut(1);
+        let (first_out, rest_out) = scratch.outputs.split_at_mut(1);
+        let inputs: [&[f32]; CHANNELS] = [&first_in[0][..frames], &rest_in[0][..frames]];
+        let keys: [&[f32]; CHANNELS] = if keyed {
+            [&scratch.keys[0][..frames], &scratch.keys[1][..frames]]
+        } else {
+            [&[], &[]]
+        };
+        let mut outputs: [&mut [f32]; CHANNELS] =
+            [&mut first_out[0][..frames], &mut rest_out[0][..frames]];
+
+        let mut block = ProcessBlock {
+            frames,
+            inputs: &inputs,
+            // ⚠ No lanes at all without a key: the sandbox then feeds the
+            // plugin's side-chain bus silence, as a DAW does with none routed.
+            key: if keyed { &keys } else { &[] },
+            outputs: &mut outputs,
+            events_in: &scratch.events_in,
+            events_out: &mut scratch.events_out,
+            transport: transport_from(context),
+        };
+        render(&mut block)
+    };
+
+    if !rendered {
+        samples.fill(0.0);
+        return;
+    }
+
+    // ⚠ Also a no-op at zero frames — see the guard above.
+    for (lane, row) in scratch.outputs.iter().enumerate() {
+        for frame in 0..frames {
+            samples[lane * frames + frame] = f64::from(row[frame]);
+        }
+    }
+
+    // ⛔ **And what the plugin EMITTED.** This is the four-stage pipeline's
+    // missing consumer: `events_out` was drained from the plugin, carried
+    // across the pipe, and dropped because nothing in the engine had
+    // anywhere to put it.
+    //
+    // ⛔⛔ **BOUNDED BY THE CALLER'S CAPACITY, AND THAT IS A REAL-TIME
+    // RULE.** ▶ This line was an unbounded `extend`, and the two buffers it
+    // writes into are reserved to 64 (`graph.rs`) and 256 (`rack.rs`) while
+    // `EventList` is bounded at **512** — so a hosted arpeggiator emitting a
+    // dense bar reallocated a `Vec` inside the audio callback. ⚠ Found by
+    // `/simplify`; see `ForeignDevice::process_foreign`, which now says so.
+    //
+    // ⚠ **The remainder is DROPPED, not grown into.** A dropped note is a
+    // thing a producer can be told about; a `malloc` at 2.6 ms is a click
+    // nobody can explain.
+    let room = events_out.capacity().saturating_sub(events_out.len());
+    events_out.extend(
+        scratch
+            .events_out
+            .as_slice()
+            .iter()
+            .filter_map(as_note)
+            .take(room),
+    );
+}
+
+/// ⚠ **The engine's planar `f64`, as a plugin's per-channel `f32`** — `frames`
+/// per lane, into `rows` (each at least `frames` long). One conversion for the
+/// signal and a side chain (TASK-361H). ⚠ A source shorter than the block is
+/// silence past its end, never a read past it. The audio thread: slices only.
+#[allow(clippy::cast_possible_truncation)]
+fn narrow(planar: &[f64], frames: usize, rows: &mut [Vec<f32>]) {
+    for (lane, row) in rows.iter_mut().enumerate() {
+        let from = planar.get(lane * frames..).unwrap_or_default();
+        let from = &from[..from.len().min(frames)];
+        for (slot, &value) in row.iter_mut().zip(from) {
+            *slot = value as f32;
+        }
+        row[from.len()..frames].fill(0.0);
     }
 }
 
@@ -1109,7 +1365,506 @@ impl wavelyne_audio::mixer::Voices for HostedVoices<'_> {
         // ⛔ **Two pointer clones and a `u32`.** This used to allocate ~128 kB of
         // scratch and `format!` a name **per plugin, per plan rebuild** — fifty
         // times a second while the transport rolls. See `Hosted`.
-        Some(Box::new(HostedVoice::new(Arc::clone(shared), latency)))
+        Some(Box::new(HostedVoice::new(
+            Arc::clone(shared),
+            latency,
+            shared.takes_key(),
+            // ⛔ The review of B-1: its notes are as late as the block it runs
+            // behind — never its own delay, which `latency` counts too.
+            shared.emits_notes().then(|| shared.runs_behind()),
+        )))
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ TASK-368 — AN EXPORT'S OWN PLUGINS
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **How many of an export's plugins start at once.** ⚠ A bound, not a
+/// feature: each is a process loading its own copy of whatever the plugin
+/// loads, and a sampler's library read eight times over at once is a disk the
+/// rest of the machine cannot use.
+const OFFLINE_STARTS_AT_ONCE: usize = 4;
+
+/// ⛔ **The block an export's instance is primed with**, once it is running —
+/// so the delay its plan compensates is the one it reports WHILE RUNNING. ⚠ A
+/// plugin's delay can differ between loaded and active (a linear-phase mode is
+/// the ordinary case), and the load-time figure is the only other one there is.
+const PRIME_FRAMES: usize = 64;
+
+/// ⛔ **One hosted device an export starts a plugin of its own for.**
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OfflinePlugin {
+    /// The project's device — the key the export's plans ask for.
+    pub device: DeviceId,
+    /// What the producer calls it: the name the project records.
+    pub name: String,
+    /// Which format the file on this machine is.
+    pub format: wavelyne_host::device::PluginFormat,
+    /// That file.
+    pub path: String,
+    /// The plugin's id inside it.
+    pub uid: String,
+    /// ⛔ **The state it starts from** — what the session's own instance holds
+    /// NOW when it answered, else what the project saved. ⚠ The live one is what
+    /// the producer is hearing; the saved one is from their last Save.
+    pub state: Vec<u8>,
+}
+
+/// ⛔ **An export's plugins before any has started**: the ones to start, and
+/// the ones it renders without — with why.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct OfflinePlan {
+    /// Found on this machine.
+    pub start: Vec<OfflinePlugin>,
+    /// Not on this machine.
+    pub absent: Vec<(DeviceId, String)>,
+}
+
+/// ⛔⛔ **WHICH PLUGINS AN EXPORT RUNS, FROM WHERE, AND WITH WHAT STATE.**
+///
+/// `live` asks the session's own instance of a device for the state it holds
+/// NOW — `None` for one that is not running here, which then starts from what
+/// the project saved. ⚠ A device the producer switched off is not started: it
+/// is not in the mix live either, and the projection leaves it out of every
+/// plan.
+///
+/// ⚠ **Asked only of the devices that will start**, and
+/// [`OFFLINE_STARTS_AT_ONCE`] at a time ([`at_most`]): each answer is a round
+/// trip to a plugin's own process, and a switched-off or missing device's
+/// state is thrown away. ⚠ The bytes are MOVED into the plan, never copied —
+/// a sampler's state can be megabytes.
+#[must_use]
+pub fn offline_plan(
+    project: &wavelyne_project::Project,
+    index: &wavelyne_host::scan::PluginIndex,
+    live: impl Fn(DeviceId) -> Option<Vec<u8>> + Sync,
+) -> OfflinePlan {
+    let mut plan = OfflinePlan::default();
+    let mut found: Vec<(OfflinePlugin, &wavelyne_project::track::Device)> = Vec::new();
+    for track in project.tracks() {
+        for device in track.chain.devices.iter().filter(|device| device.enabled) {
+            let Some((_, identity)) = wavelyne_host::identity::hosted_identity(&device.kind)
+            else {
+                continue;
+            };
+            match wavelyne_host::identity::resolve(&device.kind, index) {
+                Some(wavelyne_host::identity::Resolution::Found { descriptor, .. }) => {
+                    found.push((
+                        OfflinePlugin {
+                            device: device.id,
+                            name: identity.name.clone(),
+                            format: descriptor.format,
+                            path: descriptor.path.clone(),
+                            uid: descriptor.identity.uid.clone(),
+                            state: Vec::new(),
+                        },
+                        device,
+                    ));
+                }
+                Some(wavelyne_host::identity::Resolution::Missing { .. }) => plan
+                    .absent
+                    .push((device.id, "it is not on this machine".to_owned())),
+                None => {}
+            }
+        }
+    }
+    let states = at_most(&found, OFFLINE_STARTS_AT_ONCE, |(plugin, _)| {
+        live(plugin.device)
+    });
+    plan.start = found
+        .into_iter()
+        .zip(states)
+        .map(|((mut plugin, device), state)| {
+            plugin.state = state.flatten().unwrap_or_else(|| device.state.clone());
+            plugin
+        })
+        .collect();
+    plan
+}
+
+/// ⛔ **`work` over every item, at most `workers` at once, the answers in the
+/// items' order** — an export's plugins asked for their states, then started.
+///
+/// ⚠ **A pool, not batches.** It started `workers` at a time and waited for
+/// all of them before the next, so one sampler reading its library held up the
+/// three behind it — seconds the export bar spends on *Starting plugins*.
+/// ⚠ An answer whose work panicked is `None`, and the rest still run: one
+/// plugin's crash is that plugin's.
+fn at_most<T: Sync, R: Send>(
+    items: &[T],
+    workers: usize,
+    work: impl Fn(&T) -> R + Sync,
+) -> Vec<Option<R>> {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let answers: Vec<Mutex<Option<R>>> = items.iter().map(|_| Mutex::new(None)).collect();
+    std::thread::scope(|scope| {
+        for _ in 0..workers.min(items.len()) {
+            scope.spawn(|| loop {
+                let at = next.fetch_add(1, Ordering::Relaxed);
+                let Some(item) = items.get(at) else {
+                    break;
+                };
+                let answer =
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(item))).ok();
+                if let Ok(mut slot) = answers[at].lock() {
+                    *slot = answer;
+                }
+            });
+        }
+    });
+    answers
+        .into_iter()
+        .map(|answer| answer.into_inner().ok().flatten())
+        .collect()
+}
+
+/// ⛔ **How the product starts one of an export's plugins**: a sandbox of its
+/// own, the plugin loaded into it.
+///
+/// ⚠ **Not `load_device`, on purpose.** That door writes the delay it reports
+/// back into the project and installs its voice where the LIVE graph finds it —
+/// both wrong for an export's instance, which runs in step with the render (no
+/// block behind, so a different delay) and must never reach the audio thread.
+///
+/// # Errors
+/// Whatever the sandbox reports.
+pub fn spawn_offline(
+    plugin: &OfflinePlugin,
+) -> Result<Sandbox, wavelyne_host::device::DeviceError> {
+    Sandbox::spawn(
+        plugin.format,
+        std::path::Path::new(&plugin.path),
+        &plugin.uid,
+        wavelyne_host::sandbox::DEFAULT_WATCHDOG,
+    )
+}
+
+/// ⛔ **One running instance of an export's**, shared by every plan that export
+/// builds — see [`OfflineVoices`].
+struct Offline {
+    /// What the producer calls it.
+    name: String,
+    /// The rate and block size it runs at — the export's.
+    activation: wavelyne_host::device::Activation,
+    /// ⚠ **Control half and voice together**, never split: an export's
+    /// instance is rendered on the export's own thread and nowhere else, so the
+    /// voice the live design hands to the audio thread stays here.
+    sandbox: Mutex<Sandbox>,
+    /// Its per-block scratch, allocated once.
+    scratch: Mutex<Scratch>,
+    /// ⚠ Whether it has processed a block since it was last (re)activated —
+    /// [`wavelyne_app::bounce::Plugins::rewind`] resets only the ones that have.
+    used: AtomicBool,
+    /// ⛔ **Why it stopped**, once it has — the first reason, kept.
+    failed: Mutex<Option<String>>,
+}
+
+impl Offline {
+    /// ⛔ **Started for an export**: loaded, handed its state, told it renders
+    /// offline, activated at the export's rate and primed.
+    fn start(
+        plugin: &OfflinePlugin,
+        activation: wavelyne_host::device::Activation,
+        spawn: &(impl Fn(&OfflinePlugin) -> Result<Sandbox, wavelyne_host::device::DeviceError> + Sync),
+    ) -> Result<Self, String> {
+        use wavelyne_host::device::Device as _;
+        let mut sandbox = spawn(plugin).map_err(|error| format!("it would not start: {error}"))?;
+        if !plugin.state.is_empty() {
+            // ⚠ A refusal is reported and not fatal: the session's own instance
+            // refused the same state when it loaded, and plays at its defaults
+            // too — so the export still sounds like the session.
+            if let Err(error) = sandbox.load_state(&plugin.state) {
+                eprintln!(
+                    "[export] {}: the saved state was refused, so it renders at its defaults: {error}",
+                    plugin.name
+                );
+            }
+        }
+        match sandbox.set_offline(true) {
+            Ok(true) => {}
+            Ok(false) => eprintln!(
+                "[export] {} cannot be told it renders offline, so it renders as it plays live",
+                plugin.name
+            ),
+            Err(error) => return Err(format!("it stopped answering: {error}")),
+        }
+        sandbox.activate(activation).map_err(|error| {
+            format!("it would not run at {} Hz: {error}", activation.sample_rate)
+        })?;
+        // ⚠ Key lanes only for a plugin with a side chain — see `Scratch::keys`.
+        let mut scratch = Scratch::new();
+        if sandbox.state().key_channels() > 0 {
+            scratch.make_keys();
+        }
+        let offline = Self {
+            name: plugin.name.clone(),
+            activation,
+            sandbox: Mutex::new(sandbox),
+            scratch: Mutex::new(scratch),
+            used: AtomicBool::new(false),
+            failed: Mutex::new(None),
+        };
+        offline.prime()?;
+        Ok(offline)
+    }
+
+    /// ⛔ **One short block of silence**, so the plugin reports the delay it has
+    /// while running — see [`PRIME_FRAMES`].
+    fn prime(&self) -> Result<(), String> {
+        let silence = [0.0_f32; PRIME_FRAMES];
+        let mut left = [0.0_f32; PRIME_FRAMES];
+        let mut right = [0.0_f32; PRIME_FRAMES];
+        let mut events_out = EventList::new();
+        let inputs: [&[f32]; CHANNELS] = [&silence, &silence];
+        let mut outputs: [&mut [f32]; CHANNELS] = [&mut left, &mut right];
+        let mut block = ProcessBlock {
+            frames: PRIME_FRAMES,
+            inputs: &inputs,
+            key: &[],
+            outputs: &mut outputs,
+            events_in: &[],
+            events_out: &mut events_out,
+            transport: TransportInfo::default(),
+        };
+        self.lock_sandbox()
+            .process_offline(&mut block)
+            .map_err(|error| format!("it stopped answering: {error}"))
+    }
+
+    /// ⛔ **Back where a fresh render starts** — activated again, which is
+    /// where a plugin drops its tails and its held voices, and primed again.
+    fn rewind(&self) -> Result<(), String> {
+        use wavelyne_host::device::Device as _;
+        self.lock_sandbox()
+            .activate(self.activation)
+            .map_err(|error| format!("it would not start again for the next file: {error}"))?;
+        self.prime()
+    }
+
+    /// ⚠ This instance's sandbox. A poisoned lock is a panic mid-block; the
+    /// sandbox is still the best description of the plugin there is.
+    fn lock_sandbox(&self) -> MutexGuard<'_, Sandbox> {
+        self.sandbox
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// ⛔ It stopped — the first reason is the one kept.
+    fn fail(&self, why: String) {
+        let mut failed = self
+            .failed
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if failed.is_none() {
+            eprintln!("[export] {}: {why}", self.name);
+            *failed = Some(why);
+        }
+    }
+
+    /// Why it stopped, if it has.
+    fn failure(&self) -> Option<String> {
+        self.failed
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+}
+
+/// ⛔⛔ **AN EXPORT'S PLUGINS — ITS OWN INSTANCES, IN STEP WITH THE RENDER** —
+/// TASK-368.
+///
+/// ▶ `wavelyne_app::bounce` was handed `NoVoices`, so every bounce, stem and
+/// master came out without one VST 3 or CLAP on the session. ⛔ **Not the
+/// session's [`HostedVoices`]**: those voices belong to the live audio thread,
+/// and two plans holding one plugin is two blocks racing for one pipe — the
+/// live mix with holes where the export took its blocks, and an export with
+/// the live mix spliced into it.
+///
+/// ⚠ **So an export starts its own**: one sandbox per plugin — the same
+/// `wavelyne-hostproc`, one process per instance, over the same framed pipe —
+/// loaded with the state the session's instance holds now, told it renders
+/// offline, activated at the export's rate, and **closed when this is dropped**
+/// — when the export ends, whether it finished or refused.
+///
+/// ⛔ **In step, not one block behind.** The live design runs a plugin one block
+/// behind because the audio thread may never wait; an export may, and must:
+/// it renders as fast as the machine allows, so the child is always late, and
+/// its blocks are not all one size. Each block is sent and its own answer
+/// waited for (`Sandbox::process_offline`), so a plugin's delay in an export is
+/// its own, compensated like any device's.
+///
+/// ⚠ **One instance renders every file of the export** — the mix, then each
+/// stem — shared by every plan through an `Arc`, as the live cell is, and
+/// rewound before each file ([`wavelyne_app::bounce::Plugins::rewind`]).
+///
+/// ⚠ `Default` is an export that starts no plugin — one that writes no audio.
+#[derive(Default)]
+pub struct OfflineVoices {
+    running: HashMap<DeviceId, Arc<Offline>>,
+    /// The plugins this export renders without, and why.
+    absent: HashMap<DeviceId, String>,
+}
+
+impl OfflineVoices {
+    /// ⛔⛔ **START AN EXPORT'S PLUGINS** — at most [`OFFLINE_STARTS_AT_ONCE`] at
+    /// once ([`at_most`]), each at `sample_rate`, through `spawn`
+    /// ([`spawn_offline`] in the product; a stand-in child in the gates).
+    ///
+    /// ⚠ **A plugin that will not start is not an error.** It renders as a
+    /// missing-plugin placeholder — its slot left out of the audio path, its
+    /// recorded delay still counted — and
+    /// [`wavelyne_app::bounce::Plugins::absent`] names it, which is how the
+    /// README says what the export is missing.
+    #[must_use]
+    pub fn start(
+        plan: OfflinePlan,
+        sample_rate: u32,
+        spawn: impl Fn(&OfflinePlugin) -> Result<Sandbox, wavelyne_host::device::DeviceError> + Sync,
+    ) -> Self {
+        let activation = wavelyne_host::device::Activation {
+            sample_rate: f64::from(sample_rate),
+            max_block_frames: MAX_BLOCK_FRAMES as u32,
+        };
+        let mut voices = Self {
+            running: HashMap::new(),
+            absent: plan.absent.into_iter().collect(),
+        };
+        let started = at_most(&plan.start, OFFLINE_STARTS_AT_ONCE, |plugin| {
+            Offline::start(plugin, activation, &spawn)
+        });
+        for (plugin, outcome) in plan.start.iter().zip(started) {
+            let device = plugin.device;
+            match outcome.unwrap_or_else(|| Err("it would not start".to_owned())) {
+                Ok(offline) => {
+                    voices.running.insert(device, Arc::new(offline));
+                }
+                Err(why) => {
+                    eprintln!("[export] {device}: {why}");
+                    voices.absent.insert(device, why);
+                }
+            }
+        }
+        voices
+    }
+}
+
+impl wavelyne_audio::mixer::Voices for OfflineVoices {
+    fn take(&mut self, key: [u8; 16]) -> Option<Box<dyn ForeignDevice>> {
+        let shared = self.running.get(&DeviceId::from_bytes(key))?;
+        // ⚠ One that stopped is a placeholder for the rest of the export — the
+        // same answer as one that never started.
+        if shared.failure().is_some() {
+            return None;
+        }
+        // ⛔ **Its own delay, no block added** — an export's instance runs in
+        // step with the render. See `Sandbox::process_offline`.
+        // ⛔ The review of B-1: and what it emits is not late at all — in
+        // step, whatever delay its sound has.
+        let (latency, keyed, emitted) = {
+            let sandbox = shared.lock_sandbox();
+            (
+                sandbox.state().latency(),
+                sandbox.state().key_channels() > 0,
+                sandbox.state().emits_notes().then_some(0),
+            )
+        };
+        Some(Box::new(OfflineVoice::new(
+            Arc::clone(shared),
+            latency,
+            keyed,
+            emitted,
+        )))
+    }
+}
+
+impl wavelyne_app::bounce::Plugins for OfflineVoices {
+    /// ⛔⛔ **Only an instance that played, and never one that stopped** —
+    /// B-10 of the M2 closeout review. ▶ `render` marks an instance played
+    /// before the block that then times out, so this activated a plugin the
+    /// export had already given up on: one more request to a child that
+    /// answers nothing, and the whole watchdog waited out against it before
+    /// every file after. ⚠ One that stopped is a placeholder for the rest of
+    /// the export (`take`), so there is nothing to rewind.
+    fn rewind(&mut self) {
+        for offline in self.running.values() {
+            if offline.used.swap(false, Ordering::Relaxed) && offline.failure().is_none() {
+                if let Err(why) = offline.rewind() {
+                    offline.fail(why);
+                }
+            }
+        }
+    }
+
+    fn absent(&self, key: [u8; 16]) -> Option<String> {
+        let device = DeviceId::from_bytes(key);
+        if let Some(why) = self.absent.get(&device) {
+            return Some(why.clone());
+        }
+        match self.running.get(&device) {
+            Some(offline) => offline.failure(),
+            None => Some("it was not started for this export".to_owned()),
+        }
+    }
+}
+
+/// ⛔ **Closed when the export ends, whether it finished or refused** — on a
+/// thread of their own, because each shutdown gives its plugin half a second
+/// to exit politely, and the producer's export has already finished.
+impl Drop for OfflineVoices {
+    fn drop(&mut self) {
+        let running: Vec<Arc<Offline>> = self.running.drain().map(|(_, offline)| offline).collect();
+        if running.is_empty() {
+            return;
+        }
+        // ⚠ A thread that would not start drops them here instead — slower,
+        // never lost: the last `Arc` dropping a `Sandbox` is its shutdown.
+        let closing = std::thread::Builder::new()
+            .name("wavelyne-export-plugins".to_owned())
+            .spawn(move || drop(running));
+        drop(closing);
+    }
+}
+
+/// ⛔ **An export's instance, in step** — the twin of the live cell's render,
+/// as an [`OfflineVoice`] sees it.
+impl Renders for Offline {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn render(
+        &self,
+        samples: &mut [f64],
+        key: Option<&[f64]>,
+        notes: &[wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: &wavelyne_dsp::device::Context<'_>,
+    ) -> u32 {
+        self.used.store(true, Ordering::Relaxed);
+        // ⚠ `lock`, not `try_lock`: this is the export's thread, never the
+        // audio thread, and waiting is what it is for.
+        let mut scratch = self
+            .scratch
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        through_plugin(
+            &mut scratch,
+            samples,
+            key,
+            notes,
+            events_out,
+            context,
+            |block| match self.lock_sandbox().process_offline(block) {
+                Ok(()) => true,
+                Err(error) => {
+                    self.fail(format!("it stopped answering during the export: {error}"));
+                    false
+                }
+            },
+        );
+        // ⚠ In step: its notes belong to the block they came back in.
+        0
     }
 }
 
@@ -1450,7 +2205,7 @@ mod tests {
 
     /// A plugin whose cell is empty — the missing-plugin state.
     fn empty() -> HostedVoice {
-        HostedVoice::new(Arc::new(Hosted::new("Stub".to_owned())), 0)
+        HostedVoice::new(Arc::new(Hosted::new("Stub".to_owned())), 0, false, None)
     }
 
     /// ⛔⛔ **A NOTE DEVICE IS GIVEN NO AUDIO, AND THAT IS NOT AN ERROR.**
@@ -1590,7 +2345,7 @@ mod tests {
 
         // Three plans, as three fader moves would build.
         let plans: Vec<HostedVoice> = (0..3)
-            .map(|_| HostedVoice::new(Arc::clone(&shared), 0))
+            .map(|_| HostedVoice::new(Arc::clone(&shared), 0, false, None))
             .collect();
 
         assert_eq!(
@@ -2130,32 +2885,58 @@ mod tests {
         );
     }
 
-    /// ⛔ **H1, ITEM 5 — A SAVE READS THE DELAY A RUNNING PLUGIN REPORTS HERE**
-    /// (its own plus the block this design runs behind), and nothing for one
-    /// that is not running.
+    /// ⛔ **H1, ITEM 5 — A SAVE READS THE DELAY A RUNNING PLUGIN REPORTS HERE**,
+    /// and nothing for one that is not running.
+    ///
+    /// ⛔⛔ **TASK-368B — AND IT IS THE PLUGIN'S OWN.** This gate asserted the
+    /// opposite: *"the block this design runs behind is part of the delay a
+    /// file must carry"* — so a 32-frame plugin, activated as `load_device`
+    /// activates one, went into the file as 8,224 frames, and a machine without
+    /// it delayed its placeholder by ~170 ms that were never the plugin's.
     #[test]
-    fn a_running_plugin_reports_its_delay_and_a_stopped_one_nothing() {
+    fn a_running_plugin_reports_its_own_delay_and_a_stopped_one_nothing() {
         use wavelyne_host::device::{Activation, Device};
-        let (sandbox, _) = a_sandbox_holding(b"");
+        let (log, _logged) = std::sync::mpsc::channel();
         let entry = HostedSandbox::new();
-        *entry.lock() = Some(sandbox);
+        *entry.lock() = Some(a_quartering_child(32, log));
         assert_eq!(
             reported_latency(&entry),
             None,
             "a plugin that is not running reported a delay"
         );
         if let Some(sandbox) = entry.lock().as_mut() {
+            // ⚠ As `load_device` activates a live plugin: at the largest block
+            // the engine may ever ask for.
             sandbox
                 .activate(Activation {
                     sample_rate: 48_000.0,
-                    max_block_frames: 256,
+                    max_block_frames: MAX_BLOCK_FRAMES as u32,
                 })
                 .expect("the stand-in activates");
+            // ⚠ One block, so the plugin's own figure arrives with an answer.
+            let silence = [0.0_f32; 64];
+            let mut left = [0.0_f32; 64];
+            let mut right = [0.0_f32; 64];
+            let mut events_out = EventList::new();
+            let inputs: [&[f32]; CHANNELS] = [&silence, &silence];
+            let mut outputs: [&mut [f32]; CHANNELS] = [&mut left, &mut right];
+            sandbox
+                .process_offline(&mut ProcessBlock {
+                    frames: 64,
+                    inputs: &inputs,
+                    key: &[],
+                    outputs: &mut outputs,
+                    events_in: &[],
+                    events_out: &mut events_out,
+                    transport: TransportInfo::default(),
+                })
+                .expect("the stand-in answers");
         }
         assert_eq!(
             reported_latency(&entry),
-            Some(256),
-            "the block this design runs behind is part of the delay a file must carry"
+            Some(32),
+            "⛔ the delay a Save writes into the file is not the plugin's own — the \
+             {MAX_BLOCK_FRAMES}-frame activation block went in with it"
         );
     }
 
@@ -2190,5 +2971,882 @@ mod tests {
             Some(44_100.0)
         );
         assert_eq!(activations.load(Ordering::SeqCst), 2);
+    }
+
+    // ── TASK-368: an export's own plugins ─────────────────────────────────
+
+    /// ⚠ **The stand-in plugin over a real pipe** — the same framed protocol
+    /// `wavelyne-hostproc` speaks, and the gain every hosting gate uses as the
+    /// signature: each block comes back multiplied by a quarter, declaring
+    /// `latency`. Every control request it is sent is told to `log`, in order.
+    fn a_quartering_child(latency: u32, log: std::sync::mpsc::Sender<String>) -> Sandbox {
+        a_quartering_child_that_hangs_after(
+            usize::MAX,
+            latency,
+            log,
+            std::time::Duration::from_secs(5),
+        )
+    }
+
+    /// ⚠ **The same stand-in, hung after `blocks` blocks** — B-10: the block
+    /// after them is never answered, and from then on it reads every request
+    /// and answers none, as a plugin stuck in its own `process` does. Every
+    /// control request still reaches `log`, so a test can tell what was SENT
+    /// to a child that no longer answers. ⚠ `watchdog` is how long the
+    /// sandbox waits for each answer.
+    fn a_quartering_child_that_hangs_after(
+        blocks: usize,
+        latency: u32,
+        log: std::sync::mpsc::Sender<String>,
+        watchdog: std::time::Duration,
+    ) -> Sandbox {
+        use wavelyne_host::proto::{
+            self, AudioMessage, ControlRequest, ControlResponse, FrameKind,
+        };
+        let (from_child, mut child_out) = std::io::pipe().expect("a pipe");
+        let (mut child_in, to_child) = std::io::pipe().expect("a pipe");
+        std::thread::spawn(move || {
+            let mut buffer = Vec::new();
+            let mut request = AudioMessage::default();
+            let mut answer = AudioMessage::default();
+            let mut outgoing = Vec::new();
+            let mut left = blocks;
+            let mut hung = false;
+            while let Ok(kind) = proto::read_frame(&mut child_in, &mut buffer) {
+                if kind == FrameKind::ProcessRequest {
+                    if left == 0 {
+                        hung = true;
+                    }
+                    if hung {
+                        continue;
+                    }
+                    left -= 1;
+                    if request.decode_into(&buffer).is_err() {
+                        return;
+                    }
+                    answer.frames = request.frames;
+                    answer.channels = request.channels;
+                    answer.samples.clear();
+                    answer
+                        .samples
+                        .extend(request.samples.iter().map(|sample| sample * 0.25));
+                    answer.latency_samples = latency;
+                    answer.encode_into(&mut outgoing);
+                    if proto::write_frame(&mut child_out, FrameKind::ProcessResponse, &outgoing)
+                        .is_err()
+                    {
+                        return;
+                    }
+                    continue;
+                }
+                let Ok(control) = proto::decode_request(kind, &mut buffer) else {
+                    return;
+                };
+                let said = match &control {
+                    ControlRequest::LoadState { state } => {
+                        format!("state {}", String::from_utf8_lossy(state))
+                    }
+                    ControlRequest::SetOffline { offline } => format!("offline {offline}"),
+                    ControlRequest::Activate { activation } => {
+                        format!("activate {}", activation.sample_rate)
+                    }
+                    ControlRequest::Shutdown => "shutdown".to_owned(),
+                    other => format!("{other:?}"),
+                };
+                let _ = log.send(said);
+                if control == ControlRequest::Shutdown {
+                    return;
+                }
+                if hung {
+                    continue;
+                }
+                let Ok((kind, payload)) = proto::encode_response(ControlResponse::Ok) else {
+                    return;
+                };
+                if proto::write_frame(&mut child_out, kind, &payload).is_err() {
+                    return;
+                }
+            }
+        });
+        Sandbox::connect(from_child, to_child, None, watchdog)
+    }
+
+    // ── TASK-361H: a side chain ──────────────────────────────────────────
+
+    /// ⚠ **A stand-in plugin with a side chain, loaded over a real pipe** —
+    /// it answers the load with a stereo main input and a stereo auxiliary one
+    /// after it (Freally Takelight's layout), `Ok` to every other request, and
+    /// every block with its signal MINUS its key: silence exactly when the key
+    /// arrives, level with the signal.
+    fn a_keyed_child() -> Result<Sandbox, wavelyne_host::device::DeviceError> {
+        a_keyed_child_making_notes(0)
+    }
+
+    /// ⚠ **The same stand-in with `note_outputs` note outputs** — B-1: a
+    /// plugin that makes notes another track can play.
+    fn a_keyed_child_making_notes(
+        note_outputs: u16,
+    ) -> Result<Sandbox, wavelyne_host::device::DeviceError> {
+        use wavelyne_host::device::{BusInfo, BusKind, BusLayout, DeviceDescriptor, PluginFormat};
+        use wavelyne_host::proto::{
+            self, AudioMessage, ControlRequest, ControlResponse, FrameKind,
+        };
+        let (from_child, mut child_out) = std::io::pipe().expect("a pipe");
+        let (mut child_in, to_child) = std::io::pipe().expect("a pipe");
+        std::thread::spawn(move || {
+            let bus = |kind, name: &str| BusInfo {
+                name: name.to_owned(),
+                channels: 2,
+                kind,
+                active: true,
+            };
+            let mut buffer = Vec::new();
+            let mut request = AudioMessage::default();
+            let mut answer = AudioMessage::default();
+            let mut outgoing = Vec::new();
+            while let Ok(kind) = proto::read_frame(&mut child_in, &mut buffer) {
+                if kind == FrameKind::ProcessRequest {
+                    if request.decode_into(&buffer).is_err() {
+                        return;
+                    }
+                    let frames = request.frames as usize;
+                    let main = request.main_channels();
+                    answer.frames = request.frames;
+                    answer.channels = 2;
+                    answer.samples.clear();
+                    for lane in 0..2 {
+                        let signal = request.channel(lane).unwrap_or_default();
+                        let key = (request.key_channels > 0)
+                            .then(|| request.channel(main + lane))
+                            .flatten()
+                            .unwrap_or_default();
+                        answer.samples.extend((0..frames).map(|frame| {
+                            signal.get(frame).copied().unwrap_or(0.0)
+                                - key.get(frame).copied().unwrap_or(0.0)
+                        }));
+                    }
+                    answer.encode_into(&mut outgoing);
+                    if proto::write_frame(&mut child_out, FrameKind::ProcessResponse, &outgoing)
+                        .is_err()
+                    {
+                        return;
+                    }
+                    continue;
+                }
+                let Ok(control) = proto::decode_request(kind, &mut buffer) else {
+                    return;
+                };
+                if control == ControlRequest::Shutdown {
+                    return;
+                }
+                let response = match control {
+                    ControlRequest::Load { path, uid, .. } => ControlResponse::Loaded {
+                        descriptor: Box::new(DeviceDescriptor {
+                            identity: wavelyne_project::track::PluginIdentity {
+                                uid,
+                                name: "Keyed".to_owned(),
+                                vendor: "Example".to_owned(),
+                                version: "1".to_owned(),
+                            },
+                            format: PluginFormat::Clap,
+                            path,
+                            domain: wavelyne_project::track::Domain::Audio,
+                            has_editor: false,
+                            what_it_is: String::new(),
+                        }),
+                        params: Vec::new(),
+                        layout: Box::new(BusLayout {
+                            inputs: vec![
+                                bus(BusKind::Main, "Input"),
+                                bus(BusKind::Aux, "Sidechain"),
+                            ],
+                            outputs: vec![bus(BusKind::Main, "Output")],
+                            note_inputs: 0,
+                            note_outputs,
+                        }),
+                        latency_samples: 0,
+                    },
+                    _ => ControlResponse::Ok,
+                };
+                let Ok((kind, payload)) = proto::encode_response(response) else {
+                    return;
+                };
+                if proto::write_frame(&mut child_out, kind, &payload).is_err() {
+                    return;
+                }
+            }
+        });
+        Sandbox::connect_loaded(
+            from_child,
+            to_child,
+            None,
+            std::time::Duration::from_secs(5),
+            PluginFormat::Clap,
+            std::path::Path::new("Keyed.clap"),
+            "com.example.keyed",
+        )
+    }
+
+    /// ⛔⛔ **A LOADED PLUGIN WITH A SIDE CHAIN IS OFFERED ITS KEY** — the
+    /// live half. ▶ Nothing told the graph a hosted plugin had a side-chain
+    /// input, so no key could be routed to one.
+    #[test]
+    fn a_loaded_plugin_with_a_side_chain_is_offered_its_key() {
+        let mut sandbox = a_keyed_child().expect("the stand-in loads");
+        assert_eq!(
+            sandbox.state().key_channels(),
+            2,
+            "the layout's side chain was not read"
+        );
+        let map: VoiceMap = Mutex::new(HashMap::new());
+        let device = DeviceId::new();
+        let hosted = Arc::new(Hosted::new("Keyed".to_owned()));
+        let voice = sandbox.take_voice().expect("a fresh sandbox has its voice");
+        assert!(hosted.install(voice).is_none());
+        map.lock()
+            .expect("fresh")
+            .insert(device, Arc::clone(&hosted));
+        let mut voices = HostedVoices { voices: &map };
+        let taken = wavelyne_audio::mixer::Voices::take(&mut voices, device.to_bytes())
+            .expect("a loaded plugin is handed to the plan");
+        assert!(
+            taken.takes_key(),
+            "⛔ a plugin with a side-chain bus told the graph it has none, so no key can reach it"
+        );
+        drop(taken);
+        drop(sandbox);
+    }
+
+    /// ⛔⛔ **A LOADED PLUGIN THAT MAKES NOTES SAYS SO, AND ONE THAT MAKES
+    /// NONE DOES NOT** — B-1 of the M2 closeout review, the live half and an
+    /// export's. ▶ The graph levels a track playing another track's notes by
+    /// how late they are; nothing told it a hosted instrument made any.
+    #[test]
+    fn a_loaded_plugin_with_a_note_output_says_it_makes_notes() {
+        use wavelyne_audio::mixer::Voices as _;
+        for (outputs, makes) in [(1, true), (0, false)] {
+            let mut sandbox = a_keyed_child_making_notes(outputs).expect("the stand-in loads");
+            let map: VoiceMap = Mutex::new(HashMap::new());
+            let device = DeviceId::new();
+            let hosted = Arc::new(Hosted::new("Notes".to_owned()));
+            let voice = sandbox.take_voice().expect("a fresh sandbox has its voice");
+            assert!(hosted.install(voice).is_none());
+            map.lock()
+                .expect("fresh")
+                .insert(device, Arc::clone(&hosted));
+            let mut voices = HostedVoices { voices: &map };
+            let taken = voices
+                .take(device.to_bytes())
+                .expect("a loaded plugin is handed to the plan");
+            // ⚠ Live, as late as the block it runs behind: none measured yet.
+            assert_eq!(
+                taken.emitted_notes_late_by(),
+                makes.then_some(0),
+                "⛔ a plugin with {outputs} note output(s) told the graph otherwise"
+            );
+            drop(taken);
+            drop(sandbox);
+
+            let plan = OfflinePlan {
+                start: vec![nova(device, b"")],
+                absent: Vec::new(),
+            };
+            let mut exported =
+                OfflineVoices::start(plan, 48_000, |_| a_keyed_child_making_notes(outputs));
+            let taken = exported
+                .take(device.to_bytes())
+                .expect("the export did not start the plugin");
+            // ⚠ In an export, in step: not late at all.
+            assert_eq!(
+                taken.emitted_notes_late_by(),
+                makes.then_some(0),
+                "⛔ an export's instance with {outputs} note output(s) said otherwise"
+            );
+        }
+    }
+
+    /// ⛔⛔ **AN EXPORT KEYS ITS OWN INSTANCE, IN STEP** — the bounce is the
+    /// mix, side chain included.
+    #[test]
+    fn an_exports_keyed_plugin_hears_its_key_in_the_same_block() {
+        use wavelyne_audio::mixer::Voices as _;
+        let device = DeviceId::new();
+        let plan = OfflinePlan {
+            start: vec![nova(device, b"")],
+            absent: Vec::new(),
+        };
+        let mut voices = OfflineVoices::start(plan, 48_000, |_| a_keyed_child());
+        let mut taken = voices
+            .take(device.to_bytes())
+            .expect("⛔ the export did not start the keyed plugin");
+        assert!(
+            taken.takes_key(),
+            "⛔ the export's instance was not offered its key"
+        );
+        let frames = 64;
+        let mut samples = vec![0.5_f64; frames * CHANNELS];
+        let key = vec![0.5_f64; frames * CHANNELS];
+        let mut events = Vec::with_capacity(8);
+        taken.process_foreign_keyed(
+            &mut samples,
+            &key,
+            &[],
+            &mut events,
+            wavelyne_dsp::device::Context::default(),
+        );
+        assert!(
+            samples.iter().all(|sample| sample.abs() < 1e-9),
+            "⛔ the plugin's signal minus its key was not silence — the key never reached its \
+             side chain: {:?}",
+            &samples[..4]
+        );
+        // ⚠ And unkeyed, the side chain is silence: the signal comes back whole.
+        let mut samples = vec![0.5_f64; frames * CHANNELS];
+        taken.process_foreign(
+            &mut samples,
+            &[],
+            &mut events,
+            wavelyne_dsp::device::Context::default(),
+        );
+        assert!(
+            samples.iter().all(|sample| (sample - 0.5).abs() < 1e-9),
+            "an unkeyed block heard a key"
+        );
+        drop(taken);
+        drop(voices);
+    }
+
+    fn nova(device: DeviceId, state: &[u8]) -> OfflinePlugin {
+        OfflinePlugin {
+            device,
+            name: "Nova".to_owned(),
+            format: wavelyne_host::device::PluginFormat::Vst3,
+            path: "Nova.vst3".to_owned(),
+            uid: "com.example.nova".to_owned(),
+            state: state.to_vec(),
+        }
+    }
+
+    /// Every line the child has logged so far, waiting up to a second for the
+    /// first.
+    fn logged(log: &std::sync::mpsc::Receiver<String>) -> Vec<String> {
+        let mut lines = Vec::new();
+        if let Ok(first) = log.recv_timeout(std::time::Duration::from_secs(1)) {
+            lines.push(first);
+        }
+        while let Ok(line) = log.try_recv() {
+            lines.push(line);
+        }
+        lines
+    }
+
+    /// One planar stereo block of `frames` frames of `0.5` through `device`.
+    fn half_through(device: &mut Box<dyn ForeignDevice>, frames: usize) -> Vec<f64> {
+        let mut samples = vec![0.5_f64; frames * CHANNELS];
+        let mut events = Vec::with_capacity(8);
+        device.process_foreign(
+            &mut samples,
+            &[],
+            &mut events,
+            wavelyne_dsp::device::Context::default(),
+        );
+        samples
+    }
+
+    /// ⛔⛔ **TASK-368 — AN EXPORT STARTS AN INSTANCE OF ITS OWN: THE STATE THE
+    /// SESSION HOLDS, TOLD IT IS OFFLINE, AT THE EXPORT'S RATE — IN STEP, AND
+    /// CLOSED WHEN THE EXPORT ENDS.**
+    #[test]
+    fn an_export_starts_its_own_instance_offline_in_step_and_closes_it() {
+        use wavelyne_app::bounce::Plugins as _;
+        use wavelyne_audio::mixer::Voices as _;
+        let device = DeviceId::new();
+        let (log_tx, log) = std::sync::mpsc::channel();
+        let plan = OfflinePlan {
+            start: vec![nova(device, b"as it sounds now")],
+            absent: Vec::new(),
+        };
+        let mut voices =
+            OfflineVoices::start(plan, 96_000, |_| Ok(a_quartering_child(32, log_tx.clone())));
+        assert_eq!(
+            logged(&log),
+            vec!["state as it sounds now", "offline true", "activate 96000"],
+            "⛔ the export's instance was not handed the session's state, told it renders \
+             offline, and activated at the export's rate — in that order"
+        );
+
+        let mut taken = voices
+            .take(device.to_bytes())
+            .expect("⛔ the export's plans were not handed the plugin it started");
+        assert_eq!(
+            taken.latency_samples(),
+            32,
+            "⛔ the export compensates a delay that is not the plugin's own — a block behind is \
+             the live design's, not an export's"
+        );
+        for frames in [64, 37, 2_048] {
+            assert!(
+                half_through(&mut taken, frames)
+                    .iter()
+                    .all(|sample| (sample - 0.125).abs() < 1e-9),
+                "⛔ a block of {frames} frames did not come back through the plugin in the same \
+                 call"
+            );
+        }
+        assert_eq!(voices.absent(device.to_bytes()), None);
+        assert_eq!(
+            voices.absent(DeviceId::new().to_bytes()),
+            Some("it was not started for this export".to_owned())
+        );
+
+        // ⛔ The next file starts from a plugin with nothing ringing in it — and
+        // only a plugin that played is reset.
+        voices.rewind();
+        assert_eq!(
+            logged(&log),
+            vec!["activate 96000"],
+            "a played plugin was not rewound"
+        );
+        voices.rewind();
+        assert!(
+            log.recv_timeout(std::time::Duration::from_millis(200))
+                .is_err(),
+            "a plugin that had not played since was reset again"
+        );
+
+        drop(taken);
+        drop(voices);
+        assert_eq!(
+            log.recv_timeout(std::time::Duration::from_secs(3))
+                .ok()
+                .as_deref(),
+            Some("shutdown"),
+            "⛔ the export's instance was left running after the export ended"
+        );
+    }
+
+    /// ⛔⛔ **A PLUGIN THAT STOPPED ANSWERING DURING AN EXPORT IS NOT WOKEN
+    /// FOR THE NEXT FILE** — B-10 of the M2 closeout review.
+    ///
+    /// ▶ `render` marked the instance played before the block that then timed
+    /// out, so the rewind before the next file — the next stem — activated
+    /// it again: one more request to a child that answers nothing, and the
+    /// whole watchdog waited out against it, per file, for an instance the
+    /// export had already given up on.
+    #[test]
+    fn a_plugin_that_stopped_answering_is_not_rewound_for_the_next_file() {
+        use wavelyne_app::bounce::Plugins as _;
+        use wavelyne_audio::mixer::Voices as _;
+        let device = DeviceId::new();
+        let (log_tx, log) = std::sync::mpsc::channel();
+        let plan = OfflinePlan {
+            start: vec![nova(device, b"")],
+            absent: Vec::new(),
+        };
+        // ⚠ It answers the block that primes it, and nothing after.
+        let mut voices = OfflineVoices::start(plan, 48_000, |_| {
+            Ok(a_quartering_child_that_hangs_after(
+                1,
+                0,
+                log_tx.clone(),
+                std::time::Duration::from_millis(400),
+            ))
+        });
+        assert_eq!(
+            logged(&log),
+            vec!["offline true", "activate 48000"],
+            "the stand-in did not start as an export's instance"
+        );
+        let mut taken = voices
+            .take(device.to_bytes())
+            .expect("the export did not start the plugin");
+        // ⚠ The block it never answers: silence, and the instance has failed.
+        assert!(half_through(&mut taken, 64)
+            .iter()
+            .all(|sample| *sample == 0.0));
+        assert!(
+            voices
+                .absent(device.to_bytes())
+                .is_some_and(|why| why.starts_with("it stopped answering")),
+            "the instance that timed out was not named as stopped"
+        );
+
+        let started = std::time::Instant::now();
+        voices.rewind();
+        let took = started.elapsed();
+        let sent = logged_within(&log, std::time::Duration::from_millis(200));
+        assert!(
+            !sent.iter().any(|line| line.starts_with("activate")),
+            "⛔ an instance that had stopped answering was activated again for the next file: \
+             {sent:?}"
+        );
+        assert!(
+            took < std::time::Duration::from_millis(100),
+            "⛔ the rewind before the next file waited {took:?} on an instance that had stopped \
+             answering"
+        );
+        drop(taken);
+        drop(voices);
+    }
+
+    /// Every line the child logs within `wait`.
+    fn logged_within(
+        log: &std::sync::mpsc::Receiver<String>,
+        wait: std::time::Duration,
+    ) -> Vec<String> {
+        let mut lines = Vec::new();
+        while let Ok(line) = log.recv_timeout(wait) {
+            lines.push(line);
+        }
+        lines
+    }
+
+    /// ⛔⛔ **A PLUGIN'S VELOCITY IS A LEVEL BY THE TIME IT IS A NOTE** — B-2
+    /// of the M2 closeout review.
+    ///
+    /// ▶ A plugin is untrusted code, and `as_note` cast its `f64` velocity
+    /// straight to `f32`: a NaN reached a stock voice as a NaN gain, and a
+    /// stray 2.5 played two and a half times full scale. ⚠ The ends are
+    /// clamped, and a NaN — which has no direction — plays at full velocity:
+    /// a note the plugin plainly sent is heard and recorded, never turned into
+    /// a zero-velocity note-on, which a clip reads as a release.
+    ///
+    /// ⛔ **And so is never quieter than 1/127** — the review of B-2: a −0.5,
+    /// a −∞ or a 0 clamped to zero WAS that release.
+    #[test]
+    fn a_plugins_velocity_is_a_level_by_the_time_it_is_a_note() {
+        let softest = 1.0_f32 / 127.0;
+        for (sent, kept) in [
+            (f64::NAN, 1.0_f32),
+            (f64::INFINITY, 1.0),
+            (f64::NEG_INFINITY, softest),
+            (2.5, 1.0),
+            (-0.5, softest),
+            (0.0, softest),
+            (0.25, 0.25),
+        ] {
+            let note = as_note(&Event::NoteOn {
+                sample_offset: 0,
+                channel: 0,
+                key: 60,
+                velocity: sent,
+            });
+            let Some(wavelyne_dsp::device::TimedNote {
+                message: wavelyne_dsp::device::NoteMessage::On { velocity, .. },
+                ..
+            }) = note
+            else {
+                panic!("a note-on with a velocity of {sent} was dropped: {note:?}");
+            };
+            assert!(
+                velocity.is_finite() && (velocity - kept).abs() < 1e-6,
+                "⛔ a plugin's velocity of {sent} reached the engine as {velocity}, not {kept}"
+            );
+        }
+    }
+
+    /// ⛔ **A PLUGIN THAT WILL NOT START IS NAMED AND RENDERS AS A
+    /// PLACEHOLDER, AND THE OTHERS STILL START.**
+    #[test]
+    fn a_plugin_that_will_not_start_is_named_and_the_others_still_start() {
+        use wavelyne_app::bounce::Plugins as _;
+        use wavelyne_audio::mixer::Voices as _;
+        let (broken, working) = (DeviceId::new(), DeviceId::new());
+        let (log_tx, _log) = std::sync::mpsc::channel();
+        let plan = OfflinePlan {
+            start: vec![nova(broken, b""), nova(working, b"")],
+            absent: vec![(DeviceId::new(), "it is not on this machine".to_owned())],
+        };
+        let mut voices = OfflineVoices::start(plan, 48_000, |plugin| {
+            if plugin.device == broken {
+                Err(wavelyne_host::device::DeviceError::NotFound(
+                    "Nova.vst3".to_owned(),
+                ))
+            } else {
+                Ok(a_quartering_child(0, log_tx.clone()))
+            }
+        });
+        assert!(voices.take(broken.to_bytes()).is_none());
+        assert!(
+            voices
+                .absent(broken.to_bytes())
+                .is_some_and(|why| why.starts_with("it would not start")),
+            "a plugin that would not start was not named"
+        );
+        assert!(voices.take(working.to_bytes()).is_some());
+        assert_eq!(voices.absent(working.to_bytes()), None);
+    }
+
+    /// ⛔ **THE PLAN: A PLUGIN NOT ON THIS MACHINE IS ABSENT, ONE SWITCHED OFF
+    /// IS NOT STARTED, AND ONE THAT IS HERE STARTS FROM WHAT THE SESSION HOLDS
+    /// NOW** — the live state over the saved one.
+    #[test]
+    fn an_exports_plan_starts_what_is_here_from_the_live_state() {
+        use wavelyne_project::track::{
+            Device, DeviceKind, Domain, PluginIdentity, Track, TrackKind,
+        };
+        // ⚠ A different NAME for the one that is gone too: `resolve` falls back
+        // to name and vendor, and would find "Nova" by name.
+        let identity = |uid: &str| PluginIdentity {
+            uid: uid.to_owned(),
+            name: if uid == "com.example.gone" {
+                "Gone"
+            } else {
+                "Nova"
+            }
+            .to_owned(),
+            vendor: "Example".to_owned(),
+            version: "1".to_owned(),
+        };
+        let device = |uid: &str, enabled: bool| Device {
+            id: DeviceId::new(),
+            kind: DeviceKind::Vst3 {
+                identity: identity(uid),
+            },
+            domain: Domain::Audio,
+            enabled,
+            state: b"as saved".to_vec(),
+            params: Vec::new(),
+            samples: Vec::new(),
+            group: None,
+            preset_name: None,
+            latency_samples: 0,
+        };
+        let (here, gone, off) = (
+            device("com.example.nova", true),
+            device("com.example.gone", true),
+            device("com.example.nova", false),
+        );
+        let (here_id, gone_id) = (here.id, gone.id);
+        let mut track = Track::new(TrackKind::Audio, "Vox");
+        track.chain.devices = vec![here, gone, off];
+        let mut project =
+            wavelyne_project::Project::new(wavelyne_project::id::AuthorId::new(), "Test", 0);
+        project
+            .commit(wavelyne_project::ops::add_track(track), 0)
+            .expect("a track is valid")
+            .expect("and it changed something");
+        let index = wavelyne_host::scan::PluginIndex {
+            plugins: vec![wavelyne_host::scan::ScannedPlugin {
+                descriptor: wavelyne_host::device::DeviceDescriptor {
+                    identity: identity("com.example.nova"),
+                    format: wavelyne_host::device::PluginFormat::Vst3,
+                    path: "C:/Plugins/Nova.vst3".to_owned(),
+                    domain: Domain::Audio,
+                    has_editor: false,
+                    what_it_is: String::new(),
+                },
+                key: wavelyne_host::scan::CacheKey {
+                    path: "C:/Plugins/Nova.vst3".to_owned(),
+                    modified: 0,
+                    size: 0,
+                },
+            }],
+            blocked: Vec::new(),
+        };
+        let asked = Mutex::new(Vec::new());
+        let plan = offline_plan(&project, &index, |device| {
+            asked.lock().expect("not poisoned").push(device);
+            (device == here_id).then(|| b"as it sounds now".to_vec())
+        });
+        assert_eq!(
+            asked.into_inner().expect("not poisoned"),
+            vec![here_id],
+            "⚠ a device that will not start was asked for its state — a round trip to its \
+             process, thrown away"
+        );
+        assert_eq!(
+            plan.start,
+            vec![OfflinePlugin {
+                device: here_id,
+                name: "Nova".to_owned(),
+                format: wavelyne_host::device::PluginFormat::Vst3,
+                path: "C:/Plugins/Nova.vst3".to_owned(),
+                uid: "com.example.nova".to_owned(),
+                state: b"as it sounds now".to_vec(),
+            }],
+            "⛔ the export would not start the plugin the producer is hearing, as they hear it"
+        );
+        assert_eq!(
+            plan.absent,
+            vec![(gone_id, "it is not on this machine".to_owned())]
+        );
+    }
+
+    /// ⛔⛔ **TASK-368, THE WHOLE CHAIN: A SONG, ITS EXPORT, THE EXPORT'S OWN
+    /// SANDBOX OVER A REAL PIPE — AND THE PLUGIN'S SIGNATURE IN THE FILE.**
+    ///
+    /// ▶ Every export was rendered with `NoVoices`, so a song through a plugin
+    /// exported at the level it had without one.
+    #[test]
+    fn an_export_runs_its_own_sandbox_and_its_signature_is_in_the_file() {
+        use wavelyne_project::track::{
+            Device, DeviceKind, Domain, PluginIdentity, Track, TrackKind,
+        };
+        let mut project =
+            wavelyne_project::Project::new(wavelyne_project::id::AuthorId::nil(), "Hosted", 0);
+        let ppq = u64::from(project.ppq());
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let track_id = track.id;
+        project
+            .commit(wavelyne_project::ops::add_track(track), 1)
+            .expect("a track is valid")
+            .expect("and it changed something");
+        let mut source = wavelyne_project::source::MidiSource::empty("Keys", ppq * 4);
+        for beat in 0..4 {
+            let note = wavelyne_project::ops::note(
+                wavelyne_project::id::AuthorId::nil(),
+                beat * ppq,
+                ppq * 3 / 4,
+                60,
+                100,
+            );
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        project
+            .commit(wavelyne_project::ops::add_midi_source(source), 2)
+            .expect("a source is valid")
+            .expect("and it changed something");
+        project
+            .commit(
+                wavelyne_project::ops::place_pattern(track_id, source_id, 0, ppq * 4, "Verse"),
+                3,
+            )
+            .expect("a placement is valid")
+            .expect("and it changed something");
+        let piano = Device {
+            id: DeviceId::new(),
+            kind: DeviceKind::Stock {
+                type_id: "factory.grandpiano".to_owned(),
+            },
+            domain: Domain::Instrument,
+            enabled: true,
+            state: Vec::new(),
+            params: Vec::new(),
+            samples: Vec::new(),
+            group: None,
+            preset_name: None,
+            latency_samples: 0,
+        };
+        let plugin = Device {
+            id: DeviceId::new(),
+            kind: DeviceKind::Vst3 {
+                identity: PluginIdentity {
+                    uid: "com.example.nova".to_owned(),
+                    name: "Nova".to_owned(),
+                    vendor: "Example".to_owned(),
+                    version: "1".to_owned(),
+                },
+            },
+            domain: Domain::Audio,
+            ..piano.clone()
+        };
+        let plugin_id = plugin.id;
+        for (at, device) in [piano, plugin].into_iter().enumerate() {
+            let found = project.track(track_id).expect("the track is there");
+            let gesture = wavelyne_project::chain::add_device(found, device, at)
+                .expect("the chain takes it");
+            project
+                .commit(gesture, 4 + i64::try_from(at).unwrap_or(0))
+                .expect("a device is valid")
+                .expect("and it changed something");
+        }
+
+        let mut mixer = wavelyne_audio::mixer::Mixer::new();
+        let mut projection = wavelyne_app::mixer::Projection::new();
+        projection.apply(&project, &mut mixer);
+        let mut playback = wavelyne_app::playback::Playback::new(48_000);
+        playback.reproject(&project);
+        projection.wire_streams(&project, &mut mixer, &playback);
+        let render = |plugins: &mut dyn wavelyne_app::bounce::Plugins| {
+            wavelyne_app::bounce::render_hosted(
+                &project,
+                &mixer,
+                &projection,
+                48_000,
+                None,
+                wavelyne_app::bounce::Reading::Audible,
+                0,
+                plugins,
+                wavelyne_app::exporting::silent(),
+            )
+            .expect("the song renders")
+        };
+
+        let peak = |samples: &[f32]| samples.iter().fold(0.0_f32, |worst, s| worst.max(s.abs()));
+        let bare = peak(&render(&mut wavelyne_audio::mixer::NoVoices));
+        let (log_tx, _log) = std::sync::mpsc::channel();
+        let mut voices = OfflineVoices::start(
+            OfflinePlan {
+                start: vec![nova(plugin_id, b"")],
+                absent: Vec::new(),
+            },
+            48_000,
+            |_| Ok(a_quartering_child(0, log_tx.clone())),
+        );
+        let through = peak(&render(&mut voices));
+
+        assert!(
+            bare > 0.01,
+            "the piano was silent, so this proves nothing: {bare}"
+        );
+        assert!(
+            (through - bare * 0.25).abs() < bare * 0.02,
+            "⛔ the export does not carry the plugin's signature: {bare} came out as {through}, \
+             and through the plugin's own sandbox it is {}",
+            bare * 0.25
+        );
+    }
+
+    /// ⛔⛔ **TASK-368 — THE EXPORT COMMAND STARTS THE EXPORT'S OWN PLUGINS AND
+    /// HANDS THEM TO EVERY FILE.** ⚠ A gate on `main.rs`, which only the
+    /// running application can drive: the companion export reached through
+    /// `export` rather than `export_hosted` renders every plugin as a
+    /// placeholder, and nothing else would say so.
+    #[test]
+    fn the_export_command_hands_the_export_its_own_plugins() {
+        let main = match fs::read_to_string("src/main.rs") {
+            Ok(text) => text,
+            Err(error) => panic!("main.rs is beside this test: {error}"),
+        };
+        let body_of = |name: &str| -> String {
+            let start = main
+                .find(&format!("\nfn {name}("))
+                .unwrap_or_else(|| panic!("`{name}` is not where it was"));
+            let rest = &main[start..];
+            rest[..rest.find("\n}\n").unwrap_or(rest.len())]
+                .lines()
+                .filter(|line| !line.trim_start().starts_with("//"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let body = body_of("export_companion");
+        for needle in [
+            "offline_plan_now(",
+            "hosting::OfflineVoices::start(",
+            "hosting::spawn_offline",
+            "companion::export_hosted(",
+        ] {
+            assert!(
+                body.contains(needle),
+                "⛔ `export_companion` never calls `{needle}` — the export renders without the \
+                 producer's plugins"
+            );
+        }
+        // ⚠ And the plan it starts holds what the session's instances hold NOW.
+        let plan = body_of("offline_plan_now");
+        for needle in ["hosting::offline_plan(", "hosting::capture_one("] {
+            assert!(
+                plan.contains(needle),
+                "⛔ `offline_plan_now` never calls `{needle}` — the export starts its plugins \
+                 without the state the producer is hearing"
+            );
+        }
+        assert!(
+            !body.contains("companion::export("),
+            "⛔ `export_companion` calls the companion export that renders every plugin as a \
+             placeholder"
+        );
     }
 }

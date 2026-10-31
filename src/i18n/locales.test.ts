@@ -12,6 +12,16 @@
  *   4. no mojibake — the signature of a catalog that went through a Latin-1 round trip;
  *   5. no untranslated English copies, except the ones registered below with a reason;
  *   6. every templated key group used in `src/` is registered in `TEMPLATED_GROUPS`.
+ *
+ * ⛔⛔ **Two namespaces, one gate** — TASK-354. Freally Handscore's eighteen
+ * catalogues came in as the `score` namespace (`src/i18n/score/<code>.json`),
+ * and every rule above holds for them exactly as it holds for `translation`:
+ * the parity block runs once per namespace, not as a second copy that drifts
+ * from the first. ▶ A registry entry, a templated group or a key in `src/`
+ * that belongs to the second namespace is written the way i18next reads it —
+ * `score:transport.play` — and a bare key is `translation`'s, except in a file
+ * that asks for `useTranslation('score')`. `score.test.ts` holds what is
+ * particular to the merge: what was left out, and the lines rewritten.
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
@@ -27,6 +37,13 @@ import { DEFAULT_LOCALE, LOCALES, LOCALE_CODES, PICKER_ORDER } from './locales';
 
 const LOCALES_DIR = join(__dirname, 'locales');
 const SRC_DIR = join(__dirname, '..');
+/** ⛔ Handscore's catalogues, the `score` namespace — TASK-354. */
+const SCORE_DIR = join(__dirname, 'score');
+/**
+ * The one JSON file in `score/` that is not a catalogue: the keys left out,
+ * and why. ⚠ Named here and in `index.ts`'s glob, and nowhere else.
+ */
+const SCORE_NOT_A_CATALOGUE = 'left-out.json';
 
 /**
  * ⛔ Keys whose value is the same string in **every** language by design —
@@ -113,6 +130,24 @@ const PRESERVED = new Set<string>([
   // language — "CC" is the MIDI standard's own abbreviation and the number is a
   // number. Translating it would invent a name no producer could look up.
   'editor.ccNumbered',
+
+  // ── The score namespace: Handscore's catalogues (TASK-354) ─────────────────
+  //
+  // ⛔ Named as `src/` asks for them, `score:…`, so an excuse here can never
+  // cover the `translation` key of the same name. The reasons are Handscore's
+  // own gate's, carried over with the strings; the full sentence for each is
+  // under the same heading in `SAME_AS_ENGLISH` below.
+  // ⚠ A key's legend, as the keyboard prints it. The same in all eighteen.
+  'score:key.alt',
+  'score:key.tab',
+  // ⚠ A unit's symbol, a number and its sign. The same in all eighteen.
+  'score:grade.score',
+  'score:lessons.chart.tempo',
+  // ⚠ A name, not a word. The same in all eighteen.
+  'score:listen.tuner.a4',
+  'score:import.mixParts',
+  'score:pdf.short',
+  'score:lessons.word.aaba',
 ]);
 
 /**
@@ -662,6 +697,323 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
     'vi',
     'zh-CN',
   ],
+
+  // ── The score namespace: Handscore's catalogues (TASK-354) ─────────────────
+  //
+  // ⛔ Each entry names a `score:` key and exactly the languages its line is
+  // English in, as every entry above does — computed from the catalogues, not
+  // copied from Handscore's looser "may be English anywhere" list, so the other
+  // languages of each key are still checked and `has no SAME_AS_ENGLISH entry
+  // that is no longer true` deletes an excuse the day its line is translated.
+  // ⚠ **A key's legend, as the keyboard prints it.** Ctrl, Shift, Esc, Tab and
+  // PgUp are Latin on a Japanese, an Arabic or a Russian keyboard, so the
+  // shortcut sheet prints them that way. ⛔ Where a language's keyboards print
+  // their own — German `Strg` and `Umschalt`, French `Entrée` — the catalogue
+  // translates it, is not listed, and is still checked.
+  'score:key.ctrl': [
+    'ar',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.delete': [
+    'ar',
+    'hi',
+    'id',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.end': [
+    'ar',
+    'hi',
+    'id',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.enter': [
+    'ar',
+    'hi',
+    'id',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.esc': [
+    'ar',
+    'de',
+    'es',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.home': [
+    'ar',
+    'hi',
+    'id',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.pageDown': [
+    'ar',
+    'hi',
+    'id',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.pageUp': [
+    'ar',
+    'hi',
+    'id',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:key.shift': [
+    'ar',
+    'hi',
+    'id',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  // ⚠ **A unit's symbol, a number and its sign.** `ms`, `Hz`, `%`, a score out
+  // of 100, a tempo mark (`♩ = 120`) and the clock's `d h min s` are written the
+  // same wherever a language does not write its own — and the ones that do
+  // (`мс`, `٪`, `Гц`) are not listed and are still checked.
+  'score:envelope.ms': ['de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:settings.latency.value': ['de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:listen.tuner.a4Value': [
+    'ar',
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+    'zh-CN',
+  ],
+  'score:songTools.prosody': [
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  'score:lessons.clock.time': ['es', 'pl', 'pt-BR'],
+  // ⚠ **A name, not a word.** A4 is the reference note, MIDI the protocol, PDF
+  // the format and AABA a song form's letters; a chord's name is two slots the
+  // app's own words fill (`{{root}} {{quality}}`).
+  'score:listen.chord.named': [
+    'ar',
+    'de',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ko',
+    'nl',
+    'pl',
+    'pt-BR',
+    'ru',
+    'tr',
+    'uk',
+    'vi',
+    'zh-CN',
+  ],
+  // ⚠ **The musical term itself.** Tempo, Legato and Solo are Italian, and
+  // every Latin-script catalogue here writes them as Italian does.
+  'score:chips.tempo': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'tr'],
+  'score:pdf.tempo': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'tr'],
+  'score:envelope.triggers.legato': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  'score:tabs.soloKey': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  // ⛔ **The studio's own words, decided as this file's control labels are.**
+  // Mixer, Master, Arrangement, Attack, Release, Ratio, Mix, Pan, Gate, EQ,
+  // Echo, Granular, Audio and Sample are what a producer in these languages
+  // reads on every other DAW. ⚠ The non-Latin catalogues write their own and
+  // are not listed: every one of them is still checked.
+  'score:tabs.mixer': ['de', 'id', 'it', 'nl', 'pt-BR'],
+  'score:shortcuts.groups.mixer': ['de', 'id', 'it', 'nl', 'pt-BR'],
+  'score:lessons.make.tool.mixer': ['de', 'id', 'it', 'nl', 'pt-BR'],
+  'score:mixer.master': ['de', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR'],
+  'score:tabs.arrangement': ['de', 'fr', 'nl'],
+  'score:shortcuts.groups.song': ['de', 'fr', 'nl'],
+  'score:grade.group.arrangement': ['de', 'fr', 'nl'],
+  'score:lessons.make.tool.song': ['de', 'fr', 'nl'],
+  'score:mixer.comp.attack': ['de', 'nl'],
+  'score:mixer.comp.release': ['de', 'nl'],
+  'score:mixer.comp.ratio': ['de', 'fr', 'nl'],
+  'score:mixer.comp.mix': ['de', 'it', 'nl', 'pt-BR'],
+  'score:mixer.knob.pan': ['de', 'fr', 'id', 'it', 'nl', 'pt-BR'],
+  'score:envelope.kind.pan': ['fr', 'id', 'it', 'nl', 'pt-BR'],
+  'score:envelope.shapes.gate': ['de', 'id', 'it', 'nl', 'pt-BR'],
+  'score:mixer.cant.eq': ['de', 'hi', 'id', 'ja', 'ko', 'nl', 'tr', 'vi'],
+  'score:mixer.knob.echo': ['de', 'nl', 'pl'],
+  'score:mixer.cant.echo': ['nl', 'pl'],
+  'score:lessons.word.echo': ['de'],
+  'score:mixer.knob.granular': ['de', 'es', 'id', 'pl', 'pt-BR'],
+  'score:envelope.kind.granular': ['de', 'es', 'id', 'pl', 'pt-BR'],
+  'score:import.mix': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl'],
+  'score:import.mixAudio': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl'],
+  'score:import.mixValue': ['id', 'it', 'nl', 'pl'],
+  'score:credits.sampleName': ['de', 'nl'],
+  'score:pdf.samples': ['de', 'nl'],
+  'score:pdf.credits': ['nl'],
+  // ⚠ **The language's own word, spelled as English spells it**, each named
+  // for exactly the languages where it is: Volume, Filter, Piano and Pianos;
+  // Instrument in German, French, Dutch and Polish; Bass in German; Pause in
+  // German and French; Instruments, Basses, Notes, Licence, Versions,
+  // Suggestions, additive, Assonance and Consonance in French; Week, Start,
+  // Stop, Half and Beginner in Dutch; minor in Indonesian. ⛔ Handscore's own
+  // gate named each of these, language by language, and not one is excused
+  // anywhere else.
+  'score:envelope.kind.amp': ['fr', 'id', 'it', 'nl', 'pt-BR'],
+  'score:envelope.kind.filter': ['de', 'id', 'nl'],
+  'score:lessons.course.piano': ['es', 'fr', 'id', 'nl', 'pt-BR'],
+  'score:picker.family.pianos': ['es', 'fr', 'pt-BR'],
+  'score:picker.family.basses': ['fr'],
+  'score:lessons.course.bass': ['de'],
+  'score:sheets.short.bass': ['de'],
+  'score:settings.sections.instrument': ['de', 'fr', 'nl', 'pl'],
+  'score:mode.instruments': ['fr'],
+  'score:pdf.instruments': ['fr'],
+  'score:pdf.notes': ['fr'],
+  'score:credits.licence': ['fr'],
+  'score:transport.pause': ['de', 'fr'],
+  'score:readAloud.pause': ['de', 'fr'],
+  'score:readAloud.stop': ['nl'],
+  'score:lessons.start': ['nl'],
+  'score:lessons.week': ['nl'],
+  'score:lessons.section.beginner': ['nl'],
+  'score:grade.outcome.partly': ['nl'],
+  'score:listen.chord.quality.min': ['id'],
+  'score:lyrics.offers': ['fr'],
+  'score:lessons.word.additive': ['fr'],
+  'score:songTools.versions': ['fr'],
+  'score:songTools.rhyme.assonance': ['fr'],
+  'score:songTools.rhyme.consonance': ['fr'],
+  // ⚠ **A proper name**: a raga's, a Japanese or a gamelan scale's, the blues —
+  // and a fret wire's trade size, as the fret makers print it.
+  'score:scale.bhairav': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:scale.blues': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pt-BR', 'tr', 'vi'],
+  'score:scale.hirajoshi': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:scale.in_sen': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:scale.iwato': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:scale.kumoi': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:scale.pelog_selisir': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:scale.pelog_tembung': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:settings.fretWire.jumbo': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:settings.fretWire.mediumJumbo': ['es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
+  'score:settings.fretWire.vintage': [
+    'de',
+    'es',
+    'fr',
+    'id',
+    'it',
+    'nl',
+    'pl',
+    'pt-BR',
+    'tr',
+    'vi',
+  ],
+  // ⚠ **A song section's name, borrowed as it is** — Intro, Outro, Bridge,
+  // Pre-Chorus — and `Mel.`, the abbreviation a score prints over the melody.
+  'score:song.kind.intro': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR'],
+  'score:song.kind.outro': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR'],
+  'score:song.kind.bridge': ['de'],
+  'score:song.kind.preChorus': ['de'],
+  'score:lessons.word.intro': ['es', 'fr', 'id', 'it', 'pt-BR'],
+  'score:lessons.word.outro': ['es', 'fr', 'id', 'it', 'pt-BR'],
+  'score:sheets.short.melody': ['de', 'es', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
 };
 
 /**
@@ -931,8 +1283,8 @@ function flatten(value: unknown, prefix = ''): Map<string, string> {
   return out;
 }
 
-function loadCatalog(code: string): Map<string, string> {
-  const raw = readFileSync(join(LOCALES_DIR, `${code}.json`), 'utf8');
+function loadCatalog(code: string, dir = LOCALES_DIR): Map<string, string> {
+  const raw = readFileSync(join(dir, `${code}.json`), 'utf8');
   return flatten(JSON.parse(raw));
 }
 
@@ -982,6 +1334,11 @@ const catalogs = new Map(LOCALE_CODES.map((code) => [code, loadCatalog(code)]));
 const english = catalogs.get(DEFAULT_LOCALE);
 if (english === undefined) throw new Error(`no ${DEFAULT_LOCALE} catalog`);
 
+/** ⛔ The `score` namespace's eighteen, read the same way — TASK-354. */
+const scoreCatalogs = new Map(LOCALE_CODES.map((code) => [code, loadCatalog(code, SCORE_DIR)]));
+const scoreEnglish = scoreCatalogs.get(DEFAULT_LOCALE);
+if (scoreEnglish === undefined) throw new Error(`no ${DEFAULT_LOCALE} score catalog`);
+
 describe('the shipped locales', () => {
   it('ships exactly 18', () => {
     expect(LOCALES).toHaveLength(18);
@@ -990,6 +1347,20 @@ describe('the shipped locales', () => {
   it('has one catalog file per locale and no orphans', () => {
     const onDisk = readdirSync(LOCALES_DIR)
       .filter((f) => f.endsWith('.json'))
+      .map((f) => f.replace(/\.json$/, ''))
+      .sort((a, b) => a.localeCompare(b));
+    const declared = [...LOCALE_CODES].sort((a, b) => a.localeCompare(b));
+    expect(onDisk).toEqual(declared);
+  });
+
+  it('has one score catalog file per locale and no orphans', () => {
+    // ⛔ The same both-directions check for the second namespace: a nineteenth
+    // file would be globbed into the bundle by `index.ts` as a "locale" nobody
+    // declared, and a missing one renders that language's score views in
+    // English. ⚠ The left-out list is the one JSON file there that is not a
+    // catalogue, and it is named rather than pattern-matched.
+    const onDisk = readdirSync(SCORE_DIR)
+      .filter((f) => f.endsWith('.json') && f !== SCORE_NOT_A_CATALOGUE)
       .map((f) => f.replace(/\.json$/, ''))
       .sort((a, b) => a.localeCompare(b));
     const declared = [...LOCALE_CODES].sort((a, b) => a.localeCompare(b));
@@ -1057,6 +1428,52 @@ function baseKey(key: string): string {
  */
 const COUNTED = new Set([...english.keys()].filter((key) => baseKey(key) !== key).map(baseKey));
 
+/**
+ * ⛔⛔ **ONE NAMESPACE, AS EVERY GATE BELOW SEES IT** — TASK-354.
+ *
+ * ▶ The parity block, the counted-key check and the registries all run once per
+ * entry here. ⚠ `qualify` is how `src/` and the registries name a key of it:
+ * bare for `translation`, which is i18next's default namespace, and `score:…`
+ * for the second — i18next's own `nsSeparator` spelling, so a registry entry
+ * reads exactly like the `t()` call it excuses.
+ */
+interface Namespace {
+  readonly name: 'translation' | 'score';
+  readonly dir: string;
+  readonly qualify: (key: string) => string;
+  readonly catalogs: ReadonlyMap<string, Map<string, string>>;
+  readonly english: Map<string, string>;
+  /** Every base key English carries a plural form of. ⚠ Derived, never listed. */
+  readonly counted: ReadonlySet<string>;
+}
+
+const TRANSLATION: Namespace = {
+  name: 'translation',
+  dir: LOCALES_DIR,
+  qualify: (key) => key,
+  catalogs,
+  english,
+  counted: COUNTED,
+};
+
+const SCORE: Namespace = {
+  name: 'score',
+  dir: SCORE_DIR,
+  qualify: (key) => `score:${key}`,
+  catalogs: scoreCatalogs,
+  english: scoreEnglish,
+  counted: new Set([...scoreEnglish.keys()].filter((key) => baseKey(key) !== key).map(baseKey)),
+};
+
+const NAMESPACES: readonly Namespace[] = [TRANSLATION, SCORE];
+
+/** `score:a.b` → the score namespace and `a.b`; a bare key is `translation`'s. */
+function unqualify(qualified: string): { space: Namespace; key: string } {
+  return qualified.startsWith('score:')
+    ? { space: SCORE, key: qualified.slice('score:'.length) }
+    : { space: TRANSLATION, key: qualified };
+}
+
 describe('counted keys resolve, in the language, at every count', () => {
   /**
    * ⛔⛔ **THE GATE THAT WOULD HAVE CAUGHT IT, AND THE ONLY ONE THAT COULD.**
@@ -1081,14 +1498,17 @@ describe('counted keys resolve, in the language, at every count', () => {
    */
   const COUNTS = [0, 1, 2, 3, 5, 11, 12, 21, 48, 101, 1_000];
 
-  const counted = [
-    ...new Set([...english.keys()].filter((key) => baseKey(key) !== key).map(baseKey)),
-  ];
+  // ⛔ Both namespaces' counted keys, each asked for the way `src/` asks:
+  // `score:tray.unreachable`, not `tray.unreachable` (TASK-354).
+  const counted = NAMESPACES.flatMap((space) => [...space.counted].map(space.qualify));
 
   it('there are counted keys to check', () => {
     // ⚠ Anti-vacuity: if the derivation breaks, this gate must fail rather than
     // sweep an empty list and report success.
     expect(counted.length).toBeGreaterThan(0);
+    for (const space of NAMESPACES) {
+      expect(space.counted.size, `${space.name} has no counted key`).toBeGreaterThan(0);
+    }
   });
 
   for (const code of LOCALE_CODES) {
@@ -1096,23 +1516,37 @@ describe('counted keys resolve, in the language, at every count', () => {
       const resources = Object.fromEntries(
         LOCALE_CODES.map((each) => [
           each,
-          {
-            // ⚠ Typed rather than `any`: a catalogue is a nested tree of
-            // strings, and saying so keeps the lint that catches a genuine
-            // untyped parse elsewhere.
-            translation: JSON.parse(
-              readFileSync(join(LOCALES_DIR, `${each}.json`), 'utf8'),
-            ) as Record<string, unknown>,
-          },
+          Object.fromEntries(
+            NAMESPACES.map((space) => [
+              space.name,
+              // ⚠ Typed rather than `any`: a catalogue is a nested tree of
+              // strings, and saying so keeps the lint that catches a genuine
+              // untyped parse elsewhere.
+              JSON.parse(readFileSync(join(space.dir, `${each}.json`), 'utf8')) as Record<
+                string,
+                unknown
+              >,
+            ]),
+          ),
         ]),
       );
       const i18n = createInstance();
-      await i18n.init({ lng: code, fallbackLng: false, resources });
+      await i18n.init({
+        lng: code,
+        fallbackLng: false,
+        resources,
+        ns: NAMESPACES.map((space) => space.name),
+        defaultNS: TRANSLATION.name,
+      });
 
       for (const key of counted) {
         for (const count of COUNTS) {
           const rendered = i18n.t(key, { count });
           expect(rendered, `${code} · ${key} · ${count} did not resolve`).not.toBe(key);
+          // ⚠ i18next hands a missing namespaced key back without its prefix.
+          expect(rendered, `${code} · ${key} · ${count} did not resolve`).not.toBe(
+            unqualify(key).key,
+          );
           expect(
             rendered,
             `${code} · ${key} · ${count} left its placeholder unfilled`,
@@ -1127,7 +1561,14 @@ describe('counted keys resolve, in the language, at every count', () => {
   }
 });
 
-describe('catalog parity', () => {
+/**
+ * ⛔ **The parity gate, for one namespace.** Run below for `translation` and
+ * for `score` — one body, so a rule tightened for one is tightened for both.
+ */
+function catalogParity(space: Namespace): void {
+  // ⚠ Shadows the module's `catalogs` and `english` on purpose: the body below
+  // is the one `translation` always ran, word for word, now for either.
+  const { catalogs, english } = space;
   // ⚠ **BASE keys.** A counted key contributes its base once, whatever set of
   // categories the language needs — see `PLURAL_SUFFIXES` above.
   const englishKeys = [...new Set([...english.keys()].map(baseKey))].sort((a, b) =>
@@ -1158,7 +1599,7 @@ describe('catalog parity', () => {
       // from `Intl.PluralRules`, so a language whose rules change gets the truth
       // rather than whatever somebody typed in 2026.
       const wanted = categoriesFor(code).sort();
-      for (const base of [...COUNTED].sort()) {
+      for (const base of [...space.counted].sort()) {
         const have = PLURAL_SUFFIXES.filter(
           (suffix) => catalog?.get(`${base}_${suffix}`) !== undefined,
         ).sort();
@@ -1204,14 +1645,25 @@ describe('catalog parity', () => {
 
     it(`${code} is actually translated`, () => {
       for (const [key, englishValue] of english) {
-        if (PRESERVED.has(key)) continue;
-        if (SAME_AS_ENGLISH[key]?.includes(code) === true) continue;
-        expect(catalog?.get(key), `${code} · ${key} is still the English string`).not.toBe(
+        // ⚠ The registries name a key as `src/` does — `score:…` for the
+        // second namespace — so one excuse can never cover two keys.
+        const named = space.qualify(key);
+        if (PRESERVED.has(named)) continue;
+        if (SAME_AS_ENGLISH[named]?.includes(code) === true) continue;
+        expect(catalog?.get(key), `${code} · ${named} is still the English string`).not.toBe(
           englishValue,
         );
       }
     });
   }
+}
+
+describe('catalog parity', () => {
+  catalogParity(TRANSLATION);
+});
+
+describe('catalog parity — the score namespace (TASK-354)', () => {
+  catalogParity(SCORE);
 });
 
 describe('a control label and its status-bar hint', () => {
@@ -1267,14 +1719,18 @@ describe('the registries', () => {
   it('has no PRESERVED entry for a key that no longer exists', () => {
     // ⛔ An exemption that outlives its key is an exemption that silently
     // covers the next key somebody names the same thing.
-    for (const key of PRESERVED) {
-      expect(english.has(key), `PRESERVED names a key that is gone: ${key}`).toBe(true);
+    for (const named of PRESERVED) {
+      const { space, key } = unqualify(named);
+      expect(space.english.has(key), `PRESERVED names a key that is gone: ${named}`).toBe(true);
     }
   });
 
   it('has no SAME_AS_ENGLISH entry for a key that no longer exists, or for a locale that does not ship', () => {
-    for (const [key, codes] of Object.entries(SAME_AS_ENGLISH)) {
-      expect(english.has(key), `SAME_AS_ENGLISH names a key that is gone: ${key}`).toBe(true);
+    for (const [named, codes] of Object.entries(SAME_AS_ENGLISH)) {
+      const { space, key } = unqualify(named);
+      expect(space.english.has(key), `SAME_AS_ENGLISH names a key that is gone: ${named}`).toBe(
+        true,
+      );
       for (const code of codes) {
         expect(LOCALE_CODES, `SAME_AS_ENGLISH names an unshipped locale: ${code}`).toContain(code);
       }
@@ -1286,12 +1742,13 @@ describe('the registries', () => {
     // ⚠ A counted key's entry names a form the locale actually carries; a
     // language that does not use that category has nothing to excuse, and
     // `carries exactly the plural forms its language uses` is what checks that.
-    for (const [key, codes] of Object.entries(SAME_AS_ENGLISH)) {
+    for (const [named, codes] of Object.entries(SAME_AS_ENGLISH)) {
+      const { space, key } = unqualify(named);
       for (const code of codes) {
         expect(
-          catalogs.get(code)?.get(key),
-          `${code} · ${key} is now translated — remove it from SAME_AS_ENGLISH`,
-        ).toBe(english.get(key));
+          space.catalogs.get(code)?.get(key),
+          `${code} · ${named} is now translated — remove it from SAME_AS_ENGLISH`,
+        ).toBe(space.english.get(key));
       }
     }
   });
@@ -1306,13 +1763,27 @@ describe('the registries', () => {
    * exact failure this gate exists for, only harder to notice because it needs
    * the singular case to show it.
    */
-  function isPlural(key: string): boolean {
+  function isPlural(key: string, space: Namespace = TRANSLATION): boolean {
     // ⚠ `_other` is the one category EVERY language has, so it is the honest
     // test for "this key is counted". ⛔ It used to require `_one` **and**
     // `_other` and nothing else — which is exactly the two-form shape that
     // breaks Russian, Ukrainian, Polish and Arabic. The per-locale category set
     // is gated in `catalog parity`.
-    return english?.get(`${key}_other`) !== undefined;
+    return space.english.get(`${key}_other`) !== undefined;
+  }
+
+  /**
+   * ⛔ **Where `src/` reads a key from** — TASK-354. `score:…` is the score
+   * namespace's; a bare key is `translation`'s, except in a file that asks for
+   * `useTranslation('score')`, where it may be either (that file can still hold
+   * a second, unscoped `t`). ⚠ Without this the first page file that came over
+   * from Handscore would read as forty missing keys.
+   */
+  function namespacesFor(key: string, source: string): { spaces: Namespace[]; key: string } {
+    const { space, key: bare } = unqualify(key);
+    if (space !== TRANSLATION) return { spaces: [space], key: bare };
+    const scoped = /useTranslation\(\s*['"]score['"]/.test(source);
+    return { spaces: scoped ? [TRANSLATION, SCORE] : [TRANSLATION], key: bare };
   }
 
   /**
@@ -1353,7 +1824,11 @@ describe('the registries', () => {
         const key = match[1] ?? '';
         // ⚠ A key with no dot is not one of ours — `t` is a common name.
         if (!key.includes('.')) continue;
-        if (english?.get(key) === undefined && !isPlural(key)) missing.push(`${key} (${file})`);
+        const { spaces, key: bare } = namespacesFor(key, source);
+        const found = spaces.some(
+          (space) => space.english.get(bare) !== undefined || isPlural(bare, space),
+        );
+        if (!found) missing.push(`${key} (${file})`);
       }
     }
     expect(missing).toEqual([]);
@@ -1380,7 +1855,8 @@ describe('the registries', () => {
         // ⚠ `count` as a PROPERTY (`count: n` or shorthand `count`), not as a
         // value — `{ number: count + 1 }` names a track, it counts nothing.
         if (!/(?:^|,)\s*count\s*(?::|,|$)/.test(match[2] ?? '')) continue;
-        if (!isPlural(key)) bare.push(`${key} (${file})`);
+        const { spaces, key: name } = namespacesFor(key, source);
+        if (!spaces.some((space) => isPlural(name, space))) bare.push(`${key} (${file})`);
       }
     }
     expect(bare).toEqual([]);
@@ -1389,8 +1865,16 @@ describe('the registries', () => {
   it('⛔ interpolates {{count}} only in a counted key', () => {
     // ⚠ The catalogue half of the same rule, so a key that is called through a
     // variable — invisible to the scan above — is still caught by its string.
-    const bare = [...english.keys()].filter(
-      (key) => baseKey(key) === key && placeholders(english.get(key) ?? '').includes('count'),
+    // ⛔ In both namespaces: Handscore's catalogues had thirteen such lines —
+    // *"Shared by {{count}} sections"*, *"{{count}} cents sharp"* — and came
+    // in as counted keys, in each language's own forms (TASK-354).
+    const bare = NAMESPACES.flatMap((space) =>
+      [...space.english.keys()]
+        .filter(
+          (key) =>
+            baseKey(key) === key && placeholders(space.english.get(key) ?? '').includes('count'),
+        )
+        .map(space.qualify),
     );
     expect(bare).toEqual([]);
   });
@@ -1426,10 +1910,15 @@ describe('the registries', () => {
   it('resolves every member of every templated group, in every locale', () => {
     for (const [prefix, suffixes] of Object.entries(TEMPLATED_GROUPS)) {
       expect(suffixes.length, `${prefix} registers no members`).toBeGreaterThan(0);
+      // ⚠ A group of the score namespace is registered as `src/` builds it —
+      // `` t(`score:listen.tuner.${mode}`) `` registers `score:listen.tuner`.
+      const { space, key: group } = unqualify(prefix);
       for (const suffix of suffixes) {
-        const key = `${prefix}.${suffix}`;
+        const key = `${group}.${suffix}`;
         for (const code of LOCALE_CODES) {
-          expect(catalogs.get(code)?.get(key), `${code} · ${key}`).toBeTypeOf('string');
+          expect(space.catalogs.get(code)?.get(key), `${code} · ${prefix}.${suffix}`).toBeTypeOf(
+            'string',
+          );
         }
       }
     }

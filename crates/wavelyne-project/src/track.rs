@@ -500,6 +500,24 @@ pub struct InputRouting {
     /// and making this replace the clips would be a routing choice silently
     /// muting a part.
     pub notes_from: Option<TrackId>,
+    /// ⛔⛔ **WHOSE AUDIO THIS TRACK'S PLUGINS HEAR ON THEIR SIDECHAIN** —
+    /// TASK-361H.
+    ///
+    /// ▶ Freally Takelight, the stock vocal chain, hears the key for its *Auto
+    /// Key* from the beat on its side-chain bus, and the model had no way to
+    /// say which track that is. ⚠ **A track's, not a device's** — Reaper's
+    /// channels 3/4: every hosted device on the track that has a side-chain
+    /// input hears it; one without is untouched. The picker sits on the
+    /// device's card all the same, because that is where a producer looks.
+    ///
+    /// ⚠ The key is the source taken after its devices and before its fader
+    /// (Live's *Post FX*), so muting the beat keeps the key listening.
+    ///
+    /// ⛔ **A cycle is refused** at the gesture and again by the engine's sort,
+    /// exactly as [`Self::notes_from`]'s is. ⚠ `serde(default)`: every file
+    /// written before this opens with no key.
+    #[serde(default)]
+    pub key_from: Option<TrackId>,
 }
 
 /// Where a track sends its output.

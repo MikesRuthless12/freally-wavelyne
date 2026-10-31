@@ -69,6 +69,7 @@
         "type": "downloadBootstrapper"
       },
       "nsis": {
+        "installMode": "perMachine",
         "installerIcon": "icons/icon.ico",
         "headerImage": "../packaging/installer/nsis-header.bmp",
         "sidebarImage": "../packaging/installer/nsis-sidebar.bmp",

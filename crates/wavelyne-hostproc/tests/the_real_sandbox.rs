@@ -75,6 +75,7 @@ fn silence_block(frames: usize, run: impl FnOnce(&mut ProcessBlock<'_, '_>)) -> 
         let mut block = ProcessBlock {
             frames,
             inputs: &inputs,
+            key: &[],
             outputs: &mut outputs,
             events_in: &[],
             events_out: &mut events_out,
@@ -306,6 +307,7 @@ fn an_audio_message_the_supervisor_writes_is_one_the_sandbox_reads() {
             ..TransportInfo::default()
         },
         latency_samples: 128,
+        key_channels: 0,
     };
     let mut bytes = Vec::new();
     original.encode_into(&mut bytes);

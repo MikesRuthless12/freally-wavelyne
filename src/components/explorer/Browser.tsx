@@ -12,7 +12,7 @@
  * drawn by **name** rather than by path.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -35,6 +35,8 @@ import {
   startPointerDrag,
   type PointerDrag,
 } from '../../lib/pointerDrag';
+import { isBundledPlugin } from '../../state/bundledPlugins';
+import { importPicked } from '../../state/intake';
 import { addDevice, gapRefusal, pickUpPlugin, usePlugins, useRack } from '../../state/plugins';
 import {
   clearTagFilter,
@@ -50,6 +52,7 @@ import {
 } from '../../state/preview';
 import { useRoom } from '../../state/room';
 import { useMixer } from '../../state/seam';
+import { IntakeMenu, type IntakeMenuTarget } from './IntakeMenu';
 import { LocationBar } from './LocationBar';
 import { TagFilter } from './TagFilter';
 import { current } from './navigation';
@@ -233,6 +236,13 @@ export function Browser() {
    * source of stale values, never of shared meaning.
    */
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
+
+  /**
+   * ⛔ **The file row whose menu is open** — *Import as parts* (TASK-362). ⚠ A
+   * right-click asks; a plain click still plays the file.
+   */
+  const [intakeAt, setIntakeAt] = useState<IntakeMenuTarget | null>(null);
+  const closeIntake = useCallback(() => setIntakeAt(null), []);
 
   const allPlugins = usePlugins((store) => store.state?.index.plugins);
   // ⛔⛔ **`Plugins` MEANS SOMEBODY ELSE'S PLUGINS.**
@@ -864,6 +874,19 @@ export function Browser() {
           <p className="wavelyne-browser-note">
             {home.roots.length > 0 ? t('folders.removeHow') : t('folders.none')}
           </p>
+
+          {/* ⛔⛔ **IMPORT AS PARTS…** — TASK-362, Handscore's intake. The OS's
+              own picker, for any of the six audio formats or a `.mid`: the
+              folders list WAV and MIDI only (what the preview decodes), so this
+              is the door an MP3, a FLAC, an AIFF, an M4A or an OGG comes in by.
+              A row's own right-click is the other. */}
+          <HardButton
+            data-testid="browser-import-parts"
+            data-hint={t('intake.pickHint')}
+            onClick={() => void importPicked()}
+          >
+            {t('intake.pick')}
+          </HardButton>
         </div>
       ) : view.kind === 'place' && view.place === 'drumPacks' ? (
         /* ⛔⛔ **THE DRUM PACKS** — owner instruction, 2026-09-02: *"don't forget
@@ -934,34 +957,45 @@ export function Browser() {
                   descriptor.whatItIs,
                 ),
               )
-              .map(({ row, descriptor }) => (
-                <li key={`${descriptor.format}:${descriptor.identity.uid}`}>
-                  <span
-                    className="wavelyne-browser-row"
-                    data-testid={`plugin-${descriptor.identity.uid}`}
-                  >
-                    {/* ⛔ **The format's own name, from a record rather than a
+              .map(({ row, descriptor }) => {
+                // ⛔⛔ **MIDI MASTER, FLIPCOPY AND TAKELIGHT SHIP WITH WAVELYNE**
+                // (TASK-361A), so their CLAPs carry the stock badge: on every
+                // machine a project opens on. ⚠ The badge only — the row keeps
+                // its one key, Add, and no Generate or Copy key (owner, 2026-10-28).
+                const shown = isBundledPlugin(descriptor) ? 'stock' : descriptor.format;
+                return (
+                  <li key={`${descriptor.format}:${descriptor.identity.uid}`}>
+                    <span
+                      className="wavelyne-browser-row"
+                      data-testid={`plugin-${descriptor.identity.uid}`}
+                      data-bundled={shown === 'stock' ? 'true' : undefined}
+                    >
+                      {/* ⛔ **The format's own name, from a record rather than a
                         ternary.** A two-branch expression over a three-variant
                         type labelled all seventy-five of Wavelyne's own "CLAP" the
                         moment they reached a list. */}
-                    <span className="wavelyne-device-badge" data-format={descriptor.format}>
-                      {BADGE[descriptor.format]}
-                    </span>
-                    {/* ⚠ `row.name`, which Rust has already collapsed — see the
+                      <span className="wavelyne-device-badge" data-format={shown}>
+                        {BADGE[shown]}
+                      </span>
+                      {/* ⚠ `row.name`, which Rust has already collapsed — see the
                         memo above. */}
-                    <span className="wavelyne-browser-name">{row.name}</span>
-                    <span className="wavelyne-browser-count">{descriptor.identity.vendor}</span>
-                  </span>
-                  <HardButton
-                    data-testid={`plugin-add-${descriptor.identity.uid}`}
-                    disabled={track === null}
-                    title={track === null ? t('plugins.noTrack') : t('plugins.add')}
-                    onClick={() => add(descriptor.identity.uid)}
-                  >
-                    {t('plugins.add')}
-                  </HardButton>
-                </li>
-              ))}
+                      <span className="wavelyne-browser-name">{row.name}</span>
+                      <span className="wavelyne-browser-count">{descriptor.identity.vendor}</span>
+                    </span>
+                    <HardButton
+                      data-testid={`plugin-add-${descriptor.identity.uid}`}
+                      // ⚠ Marked as its row is, so the walkthrough rings only
+                      // the Add of Wavelyne's own copy (`TutorialTarget.bundled`).
+                      data-bundled={shown === 'stock' ? 'true' : undefined}
+                      disabled={track === null}
+                      title={track === null ? t('plugins.noTrack') : t('plugins.add')}
+                      onClick={() => add(descriptor.identity.uid)}
+                    >
+                      {t('plugins.add')}
+                    </HardButton>
+                  </li>
+                );
+              })}
           </ul>
         )
       ) : view.kind === 'place' ? (
@@ -1222,6 +1256,21 @@ export function Browser() {
                     ? go({ kind: 'folder', path: entry.path })
                     : previewEntry(entry));
                 }}
+                // ⛔⛔ **IMPORT AS PARTS** — TASK-362: a file's own menu, by the
+                // pointer or by the menu key (which fires this too, at no
+                // pointer — so the menu opens at the row). ⚠ Always swallowed
+                // over a row, so WebView2's own menu never opens here.
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  if (entry.kind === 'folder') return;
+                  const row = event.currentTarget.getBoundingClientRect();
+                  const keyed = event.clientX === 0 && event.clientY === 0;
+                  setIntakeAt({
+                    entry,
+                    x: keyed ? row.left : event.clientX,
+                    y: keyed ? row.bottom : event.clientY,
+                  });
+                }}
               >
                 <span className="wavelyne-browser-name">{entry.name}</span>
                 {entry.kind === 'folder' ? (
@@ -1234,6 +1283,7 @@ export function Browser() {
           ))}
         </ul>
       )}
+      <IntakeMenu target={intakeAt} onClose={closeIntake} />
     </section>
   );
 }

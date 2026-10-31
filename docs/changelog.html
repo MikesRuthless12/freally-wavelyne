@@ -55,9 +55,46 @@
 <div class="wrap changelog">
 <nav class="changelog__rail" data-spy aria-label="Versions" data-i18n-attr="aria-label:kit.changelog.versions">
 <span class="label" data-i18n="kit.changelog.versions">Versions</span>
-<ol><li><a href="#0-7-0-2026-10-28">v0.7.0</a></li><li><a href="#1-0-0-2026-10-09">v1.0.0</a></li><li><a href="#1-0-0-rc-2026-09-25">v1.0.0-rc</a></li><li><a href="#0-1-0-2026-08-25">v0.1.0</a></li><li><a href="#0-0-1-2026-08-24">v0.0.1</a></li></ol>
+<ol><li><a href="#0-8-0-2026-10-30">v0.8.0</a></li><li><a href="#0-7-0-2026-10-28">v0.7.0</a></li><li><a href="#1-0-0-2026-10-09">v1.0.0</a></li><li><a href="#1-0-0-rc-2026-09-25">v1.0.0-rc</a></li><li><a href="#0-1-0-2026-08-25">v0.1.0</a></li><li><a href="#0-0-1-2026-08-24">v0.0.1</a></li></ol>
 </nav>
-<div class="releases"><article class="release release--latest" id="0-7-0-2026-10-28">
+<div class="releases"><article class="release release--latest" id="0-8-0-2026-10-30">
+<h2 class="release__head" data-i18n-html="changelog.f930a12d52df"><span class="release__meta"><span class="release__ver">v0.8.0</span><time class="release__date" datetime="2026-10-30">2026-10-30</time></span></h2>
+<p data-i18n-html="changelog.176a21a2f44e"><strong>MIDI Master, Flipcopy and Takelight in the box — there are no downloads yet.</strong> Wavelyne's installer now brings three Freally plugins with it, as its own stock plugins: Freally MIDI Master for writing parts and whole songs, Freally Flipcopy for copying audio to MIDI and back, and Freally Takelight for vocals.</p>
+<h3 id="0-8-0-2026-10-30-added" data-i18n-html="changelog.6b02e0d363a4">Added</h3>
+<ul>
+<li data-i18n-html="changelog.506992d57adc"><strong>Three Freally plugins come with Wavelyne</strong>, listed in the browser's Plugins place as stock, with no scan needed. The installer puts them in the system's VST3 and CLAP folders, so every DAW on the computer finds them too, and uninstalling Wavelyne leaves them there. It never replaces a newer copy, or one you installed yourself.</li>
+<li data-i18n-html="changelog.f26b74a62345"><strong>A tutorial</strong>, under Help, walks you through all three in seven steps, each pointing at the real control: adding MIDI Master to a MIDI track, dragging a song from it onto the arrangement, copying with Flipcopy and putting Takelight on a vocal. It speaks all 18 of Wavelyne's languages.</li>
+<li data-i18n-html="changelog.af2f024f12a2"><strong>Drop a whole song from MIDI Master's Song Mode</strong> onto empty ground, and it lands as a track per part, with the song's tempo changes and a marker for each section. One undo takes it all back.</li>
+<li data-i18n-html="changelog.352062423c22"><strong>Import as parts.</strong> An audio file or a <code>.mid</code> (from the browser, a file picker, or an audio clip's own menu) comes in as MIDI tracks: the melody, the chords and the bass, without the drums.</li>
+<li data-i18n-html="changelog.3677012c1215"><strong>The hit-readiness grade</strong>, under View: a grade from A to F for any arrangement, read from its section markers, with advice on where to drop parts out before a hook. Sections can be named in any of Wavelyne's 18 languages.</li>
+<li data-i18n-html="changelog.16d08660e013"><strong>Drag tracks out of Wavelyne</strong>, by the handle on each track header, into a folder or another DAW: as MIDI (a file per part, or one with Ctrl) or as audio (a stem per track with its plugins, or the mix with Ctrl).</li>
+<li data-i18n-html="changelog.b4fc9a1d1d3f"><strong>A sidechain into a plugin.</strong> A plugin with a sidechain input, such as Takelight, gets a <em>Sidechain from</em> choice on its card, so it can hear another track (the beat, for Takelight's Auto Key).</li>
+</ul>
+<h3 id="0-8-0-2026-10-30-changed" data-i18n-html="changelog.2a6141e43be0">Changed</h3>
+<ul>
+<li data-i18n-html="changelog.1b0e0cbf5f82"><strong>The installer is per machine</strong>: one UAC prompt, Wavelyne into Program Files. The per-user <code>0.7.0</code> is replaced.</li>
+<li data-i18n-html="changelog.be6892914a86"><strong>An export carries every plugin you use.</strong> A bounce, a stem and a master now run each hosted plugin offline, so a part a plugin plays is never silent in a file. A plugin that is missing or fails is named in the export's notes.</li>
+<li data-i18n-html="changelog.884818bbcd38"><strong>Every factory preset, not only each instrument's main sound</strong>, can be loaded, so a part from MIDI Master lands on the exact sound it was written with.</li>
+</ul>
+<h3 id="0-8-0-2026-10-30-fixed" data-i18n-html="changelog.1246fc93bca0">Fixed</h3>
+<ul>
+<li data-i18n-html="changelog.bc05f9aa575a"><strong>Wavetable presets play their own vibrato</strong>, as they do in MIDI Master. The Pitch knob at zero had been switching it off.</li>
+<li data-i18n-html="changelog.b69c8ebb18bf"><strong>Convert to MIDI on a clip with a lead-in</strong> puts the notes on the beat; they landed early before.</li>
+<li data-i18n-html="changelog.2633e1dc8bb9"><strong>A plugin that plays notes, such as MIDI Master, makes sound in Wavelyne</strong>, and the parts it plays are recorded on the beat rather than one block late.</li>
+<li data-i18n-html="changelog.0b2b3be5c0d7"><strong>A plugin that changes its delay</strong> (Takelight switching its chain) stays in time with the other tracks.</li>
+<li data-i18n-html="changelog.da4c4e9ff002"><strong>A missing plugin keeps its track in time.</strong> A track whose plugin is missing played early by that plugin's delay.</li>
+<li data-i18n-html="changelog.274f7feb38d5"><strong>Edits in the audio editor and the piano roll redraw the timeline at once.</strong></li>
+<li data-i18n-html="changelog.6c69e876d1d2"><strong>Esc on a right-click menu closes the menu</strong> and no longer clears what you had selected on the timeline as well.</li>
+<li data-i18n-html="changelog.eff8a20b3835"><strong>A MIDI export from a project with a tempo ramp keeps the ramp's timing</strong>, so in another DAW every note lands where Wavelyne plays it. The ramp used to arrive as a single jump, and every note after it was late.</li>
+<li data-i18n-html="changelog.ae7d802659fb"><strong>An export to FLAC, OGG or MP3 on a full disk</strong> says it failed, rather than leaving a cut-off file and reporting it written.</li>
+</ul>
+<h3 id="0-8-0-2026-10-30-security" data-i18n-html="changelog.8f6fb4eb7f42">Security</h3>
+<ul>
+<li data-i18n-html="changelog.71eaab782086"><strong>The installer never follows a link planted in the system's plugin folders.</strong> Where those folders can be written by any user, a planted link could otherwise have steered the installer, which runs with administrator rights, into writing or deleting files elsewhere.</li>
+<li data-i18n-html="changelog.1d5cbd1d6bbd"><strong>A MIDI file dropped on the arrangement is refused above 4 MB</strong>, or as soon as it carries more notes, markers or tempo changes than a project holds, before it can fill the computer's memory.</li>
+</ul>
+</article>
+<article class="release" id="0-7-0-2026-10-28">
 <h2 class="release__head" data-i18n-html="changelog.33ee0c5ec252"><span class="release__meta"><span class="release__ver">v0.7.0</span><time class="release__date" datetime="2026-10-28">2026-10-28</time></span></h2>
 <p data-i18n-html="changelog.6380b0daebc4"><strong>One engine — there are no downloads yet.</strong> The same DAW, now built on the Freally family's shared engine instead of copies of it. The <code>1.0.0</code> below was built for testing and is shelved: Wavelyne is growing into a larger DAW, rung by rung, and this is the first of the new rungs.</p>
 <h3 id="0-7-0-2026-10-28-changed" data-i18n-html="changelog.2a6141e43be0">Changed</h3>
@@ -1257,7 +1294,7 @@
         </div>
         <div class="footer__bottom">
           <div class="footer__legal"><p data-i18n="footer.licence">Proprietary — All Rights Reserved. © Mike Weaver. Free to use today; future versions may be sold. Not open source.</p><p data-i18n="footer.yours">What you make with it is yours. Wavelyne's author claims no ownership of the projects, MIDI, audio or renders you create with it.</p></div>
-          <span class="status" data-i18n="kit.status.devVersion">In development · v0.7.0</span>
+          <span class="status" data-i18n="kit.status.devVersion">In development · v0.8.0</span>
         </div>
       </div>
     </footer>

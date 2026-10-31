@@ -61,6 +61,15 @@
 //! green one (on a platform with none yet, with `-- --ignored`). A changed sound is the owner's call (TASK-312: *"do NOT update the
 //! goldens"*); the failure lists every subject that moved and by how much, so
 //! the call can be made from the message.
+//!
+//! ## The blessings, each with its reason
+//!
+//! - **2026-10-30, TASK-361J** (the owner: *"Fix it now"*): 594 renders, the
+//!   198 wavetable presets that carry the library's own vibrato (an LFO 1 →
+//!   pitch route), three takes each. Crucible's Pitch macro at zero had been
+//!   switching that route off, so they played without the vibrato they have in
+//!   MIDI Master. Nothing else moved (`a_preset_s_own_vibrato_plays_as_the_
+//!   library_plays_it` holds them to the library's render, to the bit).
 
 use std::fmt::Write as _;
 

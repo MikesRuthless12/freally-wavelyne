@@ -134,6 +134,7 @@ impl Projection {
         // in the draw order — and a route to a channel that does not exist yet
         // is refused, which would leave the track feeding the master and sound
         // like the group's fader had stopped working.
+        let mut routed = false;
         for track in project.tracks() {
             let Some(child) = self.channels.get(&track.id).copied() else {
                 continue;
@@ -159,17 +160,56 @@ impl Projection {
             // depending on which track they happened to make first.
             //
             // ⚠ **`None` for a source that is gone**, which is silence rather
-            // than a channel id meaning nothing. ⛔ A CYCLE is refused by
-            // `Mixer::to_graph_hosting`, in the same topological pass that
-            // refuses an audio one; checking it here as well is how the two
-            // would one day disagree about the same session.
+            // than a channel id meaning nothing. ⛔ A CYCLE is found by the
+            // engine's own order, below the loop — never by a second walk of
+            // the project here, which is how the two would one day disagree
+            // about the same session.
             let source = track
                 .input
                 .notes_from
                 .and_then(|source| self.channels.get(&source).copied());
+            // ⛔ **And the sidechain key a hosted plugin hears** — TASK-361H,
+            // resolved here for the note route's reasons: forwards, and a key
+            // to a track that is gone is nothing. `Mixer::to_graph_hosting`
+            // orders it, and a loop is dropped below.
+            let key = track
+                .input
+                .key_from
+                .and_then(|source| self.channels.get(&source).copied());
+            routed |= source.is_some() || key.is_some();
+            // ⛔ **Whether the track plays notes of its own** — the review of
+            // B-1: the engine cannot see clips, and a hosted instrument's note
+            // bus is declared late only when nothing but the instrument puts
+            // notes on it (MIDI Master alone on an empty MIDI track).
+            let plays_own_notes = project
+                .clips_on(track.id)
+                .iter()
+                .any(|clip| matches!(clip.content, wavelyne_project::ClipContent::Midi { .. }));
             if let Some(strip) = mixer.get_mut(child) {
                 strip.notes_from = source;
+                strip.key_from = key;
+                strip.plays_own_notes = plays_own_notes;
             }
+        }
+
+        // ⛔⛔ **AND NO NOTE ROUTE OR KEY THAT CLOSES A LOOP** — TASK-361H and
+        // `/code-review`, Phase M2 (A2-3).
+        //
+        // ▶ A note route or a key is an ordering edge, and only the gestures
+        // that point one (`mixer_set_notes_from`, `mixer_set_key_from`) asked
+        // the engine's order first. A `.wavelyne` file or a room peer's
+        // `replace_track` with a track keyed from itself, two tracks keying
+        // each other, or a track keyed from the group it is folded into, left
+        // `build_order` with no order: `to_graph` failed for the WHOLE mixer,
+        // the engine kept its last plan and every export failed — the session
+        // gone quiet over one sidechain. ⚠ The groups are the audio path, so
+        // they stay; what goes is the route that closes the loop, in the
+        // project's order (see [`Self::keep_routes_that_order`]).
+        //
+        // ⚠ One extra `orders` when any track is routed at all, and none when
+        // none is: the fallback runs only for a mixer that cannot order.
+        if routed && !mixer.orders() {
+            self.keep_routes_that_order(project, mixer);
         }
 
         // ── The master ─────────────────────────────────────────────────────
@@ -177,6 +217,41 @@ impl Projection {
         if let Some(strip) = mixer.get_mut(master) {
             strip.gain_db = project.master_gain_db();
             strip.pan = project.master_pan();
+        }
+    }
+
+    /// ⛔ **Every note route and key the mixer can still order, and none it
+    /// cannot** — [`Self::apply`]'s fallback, for a mixer whose routes close
+    /// a loop (A2-3).
+    ///
+    /// ⚠ **All taken off, then put back one at a time in the project's order**,
+    /// each kept only if the mixer still orders with it — so the first of two
+    /// tracks keying each other keeps its key and the one that closes the loop
+    /// loses it, the same answer however many loops a file carries. ⚠ The
+    /// engine's own [`Mixer::orders`] decides, never a walk of the project: the
+    /// two would one day disagree. An `orders` per route of a file that needs
+    /// this is what such a file is owed.
+    fn keep_routes_that_order(&self, project: &Project, mixer: &mut Mixer) {
+        let resolve =
+            |source: Option<TrackId>| source.and_then(|id| self.channels.get(&id).copied());
+        let mut routes = Vec::new();
+        for track in project.tracks() {
+            let Some(channel) = self.channels.get(&track.id).copied() else {
+                continue;
+            };
+            if let Some(strip) = mixer.get_mut(channel) {
+                strip.notes_from = None;
+                strip.key_from = None;
+            }
+            routes.push((
+                channel,
+                resolve(track.input.notes_from),
+                resolve(track.input.key_from),
+            ));
+        }
+        for (channel, notes, key) in routes {
+            route_if_it_orders(mixer, channel, notes, |strip| &mut strip.notes_from);
+            route_if_it_orders(mixer, channel, key, |strip| &mut strip.key_from);
         }
     }
 
@@ -407,7 +482,14 @@ impl Projection {
                     input: track.input.device_input,
                     monitor: track.monitor,
                     armed: track.armed,
-                    notes_from: track.input.notes_from.map(|source| source.to_string()),
+                    // ⛔ What the engine was given, never only what the project
+                    // names — A2-3's follow-up; see [`wired`].
+                    notes_from: wired(
+                        track.input.notes_from,
+                        mixer.get(id).and_then(|strip| strip.notes_from),
+                        |source| self.channels.get(&source).copied(),
+                    )
+                    .map(|source| source.to_string()),
                 })
             })
             .collect();
@@ -525,6 +607,92 @@ pub fn strip_knobs(fx: &wavelyne_project::track::StripFx) -> wavelyne_dsp::strip
         *value = f64::from(knob.get(fx));
     }
     wavelyne_dsp::strip::StripKnobs::from_params(params)
+}
+
+/// ⛔ **The track a route names, if the engine was given it** — A2-3's
+/// follow-up.
+///
+/// ▶ The projection drops a note route or a key that closes a loop, and the
+/// strip's *MIDI from* and the card's *Sidechain from* went on reading the
+/// project's: a source named over an input that heard nothing. ⚠ So what is
+/// drawn is what is wired: `given` is the strip's own route, and a route the
+/// projection dropped, or one to a track that is gone, reads as none — and the
+/// producer can choose again.
+fn wired(
+    named: Option<TrackId>,
+    given: Option<ChannelId>,
+    channel_of: impl Fn(TrackId) -> Option<ChannelId>,
+) -> Option<TrackId> {
+    named.filter(|&source| given.is_some() && channel_of(source) == given)
+}
+
+/// ⛔⛔ **THE KEY `track`'S PLUGINS ARE GIVEN, AS THE ENGINE IS GIVEN IT** —
+/// A2-3's follow-up, for the rack card's *Sidechain from* ([`wired`]).
+///
+/// ⚠ Projected on a mixer of its own by the same [`Projection::apply`] the
+/// session's mixer is, so the two cannot disagree about which key a loop
+/// drops — and only for a track that names a key at all, so the ordinary
+/// rack costs nothing more.
+#[must_use]
+pub fn wired_key(project: &Project, track: TrackId) -> Option<TrackId> {
+    let named = project.track(track)?.input.key_from?;
+    let mut mixer = Mixer::new();
+    let mut projection = Projection::new();
+    projection.apply(project, &mut mixer);
+    let given = projection
+        .channel_of(track)
+        .and_then(|channel| mixer.get(channel))
+        .and_then(|strip| strip.key_from);
+    wired(Some(named), given, |source| projection.channel_of(source))
+}
+
+/// Points one of `channel`'s routes at `source` — a note route or a key, as
+/// `field` picks — and takes it off again if the mixer would then have no order.
+fn route_if_it_orders(
+    mixer: &mut Mixer,
+    channel: ChannelId,
+    source: Option<ChannelId>,
+    field: fn(&mut Channel) -> &mut Option<ChannelId>,
+) {
+    if source.is_none() {
+        return;
+    }
+    if let Some(strip) = mixer.get_mut(channel) {
+        *field(strip) = source;
+    }
+    if !mixer.orders() {
+        if let Some(strip) = mixer.get_mut(channel) {
+            *field(strip) = None;
+        }
+    }
+}
+
+/// ⛔⛔ **WOULD FOLDING `track` INTO THE GROUP `parent` CLOSE A LOOP?** —
+/// `/code-review`, Phase M2 (A2-3): the fold's half of `main.rs`'s
+/// `route_closes_loop`.
+///
+/// ▶ Only the gestures that point a key or a note route asked the engine's
+/// order. An 808 keyed from the group *Drums* and then folded into it: the
+/// group waits on the 808 (its child) and the 808 on the group (its key), so
+/// the mixer had no order, `to_graph` failed for the whole session, and every
+/// export with it. ⛔ So the fold asks first, and is refused with a sentence.
+///
+/// ⚠ **Asked of the ENGINE'S OWN ORDER**, [`Mixer::orders`] — never of a second
+/// walk over the project, which would one day disagree with it. ⚠ On a mixer
+/// of its own, projected from `project`: [`Projection::apply`] has already
+/// dropped any route of a file's that closes a loop, so only a loop THIS fold
+/// closes is seen, and a file that arrived with one does not refuse every fold
+/// after it. A loop of groups alone is `ops::set_track_parent`'s refusal.
+#[must_use]
+pub fn fold_closes_loop(project: &Project, track: TrackId, parent: TrackId) -> bool {
+    let mut mixer = Mixer::new();
+    let mut projection = Projection::new();
+    projection.apply(project, &mut mixer);
+    let (Some(child), Some(group)) = (projection.channel_of(track), projection.channel_of(parent))
+    else {
+        return false;
+    };
+    mixer.route(child, group).is_ok() && !mixer.orders()
 }
 
 /// Writes one project track onto the channel that draws it.
@@ -1099,6 +1267,48 @@ mod tests {
         (project, ids)
     }
 
+    #[test]
+    fn a_midi_track_with_no_notes_of_its_own_is_said_to_play_none() {
+        // ⛔ **The review of B-1** (2026-10-30). The engine declares a hosted
+        // instrument's note bus late only when nothing but that instrument
+        // puts notes on it (`Channel::plays_own_notes`) — MIDI Master alone on
+        // an empty MIDI track. The engine cannot see clips, so the projection
+        // says it; left at its default, the generator's part played a block
+        // late on every track that read it.
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Midi, "Generator"), (TrackKind::Midi, "Keys")]);
+        let source = wavelyne_project::source::MidiSource::empty("Verse", 3_840);
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 10)
+            .expect("a source")
+            .expect("changed");
+        project
+            .commit(ops::place_pattern(ids[1], source_id, 0, 3_840, "Verse"), 11)
+            .expect("a clip")
+            .expect("changed");
+
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+        let plays = |name: &str| {
+            mixer
+                .channels()
+                .iter()
+                .find(|channel| channel.name == name)
+                .map(|channel| channel.plays_own_notes)
+        };
+        assert_eq!(
+            plays("Generator"),
+            Some(false),
+            "⛔ an empty track was said to play notes"
+        );
+        assert_eq!(
+            plays("Keys"),
+            Some(true),
+            "a track with a MIDI clip plays its own"
+        );
+    }
+
     // ───────────────────────────────────────────────────────────────────
     // ⛔⛔ THE HOSTED DEVICES THIS LOOP USED TO DROP — TASK-088D
     // ───────────────────────────────────────────────────────────────────
@@ -1353,6 +1563,52 @@ mod tests {
         );
     }
 
+    /// ⛔⛔ **A SIDECHAIN KEY REACHES THE ENGINE** — TASK-361H.
+    ///
+    /// ▶ A key picked on a hosted plugin's card (`mixer_set_key_from`) is saved
+    /// on the track, and the engine plans it from `Channel::key_from`. This pass
+    /// is the one door between the two; without it a picked key was saved and
+    /// never heard. ⚠ Pointing forwards, like the note route, and a key to a
+    /// track that is gone is nothing.
+    #[test]
+    fn a_sidechain_key_reaches_the_engine_forwards_and_a_gone_one_is_nothing() {
+        // ⛔ The vocal first, so the key points forwards.
+        let (mut project, tracks) =
+            project_with(&[(TrackKind::Audio, "Vocal"), (TrackKind::Audio, "Beat")]);
+        let (vocal, beat) = (tracks[0], tracks[1]);
+        let key = |project: &mut Project, source: Option<TrackId>| {
+            let mut replacement = project.track(vocal).expect("the track is there").clone();
+            replacement.input.key_from = source;
+            project
+                .commit(ops::replace_track(replacement), 99)
+                .expect("the gesture is valid")
+                .expect("and it changed something");
+        };
+        key(&mut project, Some(beat));
+
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+        let of = |mixer: &Mixer, name: &str| {
+            mixer
+                .channels()
+                .iter()
+                .find(|channel| channel.name == name)
+                .map(|channel| (channel.id, channel.key_from))
+                .expect("the track has a strip")
+        };
+        let (beat_id, beat_key) = of(&mixer, "Beat");
+        let (_, vocal_key) = of(&mixer, "Vocal");
+        assert_eq!(vocal_key, Some(beat_id), "the key never reached the engine");
+        assert_eq!(beat_key, None, "a track nobody keyed gained a key");
+
+        // ⚠ A key to a track this project does not have is silence, never an id
+        // meaning nothing.
+        key(&mut project, Some(wavelyne_project::id::TrackId::new()));
+        let mut mixer = Mixer::new();
+        Projection::default().apply(&project, &mut mixer);
+        assert_eq!(of(&mixer, "Vocal").1, None);
+    }
+
     /// ⛔ **A route to a track that has been deleted becomes nothing.**
     ///
     /// ⚠ A `.wavelyne` file is untrusted input (§ 2.7), and a project edited by a
@@ -1376,6 +1632,363 @@ mod tests {
             .find(|channel| channel.name == "Piano")
             .expect("the track has a strip");
         assert_eq!(strip.notes_from, None);
+    }
+
+    // ───────────────────────────────────────────────────────────────────
+    // ⛔⛔ A LOOP OF KEYS OR NOTE ROUTES FROM A FILE — the whole mix used to go
+    // ───────────────────────────────────────────────────────────────────
+
+    /// A session of two monitoring audio tracks, Vocal and Beat, and two MIDI
+    /// tracks, Arp and Piano — in that order.
+    ///
+    /// ⚠ The audio tracks hear input 0, so a plan that builds has something
+    /// to sound: a render of silence would pass "the mix plays" by being empty.
+    fn a_routable_session() -> (Project, [TrackId; 4]) {
+        let mut project = Project::new(AuthorId::new(), "Loops", 0);
+        let mut ids = Vec::new();
+        for (at, (kind, name)) in [
+            (TrackKind::Audio, "Vocal"),
+            (TrackKind::Audio, "Beat"),
+            (TrackKind::Midi, "Arp"),
+            (TrackKind::Midi, "Piano"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut track = Track::new(kind, name);
+            if kind == TrackKind::Audio {
+                track.input.device_input = Some(0);
+                track.monitor = true;
+            }
+            ids.push(track.id);
+            project
+                .commit(ops::add_track(track), at as i64)
+                .expect("the track is valid")
+                .expect("and it changed something");
+        }
+        (project, [ids[0], ids[1], ids[2], ids[3]])
+    }
+
+    /// ⛔ **Writes a track's input routing straight into the project** — what a
+    /// `.wavelyne` file or a room peer's `replace_track` carries, and what
+    /// `mixer_set_key_from`'s check at the gesture never sees.
+    fn rerouted(
+        project: &mut Project,
+        track: TrackId,
+        route: impl FnOnce(&mut wavelyne_project::track::InputRouting),
+    ) {
+        let mut replacement = project.track(track).expect("the track is there").clone();
+        route(&mut replacement.input);
+        project
+            .commit(ops::replace_track(replacement), 99)
+            .expect("the gesture is valid")
+            .expect("and it changed something");
+    }
+
+    /// ⛔ **The plan the engine would build, and the loudest sample it renders**
+    /// of a ramp on input 0 — or a panic in the engine's own words when the
+    /// plan does not build at all, because a plan that fails is a session that
+    /// has gone silent.
+    fn plays(project: &Project) -> (Mixer, Projection, f32) {
+        use wavelyne_audio::graph::MAX_BLOCK_FRAMES;
+        const FRAMES: usize = 128;
+
+        let mut mixer = Mixer::new();
+        mixer.set_sample_rate(48_000.0);
+        let mut projection = Projection::default();
+        projection.apply(project, &mut mixer);
+        let mut plan = match mixer.to_graph(MAX_BLOCK_FRAMES, &mut wavelyne_audio::mixer::NoVoices)
+        {
+            Ok(plan) => plan,
+            Err(error) => {
+                panic!("⛔ the whole mix failed to plan, so the session is silent: {error:?}")
+            }
+        };
+        plan.set_rolling(true);
+        let meters = wavelyne_audio::meter::Meters::new(8);
+        let mut loudest = 0.0_f32;
+        for block in 0..8_u16 {
+            let input: Vec<f32> = (0..128_u16)
+                .map(|frame| f32::from((block * 128 + frame) % 97) / 97.0 - 0.5)
+                .collect();
+            let mut output = vec![0.0_f32; FRAMES * 2];
+            let rendered = plan.process(
+                &input,
+                1,
+                &mut output,
+                2,
+                FRAMES,
+                &meters,
+                &wavelyne_audio::taps::Taps::none(),
+            );
+            assert_eq!(rendered, FRAMES, "the plan rendered a short block");
+            loudest = output
+                .iter()
+                .fold(loudest, |worst, sample| worst.max(sample.abs()));
+        }
+        (mixer, projection, loudest)
+    }
+
+    /// ⛔⛔ **A KEY ON ITSELF, OR TWO TRACKS KEYING EACH OTHER, IS DROPPED —
+    /// AND THE MIX STILL PLAYS** — TASK-361H.
+    ///
+    /// ▶ `/code-review`, Phase M2: a key is an ordering edge, and only the
+    /// `mixer_set_key_from` gesture checked it for a loop. A `.wavelyne` file or
+    /// a room peer's `replace_track` with a key on itself, or Vocal keying Beat
+    /// while Beat keys Vocal, left `build_order` with no order, so `to_graph`
+    /// failed with `BuildError::Cycle` for the WHOLE mixer: the session went
+    /// silent over one sidechain.
+    #[test]
+    fn a_key_on_itself_or_a_key_loop_from_a_file_is_ignored_and_the_mix_still_plays() {
+        let (project, [vocal, beat, ..]) = a_routable_session();
+        let key_of = |mixer: &Mixer, projection: &Projection, track: TrackId| {
+            projection
+                .channel_of(track)
+                .and_then(|channel| mixer.get(channel))
+                .expect("the track has a strip")
+                .key_from
+        };
+
+        // ── A key on itself ──
+        let mut own = project.clone();
+        rerouted(&mut own, vocal, |input| input.key_from = Some(vocal));
+        let (mixer, projection, loudest) = plays(&own);
+        assert_eq!(
+            key_of(&mixer, &projection, vocal),
+            None,
+            "a self key reached the engine"
+        );
+        assert!(
+            loudest > 0.1,
+            "the mix planned and played silence: {loudest}"
+        );
+
+        // ── Two tracks keying each other ──
+        let mut both = project.clone();
+        rerouted(&mut both, vocal, |input| input.key_from = Some(beat));
+        rerouted(&mut both, beat, |input| input.key_from = Some(vocal));
+        let (mixer, projection, loudest) = plays(&both);
+        // ⚠ The project's order decides which key is kept: the first is let
+        // through, and the one that closes the loop is the one dropped.
+        assert_eq!(
+            key_of(&mixer, &projection, vocal),
+            projection.channel_of(beat),
+            "the key that closes no loop was dropped with the one that does"
+        );
+        assert_eq!(
+            key_of(&mixer, &projection, beat),
+            None,
+            "the key that closes the loop reached the engine"
+        );
+        assert!(
+            loudest > 0.1,
+            "the mix planned and played silence: {loudest}"
+        );
+    }
+
+    /// ⛔⛔ **AND THE SAME FOR A NOTE ROUTE** — TASK-088C. `notes_from` is the
+    /// same kind of edge and had the same exposure: a track taking its own
+    /// notes, or Arp and Piano each taking the other's, failed the whole plan.
+    #[test]
+    fn a_note_route_on_itself_or_a_note_loop_from_a_file_is_ignored_and_the_mix_still_plays() {
+        let (project, [_, _, arp, piano]) = a_routable_session();
+        let notes_of = |mixer: &Mixer, projection: &Projection, track: TrackId| {
+            projection
+                .channel_of(track)
+                .and_then(|channel| mixer.get(channel))
+                .expect("the track has a strip")
+                .notes_from
+        };
+
+        let mut own = project.clone();
+        route_notes(&mut own, piano, Some(piano));
+        let (mixer, projection, loudest) = plays(&own);
+        assert_eq!(notes_of(&mixer, &projection, piano), None);
+        assert!(
+            loudest > 0.1,
+            "the mix planned and played silence: {loudest}"
+        );
+
+        let mut both = project.clone();
+        route_notes(&mut both, arp, Some(piano));
+        route_notes(&mut both, piano, Some(arp));
+        let (mixer, projection, loudest) = plays(&both);
+        assert_eq!(
+            notes_of(&mixer, &projection, arp),
+            projection.channel_of(piano),
+            "the route that closes no loop was dropped with the one that does"
+        );
+        assert_eq!(notes_of(&mixer, &projection, piano), None);
+        assert!(
+            loudest > 0.1,
+            "the mix planned and played silence: {loudest}"
+        );
+    }
+
+    /// ⛔⛔ **A KEY CLOSED INTO A LOOP BY A FOLD OR A SEND, FROM A FILE OR A
+    /// PEER, IS DROPPED — AND THE MIX STILL PLAYS** — `/code-review`, Phase M2
+    /// (A2-3).
+    ///
+    /// ▶ The Vocal keyed from the group "Drums", then folded into it: the group
+    /// waits on the Vocal (its child) and the Vocal on the group (its key), so
+    /// `build_order` had no order and `to_graph` failed for the WHOLE mixer —
+    /// the engine kept its last plan and every export failed. `fold_closes_loop`
+    /// refuses the gesture; a file or a peer's `replace_track` never meets it,
+    /// so the projection drops the key: ⚠ the fold is the audio path, the key
+    /// only what one plugin listens to.
+    ///
+    /// ⚠ The send half: a project's sends never reach the engine (see
+    /// [`Projection::automate`]'s note), so the Vocal sending into a return it
+    /// is keyed from is no edge at all today — held here so that the day sends
+    /// are projected, the loop they can close is caught.
+    #[test]
+    fn a_key_closed_into_a_loop_by_a_fold_or_a_send_from_a_file_is_dropped_and_the_mix_plays() {
+        let (mut project, [vocal, beat, ..]) = a_routable_session();
+        let drums = Track::new(TrackKind::Group, "Drums");
+        let drums_id = drums.id;
+        project
+            .commit(ops::add_track(drums), 50)
+            .expect("the group is valid")
+            .expect("and it changed something");
+        let strip_of = |mixer: &Mixer, projection: &Projection, track: TrackId| {
+            projection
+                .channel_of(track)
+                .and_then(|channel| mixer.get(channel))
+                .expect("the track has a strip")
+                .clone()
+        };
+
+        // ── Keyed from the group, then folded into it ──
+        let mut folded = project.clone();
+        rerouted(&mut folded, vocal, |input| input.key_from = Some(drums_id));
+        let mut child = folded.track(vocal).expect("there").clone();
+        child.parent_id = Some(drums_id);
+        folded
+            .commit(ops::replace_track(child), 100)
+            .expect("valid")
+            .expect("changed");
+        let (mixer, projection, loudest) = plays(&folded);
+        let strip = strip_of(&mixer, &projection, vocal);
+        assert_eq!(
+            strip.parent,
+            projection.channel_of(drums_id),
+            "the fold is the audio path, and it was the one dropped"
+        );
+        assert_eq!(
+            strip.key_from, None,
+            "the key that closes the loop reached the engine"
+        );
+        assert!(
+            loudest > 0.1,
+            "the mix planned and played silence: {loudest}"
+        );
+
+        // ── Sending into a return it is keyed from ──
+        let mut sent = project.clone();
+        rerouted(&mut sent, vocal, |input| input.key_from = Some(drums_id));
+        let mut sender = sent.track(vocal).expect("there").clone();
+        sender.sends = vec![wavelyne_project::track::Send {
+            to_track: drums_id,
+            gain_db: -6.0,
+            pre_fader: false,
+        }];
+        sent.commit(ops::replace_track(sender), 101)
+            .expect("valid")
+            .expect("changed");
+        let (_, _, loudest) = plays(&sent);
+        assert!(
+            loudest > 0.1,
+            "the mix planned and played silence: {loudest}"
+        );
+
+        // ⚠ The negative half: a key that closes no loop — the Vocal keyed
+        // from the Beat, the Beat folded into Drums — is kept.
+        let mut kept = project.clone();
+        rerouted(&mut kept, vocal, |input| input.key_from = Some(beat));
+        let mut drummer = kept.track(beat).expect("there").clone();
+        drummer.parent_id = Some(drums_id);
+        kept.commit(ops::replace_track(drummer), 102)
+            .expect("valid")
+            .expect("changed");
+        let (mixer, projection, _) = plays(&kept);
+        assert_eq!(
+            strip_of(&mixer, &projection, vocal).key_from,
+            projection.channel_of(beat),
+            "a key that closes no loop was dropped"
+        );
+    }
+
+    /// ⛔⛔ **THE STRIP'S *MIDI FROM* IS WHAT THE ENGINE WAS GIVEN** — A2-3's
+    /// follow-up. ▶ The projection drops the note route that closes a loop,
+    /// and the strip went on reading the project's: Piano said it played the
+    /// Arp's notes while it played nothing. ⚠ The dropped one reads as none;
+    /// the one kept is still shown.
+    #[test]
+    fn a_note_route_the_mixer_dropped_reads_as_none_on_the_strip() {
+        let (mut project, [_, _, arp, piano]) = a_routable_session();
+        route_notes(&mut project, arp, Some(piano));
+        route_notes(&mut project, piano, Some(arp));
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+        let shown = |track: TrackId| {
+            projection
+                .state(&project, &mixer, 64)
+                .strips
+                .into_iter()
+                .find(|strip| strip.track_id == Some(track.to_string()))
+                .expect("the track has a strip")
+                .notes_from
+        };
+        assert_eq!(
+            shown(arp),
+            Some(piano.to_string()),
+            "the route that closes no loop is not shown"
+        );
+        assert_eq!(
+            shown(piano),
+            None,
+            "⛔ the strip names a note route the engine dropped for closing a loop"
+        );
+    }
+
+    /// ⛔⛔ **A FOLD THAT WOULD CLOSE A LOOP THROUGH A KEY OR A NOTE ROUTE IS
+    /// SEEN BEFORE IT IS COMMITTED** — A2-3's gesture half, asked of the
+    /// engine's own order. One that closes none is let through.
+    #[test]
+    fn a_fold_that_closes_a_loop_through_a_key_or_a_note_route_is_seen() {
+        let (mut project, [vocal, beat, arp, piano]) = a_routable_session();
+        let drums = Track::new(TrackKind::Group, "Drums");
+        let drums_id = drums.id;
+        project
+            .commit(ops::add_track(drums), 50)
+            .expect("the group is valid")
+            .expect("and it changed something");
+        rerouted(&mut project, vocal, |input| input.key_from = Some(drums_id));
+        route_notes(&mut project, piano, Some(drums_id));
+
+        assert!(
+            fold_closes_loop(&project, vocal, drums_id),
+            "⛔ the Vocal folded into the group it is keyed from"
+        );
+        assert!(
+            fold_closes_loop(&project, piano, drums_id),
+            "⛔ the Piano folded into the group it takes its notes from"
+        );
+        assert!(
+            !fold_closes_loop(&project, beat, drums_id),
+            "the Beat keys nothing and was refused"
+        );
+        assert!(!fold_closes_loop(&project, arp, drums_id));
+
+        // ⚠ And through another track: the Vocal keyed from Drums and the Beat
+        // keyed from the Vocal, so folding the Beat into Drums closes Drums →
+        // Vocal → Beat → Drums.
+        rerouted(&mut project, beat, |input| input.key_from = Some(vocal));
+        assert!(
+            fold_closes_loop(&project, beat, drums_id),
+            "⛔ a loop of two keys and a fold was let through"
+        );
     }
 
     // ───────────────────────────────────────────────────────────────────

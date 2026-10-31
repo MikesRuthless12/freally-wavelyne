@@ -107,6 +107,35 @@ html[data-motion='reduce'] .wavelyne-modal-scrim {
   box-shadow: var(--chassis-shadow), var(--shadow-float);
 }
 
+/* ⛔⛔ **THE SOLID FLOAT** — the walkthrough's card (`tutorial.css`) and the
+ * hit-readiness grade (`grade.css`). M2's `/simplify`, 2026-10-30: each wrote
+ * the recipe out. ⚠ The surface, not glass: both are read beside the work while
+ * it moves, and words over a blurred, moving arrangement are words that
+ * shimmer. Each float's own rule keeps only where it sits and how it lays out,
+ * the glass list's rule, and none sets these properties again. */
+.wavelyne-float {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+}
+
+/* Its bar: what it is at the start, its count or ✕ at the end. */
+.wavelyne-float-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wavelyne-float-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 .wavelyne-modal {
   position: relative;
   z-index: 51;

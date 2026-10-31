@@ -28,9 +28,13 @@ import { useTranslation } from 'react-i18next';
 import { scrollToEnd, scrollToStart, setTool } from '../../state/arrangement';
 import { PANELS, useSettingsOpen, togglePanel } from '../../state/layout';
 import { addTrack } from '../../state/mixer';
+import { usePreferences } from '../../state/preferences';
 import { redo, undo, useProject } from '../../state/project';
 import { useMixer } from '../../state/seam';
+import { openTutorial } from '../../state/tutorial';
+import { toggleGrade } from '../../score/state/grade';
 import { freshTrackName } from '../mixer/trackName';
+import { Tutorial } from '../tutorial/Tutorial';
 import { Menu, MenuItem } from './Menu';
 import { useGesture } from './useGesture';
 import { runFromMenu } from './menuFocus';
@@ -78,6 +82,7 @@ export function MenuBar() {
   const openSettingsAt = useSettingsOpen((state) => state.openAt);
   const summary = useProject((state) => state.summary);
   const gesture = useGesture();
+  const tutorialFinished = usePreferences((state) => state.tutorialFinished);
 
   // ⚠ Named by the same rule as `MixerRack`'s own button — a track added from
   // the menu must be indistinguishable from one added from the rack.
@@ -180,6 +185,13 @@ export function MenuBar() {
                 {t(panel.labelKey)}
               </MenuItem>
             ))}
+            {/* ⛔ **The hit-readiness grade** — TASK-364. A layer over the
+                arrangement it reads (`FloatingGrade`, mounted by `AppFrame`),
+                as the floating prompter is, not a sixth titlebar region: so it
+                is opened here, and closed by its own ✕ or `Esc`. */}
+            <MenuItem onSelect={act(toggleGrade)} testId="menu-view-grade">
+              {t('gradePanel.menu')}
+            </MenuItem>
             <hr className="wavelyne-menu-rule" />
             <MenuItem
               onSelect={act(() => openSettingsAt('appearance'))}
@@ -260,10 +272,33 @@ export function MenuBar() {
             <MenuItem onSelect={act(() => openSettingsAt('about'))} testId="menu-help-about">
               {t('settings.about')}
             </MenuItem>
+            <hr className="wavelyne-menu-rule" />
+            {/* ⛔⛔ **THE WALKTHROUGH** — TASK-361G: MIDI Master, Flipcopy and
+                Takelight within Wavelyne, step by step over the real
+                controls. ⚠ It always opens, finished or not; finishing it
+                only puts a ✓ here (`Preferences.tutorialFinished`). */}
+            <MenuItem onSelect={act(openTutorial)} testId="menu-help-tutorial">
+              {t('tutorial.menu')}
+              {tutorialFinished && (
+                <span
+                  className="wavelyne-tutorial-done"
+                  role="img"
+                  aria-label={t('tutorial.finished')}
+                  data-testid="menu-help-tutorial-done"
+                >
+                  ✓
+                </span>
+              )}
+            </MenuItem>
           </>
         )}
       </Menu>
 
+      {/* ⛔ **The walkthrough's layer**, beside the menu that opens it. It draws
+          nothing until Help ▸ *Tutorial*, and then on `document.body`, not in
+          this bar (`Tutorial.tsx`). ⚠ Here because the menu bar is the one
+          surface of the window that is always mounted and owns Help. */}
+      <Tutorial />
       {/* ⛔ Owner, 2026-09-09: *"can we put a `|` before the session's name … so
           that way we know exactly where the name is separated from the menus"*.
           ⚠ Drawn as a rule rather than typed as a character: a literal `|`

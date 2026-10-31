@@ -26,6 +26,7 @@
 
 mod hosting;
 mod room;
+mod score;
 // ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
 // macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
 // the webview one: two implementations of one screen is a real cost and it is
@@ -2681,60 +2682,269 @@ fn mixer_set_notes_from(
     track: String,
     source: Option<String>,
 ) -> Result<wavelyne_app::SeamState, String> {
-    let id = parse_track(&track)?;
-    // ⚠ Parsed before the session is borrowed, so a malformed id is a message
-    // rather than a half-applied gesture.
-    let source = match source {
-        Some(source) => Some(parse_track(&source)?),
-        None => None,
-    };
-    // ⛔ **A track cannot take its own notes.** The shortest cycle there is, and
-    // worth its own sentence because "that would make a loop" reads oddly when
-    // there is only one track in it.
-    if source == Some(id) {
-        return Err("a track cannot take its notes from itself".to_owned());
+    set_route(&audio, &project, &track, source, Route::Notes)
+}
+
+/// ⛔⛔ **KEYS A TRACK'S PLUGINS FROM ANOTHER TRACK'S AUDIO** — TASK-361H, the
+/// card's *Sidechain from*.
+///
+/// ▶ Freally Takelight hears the key for its *Auto Key* from the beat on its
+/// side-chain bus, and nothing could name the beat. ⚠ **A whole-track
+/// replace**, exactly as `mixer_set_notes_from` is and for the same reason: the
+/// routing is a compound field and `TrackField` is only the dragged scalars.
+/// `None` clears the key.
+///
+/// ⛔ **A loop is refused here, with a sentence** ([`route_closes_loop`]),
+/// not discovered by a plan that then fails to build and quietly stops taking
+/// edits — `mixer_set_notes_from`'s lesson. The engine's own check stays, for
+/// a file no command made.
+///
+/// # Errors
+/// When either track is not in the project, or the key would make a loop.
+#[tauri::command]
+fn mixer_set_key_from(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    track: String,
+    source: Option<String>,
+) -> Result<wavelyne_app::SeamState, String> {
+    set_route(&audio, &project, &track, source, Route::Key)
+}
+
+/// ⛔ **Which of a track's routes from another track a gesture points** — the
+/// notes it plays (TASK-088C) or the key its plugins hear (TASK-361H). Each is a
+/// field of the track's `InputRouting` and of its strip, and each is an
+/// ordering edge the engine's `Mixer::build_order` sorts by.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Route {
+    /// `InputRouting::notes_from`.
+    Notes,
+    /// `InputRouting::key_from`.
+    Key,
+}
+
+impl Route {
+    /// The project's field.
+    fn of(
+        self,
+        routing: &mut wavelyne_project::track::InputRouting,
+    ) -> &mut Option<wavelyne_project::TrackId> {
+        match self {
+            Self::Notes => &mut routing.notes_from,
+            Self::Key => &mut routing.key_from,
+        }
     }
-    let gesture = with_session(&project, |session| {
-        // ⚠ Both must exist. A route to a track that is gone is silence in the
-        // engine — which is right for a FILE, and wrong for a gesture somebody
-        // just made.
-        if let Some(source) = source {
-            session.project().track(source)?;
+
+    /// The engine's field, on the strip.
+    fn on(
+        self,
+        strip: &mut wavelyne_audio::mixer::Channel,
+    ) -> &mut Option<wavelyne_audio::mixer::ChannelId> {
+        match self {
+            Self::Notes => &mut strip.notes_from,
+            Self::Key => &mut strip.key_from,
         }
-        // ⛔⛔ **AND THE ROUTE MUST NOT CLOSE A LOOP.** Walk back from the
-        // source: if the chain reaches this track, the two would each be waiting
-        // for the other and no order exists to render them in. See the note on
-        // this function.
-        //
-        // ⚠ **Bounded by the track count**, so a `.wavelyne` file that already
-        // contains a loop cannot spin this walk for ever — the file is untrusted
-        // input (§ 2.7) and a cycle is exactly what it might carry.
-        let mut at = source;
-        for _ in 0..session.project().tracks().len().saturating_add(1) {
-            let Some(here) = at else {
-                break;
-            };
-            if here == id {
-                return None;
+    }
+
+    /// ⛔ **A track pointed at itself** — the shortest cycle there is, and
+    /// worth its own sentence because "that would make a loop" reads oddly when
+    /// there is only one track in it.
+    const fn to_itself(self) -> &'static str {
+        match self {
+            Self::Notes => "a track cannot take its notes from itself",
+            Self::Key => Self::Key.loops(),
+        }
+    }
+
+    /// The route would close a loop.
+    const fn loops(self) -> &'static str {
+        match self {
+            // ⚠ One message for the note route's three refusals, because from
+            // the producer's side they are the same gesture failing.
+            Self::Notes => "that track is not there, or taking its notes would make a loop",
+            Self::Key => {
+                "a track cannot hear a track that already hears it — that would make a loop"
             }
-            at = session
-                .project()
-                .track(here)
-                .and_then(|found| found.input.notes_from);
         }
-        session.project().track(id).map(|found| {
-            let mut replacement = found.clone();
-            replacement.input.notes_from = source;
-            wavelyne_project::ops::replace_track(replacement)
-        })
-    })?
-    .ok_or_else(|| {
-        // ⚠ One message for both refusals, because from the producer's side they
-        // are the same gesture failing — and naming which would mean threading a
-        // reason out of a closure that answers `Option`.
-        "that track is not there, or taking its notes would make a loop".to_owned()
-    })?;
-    commit_and_reproject(&audio, &project, gesture)
+    }
+
+    /// The track being routed is not there.
+    const fn no_track(self) -> &'static str {
+        match self {
+            Self::Notes => Self::Notes.loops(),
+            Self::Key => "that track is not there",
+        }
+    }
+
+    /// The track it would be routed from is not there.
+    const fn no_source(self) -> &'static str {
+        match self {
+            Self::Notes => Self::Notes.loops(),
+            Self::Key => "the track to key from is not there",
+        }
+    }
+}
+
+/// ⛔⛔ **POINT ONE OF A TRACK'S ROUTES AT ANOTHER TRACK, OR CLEAR IT** — the
+/// body `mixer_set_notes_from` and `mixer_set_key_from` share: both ids parsed
+/// before the session is borrowed (a malformed id is a message rather than a
+/// half-applied gesture), both tracks there (a route to a track that is gone is
+/// silence in the engine — right for a FILE, wrong for a gesture somebody just
+/// made), no loop ([`route_closes_loop`]), and one whole-track replace.
+fn set_route(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    track: &str,
+    source: Option<String>,
+    route: Route,
+) -> Result<wavelyne_app::SeamState, String> {
+    let id = parse_track(track)?;
+    let source = source.as_deref().map(parse_track).transpose()?;
+    if source == Some(id) {
+        return Err(route.to_itself().to_owned());
+    }
+    commit_planned(audio, project, |session| {
+        let found = session
+            .project()
+            .track(id)
+            .ok_or_else(|| route.no_track().to_owned())?;
+        if let Some(source) = source {
+            if session.project().track(source).is_none() {
+                return Err(route.no_source().to_owned());
+            }
+            // ⚠ The mixer, then its projection — `reproject_with`'s order,
+            // under the same session lock — copied, and let go of at once.
+            let (mixer, projection) = {
+                let (Ok(mixer), Ok(projection)) = (audio.mixer.lock(), audio.projection.lock())
+                else {
+                    return Err("the mixer is wedged".to_owned());
+                };
+                (mixer.clone(), projection.clone())
+            };
+            if route_closes_loop(mixer, projection, session.project(), id, source, route) {
+                return Err(route.loops().to_owned());
+            }
+        }
+        let mut replacement = found.clone();
+        *route.of(&mut replacement.input) = source;
+        Ok(wavelyne_project::ops::replace_track(replacement))
+    })
+}
+
+/// ⛔⛔ **WOULD POINTING `track`'S ROUTE AT `source` CLOSE A LOOP?** — asked of
+/// the ENGINE'S OWN ORDER, `Mixer::orders` (the `build_order` `to_graph` runs),
+/// never of a second walk over the project.
+///
+/// ▶ The key's check was such a walk, over `output.to_track` and the sends —
+/// edges the projection never builds — while the group a track is folded into
+/// (`parent_id`), which the engine DOES wait on, was not in it. So it refused
+/// keys the engine would render and let through loops it would not, and a plan
+/// that fails to build is a session that has quietly stopped taking edits.
+/// `wavelyne_app::mixer::Projection::apply` warns of exactly that: two checks
+/// of one rule "would one day disagree about the same session".
+///
+/// ⚠ **On a copy**, brought up to `project` (so a commit whose reprojection
+/// has not run yet cannot hide a route) and given the route. ⚠ **A loop THIS
+/// route closes**: a mixer that already has none and would then have one — so
+/// a file that arrived with a loop of its own does not refuse every gesture.
+fn route_closes_loop(
+    mut mixer: Mixer,
+    mut projection: wavelyne_app::mixer::Projection,
+    project: &wavelyne_project::Project,
+    track: wavelyne_project::TrackId,
+    source: wavelyne_project::TrackId,
+    route: Route,
+) -> bool {
+    projection.apply(project, &mut mixer);
+    let (Some(channel), Some(from)) = (projection.channel_of(track), projection.channel_of(source))
+    else {
+        return false;
+    };
+    let ordered = mixer.orders();
+    if let Some(strip) = mixer.get_mut(channel) {
+        *route.on(strip) = Some(from);
+    }
+    ordered && !mixer.orders()
+}
+
+#[cfg(test)]
+mod route_loops {
+    //! ⛔⛔ **TASK-361H, TASK-088C — A ROUTE THAT WOULD CLOSE A LOOP IS REFUSED
+    //! AT THE GESTURE, BY THE ENGINE'S OWN ORDER** — and one that would not is
+    //! let through.
+
+    use wavelyne_project::track::{Track, TrackKind};
+    use wavelyne_project::{ops, Project, TrackId};
+
+    use super::{route_closes_loop, Mixer, Route};
+
+    /// A drum bus, a beat folded into it, and a vocal — the bus first, so the
+    /// beat's group is there when the beat is added.
+    fn a_session() -> (Project, [TrackId; 3]) {
+        let mut project = Project::new(wavelyne_project::id::AuthorId::new(), "Keys", 0);
+        let bus = Track::new(TrackKind::Group, "Drum bus");
+        let mut beat = Track::new(TrackKind::Audio, "Beat");
+        beat.parent_id = Some(bus.id);
+        let vocal = Track::new(TrackKind::Audio, "Vocal");
+        let ids = [beat.id, vocal.id, bus.id];
+        for (at, track) in [bus, beat, vocal].into_iter().enumerate() {
+            project
+                .commit(ops::add_track(track), i64::try_from(at).unwrap_or(0))
+                .expect("the track is valid")
+                .expect("and it changed something");
+        }
+        (project, ids)
+    }
+
+    fn closes(project: &Project, track: TrackId, source: TrackId, route: Route) -> bool {
+        route_closes_loop(
+            Mixer::new(),
+            wavelyne_app::mixer::Projection::new(),
+            project,
+            track,
+            source,
+            route,
+        )
+    }
+
+    #[test]
+    fn a_route_that_would_close_a_loop_is_refused_by_the_engines_own_order() {
+        let (mut project, [beat, vocal, bus]) = a_session();
+        assert!(
+            closes(&project, vocal, vocal, Route::Key),
+            "a track keyed from itself"
+        );
+        assert!(
+            !closes(&project, vocal, beat, Route::Key),
+            "⛔ the vocal keyed from the beat was refused, and nothing loops"
+        );
+        assert!(
+            !closes(&project, bus, beat, Route::Key),
+            "a bus keyed from a track folded into it waits on it already — no loop"
+        );
+        assert!(
+            closes(&project, beat, bus, Route::Key),
+            "⛔ the beat keyed from the bus it is folded into — the bus waits on the beat — was \
+             let through: the group a track is in is an edge the engine orders by"
+        );
+
+        // ⚠ And through another route: the vocal keyed from the beat, then the
+        // beat keyed from — or taking its notes from — the vocal.
+        let mut keyed = project.track(vocal).expect("there").clone();
+        keyed.input.key_from = Some(beat);
+        project
+            .commit(ops::replace_track(keyed), 9)
+            .expect("valid")
+            .expect("changed");
+        assert!(
+            closes(&project, beat, vocal, Route::Key),
+            "⛔ two tracks keying each other were let through"
+        );
+        assert!(
+            closes(&project, beat, vocal, Route::Notes),
+            "⛔ a note route closing a loop through a key was let through"
+        );
+    }
 }
 
 /// ⛔ **The body of `record_start`, over a plain `&Audio`.**
@@ -3613,9 +3823,10 @@ where
 ///
 /// ⚠ **Split out for the callers with work between the commit and the
 /// projection**: `device_add_now` loads the plugin first, so its latency is in
-/// the first plan the audio thread is handed; `arrangement_drop` warms the peak
-/// cache; and `load_device` writes a latency back and leaves the one reproject
-/// to its caller. Everything else goes through [`commit_and_reproject`], which
+/// the first plan the audio thread is handed; and `load_device` writes a
+/// latency back and leaves the one reproject to its caller. (`arrangement_drop`
+/// no longer comes through here: since M2's review it plans and commits under
+/// one session lock, `drop::plan_in` / `drop::commit_in`.) Everything else goes through [`commit_and_reproject`], which
 /// is this and `seam_state` and nothing more.
 fn commit(
     project: &tauri::State<'_, Project>,
@@ -3908,7 +4119,10 @@ fn seam_state(
         (
             session.serial(),
             session.summary(),
-            wavelyne_app::arrangement::view(session.project()),
+            // ⚠ The session's own view: it keeps the clip revision and reads
+            // only the operations since (M2's /simplify), where
+            // `arrangement::view` walked the log on every answer.
+            session.arrangement_view(),
         )
     })?;
     let state = wavelyne_app::SeamState {
@@ -4794,6 +5008,11 @@ struct PendingDrop {
     window: String,
     /// The files themselves. ⚠ Emptied when the drag leaves or lands.
     paths: Vec<std::path::PathBuf>,
+    /// ⛔ **What the last drop landed, until the page reads it** — TASK-361C.
+    /// [`arrangement_drop`] answers the seam state (`commitSeam`'s one reply
+    /// shape), so what a whole song made — its tracks, its sections, the parts
+    /// that lost their sound — is handed over by [`drop_landed`], once.
+    landed: Option<wavelyne_app::drop::DropLanded>,
 }
 
 /// ⛔ **A bound against a hostile drag, not a product rule.**
@@ -5008,24 +5227,27 @@ fn arrangement_drop(
         }
     }
 
-    let planned = with_session(&project, |session| {
-        wavelyne_app::drop::plan(session.project(), &landings, onto, start_tick)
+    // ⛔⛔ **PLANNED AND COMMITTED UNDER ONE LOCK** — A1-8, review of
+    // 2026-10-30. ▶ It planned under the session's lock, gave it back, and
+    // committed under a second (`commit`), and the plan's tempo map, metres
+    // and markers are whole values worked out from the project as it was: an
+    // Open or a peer's edit between the two was overwritten by them. ⚠
+    // `drop::commit_in` refuses a plan the session moved under, besides.
+    let landed = with_session(&project, |session| {
+        let planned = wavelyne_app::drop::plan_in(session, &landings, onto, start_tick)
+            .map_err(|refusal| refusal.message())?;
+        wavelyne_app::drop::commit_in(session, planned, now_ms())
     });
-    let gesture = match planned {
-        Ok(Ok(gesture)) => gesture,
-        Ok(Err(refusal)) => {
-            forget_copies(&paths, &landings);
-            return Err(refusal.message());
-        }
-        Err(error) => {
+    let landed = match landed {
+        Ok(Ok(landed)) => landed,
+        Ok(Err(error)) | Err(error) => {
             forget_copies(&paths, &landings);
             return Err(error);
         }
     };
-
-    if let Err(error) = commit(&project, gesture) {
-        forget_copies(&paths, &landings);
-        return Err(error);
+    // ⚠ Only once it has COMMITTED: a refused drop landed nothing to tell of.
+    if let Ok(mut held) = dropping.inside.lock() {
+        held.landed = Some(landed);
     }
 
     // ⚠ The peaks are held straight away, so a dropped clip draws its waveform
@@ -6622,6 +6844,209 @@ fn publish_converted(app: &tauri::AppHandle) {
     });
 }
 
+// ── ⛔⛔ HANDSCORE'S INTAKE: A FILE'S PARTS, AS MIDI TRACKS — TASK-362 ──────
+//
+// ▶ An audio file's melody, chords and bass — or a `.mid`'s parts — brought in
+// as MIDI tracks named for their role, from the playhead, as one undo step.
+// `wavelyne_app::intake` carries the design; these four are its seam.
+
+/// ⛔ **The one intake job slot** — `wavelyne_app::intake::Intake`. ⚠ A static,
+/// as [`DRAGS`] is, because the job outlives every command that asks about it.
+static INTAKE: std::sync::LazyLock<wavelyne_app::intake::Intake> =
+    std::sync::LazyLock::new(wavelyne_app::intake::Intake::default);
+
+/// ⛔⛔ **A FILE IN THE EXPLORER, IMPORTED AS PARTS** — TASK-362.
+///
+/// ⛔⛔ **THE PAGE HANDED US THIS PATH, SO IT IS NOT TRUSTED.** `SECURITY.md`:
+/// a path from the interface is accepted only if Wavelyne already has a record
+/// of it — here a folder the producer chose in a native dialog, the record
+/// `preview_file` reads by. ⚠ `knows` canonicalises, so `..` and a symlink out
+/// of the tree come back `None`; the file is then read on the intake's worker,
+/// never here.
+///
+/// ⚠ `async`, though it only starts the job: taking the session's lock for the
+/// project's tempo is never the UI thread's.
+#[tauri::command(async)]
+fn intake_browsed(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    path: String,
+    at_tick: u64,
+    names: wavelyne_app::intake::PartNames,
+) -> Result<wavelyne_app::intake::Start, String> {
+    let Some(known) = audio
+        .preview_roots
+        .lock()
+        .ok()
+        .and_then(|roots| roots.knows(&path))
+    else {
+        return Ok(wavelyne_app::intake::Start::Refused {
+            refused: wavelyne_app::intake::Refused::new(
+                wavelyne_app::intake::Why::Outside,
+                std::path::Path::new(&path),
+            ),
+        });
+    };
+    intake_begin(&project, known, at_tick, names)
+}
+
+/// ⛔ **The job, started** — refused first when the file is a kind the intake
+/// does not read, so the page says so without a bar; heard against the
+/// project's tempo and metre where the parts will land.
+fn intake_begin(
+    project: &Project,
+    path: std::path::PathBuf,
+    at_tick: u64,
+    names: wavelyne_app::intake::PartNames,
+) -> Result<wavelyne_app::intake::Start, String> {
+    if let Err(refused) = wavelyne_app::intake::kind_of(&path) {
+        return Ok(wavelyne_app::intake::Start::Refused { refused });
+    }
+    // ⛔ And WHICH project it was asked over — the only one its parts may land
+    // on (`intake::Over`).
+    let (hear, over) = with_session(project, |session| {
+        (
+            wavelyne_app::intake::hear_at(session.project(), at_tick),
+            wavelyne_app::intake::Over::of(session),
+        )
+    })?;
+    Ok(intake_start(wavelyne_app::intake::Job {
+        path,
+        at_tick,
+        hear,
+        names,
+        over,
+    }))
+}
+
+/// ⛔ **A job handed to the intake's worker**, and the bar's first answer.
+fn intake_start(job: wavelyne_app::intake::Job) -> wavelyne_app::intake::Start {
+    let name = job
+        .path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let job = INTAKE.start(job);
+    wavelyne_app::intake::Start::Running { job, name }
+}
+
+/// ⛔⛔ **IMPORT AS PARTS…, THROUGH THE OPERATING SYSTEM'S OWN PICKER** —
+/// TASK-362. ⛔ It takes no path: a page cannot pick a file for somebody. The
+/// picker offers exactly what the intake reads — the six audio formats and
+/// `.mid` — which the explorer's folders, listing what the preview decodes, do
+/// not.
+///
+/// ⛔ `async` — IT6: a native dialog must never be opened from the main thread.
+#[tauri::command(async)]
+fn intake_pick(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+    at_tick: u64,
+    names: wavelyne_app::intake::PartNames,
+) -> Result<wavelyne_app::intake::Start, String> {
+    // ⚠ Cancelling is not an error — the producer changed their mind.
+    let Some(chosen) = pick_file(&app, "Audio or MIDI", &wavelyne_app::intake::PICKED) else {
+        return Ok(wavelyne_app::intake::Start::Cancelled);
+    };
+    intake_begin(&project, chosen, at_tick, names)
+}
+
+/// ⛔⛔ **AN AUDIO CLIP'S FILE, IMPORTED AS PARTS** — TASK-362, the clip menu's
+/// door.
+///
+/// ⛔⛔ **THE CLIP'S ID, NEVER A PATH** — `clip_to_midi`'s rule. The file is the
+/// one the project says is behind the clip (`intake::of_clip`), refused there
+/// by name when there is none or it is not on this machine, and the parts land
+/// from the clip's start. ⚠ So this takes no path and needs no entry in
+/// `no_command_opens_a_path_from_the_page`: the read happens on the intake's
+/// worker, behind `intake_start`, as the explorer's does.
+///
+/// ⚠ `async`: taking the session's lock is never the UI thread's.
+#[tauri::command(async)]
+fn intake_clip(
+    project: tauri::State<'_, Project>,
+    clip: String,
+    names: wavelyne_app::intake::PartNames,
+) -> Result<wavelyne_app::intake::Start, String> {
+    let clip_id = parse_clip(&clip)?;
+    // ⛔⛔ **The clip, the tempo it is heard against and the project its parts
+    // may land on, read under ONE lock** — A1-9, review of 2026-10-30. ▶ The
+    // clip was read under one and the project noted under a second
+    // (`intake_begin`), so an Open between the two let the old clip's parts
+    // land in the new project. See `intake::clip_job`.
+    match with_session(&project, |session| {
+        wavelyne_app::intake::clip_job(session, clip_id, names)
+    })? {
+        Ok(job) => Ok(intake_start(job)),
+        Err(refused) => Ok(wavelyne_app::intake::Start::Refused { refused }),
+    }
+}
+
+/// ⛔⛔ **WHERE THE IMPORT IS — AND, FINISHED, ITS PARTS LANDED** — TASK-362.
+///
+/// ⛔ **The poll that finds the job finished commits it**, once, as Handscore's
+/// `import_status` staged its loop: planned against the project as it is now,
+/// ONE operation, and the seam answered so one round trip lights Undo and
+/// redraws. ⚠ A job let go never reaches here — the worker drops it.
+#[tauri::command(async)]
+fn intake_poll(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<wavelyne_app::intake::Status, String> {
+    use wavelyne_app::intake::{Polled, Refused, Status, Why};
+    Ok(match INTAKE.poll() {
+        Polled::Idle => Status::Idle,
+        Polled::Running { job, step, name } => Status::Running {
+            job,
+            step,
+            permille: step.permille(),
+            name,
+        },
+        Polled::Failed { job, refused } => Status::Failed { job, refused },
+        Polled::Done { job, made, asked } => {
+            // ⛔ **Planned and committed under ONE lock**, so the project the
+            // job was asked over is the one checked AND the one changed: an
+            // Open between the two cannot slip in. (`commit`'s own body, here,
+            // for that reason.)
+            let landed = with_session(&project, |session| {
+                let planned = wavelyne_app::intake::plan_over(
+                    session,
+                    asked.over,
+                    &made,
+                    asked.at_tick,
+                    &asked.names,
+                )?;
+                if planned.said.tracks == 0 {
+                    return Err(Refused {
+                        why: Why::NothingFound,
+                        format: String::new(),
+                        detail: String::new(),
+                    });
+                }
+                session
+                    .commit(planned.gesture, now_ms())
+                    .map_err(|error| Refused::not_landed(error.to_string()))?;
+                Ok(planned.said)
+            })?;
+            match landed {
+                Ok(said) => Status::Done {
+                    job,
+                    said: Box::new(said),
+                    seam: Box::new(seam_state(&audio, &project)?),
+                },
+                Err(refused) => Status::Failed { job, refused },
+            }
+        }
+    })
+}
+
+/// ⛔ **The import let go**: the project stays as it is. ⚠ A job running stops
+/// at its next step, and nothing it brings back is landed.
+#[tauri::command]
+fn intake_cancel() {
+    INTAKE.cancel();
+}
+
 /// ⛔ **Read or write the meter snapshot's signals from anything holding the
 /// app handle** — every courier above, and the window's own drag events.
 ///
@@ -6659,6 +7084,20 @@ fn drop_dismiss(project: tauri::State<'_, Project>, dropping: tauri::State<'_, D
             true,
         );
     });
+}
+
+/// ⛔ **What the last drop landed, handed over once** — TASK-361C, TASK-361D.
+///
+/// ⚠ **Taken, not read.** The page asks right after `arrangement_drop` says it
+/// landed; a second ask, or one after a drop that landed nothing, is `None`,
+/// so an old song's tracks are never announced for a new drop.
+#[tauri::command]
+fn drop_landed(dropping: tauri::State<'_, Dropping>) -> Option<wavelyne_app::drop::DropLanded> {
+    dropping
+        .inside
+        .lock()
+        .ok()
+        .and_then(|mut held| held.landed.take())
 }
 
 /// ⛔ **Reads one dropped file into something the planner can place.**
@@ -7845,11 +8284,22 @@ fn device_rack(
     // roster, about seventeen hundred entries, to a clone of the scan on every
     // rack read — and the rack consults it only through `identity::resolve`,
     // which compares formats and never matches a `Stock` entry. Identical
-    // answers, a fraction of the copy.
-    let index = plugins.scan.scanned();
-    with_session(&project, |session| {
+    // answers, a fraction of the copy. ⚠ `resolvable()` is the scan plus the
+    // three plugins Wavelyne's installer put down (TASK-361A, TASK-368B), so
+    // one added from the browser on a fresh profile is never *Missing*.
+    let index = plugins.scan.resolvable();
+    let mut rack = with_session(&project, |session| {
         wavelyne_app::plugins::rack(session.project(), track, &index, rate)
-    })
+    })?;
+    // ⛔ TASK-361H: whether each RUNNING plugin has a side-chain input, which
+    // only the plugin itself knows — its layout, as it loaded. ⚠ The map's
+    // lock once for the whole rack; a card not running here stays `None`.
+    if let Ok(voices) = audio.voices.lock() {
+        for card in &mut rack.cards {
+            card.sidechain = voices.get(&card.id).map(|hosted| hosted.takes_key());
+        }
+    }
+    Ok(rack)
 }
 
 /// ⛔ **Put a scanned plugin into a track's chain.**
@@ -9274,6 +9724,40 @@ fn pull_states_of(
         .collect()
 }
 
+/// ⛔ **The mixer and its projection, copied** — what an export and an audio
+/// drag render from (CRAPP3: never the live ones). ⚠ The mixer's lock, then the
+/// projection's, each let go at once.
+fn mixer_snapshot(
+    audio: &tauri::State<'_, Audio>,
+) -> Result<(Mixer, wavelyne_app::mixer::Projection), String> {
+    let mixer = audio
+        .mixer
+        .lock()
+        .map(|mixer| mixer.clone())
+        .map_err(|_| "the mixer is wedged".to_owned())?;
+    let projection = audio
+        .projection
+        .lock()
+        .map(|projection| projection.clone())
+        .map_err(|_| "the projection is wedged".to_owned())?;
+    Ok((mixer, projection))
+}
+
+/// ⛔⛔ **WHICH PLUGINS AN EXPORT OR AN AUDIO DRAG STARTS, HOLDING WHAT THE
+/// SESSION'S OWN INSTANCES HOLD NOW** — TASK-368. ⚠ Each live state is asked
+/// of its plugin on that plugin's own lock (`hosting::capture_one`), and only
+/// for a device that will start — see `hosting::offline_plan`. ⚠ The scan
+/// plus the bundled plugins (`resolvable`): a fresh profile has not scanned
+/// them, and they must still start.
+fn offline_plan_now(
+    plugins: &tauri::State<'_, Plugins>,
+    copy: &wavelyne_project::Project,
+) -> hosting::OfflinePlan {
+    hosting::offline_plan(copy, &plugins.scan.resolvable(), |device| {
+        hosted_existing(plugins, device).and_then(|entry| hosting::capture_one(&entry))
+    })
+}
+
 /// What [`load_device`] needs to know about a device before it can load it.
 struct Loadable {
     /// Which format the file on **this** machine is.
@@ -9301,7 +9785,9 @@ fn locate_for_load(
 ) -> Result<Loadable, String> {
     // ⛔ **P5 — the scan, not `index()`.** `resolve` compares formats and never
     // matches one of the ~1,700 stock entries `index()` would clone in first.
-    let index = plugins.scan.scanned();
+    // ⚠ The scan plus the bundled plugins (`resolvable`): a fresh profile has
+    // not scanned them, and they must still load.
+    let index = plugins.scan.resolvable();
     with_session(project, |session| {
         let track = track_in(session.project(), track)?;
         let found = device_on(track, device)?;
@@ -9411,6 +9897,7 @@ fn export_companion(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
 ) -> Result<Option<wavelyne_app::companion::CompanionReport>, String> {
     // ⛔⛔ **WHAT SETTINGS ▸ EXPORT SAYS, WHICH NOTHING USED TO ASK.**
     //
@@ -9452,16 +9939,7 @@ fn export_companion(
     // fresh worker whose slots matched nothing in the mixer it cloned. ⚠
     // `bounce::render` now builds its own worker and its own banks, wired to its
     // own copy of the mixer — a caller cannot hand it the live ones.
-    let mixer = audio
-        .mixer
-        .lock()
-        .map(|mixer| mixer.clone())
-        .map_err(|_| "the mixer is wedged".to_owned())?;
-    let projection = audio
-        .projection
-        .lock()
-        .map(|projection| projection.clone())
-        .map_err(|_| "the projection is wedged".to_owned())?;
+    let (mixer, projection) = mixer_snapshot(&audio)?;
 
     // ⛔ **A COPY of the project, and the lock is given back before rendering.**
     // Every command a producer presses goes through `with_session`; holding it
@@ -9473,22 +9951,703 @@ fn export_companion(
     // snapshot. See `companion::folder_in`, which owns the rule.
     let folder = wavelyne_app::companion::folder_in(&chosen, &copy);
 
+    // ⛔⛔ **TASK-368 — THE EXPORT'S OWN PLUGINS, NEVER THE SESSION'S.** Every
+    // export was rendered with `NoVoices`, so every VST 3 and CLAP on the
+    // session was missing from every file. ⚠ A sandbox of its own per plugin,
+    // started from what the session's instance holds NOW (`offline_plan_now` —
+    // asked, not written anywhere), at the export's rate, and closed when
+    // `plugins_for_export` drops at the end of this command, whatever happened.
+    // An export that writes no audio starts none.
+    let mut plugins_for_export = if settings.writes.master || settings.writes.stems {
+        // ⛔⛔ **TASK-368B — AND THE PAGE SAYS SO WHILE IT DOES.** Asking each
+        // live plugin for its state and starting a sandbox per plugin can take
+        // seconds before file 1, and the export bar showed nothing for them.
+        // ⚠ Set only when there is a plugin to start, and cleared the moment
+        // they have started — before the first file's progress takes over.
+        let starting = !hosting::hosted_devices(&copy).is_empty();
+        if starting {
+            with_signals(&app, |signals| {
+                signals.export_state = wavelyne_audio::meter::export_state::STARTING_PLUGINS;
+            });
+        }
+        let plan = offline_plan_now(&plugins, &copy);
+        let voices =
+            hosting::OfflineVoices::start(plan, settings.render_rate(), hosting::spawn_offline);
+        if starting {
+            with_signals(&app, |signals| {
+                signals.export_state = wavelyne_audio::meter::export_state::NONE;
+            });
+        }
+        voices
+    } else {
+        hosting::OfflineVoices::default()
+    };
+
     // ⛔ **The bar a long export needs** — TASK-097A. ⚠ Cleared on EVERY path
     // out, refusals included: an export that failed at file nine would otherwise
     // leave a bar at 37 % for the rest of the session.
     //
-    // ⛔ **IA6 — at the rate Settings ▸ Export chose**, which `companion::export`
+    // ⛔ **IA6 — at the rate Settings ▸ Export chose**, which `export_hosted`
     // reads from `settings`; the session's own rate is not the export's.
-    let done = wavelyne_app::companion::export(
+    let done = wavelyne_app::companion::export_hosted(
         &copy,
         &mixer,
         &projection,
         &folder,
         &settings,
+        &mut plugins_for_export,
         &|progress| publish_exporting(&app, &progress),
     );
     publish_exported(&app);
     done.map(Some).map_err(|error| error.to_string())
+}
+
+// ── ⛔⛔ DRAGS OUT OF THE DAW — TASK-367 ─────────────────────────────────────
+//
+// ▶ A track, several tracks or the whole arrangement, dragged to the desktop or
+// into another program, as MIDI or as audio with the mix kept. What is dragged
+// is `wavelyne_app::dragout`'s; how it leaves the window is Freally MIDI
+// Master's `freally-drag`: the native drag source on each platform, the
+// prepare/status/start/cancel slot, the spool and the never-delete-audio rule.
+//
+// ⛔ **Two calls, and the split is the design.** `drag_prepare` renders on a
+// thread of `freally-drag`'s and returns at once; the page polls
+// `drag_status`; `drag_start` enters the OS drag loop once the files exist.
+// ⚠ `drag_start` is the one SYNCHRONOUS command here on purpose: a
+// synchronous command runs on the main thread, which is the thread the drag
+// has to start on — `DoDragDrop`'s modal loop on Windows, AppKit's main thread
+// on macOS, GTK's on Linux. Its loop pumps the window's messages while it
+// runs, so the window keeps drawing; the page's `invoke` simply stays
+// outstanding until the drop lands.
+
+/// ⛔ **Whose temp folder a drag spools into**: `<temp>/Freally Wavelyne/drag`.
+const DRAG_PRODUCT: &str = "Freally Wavelyne";
+
+/// ⛔ **The one drag slot.** `freally-drag` holds a slot per plugin *instance*
+/// because a DAW loads a plugin twenty times in one process; Wavelyne is one
+/// application per process (`tauri-plugin-single-instance`), and one pointer
+/// can only be dragging one thing.
+static DRAGS: std::sync::LazyLock<freally_drag::Drags> =
+    std::sync::LazyLock::new(|| freally_drag::Drags::new(DRAG_PRODUCT));
+
+/// ⚠ **Not a plugin's standalone.** `freally-drag` refuses a "standalone" on a
+/// platform where the process pumps its own queue from inside somebody's
+/// window procedure (MIDI Master's baseview standalone did). Wavelyne's queue
+/// is tao's event loop, which takes a message dispatched back into it while a
+/// command runs.
+const DRAG_FROM_A_STANDALONE: bool = false;
+
+/// ⛔ **Whether this build can start an OS file drag at all** — asked by the
+/// page before it draws a single handle. A handle that looks draggable and
+/// drops nothing is worse than no handle.
+#[tauri::command]
+fn drag_supported() -> bool {
+    drag_allowed_on(std::env::consts::OS) && freally_drag::supported_in(DRAG_FROM_A_STANDALONE)
+}
+
+/// ⛔ **What a drag out says on a system it is not offered on** — the
+/// producer's sentence, with the door that does the same job.
+const NO_DRAG_HERE: &str = "Dragging out isn't available on Linux yet — use Export instead";
+
+/// ⛔⛔ **WHETHER THIS PRODUCT OFFERS A DRAG OUT ON `os`** —
+/// `std::env::consts::OS`'s word for it (A1-10, review of 2026-10-30).
+///
+/// ⛔ **Not on Linux, yet.** `freally-drag` at `shared-v25` says Linux is
+/// supported, and spools a drag's files into the shared `/tmp`, where every
+/// user on the machine can read a producer's stems and parts — and plant a
+/// folder of their own where the spool will look. ▶ MIDI Master's roadmap
+/// (its item 12, written 2026-10-30) tells that session *"Until then
+/// Wavelyne refuses drag-out on Linux"*; this is the refusal. ⚠ Asked by
+/// [`drag_supported`], so the page draws no handle, and again at the top of
+/// [`drag_prepare`], so a page that asks anyway is told why.
+fn drag_allowed_on(os: &str) -> bool {
+    os != "linux"
+}
+
+/// ⛔⛔ **Render what is being picked up, into the spool, on a thread of its
+/// own** — and answer at once. `tracks` empty with `whole` is the arrangement.
+///
+/// ⚠ `async`, because the copy of the project, the mixer and the plugins'
+/// states is taken here — off the main thread, which is the one the producer
+/// is holding the mouse button down on.
+///
+/// ⛔⛔ **An audio drag renders with the producer's plugins** (TASK-368): an
+/// instance of each of its own, started on the drag's thread from the state
+/// the session's instance holds now, exactly as the companion export starts
+/// them — never the session's, which belong to the live audio thread.
+#[tauri::command(async)]
+fn drag_prepare(
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
+    tracks: Vec<String>,
+    whole: bool,
+    format: String,
+) -> Result<(), String> {
+    use wavelyne_app::dragout::{self, Subject};
+
+    if !drag_allowed_on(std::env::consts::OS) {
+        return Err(NO_DRAG_HERE.to_owned());
+    }
+    let subject = if whole {
+        Subject::Arrangement
+    } else {
+        Subject::Tracks(
+            tracks
+                .iter()
+                .map(|track| parse_track(track))
+                .collect::<Result<_, _>>()?,
+        )
+    };
+    let copy = with_session(&project, |session| session.project().clone())?;
+    match format.as_str() {
+        "midi" => DRAGS.prepare(DRAG_FROM_A_STANDALONE, move |_| {
+            dragout::midi(&copy, &subject)
+                .map(spooled)
+                .map_err(|error| error.to_string())
+        }),
+        "audio" => {
+            let settings = wavelyne_app::prefs::export_settings_in(
+                store::read_document(store::PREFERENCES_FILE).as_deref(),
+            );
+            // ⚠ What the companion export renders from, taken the same way.
+            let (mixer, projection) = mixer_snapshot(&audio)?;
+            // ⛔ B-4: only the plugins the drag's renders read — see
+            // `drag_plan`. ⚠ A subject `dragout::audio` will refuse starts
+            // none, and the render says why.
+            let reading = dragout::tracks_to_start(
+                dragout::Session {
+                    project: &copy,
+                    mixer: &mixer,
+                    projection: &projection,
+                },
+                &subject,
+            )
+            .unwrap_or_default();
+            let plan = drag_plan(&copy, &plugins.scan.resolvable(), &reading, |device| {
+                hosted_existing(&plugins, device).and_then(|entry| hosting::capture_one(&entry))
+            });
+            let drag = AudioDrag {
+                project: copy,
+                mixer,
+                projection,
+                subject,
+                settings,
+                plan,
+            };
+            DRAGS.prepare(DRAG_FROM_A_STANDALONE, move |progress| {
+                drag_audio(drag, hosting::spawn_offline, progress)
+            })
+        }
+        _ => Err("a drag is MIDI or audio".to_owned()),
+    }
+}
+
+/// ⛔ **What an audio drag renders from** — the copies `drag_prepare` took.
+struct AudioDrag {
+    project: wavelyne_project::Project,
+    mixer: wavelyne_audio::mixer::Mixer,
+    projection: wavelyne_app::mixer::Projection,
+    subject: wavelyne_app::dragout::Subject,
+    settings: wavelyne_app::exporting::ExportSettings,
+    plan: hosting::OfflinePlan,
+}
+
+/// ⛔⛔ **THE PLUGINS AN AUDIO DRAG STARTS: THE ONES ITS RENDERS READ, AND NO
+/// OTHERS** — B-4, review of 2026-10-30.
+///
+/// ▶ It was the companion export's plan, every switched-on plugin in the
+/// project: a round trip to each live instance for its state, then a sandbox
+/// of each, for a drag of one track — devices in a switched-off group too.
+/// ⛔ `reading` is `dragout::tracks_to_start`, the read set the drag's renders
+/// play from; a device on any other track is neither asked for its state nor
+/// started, and renders as what it is in those renders — not heard.
+fn drag_plan(
+    project: &wavelyne_project::Project,
+    index: &wavelyne_host::scan::PluginIndex,
+    reading: &std::collections::BTreeSet<wavelyne_project::TrackId>,
+    live: impl Fn(wavelyne_project::id::DeviceId) -> Option<Vec<u8>> + Sync,
+) -> hosting::OfflinePlan {
+    let wanted: std::collections::HashSet<wavelyne_project::id::DeviceId> = project
+        .tracks()
+        .into_iter()
+        .filter(|track| reading.contains(&track.id))
+        .flat_map(|track| track.chain.devices.iter().map(|device| device.id))
+        .collect();
+    let mut plan = hosting::offline_plan(project, index, |device| {
+        wanted.contains(&device).then(|| live(device)).flatten()
+    });
+    plan.start.retain(|plugin| wanted.contains(&plugin.device));
+    plan.absent.retain(|(device, _)| wanted.contains(device));
+    plan
+}
+
+/// ⛔⛔ **AN AUDIO DRAG'S RENDERS, ON `freally-drag`'s THREAD** — its plugins
+/// started through `spawn` (`hosting::spawn_offline` in the product; a
+/// stand-in in the gates).
+///
+/// ⛔ **Asked whether the drag is still wanted BEFORE a single plugin starts**
+/// — B-4. ▶ Each start is a sandbox process and a plugin loaded into it, and
+/// they were all started before the first question: a press let go of before
+/// the render began still paid for every one.
+fn drag_audio(
+    drag: AudioDrag,
+    spawn: impl Fn(
+            &hosting::OfflinePlugin,
+        ) -> Result<wavelyne_host::sandbox::Sandbox, wavelyne_host::device::DeviceError>
+        + Sync,
+    progress: &freally_drag::Progress,
+) -> Result<freally_drag::Rendered, String> {
+    use wavelyne_app::dragout;
+    if !progress.wanted() {
+        return Err(dragout::DragError::Cancelled.to_string());
+    }
+    let rate = dragout::Delivery::of(&drag.settings).sample_rate;
+    let mut voices = hosting::OfflineVoices::start(drag.plan, rate, spawn);
+    // ⚠ Each file is encoded in memory (`dragout::Delivery`), so the spool is
+    // the only place a drag writes.
+    dragout::audio(
+        dragout::Session {
+            project: &drag.project,
+            mixer: &drag.mixer,
+            projection: &drag.projection,
+        },
+        &drag.subject,
+        &drag.settings,
+        &mut voices,
+        &|done, total| progress.step(done, total),
+    )
+    .map(spooled)
+    .map_err(|error| error.to_string())
+}
+
+/// How the drag is going — `freally_drag::Status`, which the page polls.
+#[tauri::command]
+fn drag_status() -> freally_drag::Status {
+    DRAGS.status()
+}
+
+/// The picture under the cursor, as the page drew it.
+#[derive(serde::Deserialize)]
+struct DragPreview {
+    width: u32,
+    height: u32,
+    /// Straight RGBA, top row first, base64.
+    rgba: String,
+}
+
+/// ⛔⛔ **Hand the spooled files to the operating system and block until the
+/// producer lets go.** Synchronous — see the section's note: the drag starts on
+/// the main thread or not at all.
+///
+/// ⚠ **A picture that will not decode loses the picture, never the drag**: a
+/// producer would rather move a file under a plain cursor than not at all.
+#[tauri::command]
+fn drag_start(
+    preview: Option<DragPreview>,
+    told: Option<freally_drag::Told>,
+) -> Result<freally_drag::Dropped, String> {
+    let preview = preview.and_then(|drawn| {
+        match freally_drag::from_base64(&drawn.rgba)
+            .and_then(|rgba| freally_drag::Preview::new(drawn.width, drawn.height, rgba))
+        {
+            Ok(picture) => Some(picture),
+            Err(error) => {
+                eprintln!("[drag] no drag image: {error}");
+                None
+            }
+        }
+    });
+    DRAGS.start(preview, told)
+}
+
+/// ⚠ The press never became a drag: forget what it prepared, and its spool.
+#[tauri::command]
+fn drag_cancel() {
+    DRAGS.cancel();
+}
+
+/// ⚠ What `wavelyne_app::dragout` rendered, as `freally-drag` spools it: the
+/// plain set, and the Ctrl set beside it.
+fn spooled(files: wavelyne_app::dragout::Files) -> freally_drag::Rendered {
+    freally_drag::Rendered {
+        files: files.files,
+        alternative: files.alternative,
+    }
+}
+
+#[cfg(test)]
+mod drag_spool {
+    //! ⛔⛔ **THE DRAG'S SPOOL, END TO END** — TASK-367.
+    //!
+    //! ▶ What `drag_prepare` hands `freally-drag` — `dragout`'s files through
+    //! [`super::spooled`] — rendered on `freally-drag`'s own thread and written
+    //! into its own spool folder, then read back off the disk from the paths
+    //! `drag_start` would hand the operating system. ⚠ A slot of its own under
+    //! its own product name, so nothing here touches the application's spool.
+    //! ⛔ The physical drop into Explorer or another program is not this — it
+    //! is a `Live-To-Do.md` row.
+
+    use std::time::{Duration, Instant};
+
+    use wavelyne_app::dragout::{self, Subject};
+    use wavelyne_project::source::{MidiSource, Note};
+    use wavelyne_project::track::{Track, TrackKind};
+    use wavelyne_project::{ops, AuthorId, NoteId};
+
+    /// A project of one MIDI part: four quarter notes at C3 in bar 1.
+    fn one_part() -> (wavelyne_project::Project, wavelyne_project::TrackId) {
+        let mut project = wavelyne_project::Project::new(AuthorId::nil(), "Spooled", 0);
+        let ppq = u64::from(project.ppq());
+        let track = Track::new(TrackKind::Midi, "Bass");
+        let id = track.id;
+        let mut source = MidiSource::empty("Bass", ppq * 4);
+        for beat in 0..4 {
+            let note = Note {
+                id: NoteId::new(),
+                start_tick: beat * ppq,
+                length_ticks: ppq / 2,
+                pitch: 48,
+                velocity: 100,
+                release_velocity: 64,
+                chance: 100,
+                velocity_deviation: 0,
+                channel: 0,
+                author: AuthorId::nil(),
+            };
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        for (at, gesture) in [
+            ops::add_track(track),
+            ops::add_midi_source(source),
+            ops::place_pattern(id, source_id, 0, ppq * 4, "Verse"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            match project.commit(gesture, i64::try_from(at).unwrap_or(0)) {
+                Ok(Some(_)) => {}
+                other => panic!("the project refused a fixture gesture: {other:?}"),
+            }
+        }
+        (project, id)
+    }
+
+    /// Poll the slot as the page does, until the render has landed.
+    fn ready(drags: &freally_drag::Drags) -> freally_drag::Prepared {
+        let until = Instant::now() + Duration::from_secs(20);
+        loop {
+            match drags.status() {
+                freally_drag::Status::Ready => break,
+                freally_drag::Status::Failed { reason } => panic!("the drag refused: {reason}"),
+                _ if Instant::now() > until => panic!("the drag never became ready"),
+                _ => std::thread::sleep(Duration::from_millis(10)),
+            }
+        }
+        match drags.prepared() {
+            Some(prepared) => prepared,
+            None => panic!("ready, and nothing prepared"),
+        }
+    }
+
+    #[test]
+    fn a_midi_drag_lands_in_the_spool_as_a_file_wavelyne_reads_back() {
+        let (project, id) = one_part();
+        let drags = freally_drag::Drags::new("Freally Wavelyne Spool Test");
+        let subject = Subject::Tracks(vec![id]);
+        let started = drags.prepare(super::DRAG_FROM_A_STANDALONE, move |_| {
+            dragout::midi(&project, &subject)
+                .map(super::spooled)
+                .map_err(|error| error.to_string())
+        });
+        assert_eq!(started, Ok(()), "a drag source is there to prepare for");
+
+        let prepared = ready(&drags);
+        assert_eq!(prepared.paths.len(), 1, "one part, one file");
+        assert!(prepared.alternative.is_empty(), "one part has no Ctrl set");
+        let path = &prepared.paths[0];
+        assert!(
+            path.is_absolute(),
+            "a drop target is handed an absolute path"
+        );
+        assert_eq!(
+            path.file_name().and_then(|name| name.to_str()),
+            Some("Bass.mid")
+        );
+        let bytes = match std::fs::read(path) {
+            Ok(bytes) => bytes,
+            Err(error) => panic!("the spooled file is not on the disk: {error}"),
+        };
+        let read = match wavelyne_explorer::smf::read(&bytes) {
+            Ok(read) => read,
+            Err(error) => panic!("the spooled file is not MIDI Wavelyne reads: {error:?}"),
+        };
+        assert_eq!(read.notes.len(), 4, "every note of the part");
+        assert!(read.notes.iter().all(|note| note.key == 48));
+
+        // ⚠ A press that never became a drag takes its spool folder back.
+        drags.cancel();
+        let Some(dir) = prepared.dir else {
+            panic!("a rendered drag is spooled into a folder of its own");
+        };
+        assert!(!dir.exists(), "the abandoned drag's folder is gone");
+    }
+
+    #[test]
+    fn an_audio_drag_lands_in_the_spool_as_a_wav() {
+        let (project, id) = one_part();
+        let mut mixer = wavelyne_audio::mixer::Mixer::new();
+        let mut projection = wavelyne_app::mixer::Projection::new();
+        projection.apply(&project, &mut mixer);
+        let drags = freally_drag::Drags::new("Freally Wavelyne Spool Test Audio");
+        let started = drags.prepare(super::DRAG_FROM_A_STANDALONE, move |progress| {
+            dragout::audio(
+                dragout::Session {
+                    project: &project,
+                    mixer: &mixer,
+                    projection: &projection,
+                },
+                &Subject::Tracks(vec![id]),
+                &wavelyne_app::exporting::ExportSettings::default(),
+                &mut wavelyne_audio::mixer::NoVoices,
+                &|done, total| progress.step(done, total),
+            )
+            .map(super::spooled)
+            .map_err(|error| error.to_string())
+        });
+        assert_eq!(started, Ok(()));
+
+        let prepared = ready(&drags);
+        assert_eq!(prepared.paths.len(), 1);
+        let path = &prepared.paths[0];
+        assert_eq!(
+            path.file_name().and_then(|name| name.to_str()),
+            Some("Bass.wav")
+        );
+        let bytes = match std::fs::read(path) {
+            Ok(bytes) => bytes,
+            Err(error) => panic!("the spooled file is not on the disk: {error}"),
+        };
+        assert_eq!(&bytes[..4], b"RIFF");
+        assert_eq!(&bytes[8..12], b"WAVE");
+        drags.cancel();
+    }
+
+    // ── Closeout 369.2 ────────────────────────────────────────────────────
+
+    /// ⛔⛔ **A1-10 — NO DRAG OUT ON LINUX UNTIL ITS SPOOL IS THE PRODUCER'S
+    /// OWN.** `freally-drag` at `shared-v25` spools into the shared `/tmp`.
+    #[test]
+    fn a_drag_out_is_refused_on_linux_and_offered_elsewhere() {
+        assert!(
+            !super::drag_allowed_on("linux"),
+            "⛔ a drag out is offered on Linux, into a spool every user can read"
+        );
+        assert!(super::drag_allowed_on("windows"));
+        assert!(super::drag_allowed_on("macos"));
+    }
+
+    /// The mixer and projection a session would hold for `project`.
+    fn rack(
+        project: &wavelyne_project::Project,
+    ) -> (
+        wavelyne_audio::mixer::Mixer,
+        wavelyne_app::mixer::Projection,
+    ) {
+        let mut mixer = wavelyne_audio::mixer::Mixer::new();
+        let mut projection = wavelyne_app::mixer::Projection::new();
+        projection.apply(project, &mut mixer);
+        (mixer, projection)
+    }
+
+    /// One of an export's plugins, as a plan names it.
+    fn nova(device: wavelyne_project::id::DeviceId) -> super::hosting::OfflinePlugin {
+        super::hosting::OfflinePlugin {
+            device,
+            name: "Nova".to_owned(),
+            format: wavelyne_host::device::PluginFormat::Vst3,
+            path: "C:/Plugins/Nova.vst3".to_owned(),
+            uid: "com.example.nova".to_owned(),
+            state: Vec::new(),
+        }
+    }
+
+    /// A spawner that counts what it was asked to start, and starts nothing.
+    fn counting(
+        started: &std::sync::Mutex<Vec<wavelyne_project::id::DeviceId>>,
+    ) -> impl Fn(
+        &super::hosting::OfflinePlugin,
+    ) -> Result<wavelyne_host::sandbox::Sandbox, wavelyne_host::device::DeviceError>
+           + Sync
+           + '_ {
+        move |plugin| {
+            if let Ok(mut started) = started.lock() {
+                started.push(plugin.device);
+            }
+            Err(wavelyne_host::device::DeviceError::NotFound(
+                plugin.name.clone(),
+            ))
+        }
+    }
+
+    /// ⛔⛔ **B-4 — A DRAG LET GO OF BEFORE IT RENDERS STARTS NO PLUGIN.** It
+    /// started every plugin of the plan before asking whether the drag was
+    /// still wanted.
+    #[test]
+    fn a_drag_let_go_of_before_it_renders_starts_no_plugin() {
+        let (project, id) = one_part();
+        let (mixer, projection) = rack(&project);
+        let drag = super::AudioDrag {
+            project,
+            mixer,
+            projection,
+            subject: Subject::Tracks(vec![id]),
+            settings: wavelyne_app::exporting::ExportSettings::default(),
+            plan: super::hosting::OfflinePlan {
+                start: vec![nova(wavelyne_project::id::DeviceId::new())],
+                absent: Vec::new(),
+            },
+        };
+        let started = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let drags = freally_drag::Drags::new("Freally Wavelyne Spool Test Let Go");
+        let (go, gate) = std::sync::mpsc::channel::<()>();
+        let (finished, done) = std::sync::mpsc::channel::<()>();
+        let counted = std::sync::Arc::clone(&started);
+        let prepared = drags.prepare(super::DRAG_FROM_A_STANDALONE, move |progress| {
+            // ⚠ Held until the press has been let go of.
+            let _ = gate.recv();
+            let rendered = super::drag_audio(drag, counting(&counted), progress);
+            let _ = finished.send(());
+            rendered
+        });
+        assert_eq!(prepared, Ok(()));
+        drags.cancel();
+        let _ = go.send(());
+        assert!(
+            done.recv_timeout(Duration::from_secs(20)).is_ok(),
+            "the let-go render never ended"
+        );
+        let started = started
+            .lock()
+            .map(|started| started.len())
+            .unwrap_or(usize::MAX);
+        assert_eq!(started, 0, "⛔ a drag let go of started {started} plugins");
+    }
+
+    /// ⛔⛔ **B-4 — A ONE-TRACK DRAG STARTS ONLY THE PLUGINS ON ITS OWN PATH.**
+    /// It started every switched-on plugin in the project.
+    #[test]
+    fn a_one_track_drag_starts_only_the_plugins_on_its_own_path() {
+        use wavelyne_project::track::{Device, DeviceKind, Domain, PluginIdentity};
+        let identity = PluginIdentity {
+            uid: "com.example.nova".to_owned(),
+            name: "Nova".to_owned(),
+            vendor: "Example".to_owned(),
+            version: "1".to_owned(),
+        };
+        let mut project = wavelyne_project::Project::new(AuthorId::nil(), "Two", 0);
+        let ppq = u64::from(project.ppq());
+        let mut parts = Vec::new();
+        for (at, name) in ["Bass", "Keys"].into_iter().enumerate() {
+            let device = Device {
+                id: wavelyne_project::id::DeviceId::new(),
+                kind: DeviceKind::Vst3 {
+                    identity: identity.clone(),
+                },
+                domain: Domain::Instrument,
+                enabled: true,
+                state: Vec::new(),
+                params: Vec::new(),
+                samples: Vec::new(),
+                group: None,
+                preset_name: None,
+                latency_samples: 0,
+            };
+            let mut track = Track::new(TrackKind::Midi, name);
+            let (id, device_id) = (track.id, device.id);
+            track.chain.devices.push(device);
+            let mut source = MidiSource::empty(name, ppq * 4);
+            let note = Note {
+                id: NoteId::new(),
+                start_tick: 0,
+                length_ticks: ppq,
+                pitch: 48,
+                velocity: 100,
+                release_velocity: 64,
+                chance: 100,
+                velocity_deviation: 0,
+                channel: 0,
+                author: AuthorId::nil(),
+            };
+            source.notes.insert(note.id, note);
+            let source_id = source.id;
+            for gesture in [
+                ops::add_track(track),
+                ops::add_midi_source(source),
+                ops::place_pattern(id, source_id, 0, ppq * 4, name),
+            ] {
+                match project.commit(gesture, i64::try_from(at).unwrap_or(0)) {
+                    Ok(Some(_)) => {}
+                    other => panic!("the project refused a fixture gesture: {other:?}"),
+                }
+            }
+            parts.push((id, device_id));
+        }
+        let index = wavelyne_host::scan::PluginIndex {
+            plugins: vec![wavelyne_host::scan::ScannedPlugin {
+                descriptor: wavelyne_host::device::DeviceDescriptor {
+                    identity,
+                    format: wavelyne_host::device::PluginFormat::Vst3,
+                    path: "C:/Plugins/Nova.vst3".to_owned(),
+                    domain: Domain::Instrument,
+                    has_editor: false,
+                    what_it_is: String::new(),
+                },
+                key: wavelyne_host::scan::CacheKey {
+                    path: "C:/Plugins/Nova.vst3".to_owned(),
+                    modified: 0,
+                    size: 0,
+                },
+            }],
+            blocked: Vec::new(),
+        };
+        let (mixer, projection) = rack(&project);
+        let subject = Subject::Tracks(vec![parts[0].0]);
+        let reading = match dragout::tracks_to_start(
+            dragout::Session {
+                project: &project,
+                mixer: &mixer,
+                projection: &projection,
+            },
+            &subject,
+        ) {
+            Ok(reading) => reading,
+            Err(error) => panic!("the drag refused: {error}"),
+        };
+        let plan = super::drag_plan(&project, &index, &reading, |_| None);
+        let drag = super::AudioDrag {
+            project,
+            mixer,
+            projection,
+            subject,
+            settings: wavelyne_app::exporting::ExportSettings::default(),
+            plan,
+        };
+        let started = std::sync::Mutex::new(Vec::new());
+        let _ = super::drag_audio(
+            drag,
+            counting(&started),
+            &freally_drag::Progress::detached(),
+        );
+        let started = started.into_inner().unwrap_or_default();
+        assert_eq!(
+            started,
+            vec![parts[0].1],
+            "⛔ a drag of the Bass started the plugins of {} tracks",
+            started.len()
+        );
+    }
 }
 
 /// ⛔ **Asks for a FOLDER, through the operating system's own picker.**
@@ -10749,6 +11908,13 @@ fn main() {
             clip_to_midi,
             clip_to_audio,
             clips_to_audio,
+            // ⛔ Handscore's intake: a file's parts as MIDI tracks — TASK-362.
+            intake_browsed,
+            intake_pick,
+            // ⛔ …and the file behind an audio clip, from the clip's menu.
+            intake_clip,
+            intake_poll,
+            intake_cancel,
             room_code_make,
             room_code_read,
             relay_make,
@@ -10858,6 +12024,7 @@ fn main() {
             audio_set_device,
             mixer_set_input,
             mixer_set_notes_from,
+            mixer_set_key_from,
             arrangement_state,
             arrangement_clips,
             arrangement_edit,
@@ -10883,6 +12050,7 @@ fn main() {
             arrangement_import,
             drop_candidates,
             drop_dismiss,
+            drop_landed,
             device_group,
             device_ungroup,
             device_group_enabled,
@@ -10928,6 +12096,13 @@ fn main() {
             loudness_state,
             // ⛔ The companion export — stems and MIDI any DAW opens, TASK-125.
             export_companion,
+            // ⛔ Drags out of the DAW — a track, several or the arrangement, as
+            // MIDI or audio, through `freally-drag` (TASK-367).
+            drag_supported,
+            drag_prepare,
+            drag_status,
+            drag_start,
+            drag_cancel,
             // ⛔ The Discord session card — TASK-121.
             session_card_facts,
             timelapse_plan,
@@ -10939,6 +12114,8 @@ fn main() {
             update_endpoint,
             update_check,
             update_install,
+            // ⛔ Freally Handscore's bridge: every one of its commands, forwarded — TASK-351.
+            score::score,
         ])
         .setup(|app| {
             // ⛔⛔ **THE ONE SETUP.** See the note above `.manage(Plugins::..)`:

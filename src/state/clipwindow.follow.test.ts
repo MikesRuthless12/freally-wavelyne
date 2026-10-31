@@ -370,8 +370,9 @@ describe('⛔⛔ a project from the room is a whole other project', () => {
 
 describe('what it must not cost', () => {
   it('⛔ an answer absorbed on its own — a fader move — fetches no clip window', async () => {
-    // ▶ Fader moves move the serial too. The clip window is the command's to
-    // fetch, never `absorb`'s, or every fader move is a clip read.
+    // ▶ Fader moves move the serial too. ⚠ Since TASK-368A `absorb` fetches the
+    // window when an answer's clip REVISION moves, and a fader moves none — see
+    // `cliprevision.test.ts`; an answer naming no revision fetches nothing here.
     absorb(seam(5));
     await settle();
 

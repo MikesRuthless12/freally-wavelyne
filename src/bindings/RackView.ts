@@ -44,4 +44,14 @@ groups: Array<DeviceGroup>,
  * new target several times a second, and a round trip per gap crossed is a
  * gesture that lags behind the pointer.
  */
-drops: Array<DomainDrops>, };
+drops: Array<DomainDrops>, 
+/**
+ * ⛔⛔ **Whose audio this track's plugins hear on their side chain** —
+ * TASK-361H, the track's `InputRouting::key_from`, for the card's
+ * *Sidechain from*. ⚠ Absent when nothing keys the track — ⛔ and when
+ * the key it names is not wired: one to a track that is gone, or one the
+ * projection dropped for closing a loop (A2-3's follow-up; see
+ * `mixer::wired_key`). A card that named it would promise a key the
+ * plugin never hears.
+ */
+keyFrom?: TrackId, };

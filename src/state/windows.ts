@@ -103,10 +103,14 @@ export function connectWindows(region: DetachableId | undefined): () => void {
     // 2026-10-28. ▶ The answer carries the tracks and not the clips, so a
     // command that answered within a frame left its own window equal here and
     // drawing the clips from before it. ⚠ That window's half is not this
-    // check's: every door that changes the project lands through
-    // `arrangement.ts`'s `projectChanged`, which fetches them itself. ⚠ A per-answer counter was the first
-    // shape and it is a feedback loop: the re-read bumped the counter that
-    // caused it, and every window chased every other at frame rate.
+    // check's: every answer carries a clip revision (TASK-368A), and `absorb`
+    // fetches the window when it moves — so neither this check nor any door
+    // has to remember the clips, and a fader dragged in another window, which
+    // moves the serial and not the revision, reads none here.
+    //
+    // ⚠ A per-answer counter was the first shape and it is a feedback loop:
+    // the re-read bumped the counter that caused it, and every window chased
+    // every other at frame rate.
     //
     // ⚠ **One re-read per counter value, not one per frame.** Rust publishes
     // the counter when the change lands, BEFORE it builds the reply — so every snapshot between
@@ -119,7 +123,8 @@ export function connectWindows(region: DetachableId | undefined): () => void {
       refreshingFor = target;
       // ⚠ `refreshArrangement` alone reads the whole seam: `arrangement_state`
       // and `mixer_state` are the same `seam_state` in Rust, so a
-      // `refreshMixer` beside it was a second copy of the same answer.
+      // `refreshMixer` beside it was a second copy of the same answer. ⚠ It
+      // reads the clips only when their revision moved — see its note.
       void Promise.allSettled([
         refreshArrangement(),
         // ⛔ **And the device rack** — Phase 6. It is not part of `SeamState`: a

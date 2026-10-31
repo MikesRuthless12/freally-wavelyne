@@ -514,7 +514,11 @@
   --hard-toggle-size: var(--strip-key-size);
 }
 
-.wavelyne-strip-input {
+/* ⚠ And a rack card's *Sidechain from* (`.wavelyne-device-sidechain`) — the
+ * same picker as the strip's *Notes from* (`mixer/TrackSourcePicker.tsx`), so it
+ * wears the same look rather than none (M2's `/simplify`, 2026-10-30). */
+.wavelyne-strip-input,
+.wavelyne-device-sidechain {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -528,7 +532,8 @@
   color: var(--color-text-2);
 }
 
-.wavelyne-strip-input select {
+.wavelyne-strip-input select,
+.wavelyne-device-sidechain select {
   min-height: var(--hit-target-min);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);

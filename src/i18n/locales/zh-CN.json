@@ -11,6 +11,11 @@
     "canvas": "时间线",
     "colourNumber": "颜色 {{number}}",
     "colours": "轨道颜色",
+    "drop": {
+      "defaultSound": "使用默认音色（Wavelyne 没有该预设）：{{parts}}",
+      "landed": "已放入 — 音轨：{{tracks}}，段落：{{sections}}",
+      "signatureSound": "使用乐器自身的出厂音色，而非 MIDI Master 的精确预设：{{parts}}"
+    },
     "fit": "适应整首歌",
     "follow": "跟随播放头",
     "hasGenerator": "此轨道上有一个乐器。",
@@ -674,7 +679,28 @@
     "switchOn": "开启",
     "ungroup": "取消分组",
     "addToGroup": "添加已勾选",
-    "addToGroupHint": "将已勾选的设备添加到此组"
+    "addToGroupHint": "将已勾选的设备添加到此组",
+    "sidechainFrom": "侧链来源",
+    "sidechainFromFor": "{{name}} 的侧链来源",
+    "sidechainNone": "无",
+    "sidechainWhy": "把另一条轨道的声音送到这个插件的侧链输入，取自那条轨道的设备之后、推子之前，所以静音的轨道仍会触发它。这条轨道上所有带侧链输入的插件都会听到它。"
+  },
+  "dragout": {
+    "format": "拖出格式",
+    "formatHint": "选择拖出时携带的内容：MIDI，或保留混音的音频",
+    "handle": "将 {{track}} 作为文件拖出",
+    "hint": "拖到桌面或其他程序。点击可选择一起拖出的轨道。",
+    "preparing": "正在准备…",
+    "preparingPercent": "正在准备… {{percent}}%",
+    "previewTracks": "轨道：{{tracks}}",
+    "previewWhole": "整个编曲",
+    "stalled": "进度停滞了",
+    "tellAudioPlain": "每条轨道一个音频文件（{{files}}）",
+    "tellAudioStacked": "一个混音后的音频文件",
+    "tellMidiPlain": "每个声部一个 MIDI 文件（{{files}}）",
+    "tellMidiStacked": "包含所有声部的一个 MIDI 文件",
+    "whole": "将整个编曲作为文件拖出",
+    "wholeHint": "将所有轨道拖到桌面或其他程序。按住 Ctrl（Mac 上为 ⌘）可得到一个文件。"
   },
   "editor": {
     "acrossClips_other": "应用于 {{count}} 个片段",
@@ -887,6 +913,7 @@
     "notBuilt": "此版本未包含",
     "overall": "整个导出的进度",
     "sampleRate": "采样率",
+    "startingPlugins": "正在启动导出所需的插件…",
     "stemPattern": "分轨命名",
     "stemPatternHint": "{{project}} 与 {{track}} 会被替换。",
     "tail": "尾音",
@@ -919,6 +946,44 @@
     "title": "文件夹",
     "unavailable": "不可用",
     "up": "向上"
+  },
+  "gradePanel": {
+    "bars": "第 {{from}}–{{to}} 小节",
+    "before": "第一个标记所在的第 {{bar}} 小节之前的小节不属于任何段落，不参与评分。",
+    "close": "关闭爆款准备度",
+    "drop": {
+      "bringIn": "加入：{{parts}}。",
+      "named": "Drop 是从第 {{bar}} 小节开始的“{{name}}”。",
+      "none": "没有哪段副歌的能量高于它前面的段落。副歌前更安静的铺垫，才是放 drop 的地方。",
+      "ready": "鼓和贝斯都在，旋律退出：它听起来就是一个 drop。",
+      "suggested": "drop 可以放在从第 {{bar}} 小节开始的“{{name}}”：这里的能量比前一段升得最多，从 {{from}} 到 {{to}}。",
+      "takeOut": "去掉：{{parts}}。"
+    },
+    "dropOut": {
+      "none": "没有副歌跟在另一段之后，所以没有放 drop-out 的地方。",
+      "present": "在“{{name}}”之前：第 {{bar}} 小节的最后一拍已经是静音。",
+      "suggested": "在“{{name}}”之前：在第 {{bar}} 小节末尾留一拍静音，能让它进得更有力。"
+    },
+    "drops": "Drop 与 drop-out",
+    "energy": "能量 {{energy}}/5",
+    "menu": "爆款准备度",
+    "noWords": "还没有歌词表，所以歌词检查不计入。",
+    "ownKind": "自成一类，与桥段一起计算",
+    "readFrom": "读取自",
+    "reading": "正在读取编曲…",
+    "sections": "段落",
+    "sitsOut": {
+      "no": "没有哪个声部在它演奏的两段之间休止一段。让一个声部休息，能给下一段留出空间。",
+      "yes": "有一个声部在它演奏的两段之间休止一段。"
+    },
+    "unavailable": "无法从编曲中读取爆款准备度。",
+    "ungraded": {
+      "longSection": "“{{name}}”超过 128 小节。请在下一段开始的位置添加标记。",
+      "noNotes": "还没有任何 MIDI 轨道包含音符。评分读取 MIDI 轨道：前四条作为和弦、旋律、副旋律和贝斯，鼓组作为鼓。",
+      "noSections": "还没有段落。在每段开始的位置添加标记，并命名为前奏、主歌、预副歌、副歌、桥段或尾奏：每段延续到下一个标记。",
+      "tooBig": "这个编曲超出了评分能读取的范围：最多 64 段、1,024 小节、每个声部 4,096 个音符。"
+    },
+    "words": "来自 {{track}} 歌词表的歌词。"
   },
   "hints": {
     "addTrack": "在混音台中添加一条音轨。",
@@ -1703,5 +1768,95 @@
     "activity": "音符活动",
     "nothingArmed": "没有待命的音轨，键盘无处可弹。将一条音轨设为待命即可听到。",
     "unsaved": "此选择无法保存，只在 Wavelyne 关闭前有效。"
+  },
+  "intake": {
+    "action": "按声部导入",
+    "decoding": "正在解码 {{name}}…",
+    "drumsLeftOut": "鼓已略去。",
+    "hearing": "正在 {{name}} 中寻找声部…",
+    "matches": "与 {{song}} 相符：{{parts}}。",
+    "matchesKnown": "与一段知名旋律相符：{{parts}}。",
+    "menu": "文件操作",
+    "notHeard": "未听出：{{parts}}。",
+    "pick": "按声部导入…",
+    "pickHint": "选择一个音频或 MIDI 文件，把它的旋律、和弦和低音从播放头处作为 MIDI 轨道带进来",
+    "reading": "正在读取 {{name}}…",
+    "refused": {
+      "codec": "这个 {{format}} 文件使用了 Wavelyne 无法解码的编解码器。",
+      "noFormat": "Wavelyne 无法按声部导入该文件 — 请用 WAV、AIFF、FLAC、MP3、M4A、OGG 或 MIDI。",
+      "nothingHeard": "该文件中没有任何内容能听作音符。",
+      "replaced": "读取该文件时项目已被替换，因此没有导入任何内容。",
+      "silent": "该文件是无声的。",
+      "tooMuch": "该文件的内容超出了 Wavelyne 能按声部导入的量。",
+      "undecodable": "Wavelyne 无法读取这个 {{format}} 文件。",
+      "unsupported": "Wavelyne 无法按声部导入 {{format}} 文件 — 请用 WAV、AIFF、FLAC、MP3、M4A、OGG 或 MIDI。",
+      "vocalOnly": "该文件中只有人声 — 已保持原样。"
+    },
+    "tempo": "按 {{bpm}} BPM 读取；项目以 {{project}} BPM 播放。",
+    "truncated": "该文件长 {{bars}} 小节 — 已导入前 32 小节。",
+    "vocalAlone": "人声已保持原样 — 没有旋律轨道。"
+  },
+  "tutorial": {
+    "menu": "教程：MIDI Master、Flipcopy 和 Takelight",
+    "step": "第 {{step}} 步，共 {{steps}} 步",
+    "back": "上一步",
+    "next": "下一步",
+    "finish": "完成",
+    "close": "关闭教程",
+    "finished": "已完成",
+    "find": {
+      "title": "在浏览器中找到这三个插件",
+      "about": "{{name}} 随 Wavelyne 一起提供，所以它的浏览器会在“插件”下、它自己的设备旁列出它们。"
+    },
+    "addMidiMaster": {
+      "title": "把 MIDI Master 放到 MIDI 音轨上",
+      "about": "MIDI Master 会写音符并用自带的音色演奏，所以它放在 MIDI 音轨上。"
+    },
+    "openMidiMaster": {
+      "title": "在 MIDI Master 中构建一首歌",
+      "about": "打开它的窗口。在“整曲”标签页中选择一位艺人并按“生成”：它会编排一整首歌，从前奏到尾奏。"
+    },
+    "dragSong": {
+      "title": "把整首歌拖到编曲中",
+      "about": "在 MIDI Master 的窗口中打开“分轨”：“整曲”一行的 MIDI 芯片承载着整首歌。把它拖出窗口。"
+    },
+    "dropNotice": {
+      "title": "查看落下了什么",
+      "about": "整首歌落下后会说明它创建了什么：多少条音轨和段落，以及任何没能保住音色的声部。"
+    },
+    "flipcopy": {
+      "title": "用 Flipcopy 把循环复制成 MIDI 再复制回来",
+      "about": "Flipcopy 是片段复印机：放在玻璃上的音频会印出 MIDI，MIDI 会印出音频，每份副本都以一页可拖动的纸出来。"
+    },
+    "takelight": {
+      "title": "把 Takelight 放到录好的人声上",
+      "about": "Takelight 是针对一位艺人和一个时期的完整人声链：修音、EQ、压缩、齿音消除、延迟和混响。"
+    },
+    "say": {
+      "theThree": "它们就在这里，带有 Wavelyne 徽章。“添加”会把其中一个放到选中的音轨上。",
+      "openPlugins": "打开“插件”以找到 {{name}}。",
+      "noneFit": "这里没有适合所选音轨的插件。为 MIDI Master 选择一条 MIDI 音轨，或为 Flipcopy 和 Takelight 选择一条音频音轨。",
+      "backToPlaces": "用这个箭头回到浏览器的类别，然后打开“插件”。",
+      "showExplorer": "显示文件浏览器：其中的浏览器在“插件”下列出了 {{name}}。",
+      "onRack": "{{name}} 已在这条音轨的设备架上。按“下一步”。",
+      "add": "按“添加”：{{name}} 会放到选中的音轨上。",
+      "selectTrack": "尚未选中音轨。在这里点一条音轨的名称，然后在 {{name}} 上按“添加”。",
+      "selectVocal": "选择录有你人声的音轨：在这里点它的名称，然后在 {{name}} 上按“添加”。",
+      "chooseMidi": "选择 MIDI：一条新的 MIDI 音轨，已选中并为 {{name}} 准备好。",
+      "chooseAudio": "选择“音频”：一条新的音频音轨，已选中并为 {{name}} 准备好。",
+      "midiTrack": "{{name}} 要放在 MIDI 音轨上。在编曲中选一条，或在这个菜单中新建：音轨 ▸ MIDI。",
+      "audioTrack": "{{name}} 要放在音频音轨上。在编曲中选一条，或在这个菜单中新建：音轨 ▸ 音频。",
+      "open": "按“打开”：{{name}} 的窗口会打开。",
+      "noWindow": "{{name}} 在这条音轨上，但此系统无法显示插件的窗口。",
+      "rackTab": "打开“设备架”标签页：所选音轨的设备都在上面。",
+      "notOnTrack": "{{name}} 不在这条音轨上。选择你放它的那条音轨，或返回上一步。",
+      "showEditor": "显示编辑器：它的“设备架”标签页装着所选音轨的设备。",
+      "dropHere": "把它放到这里最后一条音轨下方的空白处：整首歌会完整落下，成为音轨和段落。",
+      "showArrangement": "显示编曲：歌曲会落在那里。",
+      "noticeHere": "就是这一行。读完后点它的 ✕ 即可收起。",
+      "noticeAfter": "整首歌落下后，它会出现在编曲上方。单个循环不会显示任何内容。",
+      "flipOpen": "按“打开”。把一个循环放到玻璃上并按 START，然后把标有“拖到 DAW”的一页拖到编曲中：它会作为片段落下。",
+      "takeOpen": "按“打开”。在“搜索艺人”中输入一位艺人，选择其一个时期，再选该时期上的一个角色：主唱、即兴、叠唱、和声或 FX。"
+    }
   }
 }

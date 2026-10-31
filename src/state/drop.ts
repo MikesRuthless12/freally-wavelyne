@@ -22,6 +22,10 @@
  * `no_command_opens_a_path_from_the_page.rs` exists to keep true.
  */
 
+import type { TFunction } from 'i18next';
+import { create } from 'zustand';
+
+import { listOf } from '../i18n/list';
 import { callBackendResult } from '../lib/backend';
 import { DROP_DROPPED, DROP_NONE, type MeterSnapshot } from '../lib/meterBridge';
 import { commitSeam, type Refuse } from './commit';
@@ -29,9 +33,10 @@ import { onSnapshot } from './meters';
 
 import type { DropCandidate } from '../bindings/DropCandidate';
 import type { DropKind } from '../bindings/DropKind';
+import type { DropLanded } from '../bindings/DropLanded';
 import type { DropOffer } from '../bindings/DropOffer';
 
-export type { DropCandidate, DropKind };
+export type { DropCandidate, DropKind, DropLanded };
 
 /** Where a drag is and what it is carrying, as the canvas reads it. */
 export interface DragNow {
@@ -255,6 +260,66 @@ export async function landDrop(
     { track, startTick: Math.max(0, Math.round(startTick)) },
     refuse,
   );
+}
+
+/**
+ * ⛔⛔ **WHAT A DROP SAYS IT LANDED** — TASK-361C, TASK-361D.
+ *
+ * ▶ A whole song out of MIDI Master's Song Mode becomes several tracks and a
+ * row of sections at once, and a part that could not keep its sound is one the
+ * producer will HEAR on the wrong instrument. So the drop says both — the parts
+ * by name — rather than leaving them to audit five tracks by ear.
+ *
+ * ⚠ **Lines in the producer's language, and none when there is nothing to
+ * say.** A drop that made one track and no sections is a loop, and announcing
+ * it would be noise; every part that did not keep its sound is named whatever
+ * else landed.
+ *
+ * ⚠ **Handed over by `drop_landed`, not by the drop's own reply.**
+ * `arrangement_drop` answers the seam state, `commitSeam`'s one reply shape;
+ * what it landed waits in Rust for [[fetchLanded]] to take it, once.
+ */
+export function landedLines(landed: DropLanded, t: TFunction, locale = 'en'): string[] {
+  const list = (parts: readonly string[]): string => listOf(parts, locale);
+  const lines: string[] = [];
+  if (landed.tracks > 1 || landed.sections > 0) {
+    lines.push(t('arrangement.drop.landed', { tracks: landed.tracks, sections: landed.sections }));
+  }
+  if (landed.signatureSound.length > 0) {
+    lines.push(t('arrangement.drop.signatureSound', { parts: list(landed.signatureSound) }));
+  }
+  if (landed.defaultSound.length > 0) {
+    lines.push(t('arrangement.drop.defaultSound', { parts: list(landed.defaultSound) }));
+  }
+  return lines;
+}
+
+/**
+ * ⛔ **What the last drop landed, for the arrangement to say** — TASK-361C.
+ *
+ * ⚠ **The record, never the sentence.** `DropNotice` turns it into lines with
+ * [[landedLines]] as it draws, so a language change re-words it in place.
+ */
+export const useDropLanded = create<{ readonly landed: DropLanded | null }>(() => ({
+  landed: null,
+}));
+
+/**
+ * ⛔ **Takes what the drop that just landed made** — TASK-361C.
+ *
+ * ⚠ **`drop_landed` hands it over once**, so this is asked right after a drop
+ * landed and nowhere else. A drop that made nothing worth saying, or a seam
+ * that refused the ask, CLEARS the last one: an old song's tracks announced
+ * under a new drop is a notice that lies.
+ */
+export async function fetchLanded(): Promise<void> {
+  const { value } = await callBackendResult<DropLanded | null>('drop_landed');
+  useDropLanded.setState({ landed: value ?? null });
+}
+
+/** The producer read it. */
+export function dismissLanded(): void {
+  useDropLanded.setState({ landed: null });
 }
 
 /** ⚠ Test seam: forgets the drag, the way a fresh window has none. */

@@ -15,9 +15,18 @@ Windows · macOS · Linux
 ---
 
 > **Status: Wavelyne is growing into a larger free DAW, rung by rung.**
-> `v0.7.0` is the same DAW on one engine: its instruments, their library and
-> the audio-to-MIDI extractor are Freally MIDI Master's shared crates, pinned at
-> one tag rather than copied, with the Freally family's cursor and toggles.
+> `v0.8.0` ships **Freally MIDI Master, Freally Flipcopy and Freally Takelight
+> inside its installer**, as stock plugins in its browser: MIDI Master as its
+> generators and song tool, Flipcopy as its audio↔MIDI copier, Takelight as
+> its vocal chain, with an in-app tutorial for all three. The installer puts
+> them in the system's VST3 and CLAP folders, so every DAW on the machine sees
+> them, and uninstalling Wavelyne leaves them there. A song dragged from MIDI
+> Master lands whole (a track per part, its tempo map and sections), an export
+> carries every hosted plugin, a file comes in as parts, a track drags out as
+> MIDI or audio, and the hit-readiness grade reads any arrangement.
+> `v0.7.0` put the DAW on one engine: its instruments, their library and the
+> audio-to-MIDI extractor are Freally MIDI Master's shared crates, pinned at
+> one tag rather than copied.
 > The `v1.0.0` that was in the owner's testing is shelved (its tag is kept and
 > was never published); the road to the new `v1.0.0` is
 > [the ladder](CHANGELOG.md#the-ladder). **There are no downloads**, and there

@@ -35,6 +35,7 @@ use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId, ClipId};
 // dependency of its package, dev ones included. These are the library's.
 use freally_extract as _;
 use wavelyne_host as _;
+use wavelyne_score as _;
 use png as _;
 use serde as _;
 use thiserror as _;

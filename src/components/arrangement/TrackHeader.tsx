@@ -36,6 +36,7 @@ import { holderOf, useTakeover } from '../../state/takeover';
 import { setArmed } from '../../state/transport';
 import { Glyph } from '../glyphs/Glyph';
 
+import { TrackDragHandle } from './DragOut';
 import { clampTrackHeight, hexOf } from './layout';
 import { HardToggle } from '../hardware/HardButton';
 
@@ -230,6 +231,12 @@ export function TrackHeader({
           )}
 
           <span className="wavelyne-region-fill" aria-hidden="true" />
+
+          {/* ⛔⛔ **THE TRACK'S WAY OUT OF THE WINDOW** — TASK-367. Drag it to
+              the desktop or another program, as MIDI or audio; click it to
+              pick the track to go with others. ⚠ On the name's line, so a
+              short row keeps it as it keeps the name. */}
+          <TrackDragHandle track={track} />
         </div>
 
         {!short && (

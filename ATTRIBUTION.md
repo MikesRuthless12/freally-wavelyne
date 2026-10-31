@@ -57,6 +57,8 @@ commercially is the whole of the diligence, and it has **not been done yet**.
 | `synth` and `freally-library` — the wavetable DSP core **and every factory instrument** | Freally MIDI Master's shared crates (its `synth/` is Freally Secretarium's `havoc_dsp`, verified 2026-08-24). ⛔ **Since `v0.7.0` not copied but pinned** at one annotated tag (`shared-v25`), with every factory sound proved identical to the copy it replaced (4,983 renders). Changes are made upstream, in MIDI Master's repo, and reach Wavelyne by a new tag | Owner's own code |
 | The lyric line/syllable model | Freally Teleprompt | Owner's own code |
 | The design tokens and the locale catalogues | Freally MIDI Master | Owner's own code |
+| Handscore's craft grade, its intake and its 18 catalogues (the `score` namespace), and the crates `wavelyne-score`, `wavelyne-amp` and `wavelyne-studio` | Freally Handscore, merged into Wavelyne (`v0.7.0` and `v0.8.0`) | Owner's own code |
+| **The bundled plugins** (from `v0.8.0`): Freally MIDI Master `v1.0.0RC`, Freally Flipcopy `v1.0.0-beta` and Freally Takelight `v0.6.1`, each pinned by hash in `bundled-plugins.lock` and never changed here: Flipcopy's and Takelight's are their own repositories' release builds; MIDI Master's tag had none, so it is built here by its own release script from a clean clone of the tag, nothing in it edited | Their own repositories | Owner's own code. Each carries its own third-party notices, installed beside Wavelyne's in `licenses\<plugin>\` (MIDI Master's generated here from its own lockfiles at the tag, beside its `ATTRIBUTION.md`, until it ships its own) |
 
 ## Third-party components — the intended set
 

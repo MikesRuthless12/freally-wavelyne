@@ -312,6 +312,22 @@ export async function removeDevice(track: string, device: string): Promise<void>
   await refreshRack(track);
 }
 
+/**
+ * ⛔⛔ **Keys this track's plugins from another track's audio, or stops** —
+ * TASK-361H, the card's *Sidechain from*.
+ *
+ * ▶ Freally Takelight hears the key for its *Auto Key* from the beat on its
+ * side-chain input, and nothing on the page could name the beat. ⚠ **The
+ * track's key, not one device's** (`InputRouting::key_from`): every plugin on
+ * the track with a side-chain input hears it. ⛔ A loop is refused by the
+ * backend with a sentence, shown where every refused rack gesture shows one —
+ * this page does not keep a second opinion about the routing.
+ */
+export async function setKeyFrom(track: string, source: string | null): Promise<void> {
+  if (!(await commitSeam('mixer_set_key_from', { track, source }, refuseRack))) return;
+  await refreshRack(track);
+}
+
 /** Move a device to another place in the chain. */
 export async function moveDevice(track: string, device: string, to: number): Promise<void> {
   // ⛔ Through `commitSeam`, for the reason `addDeviceOnce` gives.

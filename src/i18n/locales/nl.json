@@ -12,6 +12,11 @@
     "canvas": "Tijdlijn",
     "colourNumber": "Kleur {{number}}",
     "colours": "Trackkleuren",
+    "drop": {
+      "defaultSound": "Op de standaardklank (geen preset die Wavelyne heeft): {{parts}}",
+      "landed": "Neergezet — sporen: {{tracks}}, secties: {{sections}}",
+      "signatureSound": "Op de fabrieksklank van het instrument, niet op de exacte preset van MIDI Master: {{parts}}"
+    },
     "fit": "Het hele nummer passend maken",
     "follow": "Afspeelkop volgen",
     "hasGenerator": "Deze track heeft een instrument.",
@@ -679,7 +684,28 @@
     "switchOn": "Inschakelen",
     "ungroup": "Groep opheffen",
     "addToGroup": "Aangevinkte toevoegen",
-    "addToGroupHint": "Voegt de aangevinkte apparaten aan deze groep toe"
+    "addToGroupHint": "Voegt de aangevinkte apparaten aan deze groep toe",
+    "sidechainFrom": "Sidechain van",
+    "sidechainFromFor": "Sidechainbron van {{name}}",
+    "sidechainNone": "Geen",
+    "sidechainWhy": "Het geluid van een ander spoor op de sidechain-ingang van deze plug-in, afgenomen na de apparaten en vóór de fader van dat spoor, dus een gedempt spoor stuurt nog steeds aan. Elke plug-in op dit spoor met een sidechain-ingang hoort het."
+  },
+  "dragout": {
+    "format": "Slepen als",
+    "formatHint": "Kies wat een sleep meeneemt: MIDI, of audio met de mix erin",
+    "handle": "{{track}} als bestand naar buiten slepen",
+    "hint": "Sleep naar het bureaublad of een ander programma. Klik om sporen te kiezen die samen gaan.",
+    "preparing": "Wordt klaargemaakt…",
+    "preparingPercent": "Wordt klaargemaakt… {{percent}}%",
+    "previewTracks": "Sporen: {{tracks}}",
+    "previewWhole": "Het hele arrangement",
+    "stalled": "Dat kwam niet meer verder",
+    "tellAudioPlain": "Eén audiobestand per spoor ({{files}})",
+    "tellAudioStacked": "Eén audiobestand, gemixt",
+    "tellMidiPlain": "Eén MIDI-bestand per partij ({{files}})",
+    "tellMidiStacked": "Eén MIDI-bestand met alle partijen",
+    "whole": "Het hele arrangement als bestanden naar buiten slepen",
+    "wholeHint": "Sleep alle sporen naar het bureaublad of een ander programma. Houd Ctrl (⌘ op een Mac) ingedrukt voor één bestand."
   },
   "editor": {
     "acrossClips_one": "Over {{count}} clip",
@@ -894,6 +920,7 @@
     "notBuilt": "niet in deze build",
     "overall": "Hoe ver de hele export is",
     "sampleRate": "Samplefrequentie",
+    "startingPlugins": "Plug-ins voor de export worden gestart…",
     "stemPattern": "Stemnamen",
     "stemPatternHint": "{{project}} en {{track}} worden ingevuld.",
     "tail": "Naklank",
@@ -926,6 +953,44 @@
     "title": "Mappen",
     "unavailable": "Niet beschikbaar",
     "up": "Omhoog"
+  },
+  "gradePanel": {
+    "bars": "maten {{from}}–{{to}}",
+    "before": "De maten vóór maat {{bar}}, waar de eerste marker staat, horen bij geen sectie en worden niet beoordeeld.",
+    "close": "Hit-rijpheid sluiten",
+    "drop": {
+      "bringIn": "Voeg toe: {{parts}}.",
+      "named": "De drop is ‘{{name}}’, vanaf maat {{bar}}.",
+      "none": "Geen refrein stijgt in energie ten opzichte van de sectie ervoor. Een rustigere opbouw vóór een refrein is waar een drop hoort.",
+      "ready": "De drums en de bas spelen mee en de melodie zwijgt: het klinkt als een drop.",
+      "suggested": "Een drop zou kunnen komen bij ‘{{name}}’, vanaf maat {{bar}}: daar stijgt de energie het meest ten opzichte van de sectie ervoor, van {{from}} naar {{to}}.",
+      "takeOut": "Haal weg: {{parts}}."
+    },
+    "dropOut": {
+      "none": "Geen refrein volgt op een andere sectie, dus er is geen plek voor een drop-out.",
+      "present": "Vóór ‘{{name}}’: de laatste tel van maat {{bar}} is al stil.",
+      "suggested": "Vóór ‘{{name}}’: een tel stilte aan het eind van maat {{bar}} laat het harder binnenkomen."
+    },
+    "drops": "Drops en drop-outs",
+    "energy": "energie {{energy}} van 5",
+    "menu": "Hit-rijpheid",
+    "noWords": "Nog geen songtekstblad, dus de tekstcontroles tellen niet mee.",
+    "ownKind": "een eigen soort, meegeteld met de bridges",
+    "readFrom": "Gelezen uit",
+    "reading": "Het arrangement wordt gelezen…",
+    "sections": "Secties",
+    "sitsOut": {
+      "no": "Geen partij rust een sectie tussen twee waarin hij speelt. Er één laten rusten geeft de volgende sectie ruimte.",
+      "yes": "Een partij rust een sectie tussen twee waarin hij speelt."
+    },
+    "unavailable": "De hit-rijpheid kon niet uit het arrangement gelezen worden.",
+    "ungraded": {
+      "longSection": "‘{{name}}’ is langer dan 128 maten. Zet een marker waar de volgende sectie begint.",
+      "noNotes": "Nog geen MIDI-track bevat een noot. De beoordeling leest de MIDI-tracks: de eerste vier als de akkoorden, de melodie, de tegenmelodie en de bas, en een drumkit als de drums.",
+      "noSections": "Nog geen secties. Zet een marker waar elke sectie begint en noem hem Intro, Couplet, Pre-chorus, Refrein, Brug of Outro: elke sectie loopt tot de volgende marker.",
+      "tooBig": "Dit arrangement gaat verder dan de beoordeling leest: hoogstens 64 secties, 1.024 maten en 4.096 noten per partij."
+    },
+    "words": "Woorden uit het songtekstblad van {{track}}."
   },
   "hints": {
     "addTrack": "Voegt een track toe aan de mixer.",
@@ -1723,5 +1788,95 @@
     "activity": "Nootactiviteit",
     "nothingArmed": "Geen spoor staat scherp, dus het keyboard kan nergens spelen. Zet een spoor scherp om het te horen.",
     "unsaved": "Deze keuze kon niet worden opgeslagen en geldt alleen tot Wavelyne wordt gesloten."
+  },
+  "intake": {
+    "action": "Importeren als partijen",
+    "decoding": "{{name}} wordt gedecodeerd…",
+    "drumsLeftOut": "De drums zijn weggelaten.",
+    "hearing": "Partijen in {{name}} worden gezocht…",
+    "matches": "Lijkt op {{song}}: {{parts}}.",
+    "matchesKnown": "Lijkt op een bekende melodie: {{parts}}.",
+    "menu": "Bestandsacties",
+    "notHeard": "Niet gehoord: {{parts}}.",
+    "pick": "Importeren als partijen…",
+    "pickHint": "Kies een audio- of MIDI-bestand en haal de melodie, akkoorden en bas binnen als MIDI-sporen, vanaf de afspeelkop",
+    "reading": "{{name}} wordt gelezen…",
+    "refused": {
+      "codec": "Dit {{format}}-bestand gebruikt een codec die Wavelyne niet kan decoderen.",
+      "noFormat": "Wavelyne kan dit bestand niet als partijen importeren — WAV, AIFF, FLAC, MP3, M4A, OGG of MIDI.",
+      "nothingHeard": "Niets in dit bestand was als noten te horen.",
+      "replaced": "Het project is vervangen terwijl dat bestand werd gelezen, dus er is niets binnengekomen.",
+      "silent": "Dit bestand is stil.",
+      "tooMuch": "Er zit meer in dit bestand dan Wavelyne als partijen kan importeren.",
+      "undecodable": "Wavelyne kon dit {{format}}-bestand niet lezen.",
+      "unsupported": "Wavelyne kan {{format}}-bestanden niet als partijen importeren — WAV, AIFF, FLAC, MP3, M4A, OGG of MIDI.",
+      "vocalOnly": "In dit bestand zit alleen zang — die is met rust gelaten."
+    },
+    "tempo": "Gelezen op {{bpm}} BPM; het project speelt op {{project}} BPM.",
+    "truncated": "Dit bestand is {{bars}} maten lang — de eerste 32 zijn binnengekomen.",
+    "vocalAlone": "De zang is met rust gelaten — geen melodiespoor."
+  },
+  "tutorial": {
+    "menu": "Tutorial: MIDI Master, Flipcopy en Takelight",
+    "step": "Stap {{step}} van {{steps}}",
+    "back": "Terug",
+    "next": "Volgende",
+    "finish": "Afronden",
+    "close": "Tutorial sluiten",
+    "finished": "Afgerond",
+    "find": {
+      "title": "Vind de drie in de browser",
+      "about": "{{name}} worden met Wavelyne meegeleverd, dus de browser toont ze onder Plug-ins, naast de eigen apparaten."
+    },
+    "addMidiMaster": {
+      "title": "Zet MIDI Master op een MIDI-track",
+      "about": "MIDI Master schrijft noten en speelt ze met een eigen klank, dus hij hoort op een MIDI-track."
+    },
+    "openMidiMaster": {
+      "title": "Bouw een nummer in MIDI Master",
+      "about": "Open zijn venster. Kies op het tabblad Nummer een artiest en druk op Genereren: hij arrangeert een heel nummer, van intro tot outro."
+    },
+    "dragSong": {
+      "title": "Sleep het hele nummer naar het arrangement",
+      "about": "Open in het venster van MIDI Master Stems: de MIDI-chip van de rij Nummer draagt het hele nummer. Sleep hem uit het venster."
+    },
+    "dropNotice": {
+      "title": "Lees wat er geland is",
+      "about": "Een heel nummer zegt wat het heeft gemaakt: hoeveel tracks en secties, en elk deel dat zijn klank niet kon houden."
+    },
+    "flipcopy": {
+      "title": "Kopieer een loop naar MIDI en terug met Flipcopy",
+      "about": "Flipcopy is een kopieerapparaat voor clips: audio op de glasplaat print MIDI, MIDI print audio, en elke kopie komt eruit als een pagina die je sleept."
+    },
+    "takelight": {
+      "title": "Zet Takelight op een opgenomen zangpartij",
+      "about": "Takelight is een complete vocal chain voor een artiest en een tijdperk: tuning, EQ, compressie, de-essing, delays en reverbs."
+    },
+    "say": {
+      "theThree": "Hier zijn ze, met het Wavelyne-badge. Toevoegen zet er een op de geselecteerde track.",
+      "openPlugins": "Open Plug-ins om {{name}} te vinden.",
+      "noneFit": "Niets hier past bij de geselecteerde track. Selecteer een MIDI-track voor MIDI Master, of een audiotrack voor Flipcopy en Takelight.",
+      "backToPlaces": "Ga met deze pijl terug naar de categorieën van de browser en open dan Plug-ins.",
+      "showExplorer": "Toon de Bestandsverkenner: de browser daarin toont {{name}} onder Plug-ins.",
+      "onRack": "{{name}} staat in het apparatenrek van deze track. Druk op Volgende.",
+      "add": "Druk op Toevoegen: {{name}} gaat op de geselecteerde track.",
+      "selectTrack": "Er is geen track geselecteerd. Druk hier op de naam van een track en dan op Toevoegen bij {{name}}.",
+      "selectVocal": "Selecteer de track waarop je zang is opgenomen: druk hier op de naam en dan op Toevoegen bij {{name}}.",
+      "chooseMidi": "Kies MIDI: een nieuwe MIDI-track, geselecteerd en klaar voor {{name}}.",
+      "chooseAudio": "Kies Audio: een nieuwe audiotrack, geselecteerd en klaar voor {{name}}.",
+      "midiTrack": "{{name}} hoort op een MIDI-track. Selecteer er een in het arrangement of maak er een in dit menu: Track ▸ MIDI.",
+      "audioTrack": "{{name}} hoort op een audiotrack. Selecteer er een in het arrangement of maak er een in dit menu: Track ▸ Audio.",
+      "open": "Druk op Openen: het venster van {{name}} gaat open.",
+      "noWindow": "{{name}} staat op deze track, maar dit systeem kan het venster van een plug-in niet tonen.",
+      "rackTab": "Open het tabblad Apparatenrek: daar staan de apparaten van de geselecteerde track.",
+      "notOnTrack": "{{name}} staat niet op deze track. Selecteer de track waarop je hem zette, of ga een stap terug.",
+      "showEditor": "Toon de Editor: het tabblad Apparatenrek daarin bevat de apparaten van de geselecteerde track.",
+      "dropHere": "Laat hem hier los, op lege grond onder de laatste track: het nummer landt in zijn geheel, als tracks en secties.",
+      "showArrangement": "Toon het arrangement: daar landt het nummer.",
+      "noticeHere": "Dit is de regel. Het ✕ ervan haalt hem weg zodra je hem hebt gelezen.",
+      "noticeAfter": "Hij verschijnt boven het arrangement zodra een heel nummer landt. Een enkele loop zegt niets.",
+      "flipOpen": "Druk op Openen. Leg een loop op de glasplaat en druk op START, en sleep dan een pagina met NAAR DE DAW SLEPEN naar het arrangement: hij landt als clip.",
+      "takeOpen": "Druk op Openen. Typ een artiest in Zoek een artiest, kies een van zijn tijdperken en dan een rol: Lead, Ad-lib, Dubbel, Harmonie of FX."
+    }
   }
 }

@@ -12,6 +12,40 @@ import { initReactI18next } from 'react-i18next';
 
 import { DEFAULT_LOCALE, LOCALE_CODES, directionOf } from './locales';
 
+/** One namespace's catalogues, as `import.meta.glob` hands them over. */
+type Found = Record<string, { default: Record<string, unknown> }>;
+
+/**
+ * ⚠ **Each catalogue a glob found, keyed by its file's name** — `./locales/de.json`
+ * and `./score/de.json` are both `de`. One mapping for both namespaces (M2's
+ * `/simplify`, 2026-10-30); ⚠ the globs stay one per namespace, because Vite
+ * reads each `import.meta.glob` call's literal at build time.
+ */
+function byLocale(found: Found): Readonly<Record<string, Record<string, unknown>>> {
+  return Object.fromEntries(
+    Object.entries(found).map(([file, module]) => [
+      file.replace(/^.*\/|\.json$/g, ''),
+      module.default,
+    ]),
+  );
+}
+
+/**
+ * ⛔ **Throws unless `catalogs` holds exactly the declared locales**, both ways:
+ * a declared locale with no file renders as raw keys (or, for the score
+ * namespace, in English) and nothing on screen says why, and one file too many
+ * is a record bundled as a language. `locales.test.ts` checks `LOCALES`
+ * against the files on disk; this closes the loop at import, not on screen.
+ */
+function everyLocale(catalogs: Readonly<Record<string, unknown>>, namespace: string): void {
+  const found = Object.keys(catalogs).length;
+  if (found !== LOCALE_CODES.length || LOCALE_CODES.some((code) => !(code in catalogs))) {
+    throw new Error(
+      `${namespace}: catalogues for ${found} locales on disk, but ${LOCALE_CODES.length} declared`,
+    );
+  }
+}
+
 /**
  * Every catalogue, keyed by locale code.
  *
@@ -25,24 +59,41 @@ import { DEFAULT_LOCALE, LOCALE_CODES, directionOf } from './locales';
  * charter rule 3 means a catalogue is never fetched. Vite resolves this glob
  * at build time, so it is not a runtime directory read.
  */
-export const CATALOGS: Readonly<Record<string, Record<string, unknown>>> = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<{ default: Record<string, unknown> }>('./locales/*.json', { eager: true }),
-  ).map(([path, module]) => [path.replace(/^\.\/locales\/|\.json$/g, ''), module.default]),
+export const CATALOGS = byLocale(
+  import.meta.glob<{ default: Record<string, unknown> }>('./locales/*.json', { eager: true }),
 );
+everyLocale(CATALOGS, 'translation');
 
-// ⛔ The glob and `LOCALES` must agree. `locales.test.ts` already checks
-// `LOCALES` against the files on disk in both directions, so asserting the same
-// count here closes the loop: a catalogue file that exists but is not declared,
-// or a declared locale with no file, now fails at import rather than on screen.
-if (Object.keys(CATALOGS).length !== LOCALE_CODES.length) {
-  throw new Error(
-    `${Object.keys(CATALOGS).length} catalogues on disk but ${LOCALE_CODES.length} locales declared`,
-  );
-}
+/**
+ * ⛔⛔ **HANDSCORE'S CATALOGUES: THE `score` NAMESPACE** — TASK-354.
+ *
+ * ▶ Freally Handscore's page comes into Wavelyne in M2–M5, and its eighteen
+ * catalogues came first, as a namespace of their own: the page asks for
+ * `t('score:transport.play')` or `useTranslation('score')`, keeps its own key
+ * names, and renames none of ours. `translation` stays the default, so every
+ * `t()` already in `src/` means what it meant.
+ *
+ * ⚠ **Bundled exactly as the catalogues above are**, for the same reason: a
+ * namespace fetched on first use is a network request, and charter rule 3 has
+ * none to give it. ⛔ The glob skips `left-out.json`, the list of the keys
+ * that stayed behind (every generation string) — it is a record, not a
+ * language, and globbed in it would count as a nineteenth "locale".
+ */
+export const SCORE_CATALOGS = byLocale(
+  import.meta.glob<{ default: Record<string, unknown> }>(
+    ['./score/*.json', '!./score/left-out.json'],
+    { eager: true },
+  ),
+);
+everyLocale(SCORE_CATALOGS, 'score');
 
 const resources = Object.fromEntries(
-  Object.entries(CATALOGS).map(([code, translation]) => [code, { translation }]),
+  Object.entries(CATALOGS).map(([code, translation]) => [
+    code,
+    // ⚠ Never missing — `everyLocale` threw above if one were; the `?? {}` is
+    // for the index's type, never a fallback anything reaches.
+    { translation, score: SCORE_CATALOGS[code] ?? {} },
+  ]),
 );
 
 /**
@@ -82,6 +133,9 @@ export function applyDocumentLocale(code: string): void {
 
 void i18n.use(initReactI18next).init({
   resources,
+  // ⚠ Both namespaces named, `translation` the default (TASK-354).
+  ns: ['translation', 'score'],
+  defaultNS: 'translation',
   lng: initialLocale(),
   fallbackLng: DEFAULT_LOCALE,
   interpolation: {

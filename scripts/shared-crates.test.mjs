@@ -27,8 +27,17 @@ describe('the shared crates in Cargo.toml', () => {
   it('⛔⛔ every git dependency on Freally MIDI Master names the same tag', () => {
     const crates = sharedCrates(MANIFEST);
     expect(crates, 'a dependency on the repository is in a shape the reader skips').toBeDefined();
+    // ⚠ `freally-drag` since TASK-367: the OS drag source a track, several or
+    // the whole arrangement leaves the window by. One more line on the same
+    // tag, fetched from the same checkout as the other four.
     expect(crates?.map((crate) => crate.name)).toEqual(
-      expect.arrayContaining(['freally-extract', 'engine', 'freally-library', 'synth']),
+      expect.arrayContaining([
+        'freally-extract',
+        'engine',
+        'freally-library',
+        'synth',
+        'freally-drag',
+      ]),
     );
     const tags = new Set(crates?.map((crate) => crate.tag));
     expect([...tags], crates?.map(({ name, tag }) => `${name} = ${tag}`).join(', ')).toHaveLength(

@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x08,
+  0x09,
   0x00,
   0x00,
   0x00, // version
@@ -127,6 +127,10 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x00, // preferences serial — 41, layout 8 (CRS4)
+  0x01,
+  0x00,
+  0x00,
+  0x00, // export state — starting plugins, layout 9 (TASK-368B)
   0x00,
   0x00,
   0x00,
@@ -190,6 +194,10 @@ describe('the meter snapshot layout', () => {
       // ⛔ **Layout 8, CRS4.** The preferences counter: a window whose copy
       // differs re-reads what another window wrote. ⚠ Not a plausible zero.
       prefs: 41,
+      // ⛔ **Layout 9, TASK-368B.** An export starting its own plugins before
+      // its first file. ⚠ Not the off state, so a reader that dropped it is
+      // caught rather than decoding a plausible zero.
+      exportState: 1,
     });
   });
 

@@ -160,9 +160,14 @@ export function startPointerDrag(
     finish(null);
   }
 
-  /** ⚠ `Escape` abandons a drag, which is what it does in every other application. */
+  /**
+   * ⚠ `Escape` abandons a drag, which is what it does in every other
+   * application. ⛔ And the key is the drag's: claimed, so the layer or the
+   * dispatcher underneath does not act on the same press (review, 2026-10-30).
+   */
   function key(pressed: KeyboardEvent): void {
     if (pressed.key !== 'Escape') return;
+    pressed.preventDefault();
     finish(null);
   }
 

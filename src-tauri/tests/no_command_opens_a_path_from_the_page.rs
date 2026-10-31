@@ -58,6 +58,9 @@
 #[cfg(all(unix, not(target_os = "macos")))]
 use webkit2gtk as _;
 
+// ⚠ Linked on every platform (TASK-367).
+use freally_drag as _;
+
 use std::fs;
 
 // ⛔ Every dependency this test crate links, acknowledged in one place — see
@@ -101,6 +104,11 @@ const GATED: &[&str] = &[
     // would have said so if it stopped. ▶ Found by a security review reading the
     // parser rather than its output.
     "preview_midi",
+    // ⛔ **TASK-362's intake from an explorer row** (2026-10-29). It takes the
+    // row's path and lets it in only through `Roots::knows`, as the preview
+    // does; the read itself happens on the intake's worker, behind
+    // `intake_begin(`, which is why that is listed below.
+    "intake_browsed",
 ];
 
 /// What "acting on a path" looks like in this file.
@@ -148,6 +156,9 @@ const REACHES_THE_DISK: &[&str] = &[
     // above predicts happens when a call gets a new name and the list is not
     // told. Caught while writing the command, not by the gate.
     "Source::open_at(",
+    // ⛔ **The intake hands its path to a worker** (TASK-362), so the command
+    // body never opens the file itself: the hand-off is the marker.
+    "intake_begin(",
     // ⚠ Browsing a folder reaches the disk just as opening a file does. A
     // listing is a directory read, and a directory read of a path from the page
     // is a directory listing of anywhere on the machine.

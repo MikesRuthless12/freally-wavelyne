@@ -77,6 +77,9 @@ export const useTransport = create<Store>(() => ({ error: null, record: null, pe
  * ⚠ On the transition, not on every poll: `placedOn` stays set for the whole
  * of the next take, and refreshing the arrangement once a second for the life of
  * a session would be a round trip nobody asked for.
+ *
+ * ⚠ The clips come with it because the take's placement moved the answer's
+ * clip revision (TASK-368A) — `refreshArrangement` reads them only then.
  */
 export async function refreshRecord(): Promise<void> {
   const status = await callBackend<RecordStatus>('record_status');

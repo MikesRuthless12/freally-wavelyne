@@ -30,7 +30,7 @@
 //! | Push the notes | [`Playback::plan_notes`] |
 //! | Sweep automation | [`Projection::automate`] |
 //! | Move the playhead | [`Transport::advance`], on the project's own maps |
-//! | Tell the plan where it is | `set_span`, `set_tempo`, `set_seconds`, `set_time_sig` |
+//! | Tell the plan where it is | `RenderPlan::place` — span, tempo, seconds and metre, per span |
 //! | Turn a block into samples | [`RenderPlan::process`], through `render_offline_into` |
 //!
 //! ⚠ **The only difference is the clock.** The live worker is paced by a real
@@ -58,12 +58,22 @@
 //! the moment a track feeds a group or a send, because the tap would miss the
 //! group's own processing. Soloing renders each stem *through the same master
 //! chain the mix uses*, so the stems sum to the mix.
+//!
+//! ## ⛔⛔ The plugins are HANDED IN — TASK-368
+//!
+//! ▶ Every bounce, every stem and every master used to be rendered with
+//! `NoVoices`, because this module runs on a worker thread and owns no plugin
+//! sandbox — `src-tauri` does. So every VST 3 and CLAP on the session was left
+//! out of every export, and a song the bundled MIDI Master plays live was
+//! silent in its own bounce. ⚠ [`render_hosted`] takes a [`Plugins`] from its
+//! caller; `src-tauri`'s `hosting::OfflineVoices` is the one the product hands
+//! it — an instance of each plugin of the export's OWN, never the session's.
 
 use wavelyne_audio::freeze::{render_offline_into, FreezeError};
 use wavelyne_audio::graph::{RenderPlan, MAX_BLOCK_FRAMES};
 use wavelyne_audio::meter::Meters;
 use wavelyne_audio::midi::Message;
-use wavelyne_audio::mixer::{Mixer, SoloMode};
+use wavelyne_audio::mixer::{Mixer, NoVoices, SoloMode, Voices};
 use wavelyne_audio::notes::{NoteBank, NoteEvent};
 use wavelyne_audio::player::PlayerBank;
 use wavelyne_audio::transport::{TempoCurve, Transport, SUBTICKS_PER_TICK};
@@ -272,7 +282,7 @@ pub fn audible_tracks(
 }
 
 /// ⛔⛔ **EVERY TRACK A RENDER MUST READ** — the audible ones, and every track
-/// whose notes an audible one plays.
+/// whose notes an audible one plays or whose audio keys its plugins.
 ///
 /// ▶ Review item 16, 2026-09-25: a track can take its notes from another
 /// (`TrackInput::notes_from`), and live that works whatever the source's mute
@@ -282,8 +292,15 @@ pub fn audible_tracks(
 /// them rendered silence — in the mix, and in that track's own stem, where the
 /// source is not soloed either.
 ///
-/// ⚠ **Followed to the end of the chain**, and a cycle — which the graph refuses
-/// anyway — cannot loop here: a track is added once.
+/// ▶ `/code-review`, Phase M2 (A2-2): **and the same for a sidechain key**
+/// (`InputRouting::key_from`, TASK-361H). Live, the key is tapped before its
+/// source's fader, so a muted beat still keys the vocal's plugin; the walk
+/// followed the note route only, and a keyed plugin heard silence in every
+/// export, stem and drag-out its key was not audible in.
+///
+/// ⚠ **Both edges, followed to the end of the chain**: a key's source can play
+/// another track's notes, or be keyed itself. A cycle — which the graph
+/// refuses anyway — cannot loop here: a track is added once.
 #[must_use]
 pub fn tracks_to_read(
     project: &Project,
@@ -293,10 +310,10 @@ pub fn tracks_to_read(
     let mut read = audible_tracks(project, mixer, projection);
     let mut walking: Vec<TrackId> = read.iter().copied().collect();
     while let Some(track) = walking.pop() {
-        let source = project
-            .track(track)
-            .and_then(|track| track.input.notes_from);
-        if let Some(source) = source {
+        let Some(input) = project.track(track).map(|track| &track.input) else {
+            continue;
+        };
+        for source in [input.notes_from, input.key_from].into_iter().flatten() {
             if read.insert(source) {
                 walking.push(source);
             }
@@ -502,6 +519,57 @@ pub enum Reading {
     Audible,
 }
 
+/// ⛔⛔ **THE PLUGINS AN EXPORT RENDERS WITH — HANDED IN, NEVER FOUND** —
+/// TASK-368.
+///
+/// ▶ `bounce` runs on a worker thread and owns no plugin sandbox, so it built
+/// every plan with `NoVoices` and every export came out without one VST 3 or
+/// CLAP on the session. ⚠ The fix the old comment on `render` named: the caller
+/// that owns the plugins hands them in.
+///
+/// ⛔⛔ **AN EXPORT'S OWN INSTANCES, NEVER THE SESSION'S.** The live
+/// `HostedVoices` in `src-tauri` hands out the voices the audio thread is
+/// rendering with, and two plans holding one plugin is two blocks racing for
+/// one pipe — a stem with the live mix spliced into it, and a live mix with
+/// holes where the export took its blocks. `hosting::OfflineVoices` starts a
+/// sandbox of its own per plugin, with the state the session's instance holds
+/// now (the project's saved one when it cannot answer), told it renders
+/// offline, and closes them when the export ends.
+///
+/// ⚠ **A `Voices` and two questions more**, because an export is several
+/// renders through the same instances and a README that has to say what is
+/// not in it.
+pub trait Plugins: Voices {
+    /// ⛔ **Every plugin back where a fresh render starts** — called once by
+    /// [`render_hosted`], before its first plan.
+    ///
+    /// ▶ The companion export renders the mix and then every stem through the
+    /// SAME instances. Without this, stem two began with whatever stem one's
+    /// reverb and delays were still ringing when it ended — audio from another
+    /// part, at the top of a file that is supposed to be one part alone.
+    fn rewind(&mut self);
+
+    /// ⛔ **Why the device with this key renders as a missing-plugin
+    /// placeholder**, or `None` when it is rendered.
+    ///
+    /// ⚠ Asked after the renders, so a plugin that stopped answering half-way
+    /// through an export is named too. A placeholder leaves its slot out of the
+    /// audio path and still costs the latency the file recorded — the export
+    /// renders, and this is how it says what it rendered without.
+    fn absent(&self, key: [u8; 16]) -> Option<String>;
+}
+
+/// ⚠ **Nobody's plugins, said out loud** — for the gates and for MixSir's
+/// card, which own no host. Every hosted slot is a placeholder, and
+/// [`Plugins::absent`] says so for each one.
+impl Plugins for NoVoices {
+    fn rewind(&mut self) {}
+
+    fn absent(&self, _key: [u8; 16]) -> Option<String> {
+        Some("this render was given no plugin host".to_owned())
+    }
+}
+
 /// ⛔⛔ **RENDER THE WHOLE ARRANGEMENT ONCE**, with whatever the mixer says is
 /// audible.
 ///
@@ -540,9 +608,16 @@ pub enum Reading {
 /// much off the end. ⚠ So it renders `RenderPlan::output_latency` frames MORE
 /// and drops that many from the front — the same length, lined up.
 ///
+/// ⛔⛔ **EVERY VST 3 AND CLAP IS A MISSING-PLUGIN PLACEHOLDER HERE.** This is
+/// [`render_hosted`] handed `NoVoices`, for a caller that owns no plugin host:
+/// the gates, and [`stems`] — MixSir's card, which has no production caller.
+/// ⚠ Every export a producer makes goes through [`render_hosted`] with the
+/// plugins in it (TASK-368); `an_export_carries_its_plugins.rs` reads
+/// `companion.rs` to keep it that way.
+///
 /// # Errors
 /// [`BounceError`], every variant of which names what it could not do.
-#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+#[allow(clippy::too_many_arguments)]
 pub fn render(
     project: &Project,
     mixer: &Mixer,
@@ -551,6 +626,50 @@ pub fn render(
     solo: Option<TrackId>,
     reading: Reading,
     tail_frames: usize,
+    report: crate::exporting::Permille<'_>,
+) -> Result<Vec<f32>, BounceError> {
+    render_hosted(
+        project,
+        mixer,
+        projection,
+        sample_rate,
+        solo,
+        reading,
+        tail_frames,
+        &mut NoVoices,
+        report,
+    )
+}
+
+/// ⛔⛔ **[`render`], WITH THE PRODUCER'S PLUGINS IN IT** — TASK-368.
+///
+/// Everything [`render`] says holds — the first frame is the song's, the
+/// length is the song's plus its tail, the producer's solo state is not
+/// touched, ten minutes at any rate — and every plan this render builds takes
+/// its hosted devices from `plugins`.
+///
+/// ⚠ **`plugins` is rewound before the first plan** ([`Plugins::rewind`]), so
+/// a file rendered after another through the same instances starts from a
+/// plugin with nothing ringing in it.
+///
+/// ⚠ **A plugin's latency is counted like any device's**: the plan asks each
+/// instance for its delay when it is built, and the frames the graph takes to
+/// deliver its first one are dropped from the front. An export's instance runs
+/// in step with the render — no block behind, see `hosting::OfflineVoices` —
+/// so it declares the plugin's own delay and nothing else.
+///
+/// # Errors
+/// [`BounceError`], every variant of which names what it could not do.
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+pub fn render_hosted(
+    project: &Project,
+    mixer: &Mixer,
+    projection: &Projection,
+    sample_rate: u32,
+    solo: Option<TrackId>,
+    reading: Reading,
+    tail_frames: usize,
+    plugins: &mut dyn Plugins,
     report: crate::exporting::Permille<'_>,
 ) -> Result<Vec<f32>, BounceError> {
     // ⚠ The song's own length decides `Empty`, not the length plus a tail: a
@@ -620,8 +739,8 @@ pub fn render(
     // filter that kept only the soloed track would drop real audio in silence.
     // `Mixer::audible` is the one answer to that question, and this asks it.
     //
-    // ⛔ **And every track an audible one takes its notes from** — review item
-    // 16; see `tracks_to_read`.
+    // ⛔ **And every track an audible one takes its notes or its key from** —
+    // review item 16 and A2-2; see `tracks_to_read`.
     playback.only_read(match reading {
         Reading::Everything => None,
         Reading::Audible => Some(tracks_to_read(project, &mixer, projection)),
@@ -655,28 +774,24 @@ pub fn render(
     // each rebuild. ⚠ The live path solves that with the scheduler's CARRY: a
     // plan built `to_graph_carrying` takes over the running devices at the
     // swap. This is that same mechanism, on a channel only this render holds.
+    // ⛔ **Every plugin back where a fresh render starts, before the first
+    // plan** — see `Plugins::rewind`: the file before this one went through
+    // the same instances.
+    plugins.rewind();
     let (scheduler, mut audio) = wavelyne_audio::schedule::channel::<RenderPlan>();
-    let build = |mixer: &Mixer| -> Result<RenderPlan, BounceError> {
+    let mut build = |mixer: &Mixer| -> Result<RenderPlan, BounceError> {
         let mut plan = mixer
-            // ⛔⛔ **THE VOICES A BOUNCE IS GIVEN, AND TODAY THAT IS NONE.**
+            // ⛔⛔ **THE VOICES A BOUNCE IS GIVEN — THE CALLER'S** — TASK-368.
             //
-            // ▶ **This line silently exported without the producer's plugins.**
-            // It read `.to_graph(MAX_BLOCK_FRAMES)` against an entry point that
-            // defaulted the supplier, so every bounce and every stem came out
-            // missing every VST 3 and CLAP on the session — the defect TASK-088D
-            // fixed for playback, alive in the export path. Found by `/simplify`.
-            //
-            // ⛔ **Saying `NoVoices` out loud is the point.** `bounce` runs on a
-            // worker thread and does not own the sandboxes — `src-tauri` does —
-            // so it genuinely has none to give, and the export is still wrong.
-            // ▶ **The fix is to hand them in**, which needs `render` to take a
-            // supplier from its caller; that is TASK-098's carried debt and it is
-            // written down rather than hidden behind a default.
-            .to_graph_carrying(
-                MAX_BLOCK_FRAMES,
-                &mut wavelyne_audio::mixer::NoVoices,
-                scheduler.carry(),
-            )
+            // ▶ **This line silently exported without the producer's plugins,
+            // twice.** It read `.to_graph(MAX_BLOCK_FRAMES)` against an entry
+            // point that defaulted the supplier (found by `/simplify`), and then
+            // `&mut NoVoices` out loud: `bounce` runs on a worker thread and owns
+            // no sandbox, so every bounce, stem and master came out missing every
+            // VST 3 and CLAP on the session — the defect TASK-088D fixed for
+            // playback, alive in the export path. ⚠ The caller hands them in
+            // now; see `Plugins`.
+            .to_graph_carrying(MAX_BLOCK_FRAMES, &mut *plugins, scheduler.carry())
             .map_err(|error| BounceError::Graph(format!("{error:?}")))?;
         // ⛔⛔ **THE SAME STEPS `publish_plan` MAKES.** A plan that reached the
         // renderer without its player bank, note bank or arrangement would
@@ -776,9 +891,9 @@ pub fn render(
         // `set_time_sig`, so every block believed it was at subtick zero at 120
         // BPM in 4/4: a note at tick zero played and never stopped, every other
         // note in the song never played, automation froze, and every synced
-        // device ran at 120. ⚠ Mirrors `engine::render_block`: the metre at the
-        // block's start, then the spans the transport advanced through.
-        let signature = transport.signatures().at(transport.tick());
+        // device ran at 120. ⚠ Mirrors `engine::render_block`: each span the
+        // transport advanced through is told where it is by `RenderPlan::place`,
+        // the engine's own door — tempo, metre and seconds at the span's start.
         let from = transport.position();
         let timeline = transport.advance(wanted);
         let to = transport.position();
@@ -844,22 +959,15 @@ pub fn render(
         let Some(plan) = audio.current() else {
             break;
         };
-        plan.set_time_sig(
-            u16::from(signature.numerator),
-            u16::from(signature.denominator),
-        );
 
         let before = rendered.len();
         let spans = timeline.spans();
         for (at, span) in spans.iter().enumerate() {
             // ⛔ **Per SPAN, and the end of each is the start of the next** —
-            // the engine's rule, see `render_block`.
+            // the engine's rule, see `render_block`. ⛔ The metre too, per span
+            // (TASK-361): it was set once per block, from the block's start.
             let end = spans.get(at + 1).map_or(to, |next| next.start_subtick);
-            plan.set_span(span.start_subtick, end);
-            // ⛔ TICKS: `bpm_at` and `seconds_at` both take ticks.
-            let tick = span.start_subtick / SUBTICKS_PER_TICK;
-            plan.set_tempo(transport.tempo().bpm_at(tick));
-            plan.set_seconds(transport.tempo().seconds_at(tick));
+            plan.place(&transport, span.start_subtick, end);
             // ⚠ **`render_offline_into`**, a span at a time straight into the
             // result — no per-block buffer to allocate and copy.
             render_offline_into(plan, span.frames, CHANNELS, &meters, &mut rendered)?;
@@ -1126,5 +1234,76 @@ mod tests {
         assert_eq!(tempo_block(&ramp, 48_000, BLOCK_FRAMES), RAMP_BLOCK_FRAMES);
         let flat = rolling(&[]);
         assert_eq!(tempo_block(&flat, 48_000, BLOCK_FRAMES), BLOCK_FRAMES);
+    }
+
+    /// ⛔⛔ **A KEY'S SOURCE IS READ BY AN EXPORT, HEARD OR NOT** — `/code-review`,
+    /// Phase M2 (A2-2).
+    ///
+    /// ▶ Live, a sidechain key is tapped before its source's fader, so a muted
+    /// beat still keys the vocal's plugin. The export read the audible tracks
+    /// and their note sources only — so a muted key, or one left out of a stem
+    /// export's solo, was never read, and the keyed plugin heard silence in
+    /// every export it heard the beat in live. ⚠ Both edges, to the end: the
+    /// muted Beat is a MIDI track playing a muted Arp's notes, so the beat the
+    /// key needs is the arp's too.
+    #[test]
+    fn an_export_reads_the_tracks_a_key_hears_muted_or_not_soloed() {
+        use wavelyne_project::id::AuthorId;
+        use wavelyne_project::ops;
+        use wavelyne_project::track::{Track, TrackKind};
+
+        let mut project = Project::new(AuthorId::new(), "Keyed", 0);
+        let mut vocal = Track::new(TrackKind::Audio, "Vocal");
+        let mut beat = Track::new(TrackKind::Midi, "Beat");
+        let mut arp = Track::new(TrackKind::Midi, "Arp");
+        let other = Track::new(TrackKind::Audio, "Guitar");
+        let ids = [vocal.id, beat.id, arp.id, other.id];
+        vocal.input.key_from = Some(beat.id);
+        beat.input.notes_from = Some(arp.id);
+        beat.muted = true;
+        arp.muted = true;
+        for (at, track) in [vocal, beat, arp, other].into_iter().enumerate() {
+            project
+                .commit(ops::add_track(track), i64::try_from(at).unwrap_or(0))
+                .expect("the track is valid")
+                .expect("and it changed something");
+        }
+        let [vocal, beat, arp, guitar] = ids;
+
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::default();
+        projection.apply(&project, &mut mixer);
+        let read = tracks_to_read(&project, &mixer, &projection);
+        assert!(
+            read.contains(&beat),
+            "⛔ the muted Beat the Vocal is keyed from was not read: the keyed plugin hears \
+             silence in the export and the beat live"
+        );
+        assert!(
+            read.contains(&arp),
+            "⛔ the Arp whose notes the key plays was not read: the walk does not go on past \
+             a key"
+        );
+        assert!(read.contains(&vocal) && read.contains(&guitar));
+
+        // ⚠ And a stem: the Vocal soloed alone, the Beat unmuted and not soloed.
+        let mut unmuted = project.track(beat).expect("the beat is there").clone();
+        unmuted.muted = false;
+        project
+            .commit(ops::replace_track(unmuted), 9)
+            .expect("valid")
+            .expect("changed");
+        projection.apply(&project, &mut mixer);
+        let channel = projection.channel_of(vocal).expect("the vocal has a strip");
+        mixer.press_solo(channel, SoloMode::Exclusive);
+        let read = tracks_to_read(&project, &mixer, &projection);
+        assert!(
+            read.contains(&beat),
+            "⛔ the Vocal's stem did not read the Beat it is keyed from"
+        );
+        assert!(
+            !read.contains(&guitar),
+            "the solo let through a track nothing in the stem hears"
+        );
     }
 }

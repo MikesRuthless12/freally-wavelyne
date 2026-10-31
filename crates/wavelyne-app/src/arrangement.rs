@@ -22,16 +22,19 @@
 //! are four readings of one log, and a mutation that bypasses it breaks all
 //! four silently.
 
+use std::collections::BTreeMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
+
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use wavelyne_project::clip::{Fade, FadeCurve};
 use wavelyne_project::id::{ClipId, MidiSourceId, TrackId};
-use wavelyne_project::op::{Edit, OpKind};
+use wavelyne_project::op::{Edit, OpKind, Operation, Target};
 use wavelyne_project::ops;
 use wavelyne_project::project::{Marker, ProjectSettings, TimeSigMark};
 use wavelyne_project::track::TrackKind;
-use wavelyne_project::{length, Project};
+use wavelyne_project::{length, ClipContent, Project};
 
 /// How many notes a pattern outline carries before it is truncated.
 ///
@@ -150,6 +153,21 @@ pub struct ArrangementClip {
     pub placements: u32,
     /// ⛔ Which take lane it sits on — TASK-059.
     pub take_lane: u32,
+    /// ⛔⛔ **WHAT ITS CONTENT IS DRAWN FROM, AS A TOKEN** — M2's `/simplify`,
+    /// 2026-10-30. See [`source_revision`].
+    ///
+    /// ▶ The page kept every source's outline and waveform keyed by the
+    /// project's one [`ArrangementView::clip_revision`], so a clip nudged, or
+    /// one note written into one pattern, asked again for the outline and the
+    /// waveform of every source in the window. ⛔ Per source now: it moves when
+    /// what this clip's source draws moves — a pattern's notes and length, a
+    /// recording's file — and never for the clip itself, so a clip move re-asks
+    /// nothing and a note re-asks its own pattern alone.
+    ///
+    /// ⚠ **An opaque token: compare it, never order it.** Absent for a blank
+    /// clip, which has no source to ask about.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub source_revision: String,
 }
 
 /// What the arrangement needs to draw a frame that is not clips.
@@ -188,6 +206,23 @@ pub struct ArrangementView {
     pub settings: ProjectSettings,
     /// How long the whole timeline lasts, in seconds, for the readout.
     pub length_seconds: f64,
+    /// ⛔⛔ **WHICH CLIPS THIS ANSWER IS ABOUT** — TASK-368A, M1's reviews of
+    /// 2026-10-28. See [`clip_revision`].
+    ///
+    /// ▶ The clips are a separate read (the window, [`clips`]), so a seam answer
+    /// said nothing about whether the clips under it had moved — and every door
+    /// that changed them had to remember to fetch them again. The audio editor,
+    /// the piano roll and a take landing did not. ⛔ It moves with every change
+    /// to a clip or to what one is drawn from, and never for a fader, so the
+    /// page fetches the window when, and only when, this differs from the one
+    /// it holds.
+    ///
+    /// ⚠ **An opaque token: compare it, never order it.** ⚠ Optional on the
+    /// page's side and never empty here: a view the page did not get from
+    /// [`view`] carries none, and a page that has no revision to trust reads the
+    /// clips itself.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub clip_revision: String,
     /// ⛔⛔ **THE KUMITE BATTLE THE PROJECT HOLDS, TURN BY TURN** — CRB5, RC
     /// review of 2026-09-24.
     ///
@@ -786,9 +821,23 @@ pub fn gesture(
                 Some(text) => Some(track_id(text)?),
                 None => None,
             };
-            ops::set_track_parent(project, track_id(track)?, parent).ok_or_else(|| {
+            let track = track_id(track)?;
+            let fold = ops::set_track_parent(project, track, parent).ok_or_else(|| {
                 "a track cannot be folded into itself or into one of its own children".to_owned()
-            })
+            })?;
+            // ⛔⛔ **NOR INTO A GROUP IT ALREADY HEARS** — `/code-review`, Phase
+            // M2 (A2-3). ▶ An 808 keyed from *Drums* and then folded into it
+            // left the mixer with no order: the whole session stopped
+            // rebuilding its plan, and every export failed. Asked of the
+            // engine's own order — see `mixer::fold_closes_loop`.
+            if parent.is_some_and(|parent| crate::mixer::fold_closes_loop(project, track, parent)) {
+                return Err(
+                    "a track cannot go into a group it already hears through a sidechain \
+                            key or a note route — that would make a loop"
+                        .to_owned(),
+                );
+            }
+            Ok(fold)
         }
         ArrangementEdit::SetLength { ticks } => Ok(ops::set_length(*ticks)),
         ArrangementEdit::SetLoop {
@@ -867,8 +916,18 @@ fn source_id(text: &str) -> Result<MidiSourceId, EditError> {
 }
 
 /// ⛔ **Everything the arrangement draws that is not a clip.**
+///
+/// ⚠ Its clip revision read off the log here; a caller holding the session
+/// takes [`crate::session::Session::arrangement_view`], which keeps it.
 #[must_use]
 pub fn view(project: &Project) -> ArrangementView {
+    view_at(project, clip_revision(project))
+}
+
+/// ⛔ **[`view`], with the clip revision already known** — the session's
+/// cached one ([`crate::session::Session::clip_revision`]).
+#[must_use]
+pub fn view_at(project: &Project, clip_revision: String) -> ArrangementView {
     let tracks = project
         .tracks()
         .iter()
@@ -912,6 +971,7 @@ pub fn view(project: &Project) -> ArrangementView {
         markers: project.markers().to_vec(),
         settings: project.settings().clone(),
         length_seconds: project.seconds_at(project.timeline_end_tick()),
+        clip_revision,
         battle: project.battle().map(|arena| BattleView {
             host: arena.host,
             seats: arena.schedule(),
@@ -937,6 +997,157 @@ fn depth_of(project: &Project, track: TrackId) -> u32 {
     depth
 }
 
+/// ⛔⛔ **THE CLIP REVISION: THE NEWEST OPERATION THAT CHANGED A CLIP, BY ID AND
+/// STAMP** — TASK-368A. See [`ArrangementView::clip_revision`].
+///
+/// # ⛔ Why it is read off the log rather than counted
+///
+/// ▶ A counter bumped as clip-touching operations apply is the shape this task
+/// exists to get rid of: a session method — a commit, an undo, a peer's
+/// operation, a recovery, an adoption — that forgot to bump it would draw
+/// stale clips with every gate green, exactly as each page door that forgot to
+/// fetch them did. ⛔ **The log is the one record every change passes through**
+/// — `Project::commit_as` and `Project::accept` both append, an undo is an
+/// ordinary operation in it, a journal replays into it — so a revision read
+/// off it cannot be forgotten by a door, because no door computes it.
+///
+/// ⚠ **The id AND the stamp**: a later frame of a drag (a clip's gain) is
+/// merged into the operation in place, keeping its id, and a merge always
+/// carries a newer stamp — see `OperationLog::mark`. ⚠ **Never the stamp
+/// alone**: two peers can stamp different operations with the same Lamport
+/// number.
+///
+/// ⚠ **A project with no clip operation is its own id.** Two template projects
+/// hold none at all, and a window that compared one empty answer with the next
+/// would keep the first project's clips. A project's later clip operation has a
+/// fresh id, so the two never meet.
+///
+/// # ⚠ What it costs, measured where it is read
+///
+/// The walk runs from the newest operation back to the newest one that changed
+/// a clip, so its length is the number of operations since a clip was last
+/// touched: one, almost always, and one per distinct mixer gesture during a
+/// mixdown — a fader drag is one operation however many frames it has.
+/// `the_clip_revision_follows_the_clips` keeps it inside a frame at twenty
+/// thousand of them. ⛔ **And the seam does not walk it per answer**: the
+/// session keeps the last one and reads only the operations since
+/// ([`crate::session::Session::clip_revision`]) — a fader drag's every frame
+/// was a walk back to the last clip edit.
+///
+/// ⚠ **What it cannot see**: a change made outside the log — `relink_audio`,
+/// which points a source at a file that has just arrived or been found. ▶
+/// `/code-review`, Phase M2 (A2-5): this said a relink that rides a peer's
+/// operation arrives with it. It does not: `sync_admit` (and an adopted
+/// project's join) looks for the file AFTER the admit, with the lock given
+/// back, and writes it back under a second one — so a window could take this
+/// revision between the two and never be told the clip had its file. ⛔ The
+/// session counts every relink beside the log's answer
+/// ([`crate::session::Session::clip_revision`]), and the seam answers with
+/// that; this walk, on a bare project, is the log's alone.
+#[must_use]
+pub fn clip_revision(project: &Project) -> String {
+    newest_clip_edit(project.log().operations()).unwrap_or_else(|| project.id().to_string())
+}
+
+/// ⛔ **The revision `operations` name, or `None` when none of them changed a
+/// clip** — [`clip_revision`]'s walk, over a slice. ⚠ `pub(crate)` for the
+/// session, which walks only the operations it has not read yet.
+pub(crate) fn newest_clip_edit(operations: &[Operation]) -> Option<String> {
+    operations
+        .iter()
+        .rev()
+        .find(|operation| {
+            operation
+                .edits
+                .iter()
+                .any(|edit| redraws_a_clip(&edit.target))
+        })
+        .map(|operation| format!("{}@{}", operation.id, operation.lamport))
+}
+
+/// ⛔⛔ **A FINGERPRINT OF WHAT A CLIP'S CONTENT IS DRAWN FROM** — see
+/// [`ArrangementClip::source_revision`].
+///
+/// ⚠ **Read off the content, not off the log.** A take's file is linked by
+/// `relink_audio`, which is no operation — a walk of the log would never see
+/// the waveform it brings. ⚠ **Exactly what is drawn, and nothing else**: a
+/// pattern's length and each note's start, length and pitch, which is all
+/// [`outline`] reads, so a velocity or a chance edit re-asks nothing; and a
+/// recording's file, as `arrangement_peaks` resolves it. A clip's own fields
+/// — where it sits, its gain, its name, its reverse — are not here at all.
+///
+/// ⚠ Empty for a blank clip and for a source the project does not hold: there
+/// is nothing to ask for.
+fn source_revision(project: &Project, content: &ClipContent) -> String {
+    let mut hash = DefaultHasher::new();
+    match content {
+        ClipContent::Midi { source_id, .. } => {
+            let Some(pattern) = project.midi_source(*source_id) else {
+                return String::new();
+            };
+            pattern.length_ticks.hash(&mut hash);
+            for note in pattern.notes.values() {
+                (note.start_tick, note.length_ticks, note.pitch).hash(&mut hash);
+            }
+        }
+        ClipContent::Audio { source_id, .. } => {
+            let Some(file) = project.audio_source(*source_id) else {
+                return String::new();
+            };
+            file.path.hash(&mut hash);
+            file.embedded.hash(&mut hash);
+            file.channels.hash(&mut hash);
+            file.sample_rate.hash(&mut hash);
+            file.frames.hash(&mut hash);
+            file.peaks_chunk.hash(&mut hash);
+            file.sha256.hash(&mut hash);
+        }
+        ClipContent::Blank => return String::new(),
+    }
+    format!("{:016x}", hash.finish())
+}
+
+/// ⛔ **Whether an edit at `target` changes a clip, or what one is drawn from.**
+///
+/// ⚠ **Exhaustive, with no `_` arm**, so a new target does not compile until
+/// somebody has said whether the arrangement draws it.
+const fn redraws_a_clip(target: &Target) -> bool {
+    match target {
+        // ⛔ The clip itself, and what it plays: a pattern's notes, length and
+        // controller lanes, and a recording's file — what the outline and the
+        // waveform are drawn from.
+        Target::Clip { .. }
+        | Target::ClipField { .. }
+        | Target::MidiSource { .. }
+        | Target::MidiSourceField { .. }
+        | Target::Note { .. }
+        | Target::NoteField { .. }
+        | Target::CcLane { .. }
+        | Target::AudioSource { .. } => true,
+        // ⚠ **A whole track is not a clip.** A track removed takes its clips
+        // with it only after they have left in the same operation — a bare
+        // removal is refused as `ApplyError::TrackNotEmpty` — and those
+        // removals are clip edits of their own. Everything else on a
+        // track (its header, comp, kit, automation and chain) arrives in the
+        // view itself, with every answer.
+        Target::Track { .. }
+        | Target::TrackField { .. }
+        | Target::DrumLane { .. }
+        | Target::Automation { .. }
+        | Target::DeviceParam { .. }
+        | Target::DeviceParams { .. }
+        // ⚠ The header (tempo, metre, loop, markers, length, master) is in the
+        // view too; the rack, the lyric sheets, the shapes, the branches and the
+        // battle name clips without changing one.
+        | Target::ProjectField { .. }
+        | Target::Pattern { .. }
+        | Target::Lyrics { .. }
+        | Target::Kata { .. }
+        | Target::Branch { .. }
+        | Target::Battle => false,
+    }
+}
+
 /// ⛔ **The clips inside the visible window** — the virtualised read.
 ///
 /// ⚠ Half-open in ticks, and a clip counts if any part of it is inside. A clip
@@ -945,6 +1156,9 @@ fn depth_of(project: &Project, track: TrackId) -> u32 {
 #[must_use]
 pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<ArrangementClip> {
     let mut found = Vec::new();
+    // ⚠ Each source fingerprinted once, however many clips share it: a pattern
+    // placed thirty-two times is read once.
+    let mut revisions: BTreeMap<String, String> = BTreeMap::new();
     for track in tracks {
         for clip in project.clips_between(*track, from, to) {
             let content = content_word(&clip.content);
@@ -961,6 +1175,14 @@ pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<A
                 // ⚠ An empty `source` is what "nothing yet" looks like on the
                 // wire — see `content_word` for why the word is `blank`.
                 wavelyne_project::ClipContent::Blank => (String::new(), 0),
+            };
+            let source_revision = if source.is_empty() {
+                String::new()
+            } else {
+                revisions
+                    .entry(source.clone())
+                    .or_insert_with(|| source_revision(project, &clip.content))
+                    .clone()
             };
             found.push(ArrangementClip {
                 id: clip.id.to_string(),
@@ -983,6 +1205,7 @@ pub fn clips(project: &Project, tracks: &[TrackId], from: u64, to: u64) -> Vec<A
                     .midi_source()
                     .map_or(1, |id| project.placements_of(id) as u32),
                 take_lane: clip.take_lane,
+                source_revision,
             });
         }
     }
@@ -1290,6 +1513,73 @@ mod tests {
         assert_eq!(view.max_length_minutes, 120);
         assert!(view.max_length_ticks > view.length_ticks);
         assert!(view.length_seconds > 0.0);
+    }
+
+    /// ⛔⛔ **TASK-368A — THE VIEW SAYS WHICH CLIPS IT IS ABOUT.** ▶ The page
+    /// fetches the clip window when this moves, so a header edit that moved it
+    /// would be a clip read the view already answered, and a clip edit that did
+    /// not would be a clip drawn as it was. ⚠ The session-level cases — undo,
+    /// a peer, a merged drag — are `tests/the_clip_revision_follows_the_clips`.
+    #[test]
+    fn the_view_carries_a_clip_revision_that_moves_with_what_a_clip_draws() {
+        let (mut project, track, clip, source) = session();
+        let placed = view(&project).clip_revision;
+        assert_eq!(placed, clip_revision(&project));
+
+        // ⚠ A track's header and the ruler's markers arrive in the view itself.
+        run(
+            &mut project,
+            &ArrangementEdit::SetTrackColor {
+                track: track.to_string(),
+                color: 0x00FF_0000,
+            },
+            10,
+        );
+        run(
+            &mut project,
+            &ArrangementEdit::SetMarkers {
+                markers: vec![Marker {
+                    tick: BAR,
+                    name: "Drop".to_owned(),
+                    color: 0x00FF_0055,
+                }],
+            },
+            11,
+        );
+        assert_eq!(
+            view(&project).clip_revision,
+            placed,
+            "⛔ a track colour and a marker moved the clip revision"
+        );
+
+        // ⛔ A clip's name is drawn on it.
+        run(
+            &mut project,
+            &ArrangementEdit::RenameClip {
+                clip: clip.to_string(),
+                name: "Chorus".to_owned(),
+            },
+            12,
+        );
+        let renamed = view(&project).clip_revision;
+        assert_ne!(
+            renamed, placed,
+            "⛔ a renamed clip left the clip revision where it was"
+        );
+
+        // ⛔ And a note is what its pattern's outline is drawn from.
+        project
+            .commit(
+                ops::add_notes(source, vec![ops::note(AuthorId::nil(), 0, 240, 60, 100)]),
+                13,
+            )
+            .unwrap()
+            .unwrap();
+        assert_ne!(
+            view(&project).clip_revision,
+            renamed,
+            "⛔ a note written into the pattern left the clip revision where it was"
+        );
     }
 
     #[test]
@@ -1814,6 +2104,52 @@ mod tests {
             },
         );
         assert!(refused.is_err());
+    }
+
+    /// ⛔⛔ **A FOLD THAT WOULD CLOSE A LOOP THROUGH A SIDECHAIN KEY IS REFUSED
+    /// WITH A SENTENCE** — `/code-review`, Phase M2 (A2-3).
+    ///
+    /// ▶ Only `mixer_set_key_from` asked the engine's order. An 808 keyed from
+    /// the group "Drums" and then folded into it committed cleanly — and the
+    /// mixer that waits on the group for the 808's key and on the 808 for the
+    /// group's sum had no order: `to_graph` failed for the whole session, the
+    /// engine kept its last plan, and every export failed.
+    #[test]
+    fn a_fold_into_a_group_the_track_is_keyed_from_is_refused_and_the_mix_still_builds() {
+        let (mut project, _, _, _) = session();
+        let group = Track::new(TrackKind::Group, "Drums");
+        let drums = group.id;
+        let eight = Track::new(TrackKind::Audio, "808");
+        let other = Track::new(TrackKind::Audio, "Snare");
+        let (eight_id, snare) = (eight.id, other.id);
+        for (at, track) in [group, eight, other].into_iter().enumerate() {
+            project
+                .commit(ops::add_track(track), 80 + i64::try_from(at).unwrap_or(0))
+                .unwrap()
+                .unwrap();
+        }
+        let mut keyed = project.track(eight_id).expect("the 808").clone();
+        keyed.input.key_from = Some(drums);
+        project
+            .commit(ops::replace_track(keyed), 90)
+            .unwrap()
+            .unwrap();
+
+        let fold = |track: TrackId| ArrangementEdit::SetTrackParent {
+            track: track.to_string(),
+            parent: Some(drums.to_string()),
+        };
+        let refused = gesture(&project, &fold(eight_id));
+        assert!(
+            refused.as_ref().is_err_and(|why| why.contains("loop")),
+            "⛔ the 808 folded into the group it is keyed from was let through: {refused:?}"
+        );
+        // ⚠ The negative half: a track nothing loops through still folds.
+        run(&mut project, &fold(snare), 91);
+
+        let mut mixer = wavelyne_audio::mixer::Mixer::new();
+        crate::mixer::Projection::default().apply(&project, &mut mixer);
+        assert!(mixer.orders(), "the mix no longer builds");
     }
 
     #[test]

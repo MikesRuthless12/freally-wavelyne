@@ -21,6 +21,7 @@ import { dismiss, useConvert } from '../../state/convert';
 
 import { percentOf } from './layout';
 import { ProgressBar } from './ProgressBar';
+import { DismissButton, StatusBar } from './StatusBar';
 
 export function ConvertBar() {
   const { t } = useTranslation();
@@ -31,33 +32,26 @@ export function ConvertBar() {
 
   if (step !== null) {
     return (
-      <p className="wavelyne-convert" role="status" data-testid="convert-progress">
+      <StatusBar testId="convert-progress">
         <span className="wavelyne-convert-what">{t(`convert.${step}`)}</span>
         <ProgressBar percent={percentOf(progress)} label={t(`convert.${step}`)} />
-      </p>
+      </StatusBar>
     );
   }
 
   if (error !== null) {
     return (
-      <p className="wavelyne-convert" role="status" data-testid="convert-error">
+      <StatusBar testId="convert-error">
         <span className="wavelyne-convert-what">{error}</span>
-        <button
-          type="button"
-          className="wavelyne-strip-button"
-          aria-label={t('project.dismiss')}
-          onClick={dismiss}
-        >
-          ✕
-        </button>
-      </p>
+        <DismissButton onClick={dismiss} />
+      </StatusBar>
     );
   }
 
   if (result === null) return null;
 
   return (
-    <p className="wavelyne-convert" role="status" data-testid="convert-result">
+    <StatusBar testId="convert-result">
       <span className="wavelyne-convert-what">
         {result.voice === null
           ? t('convert.heard', { count: result.notes })
@@ -90,14 +84,7 @@ export function ConvertBar() {
         </span>
       )}
 
-      <button
-        type="button"
-        className="wavelyne-strip-button"
-        aria-label={t('project.dismiss')}
-        onClick={dismiss}
-      >
-        ✕
-      </button>
-    </p>
+      <DismissButton onClick={dismiss} />
+    </StatusBar>
   );
 }

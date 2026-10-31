@@ -33,12 +33,39 @@
 //! that the same way and so does this one — the plugin runs **one block
 //! behind**.
 //!
-//! ⛔ **That block is added to the latency this device reports.**
-//! [`Sandbox::latency_samples`] answers *the plugin's own latency plus the block
-//! size*, because that is what the signal actually experiences. A host that
-//! reported only the plugin's number would compensate for a delay smaller than
-//! the one it created, and TASK-072's null test — the same signal through the
-//! plugin and around it, cancelling to silence — is what would catch it.
+//! ⛔ **That block is added to the latency the VOICE declares** —
+//! [`SandboxVoice::latency_samples`] answers *the plugin's own latency plus the
+//! one callback it runs behind*, because that is what the signal through it
+//! actually experiences. A plan that compensated only the plugin's number would
+//! level for a delay smaller than the one it created, and a null test — the
+//! same signal through the plugin and around it, cancelling to silence — is
+//! what catches it (`the_live_voice_declares_the_delay_its_signal_really_has`).
+//!
+//! ⛔⛔ **Counted ONCE, by the half that runs behind — TASK-368B.** Two numbers
+//! were wrong here, and both reached a producer:
+//!
+//! - **The block was the ACTIVATION's**, `MAX_BLOCK_FRAMES` — the most a
+//!   callback may ever carry, 8,192 frames — while the answer a callback plays
+//!   is the one to the request sent one callback earlier: 480 frames at an
+//!   ordinary 10 ms period. Every track levelled against the plugin was held
+//!   back by the difference, ~170 ms. ▶ The voice now MEASURES the callback it
+//!   runs behind ([`Period`]); until it has, it declares the plugin's own.
+//! - **The control half answered the same sum**, and the control half is what
+//!   `load_device` and a Save write into the PROJECT. A file is played on
+//!   machines without the plugin, where its placeholder is delayed by exactly
+//!   what the file says, so [`Sandbox::latency_samples`] answers the plugin's
+//!   own delay and nothing of this host's.
+//!
+//! ⚠ **A project saved with the old figure** (own + 8,192) is not rewritten by
+//! guesswork: a plugin's own delay can be 8,192 frames or more (a linear-phase
+//! EQ at its longest), so subtracting the block from anything that large would
+//! shorten a figure that was right. A machine WITH the plugin re-reads it at
+//! load — `load_device` keeps the figure the plugin reports when it differs
+//! from the file's — and the next Save carries the plugin's own. A machine
+//! WITHOUT it delays the placeholder's own track by the old figure as well as
+//! levelling the rest to it (`wavelyne_audio::graph::GraphBuilder::
+//! add_standin`), so the inflated number costs that session latency, never
+//! alignment, until a machine with the plugin saves it again.
 //!
 //! ## ⚠ What "sandbox" does and does not mean here
 //!
@@ -208,14 +235,28 @@ pub struct SandboxState {
     /// ⛔ **The voice's fault** — the pipe closed under the audio thread. Never
     /// cleared: a fresh sandbox is a fresh state.
     voice_faulted: AtomicBool,
-    /// ⛔ **The block this design runs behind**, republished on activation.
+    /// ⛔ **The callback the live voice runs behind**, as the voice measured it
+    /// ([`Period`]) — `0` until it has run three blocks of one size, or
+    /// eight of a stream that jitters.
     ///
-    /// ⚠ **Shared rather than held by the control half alone**, because both
-    /// halves now have to answer the same latency question: the control half for
-    /// the project write-back, and the VOICE for the render plan that runs it.
-    /// Two copies of one number is two answers that drift, and the drift here is
-    /// a null test that does not cancel.
+    /// ⛔⛔ **Measured, not the activation's** — TASK-368B. It was
+    /// `Activation::max_block_frames`, republished on every activation: 8,192
+    /// frames a callback MAY carry, declared as the one callback it is late by.
+    ///
+    /// ⚠ **Shared**, because the voice writes it on the audio thread and the
+    /// application's poll reads it ([`Self::total_latency`]) to rebuild the plan
+    /// when it settles — IT4's own door. ⚠ **Never written into a project**:
+    /// the file carries the plugin's delay, [`Self::latency`].
     block: AtomicU32,
+    /// ⛔⛔ **How wide a side chain the plugin takes**, `0` for none —
+    /// TASK-361H, from its layout when it loads
+    /// ([`BusLayout::key_input_channels`]). ⚠ Shared so the application can
+    /// ask while it builds a plan, without the control half's lock.
+    key_channels: AtomicU32,
+    /// ⛔⛔ **Whether the plugin has a note output** — B-1 of the M2 closeout
+    /// review, from its layout when it loads ([`BusLayout::note_outputs`]).
+    /// See [`Self::emits_notes`].
+    emits_notes: AtomicBool,
 }
 
 impl Default for SandboxState {
@@ -226,26 +267,54 @@ impl Default for SandboxState {
             faulted: AtomicBool::new(false),
             voice_faulted: AtomicBool::new(false),
             block: AtomicU32::new(0),
+            key_channels: AtomicU32::new(0),
+            emits_notes: AtomicBool::new(false),
         }
     }
 }
 
 impl SandboxState {
+    /// ⛔ **How many channels of side chain the plugin takes** — TASK-361H.
+    /// `0` is a plugin with no side-chain input, which the graph feeds no key.
+    #[must_use]
+    pub fn key_channels(&self) -> u32 {
+        self.key_channels.load(Ordering::Relaxed)
+    }
+
+    /// ⛔ **Whether what the plugin emits can reach another track** — B-1: a
+    /// plugin with a note output (an arpeggiator, Freally MIDI Master), whose
+    /// notes another track may play. ⚠ Asked while a plan is built: the track
+    /// that plays them is as late as the plugin answers.
+    #[must_use]
+    pub fn emits_notes(&self) -> bool {
+        self.emits_notes.load(Ordering::Relaxed)
+    }
+
     /// Whether the plugin has been activated.
     #[must_use]
     pub fn is_active(&self) -> bool {
         self.active.load(Ordering::Relaxed)
     }
 
-    /// ⛔ **What the signal really experiences**: the plugin's own delay PLUS
-    /// the block this design runs behind.
+    /// ⛔ **What the signal through the LIVE voice really experiences**: the
+    /// plugin's own delay PLUS the one callback the voice runs behind.
     ///
-    /// ⚠ Reporting only the first number is a null test that does not cancel —
-    /// see the module header.
+    /// ⚠ Compensating only the first number is a null test that does not
+    /// cancel — see the module header. ⛔ An export's instance runs in step and
+    /// is compensated by [`Self::latency`] alone; a project records only that.
     #[must_use]
     pub fn total_latency(&self) -> u32 {
         self.latency()
             .saturating_add(self.block.load(Ordering::Relaxed))
+    }
+
+    /// ⛔ **The callback the live voice runs behind**, as it measured it
+    /// ([`Period`]) — `0` until it has. ⚠ What the notes the plugin emits are
+    /// late by, live: the review of B-1 — never its own delay, which is its
+    /// sound's.
+    #[must_use]
+    pub fn runs_behind(&self) -> u32 {
+        self.block.load(Ordering::Relaxed)
     }
 
     /// The latency the plugin last reported, in samples.
@@ -311,6 +380,16 @@ pub struct SandboxVoice {
     outstanding: bool,
     dropped_blocks: u64,
     late_blocks: u64,
+    /// ⛔ **The callback this voice runs behind, as it measures it** —
+    /// TASK-368B. See [`Period`]; published as [`SandboxState::block`].
+    period: Period,
+    /// ⛔ **Frames from the start of the block whose answer is still owed to
+    /// the start of the next call** — TASK-361. The block's own length when it
+    /// is sent, and every call that passes without its answer adds its own.
+    owed_frames: u32,
+    /// ⛔⛔ **How late the answer played this call is**, in frames — what its
+    /// notes are owed: see [`Self::notes_late_by`].
+    answered_late: u32,
     /// ⚠ Kept locally as well as flagged in [`SandboxState`], so the message
     /// survives for whoever asks this half.
     fault: Option<DeviceError>,
@@ -459,28 +538,24 @@ impl SandboxVoice {
     /// back to the reader thread through `spent`, and a full pipe is a counted
     /// dropped block rather than a wait.
     pub fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
+        // ⚠ Nothing played this call carries notes from an earlier one until
+        // an answer below says otherwise.
+        self.answered_late = 0;
         if self.fault.is_some() || !self.state.is_active() {
             block.silence_outputs();
             return;
         }
+        let frames = u32::try_from(block.frames).unwrap_or(u32::MAX);
 
         // 1. The previous block's answer, if it has arrived.
         if self.outstanding {
             match self.audio.try_recv() {
                 Ok(response) => {
-                    // ⚠ Published for the control half, which is what reports
-                    // latency to the project and to PDC.
-                    self.state
-                        .latency
-                        .store(response.latency_samples, Ordering::Relaxed);
-                    write_response(&response, block);
+                    // ⛔ TASK-361: the notes in it were written against the
+                    // block it answers, this many frames ago.
+                    self.answered_late = self.owed_frames;
+                    self.play(response, block);
                     self.outstanding = false;
-                    // ⛔ **Handed back, never dropped here** — dropping it
-                    // would free its two buffers on the audio thread. ⚠ The
-                    // pool is sized so this cannot find it full (see
-                    // `connect`); only a reader thread that has already gone,
-                    // which is a dead sandbox, makes it fail.
-                    let _ = self.spent.try_send(response);
                 }
                 Err(mpsc::TryRecvError::Empty) => {
                     // ⛔ **The plugin is late: silence for this block, counted,
@@ -494,6 +569,8 @@ impl SandboxVoice {
                     // **undeclared, uncompensated** delay for the rest of the
                     // session, and nothing said so.
                     self.late_blocks = self.late_blocks.saturating_add(1);
+                    // ⚠ And the answer still owed is this call's length older.
+                    self.owed_frames = self.owed_frames.saturating_add(frames);
                     block.silence_outputs();
                     return;
                 }
@@ -511,29 +588,8 @@ impl SandboxVoice {
             block.silence_outputs();
         }
 
-        // 2. This block's request. ⛔ Into the message this device already owns
-        // and into a payload buffer the writer thread handed back, so a steady
-        // state costs no allocation at all.
-        let mut payload = self.returned.try_recv().unwrap_or_default();
-        let message = &mut self.request;
-        message.frames = u32::try_from(block.frames).unwrap_or(0);
-        message.channels = u32::try_from(block.inputs.len())
-            .unwrap_or(0)
-            .min(MAX_WIRE_CHANNELS);
-        message.transport = block.transport;
-        message.latency_samples = 0;
-        message.events.clear();
-        message.events.extend_from_slice(block.events_in);
-        message.samples.clear();
-        let frames = message.frames as usize;
-        for channel in block.inputs.iter().take(message.channels as usize) {
-            let end = frames.min(channel.len());
-            message.samples.extend_from_slice(&channel[..end]);
-            message
-                .samples
-                .resize(message.samples.len() + (frames - end), 0.0);
-        }
-        message.encode_into(&mut payload);
+        // 2. This block's request.
+        let payload = self.encode_request(block);
 
         let Some(writer) = self.writer.as_ref() else {
             return;
@@ -542,7 +598,17 @@ impl SandboxVoice {
             kind: FrameKind::ProcessRequest,
             payload,
         }) {
-            Ok(()) => self.outstanding = true,
+            Ok(()) => {
+                self.outstanding = true;
+                self.owed_frames = frames;
+                // ⛔ **The block whose answer the NEXT callback plays** — what
+                // this voice runs behind, measured rather than assumed; see
+                // `Period`. ⚠ A relaxed store of a machine word, and only when
+                // the period settles: nothing here allocates or waits.
+                if let Some(period) = self.period.observe(frames) {
+                    self.state.block.store(period, Ordering::Relaxed);
+                }
+            }
             Err(TrySendError::Full(_)) => {
                 self.dropped_blocks = self.dropped_blocks.saturating_add(1);
             }
@@ -550,6 +616,157 @@ impl SandboxVoice {
                 self.faulted(DeviceError::Crashed("the sandbox went away".to_owned()));
             }
         }
+    }
+
+    /// ⚠ **An answer, played into `block`** — the live path's and an export's.
+    /// Its delay published for the control half, which is what reports latency
+    /// to the project and to PDC; its samples and events written.
+    ///
+    /// ⛔ **Handed back, never dropped here** — dropping it would free its two
+    /// buffers on the audio thread. ⚠ The pool is sized so this cannot find it
+    /// full (see `connect`); only a reader thread that has already gone, which
+    /// is a dead sandbox, makes it fail.
+    fn play(&self, response: AudioMessage, block: &mut ProcessBlock<'_, '_>) {
+        self.state
+            .latency
+            .store(response.latency_samples, Ordering::Relaxed);
+        write_response(&response, block);
+        let _ = self.spent.try_send(response);
+    }
+
+    /// ⛔ **One block's request, encoded.** ⛔ Into the message this device
+    /// already owns and into a payload buffer the writer thread handed back, so
+    /// a steady state costs no allocation at all.
+    ///
+    /// ⛔⛔ **AND A KEY ROUTED LATER IS PART OF THAT STEADY STATE** — B-7 of
+    /// the M2 closeout review. ▶ A side chain doubles a request's channels, and
+    /// the request and every pooled payload had been sized by the unkeyed
+    /// blocks before it — so the first keyed blocks grew them INSIDE the
+    /// callback, a `realloc` each, the moment a producer pointed a ducker at
+    /// the kick. ⚠ So whenever a buffer here is sized at all (the first blocks
+    /// a voice sends, as always), it is sized for the side chain the plugin
+    /// takes as well: a key the graph routes is planar like the signal it keys
+    /// (`wavelyne_audio::rack::ForeignDevice::process_foreign_keyed`), as
+    /// many lanes as the signal has. ⛔ `reserve` on a buffer already that big
+    /// is a comparison, never an allocation.
+    fn encode_request(&mut self, block: &ProcessBlock<'_, '_>) -> Vec<u8> {
+        let mut payload = self.returned.try_recv().unwrap_or_default();
+        let takes_key = self.state.key_channels() > 0;
+        let message = &mut self.request;
+        message.frames = u32::try_from(block.frames).unwrap_or(0);
+        // ⛔ TASK-361H: the signal's lanes, then the side chain's — and the
+        // header says where one ends, so the sandbox can never read a key
+        // lane as signal. ⚠ Both bounded together by the wire's ceiling, the
+        // key giving way first.
+        let main = block.inputs.len().min(MAX_WIRE_CHANNELS as usize);
+        let key = block.key.len().min(MAX_WIRE_CHANNELS as usize - main);
+        // ⛔ B-7: the key lanes this request may carry, keyed yet or not.
+        let room = if takes_key {
+            key.max(main.min(MAX_WIRE_CHANNELS as usize - main))
+        } else {
+            key
+        };
+        message.channels = u32::try_from(main + key).unwrap_or(0);
+        message.key_channels = u32::try_from(key).unwrap_or(0);
+        message.transport = block.transport;
+        message.latency_samples = 0;
+        message.events.clear();
+        message.events.extend_from_slice(block.events_in);
+        message.samples.clear();
+        let frames = message.frames as usize;
+        message.samples.reserve((main + room) * frames);
+        for channel in block.inputs[..main].iter().chain(&block.key[..key]) {
+            let end = frames.min(channel.len());
+            message.samples.extend_from_slice(&channel[..end]);
+            message
+                .samples
+                .resize(message.samples.len() + (frames - end), 0.0);
+        }
+        // ⚠ The payload too: what this request encodes to, and the key lanes
+        // it does not carry yet.
+        payload.clear();
+        payload.reserve(message.encoded_len() + (room - key) * frames * std::mem::size_of::<f32>());
+        message.encode_into(&mut payload);
+        payload
+    }
+
+    /// ⛔⛔ **ONE BLOCK THROUGH THE PLUGIN, AND THIS BLOCK'S OWN ANSWER — AN
+    /// OFFLINE RENDER, NEVER THE AUDIO THREAD** (TASK-368).
+    ///
+    /// ▶ [`Self::process`] is the audio thread's: it never waits, so it runs one
+    /// block behind and a late answer is a block of silence. ⚠ An export
+    /// renders as fast as the machine allows, so the child is ALWAYS late —
+    /// every other block would be silence — and its blocks are not all one
+    /// size (a span ends at a tempo mark, the last block is short), so "one
+    /// block behind" would not even be one fixed delay. ⛔ This sends the
+    /// block and WAITS for its answer, at most `wait`: the plugin is in step
+    /// with the render, and its delay is its own and nothing else — see
+    /// [`SandboxState::latency`].
+    ///
+    /// # Errors
+    /// A fault already latched, [`DeviceError::NotActivated`], a pipe that
+    /// closed, or [`DeviceError::TimedOut`] — each latched like any fault of
+    /// this half, so the blocks after a hang answer at once instead of waiting
+    /// it out again. The outputs are silence on every one of them.
+    pub fn process_offline(
+        &mut self,
+        block: &mut ProcessBlock<'_, '_>,
+        wait: Duration,
+    ) -> Result<(), DeviceError> {
+        // ⚠ In step: what it answers belongs to this very block.
+        self.answered_late = 0;
+        if let Some(fault) = self.fault.clone() {
+            block.silence_outputs();
+            return Err(fault);
+        }
+        if !self.state.is_active() {
+            block.silence_outputs();
+            return Err(DeviceError::NotActivated);
+        }
+        // ⚠ Whatever a real-time block left in flight answers no block of THIS
+        // render.
+        if self.outstanding {
+            self.rearm();
+        }
+        let payload = self.encode_request(block);
+        let sent = self.writer.as_ref().is_some_and(|writer| {
+            writer
+                .send(Outbound {
+                    kind: FrameKind::ProcessRequest,
+                    payload,
+                })
+                .is_ok()
+        });
+        if !sent {
+            return Err(self.offline_fault(
+                block,
+                DeviceError::Crashed("the sandbox went away".to_owned()),
+            ));
+        }
+        match self.audio.recv_timeout(wait) {
+            Ok(response) => {
+                self.play(response, block);
+                Ok(())
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                Err(self.offline_fault(block, DeviceError::timed_out(wait)))
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => Err(self.offline_fault(
+                block,
+                DeviceError::Crashed("the sandbox closed the connection".to_owned()),
+            )),
+        }
+    }
+
+    /// ⚠ An offline block that could not be rendered: latched, and silence.
+    fn offline_fault(
+        &mut self,
+        block: &mut ProcessBlock<'_, '_>,
+        error: DeviceError,
+    ) -> DeviceError {
+        self.faulted(error.clone());
+        block.silence_outputs();
+        error
     }
 
     /// ⛔ **Whatever went wrong on this half.**
@@ -570,9 +787,10 @@ impl SandboxVoice {
         self.late_blocks
     }
 
-    /// ⛔ **What the signal really experiences through this plugin**, in frames
-    /// — the same number [`Sandbox::latency_samples`] reports, from the same
-    /// atomics.
+    /// ⛔ **What the signal really experiences through this voice**, in frames
+    /// — the plugin's own delay ([`Sandbox::latency_samples`], what a project
+    /// records) PLUS the callback this voice runs behind, from the same
+    /// atomics. ⛔ The one place that block is counted (TASK-368B).
     ///
     /// ⚠ **Asked while a plan is being BUILT**, not per block: the graph uses it
     /// to size a `Delay` node, and a plugin that changes its latency gets a
@@ -586,6 +804,21 @@ impl SandboxVoice {
     #[must_use]
     pub fn state(&self) -> &Arc<SandboxState> {
         &self.state
+    }
+
+    /// ⛔⛔ **HOW LATE THE NOTES THIS CALL PLAYED ARE**, in frames — TASK-361.
+    ///
+    /// ▶ [`Self::process`] plays the answer to a block sent earlier, so a note
+    /// the plugin wrote at frame 40 of THAT block arrives saying frame 40 of
+    /// this one. Played, it is part of the block of latency the voice declares;
+    /// **recorded**, it lands a whole block late in the clip. This is that
+    /// distance: from the start of the block the answer belongs to, to the
+    /// start of this call — one call's length in the steady state, more after
+    /// a late answer. ⚠ Zero on a call that played no answer, and for an
+    /// offline block, which is answered in step.
+    #[must_use]
+    pub const fn notes_late_by(&self) -> u32 {
+        self.answered_late
     }
 
     /// ⛔ **Drop anything in flight and expect a fresh first block.**
@@ -605,6 +838,129 @@ impl SandboxVoice {
         self.fault = Some(error);
     }
 }
+
+/// ⛔⛔ **THE CALLBACK A LIVE VOICE RUNS BEHIND, AS THE VOICE SEES IT** —
+/// TASK-368B.
+///
+/// ▶ The block added to a live plugin's delay was the ACTIVATION's —
+/// `MAX_BLOCK_FRAMES`, 8,192 frames, the most a callback may ever carry —
+/// while the answer [`SandboxVoice::process`] plays is the one to the request
+/// sent ONE CALLBACK earlier: 480 frames at an ordinary 10 ms period. Every
+/// track levelled against the plugin was held back by the difference.
+///
+/// ⚠ **Measured, because nobody else knows it.** The stream's period is the
+/// driver's, a `cpal` callback is not promised a size, and a span split at a
+/// loop wrap is a short call inside one callback. So the voice counts the
+/// blocks it sends: one size [`Self::STEADY`] times running is the period.
+/// ⚠ **Allocation-free and lock-free** — four integers, on the audio thread.
+///
+/// ⛔⛔ **AND A STREAM THAT NEVER HOLDS STILL SETTLES TOO** — B-5 of the M2
+/// closeout review. ▶ A driver handing 10 ms at 44.1 kHz as 440, 441, 440,
+/// 441… never made three of one size, so the period was never published and
+/// the plugin's track played a callback late all session. ⚠ After
+/// [`Self::UNSETTLED`] blocks with no steady run, the largest size among them
+/// that came [`Self::STEADY`] times or more is the period — what the voice can
+/// be late by, and never a wrap's piece, which is always shorter than the
+/// callback it was cut from.
+///
+/// ⛔⛔ **AND ONCE PUBLISHED, JITTER NEVER MOVES IT** — the review of B-5.
+/// ▶ The jitter rule republished a stream that was already steady — 1024, then
+/// 1023 and 1025 around it, published 1025 and 1024 again — and one 8,192-frame
+/// catch-up inside jitter published 8,192. Every change rebuilds the plan and
+/// empties every compensation line (`line_key` hashes the frames): a gap the
+/// producer hears. ⚠ So a size within [`Self::near`] of the published period
+/// never republishes a different one, a lone size never counts at all, and the
+/// period moves only to a size sustained — three in a row, or three times in
+/// [`Self::UNSETTLED`] blocks — and well away from it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Period {
+    /// The size of the last block sent.
+    frames: u32,
+    /// How many blocks of that size in a row.
+    runs: u32,
+    /// ⛔ B-5: the blocks since a run of one size was last steady.
+    recent: [u32; PERIOD_WINDOW],
+    /// ⛔ B-5: how many of [`Self::recent`] are filled.
+    unsettled: u32,
+    /// ⛔ The period last published — `0` for none yet.
+    published: u32,
+}
+
+impl Period {
+    /// ⛔ **Three, because a loop wrap cannot make three.** A wrap splits one
+    /// callback into two pieces, and two pieces and the whole callback after
+    /// them are never three of one size — so a wrap never moves the figure, and
+    /// never rebuilds the plan or empties a compensation line twice a repeat.
+    const STEADY: u32 = 3;
+
+    /// ⛔ **Eight blocks with no steady run is a stream that jitters** — B-5.
+    /// ⚠ Counted only while no run is steady, so one long callback in a steady
+    /// stream is forgotten the moment three of the period follow it.
+    #[allow(clippy::cast_possible_truncation)]
+    const UNSETTLED: u32 = PERIOD_WINDOW as u32;
+
+    /// ⚠ **Whether `size` is jitter around `period`**: within a thirty-second
+    /// of it, or two frames for a tiny one — a frame either side of 1024, of
+    /// 441, of 480, never a driver that moved to a new period.
+    const fn near(size: u32, period: u32) -> bool {
+        let slack = if period / 32 > 2 { period / 32 } else { 2 };
+        size.abs_diff(period) <= slack
+    }
+
+    /// One block of `frames` sent. Answers the period when this block makes
+    /// it — a steady run, or for a stream that jitters the one that ends
+    /// [`Self::UNSETTLED`] blocks with none — and `None` on every other, and on
+    /// one whose figure is jitter around the period already published.
+    fn observe(&mut self, frames: u32) -> Option<u32> {
+        if frames == self.frames {
+            self.runs = self.runs.saturating_add(1);
+        } else {
+            self.frames = frames;
+            self.runs = 1;
+        }
+        if self.runs >= Self::STEADY {
+            self.unsettled = 0;
+            if self.runs != Self::STEADY {
+                return None;
+            }
+            return self.settle(frames);
+        }
+        self.recent[self.unsettled as usize] = frames;
+        self.unsettled += 1;
+        if self.unsettled < Self::UNSETTLED {
+            return None;
+        }
+        self.unsettled = 0;
+        // ⚠ The largest size the window held three times or more — a lone
+        // catch-up callback, however long, is not one.
+        let recent = self.recent;
+        let sustained = recent
+            .iter()
+            .copied()
+            .filter(|&size| {
+                recent.iter().filter(|&&other| other == size).count() >= Self::STEADY as usize
+            })
+            .max()?;
+        self.settle(sustained)
+    }
+
+    /// ⛔ **`candidate`, unless it is jitter around the period published** — a
+    /// size equal to it is answered again (a relaxed store of the same word
+    /// rebuilds nothing), a near one is not.
+    fn settle(&mut self, candidate: u32) -> Option<u32> {
+        if self.published != 0
+            && candidate != self.published
+            && Self::near(candidate, self.published)
+        {
+            return None;
+        }
+        self.published = candidate;
+        Some(candidate)
+    }
+}
+
+/// ⚠ **How many blocks [`Period`] weighs a stream that jitters over.**
+const PERIOD_WINDOW: usize = 8;
 
 /// One frame on its way to the child, with the buffer that carries it.
 struct Outbound {
@@ -666,7 +1022,29 @@ impl Sandbox {
             .take()
             .ok_or_else(|| DeviceError::Crashed("the sandbox has no standard output".to_owned()))?;
 
-        let mut sandbox = Self::connect(stdout, stdin, Some(child), watchdog);
+        Self::connect_loaded(stdout, stdin, Some(child), watchdog, format, path, uid)
+    }
+
+    /// ⛔ **Attach to an open pair of streams and load a plugin over them** —
+    /// what [`Self::spawn`] is once it has a child.
+    ///
+    /// ⚠ Public for the same reason [`Self::connect`] is: a stand-in child
+    /// over a real pipe can then answer the load itself — a plugin with a side
+    /// chain (TASK-361H), say — and the sandbox under test holds exactly what a
+    /// spawned one would.
+    ///
+    /// # Errors
+    /// Whatever the child answers the load with.
+    pub fn connect_loaded(
+        from_child: impl Read + Send + 'static,
+        to_child: impl Write + Send + 'static,
+        child: Option<Child>,
+        watchdog: Duration,
+        format: crate::device::PluginFormat,
+        path: &Path,
+        uid: &str,
+    ) -> Result<Self, DeviceError> {
+        let mut sandbox = Self::connect(from_child, to_child, child, watchdog);
         sandbox.load(format, path, uid)?;
         Ok(sandbox)
     }
@@ -728,6 +1106,9 @@ impl Sandbox {
                 outstanding: false,
                 dropped_blocks: 0,
                 late_blocks: 0,
+                period: Period::default(),
+                owed_frames: 0,
+                answered_late: 0,
                 fault: None,
                 state: Arc::clone(&state),
             }),
@@ -794,6 +1175,16 @@ impl Sandbox {
                 self.params = params;
                 self.layout = *layout;
                 self.state.latency.store(latency_samples, Ordering::Relaxed);
+                // ⛔ TASK-361H: how wide a side chain the plugin takes, for
+                // the application's half to read without the control lock.
+                self.state.key_channels.store(
+                    u32::from(self.layout.key_input_channels()),
+                    Ordering::Relaxed,
+                );
+                // ⛔ B-1: and whether it has a note output, likewise.
+                self.state
+                    .emits_notes
+                    .store(self.layout.note_outputs > 0, Ordering::Relaxed);
                 Ok(())
             }
             ControlResponse::Failed { message } => Err(DeviceError::NotLoadable {
@@ -848,9 +1239,7 @@ impl Sandbox {
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 // ⚠ The child still owes this answer, and will send it.
                 self.owed = self.owed.saturating_add(1);
-                Err(self.record(DeviceError::TimedOut {
-                    millis: self.watchdog.as_millis().min(u128::from(u64::MAX)) as u64,
-                }))
+                Err(self.record(DeviceError::timed_out(self.watchdog)))
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => Err(self.record(DeviceError::Crashed(
                 "the sandbox closed the connection".to_owned(),
@@ -1115,6 +1504,46 @@ impl Sandbox {
         }
     }
 
+    /// ⛔⛔ **TELL THE PLUGIN IT RENDERS OFFLINE** — TASK-368, before
+    /// [`Device::activate`], which is where a plugin reads it.
+    ///
+    /// ⚠ A VST 3 is set up with `kOffline`, a CLAP is told through its
+    /// `render` extension (TASK-368B): a plugin may render at its best quality,
+    /// and must not drop work to keep up with a clock nobody is listening to.
+    /// Answers `Ok(false)` for a plugin that declines — a CLAP with a hard
+    /// real-time requirement may — which then renders in its real-time mode,
+    /// exactly as it sounds live.
+    ///
+    /// # Errors
+    /// Whatever the control channel reports — a closed pipe, the watchdog.
+    pub fn set_offline(&mut self, offline: bool) -> Result<bool, DeviceError> {
+        match self.control(ControlRequest::SetOffline { offline })? {
+            ControlResponse::Ok => Ok(true),
+            ControlResponse::Failed { .. } => Ok(false),
+            other => Err(DeviceError::Crashed(format!("{other:?}"))),
+        }
+    }
+
+    /// ⛔ **One block through this sandbox's own voice, in step** — see
+    /// [`SandboxVoice::process_offline`]. ⚠ Waits at most the watchdog.
+    ///
+    /// # Errors
+    /// [`SandboxVoice::process_offline`]'s, and [`DeviceError::Crashed`] when
+    /// the voice was handed to the audio thread — an export's sandbox keeps its
+    /// own.
+    pub fn process_offline(&mut self, block: &mut ProcessBlock<'_, '_>) -> Result<(), DeviceError> {
+        let wait = self.watchdog;
+        match self.voice.as_mut() {
+            Some(voice) => voice.process_offline(block, wait),
+            None => {
+                block.silence_outputs();
+                Err(DeviceError::Crashed(
+                    "its voice belongs to the audio thread".to_owned(),
+                ))
+            }
+        }
+    }
+
     /// The rate the device was last activated at, or 48 kHz if it never was.
     fn last_sample_rate(&self) -> f64 {
         self.sample_rate.unwrap_or(48_000.0)
@@ -1261,12 +1690,12 @@ impl Device for Sandbox {
         }
         match self.control(ControlRequest::Activate { activation })? {
             ControlResponse::Ok => {
+                // ⚠ Kept so a *Reload* activates the fresh process the same
+                // way — and NOT published as the block the voice runs behind.
+                // ⛔⛔ TASK-368B: it was, so every live plugin declared the
+                // 8,192 frames a callback MAY carry instead of the one callback
+                // it is late by — see `Period`, which measures that.
                 self.block_frames = activation.max_block_frames;
-                // ⛔ Published where the VOICE can read it too — see
-                // `SandboxState::block`.
-                self.state
-                    .block
-                    .store(activation.max_block_frames, Ordering::Relaxed);
                 self.sample_rate = Some(activation.sample_rate);
                 // ⚠ **Drained on the half that owns the channel.** If the voice
                 // has been taken, the audio thread owns it and the drain
@@ -1356,13 +1785,19 @@ impl Device for Sandbox {
     }
 
     fn latency_samples(&self) -> u32 {
-        // ⛔ The plugin's own delay PLUS the block this design runs behind. See
-        // the module header: reporting only the first number is a null test
-        // that does not cancel.
+        // ⛔⛔ **THE PLUGIN'S OWN DELAY, AND NOTHING OF THE HOST'S** — TASK-368B.
+        //
+        // ▶ This answered the plugin's delay PLUS the activation block, and it
+        // is what `load_device` and a Save write into the PROJECT — so a
+        // 32-frame plugin went into the file as 8,224 frames, and a machine
+        // without it delayed its placeholder by ~170 ms. ⛔ The block a live
+        // voice runs behind is the host path's: the VOICE declares it to the
+        // plan that runs it ([`SandboxVoice::latency_samples`]), counted there
+        // once — see the module header.
         // ⚠ Read from the shared state, which the VOICE republishes every
         // block — a plugin may change its latency at any time, and the number
         // that matters is the one it last reported while running.
-        self.state.total_latency()
+        self.state.latency()
     }
 
     fn bus_layout(&self) -> &BusLayout {
@@ -1669,6 +2104,7 @@ mod tests {
         let mut block = crate::device::ProcessBlock {
             frames: 4,
             inputs: &[],
+            key: &[],
             outputs: &mut outputs,
             events_in: &[],
             events_out: &mut events_out,
@@ -1695,6 +2131,7 @@ mod tests {
             ],
             transport: crate::device::TransportInfo::default(),
             latency_samples: 0,
+            key_channels: 0,
         };
 
         write_response(&response, &mut block);
@@ -1737,6 +2174,7 @@ mod tests {
         let mut block = crate::device::ProcessBlock {
             frames: 8,
             inputs: &[],
+            key: &[],
             outputs: &mut outputs,
             events_in: &[],
             events_out: &mut events_out,
@@ -1790,8 +2228,10 @@ mod tests {
 
                 checkpoint!("reading it back through the control half");
                 assert_eq!(sandbox.state().latency(), 512);
-                // And `latency_samples` adds the block this design runs behind.
-                assert!(sandbox.latency_samples() >= 512);
+                // ⛔ And it is what the control half reports — the plugin's
+                // own, with nothing of the host's added (TASK-368B): this is
+                // the figure a project records.
+                assert_eq!(sandbox.latency_samples(), 512);
 
                 checkpoint!("dropping the sandbox - this is where it hung");
                 drop(sandbox);
@@ -2294,6 +2734,9 @@ mod tests {
             outstanding: true,
             dropped_blocks: 0,
             late_blocks: 0,
+            period: Period::default(),
+            owed_frames: 0,
+            answered_late: 0,
             fault: None,
             state,
         };
@@ -2304,6 +2747,7 @@ mod tests {
         let mut block = crate::device::ProcessBlock {
             frames: 4,
             inputs: &[],
+            key: &[],
             outputs: &mut outputs,
             events_in: &[],
             events_out: &mut events_out,
@@ -2316,6 +2760,561 @@ mod tests {
             .try_recv()
             .expect("the played answer was dropped instead of handed back");
         assert_eq!(back.samples.as_ptr(), answer_at);
+    }
+
+    /// ⛔⛔ **TASK-361 — A NOTE PLAYED A BLOCK LATE SAYS HOW LATE.**
+    ///
+    /// ▶ The voice plays the answer to a block it sent earlier, so a note the
+    /// plugin wrote at frame 10 of THAT block arrives saying frame 10 of this
+    /// one — and an armed track recorded Freally MIDI Master's whole part a
+    /// block late. ⚠ The distance is the length of every call since the block
+    /// the answer belongs to: one call in the steady state, more after a late
+    /// answer, and calls are not all one size (a loop wrap splits one).
+    #[test]
+    fn a_played_answer_says_how_late_its_notes_are() {
+        use crate::device::Event;
+        let (_return_tx, returned) = mpsc::sync_channel(IN_FLIGHT_BLOCKS + 2);
+        let (audio_tx, audio) = mpsc::sync_channel(IN_FLIGHT_BLOCKS);
+        let (spent, _pool) = mpsc::sync_channel(IN_FLIGHT_BLOCKS + 2);
+        let (writer, _sent) = mpsc::sync_channel::<Outbound>(IN_FLIGHT_BLOCKS * 4);
+        let state = Arc::new(SandboxState::default());
+        state.active.store(true, Ordering::Relaxed);
+        let mut voice = SandboxVoice {
+            writer: Some(writer),
+            returned,
+            audio,
+            spent,
+            request: AudioMessage::default(),
+            outstanding: false,
+            dropped_blocks: 0,
+            late_blocks: 0,
+            period: Period::default(),
+            owed_frames: 0,
+            answered_late: 0,
+            fault: None,
+            state,
+        };
+        let run = |voice: &mut SandboxVoice, frames: usize| -> Vec<Event> {
+            let mut left = vec![0.0_f32; frames];
+            let mut events_out = crate::device::EventList::new();
+            let mut outputs: Vec<&mut [f32]> = vec![&mut left];
+            let mut block = crate::device::ProcessBlock {
+                frames,
+                inputs: &[],
+                key: &[],
+                outputs: &mut outputs,
+                events_in: &[],
+                events_out: &mut events_out,
+                transport: crate::device::TransportInfo::default(),
+            };
+            voice.process(&mut block);
+            events_out.as_slice().to_vec()
+        };
+        let note = Event::NoteOn {
+            sample_offset: 10,
+            channel: 0,
+            key: 60,
+            velocity: 1.0,
+        };
+        let answer = || AudioMessage {
+            frames: 4,
+            channels: 1,
+            samples: vec![0.0; 4],
+            events: vec![note],
+            ..AudioMessage::default()
+        };
+
+        // A: sent, nothing to play yet.
+        assert!(run(&mut voice, 64).is_empty());
+        assert_eq!(voice.notes_late_by(), 0, "nothing was played");
+        // B: the answer to A has not come — late, and A is now older.
+        assert!(run(&mut voice, 64).is_empty());
+        assert_eq!(voice.notes_late_by(), 0, "nothing was played");
+        // C: A's answer, with its note.
+        audio_tx.send(answer()).expect("queues");
+        assert_eq!(run(&mut voice, 32), vec![note]);
+        assert_eq!(
+            voice.notes_late_by(),
+            128,
+            "⛔ A started 64 + 64 frames before this call, and the note it carries said otherwise"
+        );
+        // D: C's answer, one short call behind.
+        audio_tx.send(answer()).expect("queues");
+        assert_eq!(run(&mut voice, 64), vec![note]);
+        assert_eq!(
+            voice.notes_late_by(),
+            32,
+            "the answer belongs to the 32-frame call"
+        );
+    }
+
+    // -- An export's blocks: in step, any size, never waited out twice ------
+
+    /// ⚠ **A child that speaks the protocol and multiplies by a quarter** —
+    /// `Ok` to every control request, and an answer to every block, at once,
+    /// declaring `latency`. `answer_blocks: false` is a child whose plugin hangs
+    /// in `process`.
+    fn a_quartering_child(latency: u32, answer_blocks: bool) -> Sandbox {
+        let (from_child, mut child_out) = std::io::pipe().expect("a pipe");
+        let (mut child_in, to_child) = std::io::pipe().expect("a pipe");
+        std::thread::spawn(move || {
+            let mut buffer = Vec::new();
+            let mut request = AudioMessage::default();
+            let mut answer = AudioMessage::default();
+            let mut outgoing = Vec::new();
+            while let Ok(kind) = proto::read_frame(&mut child_in, &mut buffer) {
+                if kind == FrameKind::ProcessRequest {
+                    if !answer_blocks || request.decode_into(&buffer).is_err() {
+                        continue;
+                    }
+                    answer.frames = request.frames;
+                    answer.channels = request.channels;
+                    answer.samples.clear();
+                    answer
+                        .samples
+                        .extend(request.samples.iter().map(|sample| sample * 0.25));
+                    answer.latency_samples = latency;
+                    answer.encode_into(&mut outgoing);
+                    if proto::write_frame(&mut child_out, FrameKind::ProcessResponse, &outgoing)
+                        .is_err()
+                    {
+                        return;
+                    }
+                    continue;
+                }
+                let Ok(control) = proto::decode_request(kind, &mut buffer) else {
+                    return;
+                };
+                if control == ControlRequest::Shutdown {
+                    return;
+                }
+                let Ok((kind, payload)) = proto::encode_response(ControlResponse::Ok) else {
+                    return;
+                };
+                if proto::write_frame(&mut child_out, kind, &payload).is_err() {
+                    return;
+                }
+            }
+        });
+        let mut sandbox = Sandbox::connect(from_child, to_child, None, Duration::from_millis(300));
+        sandbox
+            .activate(Activation {
+                sample_rate: 48_000.0,
+                max_block_frames: 512,
+            })
+            .expect("the stand-in activates");
+        sandbox
+    }
+
+    /// One block of `frames` frames of `0.5` through `sandbox`, offline.
+    fn offline_block(sandbox: &mut Sandbox, frames: usize) -> (Result<(), DeviceError>, Vec<f32>) {
+        let input = vec![0.5_f32; frames];
+        let mut output = vec![9.0_f32; frames];
+        let mut events_out = crate::device::EventList::new();
+        let answered = {
+            let inputs: [&[f32]; 1] = [&input];
+            let mut outputs: [&mut [f32]; 1] = [&mut output];
+            let mut block = crate::device::ProcessBlock {
+                frames,
+                inputs: &inputs,
+                key: &[],
+                outputs: &mut outputs,
+                events_in: &[],
+                events_out: &mut events_out,
+                transport: crate::device::TransportInfo::default(),
+            };
+            sandbox.process_offline(&mut block)
+        };
+        (answered, output)
+    }
+
+    /// ⛔⛔ **AN EXPORT'S BLOCK COMES BACK IN THE SAME CALL, AT ANY SIZE** —
+    /// TASK-368.
+    ///
+    /// ▶ `process` runs one block behind and never waits, so an export — which
+    /// renders as fast as the machine allows — got silence for its first block
+    /// and for every block the child had not answered yet, and blocks of
+    /// different sizes came back cut to the wrong length. ⚠ The plugin's delay is
+    /// its own: no block is added for a pipeline that is not there.
+    #[test]
+    fn an_offline_block_comes_back_in_the_same_call_at_any_size() {
+        within(
+            "an offline render through a child",
+            Duration::from_secs(5),
+            || {
+                let mut sandbox = a_quartering_child(32, true);
+                for frames in [64, 37, 512, 1] {
+                    let (answered, output) = offline_block(&mut sandbox, frames);
+                    assert_eq!(answered, Ok(()), "a block of {frames} frames was refused");
+                    assert_eq!(
+                    output,
+                    vec![0.125_f32; frames],
+                    "⛔ a block of {frames} frames did not come back through the plugin in the \
+                     same call"
+                );
+                }
+                assert_eq!(
+                    sandbox.state().latency(),
+                    32,
+                    "the delay the plugin reported with its answer was not kept"
+                );
+            },
+        );
+    }
+
+    /// ⛔ **A PLUGIN THAT HANGS IN AN EXPORT IS WAITED FOR ONCE, NOT ON EVERY
+    /// BLOCK** — a ten-minute song at ten seconds a block would never finish.
+    #[test]
+    fn a_plugin_that_hangs_in_an_export_is_waited_for_once() {
+        within(
+            "an offline render through a hung child",
+            Duration::from_secs(5),
+            || {
+                let mut sandbox = a_quartering_child(0, false);
+                let (answered, output) = offline_block(&mut sandbox, 64);
+                assert!(
+                    matches!(answered, Err(DeviceError::TimedOut { .. })),
+                    "{answered:?}"
+                );
+                assert_eq!(
+                    output,
+                    vec![0.0; 64],
+                    "a block nobody answered was not silence"
+                );
+                let started = std::time::Instant::now();
+                let (again, _) = offline_block(&mut sandbox, 64);
+                assert!(again.is_err(), "a hung plugin answered");
+                assert!(
+                    started.elapsed() < Duration::from_millis(100),
+                    "⛔ the next block waited the watchdog out again"
+                );
+            },
+        );
+    }
+
+    // -- TASK-368B: whose delay is whose ------------------------------------
+
+    /// ⚠ **The block a live plugin is activated at** — `MAX_BLOCK_FRAMES` in
+    /// `wavelyne-audio`, which this crate does not depend on. It is the most a
+    /// callback may carry, not what one does.
+    const LIVE_MAX_BLOCK: u32 = 8_192;
+
+    /// ⛔⛔ **THE FIGURE A PROJECT RECORDS IS THE PLUGIN'S OWN — NEVER THE
+    /// ACTIVATION BLOCK.**
+    ///
+    /// ▶ `load_device` activates a plugin at the largest block the engine may
+    /// ever ask for and writes back `Device::latency_samples` — which answered
+    /// the plugin's own delay PLUS that block: a 32-frame plugin went into the
+    /// file as 8,224 frames, about 170 ms. On a machine without the plugin its
+    /// placeholder is delayed by what the file says, so the figure has to be
+    /// the plugin's.
+    #[test]
+    fn the_figure_a_project_records_is_the_plugins_own() {
+        within(
+            "the recorded figure, through a child",
+            Duration::from_secs(5),
+            || {
+                let mut sandbox = a_quartering_child(32, true);
+                sandbox
+                    .activate(Activation {
+                        sample_rate: 48_000.0,
+                        max_block_frames: LIVE_MAX_BLOCK,
+                    })
+                    .expect("the stand-in activates as a live load does");
+                // ⚠ One block, so the plugin's own figure arrives with an answer.
+                let (answered, _) = offline_block(&mut sandbox, 64);
+                assert_eq!(answered, Ok(()));
+                assert_eq!(
+                    Device::latency_samples(&sandbox),
+                    32,
+                    "⛔ the delay a project records for this plugin is not the plugin's own: the \
+                     {LIVE_MAX_BLOCK}-frame activation block was added to it"
+                );
+            },
+        );
+    }
+
+    /// ⚠ **A child that really DELAYS by what it declares** — a ring of
+    /// `latency` frames per channel — so a null against its output measures the
+    /// delay the voice's figure claims.
+    fn a_delaying_child(latency: u32) -> Sandbox {
+        let (from_child, mut child_out) = std::io::pipe().expect("a pipe");
+        let (mut child_in, to_child) = std::io::pipe().expect("a pipe");
+        std::thread::spawn(move || {
+            let mut buffer = Vec::new();
+            let mut request = AudioMessage::default();
+            let mut answer = AudioMessage::default();
+            let mut outgoing = Vec::new();
+            let mut rings: Vec<std::collections::VecDeque<f32>> = Vec::new();
+            while let Ok(kind) = proto::read_frame(&mut child_in, &mut buffer) {
+                if kind == FrameKind::ProcessRequest {
+                    if request.decode_into(&buffer).is_err() {
+                        continue;
+                    }
+                    let frames = request.frames as usize;
+                    let channels = request.channels as usize;
+                    while rings.len() < channels {
+                        rings.push(std::iter::repeat_n(0.0, latency as usize).collect());
+                    }
+                    answer.frames = request.frames;
+                    answer.channels = request.channels;
+                    answer.samples.clear();
+                    for (channel, ring) in rings.iter_mut().enumerate().take(channels) {
+                        for &sample in &request.samples[channel * frames..(channel + 1) * frames] {
+                            ring.push_back(sample);
+                            answer.samples.push(ring.pop_front().unwrap_or(0.0));
+                        }
+                    }
+                    answer.latency_samples = latency;
+                    answer.encode_into(&mut outgoing);
+                    if proto::write_frame(&mut child_out, FrameKind::ProcessResponse, &outgoing)
+                        .is_err()
+                    {
+                        return;
+                    }
+                    continue;
+                }
+                let Ok(control) = proto::decode_request(kind, &mut buffer) else {
+                    return;
+                };
+                if control == ControlRequest::Shutdown {
+                    return;
+                }
+                let Ok((kind, payload)) = proto::encode_response(ControlResponse::Ok) else {
+                    return;
+                };
+                if proto::write_frame(&mut child_out, kind, &payload).is_err() {
+                    return;
+                }
+            }
+        });
+        Sandbox::connect(from_child, to_child, None, Duration::from_secs(2))
+    }
+
+    /// Input frame `n` of the live null's ramp: every frame its own value.
+    ///
+    /// ⚠ **Never repeating**, and exact in `f32` (a small multiple of 2⁻¹²): a
+    /// ramp that wrapped every 97 frames lined up at every delay 97 apart, and
+    /// "where does the signal come back" had seven answers.
+    fn ramp(n: usize) -> f32 {
+        #[allow(clippy::cast_precision_loss)]
+        let value = (n as f32 + 1.0) / 4_096.0 - 0.25;
+        value
+    }
+
+    /// ⛔⛔ **THE LIVE VOICE DECLARES THE DELAY ITS SIGNAL REALLY HAS** — the
+    /// plugin's own, plus the ONE CALLBACK it runs behind, counted once.
+    ///
+    /// ▶ The block it ran behind was the ACTIVATION's — 8,192 frames — while the
+    /// signal came back one callback late: 128 frames here, 480 at an ordinary
+    /// 10 ms period. Every track levelled against the plugin was held back by
+    /// the difference, so the plugin's own track arrived ~170 ms early against
+    /// them. ⚠ A null: a ramp through the voice, found again in its output at
+    /// exactly the delay the voice declares, and nowhere else.
+    #[test]
+    fn the_live_voice_declares_the_delay_its_signal_really_has() {
+        const OWN: u32 = 32;
+        const CALLBACK: usize = 128;
+        const BLOCKS: usize = 12;
+        within(
+            "a live null through a child",
+            Duration::from_secs(10),
+            || {
+                let mut sandbox = a_delaying_child(OWN);
+                sandbox
+                    .activate(Activation {
+                        sample_rate: 48_000.0,
+                        max_block_frames: LIVE_MAX_BLOCK,
+                    })
+                    .expect("the stand-in activates as a live load does");
+                let mut voice = sandbox.take_voice().expect("a fresh sandbox has its voice");
+
+                let mut heard = Vec::with_capacity(BLOCKS * CALLBACK);
+                for block in 0..BLOCKS {
+                    let input: Vec<f32> = (block * CALLBACK..(block + 1) * CALLBACK)
+                        .map(ramp)
+                        .collect();
+                    let mut output = vec![9.0_f32; CALLBACK];
+                    let mut events_out = crate::device::EventList::new();
+                    {
+                        let inputs: [&[f32]; 1] = [&input];
+                        let mut outputs: [&mut [f32]; 1] = [&mut output];
+                        let mut processed = crate::device::ProcessBlock {
+                            frames: CALLBACK,
+                            inputs: &inputs,
+                            key: &[],
+                            outputs: &mut outputs,
+                            events_in: &[],
+                            events_out: &mut events_out,
+                            transport: crate::device::TransportInfo::default(),
+                        };
+                        voice.process(&mut processed);
+                    }
+                    heard.extend_from_slice(&output);
+                    // ⚠ A callback's worth of time and then some, so the child's
+                    // answer is waiting when the next callback asks — as it is at
+                    // a real period. A late answer is checked for below.
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                assert_eq!(
+                    voice.late_blocks(),
+                    0,
+                    "the child was late, so this run measured a dropout rather than the delay"
+                );
+
+                // ⛔ Where the ramp comes back, found by trying every delay.
+                let lines_up = |delay: usize| {
+                    (delay..heard.len()).all(|at| (heard[at] - ramp(at - delay)).abs() < 1e-6)
+                };
+                let measured: Vec<usize> = (0..BLOCKS * CALLBACK / 2)
+                    .filter(|&delay| lines_up(delay))
+                    .collect();
+                assert_eq!(
+                    measured,
+                    vec![OWN as usize + CALLBACK],
+                    "the ramp did not come back at one delay — the plugin's own plus one callback"
+                );
+                assert_eq!(
+                    voice.latency_samples() as usize,
+                    OWN as usize + CALLBACK,
+                    "⛔ the live voice declares a delay its signal does not have: compensating it \
+                 holds every other track back by the difference"
+                );
+            },
+        );
+    }
+
+    /// ⛔ **The callback a voice runs behind is the one it SEES, and a loop
+    /// wrap does not move it.** A wrap splits one callback into two pieces;
+    /// a figure that followed each piece would rebuild the plan twice per
+    /// repeat and empty its compensation lines each time.
+    #[test]
+    fn the_period_is_what_three_blocks_in_a_row_say_and_a_wrap_does_not_move_it() {
+        let mut period = Period::default();
+        let mut seen = |frames: u32| period.observe(frames);
+        assert_eq!(seen(480), None, "one block is not a period");
+        assert_eq!(seen(480), None, "two are not either");
+        assert_eq!(seen(480), Some(480), "three in a row are");
+        // ⚠ A loop wrap: the callback in two pieces — even two equal ones.
+        assert_eq!(seen(240), None);
+        assert_eq!(
+            seen(240),
+            None,
+            "a wrap's two pieces made a period of their own"
+        );
+        assert_eq!(seen(480), None);
+        assert_eq!(seen(480), None);
+        assert_eq!(
+            seen(480),
+            Some(480),
+            "the period after the wrap is the period"
+        );
+        // ⚠ A stream that reopened at a new size is followed.
+        assert_eq!(seen(256), None);
+        assert_eq!(seen(256), None);
+        assert_eq!(seen(256), Some(256));
+    }
+
+    /// ⛔⛔ **A STREAM WHOSE CALLBACKS JITTER STILL SETTLES** — B-5 of the M2
+    /// closeout review.
+    ///
+    /// ▶ A driver that hands 10 ms at 44.1 kHz as 440, 441, 440, 441… never
+    /// makes three of one size in a row, so the period was never published:
+    /// the plugin's track was levelled against its own delay alone and played
+    /// a callback late for the whole session. ⚠ The figure it settles on is
+    /// the LARGEST of the recent sizes — what the voice can be late by.
+    #[test]
+    fn a_jittering_stream_settles_on_its_largest_callback() {
+        let mut period = Period::default();
+        let published: Vec<u32> = (0..32)
+            .filter_map(|block| period.observe(if block % 2 == 0 { 440 } else { 441 }))
+            .collect();
+        assert_eq!(
+            published.first().copied(),
+            Some(441),
+            "⛔ a stream alternating 440 and 441 frames never published a period, so the \
+             callback its plugin runs behind was never compensated"
+        );
+        assert!(
+            published.iter().all(|&frames| frames == 441),
+            "a jittering stream published {published:?}, not one figure"
+        );
+        // ⚠ And it settles promptly, not after a whole second of callbacks.
+        let mut period = Period::default();
+        let first = (1..=32).find(|&block| {
+            period
+                .observe(if block % 2 == 0 { 440 } else { 441 })
+                .is_some()
+        });
+        assert!(
+            first.is_some_and(|block| block <= 8),
+            "the jittering stream took {first:?} blocks to settle"
+        );
+    }
+
+    /// ⛔⛔ **JITTER AROUND A PUBLISHED PERIOD NEVER MOVES IT, AND NEITHER DOES
+    /// ONE CATCH-UP CALLBACK INSIDE IT** — the review of B-5.
+    ///
+    /// ▶ The jitter rule republished a stream that was already steady: 1024 a
+    /// callback, then 1023 and 1025 around it, published 1025 and then 1024
+    /// again — and every change rebuilds the plan and empties every
+    /// compensation line (`line_key` hashes the frames), a gap a producer
+    /// hears. ⚠ And one 8,192-frame catch-up inside the jitter published 8,192.
+    #[test]
+    fn jitter_around_a_published_period_never_moves_it() {
+        let published = |stream: &[u32]| -> Vec<u32> {
+            let mut period = Period::default();
+            stream
+                .iter()
+                .filter_map(|&frames| period.observe(frames))
+                .collect()
+        };
+        let around = published(&[
+            1024, 1024, 1024, 1023, 1025, 1024, 1024, 1023, 1025, 1024, 1024, 1024, 1024, 1024,
+        ]);
+        assert!(
+            !around.is_empty() && around.iter().all(|&frames| frames == 1024),
+            "⛔ jitter of a frame around a steady 1024 published {around:?} — each change \
+             rebuilds the plan and empties every compensation line"
+        );
+        let caught_up = published(&[
+            1024, 1024, 1024, 1023, 1025, 8_192, 1024, 1023, 1025, 1024, 1023, 1024, 1024, 1024,
+        ]);
+        assert!(
+            caught_up.iter().all(|&frames| frames == 1024),
+            "⛔ one catch-up callback inside the jitter was published: {caught_up:?}"
+        );
+        // ⚠ And a stream that really moved — to 2048-ish, sustained — is
+        // followed, jitter and all.
+        let moved = published(&[
+            1024, 1024, 1024, 2048, 2049, 2048, 2049, 2048, 2049, 2048, 2049,
+        ]);
+        assert_eq!(
+            moved.last().copied(),
+            Some(2049),
+            "a stream that moved to a new period, jittering, was not followed: {moved:?}"
+        );
+    }
+
+    /// ⚠ **A single long callback in a steady stream is not the period** —
+    /// the jitter rule must not publish one transient and rebuild the plan
+    /// twice, once for it and once for the period coming back.
+    #[test]
+    fn a_single_long_callback_does_not_move_a_steady_period() {
+        let mut period = Period::default();
+        let mut published = Vec::new();
+        for frames in [480, 480, 480, 480, 480, 480, 480, 1_024]
+            .into_iter()
+            .chain(std::iter::repeat_n(480, 24))
+        {
+            if let Some(settled) = period.observe(frames) {
+                published.push(settled);
+            }
+        }
+        assert!(
+            published.iter().all(|&frames| frames == 480),
+            "one long callback was published as the period: {published:?}"
+        );
     }
 
     /// RUN A CLOSURE WITH A DEADLINE, AND FAIL RATHER THAN HANG.

@@ -55,9 +55,12 @@ const EXPORTED = [
  * Blanks every comment that starts a line, keeping the line structure so line
  * numbers still mean the same thing.
  *
+ * ⚠ Exported for `check-commands.mjs`' strict scan of the score page's
+ * `invoke('…')` calls (TASK-351), so the two scans agree on what a comment is.
+ *
  * @param {string} text
  */
-function withoutComments(text) {
+export function withoutComments(text) {
   return text
     .replace(/^[ \t]*\{?\/\*[\s\S]*?\*\/\}?/gm, (comment) => comment.replace(/[^\n]/g, ' '))
     .replace(/^[ \t]*\/\/[^\n]*/gm, '');
@@ -67,14 +70,23 @@ function withoutComments(text) {
 const startsStatement = (line) => /^[^\s})\]]/.test(line);
 
 /**
+ * ⚠ **`from` narrows where a CALL counts, never where a REFERENCE does** —
+ * TASK-351. Freally Handscore's bridge commands are reached only through the
+ * score page's seam, so `check-commands.mjs` counts their calls in the score
+ * page's files alone; but a wrapper exported from there is just as alive when
+ * a component elsewhere imports it, so references are still counted across
+ * every source.
+ *
  * @param {{ path: string, text: string }[]} sources the non-test files under `src/`
+ * @param {{ from?: (path: string) => boolean }} [options] which files' calls count
+ *   (all of them by default)
  * @returns {{
  *   invoked: Set<string>,
  *   stranded: Map<string, { wrapper: string, path: string }[]>,
  * }} `invoked` is every command the page reaches; `stranded` is every command
  *   seen ONLY inside exported wrappers nothing references, with those wrappers
  */
-export function commandCallers(sources) {
+export function commandCallers(sources, { from = () => true } = {}) {
   const files = sources.map(({ path, text }) => {
     const lines = withoutComments(text).split(/\r?\n/);
     return { path, lines };
@@ -94,6 +106,7 @@ export function commandCallers(sources) {
   const wrapped = new Map();
 
   for (const { path, lines } of files) {
+    if (!from(path)) continue;
     // The top-level statement each line belongs to: [start, end).
     const statementOf = [];
     let start = 0;

@@ -60,6 +60,17 @@ export const AREAS = [
   'room',
   'shell',
   'perf',
+  // ⚠ Phase M2 (2026-10-29): exports with hosted plugins, drags out, the bundled
+  // plugins in the browser, Handscore's intake and its score seam, and the three
+  // hosted plugins, each named as its task's Verify names it.
+  'export',
+  'drag',
+  'browser',
+  'import',
+  'score',
+  'generate',
+  'copy',
+  'vocal',
 ];
 
 /** `<area>.<feature>`: two parts, each lower-case words joined by hyphens. */

@@ -72,8 +72,18 @@ fn rig() -> Rig {
     let (plans, audio) = schedule::channel();
     let mut builder = GraphBuilder::new();
     // ⚠ An armed MIDI track with nothing to voice it: silent, and capturing.
-    let (keys, _) =
-        builder.add_instrument_routed(0, None, Vec::new(), 48_000.0, FRAMES, 0, None, None, true);
+    let (keys, _) = builder.add_instrument_routed(
+        0,
+        None,
+        Vec::new(),
+        48_000.0,
+        FRAMES,
+        0,
+        None,
+        None,
+        true,
+        true,
+    );
     builder.add(NodeKind::Emit { channel: 0 }, &[keys]);
     builder.add(NodeKind::Emit { channel: 1 }, &[keys]);
     let live = Arc::new(LiveNotes::new(1));

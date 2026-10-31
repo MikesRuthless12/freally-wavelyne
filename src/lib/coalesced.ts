@@ -3,6 +3,15 @@ export interface Coalesced {
   /** Runs the task, or owes one more run if one is out. */
   run: () => Promise<void>;
   /**
+   * ⛔ **Waits for the run out, and what it owes — and starts nothing.**
+   *
+   * ▶ TASK-368A: a door that changed the project waits for the read the change
+   * already started. `run()` is not a way to wait: called while a run is out it
+   * owes one more, so each wait was a second read. ⚠ Settles at once when
+   * nothing is out.
+   */
+  idle: () => Promise<void>;
+  /**
    * ⚠ **Tests only**: forgets the run in flight and the one owed after it.
    * ▶ A run one test left pending would otherwise be in flight in the next, and
    * take its call as owed (`/code-review`, 2026-10-28).
@@ -45,8 +54,11 @@ export function coalesced(task: () => Promise<void>): Coalesced {
     })();
     return mine.running;
   };
+  // ⚠ The run's own promise, which settles only once the loop has worked off
+  // what it owes — so waiting on it sees a call that landed while it was out.
+  const idle = (): Promise<void> => state.running ?? Promise.resolve();
   const reset = (): void => {
     state = { running: null, owed: false };
   };
-  return { run, reset };
+  return { run, idle, reset };
 }

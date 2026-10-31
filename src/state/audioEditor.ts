@@ -239,6 +239,11 @@ export async function refreshWindow(): Promise<void> {
  * ⚠ Re-reads the view afterwards rather than patching the store's copy: the
  * backend is what the project says, and a store that guessed what its own edit
  * did would disagree with it the first time one was refused.
+ *
+ * ⛔ **And the arrangement redraws the clip without being asked** — TASK-368A.
+ * ▶ A move of the start, a stretch, a repeat or a reverse answered within a
+ * frame and the arrangement went on drawing the clip as it was. The answer's
+ * clip revision moved, and `absorb` fetches the window and the caches for it.
  */
 export async function audioEdit(change: AudioEditorEdit): Promise<boolean> {
   // ⛔ **Through `commitSeam`** — DRIFT, code review 2026-09-24. This was the

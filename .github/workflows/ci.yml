@@ -334,7 +334,12 @@ jobs:
         # was never told to install, so it exited 1 here on every run (CRH1,
         # 2026-09-24). The target is now listed in `rust-toolchain.toml`, and
         # rustup installs it with the pinned compiler on the first `cargo`.
-        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,relay-kinds,denylist,licences,hardware-art,ui-kit,cursor-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
+        #
+        # ⚠ `bundled-pins` joined at Phase M2 (TASK-361B): which build of MIDI
+        # Master, Flipcopy and Takelight the installer carries. It reads
+        # `bundled-plugins.lock` alone — none of the three repositories, no
+        # stage — so it runs here as it runs in `ci:local`.
+        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,relay-kinds,denylist,licences,bundled-pins,hardware-art,ui-kit,cursor-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ── gates · macos ──────────────────────────────────────────────────────────
@@ -493,12 +498,21 @@ jobs:
   # ── release ────────────────────────────────────────────────────────────────
   # THE END-TO-END RELEASE BUILD (REL-0.1.0), as far as a runner can take it.
   #
-  # ⛔ THIS IS THE ONLY JOB THAT BUILDS WHAT A USER WOULD INSTALL. Everything
+  # ⛔ THE ONLY JOB HERE THAT BUILDS RELEASE BINARIES AND INSTALLERS. Everything
   # above compiles in debug and runs the front end from Vite's output. Phase
   # Gate 2 found three defects that were green in every one of those gates and
   # completely broken in the shipped application — one of them, a missing CORS
   # header on the meter scheme, is INVISIBLE in `tauri dev` by construction,
   # because the dev server and the page share an origin.
+  #
+  # ⛔⛔ BUT ITS WINDOWS INSTALLER IS NOT THE RELEASE (369.2). What a Windows
+  # user installs is `release:local`'s: signed, and carrying MIDI Master,
+  # Flipcopy and Takelight at the builds `bundled-plugins.lock` pins, staged,
+  # hash-checked and gated (TASK-361A/B). This job runs a plain
+  # `npm run tauri:build` — no overlay, no stage, no gate — so its per-machine
+  # installer carries none of the three, and its artifact says so:
+  # `installers-windows-no-bundled-plugins`. ⚠ Linux carries no bundled plugin
+  # in any build, so its name is unchanged.
   #
   # ⚠ It is slow — release LTO with one codegen unit — and it is worth it for
   # exactly that reason. ⛔ Which is also why it is now **tags and dispatch
@@ -520,8 +534,11 @@ jobs:
         include:
           - os: linux
             runner: ubuntu-latest
+            artifact: installers-linux
           - os: windows
             runner: windows-latest
+            # ⛔ Not the release: no bundled plugin rides in it. See the header.
+            artifact: installers-windows-no-bundled-plugins
           # ⛔ **macOS is not in this matrix**: its `.dmg` is built inside
           # `gates · macos` above. Do not re-add it here without deleting it
           # there.
@@ -636,7 +653,7 @@ jobs:
       - name: Upload the installers
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: installers-${{ matrix.os }}
+          name: ${{ matrix.artifact }}
           path: |
             target/release/bundle/**/*.msi
             target/release/bundle/**/*.exe

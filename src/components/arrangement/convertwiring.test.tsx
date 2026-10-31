@@ -26,6 +26,7 @@ import type { MeterSnapshot } from '../../lib/meterBridge';
 import { CONVERT_HEARING, CONVERT_NONE, CONVERT_READING } from '../../lib/meterBridge';
 import { resetArrangementForTest, setCanvasWidth, useArrangement } from '../../state/arrangement';
 import { absorb, resetConvertForTest, useConvert } from '../../state/convert';
+import { resetIntakeForTest, useIntake } from '../../state/intake';
 
 import { ConvertBar } from './ConvertBar';
 import { Timeline } from './Timeline';
@@ -396,8 +397,11 @@ describe('right-clicking a clip', () => {
 
     rightClickAt(10, 50);
     expect(screen.getByTestId('clip-menu')).toBeTruthy();
+    // ⚠ Pressed where a real key lands: on what holds focus (the menu's first
+    // entry), bubbling up through the document. A key is never dispatched at
+    // `window` itself, and the menu listens on the document (`useLayerEscape`).
     act(() => {
-      fireEvent.keyDown(window, { key: 'Escape' });
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     });
     expect(screen.queryByTestId('clip-menu')).toBeNull();
   });
@@ -679,6 +683,84 @@ describe('the clip menu reaches the operations the backend already had', () => {
     surface();
     // ⚠ Far to the right of the one-bar clips, on the same row.
     rightClickAt(700, 50);
+    expect(screen.queryByTestId('clip-menu')).toBeNull();
+  });
+});
+
+/**
+ * ⛔⛔ **IMPORT AS PARTS, ON AN AUDIO CLIP** — TASK-362's door on the
+ * arrangement.
+ *
+ * ▶ Freally Handscore's intake folds into Wavelyne's drop: a dropped clip's own
+ * menu brings its file in as parts — melody, chords and bass as MIDI tracks,
+ * from the clip's start. ⛔ **A test is not a caller**, so this goes the way the
+ * producer does: the real `Timeline`, a real right-click on a real clip, the
+ * real entry pressed, and what reached the seam.
+ */
+describe('⛔⛔ Import as parts on a clip', () => {
+  beforeEach(() => {
+    resetIntakeForTest();
+  });
+
+  afterEach(() => {
+    resetIntakeForTest();
+  });
+
+  it('⛔ is offered on an audio clip, and not on a pattern, which is notes already', () => {
+    surface();
+    rightClickAt(10, 50);
+    expect(screen.getByTestId('clip-menu-parts').textContent).toBe('Import as parts');
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' });
+    });
+
+    rightClickAt(10, 150);
+    expect(screen.getByTestId('clip-menu')).toBeTruthy();
+    expect(
+      screen.queryByTestId('clip-menu-parts'),
+      'a pattern was offered to be imported as the parts it already is',
+    ).toBeNull();
+  });
+
+  it('⛔ is not offered on a blank clip, which holds no file', () => {
+    act(() => {
+      useArrangement.setState({
+        clips: [clip('clip-blank', 'audio-a', 'blank'), clip('clip-midi', 'midi-b', 'midi')],
+      });
+    });
+    surface();
+    rightClickAt(10, 50);
+    expect(screen.getByTestId('clip-menu')).toBeTruthy();
+    expect(screen.queryByTestId('clip-menu-parts')).toBeNull();
+  });
+
+  it('⛔⛔ pressing it starts the intake on THAT clip — by its id, never a path — and closes', async () => {
+    vi.mocked(callBackendResult).mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'intake_clip'
+          ? { value: { state: 'running', job: 4, name: 'Verse.wav' } }
+          : { value: undefined },
+      ),
+    );
+    surface();
+    rightClickAt(10, 50);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('clip-menu-parts'));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const sent = asked('intake_clip');
+    expect(sent).toMatchObject({ clip: 'clip-audio' });
+    // ⛔ The file is the project's to name, and the parts land at the clip's
+    // start: neither a path nor the playhead crosses.
+    expect(sent).not.toHaveProperty('path');
+    expect(sent).not.toHaveProperty('atTick');
+    // ⚠ It is not a conversion.
+    expect(asked('clip_to_midi')).toBeUndefined();
+    // ⛔ The explorer's own bar follows it.
+    expect(useIntake.getState().running).toMatchObject({ name: 'Verse.wav' });
     expect(screen.queryByTestId('clip-menu')).toBeNull();
   });
 });

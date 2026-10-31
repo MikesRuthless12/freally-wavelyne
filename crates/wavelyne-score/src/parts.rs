@@ -27,7 +27,8 @@ pub fn engine_part(kind: PartKind) -> EnginePart {
 }
 
 /// The engine's lane a stage's part is written on.
-pub(crate) fn lane(kind: PartKind) -> Lane {
+#[must_use]
+pub fn lane(kind: PartKind) -> Lane {
     match kind {
         PartKind::Chords => Lane::Chords,
         PartKind::Melody => Lane::Melody,

@@ -56,6 +56,10 @@ clack-extensions = { version = "0.1", optional = true, features = [
   "state",
   "latency",
   "gui",
+  # ⛔ TASK-368B: how an export tells a CLAP it renders offline — CLAP's
+  # `render` extension, the twin of VST 3's `kOffline`. See `clap.rs`'s
+  # `ClapDevice::set_offline`.
+  "render",
 ] }
 
 # ⛔ **Pinned EXACTLY, and the reason is the ABI.** `vst3` ships pre-generated

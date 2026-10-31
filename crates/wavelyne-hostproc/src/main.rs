@@ -106,6 +106,35 @@ impl Hosted {
             Self::Fake(_) => {}
         }
     }
+
+    /// ⛔⛔ **WHETHER IT RENDERS OFFLINE — AN EXPORT** (TASK-368): a VST 3
+    /// reads it at its next activation, a CLAP is told at once.
+    ///
+    /// ⛔ **A CLAP is told through its `render` extension** — TASK-368B. ▶ This
+    /// arm refused every CLAP (*"not told it renders offline in this build"*)
+    /// because `wavelyne-host` built `clack-extensions` without `render`. ⚠ A
+    /// CLAP that DECLINES is refused by name, and the supervisor's export then
+    /// renders it in its real-time mode — exactly as it sounds live.
+    fn set_offline(&mut self, offline: bool) -> Result<(), String> {
+        match self {
+            Self::Vst3(device) => {
+                device.set_offline(offline);
+                Ok(())
+            }
+            Self::Clap(device) => {
+                if device.set_offline(offline) {
+                    Ok(())
+                } else {
+                    Err(format!(
+                        "{} declined to change its render mode",
+                        device.descriptor().identity.name
+                    ))
+                }
+            }
+            #[cfg(test)]
+            Self::Fake(_) => Ok(()),
+        }
+    }
 }
 
 /// Everything one sandbox is holding.
@@ -113,6 +142,9 @@ struct Sandboxed {
     device: Option<Hosted>,
     /// The plugin's input channels for this block, planar.
     inputs: Vec<Vec<f32>>,
+    /// ⛔ **The plugin's side-chain channels for this block** — TASK-361H.
+    /// Empty for a plugin with no side-chain input.
+    key: Vec<Vec<f32>>,
     /// The plugin's output channels for this block, planar.
     outputs: Vec<Vec<f32>>,
     /// What the device produced, encoded on the way back.
@@ -146,6 +178,7 @@ impl Sandboxed {
         Self {
             device: None,
             inputs: Vec::new(),
+            key: Vec::new(),
             outputs: Vec::new(),
             events_out: EventList::new(),
             request: AudioMessage::default(),
@@ -194,7 +227,12 @@ impl Sandboxed {
             });
         let inputs = usize::from(layout.main_input_channels()).min(MAX_WIRE_CHANNELS as usize);
         let outputs = usize::from(layout.main_output_channels()).min(MAX_WIRE_CHANNELS as usize);
+        // ⛔ TASK-361H: the side chain the plugin takes, beside its signal —
+        // bounded so the two together still fit the stack array `process`
+        // builds them into.
+        let key = usize::from(layout.key_input_channels()).min(MAX_WIRE_CHANNELS as usize - inputs);
         self.inputs = vec![vec![0.0; frames]; inputs];
+        self.key = vec![vec![0.0; frames]; key];
         self.outputs = vec![vec![0.0; frames]; outputs];
     }
 
@@ -215,6 +253,15 @@ impl Sandboxed {
                         message: error.to_string(),
                     }),
                 }
+            }
+            ControlRequest::SetOffline { offline } => {
+                let Some(hosted) = self.device.as_mut() else {
+                    return Some(failed("no plugin is loaded"));
+                };
+                Some(match hosted.set_offline(offline) {
+                    Ok(()) => ControlResponse::Ok,
+                    Err(message) => ControlResponse::Failed { message },
+                })
             }
             ControlRequest::Deactivate => {
                 if let Some(hosted) = self.device.as_mut() {
@@ -377,6 +424,14 @@ impl Sandboxed {
         }
     }
 
+    /// ⛔ **What the plugin has latched, if it has died** — `Device::fault`,
+    /// which is this loop's to check between blocks.
+    fn fault(&self) -> Option<DeviceError> {
+        self.device
+            .as_ref()
+            .and_then(|hosted| hosted.device_ref().fault())
+    }
+
     /// Render one block and produce the answer.
     fn process(&mut self, payload: &[u8]) -> Result<&AudioMessage, ProtoError> {
         self.request.decode_into(payload)?;
@@ -385,17 +440,33 @@ impl Sandboxed {
         // ⛔ Grow only when the host asks for a longer block than the buffers
         // were made for. That is an activation the sandbox did not hear about,
         // and a `resize` here is better than reading past the end.
-        for channel in self.inputs.iter_mut().chain(self.outputs.iter_mut()) {
+        for channel in self
+            .inputs
+            .iter_mut()
+            .chain(self.key.iter_mut())
+            .chain(self.outputs.iter_mut())
+        {
             if channel.len() < frames {
                 channel.resize(frames, 0.0);
             }
         }
+        // ⛔⛔ TASK-361H: **the signal's lanes, then the key's, split where the
+        // request says** — never where this plugin's main bus happens to end.
+        // A plugin with a mono main input is handed the signal's first lane and
+        // its side chain from the key's own lanes; a lane the request did not
+        // carry is silence, which is what an unrouted side chain is.
+        let main = self.request.main_channels();
+        let carried = self.request.channels as usize;
         for (index, channel) in self.inputs.iter_mut().enumerate() {
-            copy_padded(
-                channel,
-                self.request.channel(index).unwrap_or_default(),
-                frames,
-            );
+            let lane = (index < main)
+                .then(|| self.request.channel(index))
+                .flatten();
+            copy_padded(channel, lane.unwrap_or_default(), frames);
+        }
+        for (index, channel) in self.key.iter_mut().enumerate() {
+            let at = main + index;
+            let lane = (at < carried).then(|| self.request.channel(at)).flatten();
+            copy_padded(channel, lane.unwrap_or_default(), frames);
         }
 
         self.events_out.clear();
@@ -411,6 +482,25 @@ impl Sandboxed {
                 *slot = &channel[..frames.min(channel.len())];
                 inputs_used += 1;
             }
+            // ⚠ The side chain in the same array, after the signal — `allocate`
+            // bounds the two together by its length.
+            let mut keys_used = 0;
+            for (slot, channel) in input_slots[inputs_used..].iter_mut().zip(&self.key) {
+                *slot = &channel[..frames.min(channel.len())];
+                keys_used += 1;
+            }
+            let (signal_slots, key_slots) = input_slots.split_at(inputs_used);
+            // ⛔⛔ B-6 of the M2 closeout review: **a request that carried no
+            // key hands the plugin no key** — never its side chain's lanes
+            // full of silence. ▶ The two looked alike to a host, so a VST 3's
+            // side-chain bus was switched on for every block of every plugin
+            // that has one, keyed or not; empty is how `ProcessBlock::key`
+            // says nothing is routed.
+            let keys_used = if self.request.key_channels > 0 {
+                keys_used
+            } else {
+                0
+            };
             let mut output_slots: [&mut [f32]; MAX_WIRE_CHANNELS as usize] =
                 std::array::from_fn(|_| <&mut [f32]>::default());
             let mut outputs_used = 0;
@@ -421,7 +511,8 @@ impl Sandboxed {
             }
             let mut block = ProcessBlock {
                 frames,
-                inputs: &input_slots[..inputs_used],
+                inputs: signal_slots,
+                key: &key_slots[..keys_used],
                 outputs: &mut output_slots[..outputs_used],
                 events_in: &self.request.events,
                 events_out: &mut self.events_out,
@@ -534,13 +625,10 @@ fn serve(mut sandbox: Sandboxed, source: &mut impl Read, sink: &mut impl Write) 
                 }
             }
             FrameKind::ProcessRequest => {
-                match sandbox.process(&buffer) {
+                let answered = match sandbox.process(&buffer) {
                     Ok(response) => {
                         response.encode_into(&mut outgoing);
-                        if proto::write_frame(sink, FrameKind::ProcessResponse, &outgoing).is_err()
-                        {
-                            return;
-                        }
+                        true
                     }
                     Err(error) => {
                         // ⚠ A malformed block is reported on the control
@@ -552,7 +640,33 @@ fn serve(mut sandbox: Sandboxed, source: &mut impl Read, sink: &mut impl Write) 
                         if !send_control(sink, response) {
                             return;
                         }
+                        false
                     }
+                };
+                // ⛔⛔ **A PLUGIN THAT HAS DIED IS REPORTED, AND THIS SANDBOX
+                // ENDS** — the review of B-6. ▶ A device that latched a fault
+                // (a VST 3 that would not start again after its side chain was
+                // switched, a CLAP that refused to process) answered silence
+                // for good, and nothing read `Device::fault` — so the host's
+                // voice was never faulted and the producer was never told: the
+                // plugin just went quiet. ⚠ The fault is named on the control
+                // channel and on stderr, which the host inherits, and the loop
+                // ends: the host's voice reads a sandbox that has gone exactly
+                // as it reads a crash, and reports it.
+                if let Some(fault) = sandbox.fault() {
+                    eprintln!("[sandbox] the plugin stopped: {fault}");
+                    let _ = send_control(
+                        sink,
+                        ControlResponse::Failed {
+                            message: format!("the plugin stopped: {fault}"),
+                        },
+                    );
+                    return;
+                }
+                if answered
+                    && proto::write_frame(sink, FrameKind::ProcessResponse, &outgoing).is_err()
+                {
+                    return;
                 }
             }
             // ⚠ A supervisor sending a *response* is speaking the wrong half of
@@ -756,6 +870,7 @@ mod tests {
             events: Vec::new(),
             transport: TransportInfo::default(),
             latency_samples: 0,
+            key_channels: 0,
         };
         let mut payload = Vec::new();
         request.encode_into(&mut payload);
@@ -912,6 +1027,68 @@ mod tests {
         out
     }
 
+    /// ⛔⛔ **TASK-368B — A CLAP IS TOLD IT RENDERS OFFLINE, NOT REFUSED.**
+    ///
+    /// ▶ The CLAP arm answered *"a CLAP is not told it renders offline in this
+    /// build"*, so every CLAP in an export rendered in its real-time mode while
+    /// a VST 3 beside it was set up `kOffline`. ⚠ Against the source, because
+    /// no CLAP is on a CI runner: the arm must hand the request to the
+    /// plugin's own `ClapDevice::set_offline` — `wavelyne-host`'s gate holds
+    /// that to CLAP's render extension.
+    #[test]
+    fn a_clap_is_handed_the_offline_request_rather_than_refused() {
+        let source = std::fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
+        let production = source
+            .find("\n#[cfg(test)]\nmod tests")
+            .map(|at| &source[..at])
+            .expect("the test module is where it was, so the production half is known");
+        let start = production
+            .find("    fn set_offline(")
+            .expect("`Hosted::set_offline` is where it was");
+        let body = &production[start..];
+        let body = &body[..body
+            .find("\n    }\n")
+            .expect("and it ends where a method ends")];
+        let clap = &body[body.find("Self::Clap(").expect("it has a CLAP arm")..];
+        let clap = &clap[..clap["Self::Clap(".len()..]
+            .find("Self::")
+            .map_or(clap.len(), |at| at + "Self::Clap(".len())];
+        assert!(
+            clap.contains(".set_offline(offline)"),
+            "⛔ a CLAP in an export is not told it renders offline: {clap}"
+        );
+    }
+
+    /// ⛔⛔ **AN EXPORT'S "YOU RENDER OFFLINE" IS ANSWERED, AND REFUSED BY NAME
+    /// WITH NOTHING LOADED** — TASK-368. ⚠ Before activation is where the
+    /// supervisor sends it; a sandbox that does not know the request would
+    /// answer `Failed` and the plugin would still render, in real-time mode.
+    #[test]
+    fn being_told_it_renders_offline_is_answered_and_the_loop_lives() {
+        let (sandbox, _) = holding(Vec::new());
+        let mut wire = framed(&ControlRequest::SetOffline { offline: true });
+        wire.extend(framed(&ControlRequest::Ping));
+        let mut source = wire.as_slice();
+        let mut sink = Vec::new();
+        serve(sandbox, &mut source, &mut sink);
+        assert_eq!(
+            every_answer(&sink),
+            vec![ControlResponse::Ok, ControlResponse::Pong],
+            "a plugin was not told it renders offline"
+        );
+
+        let mut wire = framed(&ControlRequest::SetOffline { offline: true });
+        wire.extend(framed(&ControlRequest::Ping));
+        let mut source = wire.as_slice();
+        let mut sink = Vec::new();
+        run(&mut source, &mut sink);
+        let answers = every_answer(&sink);
+        assert!(
+            matches!(&answers[..], [ControlResponse::Failed { message }, ControlResponse::Pong] if message.contains("no plugin")),
+            "{answers:?}"
+        );
+    }
+
     /// ⛔⛔ **A STATE NEAR THE LIMIT IS ANSWERED, AND THE SANDBOX LIVES** — H1,
     /// review item 2.
     ///
@@ -1015,10 +1192,275 @@ mod tests {
             events: Vec::new(),
             transport: TransportInfo::default(),
             latency_samples: 0,
+            key_channels: 0,
         };
         let mut payload = Vec::new();
         request.encode_into(&mut payload);
         let response = sandbox.process(&payload).expect("well formed");
         assert!(response.events.is_empty());
+    }
+
+    // ── TASK-361H: the side chain ─────────────────────────────────────────
+
+    /// What [`Ears`] heard on its first frame: each signal lane, each key lane.
+    type Heard = std::sync::Arc<std::sync::Mutex<(Vec<f32>, Vec<f32>)>>;
+
+    /// ⚠ **A plugin with a side-chain bus that writes down what reached
+    /// each**, laid out as `layout` says.
+    struct Ears {
+        descriptor: wavelyne_host::device::DeviceDescriptor,
+        layout: BusLayout,
+        heard: Heard,
+    }
+
+    impl Device for Ears {
+        fn descriptor(&self) -> &wavelyne_host::device::DeviceDescriptor {
+            &self.descriptor
+        }
+        fn activate(&mut self, _: Activation) -> Result<(), DeviceError> {
+            Ok(())
+        }
+        fn deactivate(&mut self) {}
+        fn is_active(&self) -> bool {
+            true
+        }
+        fn params(&self) -> &[wavelyne_host::device::ParamInfo] {
+            &[]
+        }
+        fn param_value(&self, id: wavelyne_host::device::ParamId) -> Result<f64, DeviceError> {
+            Err(DeviceError::NoSuchParam(id))
+        }
+        fn set_param(
+            &mut self,
+            id: wavelyne_host::device::ParamId,
+            _: f64,
+        ) -> Result<(), DeviceError> {
+            Err(DeviceError::NoSuchParam(id))
+        }
+        fn format_param(&mut self, _: wavelyne_host::device::ParamId, _: f64) -> Option<String> {
+            None
+        }
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+        fn bus_layout(&self) -> &BusLayout {
+            &self.layout
+        }
+        fn set_bus_layout(&mut self, _: &BusLayout) -> Result<(), DeviceError> {
+            Err(DeviceError::BusLayoutRefused)
+        }
+        fn save_state(&mut self) -> Result<Vec<u8>, DeviceError> {
+            Ok(Vec::new())
+        }
+        fn load_state(&mut self, _: &[u8]) -> Result<(), DeviceError> {
+            Ok(())
+        }
+        fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
+            if let Ok(mut heard) = self.heard.lock() {
+                heard.0 = block.inputs.iter().map(|lane| lane[0]).collect();
+                heard.1 = block.key.iter().map(|lane| lane[0]).collect();
+            }
+            block.silence_outputs();
+        }
+        fn fault(&self) -> Option<DeviceError> {
+            None
+        }
+    }
+
+    /// One bus of `channels`.
+    fn bus(
+        kind: wavelyne_host::device::BusKind,
+        channels: u16,
+    ) -> wavelyne_host::device::BusInfo {
+        wavelyne_host::device::BusInfo {
+            name: String::new(),
+            channels,
+            kind,
+            active: true,
+        }
+    }
+
+    /// A sandbox holding [`Ears`] with a `main`-channel signal input and a
+    /// `key`-channel side chain, activated, answering one block whose lanes
+    /// are `1.0, 2.0, …` — `key_lanes` of them the key's.
+    fn ears_hearing(main: u16, key: u16, key_lanes: u32) -> (Vec<f32>, Vec<f32>) {
+        use wavelyne_host::device::BusKind;
+        let heard: Heard = std::sync::Arc::default();
+        let (blob, _) = Blob::holding(Vec::new());
+        let ears = Ears {
+            descriptor: blob.descriptor,
+            layout: BusLayout {
+                inputs: vec![bus(BusKind::Main, main), bus(BusKind::Aux, key)],
+                outputs: vec![bus(BusKind::Main, 2)],
+                note_inputs: 0,
+                note_outputs: 0,
+            },
+            heard: std::sync::Arc::clone(&heard),
+        };
+        let mut sandbox = Sandboxed::new();
+        sandbox.device = Some(Hosted::Fake(Box::new(ears)));
+        sandbox.allocate(Activation {
+            sample_rate: 48_000.0,
+            max_block_frames: 64,
+        });
+        let frames = 4_u32;
+        let lanes = 2 + key_lanes;
+        let request = AudioMessage {
+            frames,
+            channels: lanes,
+            #[allow(clippy::cast_precision_loss)]
+            samples: (0..lanes)
+                .flat_map(|lane| std::iter::repeat_n(lane as f32 + 1.0, frames as usize))
+                .collect(),
+            key_channels: key_lanes,
+            ..AudioMessage::default()
+        };
+        let mut payload = Vec::new();
+        request.encode_into(&mut payload);
+        sandbox.process(&payload).expect("well formed");
+        let out = heard.lock().expect("not poisoned").clone();
+        out
+    }
+
+    /// ⛔⛔ **THE KEY REACHES THE SIDE-CHAIN BUS, THE SIGNAL THE MAIN ONE.**
+    #[test]
+    fn a_side_chain_reaches_its_own_bus() {
+        assert_eq!(
+            ears_hearing(2, 2, 2),
+            (vec![1.0, 2.0], vec![3.0, 4.0]),
+            "⛔ the key's lanes did not reach the plugin's side-chain bus"
+        );
+    }
+
+    /// ⛔ **A mono signal input does not swallow the key's first lane**: the
+    /// split is where the request says, never where the plugin's main bus ends.
+    #[test]
+    fn a_mono_signal_input_takes_the_signal_not_the_key() {
+        assert_eq!(
+            ears_hearing(1, 2, 2),
+            (vec![1.0], vec![3.0, 4.0]),
+            "⛔ a mono plugin read the request's lanes in a row, so its key started on the \
+             signal's right channel"
+        );
+    }
+
+    /// ⚠ **A plugin that dies in its first block** — what `Vst3Device` does
+    /// when it will not start again after its side chain was switched: it
+    /// silences, goes inactive, and latches a fault (B-6 of the M2 review).
+    struct Dies {
+        descriptor: wavelyne_host::device::DeviceDescriptor,
+        layout: BusLayout,
+        fault: Option<DeviceError>,
+    }
+
+    impl Device for Dies {
+        fn descriptor(&self) -> &wavelyne_host::device::DeviceDescriptor {
+            &self.descriptor
+        }
+        fn activate(&mut self, _: Activation) -> Result<(), DeviceError> {
+            Ok(())
+        }
+        fn deactivate(&mut self) {}
+        fn is_active(&self) -> bool {
+            self.fault.is_none()
+        }
+        fn params(&self) -> &[wavelyne_host::device::ParamInfo] {
+            &[]
+        }
+        fn param_value(&self, id: wavelyne_host::device::ParamId) -> Result<f64, DeviceError> {
+            Err(DeviceError::NoSuchParam(id))
+        }
+        fn set_param(
+            &mut self,
+            id: wavelyne_host::device::ParamId,
+            _: f64,
+        ) -> Result<(), DeviceError> {
+            Err(DeviceError::NoSuchParam(id))
+        }
+        fn format_param(&mut self, _: wavelyne_host::device::ParamId, _: f64) -> Option<String> {
+            None
+        }
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+        fn bus_layout(&self) -> &BusLayout {
+            &self.layout
+        }
+        fn set_bus_layout(&mut self, _: &BusLayout) -> Result<(), DeviceError> {
+            Err(DeviceError::BusLayoutRefused)
+        }
+        fn save_state(&mut self) -> Result<Vec<u8>, DeviceError> {
+            Ok(Vec::new())
+        }
+        fn load_state(&mut self, _: &[u8]) -> Result<(), DeviceError> {
+            Ok(())
+        }
+        fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
+            block.silence_outputs();
+            self.fault = Some(DeviceError::Crashed(
+                "Keyed would not start again after its side chain was switched".to_owned(),
+            ));
+        }
+        fn fault(&self) -> Option<DeviceError> {
+            self.fault.clone()
+        }
+    }
+
+    /// ⛔⛔ **A PLUGIN THAT HAS DIED IS REPORTED, AND ITS SANDBOX ENDS** — the
+    /// review of B-6.
+    ///
+    /// ▶ A device that latched a fault answered silence for good, and nothing
+    /// read `Device::fault` — so the host's voice was never faulted and the
+    /// producer was never told: the plugin just went quiet. ⚠ `Device::fault`
+    /// is the supervisor's to check between blocks, and this loop is the
+    /// supervisor: it names the fault and ends, which the host's voice reads
+    /// as a plugin that has gone and reports, as it does a crash.
+    #[test]
+    fn a_plugin_that_has_died_is_reported_and_its_sandbox_ends() {
+        let (blob, _) = Blob::holding(Vec::new());
+        let mut sandbox = Sandboxed::new();
+        sandbox.device = Some(Hosted::Fake(Box::new(Dies {
+            descriptor: blob.descriptor,
+            layout: BusLayout::default(),
+            fault: None,
+        })));
+        sandbox.allocate(Activation {
+            sample_rate: 48_000.0,
+            max_block_frames: 64,
+        });
+        let request = AudioMessage {
+            frames: 4,
+            channels: 2,
+            samples: vec![0.0; 8],
+            ..AudioMessage::default()
+        };
+        let mut payload = Vec::new();
+        request.encode_into(&mut payload);
+        let mut wire = Vec::new();
+        proto::write_frame(&mut wire, FrameKind::ProcessRequest, &payload).expect("frames");
+        wire.extend(framed(&ControlRequest::Ping));
+
+        let mut source = wire.as_slice();
+        let mut sink = Vec::new();
+        serve(sandbox, &mut source, &mut sink);
+
+        let answers = every_answer(&sink);
+        assert!(
+            matches!(
+                &answers[..],
+                [ControlResponse::Failed { message }] if message.contains("would not start again")
+            ),
+            "⛔ a plugin that died in its block was not reported, and its sandbox carried on \
+             answering silence: {answers:?}"
+        );
+    }
+
+    /// ⚠ **No key sent is no key** — never the signal again, and never a
+    /// silent key either (B-6): the plugin's host leaves a VST 3's side-chain
+    /// bus off and feeds a CLAP's port silence, which it can only do if it can
+    /// tell that nothing is routed.
+    #[test]
+    fn a_side_chain_nobody_feeds_is_handed_no_key() {
+        assert_eq!(ears_hearing(2, 2, 0), (vec![1.0, 2.0], Vec::new()));
     }
 }

@@ -232,20 +232,38 @@ pub fn safe_stem(name: &str, max: usize, fallback: &str) -> String {
 /// ⚠ **`pub` because it is not takewire's rule, it is the product's.** The
 /// companion export and the session card write files a producer hands to
 /// somebody else, and each had its own scrub that omitted this check until
-/// `/simplify` found them. ⚠ Case-insensitive, and `COM1`–`COM9`/`LPT1`–`LPT9` as well as
-/// the four bare ones. ▶ It is checked on every platform: a project written on
-/// Windows is opened on Linux and back again, and a file called `AUX.wav` that
-/// only exists on one of them is a project that stops opening when it moves.
+/// `/simplify` found them. ⚠ Case-insensitive. ▶ It is checked on every
+/// platform: a project written on Windows is opened on Linux and back again,
+/// and a file called `AUX.wav` that only exists on one of them is a project
+/// that stops opening when it moves.
+///
+/// ⛔⛔ **Every name `freally_drag::is_plain_name` refuses** — A1-7, review of
+/// 2026-10-30. ▶ This knew `COM1`–`COM9`, `LPT1`–`LPT9` and the four bare
+/// names; the drag's spool also refuses `COM0`, `LPT0`, `COM¹`–`COM³`,
+/// `LPT¹`–`LPT³`, `CONIN$` and `CONOUT$`, so a project called `COM0` named
+/// every multi-track drag's Ctrl file `COM0.mid` and the drag failed. ⚠ Its
+/// rule as it reads one: the name before its first dot, trailing spaces off.
 pub fn is_device_name(stem: &str) -> bool {
-    const BARE: [&str; 4] = ["con", "prn", "aux", "nul"];
-    let lower = stem.to_ascii_lowercase();
-    if BARE.contains(&lower.as_str()) {
+    let lower = stem
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .trim_end()
+        .to_ascii_lowercase();
+    if matches!(
+        lower.as_str(),
+        "con" | "prn" | "aux" | "nul" | "conin$" | "conout$"
+    ) {
         return true;
     }
     let numbered = |prefix: &str| {
-        lower
-            .strip_prefix(prefix)
-            .is_some_and(|rest| matches!(rest, "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"))
+        lower.strip_prefix(prefix).is_some_and(|rest| {
+            let mut digits = rest.chars();
+            matches!(
+                (digits.next(), digits.next()),
+                (Some('0'..='9' | '¹' | '²' | '³'), None)
+            )
+        })
     };
     numbered("com") || numbered("lpt")
 }
@@ -360,7 +378,13 @@ mod tests {
     #[test]
     fn a_reserved_device_name_is_not_used_as_a_stem() {
         let id = wavelyne_project::AudioSourceId::new();
-        for reserved in ["CON", "con", "PRN", "aux", "NUL", "com1", "LPT9"] {
+        // ⛔ A1-7, review of 2026-10-30: `COM0`, `LPT0` and the superscript
+        // ports are reserved too — `freally_drag::is_plain_name` refuses them,
+        // and this listed `com0` as a near miss, so a project called `COM0`
+        // named a drag's file one the spool would not write.
+        for reserved in [
+            "CON", "con", "PRN", "aux", "NUL", "com1", "LPT9", "com0", "LPT0", "COM¹", "lpt³",
+        ] {
             let made = file_name(reserved, id);
             assert_eq!(
                 made,
@@ -370,7 +394,7 @@ mod tests {
         }
         // ⚠ And the near misses are NOT reserved — a gate that refused these too
         // would be renaming ordinary takes for no reason.
-        for fine in ["console", "com0", "com10", "lpt", "nula"] {
+        for fine in ["console", "com10", "com¹²", "lpt", "nula"] {
             assert!(
                 file_name(fine, id).starts_with(fine),
                 "⛔ `{fine}` is not a device name and was renamed anyway"

@@ -400,6 +400,21 @@ impl Admission {
     }
 }
 
+/// ⛔ **What [`Session::clip_revision`] read, and where in the log it stopped.**
+struct RevisionMemo {
+    /// The session's [`Session::generation`] then: a project replaced since is
+    /// read again from the start.
+    generation: u64,
+    /// The project's id then.
+    project: wavelyne_project::id::ProjectId,
+    /// How many operations the log held.
+    read: usize,
+    /// The newest of them, by id — ⚠ a later frame merged into it keeps the id.
+    newest: Option<wavelyne_project::id::OpId>,
+    /// The revision they named.
+    revision: String,
+}
+
 /// Everything about the open project that the application owns.
 pub struct Session {
     author: AuthorId,
@@ -499,6 +514,18 @@ pub struct Session {
     /// ⛔⛔ **HOW MANY TIMES THIS SESSION'S PROJECT HAS BEEN REPLACED** — final
     /// review of 2026-09-25 (B #13, for F3). See [`Self::generation`].
     generation: u64,
+    /// ⛔ **The clip revision as last read off the log** — see
+    /// [`Self::clip_revision`]. ⚠ Behind a lock because it is read through
+    /// `&self`, by the seam, for every answer.
+    clip_revision: std::sync::Mutex<Option<RevisionMemo>>,
+    /// ⛔⛔ **HOW MANY TIMES A SAMPLE HAS BEEN POINTED AT A FILE ON THIS
+    /// MACHINE** — `/code-review`, Phase M2 (A2-5). See [`Self::relinked`].
+    ///
+    /// ⚠ The one change to what a clip draws that the log never sees, so
+    /// [`Self::clip_revision`] carries it beside the log's answer. ⚠ Never
+    /// reset, as the serial is not: a count that fell back could name a
+    /// revision a window already holds.
+    relinks: u64,
     /// ⛔ **The recovery on offer and not yet answered** — CRPA1. See
     /// [`ProjectSummary::recovery`]. ⚠ While it stands, a save must not throw
     /// this project's journal away: it holds the work being offered.
@@ -616,6 +643,8 @@ impl Session {
             offered: None,
             serial: 0,
             generation: 0,
+            clip_revision: std::sync::Mutex::new(None),
+            relinks: 0,
             offer: None,
             repaired: None,
             room_journal: None,
@@ -659,6 +688,8 @@ impl Session {
         fresh.library = std::mem::take(&mut self.library);
         fresh.serial = self.serial;
         fresh.generation = self.generation;
+        // ⚠ Never reset, as the serial is not — see the field's note.
+        fresh.relinks = self.relinks;
         *self = fresh;
         self.moved();
         self.replaced();
@@ -693,6 +724,14 @@ impl Session {
         self.serial = self.serial.wrapping_add(1);
     }
 
+    /// ⛔ **A sample was pointed at a file on this machine** — A2-5, the
+    /// relink [`Self::clip_revision`] cannot read off the log. ⚠ Called by the
+    /// two doors that call `relink_audio`, [`Self::apply_relink`] and
+    /// [`Self::take_landed`], and by nothing else.
+    fn relinked(&mut self) {
+        self.relinks = self.relinks.wrapping_add(1);
+    }
+
     /// The person at this machine.
     #[must_use]
     pub const fn author(&self) -> AuthorId {
@@ -703,6 +742,87 @@ impl Session {
     #[must_use]
     pub const fn project(&self) -> &Project {
         &self.project
+    }
+
+    /// ⛔⛔ **THE CLIP REVISION, WITHOUT WALKING THE LOG FOR EVERY ANSWER** —
+    /// M2's `/simplify`, 2026-10-30. See [`crate::arrangement::clip_revision`].
+    ///
+    /// ▶ The seam builds the arrangement's view for every answer — a fader
+    /// drag's every frame — and the revision walked the log back from the
+    /// newest operation to the last one that touched a clip: after a long
+    /// mixdown, twenty thousand operations per frame. ⛔ **The last answer is
+    /// kept, and only what came after it is read**: the log only ever grows at
+    /// its end, and changes in place only its newest operation (a later frame
+    /// of a drag, merged — the same id, a newer stamp). So the operations
+    /// before the one that was newest are as they were, and the walk starts
+    /// from that one.
+    ///
+    /// ⚠ **Not a counter some door bumps** — the shape `clip_revision`'s own
+    /// note refuses. It is a cache of the log's answer, checked against the log
+    /// every time: a project replaced wholesale moves [`Self::generation`] and
+    /// its id, and an operation that is not where the kept one was found reads
+    /// the whole log again. `the_clip_revision_follows_the_clips` holds it to
+    /// the walk at every door.
+    ///
+    /// ⛔⛔ **And the relinks, which the log never sees** — `/code-review`,
+    /// Phase M2 (A2-5). ▶ A peer's sample is found on this machine AFTER the
+    /// operation that brought it is admitted (`sync_admit` searches with the
+    /// lock given back, then [`Self::apply_relink`] writes the answer under a
+    /// second one), and `relink_audio` is no operation. So the revision a
+    /// window took between the two locks was the one it would be shown again,
+    /// and the clip stayed drawn as missing. ⚠ The count is the one part of
+    /// the answer that IS bumped by a door — there are exactly two, both in
+    /// this file ([`Self::relinked`]) — and it is added beside the log's
+    /// answer, never into the cache, so the walk stays the walk.
+    #[must_use]
+    pub fn clip_revision(&self) -> String {
+        let operations = self.project.log().operations();
+        // ⚠ A poisoned lock is only a cache that is gone: read it again.
+        let mut kept = self
+            .clip_revision
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let from = kept.as_ref().and_then(|memo| {
+            let current = memo.generation == self.generation
+                && memo.project == self.project.id()
+                && memo.read <= operations.len();
+            if !current {
+                return None;
+            }
+            match memo.read.checked_sub(1) {
+                // ⚠ Nothing had been read: everything is new.
+                None => Some((0, memo.revision.clone())),
+                Some(last) => (operations.get(last).map(|operation| operation.id) == memo.newest)
+                    .then(|| (last, memo.revision.clone())),
+            }
+        });
+        let revision = match from {
+            Some((start, held)) => {
+                crate::arrangement::newest_clip_edit(&operations[start..]).unwrap_or(held)
+            }
+            None => crate::arrangement::clip_revision(&self.project),
+        };
+        *kept = Some(RevisionMemo {
+            generation: self.generation,
+            project: self.project.id(),
+            read: operations.len(),
+            newest: operations.last().map(|operation| operation.id),
+            revision: revision.clone(),
+        });
+        // ⚠ Unchanged until a sample is first relinked, so the answer is the
+        // log's own for a session that never relinks.
+        if self.relinks == 0 {
+            revision
+        } else {
+            format!("{revision}+{}", self.relinks)
+        }
+    }
+
+    /// ⛔ **The arrangement's view, with [`Self::clip_revision`]** — what the
+    /// seam answers every command with.
+    #[must_use]
+    pub fn arrangement_view(&self) -> crate::arrangement::ArrangementView {
+        crate::arrangement::view_at(&self.project, self.clip_revision())
     }
 
     /// Where it is saved, if it is.
@@ -1923,6 +2043,14 @@ impl Session {
             return;
         }
         crate::relink::apply(&mut self.project, &found);
+        // ⛔ A2-5: a clip that was drawn as missing has its file — every
+        // window fetches its clips again.
+        if found
+            .values()
+            .any(|outcome| matches!(outcome, crate::relink::Found::Same(_)))
+        {
+            self.relinked();
+        }
         // ⛔ IT1: a clip that was silent can play — every window redraws it.
         self.moved();
         // ⚠ **Taken by value so this is a move, not a clone.** Every
@@ -2152,6 +2280,7 @@ impl Session {
         match still_missing {
             Some(true) => {
                 self.project.relink_audio(plan.id, written_to);
+                self.relinked();
                 self.moved();
                 Ok(())
             }
@@ -3035,6 +3164,46 @@ mod tests {
             0,
             Some(dir.join("journals")),
         )
+    }
+
+    /// ⛔ **The relink count survives File ▸ New** — A2-5's follow-up. ▶ Its
+    /// note says it is never reset, as the serial is not, and `start_over`
+    /// built a fresh session and carried the serial but not the count.
+    #[test]
+    fn the_relink_count_survives_file_new() {
+        let mut session = Session::new(AuthorId::new(), &Template::factory(), 0, None);
+        let source = wavelyne_project::AudioSource {
+            id: AudioSourceId::new(),
+            name: "kick".to_owned(),
+            path: None,
+            embedded: false,
+            channels: 1,
+            sample_rate: 44_100,
+            frames: 3,
+            peaks_chunk: None,
+            sha256: [7; 32],
+            need: Some(wavelyne_project::Need {
+                pack: Some("House Pack".to_owned()),
+                file: "kick.wav".to_owned(),
+            }),
+            recorded: false,
+        };
+        let id = source.id;
+        session
+            .commit(ops::add_audio_source(source), 1)
+            .expect("the source is valid")
+            .expect("and it changed something");
+        session.apply_relink(crate::relink::Search::from([(
+            id,
+            crate::relink::Found::Same(PathBuf::from("kick.wav")),
+        )]));
+        assert_eq!(session.relinks, 1, "the fixture's relink was not counted");
+
+        session.start_over(&Template::factory(), 2);
+        assert_eq!(
+            session.relinks, 1,
+            "⛔ File ▸ New reset the relink count, which its note says never happens"
+        );
     }
 
     #[test]

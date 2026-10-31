@@ -77,6 +77,12 @@ pub struct PluginScan {
     index: Mutex<PluginIndex>,
     progress: Mutex<Option<ScanProgress>>,
     running: Arc<AtomicBool>,
+    /// ⛔ **Where the installer puts the three bundled plugins** — TASK-368B
+    /// over TASK-361A's `scan::bundled_plugins`. Common Files in the product
+    /// (`scan::bundled_root`); ⚠ a scratch folder, or none, in a gate — see
+    /// [`Self::with_bundled_root`], so a unit test never reads the machine it
+    /// happens to run on.
+    bundled_root: Option<std::path::PathBuf>,
 }
 
 impl Default for PluginScan {
@@ -87,6 +93,9 @@ impl Default for PluginScan {
 
 impl PluginScan {
     /// A scan with nothing found and the standard folders switched on.
+    ///
+    /// ⚠ **The bundled plugins are looked for where the installer puts them**
+    /// — see [`Self::with_bundled_root`] for a gate's own folder.
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -94,7 +103,21 @@ impl PluginScan {
             index: Mutex::new(PluginIndex::default()),
             progress: Mutex::new(None),
             running: Arc::new(AtomicBool::new(false)),
+            bundled_root: scan::bundled_root(),
         }
+    }
+
+    /// ⛔ **Look for the bundled plugins under `root` instead** — or nowhere,
+    /// with `None`.
+    ///
+    /// ⚠ **A seam for the gates, and the reason it exists is the machine.** A
+    /// gate counting what the browser lists would count the three on a machine
+    /// with Wavelyne installed and not on one without — green on a runner, red
+    /// on the owner's PC, for a reason that has nothing to do with the code.
+    #[must_use]
+    pub fn with_bundled_root(mut self, root: Option<std::path::PathBuf>) -> Self {
+        self.bundled_root = root;
+        self
     }
 
     /// A scan restored from what was written last time.
@@ -171,15 +194,52 @@ impl PluginScan {
     /// device is not scanned — `scan::describe_one` refuses one by name. They
     /// are a property of the build, so they are added wherever the index is
     /// read and never written to the cache; see [`Self::scanned`].
+    ///
+    /// ⛔⛔ **AND THE THREE BUNDLED PLUGINS THE INSTALLER PUT DOWN** — TASK-368B.
+    ///
+    /// ▶ TASK-361A taught `scan::bundled_plugins` to know Freally MIDI Master,
+    /// Flipcopy and Takelight from their files alone — no scan, nothing opened —
+    /// and nothing asked it: a first launch has an empty cache, so the browser
+    /// offered none of the three until a scan happened to run. ⚠ Merged here,
+    /// for the roster's reason: what the installer put down is a property of
+    /// the machine NOW, so it is looked at wherever the index is read and
+    /// never written to the cache ([`Self::scanned`]), which would go on
+    /// offering one a later uninstall took away. ⚠ Only those whose `.clap` is
+    /// there, and only those the scan has not described for real.
     #[must_use]
     pub fn index(&self) -> PluginIndex {
-        let mut index = self.scanned();
+        let mut index = self.resolvable();
         // ⛔ **Wavelyne's own first**, because they are the ones that are always
         // there — a producer looking for a compressor should not have to scroll
-        // past somebody else's to find `Vise`.
+        // past somebody else's to find `Vise`. ⚠ Then the three bundled ones,
+        // which the browser draws as Wavelyne's own too, before anybody else's
+        // — `resolvable` puts them first.
         let mut all = stock_plugins();
         all.append(&mut index.plugins);
         index.plugins = all;
+        index
+    }
+
+    /// ⛔ **Every plugin a project's device can be FOUND as on this machine** —
+    /// what the scan described, and the bundled plugins the installer put down
+    /// (TASK-368B), without the stock roster.
+    ///
+    /// ⚠ **For `identity::resolve`**, which compares formats and never matches a
+    /// stock entry — so the callers that resolve (the rack, a load, an export's
+    /// plan) read the scan rather than clone ~1,700 roster entries in front of
+    /// it (`main.rs`'s P5). ⛔ Those callers reading [`Self::scanned`] instead
+    /// would list a bundled plugin in the browser, let it be added, and then
+    /// find it *Missing* on a fresh profile, because the cache has not got it.
+    #[must_use]
+    pub fn resolvable(&self) -> PluginIndex {
+        let mut index = self.scanned();
+        let mut found = self
+            .bundled_root
+            .as_deref()
+            .map(|root| scan::bundled_plugins(root, &index))
+            .unwrap_or_default();
+        found.append(&mut index.plugins);
+        index.plugins = found;
         index
     }
 
@@ -534,6 +594,18 @@ pub struct DeviceCard {
     /// plugin's state — the same reason `Open` sends a hosted plugin to its own
     /// window instead of a panel of ours.
     pub knobs: Vec<CardKnob>,
+    /// ⛔⛔ **Whether the running plugin has a side-chain input** — TASK-361H,
+    /// and so whether the card offers *Sidechain from*.
+    ///
+    /// ⚠ **The running plugin's own answer** — its layout as it loaded — so
+    /// `None` until it is loaded, and for every stock device: the scan's
+    /// description of a plugin carries no buses, and guessing from a name would
+    /// put a picker on a reverb that cannot hear a key. Filled by the
+    /// application, which holds the running plugins (`main.rs`'s
+    /// `device_rack`).
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sidechain: Option<bool>,
 }
 
 /// ⛔⛔ **ONE KNOB ON A CARD, WITH THE INDEX THAT ADDRESSES IT.**
@@ -629,6 +701,16 @@ pub struct RackView {
     /// new target several times a second, and a round trip per gap crossed is a
     /// gesture that lags behind the pointer.
     pub drops: Vec<DomainDrops>,
+    /// ⛔⛔ **Whose audio this track's plugins hear on their side chain** —
+    /// TASK-361H, the track's `InputRouting::key_from`, for the card's
+    /// *Sidechain from*. ⚠ Absent when nothing keys the track — ⛔ and when
+    /// the key it names is not wired: one to a track that is gone, or one the
+    /// projection dropped for closing a loop (A2-3's follow-up; see
+    /// `mixer::wired_key`). A card that named it would promise a key the
+    /// plugin never hears.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_from: Option<TrackId>,
 }
 
 /// ⚠ Past this many devices the rack draws collapsed.
@@ -689,6 +771,7 @@ pub fn rack(project: &Project, track: TrackId, index: &PluginIndex, sample_rate:
         cards,
         groups,
         drops,
+        key_from: crate::mixer::wired_key(project, track),
     }
 }
 
@@ -732,6 +815,9 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         missing,
         found_by_name,
         has_editor,
+        // ⚠ The running plugin's answer, filled by the application — see the
+        // field.
+        sidechain: None,
     }
 }
 
@@ -985,6 +1071,30 @@ pub fn own_device_count() -> usize {
 /// [`PluginScan::scanned`] keeps them out of the cache that would.
 #[must_use]
 fn stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
+    // ⚠ The clone is the caller's: `index()` hands out an owned `PluginIndex`
+    // and callers mutate it. Building the roster is what was expensive, not
+    // copying it — see [`roster`].
+    roster().to_vec()
+}
+
+/// ⛔ **One of Wavelyne's own devices, as the browser lists it**, by its uid
+/// — borrowed from the roster, never cloned with it.
+///
+/// ▶ For a caller that wants one stock descriptor and nothing else: a song
+/// drop's or the intake's instrument (`smf_import::device_for`). It used to
+/// build the whole [`PluginScan::index`] for that — a copy of the producer's
+/// scan, a look on disk for the bundled plugins, and a clone of every roster
+/// entry — to find one row the roster already holds.
+#[must_use]
+pub(crate) fn stock_descriptor(uid: &str) -> Option<&'static DeviceDescriptor> {
+    roster()
+        .iter()
+        .find(|plugin| plugin.descriptor.identity.uid == uid)
+        .map(|plugin| &plugin.descriptor)
+}
+
+/// ⚠ Wavelyne's own roster, as [`stock_plugins`] hands out copies of it.
+fn roster() -> &'static [wavelyne_host::scan::ScannedPlugin] {
     // ⛔⛔ **BUILT ONCE FOR THE LIFE OF THE PROCESS.**
     //
     // ⚠ **Wavelyne's own roster is a property of the BUILD.** It cannot change
@@ -993,17 +1103,13 @@ fn stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
     // — on **every** read of the index. The settings panel polls that index every 250 ms while
     // a scan runs, and the browser now re-reads it as the scan streams, so what
     // used to be a startup cost became a per-poll one.
-    //
-    // ⚠ The clone that remains is the caller's: `index()` hands out an owned
-    // `PluginIndex` and callers mutate it. Building the roster is what was
-    // expensive, not copying it.
     static ROSTER: std::sync::OnceLock<Vec<wavelyne_host::scan::ScannedPlugin>> =
         std::sync::OnceLock::new();
-    ROSTER.get_or_init(build_stock_plugins).clone()
+    ROSTER.get_or_init(build_stock_plugins)
 }
 
-/// ⚠ The body of [`stock_plugins`], run exactly once. Split out so the
-/// `OnceLock` above reads as one line.
+/// ⚠ The body of [`roster`], run exactly once. Split out so the `OnceLock`
+/// above reads as one line.
 fn build_stock_plugins() -> Vec<wavelyne_host::scan::ScannedPlugin> {
     wavelyne_dsp::registry::ALL
         .iter()
@@ -1229,6 +1335,16 @@ mod browser {
     use super::{PluginScan, STOCK_VENDOR};
     use wavelyne_host::device::PluginFormat;
 
+    /// ⛔ **A scan on a machine without the installer** — no bundled plugin
+    /// under any root (TASK-368B). ⚠ The gates below count what the browser
+    /// lists, and the owner's PC has Freally MIDI Master, Flipcopy and
+    /// Takelight in Common Files: a count that read it would be green on a
+    /// runner and red there. `bundled` in the `tests` module is the gate that
+    /// puts them in a folder of its own.
+    fn bare() -> PluginScan {
+        PluginScan::new().with_bundled_root(None)
+    }
+
     #[test]
     fn the_panel_sees_the_roster_through_the_command_it_actually_calls() {
         // ⛔⛔ **THE SIXTH INSTANCE, AND THE GATE THAT WOULD HAVE CAUGHT IT.**
@@ -1245,7 +1361,7 @@ mod browser {
         // to record. ⛔ If a seventh layer is ever added between `state()` and
         // the panel, this gate moves down to it rather than a new one being
         // written above it.
-        let state = PluginScan::default().state();
+        let state = bare().state();
         for spec in wavelyne_dsp::registry::ALL {
             assert!(
                 state
@@ -1273,7 +1389,7 @@ mod browser {
         // specification says they appear *"named and greyed, with no controls at
         // all"* — and a device missing from the browser is not greyed, it is
         // absent.
-        let index = PluginScan::default().index();
+        let index = bare().index();
         for spec in wavelyne_dsp::registry::ALL {
             let found = index
                 .plugins
@@ -1292,7 +1408,7 @@ mod browser {
         // refuses what it cannot find — it used to answer *"no scanned plugin
         // has the id hilt"* for every one of the seventy-five. This walks the
         // same path the command does.
-        let index = PluginScan::default().index();
+        let index = bare().index();
         let found = index
             .plugins
             .iter()
@@ -1313,7 +1429,7 @@ mod browser {
         // ⚠ Wavelyne's own are the ones that are always there; a producer looking
         // for a compressor should not scroll past somebody else's to find
         // `Vise`. And merging must not drop what the scan found.
-        let scanner = PluginScan::default();
+        let scanner = bare();
         let index = scanner.index();
         assert_eq!(
             index.plugins.len(),
@@ -1331,7 +1447,7 @@ mod browser {
         // A cache written by one version and read by another would resurrect
         // devices that no longer exist, and the browser would offer one
         // `registry::build` answers `None` for.
-        let scanner = PluginScan::default();
+        let scanner = bare();
         assert!(
             scanner.scanned().plugins.is_empty(),
             "the cache picked up the roster"
@@ -1344,7 +1460,7 @@ mod browser {
         // the only thing making an evocative name usable, and shipping the names
         // without it makes the whole set worse than generic ones."*** `Vise` is
         // a compressor and nothing about the word says so.
-        let index = PluginScan::default().index();
+        let index = bare().index();
         let found: Vec<&str> = index
             .plugins
             .iter()
@@ -1364,7 +1480,7 @@ mod browser {
     fn every_device_says_what_it_is() {
         // ⚠ An empty column is a device the search cannot reach — which for an
         // evocative name is a device nobody will find.
-        let index = PluginScan::default().index();
+        let index = bare().index();
         for plugin in index
             .plugins
             .iter()
@@ -1383,7 +1499,7 @@ mod browser {
         // ⚠ Its panel is drawn inside the rack. A `has_editor` of `true` would
         // put an *Open* button on a card that has nothing to open — the
         // control-less feature Phase Gate 4 found four of.
-        let index = PluginScan::default().index();
+        let index = bare().index();
         for plugin in index
             .plugins
             .iter()
@@ -1598,6 +1714,52 @@ mod tests {
     fn a_short_rack_draws_open() {
         let (project, track) = project_with(vec![hosted("A", "a", 0)]);
         assert!(!rack(&project, track, &index_of(vec![]), 48_000).collapsed);
+    }
+
+    /// ⛔⛔ **THE CARD'S *SIDECHAIN FROM* IS WHAT THE ENGINE WAS GIVEN** — A2-3's
+    /// follow-up.
+    ///
+    /// ▶ The projection drops a key that closes a loop (a file's Vocal keyed
+    /// from Drums and folded into it), and the card went on reading the
+    /// project's: *Sidechain from Drums* over a plugin whose key input was
+    /// silent. ⚠ A dropped key reads as none, so the producer can choose again;
+    /// one that closes no loop is still shown.
+    #[test]
+    fn a_key_the_mixer_dropped_reads_as_none_on_the_card() {
+        use wavelyne_project::id::AuthorId;
+        use wavelyne_project::ops;
+        use wavelyne_project::track::Track;
+
+        let mut project = Project::new(AuthorId::new(), "Keys", 0);
+        let drums = Track::new(TrackKind::Group, "Drums");
+        let beat = Track::new(TrackKind::Audio, "Beat");
+        let mut vocal = Track::new(TrackKind::Audio, "Vocal");
+        let (drums_id, beat_id, vocal_id) = (drums.id, beat.id, vocal.id);
+        vocal.input.key_from = Some(drums_id);
+        vocal.parent_id = Some(drums_id);
+        for (at, track) in [drums, beat, vocal].into_iter().enumerate() {
+            project
+                .commit(ops::add_track(track), i64::try_from(at).unwrap_or(0))
+                .expect("the track is valid")
+                .expect("and it changed something");
+        }
+        assert_eq!(
+            rack(&project, vocal_id, &index_of(vec![]), 48_000).key_from,
+            None,
+            "⛔ the card names a key the engine dropped for closing a loop"
+        );
+
+        let mut keyed = project.track(vocal_id).expect("the vocal").clone();
+        keyed.input.key_from = Some(beat_id);
+        project
+            .commit(ops::replace_track(keyed), 9)
+            .expect("valid")
+            .expect("changed");
+        assert_eq!(
+            rack(&project, vocal_id, &index_of(vec![]), 48_000).key_from,
+            Some(beat_id),
+            "a key that closes no loop is not shown"
+        );
     }
 
     #[test]
@@ -1884,7 +2046,7 @@ mod tests {
             .add(std::path::Path::new("/plugins/mine"))
             .expect("added");
         let index = index_of(vec![descriptor("Nova", "nova", PluginFormat::Clap)]);
-        let scan = PluginScan::restored(paths, index);
+        let scan = PluginScan::restored(paths, index).with_bundled_root(None);
         let state = scan.state();
         // ⛔⛔ **THIS ASSERTION USED TO READ `1`, AND THAT IS THE WHOLE STORY.**
         // It was written against `state()` cloning the raw scan, so it locked
@@ -1905,6 +2067,120 @@ mod tests {
             .folders
             .iter()
             .any(|folder| folder.path.contains("mine")));
+    }
+
+    /// ⛔ A Common Files of the gate's own, holding the `.clap` of each bundled
+    /// plugin named — what the installer leaves, and nothing a scan opens.
+    fn common_files(label: &str, names: &[&str]) -> std::path::PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "wavelyne-plugins-bundled-{label}-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("CLAP")).expect("makes CLAP");
+        for name in names {
+            std::fs::write(
+                root.join("CLAP").join(format!("{name}.clap")),
+                b"a bundled build",
+            )
+            .expect("writes it");
+        }
+        root
+    }
+
+    /// ⛔⛔ **TASK-368B — A FRESH PROFILE LISTS THE BUNDLED PLUGINS IT FINDS, AND
+    /// ONLY THOSE.**
+    ///
+    /// ▶ TASK-361A taught the scan to know Freally MIDI Master, Flipcopy and
+    /// Takelight from what the installer put down, with no scan — and nothing
+    /// asked it: the index the browser lists held the roster and the cache, so a
+    /// first launch offered none of the three. ⚠ An empty cache is a fresh
+    /// profile; the root is the gate's own, so the machine's own Common Files
+    /// cannot decide the answer.
+    #[test]
+    fn a_fresh_profile_lists_the_bundled_plugins_it_finds_and_only_those() {
+        let three = scan::bundled();
+        assert_eq!(three.len(), 3, "the lock names three: {three:?}");
+        // ⚠ Two of the three, so "only those present" is a claim with a
+        // counter-example in it.
+        let root = common_files(
+            "fresh",
+            &[three[1].file_name.as_str(), three[2].file_name.as_str()],
+        );
+        let scan = PluginScan::restored(ScanPaths::default(), PluginIndex::default())
+            .with_bundled_root(Some(root.clone()));
+
+        let listed = scan.state().index;
+        let bundled: Vec<&str> = listed
+            .plugins
+            .iter()
+            .filter(|plugin| scan::is_bundled(&plugin.descriptor))
+            .map(|plugin| plugin.descriptor.identity.uid.as_str())
+            .collect();
+        assert_eq!(
+            bundled,
+            vec![three[1].uid.as_str(), three[2].uid.as_str()],
+            "⛔ a fresh profile does not list the bundled plugins the installer put down — \
+             or lists one it did not"
+        );
+        assert_eq!(
+            listed.plugins.len(),
+            own_device_count() + 2,
+            "the roster and the two found, and nothing else"
+        );
+        // ⚠ Beside the roster, before anybody else's: they are Wavelyne's own.
+        assert_eq!(
+            listed.plugins[own_device_count()].descriptor.identity.uid,
+            three[1].uid
+        );
+        // ⛔ **And never into the cache**: they are what the installer put down,
+        // and a cache that carried them would offer one a later uninstall took
+        // away.
+        assert!(
+            scan.scanned().plugins.is_empty(),
+            "the bundled plugins reached the cache: {:?}",
+            scan.scanned().plugins
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// ⛔ **A bundled plugin the browser lists is one a project can FIND** —
+    /// the index `identity::resolve` reads holds it, beside what the scan
+    /// found, and not the roster.
+    ///
+    /// ⚠ The browser lists from `index()` and a load resolves against the scan;
+    /// a fresh profile's cache has none of the three, so a resolve against the
+    /// cache alone would find the plugin it had just let the producer add
+    /// *Missing*.
+    #[test]
+    fn a_listed_bundled_plugin_is_one_a_device_resolves_to() {
+        let takelight = &scan::bundled()[2];
+        let root = common_files("resolvable", &[takelight.file_name.as_str()]);
+        let index = index_of(vec![descriptor("Nova", "nova", PluginFormat::Clap)]);
+        let scan =
+            PluginScan::restored(ScanPaths::default(), index).with_bundled_root(Some(root.clone()));
+
+        let resolvable = scan.resolvable();
+        let uids: Vec<&str> = resolvable
+            .plugins
+            .iter()
+            .map(|plugin| plugin.descriptor.identity.uid.as_str())
+            .collect();
+        assert_eq!(
+            uids,
+            vec![takelight.uid.as_str(), "nova"],
+            "⛔ the index a device is resolved against is not the scan and the bundled plugins"
+        );
+
+        let device = device_from(&resolvable.plugins[0].descriptor);
+        assert!(
+            matches!(
+                identity::resolve(&device.kind, &resolvable),
+                Some(Resolution::Found { .. })
+            ),
+            "⛔ a bundled plugin added from the browser is Missing to the index a load reads"
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     // -------------------------------------------------------------------

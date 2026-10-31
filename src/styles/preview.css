@@ -550,9 +550,15 @@
 }
 
 /* the name takes what the line has left, so the ▶ stays beside it and only the
-   key moves down */
+   key moves down.
+   ⛔ And never less than room for a name (the M2 probe's screenshots,
+   2026-10-30): with `min-width: 0` the row could always shrink to nothing, so
+   the line never wrapped and the Plugins place showed a badge and an ADD per
+   row, the three bundled plugins indistinguishable. A floor in characters,
+   held to the card's own width (§ F-35: no fixed pixels). */
 .wavelyne-browser-list li:has(> .wavelyne-hard-button) > .wavelyne-browser-row {
   flex: 1 1 0;
+  min-width: min(100%, 14ch);
 }
 
 /* ⚠ The row inside a card must not repeat the card's own hover fill — two

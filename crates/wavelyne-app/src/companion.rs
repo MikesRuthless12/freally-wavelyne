@@ -40,20 +40,22 @@
 //!
 //! # ⚠ What this export does NOT contain, and the README says so
 //!
-//! ⛔ **Plugins.** `bounce` passes `NoVoices` because it runs on a worker thread
-//! and does not own the plugin sandboxes — `src-tauri` does. Every stem is
-//! therefore rendered **without any VST 3 or CLAP on the session**. That is a
-//! pre-existing defect of the whole bounce path rather than of this task, and
-//! shipping it silently would be the worse choice: the README names it.
+//! ⛔⛔ **Plugins it could not run — and until TASK-368, every one.** `bounce`
+//! passed `NoVoices`, because it runs on a worker thread and does not own the
+//! plugin sandboxes, so every stem and every mix came out **without any VST 3
+//! or CLAP on the session**, and the README said so. ▶ [`export_hosted`] is
+//! handed the session's plugins by its caller — `src-tauri` starts an instance
+//! of each for the export — and the README now names only the ones that could
+//! not be run: not on this machine, would not start, or stopped answering.
 
 use std::path::Path;
 
-use wavelyne_audio::mixer::Mixer;
+use wavelyne_audio::mixer::{Mixer, NoVoices};
 use wavelyne_explorer::smf::{OutNote, OutSong, OutTrack};
 use wavelyne_project::project::Project;
-use wavelyne_project::track::TrackKind;
+use wavelyne_project::track::{DeviceKind, TrackKind};
 
-use crate::bounce::{BounceError, Stem};
+use crate::bounce::{BounceError, Plugins, Stem};
 use crate::exporting::Bouncing;
 
 /// What a finished export produced, for the panel to report.
@@ -93,8 +95,10 @@ pub enum CompanionError {
 
 /// ⚠ Two digits, so a folder listing sorts the way the arrangement reads. A
 /// session with more than ninety-nine parts still sorts correctly because the
-/// width grows with the count.
-fn numbered(index: usize, total: usize, name: &str, extension: &str) -> String {
+/// width grows with the count — and two tracks that share a name are still two
+/// files, rather than the second written over the first. ⚠ A drag out of the
+/// window names its files the same way (`crate::dragout`).
+pub(crate) fn numbered(index: usize, total: usize, name: &str, extension: &str) -> String {
     let width = total.to_string().len().max(2);
     format!(
         "{:0width$}-{}.{extension}",
@@ -109,7 +113,7 @@ fn numbered(index: usize, total: usize, name: &str, extension: &str) -> String {
 /// ⚠ [`crate::takewire::safe_stem`] is the rule, shared with the take wire and
 /// the session card. ⛔ It was written out here character for character, and the
 /// three copies had already drifted on the length cap.
-fn safe(name: &str) -> String {
+pub(crate) fn safe(name: &str) -> String {
     crate::takewire::safe_stem(name, crate::takewire::MAX_TAKE_NAME_CHARS, "part")
 }
 
@@ -198,8 +202,40 @@ fn tempo_map(project: &Project) -> String {
     out
 }
 
+/// ⛔⛔ **EVERY PLUGIN ON THE SESSION THIS EXPORT RENDERED WITHOUT** — TASK-368.
+///
+/// ⚠ Asked of `plugins` AFTER the renders, so a plugin that stopped answering
+/// half-way is named too. Named with its track, because two tracks can carry
+/// the same plugin and only one of them may be missing it. ⚠ A device the
+/// producer switched off is not missing: it is not in the mix live either.
+fn rendered_without(project: &Project, plugins: &dyn Plugins) -> (usize, Vec<String>) {
+    let mut hosted = 0;
+    let mut missing = Vec::new();
+    for track in project.tracks() {
+        for device in track.chain.devices.iter().filter(|device| device.enabled) {
+            let (DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity }) = &device.kind
+            else {
+                continue;
+            };
+            hosted += 1;
+            if let Some(why) = plugins.absent(device.id.to_bytes()) {
+                missing.push(format!("{}, on {}: {why}", identity.name, track.name));
+            }
+        }
+    }
+    (hosted, missing)
+}
+
 /// ⛔ **The README — what this folder is, and what it is missing.**
-fn readme(project: &Project, report: &CompanionReport) -> String {
+///
+/// `hosted` is how many plugins the session has switched on, and `missing` the
+/// ones of them this export rendered without — see [`rendered_without`].
+fn readme(
+    project: &Project,
+    report: &CompanionReport,
+    hosted: usize,
+    missing: &[String],
+) -> String {
     let mut out = String::new();
     out.push_str(&format!("{}\n", project.name()));
     out.push_str(&"=".repeat(project.name().chars().count().max(3)));
@@ -222,7 +258,17 @@ fn readme(project: &Project, report: &CompanionReport) -> String {
     // ⛔ IA7 — what `tempo_map` actually writes: tempo by tick and seconds, metre
     // by tick. It said "by tick and bar" over a file with no bars in it.
     out.push_str("  tempo-map.txt  every tempo change by tick and seconds, and every time\n");
-    out.push_str("                 signature by tick.\n\n");
+    out.push_str("                 signature by tick.\n");
+    // ⛔ TASK-368 — what the audio was rendered through, said either way.
+    if hosted == 0 {
+        out.push_str("  Plug-ins: the session has none; Wavelyne's own devices are rendered\n");
+        out.push_str("           into the audio.\n\n");
+    } else if missing.is_empty() {
+        out.push_str("  Plug-ins: every VST 3 and CLAP on the session is rendered into the\n");
+        out.push_str("           audio, with the settings it had when the export began.\n\n");
+    } else {
+        out.push_str("  Plug-ins: rendered into the audio, except the ones listed below.\n\n");
+    }
 
     out.push_str("TEMPO\n");
     let bpm = project.tempo_map().first().map_or(120.0, |mark| mark.bpm);
@@ -241,12 +287,18 @@ fn readme(project: &Project, report: &CompanionReport) -> String {
     }
 
     // ⛔ THE HONEST PARAGRAPH. Shipping this silently would be the worse choice.
+    // ⚠ TASK-368: it named EVERY plug-in, because the export ran none; it names
+    // the ones this export could not run, and why.
     out.push_str("WHAT IS NOT HERE\n");
-    out.push_str("  Plug-ins. Wavelyne renders these stems without any VST 3 or CLAP\n");
-    out.push_str("  instrument or effect that was on the session, so a part that got\n");
-    out.push_str("  its sound from a plug-in will not sound like it did. Wavelyne's own\n");
-    out.push_str("  devices ARE included. This is a known limit of the export and not\n");
-    out.push_str("  something you have done wrong.\n\n");
+    if !missing.is_empty() {
+        out.push_str("  Plug-ins that could not be run for this export, so a part that got\n");
+        out.push_str("  its sound from one of them will not sound like it did. Wavelyne's own\n");
+        out.push_str("  devices ARE included:\n");
+        for line in missing {
+            out.push_str(&format!("    - {line}\n"));
+        }
+        out.push('\n');
+    }
     // ⚠ True since CRAPP1: the render sweeps each track's volume lane per
     // block, as the live worker does. Volume is the one lane the engine plays.
     out.push_str("  Volume automation is baked into the audio, not exported separately.\n");
@@ -265,15 +317,49 @@ fn readme(project: &Project, report: &CompanionReport) -> String {
 /// wants."* ⛔ It reaches the page through the meter snapshot and nothing else;
 /// see [`crate::exporting::Permille`].
 ///
+/// ⛔⛔ **EVERY VST 3 AND CLAP IS A PLACEHOLDER HERE** — this is
+/// [`export_hosted`] handed `NoVoices`, for the gates, which own no plugin host.
+/// ⚠ The product's export command calls [`export_hosted`] with the session's
+/// plugins (TASK-368), and the README this writes names every plugin as one it
+/// rendered without.
+///
 /// # Errors
 /// [`CompanionError`] — the render refused, or the disk did.
-#[allow(clippy::too_many_arguments)]
 pub fn export(
     project: &Project,
     mixer: &Mixer,
     projection: &crate::mixer::Projection,
     into: &Path,
     settings: &crate::exporting::ExportSettings,
+    report_progress: &dyn Fn(Bouncing),
+) -> Result<CompanionReport, CompanionError> {
+    export_hosted(
+        project,
+        mixer,
+        projection,
+        into,
+        settings,
+        &mut NoVoices,
+        report_progress,
+    )
+}
+
+/// ⛔⛔ **[`export`], WITH THE PRODUCER'S PLUGINS IN EVERY FILE** — TASK-368.
+///
+/// ⚠ `plugins` renders the mix and every stem — the same instances, rewound
+/// before each file (`bounce::Plugins::rewind`) — and is asked afterwards which
+/// plugins it rendered without, for the README.
+///
+/// # Errors
+/// [`CompanionError`] — the render refused, or the disk did.
+#[allow(clippy::too_many_arguments)]
+pub fn export_hosted(
+    project: &Project,
+    mixer: &Mixer,
+    projection: &crate::mixer::Projection,
+    into: &Path,
+    settings: &crate::exporting::ExportSettings,
+    plugins: &mut dyn Plugins,
     report_progress: &dyn Fn(Bouncing),
 ) -> Result<CompanionReport, CompanionError> {
     // ⛔⛔ **IA6 — THE RATE THE PRODUCER CHOSE, NOT THE ONE THE INTERFACE RUNS
@@ -392,7 +478,7 @@ pub fn export(
             files,
             permille: 0,
         });
-        let samples = crate::bounce::render(
+        let samples = crate::bounce::render_hosted(
             project,
             // ⛔ CRAPP2 — the session's own mutes. See `unmuted`.
             mixer,
@@ -401,6 +487,8 @@ pub fn export(
             None,
             crate::bounce::Reading::Audible,
             tail_frames,
+            // ⛔ TASK-368 — the session's plugins, in the mix.
+            &mut *plugins,
             &|permille| {
                 report_progress(Bouncing {
                     file: 1,
@@ -441,7 +529,7 @@ pub fn export(
             files,
             permille: 0,
         });
-        let samples = crate::bounce::render(
+        let samples = crate::bounce::render_hosted(
             project,
             &unmuted,
             projection,
@@ -451,6 +539,8 @@ pub fn export(
             // once per track — a disk read that is squared in the track count.
             crate::bounce::Reading::Audible,
             tail_frames,
+            // ⛔ TASK-368 — and in every stem, through the same instances.
+            &mut *plugins,
             &|permille| {
                 report_progress(Bouncing {
                     file,
@@ -482,20 +572,7 @@ pub fn export(
 
     // ⛔ MIDI, one file per MIDI track plus one type-1 file holding them all.
     let midi_dir = into.join("midi");
-    let mut whole = OutSong {
-        ppq: u16::try_from(project.ppq()).unwrap_or(960),
-        tempo: project
-            .tempo_map()
-            .iter()
-            .map(|m| (m.tick, m.bpm))
-            .collect(),
-        time_sig: project
-            .time_sig_map()
-            .iter()
-            .map(|m| (m.tick, m.numerator, m.denominator))
-            .collect(),
-        tracks: Vec::new(),
-    };
+    let mut whole = song_header(project);
     // ⚠ **Empty when the producer unticked MIDI.** Everything below — the
     // per-track files, the combined file, the folder itself — is driven off
     // this list, so one filter is the whole of honouring `Writes::midi`.
@@ -563,8 +640,101 @@ pub fn export(
     }
 
     std::fs::write(into.join("tempo-map.txt"), tempo_map(project))?;
-    std::fs::write(into.join("README.txt"), readme(project, &report))?;
+    // ⚠ After every render, so a plugin that stopped half-way is named.
+    let (hosted, missing) = rendered_without(project, plugins);
+    std::fs::write(
+        into.join("README.txt"),
+        readme(project, &report, hosted, &missing),
+    )?;
     Ok(report)
+}
+
+/// ⚠ **The song's header with no tracks in it — its resolution, its tempo map
+/// and its metres**: every MIDI file the export or a drag writes carries the
+/// whole map, so a part after a tempo change lands in time in whatever opens
+/// it.
+pub(crate) fn song_header(project: &Project) -> OutSong {
+    OutSong {
+        ppq: u16::try_from(project.ppq()).unwrap_or(960),
+        tempo: tempo_events(project),
+        time_sig: project
+            .time_sig_map()
+            .iter()
+            .map(|mark| (mark.tick, mark.numerator, mark.denominator))
+            .collect(),
+        tracks: Vec::new(),
+    }
+}
+
+/// ⛔ **How many steps every ramp in one file is written as, together, at
+/// most** — so a hostile map of long ramps cannot make a file of millions of
+/// tempo events. ⚠ Past it the steps grow longer, never fewer per ramp than
+/// the ramp's own length allows.
+const MAX_RAMP_STEPS: u64 = 16_384;
+
+/// ⛔⛔ **THE TEMPO MAP AS A MIDI FILE CAN HOLD IT** — A1-6, review of
+/// 2026-10-30.
+///
+/// ▶ Every mark went out as its `(tick, bpm)` and its curve was dropped: a
+/// `Linear` ramp became a jump at its end, and every note after the ramp began
+/// landed late in whatever opened the file — seconds late, after a long one.
+/// ⛔ **A file holds only instant tempo changes, so a ramp is written as a run
+/// of them**, a step every sixteenth note, each the one tempo that takes its
+/// sixteenth exactly as long as the ramp does — measured by the project's own
+/// `timeline::seconds_at` over the ramp's two marks. ⚠ So every step's edge is
+/// where the project plays it, and between edges the ramp moves a sixteenth's
+/// worth: under a millisecond, and the file's own microsecond rounding is the
+/// rest.
+fn tempo_events(project: &Project) -> Vec<(u64, f64)> {
+    use wavelyne_project::project::TempoCurve;
+    let map = project.tempo_map();
+    let ppq = project.ppq();
+    let ramps = |left: &wavelyne_project::project::TempoMark,
+                 right: &wavelyne_project::project::TempoMark| {
+        right.curve == TempoCurve::Linear && right.tick > left.tick && right.bpm != left.bpm
+    };
+    let ramped: u64 = map
+        .windows(2)
+        .filter(|pair| ramps(&pair[0], &pair[1]))
+        .map(|pair| pair[1].tick - pair[0].tick)
+        .fold(0, u64::saturating_add);
+    let step = (u64::from(ppq) / 4)
+        .max(1)
+        .max(ramped.div_ceil(MAX_RAMP_STEPS));
+
+    let mut out = Vec::with_capacity(map.len());
+    for (index, mark) in map.iter().enumerate() {
+        let Some(next) = map.get(index + 1).filter(|next| ramps(mark, next)) else {
+            out.push((mark.tick, mark.bpm));
+            continue;
+        };
+        // ⚠ The ramp alone, moved to start at tick 0: `seconds_at` walks from
+        // zero, and a ramp that started later would be measured from there.
+        let ramp = [
+            wavelyne_project::project::TempoMark { tick: 0, ..*mark },
+            wavelyne_project::project::TempoMark {
+                tick: next.tick - mark.tick,
+                ..*next
+            },
+        ];
+        let seconds =
+            |tick: u64| wavelyne_project::timeline::seconds_at(tick - mark.tick, ppq, &ramp);
+        let mut from = mark.tick;
+        while from < next.tick {
+            let to = from.saturating_add(step).min(next.tick);
+            let took = seconds(to) - seconds(from);
+            #[allow(clippy::cast_precision_loss)]
+            let quarters = (to - from) as f64 / f64::from(ppq.max(1));
+            let bpm = if took > 0.0 && took.is_finite() {
+                quarters * 60.0 / took
+            } else {
+                wavelyne_project::timeline::tempo_at(from - mark.tick, &ramp)
+            };
+            out.push((from, bpm));
+            from = to;
+        }
+    }
+    out
 }
 
 /// Every note on a track, in ticks from the start of the song.
@@ -581,7 +751,10 @@ pub fn export(
 /// fifth exported at the pattern's pitch; and it exported muted clips, which the
 /// mix does not play. ⚠ Every note is written whatever its chance: a MIDI file
 /// is the part as written, and a collaborator decides how to perform it.
-fn notes_of(project: &Project, track: wavelyne_project::id::TrackId) -> Vec<OutNote> {
+///
+/// ⛔ **A part dragged out of the window is read here too** (`crate::dragout`),
+/// so a dragged `.mid` and the exported one hold the same notes.
+pub(crate) fn notes_of(project: &Project, track: wavelyne_project::id::TrackId) -> Vec<OutNote> {
     let mut out = Vec::new();
     for clip in project.clips_on(track) {
         for placed in crate::clipwindow::placed_notes(project, clip) {

@@ -410,24 +410,7 @@ impl Plan {
     /// # Errors
     /// [`ExportError`], and every variant here is raised before any work.
     pub fn preflight(&self, frames: usize) -> Result<Progress, ExportError> {
-        if !self.format.available() {
-            return Err(ExportError::Unavailable(self.format));
-        }
-        // ⛔ Review item 7: a rate the encoder will refuse is refused HERE,
-        // before a frame is written, rather than by the encoder at the end.
-        if let Some(max) = self.format.max_rate() {
-            if self.sample_rate > max {
-                return Err(ExportError::RateTooHigh {
-                    format: self.format,
-                    rate: self.sample_rate,
-                    max,
-                });
-            }
-        }
-        let writing = self.frames_of(frames);
-        if writing == 0 {
-            return Err(ExportError::EmptyRange);
-        }
+        let progress = self.encodable(frames)?;
 
         // ⚠ **The folder first**, because "no such directory" and "permission
         // denied" are different sentences and a producer can act on each.
@@ -455,6 +438,32 @@ impl Plan {
             let _ = std::fs::remove_file(&self.path);
         }
 
+        Ok(progress)
+    }
+
+    /// ⛔ **The refusals that are about the bytes, not the disk** — a format
+    /// this build cannot write, a rate its encoder would refuse, a range with
+    /// nothing in it. [`Self::preflight`]'s first half, and all [`encode`]
+    /// asks, since it opens nothing.
+    fn encodable(&self, frames: usize) -> Result<Progress, ExportError> {
+        if !self.format.available() {
+            return Err(ExportError::Unavailable(self.format));
+        }
+        // ⛔ Review item 7: a rate the encoder will refuse is refused HERE,
+        // before a frame is written, rather than by the encoder at the end.
+        if let Some(max) = self.format.max_rate() {
+            if self.sample_rate > max {
+                return Err(ExportError::RateTooHigh {
+                    format: self.format,
+                    rate: self.sample_rate,
+                    max,
+                });
+            }
+        }
+        let writing = self.frames_of(frames);
+        if writing == 0 {
+            return Err(ExportError::EmptyRange);
+        }
         Ok(Progress {
             done: 0,
             total: writing as u64,
@@ -527,6 +536,40 @@ pub fn write(
     }
 }
 
+/// ⛔⛔ **[`write`], INTO MEMORY: THE SAME BYTES, HANDED BACK.**
+///
+/// ▶ For a caller that hands a file over as bytes rather than saving one — a
+/// drag out of the window (`wavelyne_app::dragout`), which wrote each file to
+/// a scratch folder, read it back and deleted it, only because this writer
+/// knew nothing but a path. ⛔ **One body for both** ([`encode_into`]), so a
+/// dragged file and an exported one are the same file, byte for byte.
+///
+/// ⚠ **`plan.path` is never opened**: it names the file the bytes are for,
+/// and seeds its dither exactly as `write`'s does. Refused, before any work,
+/// for what `write` refuses about the bytes (`Plan::preflight`'s first half);
+/// never cancelled, since it is one call.
+///
+/// # Errors
+/// [`ExportError`].
+pub fn encode(plan: &Plan, samples: &[f32]) -> Result<Vec<u8>, ExportError> {
+    let frames = samples.len() / usize::from(plan.channels.max(1));
+    plan.encodable(frames)?;
+    let (from, to) = plan.range.clamped(frames);
+    let channels = usize::from(plan.channels.max(1));
+    let mut out = Vec::new();
+    encode_into(
+        &mut out,
+        plan,
+        samples,
+        from,
+        to,
+        channels,
+        &Cancel::default(),
+        &mut |_| {},
+    )?;
+    Ok(out)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn write_into(
     scratch: &Path,
@@ -538,11 +581,52 @@ fn write_into(
     cancel: &Cancel,
     on_progress: &mut impl FnMut(Progress),
 ) -> Result<Progress, ExportError> {
-    let writing = to - from;
-    let payload = writing * channels * plan.depth.bytes();
-
     let file = File::create(scratch).map_err(|error| ExportError::Io(error.to_string()))?;
     let mut out = BufWriter::new(file);
+    let progress = encode_into(
+        &mut out,
+        plan,
+        samples,
+        from,
+        to,
+        channels,
+        cancel,
+        on_progress,
+    )?;
+
+    // ⚠ **Flushed out loud, whatever the format.** The compressed formats
+    // returned with the writer still holding their last bytes, and a
+    // `BufWriter` dropped flushes and swallows the error: a full disk there
+    // was a renamed, truncated file reported as written.
+    out.flush()
+        .map_err(|error| ExportError::Io(error.to_string()))?;
+    // ⚠ AIFF's `SSND` needs no back-patching and WAV's header was written with
+    // the real size, because the whole buffer is known before the first byte —
+    // an export is not a recording.
+    let mut file = out
+        .into_inner()
+        .map_err(|error| ExportError::Io(error.to_string()))?;
+    file.seek(SeekFrom::End(0))
+        .map_err(|error| ExportError::Io(error.to_string()))?;
+    Ok(progress)
+}
+
+/// ⛔ **The file's bytes into `out`** — the one body [`write`] and [`encode`]
+/// share: the header, every sample of `from..to` through the dither, and the
+/// pad byte; or the codec's stream, for a compressed format.
+#[allow(clippy::too_many_arguments)]
+fn encode_into(
+    out: &mut impl Write,
+    plan: &Plan,
+    samples: &[f32],
+    from: usize,
+    to: usize,
+    channels: usize,
+    cancel: &Cancel,
+    on_progress: &mut impl FnMut(Progress),
+) -> Result<Progress, ExportError> {
+    let writing = to - from;
+    let payload = writing * channels * plan.depth.bytes();
 
     // ⛔⛔ **THE COMPRESSED FORMATS TAKE A DIFFERENT PATH, AND THEY HAVE TO.**
     //
@@ -557,21 +641,12 @@ fn write_into(
     // ⚠ **Progress is still determinate**, and still per block rather than at
     // the end: see `encode_compressed`.
     if !matches!(plan.format, Format::Wav | Format::Aiff) {
-        return encode_compressed(
-            &mut out,
-            plan,
-            samples,
-            from,
-            to,
-            channels,
-            cancel,
-            on_progress,
-        );
+        return encode_compressed(out, plan, samples, from, to, channels, cancel, on_progress);
     }
 
     match plan.format {
-        Format::Wav => write_wav_header(&mut out, plan, payload),
-        Format::Aiff => write_aiff_header(&mut out, plan, writing, channels),
+        Format::Wav => write_wav_header(out, plan, payload),
+        Format::Aiff => write_aiff_header(out, plan, writing, channels),
         // ⚠ Unreachable: handled above.
         other => return Err(ExportError::Unavailable(other)),
     }
@@ -603,7 +678,7 @@ fn write_into(
                     .get(frame * channels + channel)
                     .copied()
                     .unwrap_or(0.0);
-                write_sample(&mut out, plan, sample, &mut noise)
+                write_sample(out, plan, sample, &mut noise)
                     .map_err(|error| ExportError::Io(error.to_string()))?;
             }
         }
@@ -620,17 +695,6 @@ fn write_into(
         out.write_all(&[0])
             .map_err(|error| ExportError::Io(error.to_string()))?;
     }
-
-    out.flush()
-        .map_err(|error| ExportError::Io(error.to_string()))?;
-    // ⚠ AIFF's `SSND` needs no back-patching and WAV's header was written with
-    // the real size, because the whole buffer is known before the first byte —
-    // an export is not a recording.
-    let mut file = out
-        .into_inner()
-        .map_err(|error| ExportError::Io(error.to_string()))?;
-    file.seek(SeekFrom::End(0))
-        .map_err(|error| ExportError::Io(error.to_string()))?;
     Ok(progress)
 }
 
@@ -1391,6 +1455,38 @@ mod tests {
             .expect_err("a missing folder was accepted");
 
         assert!(matches!(refusal, ExportError::Unwritable(_)), "{refusal:?}");
+    }
+
+    /// ⛔ **`encode` is `write`'s bytes, in memory** — for every format and
+    /// with the dither on, because the dither is seeded by the plan's path and
+    /// the path is the one thing `encode` never opens. ⚠ A drag out of the
+    /// window hands these bytes over (`wavelyne_app::dragout`), so a dragged
+    /// file and an exported one must be the same file.
+    #[test]
+    fn encoding_in_memory_is_the_file_write_puts_on_disk() {
+        let samples = tone(12_000);
+        for &format in Format::ALL {
+            for &depth in Depth::ALL {
+                let path = scratch(&format!("encode-{depth:?}.{}", format.extension()));
+                let plan = Plan {
+                    dither: true,
+                    ..plan(path.clone(), format, depth)
+                };
+                write(&plan, &samples, &never(), |_| {}).expect("written");
+                let on_disk = std::fs::read(&path).expect("read back");
+                let _ = std::fs::remove_file(&path);
+
+                let in_memory = encode(&plan, &samples).expect("encoded");
+                assert!(
+                    in_memory == on_disk,
+                    "{format:?} at {depth:?}: encode and write disagree"
+                );
+                assert!(!path.exists(), "encode touched the disk");
+            }
+        }
+        // ⚠ And it refuses what `write` refuses, before any work.
+        let empty = plan(scratch("encode-empty.wav"), Format::Wav, Depth::Int24);
+        assert!(matches!(encode(&empty, &[]), Err(ExportError::EmptyRange)));
     }
 
     #[test]

@@ -408,9 +408,7 @@ pub fn describe_one(
             // ⛔ Hung. Kill it and say so — this is what the blocklist counts.
             let _ = child.kill();
             let _ = child.wait();
-            Err(DeviceError::TimedOut {
-                millis: timeout.as_millis().min(u128::from(u64::MAX)) as u64,
-            })
+            Err(DeviceError::timed_out(timeout))
         }
     }
 }
@@ -600,6 +598,175 @@ pub fn scan(
         current: String::new(),
     });
     index
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The three plugins Wavelyne's installer carries — TASK-361A
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔⛔ **`bundled-plugins.lock`, compiled in** — which build of Freally MIDI
+/// Master, Flipcopy and Takelight the installer carries (TASK-361B).
+///
+/// ▶ Owner, 2026-10-27/28: the three ship inside Wavelyne's installer, and
+/// Wavelyne lists them in its browser as stock plugins. ⚠ A first launch has
+/// no `plugins.json` and has run no scan, so what Wavelyne knows of them comes
+/// from the one file that says which builds the installer put down — the lock
+/// the installer was built from — and never from opening them.
+const BUNDLED_LOCK: &str = include_str!("../../../bundled-plugins.lock");
+
+/// One of the three plugins Wavelyne's installer carries — TASK-361A.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BundledPlugin {
+    /// ⛔ The name it installs under: `<name>.clap` in Common Files' `CLAP`,
+    /// `<name>.vst3` in its `VST3`.
+    pub file_name: String,
+    /// The version the installer carries — the pin's.
+    pub version: String,
+    /// Its CLAP id, which is what a scan of its `.clap` reports as the uid.
+    pub uid: String,
+    /// What its CLAP calls itself.
+    pub name: String,
+    /// Who its CLAP says made it.
+    pub vendor: String,
+    /// What its CLAP's own features make it — `clap.rs`' `domain_from_features`.
+    pub domain: wavelyne_project::track::Domain,
+}
+
+/// The parts of the lock this crate reads; the rest is the installer's.
+#[derive(Deserialize)]
+struct BundledLock {
+    plugins: Vec<BundledPin>,
+}
+
+#[derive(Deserialize)]
+struct BundledPin {
+    name: String,
+    version: String,
+    clap: BundledClap,
+}
+
+#[derive(Deserialize)]
+struct BundledClap {
+    id: String,
+    name: String,
+    vendor: String,
+    domain: wavelyne_project::track::Domain,
+}
+
+/// ⛔ **The three, in the lock's order.**
+///
+/// ⚠ Empty only for a lock that does not parse — which the gate
+/// (`scripts/check-bundled-pins.mjs`) refuses and `tests/bundled_plugins.rs`
+/// fails on. Never a panic in a producer's application.
+#[must_use]
+pub fn bundled() -> &'static [BundledPlugin] {
+    static BUNDLED: std::sync::OnceLock<Vec<BundledPlugin>> = std::sync::OnceLock::new();
+    BUNDLED.get_or_init(|| {
+        serde_json::from_str::<BundledLock>(BUNDLED_LOCK).map_or_else(
+            |_| Vec::new(),
+            |lock| {
+                lock.plugins
+                    .into_iter()
+                    .map(|pin| BundledPlugin {
+                        file_name: pin.name,
+                        version: pin.version,
+                        uid: pin.clap.id,
+                        name: pin.clap.name,
+                        vendor: pin.clap.vendor,
+                        domain: pin.clap.domain,
+                    })
+                    .collect()
+            },
+        )
+    })
+}
+
+/// ⛔ **Where the installer puts them**: Common Files, through the one read of
+/// it ([`crate::paths::common_program_files`]). `None` anywhere but Windows: the
+/// installers that carry them are NSIS and WiX.
+#[must_use]
+pub fn bundled_root() -> Option<PathBuf> {
+    if cfg!(windows) {
+        crate::paths::common_program_files()
+    } else {
+        None
+    }
+}
+
+/// ⛔⛔ **THE BUNDLED PLUGINS UNDER `root`, KNOWN WITHOUT A SCAN** — what a
+/// fresh profile lists before anything has been opened.
+///
+/// ⚠ **Only those whose `.clap` is there.** A build from source has none, and
+/// a row whose *Add* can only fail to load is worse than no row. Whether a file
+/// is there is a `stat`, not a scan: nothing is opened, no process is spawned.
+///
+/// ⚠ **Only those `scanned` has not found**, by CLAP id: once a scan has
+/// described the real file, the real description wins — it may be a newer
+/// build the installer kept rather than downgraded.
+///
+/// ⛔ **Never the key a real file reads as** (`modified` and `size` are `0`,
+/// the "conservatively stale" key), so a cache that ever held one of these
+/// cannot make a scan skip describing the file for real.
+///
+/// ⚠ The version is the pin's, the build the installer carries; a newer copy
+/// it kept is named correctly by the first scan.
+#[must_use]
+pub fn bundled_plugins(root: &Path, scanned: &PluginIndex) -> Vec<ScannedPlugin> {
+    bundled()
+        .iter()
+        .filter(|plugin| {
+            !scanned.plugins.iter().any(|found| {
+                found.descriptor.format == PluginFormat::Clap
+                    && found.descriptor.identity.uid == plugin.uid
+            })
+        })
+        .filter_map(|plugin| {
+            let path = root.join("CLAP").join(format!("{}.clap", plugin.file_name));
+            if !path.is_file() {
+                return None;
+            }
+            let display = path.display().to_string();
+            Some(ScannedPlugin {
+                descriptor: DeviceDescriptor {
+                    identity: wavelyne_project::track::PluginIdentity {
+                        uid: plugin.uid.clone(),
+                        name: plugin.name.clone(),
+                        vendor: plugin.vendor.clone(),
+                        // ⛔ **No version until a scan reads the file**
+                        // (M2's review). The installer keeps a newer copy it
+                        // did not put down, and nothing here opens the binary,
+                        // so the pin's version would name a build that may
+                        // not be the one on disk: unknown, never wrong.
+                        version: String::new(),
+                    },
+                    format: PluginFormat::Clap,
+                    path: display.clone(),
+                    domain: plugin.domain,
+                    // ⚠ The offer every scanned CLAP makes — see `clap.rs`:
+                    // the window is asked for when the device is loaded.
+                    has_editor: true,
+                    what_it_is: String::new(),
+                },
+                key: CacheKey {
+                    path: display,
+                    modified: 0,
+                    size: 0,
+                },
+            })
+        })
+        .collect()
+}
+
+/// ⛔ **Is this one of the three — its CLAP, by id?** The one mark the browser
+/// draws them as stock by. ⚠ `src/state/bundledPlugins.ts` is its twin, held
+/// to the lock by `bundled.test.tsx`; a VST3 carries a class id of its own and
+/// stays a VST3.
+#[must_use]
+pub fn is_bundled(descriptor: &DeviceDescriptor) -> bool {
+    descriptor.format == PluginFormat::Clap
+        && bundled()
+            .iter()
+            .any(|plugin| plugin.uid == descriptor.identity.uid)
 }
 
 #[cfg(test)]

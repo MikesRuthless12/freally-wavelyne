@@ -347,10 +347,16 @@ somebody else can write to.
   a pipe is not always the thing we shipped.
 - **A path that came from the interface never becomes a plugin we load.** Every
   plugin Wavelyne opens comes out of the scan — whose folders you chose through the
-  operating system's own picker — or out of a *Locate…* you performed yourself.
+  operating system's own picker — out of a *Locate…* you performed yourself, or,
+  from `v0.8.0`, from the three bundled plugins' fixed places in the system's
+  VST3 and CLAP folders.
   ⛔ A source-level gate proves it: a command that takes a `path` and reaches the
-  disk or the shell with it fails the build unless it is on a list, and that list
-  is three commands long.
+  disk or the shell with it fails the build unless it is on a list
+  (`src-tauri/tests/no_command_opens_a_path_from_the_page.rs`), and each command
+  on that list must be seen checking the path against a record of what you
+  chose yourself (a project you opened, or a folder you picked in the system's
+  own dialog) before it acts. The list is nine commands long at `v0.8.0`; the
+  intake's *Import as parts* from an explorer row is the one M2 added.
 - **Freally's shared crates come in at one tag, never a branch.** The audio
   engine's instruments and their library, the extractor and the note engine
   (`synth`, `freally-library`, `freally-extract`, `engine`) are Freally MIDI
@@ -358,6 +364,30 @@ somebody else can write to.
   `v0.7.0`), and `Cargo.lock` records the commit that tag named. A tag moved
   upstream changes nothing here until the lock is updated, and `cargo tree -d`
   shows no second copy of any of them.
+- **The three bundled plugins are pinned by hash and installed per machine**
+  (from `v0.8.0`). Freally MIDI Master, Flipcopy and Takelight ship inside
+  Wavelyne's installer, each at one tag of its own repository, built by that
+  repository's own release build. `bundled-plugins.lock` holds every file's
+  SHA-256, and `release:local` refuses to build an installer whose staged files
+  do not match it. The installer runs once elevated (one UAC prompt) and puts
+  them in `C:\Program Files\Common Files\VST3` and `…\CLAP`, where every DAW
+  looks. It records what it put there under `HKLM\SOFTWARE\Freally\Bundled
+  Plugins`, never replaces a copy it did not put there or that changed since,
+  never downgrades a newer one, and touches nothing a DAW holds open.
+  Uninstalling Wavelyne leaves them for the other DAWs. Each plugin's notices
+  install beside Wavelyne's, in `licenses\<plugin>\`.
+  ⛔ **It never follows a junction or a symbolic link in those folders.** Where
+  `Common Files\VST3` or `\CLAP` is writable by ordinary users (some other
+  installers leave it so), a link planted there could otherwise steer the
+  elevated installer into writing or deleting somewhere else. A plugin with a
+  link anywhere in it is left alone, and an upgrade deletes only the files the
+  lock names, never a folder's contents by wildcard. ⚠ What remains: a link
+  swapped in between the check and the write, which can reach only those fixed
+  names. `release:local` checks the staged files' hashes again after the build,
+  and deletes the installers if anything changed meanwhile. The MSI records
+  what it puts down too (each binary's size and its Windows Installer hash), so
+  a later update recognises its own copy, and an MSI repair never writes over a
+  copy that is already there.
 - **Every downloaded executable in CI is pinned to a release *and* checked
   against a SHA256.** A tag can be moved and a release asset can be replaced in
   place; a checksum cannot.

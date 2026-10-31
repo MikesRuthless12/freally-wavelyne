@@ -246,6 +246,16 @@ const GATES = [
     command: 'node',
     args: ['scripts/sync-ui-sfx.mjs', '--check'],
   },
+  // ⛔ TASK-361B (owner, 2026-10-28: *"Its own v1.0.0 first"*): which build of
+  // MIDI Master, Flipcopy and Takelight the installer carries. ⚠ The lock
+  // alone, so it runs in `ci:linux`'s container and `ci.yml`'s policy job too;
+  // the stage is release:local's.
+  {
+    id: 'bundled-pins',
+    title: 'The bundled plugins are pinned by tag and hash',
+    command: 'node',
+    args: ['scripts/check-bundled-pins.mjs'],
+  },
   { id: 'unit', title: 'Unit tests (vitest)', command: 'npm', args: ['run', '--silent', 'test'] },
   {
     id: 'clippy',

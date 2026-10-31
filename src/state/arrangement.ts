@@ -35,12 +35,14 @@ import { coalesced } from '../lib/coalesced';
 import {
   absorb,
   projectMovedUnder,
+  seamClipRevision,
   useArrangement,
+  whenClipsMove,
   DEFAULT_PIXELS_PER_TICK,
   type Tool,
 } from './seam';
 import { commitSeam } from './commit';
-import { landDrop } from './drop';
+import { fetchLanded, landDrop } from './drop';
 import { markPass } from './passmark';
 import { whenPeerEdits, whenProjectArrives } from './room';
 
@@ -100,10 +102,16 @@ const WINDOW_MARGIN = 0.5;
  * ⚠ `edit` has always done both; nothing else did, and there is no caller that
  * wants the view without the clips on it. So this is the pair, and the trap is
  * gone rather than documented.
+ *
+ * ⛔⛔ **AND THE CLIPS ARE READ ONLY WHEN THEY MOVED** — TASK-368A. ▶ This read
+ * them every time, and `state/windows.ts` calls it for every change another
+ * window makes — so a fader dragged in a detached mixer was a clip read here
+ * per frame. ⚠ The answer's clip revision decides: `absorb` fetches the window
+ * when it moved, and [[clipsCaughtUp]] reads it when nothing has yet.
  */
 export async function refreshArrangement(): Promise<void> {
   absorb(await callBackend<SeamState>('arrangement_state'));
-  await reloadClips(true);
+  await clipsCaughtUp();
 }
 
 /**
@@ -128,35 +136,31 @@ export async function edit(change: ArrangementEdit): Promise<boolean> {
 
 /**
  * ⛔⛔ **A COMMAND CHANGED THE PROJECT, AND EVERYTHING THIS WINDOW DRAWS OF IT
- * CATCHES UP** — `/code-review`, 2026-10-28.
+ * CATCHES UP** — `/code-review`, 2026-10-28; TASK-368A.
  *
- * ▶ Three things follow a change, and every door that changes the project
- * needs all three: the seam lands (`absorb`), the clip window is fetched again
- * — a separate read, see [[refreshArrangement]] — and whatever is open re-reads
- * itself (`projectMovedUnder`). ⚠ Each door wrote its own pair and the pairs
- * had drifted: undo, redo, undo-to, an open, a branch, a battle and the room
- * absorbed (and some followed) but never fetched the clips; bounce-to-audio
- * fetched them and never followed, so an open roll went on drawing a clip the
- * bounce had replaced.
+ * ▶ Three things follow a change: the seam lands (`absorb`), the clip window is
+ * fetched again — a separate read, see [[refreshArrangement]] — and whatever is
+ * open re-reads itself (`projectMovedUnder`). ⚠ Each door wrote its own pair
+ * and the pairs had drifted, so M1 routed eleven doors through here — and the
+ * audio editor, the piano roll and a landed take were still not among them.
  *
- * ⛔ **The snapshot's counter cannot catch the missing fetch.** `state/windows.ts`
- * re-reads only when the published serial is AHEAD of this window's, and a
- * command that answers within a frame has already been absorbed by the next
- * snapshot — so an undo of a clip move put the clip back in Rust and left it
- * drawn where it had been moved to. ⚠ That re-read is for ANOTHER window's
- * changes; this window's own are this function's.
+ * ⛔⛔ **The clip window is no longer this function's to fetch** (TASK-368A).
+ * Every answer says which clips it is about (`clipRevision`), and `absorb`
+ * fetches the window when that moves — for every door, this window's or a
+ * peer's, whether or not it comes through here. ⚠ So an undo of a fader move
+ * reads no clips, where it used to read them all; this only waits for the read
+ * the change started, so `await edit(…)` still means the clips are drawn.
  *
- * ⛔ **Never folded into `absorb`.** A fader move answers with a seam and moves
- * the serial too, and a clip read per fader move is the cost the window exists
- * to avoid. Only a door that can change the clips or what an editor draws comes
- * through here; `refreshArrangement`, `importAudio` and `dropFiles` keep their
- * own reads, because none of them moves anything an editor draws.
+ * ⛔ **What is still this function's: the open editors.** ▶ They are NOT
+ * followed on the revision, because an undo of a knob turn must reach the open
+ * device panel and moves no clip, and a follow per clip-moving answer would
+ * read the roll twice for every note it drew itself. A door that can change
+ * what an editor or a panel draws comes through here.
  *
  * `answer` is the seam the command answered with, absorbed here — ⚠ left out by
  * a caller whose `commitSeam` already absorbed it. ⚠ **Not for what the room
  * hands this window**: its two doors at the foot of this module absorb with
- * `local: false`, which follows the open editors itself (IT1), and fetch the
- * clip window through [[reloadForChange]].
+ * `local: false`, which follows the open editors itself (IT1).
  */
 export async function projectChanged(answer?: SeamState): Promise<void> {
   if (answer !== undefined) absorb(answer);
@@ -171,10 +175,7 @@ export async function projectChanged(answer?: SeamState): Promise<void> {
   // or for ever if the read stalled. The editors re-read the backend, never the
   // clip window, so the two run together; the follow is coalesced, as it was.
   projectMovedUnder();
-  // ⚠ The clips are refetched because a change can add, remove or move any of
-  // them — including outside the window, which is where a `Ctrl`-drag copy
-  // lands when the producer drags past the edge.
-  await reloadForChange();
+  await clipsCaughtUp();
 }
 
 /**
@@ -182,12 +183,57 @@ export async function projectChanged(answer?: SeamState): Promise<void> {
  * `lib/coalesced.ts`, which `seam.ts`'s `projectMovedUnder` uses for the same
  * reason.
  *
- * ⚠ A peer dragging a fader is an operation per frame, and each one fetches the
- * clip window: a read per operation was a read per frame. ⚠ The promise settles
- * once a read sent after the caller's change has landed, so `await edit(…)`
- * still means the clips are drawn.
+ * ⚠ A burst of clip-moving answers — a peer's comp swipe, a stroke of the
+ * blade across many clips, a burst of undo — must be one read out and one owed,
+ * not one each. ⚠ The promise settles once a read sent after the caller's
+ * change has landed.
  */
 const clipReadAfterChange = coalesced(() => reloadClips(true));
+
+/**
+ * ⛔ **The clip revision the drawn clip window was read at**, or `undefined`
+ * when what is drawn was read at none — see [[clipsCaughtUp]]. ⚠ Set only when
+ * a read is DRAWN: a read that was dropped or answered nothing leaves it where
+ * it was, so the next door asks again.
+ */
+let drawnFor: string | undefined;
+
+/**
+ * ⛔⛔ **THE CLIP WINDOW IS THE PROJECT'S, WITHOUT A SECOND READ** — TASK-368A.
+ *
+ * ▶ The read a change needs is usually already out: `absorb` started it when
+ * the answer's clip revision moved. ⚠ So this waits for that one — never
+ * `run()`, which owes a second read when one is out — and reads only when what
+ * is drawn is not of the revision this window holds: nothing read yet, a read
+ * that failed, or the caches forgotten (an open, a branch, a room's project).
+ *
+ * ⚠ **An answer that named no revision cannot say the clips stood still** — a
+ * build older than the field — so the door that changed the project is taken
+ * at its word and the window is read, as before TASK-368A. ⛔ AT ONCE, not after
+ * the read in flight: that one was sent before the change, and waiting for it
+ * would draw it — a dragged clip where it had been, for a round trip.
+ *
+ * ⚠ With a revision, waiting is safe: a read sent at an older one was dropped
+ * when `absorb` saw it move, and one sent at this one is of these clips.
+ */
+async function clipsCaughtUp(): Promise<void> {
+  if (seamClipRevision() === undefined) return reloadForChange();
+  await clipReadAfterChange.idle();
+  const revision = seamClipRevision();
+  if (revision === undefined || drawnFor !== revision) await reloadForChange();
+}
+
+/*
+ * ⛔⛔ **WHERE `absorb`'S REVISION REACHES THE CLIP WINDOW** — TASK-368A.
+ *
+ * ⚠ Registered rather than imported the other way, like the room's doors at
+ * the foot of this module: `state/seam.ts` is imported by this one and cannot
+ * import it back. ⚠ Through [[reloadForChange]], so a read sent before the
+ * change never lands over it.
+ */
+whenClipsMove(() => {
+  void reloadForChange();
+});
 
 /**
  * ⛔⛔ **A CHANGE DROPS THE CLIP READ IN FLIGHT, AND OWES THE NEXT ONE** —
@@ -265,9 +311,21 @@ export async function reloadClips(force = false): Promise<void> {
 
   if (!force && from >= state.window.from && to <= state.window.to) return;
 
+  // ⚠ The revision the read is SENT at: Rust answers with the clips as they
+  // stand now, so the window drawn from this reply is of this revision even if
+  // a newer one has been absorbed by the time it lands — and that one has a
+  // read of its own coming.
+  //
+  // ⚠ **And only when it was asked with the LIVE view's tracks.** Session Rewind
+  // puts a replay's view in the store without absorbing it; a scroll during a
+  // scrub reads the window for the past's track list, and *Return to now* must
+  // then read it again — so that read is drawn for no revision.
+  const revision = seamClipRevision();
+  const drawnAt = view.clipRevision === revision ? revision : undefined;
   const tracks = view.tracks.map((track) => track.id);
   if (tracks.length === 0) {
     newestRequest += 1;
+    drawnFor = drawnAt;
     useArrangement.setState({ clips: [], window: { from, to } });
     return;
   }
@@ -281,6 +339,7 @@ export async function reloadClips(force = false): Promise<void> {
   // ⚠ A reply that is no longer the newest is DROPPED, not merged. See
   // `newestRequest`.
   if (mine !== newestRequest) return;
+  drawnFor = drawnAt;
   useArrangement.setState({ clips, window: { from, to } });
   void loadContentFor(clips);
 }
@@ -295,8 +354,35 @@ export async function reloadClips(force = false): Promise<void> {
  * ⚠ A source that fails is remembered as failed rather than retried every
  * frame: a recording whose file has moved would otherwise be a fetch a second,
  * for ever, for a clip that draws as missing either way.
+ *
+ * ⛔⛔ **KEYED BY SOURCE AND THE SOURCE'S OWN TOKEN** — TASK-368A, then M2's
+ * `/simplify`, 2026-10-30. ▶ It was a set of source ids, cleared only when a
+ * project was replaced — so a note written in the roll changed the pattern and
+ * the arrangement went on drawing the outline from before it, for the rest of
+ * the session. ▶ TASK-368A keyed it by the project's one clip revision, which
+ * fixed that and cost the opposite: a clip nudged, or one note in one pattern,
+ * asked again for the outline and the waveform of every source in the window.
+ * ⚠ Each clip now carries its source's token (`ArrangementClip.sourceRevision`,
+ * Rust's `arrangement::source_revision`), which moves only when what the source
+ * draws moves — so a clip move asks for nothing, and a note for its own
+ * pattern's outline alone. ⚠ What is drawn stays drawn until the new answer
+ * lands — emptied first, every clip on screen would draw blank for a round trip.
  */
-const asked = new Set<string>();
+const asked = new Map<string, string | undefined>();
+
+/** ⚠ Whether `source` was asked for at `token` and not given back since. */
+function askedAt(source: string, token: string | undefined): boolean {
+  return asked.has(source) && asked.get(source) === token;
+}
+
+/**
+ * ⚠ **The token `source` is drawn at now**, from the clip window — or
+ * `undefined` when no clip in it shows `source` (an editor opened on a clip
+ * scrolled off screen), which is a token nobody can vouch for.
+ */
+function tokenOf(source: string): string | undefined {
+  return useArrangement.getState().clips.find((clip) => clip.sourceId === source)?.sourceRevision;
+}
 
 /**
  * ⛔ **Forgets what has been fetched.** Called whenever the open project
@@ -308,17 +394,25 @@ const asked = new Set<string>();
  * a source whose one fetch answered `undefined` (no backend for a frame, a
  * transient refusal) was marked as asked for ever and its clip drew blank with
  * no way back. Found by the Phase Gate 4 code review.
+ *
+ * ⚠ **And what is drawn is drawn for no revision now** (TASK-368A), so the
+ * next [[clipsCaughtUp]] reads the window again and refills what this emptied.
+ * Every caller follows it with one — `projectChanged`, or the room's door.
  */
 export function forgetLoadedContent(): void {
   asked.clear();
+  drawnFor = undefined;
   useArrangement.setState({ outlines: {}, peaks: {} });
 }
 
 async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> {
   const midi = new Set<string>();
   const audio = new Set<string>();
+  /** Each source's token as this window drew it — every clip of a source carries the same. */
+  const tokens = new Map<string, string | undefined>();
   for (const clip of clips) {
-    if (asked.has(clip.sourceId)) continue;
+    if (askedAt(clip.sourceId, clip.sourceRevision)) continue;
+    tokens.set(clip.sourceId, clip.sourceRevision);
     if (clip.content === 'midi') midi.add(clip.sourceId);
     else audio.add(clip.sourceId);
   }
@@ -329,7 +423,7 @@ async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> 
   // longest one. ⛔ And one `setState` per set rather than one per source: the
   // old shape spread the whole map per answer, which is O(n²) copying and a
   // React render for every file.
-  for (const source of [...midi, ...audio]) asked.add(source);
+  for (const [source, token] of tokens) asked.set(source, token);
 
   const [outlines, peaks] = await Promise.all([
     Promise.all(
@@ -362,13 +456,21 @@ async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> 
   //
   // ⚠ Marking before the fetch is still right — it is what stops thirty
   // frames all asking for the same file. What was missing is giving it back.
+  //
+  // ⛔ **And an answer lands only while its ask is still the newest for that
+  // source** (TASK-368A). ▶ Asked again per token, two asks for one source can
+  // be out at once and the older can answer last — drawing the notes from
+  // before an edit over the ones after it. ⚠ A forget in between owns the
+  // source too: the project the answer belongs to is gone.
   const gotOutlines: Record<string, PatternOutline> = {};
   for (const [source, outline] of outlines) {
+    if (!askedAt(source, tokens.get(source))) continue;
     if (outline === undefined) asked.delete(source);
     else gotOutlines[source] = outline;
   }
   const gotPeaks: Record<string, Peaks> = {};
   for (const [source, found] of peaks) {
+    if (!askedAt(source, tokens.get(source))) continue;
     if (found === undefined) asked.delete(source);
     else gotPeaks[source] = found;
   }
@@ -387,15 +489,25 @@ async function loadContentFor(clips: readonly ArrangementClip[]): Promise<void> 
  * already in memory. If nothing has asked for this source yet — an editor opened
  * from a clip scrolled off screen — it is fetched and cached here, so the
  * arrangement does not ask again when it scrolls back.
+ *
+ * ⚠ **Held only while it is of the source's token** (TASK-368A, then M2's
+ * `/simplify`), the rule `loadContentFor` keeps. A source no clip in the window
+ * shows has no token anybody can vouch for, so it is asked again. ⚠ A fetch
+ * that fails hands back what was held: the same file's picture from before a
+ * change is truer than a blank editor.
  */
 export async function peaksFor(source: string): Promise<Peaks | undefined> {
+  const token = tokenOf(source);
   const held = useArrangement.getState().peaks[source];
-  if (held !== undefined) return held;
+  if (held !== undefined && token !== undefined && askedAt(source, token)) return held;
 
   const found = await callBackend<Peaks>('arrangement_peaks', { source });
-  if (found === undefined) return undefined;
+  if (found === undefined) return held;
+  // ⚠ Kept only if the source did not move while it was out: the window's ask
+  // at the newer token is coming, and its answer is the one to keep.
+  if (tokenOf(source) !== token) return found;
   // ⚠ Marked asked, or the next `loadContentFor` fetches it all over again.
-  asked.add(source);
+  asked.set(source, token);
   useArrangement.setState((state) => ({ peaks: { ...state.peaks, [source]: found } }));
   return found;
 }
@@ -1016,6 +1128,7 @@ export async function locateTick(tick: number): Promise<void> {
 /** ⚠ Tests only. */
 export function resetArrangementForTest(): void {
   asked.clear();
+  drawnFor = undefined;
   canvasWidth = 1200;
   // ⚠ And the coalesced clip read, or one a test left pending swallows the
   // next test's.
@@ -1070,7 +1183,9 @@ export async function importAudio(track: string, startTick: number): Promise<boo
     refuseArrangement,
   );
   if (!landed) return false;
-  await reloadClips(true);
+  // ⚠ The new clip moved the answer's clip revision, so `absorb` has the read
+  // out already — see [[clipsCaughtUp]].
+  await clipsCaughtUp();
   return true;
 }
 
@@ -1093,10 +1208,14 @@ export async function dropFiles(track: string | null, startTick: number): Promis
   // not be told from a new one. ⚠ `null` is a drag that had already gone —
   // released outside the window, or belonging to another one. Not a failure.
   if (!(await landDrop(track, startTick, refuseArrangement))) return false;
-  // ⛔ **Forced**, because a dropped file's clip is new content: without it
-  // the canvas would draw the clip and no waveform until something else
-  // invalidated the cache.
-  await reloadClips(true);
+  // ⛔ **What it made, for the notice to say** — TASK-361C. A whole song's
+  // tracks and sections, and any part that lost its sound, by name.
+  await fetchLanded();
+  // ⛔ **Read**, because a dropped file's clip is new content: without it the
+  // canvas would draw the clip and no waveform until something else
+  // invalidated the cache. ⚠ The new clip moved the answer's clip revision, so
+  // `absorb` has the read out already — see [[clipsCaughtUp]].
+  await clipsCaughtUp();
   return true;
 }
 
@@ -1194,9 +1313,12 @@ export async function setTrackParent(track: string, parent: string | null): Prom
  * answer is absorbed in THIS window, so the counter `state/windows.ts` watches
  * is never ahead of it either: a peer's clip move stayed drawn where the clip
  * had been until something else refetched. ⚠ The seam cannot import this
- * module (it is imported by it), so the two registrations moved here, where
- * each absorbs with `local: false` and then fetches the clip window through
- * [[reloadForChange]].
+ * module (it is imported by it), so the two registrations moved here.
+ *
+ * ⛔ **Since TASK-368A the answer's clip revision fetches the window**, a
+ * peer's as much as this window's — so a peer's fader is no longer a clip read
+ * per frame. ⚠ What is left here is what the revision cannot see: a take whose
+ * file is linked OUTSIDE the log, and a whole project's caches forgotten.
  */
 
 /**
@@ -1215,7 +1337,15 @@ whenProjectArrives((state, replaced) => {
   // only an adopted project, never a take (`state/room.ts`'s `absorbProject`).
   if (replaced) forgetLoadedContent();
   absorb(state, false);
-  void reloadForChange();
+  // ⛔⛔ **A TAKE IS LINKED TO ITS FILE OUTSIDE THE LOG** — TASK-368A. ▶
+  // `Session::take_landed` points the take's source at the file it just wrote
+  // with `relink_audio`, which is no operation, so the clip revision does not
+  // move for it — and the waveform the earlier ask could not find (the file was
+  // not there yet) would never be asked for again. ⚠ So a take is read here
+  // whatever the revision says; an adopted project only catches up, because
+  // `forgetLoadedContent` has left nothing drawn for any revision.
+  if (replaced) void clipsCaughtUp();
+  else void reloadForChange();
 });
 
 /**
@@ -1259,13 +1389,14 @@ whenPeerEdits(async (from, raw) => {
   // traffic: something newer had already written to one of its targets — and
   // it changed nothing here, so there is nothing to catch up with.
   //
-  // ⚠ **Not awaited**: the relay waits on this answer for its strike count, and
-  // a clip read is not the peer's business. A burst of operations — a peer
-  // dragging a fader — is one read in flight and one owed; see
-  // [[reloadForChange]].
+  // ⛔ **No clip read of its own** (TASK-368A). ▶ This fetched the window after
+  // every peer operation, so a collaborator dragging a fader was a clip read per
+  // frame here. ⚠ The answer's clip revision fetches it in `absorb` when the
+  // peer's operation moved a clip, and not otherwise — and that read is not
+  // awaited either: the relay waits on this answer for its strike count, and a
+  // clip read is not the peer's business.
   if (answer.value.state !== null) {
     absorb(answer.value.state, false);
-    void reloadForChange();
   }
   return null;
 });

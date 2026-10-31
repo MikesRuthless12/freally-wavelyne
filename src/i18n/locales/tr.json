@@ -12,6 +12,11 @@
     "canvas": "Zaman çizelgesi",
     "colourNumber": "Renk {{number}}",
     "colours": "Parça renkleri",
+    "drop": {
+      "defaultSound": "Varsayılan seste (Wavelyne'te böyle bir preset yok): {{parts}}",
+      "landed": "Bırakıldı — kanallar: {{tracks}}, bölümler: {{sections}}",
+      "signatureSound": "MIDI Master'ın tam preset'i yerine enstrümanın kendi fabrika sesinde: {{parts}}"
+    },
     "fit": "Tüm parçayı sığdır",
     "follow": "Oynatma çizgisini takip et",
     "hasGenerator": "Bu parçada bir enstrüman var.",
@@ -679,7 +684,28 @@
     "switchOn": "Aç",
     "ungroup": "Grubu çöz",
     "addToGroup": "İşaretlileri ekle",
-    "addToGroupHint": "İşaretli cihazları bu gruba ekler"
+    "addToGroupHint": "İşaretli cihazları bu gruba ekler",
+    "sidechainFrom": "Sidechain kaynağı",
+    "sidechainFromFor": "{{name}} sidechain kaynağı",
+    "sidechainNone": "Yok",
+    "sidechainWhy": "Başka bir parçanın sesi bu eklentinin sidechain girişine gelir; o parçanın aygıtlarından sonra ve fader’ından önce alınır, bu yüzden sessize alınmış bir parça da tetiklemeye devam eder. Bu parçada sidechain girişi olan her eklenti onu duyar."
+  },
+  "dragout": {
+    "format": "Şu olarak sürükle",
+    "formatHint": "Sürüklemenin ne taşıyacağını seçin: MIDI ya da miksi korunmuş ses",
+    "handle": "{{track}} parçasını dosya olarak dışarı sürükle",
+    "hint": "Masaüstüne ya da başka bir programa sürükleyin. Birlikte gidecek parçaları seçmek için tıklayın.",
+    "preparing": "Hazırlanıyor…",
+    "preparingPercent": "Hazırlanıyor… %{{percent}}",
+    "previewTracks": "Parçalar: {{tracks}}",
+    "previewWhole": "Aranjmanın tamamı",
+    "stalled": "İlerlemesi durdu",
+    "tellAudioPlain": "Parça başına bir ses dosyası ({{files}})",
+    "tellAudioStacked": "Miksi yapılmış tek ses dosyası",
+    "tellMidiPlain": "Bölüm başına bir MIDI dosyası ({{files}})",
+    "tellMidiStacked": "Tüm bölümleri içeren tek MIDI dosyası",
+    "whole": "Aranjmanın tamamını dosyalar olarak dışarı sürükle",
+    "wholeHint": "Tüm parçaları masaüstüne ya da başka bir programa sürükleyin. Tek dosya için Ctrl'yi (Mac'te ⌘) basılı tutun."
   },
   "editor": {
     "acrossClips_one": "{{count}} klip üzerinde",
@@ -894,6 +920,7 @@
     "notBuilt": "bu sürümde yok",
     "overall": "Tüm dışa aktarmanın ne kadarı bitti",
     "sampleRate": "Örnekleme hızı",
+    "startingPlugins": "Dışa aktarma için eklentiler başlatılıyor…",
     "stemPattern": "Stem adları",
     "stemPatternHint": "{{project}} ve {{track}} yerine konur.",
     "tail": "Kuyruk",
@@ -926,6 +953,44 @@
     "title": "Klasörler",
     "unavailable": "Kullanılamıyor",
     "up": "Yukarı"
+  },
+  "gradePanel": {
+    "bars": "{{from}}–{{to}}. ölçüler",
+    "before": "İlk işaretin bulunduğu {{bar}}. ölçüden önceki ölçüler hiçbir bölüme ait değil ve puanlanmıyor.",
+    "close": "Hit olgunluğunu kapat",
+    "drop": {
+      "bringIn": "Ekleyin: {{parts}}.",
+      "named": "Drop, {{bar}}. ölçüden başlayan “{{name}}”.",
+      "none": "Hiçbir nakarat, önündeki bölüme göre enerjide yükselmiyor. Nakarattan önceki daha sakin bir yükseliş, drop’un yeridir.",
+      "ready": "Davul ve bas içeride, melodi dışarıda: drop gibi çalıyor.",
+      "suggested": "{{bar}}. ölçüden başlayan “{{name}}” bir drop olabilir: önündeki bölüme göre enerjinin en çok yükseldiği yer orası, {{from}} değerinden {{to}} değerine.",
+      "takeOut": "Çıkarın: {{parts}}."
+    },
+    "dropOut": {
+      "none": "Hiçbir nakarat başka bir bölümün ardından gelmiyor, bu yüzden drop-out için yer yok.",
+      "present": "“{{name}}” öncesi: {{bar}}. ölçünün son vuruşu zaten sessiz.",
+      "suggested": "“{{name}}” öncesi: {{bar}}. ölçünün sonunda bir vuruşluk sessizlik onun daha güçlü girmesini sağlar."
+    },
+    "drops": "Drop’lar ve drop-out’lar",
+    "energy": "enerji 5 üzerinden {{energy}}",
+    "menu": "Hit olgunluğu",
+    "noWords": "Henüz şarkı sözü sayfası yok, bu yüzden söz kontrolleri dışarıda kalıyor.",
+    "ownKind": "kendine özgü bir tür, köprülerle birlikte sayılır",
+    "readFrom": "Okunduğu yer",
+    "reading": "Düzenleme okunuyor…",
+    "sections": "Bölümler",
+    "sitsOut": {
+      "no": "Hiçbir partisyon, çaldığı iki bölüm arasındaki bir bölümde susmuyor. Birini dinlendirmek sonraki bölüme yer açar.",
+      "yes": "Bir partisyon, çaldığı iki bölüm arasındaki bir bölümde susuyor."
+    },
+    "unavailable": "Hit olgunluğu düzenlemeden okunamadı.",
+    "ungraded": {
+      "longSection": "“{{name}}” 128 ölçüyü aşıyor. Sonraki bölümün başladığı yere bir işaret ekleyin.",
+      "noNotes": "Henüz hiçbir MIDI parçasında nota yok. Değerlendirme MIDI parçalarını okur: ilk dördünü akorlar, melodi, karşı melodi ve bas olarak, bir davul setini de davul olarak.",
+      "noSections": "Henüz bölüm yok. Her bölümün başladığı yere bir işaret ekleyin ve ona Giriş, Kıta, Ön nakarat, Nakarat, Köprü veya Çıkış adını verin: her biri sonraki işarete kadar sürer.",
+      "tooBig": "Bu düzenleme, değerlendirmenin okuduğundan büyük: en fazla 64 bölüm, 1.024 ölçü ve partisyon başına 4.096 nota."
+    },
+    "words": "Sözler, {{track}} parçasının şarkı sözü sayfasından."
   },
   "hints": {
     "addTrack": "Miksere bir parça ekler.",
@@ -1723,5 +1788,95 @@
     "activity": "Nota etkinliği",
     "nothingArmed": "Kayda hazır parça yok, bu yüzden klavyenin çalacağı bir yer yok. Duymak için bir parçayı kayda hazırlayın.",
     "unsaved": "Bu seçim kaydedilemedi; yalnızca Wavelyne kapanana kadar geçerli."
+  },
+  "intake": {
+    "action": "Partiler olarak içe aktar",
+    "decoding": "{{name}} çözülüyor…",
+    "drumsLeftOut": "Davullar dışarıda bırakıldı.",
+    "hearing": "{{name}} içindeki partiler aranıyor…",
+    "matches": "{{song}} ile eşleşiyor: {{parts}}.",
+    "matchesKnown": "Bilinen bir melodiyle eşleşiyor: {{parts}}.",
+    "menu": "Dosya işlemleri",
+    "notHeard": "Duyulmadı: {{parts}}.",
+    "pick": "Partiler olarak içe aktar…",
+    "pickHint": "Bir ses veya MIDI dosyası seçip melodisini, akorlarını ve basını çalma imlecinden itibaren MIDI izleri olarak getir",
+    "reading": "{{name}} okunuyor…",
+    "refused": {
+      "codec": "Bu {{format}} dosyası Wavelyne’in çözemediği bir codec kullanıyor.",
+      "noFormat": "Wavelyne bu dosyayı partiler olarak içe aktaramaz — WAV, AIFF, FLAC, MP3, M4A, OGG veya MIDI.",
+      "nothingHeard": "Bu dosyada nota olarak duyulabilen hiçbir şey yok.",
+      "replaced": "Bu dosya okunurken proje değiştirildi, bu yüzden hiçbir şey gelmedi.",
+      "silent": "Bu dosya sessiz.",
+      "tooMuch": "Bu dosyada Wavelyne’in partiler olarak içe aktarabileceğinden fazlası var.",
+      "undecodable": "Wavelyne bu {{format}} dosyasını okuyamadı.",
+      "unsupported": "Wavelyne {{format}} dosyalarını partiler olarak içe aktaramaz — WAV, AIFF, FLAC, MP3, M4A, OGG veya MIDI.",
+      "vocalOnly": "Bu dosyada yalnızca vokal var — olduğu gibi bırakıldı."
+    },
+    "tempo": "{{bpm}} BPM olarak okundu; proje {{project}} BPM ile çalıyor.",
+    "truncated": "Bu dosya {{bars}} ölçü uzunluğunda — ilk 32 ölçüsü geldi.",
+    "vocalAlone": "Vokal olduğu gibi bırakıldı — melodi izi yok."
+  },
+  "tutorial": {
+    "menu": "Eğitim: MIDI Master, Flipcopy ve Takelight",
+    "step": "Adım {{step}} / {{steps}}",
+    "back": "Geri",
+    "next": "İleri",
+    "finish": "Bitir",
+    "close": "Eğitimi kapat",
+    "finished": "Tamamlandı",
+    "find": {
+      "title": "Üçünü tarayıcıda bulun",
+      "about": "{{name}}, Wavelyne ile birlikte gelir; bu yüzden tarayıcısı onları kendi aygıtlarının yanında Eklentiler altında listeler."
+    },
+    "addMidiMaster": {
+      "title": "MIDI Master’ı bir MIDI parçasına koyun",
+      "about": "MIDI Master notalar yazar ve onları kendi sesiyle çalar; bu yüzden yeri bir MIDI parçasıdır."
+    },
+    "openMidiMaster": {
+      "title": "MIDI Master’da bir şarkı kurun",
+      "about": "Penceresini açın. Şarkı sekmesinde bir sanatçı seçip Oluştur’a basın: introdan outroya bütün bir şarkıyı düzenler."
+    },
+    "dragSong": {
+      "title": "Bütün şarkıyı düzenlemeye sürükleyin",
+      "about": "MIDI Master penceresinde Parçalar’ı açın: Şarkı satırının MIDI çipi bütün şarkıyı taşır. Onu pencerenin dışına sürükleyin."
+    },
+    "dropNotice": {
+      "title": "Neyin geldiğini okuyun",
+      "about": "Bütün bir şarkı ne oluşturduğunu söyler: kaç parça ve bölüm, ve sesini koruyamayan her partisyon."
+    },
+    "flipcopy": {
+      "title": "Flipcopy ile bir loop’u MIDI’ye ve geri kopyalayın",
+      "about": "Flipcopy, klipler için bir fotokopi makinesidir: camına konan ses MIDI basar, MIDI ses basar ve her kopya sürükleyeceğiniz bir sayfa olarak çıkar."
+    },
+    "takelight": {
+      "title": "Takelight’ı kayıtlı bir vokale koyun",
+      "about": "Takelight, bir sanatçı ve bir dönem için eksiksiz bir vokal zinciridir: akort, EQ, kompresyon, de-essing, gecikmeler ve yankılar."
+    },
+    "say": {
+      "theThree": "İşte buradalar, Wavelyne rozetiyle. Ekle, birini seçili parçaya koyar.",
+      "openPlugins": "{{name}} için Eklentiler’i açın.",
+      "noneFit": "Buradakilerin hiçbiri seçili parçaya uymuyor. MIDI Master için bir MIDI parçası, Flipcopy ve Takelight için bir ses parçası seçin.",
+      "backToPlaces": "Bu okla tarayıcının kategorilerine dönün, sonra Eklentiler’i açın.",
+      "showExplorer": "Dosya Gezgini’ni gösterin: {{name}}, tarayıcısında Eklentiler altındadır.",
+      "onRack": "{{name}} bu parçanın aygıt rafında. İleri’ye basın.",
+      "add": "Ekle’ye basın: {{name}} seçili parçaya eklenir.",
+      "selectTrack": "Hiçbir parça seçili değil. Buradan bir parçanın adına, sonra {{name}} satırındaki Ekle’ye basın.",
+      "selectVocal": "Vokalinizin kayıtlı olduğu parçayı seçin: buradan adına, sonra {{name}} satırındaki Ekle’ye basın.",
+      "chooseMidi": "MIDI’yi seçin: {{name}} için hazır, seçili yeni bir MIDI parçası.",
+      "chooseAudio": "Ses’i seçin: {{name}} için hazır, seçili yeni bir ses parçası.",
+      "midiTrack": "{{name}} bir MIDI parçasına konur. Düzenlemede birini seçin ya da bu menüde oluşturun: Parça ▸ MIDI.",
+      "audioTrack": "{{name}} bir ses parçasına konur. Düzenlemede birini seçin ya da bu menüde oluşturun: Parça ▸ Ses.",
+      "open": "Aç’a basın: {{name}} penceresi açılır.",
+      "noWindow": "{{name}} bu parçada, ama bu sistem bir eklentinin penceresini gösteremiyor.",
+      "rackTab": "Aygıt rafı sekmesini açın: seçili parçanın aygıtları oradadır.",
+      "notOnTrack": "{{name}} bu parçada değil. Onu koyduğunuz parçayı seçin ya da bir adım geri gidin.",
+      "showEditor": "Düzenleyici’yi gösterin: Aygıt rafı sekmesi seçili parçanın aygıtlarını tutar.",
+      "dropHere": "Onu buraya, son parçanın altındaki boş alana bırakın: şarkı parçalar ve bölümler olarak bütün hâlinde gelir.",
+      "showArrangement": "Düzenlemeyi gösterin: şarkı oraya gelir.",
+      "noticeHere": "İşte bu satır. Okuduktan sonra ✕ düğmesi onu kaldırır.",
+      "noticeAfter": "Bütün bir şarkı geldiğinde düzenlemenin üstünde belirir. Tek bir loop hiçbir şey söylemez.",
+      "flipOpen": "Aç’a basın. Cama bir loop koyup START’a basın, sonra DAW’A SÜRÜKLE yazan bir sayfayı düzenlemeye sürükleyin: klip olarak gelir.",
+      "takeOpen": "Aç’a basın. Sanatçı ara alanına bir sanatçı yazın, dönemlerinden birini, sonra o dönemde bir rol seçin: Ana vokal, Ad-lib, Dublaj, Armoni veya FX."
+    }
   }
 }

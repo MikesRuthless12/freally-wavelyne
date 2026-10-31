@@ -255,6 +255,14 @@ pub enum ControlRequest {
         /// The rate and block size.
         activation: Activation,
     },
+    /// ⛔ **Whether the plugin renders offline** — an export (TASK-368). Read
+    /// at the next [`Self::Activate`], so it is sent before one. ⚠ Answered
+    /// `Failed` by a plugin the sandbox cannot tell, which then renders in its
+    /// real-time mode.
+    SetOffline {
+        /// `true` for an export, `false` for the live engine.
+        offline: bool,
+    },
     /// Stop processing.
     Deactivate,
     /// Set one parameter, normalised.
@@ -487,7 +495,10 @@ pub fn decode_response(
 const EVENT_BYTES: usize = 20;
 
 /// The fixed part of a process message, before its events and samples.
-const PROCESS_HEADER_BYTES: usize = 4 + 4 + 4 + 4 + TRANSPORT_BYTES;
+///
+/// ⚠ frames(4) · channels(4) · events(4) · latency(4) · **key channels(4)** —
+/// TASK-361H — then the transport.
+const PROCESS_HEADER_BYTES: usize = 4 + 4 + 4 + 4 + 4 + TRANSPORT_BYTES;
 
 /// How many bytes a [`TransportInfo`] takes.
 ///
@@ -530,6 +541,13 @@ pub struct AudioMessage {
     /// only reads it at load time compensates for the wrong number for the rest
     /// of the session. TASK-072 acts on it.
     pub latency_samples: u32,
+    /// ⛔⛔ **How many of [`Self::channels`] are the side chain** — TASK-361H.
+    ///
+    /// ⚠ The LAST ones: a request carries the main input's channels and then
+    /// the key's, and this says where the one ends, so a sandbox whose plugin
+    /// has a mono main input cannot read the key's left channel as its
+    /// signal's right. Zero on a response, and on a request with no key.
+    pub key_channels: u32,
 }
 
 impl AudioMessage {
@@ -537,6 +555,24 @@ impl AudioMessage {
     #[must_use]
     pub fn sample_count(&self) -> usize {
         self.frames as usize * self.channels as usize
+    }
+
+    /// ⚠ How many of the channels are the main input's — every one before the
+    /// key's.
+    #[must_use]
+    pub fn main_channels(&self) -> usize {
+        self.channels.saturating_sub(self.key_channels) as usize
+    }
+
+    /// ⚠ **How many bytes [`Self::encode_into`] writes** for this message, so
+    /// a caller can size the buffer before it encodes — B-7: the voice sizes
+    /// its payloads for the side chain before a key is routed, rather than
+    /// inside the callback the first keyed block arrives in.
+    #[must_use]
+    pub fn encoded_len(&self) -> usize {
+        PROCESS_HEADER_BYTES
+            + self.events.len() * EVENT_BYTES
+            + self.samples.len() * std::mem::size_of::<f32>()
     }
 
     /// Write this message into `out`, reusing its allocation.
@@ -547,6 +583,7 @@ impl AudioMessage {
         let event_count = u32::try_from(self.events.len()).unwrap_or(u32::MAX);
         out.extend_from_slice(&event_count.to_le_bytes());
         out.extend_from_slice(&self.latency_samples.to_le_bytes());
+        out.extend_from_slice(&self.key_channels.to_le_bytes());
         encode_transport(&self.transport, out);
         for event in &self.events {
             encode_event(event, out);
@@ -575,6 +612,7 @@ impl AudioMessage {
         let channels = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]);
         let event_count = u32::from_le_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
         let latency = u32::from_le_bytes([bytes[12], bytes[13], bytes[14], bytes[15]]);
+        let key_channels = u32::from_le_bytes([bytes[16], bytes[17], bytes[18], bytes[19]]);
 
         if frames > MAX_WIRE_FRAMES {
             return Err(ProtoError::OutOfRange {
@@ -597,6 +635,15 @@ impl AudioMessage {
                 limit: MAX_BLOCK_EVENTS as u64,
             });
         }
+        // ⛔ A key wider than the message is a message that lies about its
+        // own shape — refused, never read as a negative count of main lanes.
+        if key_channels > channels {
+            return Err(ProtoError::OutOfRange {
+                what: "key channels",
+                got: u64::from(key_channels),
+                limit: u64::from(channels),
+            });
+        }
 
         let sample_count = frames as usize * channels as usize;
         let needed = PROCESS_HEADER_BYTES + event_count as usize * EVENT_BYTES + sample_count * 4;
@@ -611,7 +658,8 @@ impl AudioMessage {
         self.frames = frames;
         self.channels = channels;
         self.latency_samples = latency;
-        self.transport = decode_transport(&bytes[16..16 + TRANSPORT_BYTES]);
+        self.key_channels = key_channels;
+        self.transport = decode_transport(&bytes[20..20 + TRANSPORT_BYTES]);
 
         self.events.clear();
         let mut cursor = PROCESS_HEADER_BYTES;
@@ -840,6 +888,7 @@ mod tests {
             ],
             transport: transport(),
             latency_samples: 512,
+            key_channels: 0,
         }
     }
 
@@ -851,6 +900,60 @@ mod tests {
         let mut decoded = AudioMessage::default();
         decoded.decode_into(&bytes).expect("well formed");
         assert_eq!(decoded, original);
+    }
+
+    /// ⛔⛔ **A SIDE CHAIN CROSSES AFTER THE SIGNAL, AND SAYS WHERE IT
+    /// STARTS** — TASK-361H.
+    ///
+    /// ⚠ Two main lanes then two key lanes: the sandbox must be able to tell
+    /// them apart without knowing anything about the plugin, or a key would be
+    /// read as signal the first time the two widths differ.
+    #[test]
+    fn a_side_chain_crosses_after_the_signal_and_says_where_it_starts() {
+        let original = AudioMessage {
+            channels: 4,
+            samples: vec![
+                0.1, 0.2, 0.3, 0.4, -0.1, -0.2, -0.3, -0.4, 1.0, 1.0, 1.0, 1.0, -1.0, -1.0, -1.0,
+                -1.0,
+            ],
+            key_channels: 2,
+            ..message()
+        };
+        let mut bytes = Vec::new();
+        original.encode_into(&mut bytes);
+        let mut decoded = AudioMessage::default();
+        decoded.decode_into(&bytes).expect("well formed");
+        assert_eq!(decoded, original);
+        assert_eq!(decoded.main_channels(), 2, "the signal's lanes");
+        assert_eq!(
+            decoded.channel(2),
+            Some(&[1.0_f32; 4][..]),
+            "the key's first lane"
+        );
+    }
+
+    /// ⛔ **A key wider than the whole message is refused**, never read as a
+    /// negative number of signal lanes.
+    #[test]
+    fn a_side_chain_wider_than_the_message_is_refused() {
+        let original = AudioMessage {
+            key_channels: 3,
+            ..message()
+        };
+        let mut bytes = Vec::new();
+        original.encode_into(&mut bytes);
+        let mut decoded = AudioMessage::default();
+        let error = decoded.decode_into(&bytes).expect_err("refused");
+        assert!(
+            matches!(
+                error,
+                ProtoError::OutOfRange {
+                    what: "key channels",
+                    ..
+                }
+            ),
+            "{error}"
+        );
     }
 
     #[test]
@@ -897,6 +1000,7 @@ mod tests {
             events,
             transport: TransportInfo::default(),
             latency_samples: 0,
+            key_channels: 0,
         };
         let mut bytes = Vec::new();
         original.encode_into(&mut bytes);
@@ -981,6 +1085,8 @@ mod tests {
         bytes.extend_from_slice(&2_u32.to_le_bytes());
         bytes.extend_from_slice(&1_u32.to_le_bytes());
         bytes.extend_from_slice(&2_u32.to_le_bytes());
+        bytes.extend_from_slice(&0_u32.to_le_bytes());
+        // ⚠ No key.
         bytes.extend_from_slice(&0_u32.to_le_bytes());
         encode_transport(&TransportInfo::default(), &mut bytes);
         // One event this build understands, one from the future.

@@ -44,6 +44,9 @@ export function LocationBar({ history, name, onBack, onForward }: LocationBarPro
         className="wavelyne-explorer-arrow"
         onClick={onBack}
         disabled={!back}
+        // ⚠ Found by the walkthrough (TASK-361G): from inside a folder, it is
+        // the way back to the categories and Plugins.
+        data-testid="explorer-back"
         aria-label={t('explorer.back')}
         title={t('explorer.back')}
       >

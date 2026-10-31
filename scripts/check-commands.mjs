@@ -35,7 +35,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { commandCallers } from './lib/callers.mjs';
+import { commandCallers, withoutComments } from './lib/callers.mjs';
 import { ROOT, walk } from './lib/files.mjs';
 import { balancedBody, reportByCategory } from './lib/gate.mjs';
 
@@ -54,6 +54,29 @@ const MIN_COMMANDS = 100;
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * ⛔ **The path a command in `file` is registered by** — `''` for `main.rs`,
+ * `score::` for `src-tauri/src/score.rs` — so a declared name and a roster entry
+ * are compared exactly as `generate_handler!` reads them.
+ *
+ * ▶ TASK-351 put the first command outside `main.rs` (`score::score`, Freally
+ * Handscore's bridge). Compared on the bare name, a roster entry `score::score`
+ * and a declared `score` read as one phantom and one unregistered command.
+ * ⚠ Compared on the bare name the OTHER way, a `score` in `main.rs` would have
+ * passed for the module's.
+ */
+function modulePath(file) {
+  const relative = file
+    .slice(SRC.length + 1)
+    .replaceAll('\\', '/')
+    .replace(/\.rs$/, '');
+  if (relative === 'main') return '';
+  return `${relative.replace(/\/mod$/, '').replaceAll('/', '::')}::`;
+}
+
+/** ⚠ The name the page invokes: Tauri registers a command by its last path segment. */
+const commandName = (entry) => entry.split('::').pop();
+
+/**
  * ⛔ Reads the function name that a command attribute applies to.
  *
  * ⚠ **Both spellings.** `#[tauri::command]` is what this tree writes, but
@@ -68,6 +91,7 @@ const MIN_COMMANDS = 100;
  */
 function declaredIn(path) {
   const lines = readFileSync(path, 'utf8').split(/\r?\n/);
+  const module = modulePath(path);
   const found = [];
   for (let i = 0; i < lines.length; i += 1) {
     if (!/^\s*#\[(?:tauri::)?command\b/.test(lines[i])) continue;
@@ -75,7 +99,7 @@ function declaredIn(path) {
       const line = lines[j].trim();
       if (line === '' || line.startsWith('//') || line.startsWith('#[')) continue;
       const fn = line.match(/^(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)/);
-      if (fn) found.push({ name: fn[1], file: path, line: j + 1 });
+      if (fn) found.push({ name: `${module}${fn[1]}`, file: path, line: j + 1 });
       // ⛔ Whether or not it matched, stop: the next meaningful line after the
       // attribute is the item it applies to. Continuing would attribute a later
       // function to this attribute and invent a command that is not one.
@@ -219,7 +243,8 @@ const CALLED_ONLY_BY_RUST = {
 };
 
 /**
- * Every command name the page actually invokes.
+ * The page's own sources, which both caller scans read — every command name the
+ * page actually invokes is found in them.
  *
  * ⚠ **The string, not the identifier.** `callBackend('mixer_state')` and
  * `callBackendResult('mixer_state')` are the two doors, and both take the name
@@ -236,7 +261,7 @@ const CALLED_ONLY_BY_RUST = {
  * referenced outside itself, and a comment is not a caller. ⚠ One hop — its
  * header says what it cannot see.
  */
-function invokedFromThePage() {
+function pageSources() {
   const sources = [];
   for (const file of walk(join(ROOT, 'src'), { match: /\.(ts|tsx)$/ })) {
     // ⚠ Tests are excluded deliberately: a mock that names a command is not a
@@ -249,10 +274,11 @@ function invokedFromThePage() {
       text: readFileSync(file, 'utf8'),
     });
   }
-  return commandCallers(sources);
+  return sources;
 }
 
-const { invoked, stranded } = invokedFromThePage();
+const sources = pageSources();
+const { invoked, stranded } = commandCallers(sources);
 if (invoked.size < 40) {
   process.stderr.write(
     `⛔ ONLY ${invoked.size} COMMAND NAMES WERE FOUND IN src/, EXPECTED FAR MORE.\n` +
@@ -261,7 +287,8 @@ if (invoked.size < 40) {
   process.exit(1);
 }
 
-for (const name of roster) {
+for (const entry of roster) {
+  const name = commandName(entry);
   if (invoked.has(name)) continue;
   if (Object.hasOwn(CALLED_ONLY_BY_RUST, name)) continue;
   const wrappers = stranded.get(name);
@@ -278,17 +305,170 @@ for (const name of roster) {
   });
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ THE FORWARDED SET: FREALLY HANDSCORE'S COMMANDS, BEHIND `score` — TASK-351
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * ⛔⛔ **THE BRIDGE'S COMMANDS ARE THE PAGE'S OWN, AND THIS GATE COUNTS THEM SO.**
+ *
+ * ▶ Handscore's page reaches Rust through ONE Tauri command, `score`, which
+ * forwards its `{ id, command, args }` envelope to
+ * `crates/wavelyne-app/src/score/` (`src-tauri/src/score.rs`). The three
+ * checks above see `score` and nothing behind it — so a bridge command declared
+ * answered and never handled, handled and never asked for, or asked for and
+ * refused would each pass them, which is this project's signature defect one
+ * hop further in.
+ *
+ * ⚠ **Three sets, compared both ways, none a substring search:**
+ *   1. **declared** — the command map's rows marked `answered`
+ *      (`crates/wavelyne-app/src/score/commands.json`), the decision;
+ *   2. **handled** — the registry's `ANSWERED` list (`score/registry.rs`), the
+ *      first string argument of each `Handler::read(` / `Handler::mutate(`;
+ *   3. **asked** — the score page's calls (every file under `src/score/`, and
+ *      any file importing its seam), by `scripts/lib/callers.mjs`' one-hop rule.
+ *
+ * ⛔ And **a `never`, `wavelyne` or `moot` row handled is a failure by name**:
+ * the first is the generator coming back in (owner, 2026-10-28: no generator in
+ * Wavelyne), the other two a second door to something Wavelyne already
+ * answers, or to nothing.
+ */
+const SCORE = join(ROOT, 'crates', 'wavelyne-app', 'src', 'score');
+/** ⚠ A floor, not a target: Handscore had 176 commands, and the map must name them. */
+const MIN_MAPPED = 150;
+/** The fates the bridge may never answer — see `Fate::may_answer`. */
+const NEVER_ANSWERED = new Set(['never', 'wavelyne', 'moot']);
+
+/** @returns {{ name: string, fate: string, answered?: boolean }[] | null} */
+function commandMap() {
+  try {
+    const map = JSON.parse(readFileSync(join(SCORE, 'commands.json'), 'utf8'));
+    return Array.isArray(map.commands) ? map.commands : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The names the registry's `ANSWERED` list handles, or `null` if it cannot be read. */
+function handledByTheRegistry() {
+  let text;
+  try {
+    text = readFileSync(join(SCORE, 'registry.rs'), 'utf8');
+  } catch {
+    return null;
+  }
+  const at = text.search(/const ANSWERED: &\[Handler\] = &\[/);
+  if (at === -1) return null;
+  // ⚠ The list's own bracket, after the `=`: the type before it is `&[Handler]` too.
+  const body = balancedBody(text, text.indexOf('= &[', at) + 3);
+  if (body === null) return null;
+  return [
+    ...body.replace(/\/\/[^\n]*/g, '').matchAll(/Handler::(?:read|mutate)\(\s*"([a-z0-9_]+)"/g),
+  ].map((hit) => hit[1]);
+}
+
+/** ⚠ Whether a page file is the score page's: under `src/score/`, or through its seam. */
+const isScorePage = (path, text) =>
+  path.startsWith('src/score/') || /from\s+['"][^'"]*\bscore\/lib\/ipc['"]/.test(text);
+
+const rows = commandMap();
+const handled = handledByTheRegistry();
+if (rows === null || rows.length < MIN_MAPPED) {
+  process.stderr.write(
+    `⛔ THE BRIDGE'S COMMAND MAP COULD NOT BE READ, OR NAMES ONLY ${rows?.length ?? 0} COMMANDS.\n` +
+      "   crates/wavelyne-app/src/score/commands.json must give each of Handscore's commands a fate.\n",
+  );
+  process.exit(1);
+}
+if (handled === null || handled.length === 0) {
+  process.stderr.write(
+    "⛔ THE BRIDGE'S REGISTRY COULD NOT BE READ — no `const ANSWERED` list of handlers in\n" +
+      '   crates/wavelyne-app/src/score/registry.rs. Failing rather than counting nothing.\n',
+  );
+  process.exit(1);
+}
+
+const fateOf = new Map(rows.map((row) => [row.name, row.fate]));
+const answeredRows = new Set(rows.filter((row) => row.answered === true).map((row) => row.name));
+const handledSet = new Set(handled);
+const scorePage = sources.filter(({ path, text }) => isScorePage(path, text));
+const scorePaths = new Set(scorePage.map(({ path }) => path));
+const asked = commandCallers(sources, { from: (path) => scorePaths.has(path) });
+const askedStrictly = new Set(
+  scorePage.flatMap(({ text }) =>
+    [...withoutComments(text).matchAll(/\binvoke\s*(?:<[^>]*>)?\s*\(\s*'([a-z0-9_]+)'/g)].map(
+      (hit) => hit[1],
+    ),
+  ),
+);
+
+// ⚠ An answered row is either never handled, or handled and then asked for —
+// one pass decides which, and what the page fails to reach.
+for (const name of answeredRows) {
+  if (!handledSet.has(name)) {
+    problems.push({
+      category: 'bridge-unhandled',
+      detail: `${name} — answered in commands.json, and the registry has no handler for it`,
+    });
+    continue;
+  }
+  if (asked.invoked.has(name)) continue;
+  const wrappers = asked.stranded.get(name);
+  problems.push({
+    category: 'bridge-uncalled',
+    detail:
+      wrappers === undefined
+        ? `${name} — answered by the bridge, and the score page never asks for it`
+        : `${name} — answered by the bridge, and its only caller is ` +
+          `${wrappers.map(({ wrapper, path }) => `\`${wrapper}\` in ${path}`).join(', ')}, ` +
+          'which nothing outside itself references',
+  });
+}
+for (const name of handledSet) {
+  const fate = fateOf.get(name);
+  if (fate !== undefined && NEVER_ANSWERED.has(fate)) {
+    problems.push({
+      category: 'bridge-forbidden',
+      detail: `${name} — handled by the bridge, and its fate is "${fate}"`,
+    });
+  } else if (!answeredRows.has(name)) {
+    problems.push({
+      category: 'bridge-undeclared',
+      detail: `${name} — handled by the registry, and not marked answered in commands.json`,
+    });
+  }
+}
+for (const name of askedStrictly) {
+  if (handledSet.has(name)) continue;
+  const fate = fateOf.get(name);
+  problems.push({
+    category: 'bridge-refused',
+    detail:
+      fate === undefined
+        ? `${name} — the score page invokes it, and Handscore's bridge never had it`
+        : `${name} — the score page invokes it, and the bridge refuses it (its fate: "${fate}")`,
+  });
+}
+
 const TITLES = {
   unregistered:
     '⛔⛔ DECLARED BUT NEVER REGISTERED — invisible to the page, with no error anywhere',
   phantom: '⛔ IN THE ROSTER BUT NEVER DECLARED — a name that outlived its function',
   duplicate: '⚠ LISTED TWICE',
   uncalled: '⛔⛔ REGISTERED BUT CALLED BY NOTHING — a feature the page cannot reach',
+  'bridge-forbidden':
+    '⛔⛔ THE BRIDGE ANSWERS A COMMAND IT MAY NEVER ANSWER — generation, or a second door',
+  'bridge-unhandled': '⛔⛔ ANSWERED IN THE COMMAND MAP, AND NO HANDLER — the page is refused',
+  'bridge-undeclared': '⛔ HANDLED BY THE BRIDGE, AND NOT ANSWERED IN THE COMMAND MAP',
+  'bridge-uncalled':
+    '⛔⛔ ANSWERED BY THE BRIDGE AND ASKED FOR BY NOTHING — a feature the page cannot reach',
+  'bridge-refused': '⛔ THE SCORE PAGE ASKS THE BRIDGE FOR A COMMAND IT REFUSES',
 };
 
 if (problems.length === 0) {
   process.stdout.write(
-    `commands: clean — ${declared.length} declared, ${roster.length} registered, sets identical\n`,
+    `commands: clean — ${declared.length} declared, ${roster.length} registered, sets identical; ` +
+      `bridge: ${handledSet.size} answered of ${rows.length} mapped, every one asked for\n`,
   );
   process.exit(0);
 }

@@ -14,6 +14,11 @@
     "canvas": "Oś czasu",
     "colourNumber": "Kolor {{number}}",
     "colours": "Kolory ścieżki",
+    "drop": {
+      "defaultSound": "Na domyślnym brzmieniu (Wavelyne nie ma takiego presetu): {{parts}}",
+      "landed": "Upuszczono — ścieżki: {{tracks}}, sekcje: {{sections}}",
+      "signatureSound": "Na fabrycznym brzmieniu instrumentu, a nie na dokładnym presecie z MIDI Master: {{parts}}"
+    },
     "fit": "Dopasuj cały utwór",
     "follow": "Śledź głowicę",
     "hasGenerator": "Na tej ścieżce jest instrument.",
@@ -689,7 +694,28 @@
     "switchOn": "Włącz",
     "ungroup": "Rozgrupuj",
     "addToGroup": "Dodaj zaznaczone",
-    "addToGroupHint": "Dodaje zaznaczone urządzenia do tej grupy"
+    "addToGroupHint": "Dodaje zaznaczone urządzenia do tej grupy",
+    "sidechainFrom": "Sidechain z",
+    "sidechainFromFor": "Źródło sidechaina dla {{name}}",
+    "sidechainNone": "Brak",
+    "sidechainWhy": "Dźwięk innej ścieżki na wejściu sidechain tej wtyczki, pobrany po jej urządzeniach i przed suwakiem, więc wyciszona ścieżka nadal nim steruje. Słyszy go każda wtyczka tej ścieżki z wejściem sidechain."
+  },
+  "dragout": {
+    "format": "Przeciągnij jako",
+    "formatHint": "Wybierz, co niesie przeciągnięcie: MIDI albo audio z zachowanym miksem",
+    "handle": "Przeciągnij {{track}} na zewnątrz jako plik",
+    "hint": "Przeciągnij na pulpit lub do innego programu. Kliknij, aby wybrać ścieżki, które idą razem.",
+    "preparing": "Przygotowywanie…",
+    "preparingPercent": "Przygotowywanie… {{percent}}%",
+    "previewTracks": "Ścieżki: {{tracks}}",
+    "previewWhole": "Cała aranżacja",
+    "stalled": "To przestało postępować",
+    "tellAudioPlain": "Plik audio na każdą ścieżkę ({{files}})",
+    "tellAudioStacked": "Jeden plik audio, zmiksowany",
+    "tellMidiPlain": "Plik MIDI na każdą partię ({{files}})",
+    "tellMidiStacked": "Jeden plik MIDI ze wszystkimi partiami",
+    "whole": "Przeciągnij całą aranżację na zewnątrz jako pliki",
+    "wholeHint": "Przeciągnij wszystkie ścieżki na pulpit lub do innego programu. Przytrzymaj Ctrl (⌘ na Macu), aby dostać jeden plik."
   },
   "editor": {
     "acrossClips_few": "Na {{count}} klipy",
@@ -908,6 +934,7 @@
     "notBuilt": "brak w tej kompilacji",
     "overall": "Jak daleko jest cały eksport",
     "sampleRate": "Częstotliwość próbkowania",
+    "startingPlugins": "Uruchamianie wtyczek do eksportu…",
     "stemPattern": "Nazwy śladów",
     "stemPatternHint": "{{project}} i {{track}} są podstawiane.",
     "tail": "Wybrzmienie",
@@ -940,6 +967,44 @@
     "title": "Foldery",
     "unavailable": "Niedostępny",
     "up": "W górę"
+  },
+  "gradePanel": {
+    "bars": "takty {{from}}–{{to}}",
+    "before": "Takty przed taktem {{bar}}, gdzie stoi pierwszy znacznik, nie należą do żadnej sekcji i nie są oceniane.",
+    "close": "Zamknij gotowość na hit",
+    "drop": {
+      "bringIn": "Dodaj: {{parts}}.",
+      "named": "Drop to „{{name}}”, od taktu {{bar}}.",
+      "none": "Żaden refren nie rośnie energią względem sekcji przed nim. Spokojniejsze narastanie przed refrenem to miejsce na drop.",
+      "ready": "Perkusja i bas grają, a melodia milczy: brzmi to jak drop.",
+      "suggested": "Drop mógłby wypaść w „{{name}}”, od taktu {{bar}}: tam energia rośnie najbardziej względem sekcji przed nią, z {{from}} do {{to}}.",
+      "takeOut": "Usuń: {{parts}}."
+    },
+    "dropOut": {
+      "none": "Żaden refren nie następuje po innej sekcji, więc nie ma miejsca na drop-out.",
+      "present": "Przed „{{name}}”: ostatnia miara taktu {{bar}} już jest cicha.",
+      "suggested": "Przed „{{name}}”: miara ciszy na końcu taktu {{bar}} sprawi, że wejdzie mocniej."
+    },
+    "drops": "Dropy i drop-outy",
+    "energy": "energia {{energy}} z 5",
+    "menu": "Gotowość na hit",
+    "noWords": "Nie ma jeszcze arkusza tekstu, więc kontrole słów są pominięte.",
+    "ownKind": "własny rodzaj, liczony razem z bridge’ami",
+    "readFrom": "Odczytano z",
+    "reading": "Odczytywanie aranżacji…",
+    "sections": "Sekcje",
+    "sitsOut": {
+      "no": "Żadna partia nie pauzuje w sekcji między dwiema, w których gra. Pozwolenie jednej odpocząć daje miejsce następnej sekcji.",
+      "yes": "Jedna partia pauzuje w sekcji między dwiema, w których gra."
+    },
+    "unavailable": "Nie udało się odczytać gotowości na hit z aranżacji.",
+    "ungraded": {
+      "longSection": "„{{name}}” trwa ponad 128 taktów. Dodaj znacznik tam, gdzie zaczyna się następna sekcja.",
+      "noNotes": "Żadna ścieżka MIDI nie ma jeszcze nuty. Ocena czyta ścieżki MIDI: pierwsze cztery jako akordy, melodię, kontrmelodię i bas, a zestaw perkusyjny jako perkusję.",
+      "noSections": "Nie ma jeszcze sekcji. Dodaj znacznik tam, gdzie zaczyna się każda sekcja, i nazwij go: Intro, Zwrotka, Przedrefren, Refren, Mostek lub Outro. Każda trwa do następnego znacznika.",
+      "tooBig": "Ta aranżacja przekracza to, co odczytuje ocena: najwyżej 64 sekcje, 1024 takty i 4096 nut na partię."
+    },
+    "words": "Słowa z arkusza tekstu ścieżki {{track}}."
   },
   "hints": {
     "addTrack": "Dodaje ścieżkę do miksera.",
@@ -1763,5 +1828,95 @@
     "activity": "Aktywność nut",
     "nothingArmed": "Żadna ścieżka nie jest uzbrojona, więc klawiatura nie ma gdzie grać. Uzbrój ścieżkę, aby ją usłyszeć.",
     "unsaved": "Nie udało się zapisać tego wyboru, więc obowiązuje tylko do zamknięcia Wavelyne."
+  },
+  "intake": {
+    "action": "Importuj jako partie",
+    "decoding": "Dekodowanie {{name}}…",
+    "drumsLeftOut": "Perkusja została pominięta.",
+    "hearing": "Szukanie partii w {{name}}…",
+    "matches": "Przypomina {{song}}: {{parts}}.",
+    "matchesKnown": "Przypomina znaną melodię: {{parts}}.",
+    "menu": "Działania na pliku",
+    "notHeard": "Nie usłyszano: {{parts}}.",
+    "pick": "Importuj jako partie…",
+    "pickHint": "Wybierz plik audio lub MIDI i przenieś jego melodię, akordy i bas jako ścieżki MIDI, od głowicy odtwarzania",
+    "reading": "Odczytywanie {{name}}…",
+    "refused": {
+      "codec": "Ten plik {{format}} używa kodeka, którego Wavelyne nie umie zdekodować.",
+      "noFormat": "Wavelyne nie może zaimportować tego pliku jako partii — WAV, AIFF, FLAC, MP3, M4A, OGG lub MIDI.",
+      "nothingHeard": "Niczego w tym pliku nie dało się usłyszeć jako nut.",
+      "replaced": "Projekt został zastąpiony podczas odczytu pliku, więc nic nie weszło.",
+      "silent": "Ten plik jest cichy.",
+      "tooMuch": "W tym pliku jest więcej, niż Wavelyne może zaimportować jako partie.",
+      "undecodable": "Wavelyne nie mógł odczytać tego pliku {{format}}.",
+      "unsupported": "Wavelyne nie może importować plików {{format}} jako partii — WAV, AIFF, FLAC, MP3, M4A, OGG lub MIDI.",
+      "vocalOnly": "W tym pliku jest tylko wokal — został pozostawiony bez zmian."
+    },
+    "tempo": "Odczytano w {{bpm}} BPM; projekt gra w {{project}} BPM.",
+    "truncated": "Długość pliku w taktach: {{bars}} — weszło pierwszych 32.",
+    "vocalAlone": "Wokal pozostawiono bez zmian — bez ścieżki melodii."
+  },
+  "tutorial": {
+    "menu": "Samouczek: MIDI Master, Flipcopy i Takelight",
+    "step": "Krok {{step}} z {{steps}}",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "finish": "Zakończ",
+    "close": "Zamknij samouczek",
+    "finished": "Ukończony",
+    "find": {
+      "title": "Znajdź te trzy w przeglądarce",
+      "about": "{{name}} są dołączone do Wavelyne, więc jego przeglądarka pokazuje je w kategorii Wtyczki obok własnych urządzeń."
+    },
+    "addMidiMaster": {
+      "title": "Umieść MIDI Master na ścieżce MIDI",
+      "about": "MIDI Master zapisuje nuty i gra je własnym brzmieniem, więc jego miejsce jest na ścieżce MIDI."
+    },
+    "openMidiMaster": {
+      "title": "Zbuduj utwór w MIDI Master",
+      "about": "Otwórz jego okno. Na karcie Utwór wybierz artystę i naciśnij Generuj: zaaranżuje cały utwór, od intro do outro."
+    },
+    "dragSong": {
+      "title": "Przeciągnij cały utwór do aranżacji",
+      "about": "W oknie MIDI Master otwórz Ścieżki: chip MIDI w wierszu Utwór niesie cały utwór. Przeciągnij go poza okno."
+    },
+    "dropNotice": {
+      "title": "Przeczytaj, co wylądowało",
+      "about": "Cały utwór mówi, co utworzył: ile ścieżek i sekcji, oraz każdą partię, która nie mogła zachować swojego brzmienia."
+    },
+    "flipcopy": {
+      "title": "Skopiuj pętlę do MIDI i z powrotem we Flipcopy",
+      "about": "Flipcopy to kopiarka do klipów: audio na jej szybie drukuje MIDI, MIDI drukuje audio, a każda kopia wychodzi jako strona do przeciągnięcia."
+    },
+    "takelight": {
+      "title": "Umieść Takelight na nagranym wokalu",
+      "about": "Takelight to cały łańcuch wokalny dla artysty i epoki: strojenie, EQ, kompresja, de-essing, delaye i pogłosy."
+    },
+    "say": {
+      "theThree": "Oto one, z odznaką Wavelyne. Dodaj umieszcza jedną z nich na wybranej ścieżce.",
+      "openPlugins": "Otwórz Wtyczki, aby znaleźć {{name}}.",
+      "noneFit": "Nic tutaj nie pasuje do wybranej ścieżki. Wybierz ścieżkę MIDI dla MIDI Master albo ścieżkę audio dla Flipcopy i Takelight.",
+      "backToPlaces": "Wróć tą strzałką do kategorii przeglądarki, a potem otwórz Wtyczki.",
+      "showExplorer": "Pokaż Eksplorator plików: jego przeglądarka ma {{name}} w kategorii Wtyczki.",
+      "onRack": "{{name}} jest na regale urządzeń tej ścieżki. Naciśnij Dalej.",
+      "add": "Naciśnij Dodaj: {{name}} trafi na wybraną ścieżkę.",
+      "selectTrack": "Żadna ścieżka nie jest wybrana. Naciśnij tutaj nazwę ścieżki, a potem Dodaj przy {{name}}.",
+      "selectVocal": "Wybierz ścieżkę z nagranym wokalem: naciśnij tutaj jej nazwę, a potem Dodaj przy {{name}}.",
+      "chooseMidi": "Wybierz MIDI: nowa ścieżka MIDI, zaznaczona i gotowa na {{name}}.",
+      "chooseAudio": "Wybierz Dźwięk: nowa ścieżka audio, zaznaczona i gotowa na {{name}}.",
+      "midiTrack": "{{name}} trafia na ścieżkę MIDI. Wybierz ją w aranżacji albo utwórz w tym menu: Ścieżka ▸ MIDI.",
+      "audioTrack": "{{name}} trafia na ścieżkę audio. Wybierz ją w aranżacji albo utwórz w tym menu: Ścieżka ▸ Dźwięk.",
+      "open": "Naciśnij Otwórz: otworzy się okno {{name}}.",
+      "noWindow": "{{name}} jest na tej ścieżce, ale ten system nie może pokazać okna wtyczki.",
+      "rackTab": "Otwórz kartę Regał urządzeń: są tam urządzenia wybranej ścieżki.",
+      "notOnTrack": "{{name}} nie ma na tej ścieżce. Wybierz ścieżkę, na której go umieszczono, albo wróć o krok.",
+      "showEditor": "Pokaż Edytor: jego karta Regał urządzeń zawiera urządzenia wybranej ścieżki.",
+      "dropHere": "Upuść go tutaj, na pustym miejscu pod ostatnią ścieżką: utwór wyląduje w całości, jako ścieżki i sekcje.",
+      "showArrangement": "Pokaż aranżację: tam ląduje utwór.",
+      "noticeHere": "To ten wiersz. Jego ✕ usuwa go, gdy go przeczytasz.",
+      "noticeAfter": "Pojawia się nad aranżacją, gdy wyląduje cały utwór. Pojedyncza pętla nic nie mówi.",
+      "flipOpen": "Naciśnij Otwórz. Połóż pętlę na szybie i naciśnij START, potem przeciągnij stronę z napisem PRZECIĄGNIJ DO DAW do aranżacji: wyląduje jako klip.",
+      "takeOpen": "Naciśnij Otwórz. Wpisz artystę w polu Szukaj artysty, wybierz jedną z jego epok, a potem rolę: Prowadzący, Ad-lib, Dubel, Harmonia lub FX."
+    }
   }
 }

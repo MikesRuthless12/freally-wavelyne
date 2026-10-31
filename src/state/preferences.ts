@@ -389,6 +389,19 @@ export interface Preferences {
    * be exact about what this application does on the network.
    */
   readonly updateLastChecked: string | null;
+  /**
+   * ⛔⛔ **WHETHER THE WALKTHROUGH HAS BEEN TAKEN TO THE END** — TASK-361G.
+   *
+   * ▶ Owner, 2026-10-28/29: an in-app tutorial for MIDI Master, Flipcopy and
+   * Takelight inside Wavelyne, opened from Help. ⚠ **A mark, never a lock**:
+   * Help ▸ *Tutorial* opens it again whenever it is asked for, and the item
+   * carries a ✓ once it has been finished (`MenuBar`). ⛔ Only *Finish* writes
+   * it — a walkthrough closed half way is not one somebody has been through.
+   *
+   * ⚠ **Per machine, like every other preference**: it is a fact about this
+   * producer at this desk, not about the song.
+   */
+  readonly tutorialFinished: boolean;
 }
 
 /**
@@ -699,6 +712,8 @@ export const DEFAULTS: Preferences = {
   // the question up; every run after that reads the answer.
   updateCheckAsked: false,
   updateLastChecked: null,
+  // ⚠ **Not yet**, which is what a fresh install is.
+  tutorialFinished: false,
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
@@ -885,6 +900,9 @@ export function parsePreferences(raw: unknown): Preferences {
       typeof source.updateLastChecked === 'string' && source.updateLastChecked !== ''
         ? source.updateLastChecked
         : null,
+    // ⚠ **`=== true`**: a hand-edited `"tutorialFinished": "yes"` is not a yes,
+    // and the safe direction is the one that leaves the ✓ off.
+    tutorialFinished: source.tutorialFinished === true,
   };
 }
 

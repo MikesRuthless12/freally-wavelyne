@@ -37,6 +37,8 @@ export function idleSignals(over: Partial<Signals> = {}): Signals {
     exportPermille: 0,
     // ⛔ Layout 8, CRS4 — the preferences counter.
     prefs: 0,
+    // ⛔ Layout 9, TASK-368B — an export starting its plugins. `0` is none.
+    exportState: 0,
     ...over,
   };
 }

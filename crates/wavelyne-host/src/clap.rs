@@ -43,12 +43,14 @@
 use std::collections::HashMap;
 use std::ffi::CString;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use clack_extensions::audio_ports::{AudioPortFlags, AudioPortInfoBuffer, PluginAudioPorts};
 use clack_extensions::gui::{GuiApiType, GuiConfiguration, PluginGui, Window};
-use clack_extensions::latency::PluginLatency;
+use clack_extensions::latency::{HostLatency, HostLatencyImpl, PluginLatency};
 use clack_extensions::note_ports::{NotePortInfoBuffer, PluginNotePorts};
 use clack_extensions::params::{ParamInfoBuffer, ParamInfoFlags, PluginParams};
+use clack_extensions::render::{PluginRender, RenderMode};
 use clack_extensions::state::PluginState;
 use clack_host::events::event_types::{
     MidiEvent, NoteChokeEvent, NoteOffEvent, NoteOnEvent, ParamValueEvent, TransportEvent,
@@ -60,8 +62,8 @@ use clack_host::prelude::*;
 use clack_host::utils::{BeatTime, Cookie, SecondsTime};
 
 use crate::device::{
-    copy_padded, Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor, DeviceError,
-    Event, ParamFlags, ParamId, ParamInfo, PendingParams, PluginFormat, ProcessBlock,
+    copy_lanes, copy_padded, Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor,
+    DeviceError, Event, ParamFlags, ParamId, ParamInfo, PendingParams, PluginFormat, ProcessBlock,
     MAX_BUS_CHANNELS, MAX_STATE_BYTES,
 };
 
@@ -73,20 +75,53 @@ use crate::device::{
 /// to get a clamp wrong.
 const MAX_PARAMS: u32 = 65_536;
 
-/// ⛔ **The host handlers, and they are deliberately almost empty.**
+/// ⛔⛔ **WHAT A PLUGIN ASKED OF THE HOST, WAITING FOR THE NEXT BLOCK** —
+/// TASK-361H.
 ///
-/// ⚠ A plugin may ask the host to restart it, to wake it up, or to run a
-/// callback on the main thread. Wavelyne answers none of those *yet*, and doing
-/// nothing is the correct answer rather than a stub: a request to restart is a
-/// request, and a host that honoured it mid-block would deactivate a plugin
-/// while the transport rolls. What is *not* acceptable is a panic, and none of
-/// these can.
-struct WavelyneShared;
+/// ▶ **These three requests were answered with nothing**, on the grounds that
+/// a host honouring a restart mid-block would deactivate a plugin while the
+/// transport rolls. ⚠ True of mid-block — and a request NOBODY honours is a
+/// plugin that cannot tell its host anything. A `nih-plug` CLAP (Freally
+/// Takelight, Wavelyne's stock vocal chain) reports a new latency by queueing
+/// a task for its main thread and asking for a callback: the callback never
+/// came, so its latency never reached Wavelyne and PDC compensated the
+/// chain it was loaded with, whatever chain it then ran.
+///
+/// ⚠ **Flags, set from any thread, acted on BETWEEN blocks** — at the top of
+/// `process`, on the sandbox's one thread, which is the plugin's main thread
+/// too ([`ClapDevice::honour_requests`]). Nothing mid-block, as before.
+#[derive(Default)]
+struct WavelyneShared {
+    /// The plugin asked to be deactivated and activated again.
+    restart: AtomicBool,
+    /// The plugin asked for its main-thread callback.
+    callback: AtomicBool,
+}
 
 impl SharedHandler<'_> for WavelyneShared {
-    fn request_restart(&self) {}
+    fn request_restart(&self) {
+        self.restart.store(true, Ordering::Release);
+    }
     fn request_process(&self) {}
-    fn request_callback(&self) {}
+    fn request_callback(&self) {
+        self.callback.store(true, Ordering::Release);
+    }
+}
+
+/// ⛔ **The host's main-thread half** — what `clap_host_latency.changed`
+/// reaches. ⚠ A flag the next block reads, like [`WavelyneShared`]'s.
+#[derive(Default)]
+struct WavelyneMain {
+    /// The plugin said its latency has changed.
+    latency_changed: bool,
+}
+
+impl MainThreadHandler<'_> for WavelyneMain {}
+
+impl HostLatencyImpl for WavelyneMain {
+    fn changed(&mut self) {
+        self.latency_changed = true;
+    }
 }
 
 /// The host, as CLAP sees it.
@@ -94,8 +129,13 @@ struct WavelyneHost;
 
 impl HostHandlers for WavelyneHost {
     type Shared<'a> = WavelyneShared;
-    type MainThread<'a> = ();
+    type MainThread<'a> = WavelyneMain;
     type AudioProcessor<'a> = ();
+
+    /// ⛔ **`latency`**, so a plugin has somewhere to say its delay moved.
+    fn declare_extensions(builder: &mut HostExtensions<Self>, _shared: &Self::Shared<'_>) {
+        builder.register::<HostLatency>();
+    }
 }
 
 /// ⛔⛔ **A `Write` THAT STOPS AT A BOUND INSTEAD OF GROWING PAST IT.**
@@ -184,6 +224,9 @@ pub struct ClapDevice {
     output_ports: AudioPorts,
     input_channels: Vec<Vec<f32>>,
     output_channels: Vec<Vec<f32>>,
+    /// ⛔ **The side chain's channels** — TASK-361H: the plugin's second
+    /// input port, when it is an auxiliary one after its main. Empty otherwise.
+    key_channels: Vec<Vec<f32>>,
     events_in: EventBuffer,
     events_out: EventBuffer,
     /// ⛔ **Values the host set, waiting for the next block** — IT4. CLAP has
@@ -259,8 +302,8 @@ impl ClapDevice {
         })?;
 
         let mut instance = PluginInstance::<WavelyneHost>::new(
-            |_| WavelyneShared,
-            |_| (),
+            |_| WavelyneShared::default(),
+            |_| WavelyneMain::default(),
             &entry,
             &plugin_id,
             &host_info,
@@ -272,10 +315,7 @@ impl ClapDevice {
 
         let params = read_params(&mut instance);
         let layout = read_layout(&mut instance);
-        let latency = instance
-            .plugin_handle()
-            .get_extension::<PluginLatency>()
-            .map_or(0, |extension| extension.get(&mut instance.plugin_handle()));
+        let latency = read_latency(&mut instance).unwrap_or(0);
         let has_editor = instance
             .plugin_handle()
             .get_extension::<PluginGui>()
@@ -316,6 +356,7 @@ impl ClapDevice {
             output_ports: AudioPorts::with_capacity(0, 0),
             input_channels: Vec::new(),
             output_channels: Vec::new(),
+            key_channels: Vec::new(),
             events_in: EventBuffer::with_capacity(EVENTS_IN),
             events_out: EventBuffer::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
@@ -379,14 +420,49 @@ impl ClapDevice {
             .collect())
     }
 
+    /// ⛔⛔ **WHETHER THIS INSTANCE RENDERS OFFLINE — AN EXPORT** (TASK-368B),
+    /// through CLAP's `render` extension: the twin of VST 3's `kOffline`.
+    ///
+    /// ▶ TASK-368 told a VST 3 and refused every CLAP, because
+    /// `clack-extensions` was built without `render` — so a CLAP that renders
+    /// better offline (a finer oversampler, a sampler streaming its whole
+    /// library) exported in its real-time mode.
+    ///
+    /// ⚠ **Answers `false` only when the plugin DECLINES** — a plugin with a
+    /// hard real-time requirement, a proxy for hardware, may. ⚠ A plugin
+    /// without the extension answers `true`: CLAP's `render.h` says such a
+    /// plugin *"does not care"* and renders the same either way, so there is
+    /// nothing to tell it and nothing it renders differently. ⚠ A main-thread
+    /// call, legal whether or not the plugin is active — the sandbox sends it
+    /// before the export's activation.
+    pub fn set_offline(&mut self, offline: bool) -> bool {
+        let Some(render) = self
+            .instance
+            .plugin_handle()
+            .get_extension::<PluginRender>()
+        else {
+            return true;
+        };
+        let mode = if offline {
+            RenderMode::Offline
+        } else {
+            RenderMode::Realtime
+        };
+        render.set(&mut self.instance.plugin_handle(), mode).is_ok()
+    }
+
     /// Make the buffers this activation needs.
     fn allocate(&mut self, activation: Activation) {
         let frames = activation.max_block_frames as usize;
         let inputs = self.layout.main_input_channels() as usize;
         let outputs = self.layout.main_output_channels() as usize;
+        // ⛔ TASK-361H: the side chain, as its own port after the main one.
+        let key = self.layout.key_input_channels() as usize;
         self.input_channels = vec![vec![0.0; frames]; inputs];
         self.output_channels = vec![vec![0.0; frames]; outputs];
-        self.input_ports = AudioPorts::with_capacity(inputs.max(1), 1);
+        self.key_channels = vec![vec![0.0; frames]; key];
+        self.input_ports =
+            AudioPorts::with_capacity((inputs + key).max(1), if key > 0 { 2 } else { 1 });
         self.output_ports = AudioPorts::with_capacity(outputs.max(1), 1);
     }
 }
@@ -405,6 +481,18 @@ impl std::fmt::Debug for ClapDevice {
             .field("active", &self.processor.is_some())
             .finish()
     }
+}
+
+/// ⚠ **One port's channels, `frames` long, as CLAP input channels.** One
+/// function for both of `process`'s input ports, so the signal's and the side
+/// chain's are one type and fit one array (TASK-361H).
+fn input_lanes(
+    channels: &mut [Vec<f32>],
+    frames: usize,
+) -> impl Iterator<Item = InputChannel<'_, f32>> {
+    channels
+        .iter_mut()
+        .map(move |channel| InputChannel::variable(&mut channel[..frames]))
 }
 
 /// A `CStr` from a plugin, or an empty string.
@@ -428,6 +516,14 @@ fn domain_from_features(descriptor: &PluginDescriptor) -> wavelyne_project::trac
         }
     }
     domain
+}
+
+/// ⚠ **The delay the plugin reports now**, or `None` for one without CLAP's
+/// `latency` extension. Read at load, after an activation, after a state, and
+/// when the plugin says it moved (TASK-361H) — one read, four moments.
+fn read_latency(instance: &mut PluginInstance<WavelyneHost>) -> Option<u32> {
+    let extension = instance.plugin_handle().get_extension::<PluginLatency>()?;
+    Some(extension.get(&mut instance.plugin_handle()))
 }
 
 /// Read every parameter the plugin has.
@@ -635,13 +731,7 @@ impl Device for ClapDevice {
         // ⛔ Re-read after activation, not only at load. A plugin in linear
         // phase reports a different latency from the same plugin in minimum
         // phase, and both are the same plugin.
-        self.latency = self
-            .instance
-            .plugin_handle()
-            .get_extension::<PluginLatency>()
-            .map_or(0, |extension| {
-                extension.get(&mut self.instance.plugin_handle())
-            });
+        self.latency = read_latency(&mut self.instance).unwrap_or(0);
         Ok(())
     }
 
@@ -777,17 +867,14 @@ impl Device for ClapDevice {
         // did not re-read them would draw the previous preset's knobs and
         // compensate the previous preset's delay.
         self.params = read_params(&mut self.instance);
-        self.latency = self
-            .instance
-            .plugin_handle()
-            .get_extension::<PluginLatency>()
-            .map_or(self.latency, |extension| {
-                extension.get(&mut self.instance.plugin_handle())
-            });
+        self.latency = read_latency(&mut self.instance).unwrap_or(self.latency);
         Ok(())
     }
 
     fn process(&mut self, block: &mut ProcessBlock<'_, '_>) {
+        // ⛔ TASK-361H — what the plugin asked for since the last block,
+        // BETWEEN blocks, before anything below borrows the processor.
+        self.honour_requests();
         let Some(processor) = self.processor.as_mut() else {
             block.silence_outputs();
             return;
@@ -802,13 +889,9 @@ impl Device for ClapDevice {
         }
 
         // Inputs into the plugin's own buffers.
-        for (index, channel) in self.input_channels.iter_mut().enumerate() {
-            copy_padded(
-                channel,
-                block.inputs.get(index).copied().unwrap_or_default(),
-                frames,
-            );
-        }
+        copy_lanes(&mut self.input_channels, block.inputs, frames);
+        // ⛔ TASK-361H: the side chain, or silence where nothing keys it.
+        copy_lanes(&mut self.key_channels, block.key, frames);
 
         // Events in.
         self.events_in.clear();
@@ -917,14 +1000,29 @@ impl Device for ClapDevice {
         };
 
         let status = {
-            let inputs = self.input_ports.with_input_buffers([AudioPortBuffer {
+            let main = AudioPortBuffer {
                 latency: 0,
-                channels: AudioPortBufferType::f32_input_only(
-                    self.input_channels
-                        .iter_mut()
-                        .map(|channel| InputChannel::variable(&mut channel[..frames])),
-                ),
-            }]);
+                channels: AudioPortBufferType::f32_input_only(input_lanes(
+                    &mut self.input_channels,
+                    frames,
+                )),
+            };
+            // ⛔⛔ **The side chain as the second input port** — TASK-361H.
+            // CLAP hands a plugin its ports by index, and the key is the
+            // auxiliary port right after the main one
+            // (`BusLayout::key_input_channels`).
+            let inputs = if self.key_channels.is_empty() {
+                self.input_ports.with_input_buffers([main])
+            } else {
+                let key = AudioPortBuffer {
+                    latency: 0,
+                    channels: AudioPortBufferType::f32_input_only(input_lanes(
+                        &mut self.key_channels,
+                        frames,
+                    )),
+                };
+                self.input_ports.with_input_buffers([main, key])
+            };
             let mut outputs = self.output_ports.with_output_buffers([AudioPortBuffer {
                 latency: 0,
                 channels: AudioPortBufferType::f32_output_only(
@@ -992,6 +1090,41 @@ impl Device for ClapDevice {
 }
 
 impl ClapDevice {
+    /// ⛔⛔ **WHAT THE PLUGIN ASKED OF THE HOST, DONE BETWEEN BLOCKS** —
+    /// TASK-361H. See [`WavelyneShared`].
+    ///
+    /// ⚠ In this order, because each can lead to the next: the main-thread
+    /// callback runs the plugin's queued tasks — a `nih-plug` plugin tells the
+    /// host its latency changed from there — then a changed latency is read,
+    /// then a restart (CLAP's way to apply a new latency while active) is the
+    /// deactivate and activate [`Device::activate`] already is, which reads
+    /// the latency again. ⚠ The sandbox runs one thread, the plugin's main one,
+    /// so every call here is made where CLAP says it must be.
+    fn honour_requests(&mut self) {
+        if self
+            .instance
+            .access_shared_handler(|shared| shared.callback.swap(false, Ordering::AcqRel))
+        {
+            self.instance.call_on_main_thread_callback();
+        }
+        let latency_changed = self
+            .instance
+            .access_handler_mut(|main| std::mem::take(&mut main.latency_changed));
+        if latency_changed && self.processor.is_some() {
+            self.latency = read_latency(&mut self.instance).unwrap_or(self.latency);
+        }
+        let restart = self
+            .instance
+            .access_shared_handler(|shared| shared.restart.swap(false, Ordering::AcqRel));
+        if restart {
+            if let Some(activation) = self.activation {
+                if let Err(error) = self.activate(activation) {
+                    self.fault = Some(error);
+                }
+            }
+        }
+    }
+
     /// ⛔ **Show the plugin's own window, parented to a native handle** —
     /// TASK-071.
     ///
@@ -1175,8 +1308,10 @@ mod tests {
             .find("\n#[cfg(test)]\nmod tests")
             .map(|at| &source[..at])
             .expect("the test module is where it was, so the production half is known");
+        // ⚠ A method of the `Device` impl, or one of `ClapDevice`'s own.
         let start = production
             .find(&format!("    fn {name}("))
+            .or_else(|| production.find(&format!("    pub fn {name}(")))
             .unwrap_or_else(|| panic!("`{name}` is not where it was"));
         let end = production[start..]
             .find("\n    }\n")
@@ -1204,6 +1339,85 @@ mod tests {
         assert!(
             method("process").contains("self.pending"),
             "`process` never delivers the queued values as parameter events"
+        );
+    }
+
+    /// ⛔⛔ **TASK-368B — A CLAP IN AN EXPORT IS TOLD IT RENDERS OFFLINE.**
+    ///
+    /// ▶ TASK-368 told a VST 3 (`kOffline`) and answered `Failed` for every
+    /// CLAP, because `clack-extensions` was built without its `render`
+    /// feature — so a CLAP that renders better offline (a higher-quality
+    /// oversampler, a sampler that streams its whole library) exported in its
+    /// real-time mode. ⚠ Against the source, because telling one needs a live
+    /// plugin; `wavelyne-hostproc`'s gate holds the sandbox to calling this.
+    #[test]
+    fn a_clap_is_told_it_renders_offline_through_its_render_extension() {
+        let told = method("set_offline");
+        assert!(
+            told.contains("get_extension::<PluginRender>()"),
+            "`set_offline` does not ask the plugin for CLAP's render extension"
+        );
+        assert!(
+            told.contains("RenderMode::Offline") && told.contains(".set("),
+            "`set_offline` never sets the offline render mode"
+        );
+    }
+
+    /// ⛔⛔ **TASK-361H — A PLUGIN'S REQUESTS ARE KEPT FOR THE NEXT BLOCK.**
+    ///
+    /// ▶ All three were answered with nothing, so a `nih-plug` CLAP — Freally
+    /// Takelight among them — whose latency moved with its chain could not tell
+    /// Wavelyne: its main-thread task that says so never ran.
+    #[test]
+    fn a_plugins_requests_are_kept_until_the_next_block() {
+        let shared = WavelyneShared::default();
+        shared.request_callback();
+        shared.request_restart();
+        shared.request_process();
+        assert!(
+            shared.callback.load(Ordering::Acquire),
+            "a request for the main-thread callback was dropped"
+        );
+        assert!(
+            shared.restart.load(Ordering::Acquire),
+            "a request to restart was dropped"
+        );
+        let mut main = WavelyneMain::default();
+        main.changed();
+        assert!(
+            main.latency_changed,
+            "a latency change the plugin reported was dropped"
+        );
+    }
+
+    /// ⛔ **And acted on between blocks**: the callback run, a changed latency
+    /// read, a restart made — before `process` borrows the processor. ⚠
+    /// Against the source, because acting on one needs a live plugin.
+    #[test]
+    fn a_plugins_requests_are_honoured_at_the_top_of_a_block() {
+        let process = method("process");
+        let first = process
+            .lines()
+            .map(str::trim)
+            .find(|line| !line.is_empty() && !line.starts_with("fn "))
+            .unwrap_or_default();
+        assert_eq!(
+            first, "self.honour_requests();",
+            "⛔ `process` does not honour the plugin's requests first"
+        );
+        let honour = method("honour_requests");
+        assert!(
+            honour.contains("call_on_main_thread_callback()"),
+            "the main-thread callback a plugin asked for is never run"
+        );
+        // ⚠ Through `read_latency`, the one read of CLAP's `latency` extension.
+        assert!(
+            honour.contains("read_latency(&mut self.instance)"),
+            "a latency the plugin says changed is never read"
+        );
+        assert!(
+            honour.contains("self.activate(activation)"),
+            "a restart the plugin asked for is never made"
         );
     }
 

@@ -404,6 +404,26 @@ impl BusLayout {
             .map_or(0, |bus| bus.channels)
     }
 
+    /// ⛔⛔ **The channel count of the side-chain input this host feeds**, or
+    /// `0` — TASK-361H.
+    ///
+    /// ⚠ **The first auxiliary input, and only when it follows the main one**
+    /// (main at index 0, the key at index 1) — the layout every side-chained
+    /// plugin this product meets declares, Freally Takelight's included. A
+    /// plugin whose first input is not its main one, or whose side chain sits
+    /// behind other buses, is fed no key rather than a key on the wrong bus:
+    /// both formats hand a plugin its buses BY POSITION, and a guess here is
+    /// the vocal arriving on the side chain.
+    #[must_use]
+    pub fn key_input_channels(&self) -> u16 {
+        match self.inputs.as_slice() {
+            [main, key, ..] if main.kind == BusKind::Main && key.kind == BusKind::Aux => {
+                key.channels
+            }
+            _ => 0,
+        }
+    }
+
     /// The channel count of the first main output bus, or `0`.
     #[must_use]
     pub fn main_output_channels(&self) -> u16 {
@@ -741,8 +761,22 @@ pub struct ProcessBlock<'slice, 'buf> {
     ///
     /// ⚠ May be fewer than [`Activation::max_block_frames`]. Never more.
     pub frames: usize,
-    /// Input channels, flattened across buses in [`BusLayout::inputs`] order.
+    /// The main input's channels.
+    ///
+    /// ⚠ **The main bus only.** It read *"flattened across buses"*, and no
+    /// host ever fed a second one — `vst3.rs` switched every auxiliary bus off.
+    /// The side chain is [`Self::key`], a field of its own, so a plugin whose
+    /// main input is mono cannot have its key read as its second channel.
     pub inputs: &'slice [&'buf [f32]],
+    /// ⛔⛔ **The side-chain input's channels** — TASK-361H — or empty.
+    ///
+    /// ⚠ **Empty is NO KEY ROUTED** — a plugin with no side chain, or one
+    /// nothing keys — and never a silent key: VST 3 leaves the side-chain bus
+    /// off then, as its convention asks, and CLAP, which has no switch, feeds
+    /// the port silence. ⛔ So a key that IS routed is never emptied on the
+    /// way (B-6 of the M2 closeout review). See
+    /// [`BusLayout::key_input_channels`] for which bus this is.
+    pub key: &'slice [&'buf [f32]],
     /// Output channels, flattened across buses in [`BusLayout::outputs`] order.
     ///
     /// ⛔ **Assumed to be dirty on entry.** A device writes every frame it is
@@ -806,6 +840,20 @@ pub fn copy_padded(target: &mut [f32], source: &[f32], frames: usize) {
     let copied = end.min(source.len());
     target[..copied].copy_from_slice(&source[..copied]);
     target[copied..end].fill(0.0);
+}
+
+/// ⚠ **Every one of a plugin's own lanes from the block's, by [`copy_padded`]** —
+/// a lane the block does not carry is silence. One loop for a host's signal and
+/// for its side chain (TASK-361H), in both formats: an unfed key bus must not
+/// replay the last key it was given.
+pub fn copy_lanes(targets: &mut [Vec<f32>], sources: &[&[f32]], frames: usize) {
+    for (index, target) in targets.iter_mut().enumerate() {
+        copy_padded(
+            target,
+            sources.get(index).copied().unwrap_or_default(),
+            frames,
+        );
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -888,6 +936,17 @@ pub enum DeviceError {
         /// How long the watchdog waited.
         millis: u64,
     },
+}
+
+impl DeviceError {
+    /// ⚠ **A watchdog that waited `waited` and heard nothing**, in the
+    /// milliseconds [`Self::TimedOut`] names — saturating, never a wrapped cast.
+    #[must_use]
+    pub fn timed_out(waited: std::time::Duration) -> Self {
+        Self::TimedOut {
+            millis: u64::try_from(waited.as_millis()).unwrap_or(u64::MAX),
+        }
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1313,6 +1372,7 @@ mod tests {
             let mut block = ProcessBlock {
                 frames: input.len(),
                 inputs: &inputs,
+                key: &[],
                 outputs: &mut out_slices,
                 events_in: events,
                 events_out: &mut events_out,
@@ -1415,6 +1475,7 @@ mod tests {
         let mut block = ProcessBlock {
             frames: 4,
             inputs: &inputs,
+            key: &[],
             outputs: &mut out_slices,
             events_in: &[],
             events_out: &mut events_out,
@@ -1437,6 +1498,7 @@ mod tests {
         let mut block = ProcessBlock {
             frames: 4,
             inputs: &[],
+            key: &[],
             outputs: &mut out_slices,
             events_in: &[],
             events_out: &mut events_out,

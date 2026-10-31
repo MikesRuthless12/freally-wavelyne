@@ -360,7 +360,9 @@ pub fn load(
                 // ⛔ **Restored, and SAID.** A vendor is free to change its state
                 // format between releases; silently loading a mangled state is
                 // worse than a warning nobody has to act on.
-                Some(have) if &have != saved_version => warnings.push(format!(
+                // ⚠ An empty version is one nothing has read (a bundled
+                // plugin before its scan), which says nothing about a change.
+                Some(have) if !have.is_empty() && &have != saved_version => warnings.push(format!(
                     "{} was saved with version {saved_version} and this machine has {have} — its settings were restored, and a plugin is free to change what they mean between versions",
                     identity.name
                 )),
@@ -575,6 +577,20 @@ mod tests {
         let bytes = save("Bus", &chain, &no_samples);
         let loaded = load(&bytes, &|_| Some("2.1.0".to_owned())).expect("loads");
         assert!(loaded.warnings.is_empty());
+    }
+
+    #[test]
+    fn a_version_nothing_has_read_says_nothing() {
+        // ⚠ A bundled plugin listed before a scan has described it carries no
+        // version (`scan::bundled_plugins`: unknown, never the pin's). That
+        // is not a different version, and *"this machine has —"* with nothing
+        // after it is a sentence that says nothing true (M2's review).
+        let chain = DeviceChain {
+            devices: vec![hosted("com.example.comp", "2.1.0", vec![4, 5])],
+        };
+        let bytes = save("Bus", &chain, &no_samples);
+        let loaded = load(&bytes, &|_| Some(String::new())).expect("loads");
+        assert!(loaded.warnings.is_empty(), "{:?}", loaded.warnings);
     }
 
     #[test]

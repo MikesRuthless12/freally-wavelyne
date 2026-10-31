@@ -108,6 +108,27 @@ describe('target:clean', () => {
     }
   });
 
+  it('⛔⛔ keeps the bundled plugins’ pinned builds that release:local stages from (TASK-361A)', () => {
+    // ▶ MIDI Master's `v1.0.0RC` is built here, by its own release script, into
+    // `target/bundled-plugins-source/` (owner, 2026-10-30): about eight minutes,
+    // and pinned by hash. A clean that took it would leave the next
+    // `release:local` refusing until somebody rebuilt it.
+    const pinned = {
+      'bundled-plugins-source/midi-master-v1.0.0RC/Freally MIDI Master.clap': 'plugin',
+      'bundled-plugins-source/flipcopy-v1.0.0-beta/Freally Flipcopy.clap': 'plugin',
+    };
+    const root = repository({
+      ...RELEASE,
+      ...LEFTOVERS,
+      ...pinned,
+      'bundled-plugins/stage/x': 'a stage, rebuilt by every release:local',
+    });
+    const result = clean(root);
+    expect(result.refused).toEqual([]);
+    expect(result.keep).toContain('bundled-plugins-source');
+    expect(filesIn(join(root, 'target'))).toEqual(Object.keys({ ...RELEASE, ...pinned }).sort());
+  });
+
   it('⛔ counts only this version’s installer: the last version’s is not a release of this one', () => {
     const files = { ...RELEASE, ...LEFTOVERS };
     delete files['release/bundle/nsis/Freally Wavelyne_0.7.0_x64-setup.exe'];

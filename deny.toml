@@ -217,7 +217,22 @@ allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 # is not a moving target. No other git source is allowed. ⚠ The list had been
 # empty while `freally-extract` came in on 2026-10-25, so `cargo deny` (run only
 # with `--slow`) was red and nobody saw it.
-allow-git = ["https://github.com/MikesRuthless12/freally-midi-master"]
+#
+# ⚠⚠ **TASK-367 (2026-10-29): three more, and none of them is Wavelyne's
+# choice.** `freally-drag`, MIDI Master's OS drag source, carries MIDI Master's
+# webview adapter on Windows for one lookup (see the workspace manifest), and the
+# adapter pins these by revision in its own manifest: MIDI Master's `nih-plug`
+# fork, `baseview`, and `nih-plug`'s `clap-sys`. Each is a `rev`, so `Cargo.lock`
+# holds one commit of each, and Freally Flipcopy's `deny.toml` admits the same
+# three. ⛔ **An owner's decision, flagged rather than buried**: the way back to
+# one source is a `freally-drag` feature that leaves the adapter out, at a later
+# shared tag — and then these three lines go.
+allow-git = [
+  "https://github.com/MikesRuthless12/freally-midi-master",
+  "https://github.com/MikesRuthless12/nih-plug",
+  "https://github.com/RustAudio/baseview",
+  "https://github.com/micahrj/clap-sys",
+]
 # ⛔ **"By tag, always", enforced rather than promised.** A git dependency named
 # by branch, or by nothing, fails; `tag` admits a tag or a `rev`, the stricter
 # pin.

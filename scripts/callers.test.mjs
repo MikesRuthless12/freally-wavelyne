@@ -128,3 +128,54 @@ describe('commandCallers — the page can actually reach it', () => {
     expect(invoked.has('device_group_add')).toBe(false);
   });
 });
+
+/**
+ * ⛔ **`from`: whose calls count** — TASK-351. Freally Handscore's bridge
+ * commands are reached only through the score page's seam, so the gate counts
+ * their calls in the score page's files alone. ⚠ A reference to one of its
+ * wrappers still counts from anywhere: a component outside `src/score/` that
+ * imports a score store keeps it alive.
+ */
+describe('commandCallers — from', () => {
+  const STORE = src('src/score/state/transport.ts', [
+    "import { invoke } from '../lib/ipc';",
+    '',
+    'export async function readTransport(): Promise<void> {',
+    "  await invoke('transport_get');",
+    '}',
+  ]);
+  // ⚠ Not exported, so without `from` it counts as a call outright.
+  const ELSEWHERE = src('src/state/transport.ts', [
+    'function stop() {',
+    "  return callBackend('transport_stop');",
+    '}',
+  ]);
+  const scorePage = (path) => path.startsWith('src/score/');
+
+  it('⛔ counts no call outside the files it is given', () => {
+    const { invoked } = commandCallers([STORE, ELSEWHERE], { from: scorePage });
+    expect(invoked.has('transport_stop')).toBe(false);
+  });
+
+  it('counts a wrapper of the score page that a component elsewhere imports', () => {
+    const { invoked } = commandCallers(
+      [
+        STORE,
+        src('src/components/Stage.tsx', [
+          "import { readTransport } from '../score/state/transport';",
+          'export const Stage = () => void readTransport();',
+        ]),
+      ],
+      { from: scorePage },
+    );
+    expect(invoked.has('transport_get')).toBe(true);
+  });
+
+  it('⛔ still finds a score wrapper nothing imports, and names it', () => {
+    const { invoked, stranded } = commandCallers([STORE, ELSEWHERE], { from: scorePage });
+    expect(invoked.has('transport_get')).toBe(false);
+    expect(stranded.get('transport_get')).toEqual([
+      { wrapper: 'readTransport', path: 'src/score/state/transport.ts' },
+    ]);
+  });
+});

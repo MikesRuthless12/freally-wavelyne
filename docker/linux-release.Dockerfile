@@ -109,8 +109,9 @@ COPY src-tauri ./src-tauri
 COPY tools ./tools
 
 # ⛔⛔ **THE SHARED CRATES COME FROM THE HOST'S CHECKOUT, NEVER FROM GITHUB**
-# (code review, 2026-10-28). `freally-extract`, `engine`, `freally-library` and
-# `synth` are git dependencies on Freally MIDI Master's private repository, and
+# (code review, 2026-10-28). `freally-extract`, `engine`, `freally-library`,
+# `synth` and, since M2's TASK-367, `freally-drag` are git dependencies on
+# Freally MIDI Master's private repository, and
 # a clone from inside a build fails to authenticate. That is right: nothing in
 # an image may hold a credential, and a layer keeps whatever a step was given.
 # ▶ So it is `ci-linux.mjs`'s way: `scripts/release-linux.mjs` clones the
@@ -120,7 +121,10 @@ COPY tools ./tools
 # there. ⚠ The git CLI does the fetch (`CARGO_NET_GIT_FETCH_WITH_CLI`), because
 # it is the one that applies `insteadOf`. ⚠ `Cargo.lock` is untouched: the
 # commit it pins is the commit cargo checks out, and the build at run time
-# finds it already fetched.
+# finds it already fetched. ⚠ `freally-drag` brings three PUBLIC git sources of
+# its own on Windows' side of the graph (the owner's nih-plug fork,
+# RustAudio/baseview, micahrj/clap-sys; `deny.toml`, owner 2026-10-30), and
+# those are fetched from GitHub like any crate, with no credential to hold.
 ARG WAVELYNE_MM_GIT
 RUN --mount=type=bind,from=mm,target=/mm \
     if [ -z "$WAVELYNE_MM_GIT" ]; then \

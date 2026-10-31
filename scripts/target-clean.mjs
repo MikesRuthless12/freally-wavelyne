@@ -16,6 +16,10 @@
  *     builds on this host (`bundlesFor`, the choice it makes), each with the
  *     `.sig` the updater needs where it needs one.
  *
+ * ▶ And beside `release/`, `bundled-plugins-source/`: the pinned builds of the
+ * three plugins the installer bundles, which `release:local` stages from
+ * (TASK-361A; MIDI Master's is built here from its tag).
+ *
  * Everything else goes: `target/debug/`, every build cache, every other binary,
  * the installers of other versions.
  *
@@ -35,6 +39,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve } from 'node:path';
 import { argv, env, exit, platform } from 'node:process';
 
+import { SOURCES_IN_TARGET } from './lib/bundled-plugins.mjs';
 import { ROOT } from './lib/files.mjs';
 import { isMain } from './lib/playbook.mjs';
 import { carriesVersion } from './lib/updater-manifest.mjs';
@@ -59,6 +64,14 @@ const INSTALLERS = {
   dmg: { dir: 'dmg', suffix: '.dmg', signed: false, versioned: true },
   app: { dir: 'macos', suffix: '.app', signed: false, versioned: false },
 };
+
+/**
+ * The bundled plugins' pinned builds, beside `release/` (`bundled-plugins.lock`'s
+ * `releaseIn`). ⚠ The lib's name, never a copy: `check-bundled-pins.mjs`
+ * refuses a pin built here anywhere else, so what this keeps and where the
+ * lock points are one folder.
+ */
+const BUNDLED_SOURCES = SOURCES_IN_TARGET;
 
 /**
  * ⛔⛔ **WHAT A CLEAN KEEPS, WHAT IT DELETES, AND WHAT IS MISSING** — decided
@@ -129,9 +142,17 @@ export function planClean({ target, version, platform: host, formats, sidecars, 
   for (const [dir, names] of kept)
     for (const name of names) keep.push(`release/bundle/${dir}/${name}`);
 
+  // ⛔ **The bundled plugins' pinned builds stay** (TASK-361A): `release:local`
+  // stages MIDI Master, Flipcopy and Takelight from here, and MIDI Master's is
+  // built by its own release script from its tag (owner, 2026-10-30), about
+  // eight minutes. Taking it would leave the next `release:local` refusing.
+  if (existsSync(join(target, BUNDLED_SOURCES))) keep.push(BUNDLED_SOURCES);
+
   const remove = [];
   if (existsSync(target)) {
-    for (const entry of readdirSync(target)) if (entry !== 'release') remove.push(entry);
+    for (const entry of readdirSync(target)) {
+      if (entry !== 'release' && entry !== BUNDLED_SOURCES) remove.push(entry);
+    }
   }
   if (existsSync(release)) {
     const tops = new Set([app, ...beside, 'bundle']);

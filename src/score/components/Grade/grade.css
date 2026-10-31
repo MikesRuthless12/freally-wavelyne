@@ -1,0 +1,189 @@
+/*
+ * ⛔⛔ **THE HIT-READINESS GRADE** — TASK-364 (Handscore's PRD FR-121).
+ *
+ * A layer over the arrangement's right edge, scrolled on its own — the letter,
+ * the score, each check under what it reads, the drops, and what it was read
+ * from. ▶ Handscore's `grade.css`, on Wavelyne's tokens and the Freally UI
+ * kit's (`src/ui-kit/theme.css`): nothing here names a colour of its own.
+ *
+ * ⛔ **The z-index, against `prompter.css`'s map**: arrangement 20, menus 20,
+ * the floating prompter 40, `.wavelyne-modal-scrim` 50/51. The grade sits at
+ * **40** too — over the application, *under* every modal, so Settings, the
+ * agreement and a confirmation still cover it. ⚠ It is never up at the same
+ * time as the prompter's words without the producer asking for both, and the
+ * one opened last is drawn last.
+ */
+
+/* ⚠ Its ground, edge and shadow, its bar and its title are the solid float's
+ * (`.wavelyne-float` in `src/styles/modal.css`), the walkthrough's too: this
+ * keeps only where it sits and how it lays out. */
+.wavelyne-grade-float {
+  position: fixed;
+  z-index: 40;
+  /* ⚠ Not over the titlebar or the status strip: the menus and the transport
+   * stay reachable, as under the floating prompter. */
+  inset-block: calc(var(--titlebar-height) + var(--space-4))
+    calc(var(--statusbar-height) + var(--space-4));
+  inset-inline-end: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 2 * var(--space-4)));
+  overflow: hidden;
+}
+
+.wavelyne-grade-bar {
+  flex: none;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wavelyne-grade {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  font-size: var(--text-small);
+  color: var(--color-text);
+}
+
+.wavelyne-grade-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ⛔ The kit's ink on a green fill — never the green on the green. */
+.wavelyne-grade-letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-grade-named {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.wavelyne-grade-song {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-grade-score,
+.wavelyne-grade-points {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+
+.wavelyne-grade-note,
+.wavelyne-grade-aim {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.wavelyne-grade-ungraded {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+}
+
+.wavelyne-grade-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wavelyne-grade-group-name {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+
+.wavelyne-grade-checks,
+.wavelyne-grade-sections,
+.wavelyne-grade-suggestions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-grade-check {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.wavelyne-grade-mark {
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-text-2);
+}
+
+/* ⛔ Never colour alone: the mark beside each check is its own shape. */
+.wavelyne-grade-check[data-outcome='pass'] .wavelyne-grade-mark {
+  color: var(--color-meter-green);
+}
+
+.wavelyne-grade-check[data-outcome='partly'] .wavelyne-grade-mark {
+  color: var(--color-warning);
+}
+
+.wavelyne-grade-check[data-outcome='miss'] .wavelyne-grade-mark {
+  color: var(--color-error);
+}
+
+.wavelyne-grade-check[data-outcome='notGraded'] {
+  opacity: 0.6;
+}
+
+.wavelyne-grade-body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wavelyne-grade-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wavelyne-grade-line .wavelyne-grade-points {
+  flex: none;
+}
+
+.wavelyne-grade-found {
+  margin: 0;
+}
+
+.wavelyne-grade-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.wavelyne-grade-suggestion {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--color-border);
+}
+
+/* A drop-out already in the song: the green line of something done. */
+.wavelyne-grade-suggestion[data-present='true'] {
+  border-inline-start-color: var(--color-primary-ink);
+}

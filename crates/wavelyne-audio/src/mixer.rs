@@ -207,7 +207,15 @@ pub struct HostedSlot {
     ///
     /// ⚠ **A missing plugin still costs its samples**, which is what keeps a
     /// mix aligned on a machine that does not have it — `prd.md` § 2.6's named
-    /// placeholder, in the one place it can actually be honoured.
+    /// placeholder, in the one place it can actually be honoured. ⛔ **Costs
+    /// them on its own track too** (TASK-368B): the slot plays this as a
+    /// stand-in delay where the plugin would have been, or the track arrives
+    /// early by it against every track levelled to it.
+    ///
+    /// ⚠ **The plugin's OWN delay**, as the plugin reported it. The block a
+    /// live sandbox runs behind is the host path's, counted by the voice that
+    /// runs behind — never written into a file a machine without the plugin
+    /// has to play.
     pub latency: u32,
 }
 
@@ -356,6 +364,25 @@ pub struct Channel {
     /// ⛔ **A cycle is refused** by [`Mixer::build_order`], exactly as an audio
     /// routing cycle is and in the same pass.
     pub notes_from: Option<ChannelId>,
+    /// ⛔⛔ **WHOSE AUDIO THIS CHANNEL'S PLUGINS HEAR ON THEIR SIDECHAIN** —
+    /// TASK-361H.
+    ///
+    /// ▶ Freally Takelight hears the key for its *Auto Key* from the beat on a
+    /// side-chain bus, and a hosted plugin had no way to be fed one. ⚠ **One
+    /// key per channel, the way Reaper's channels 3/4 work**: every hosted
+    /// device on the strip with a side-chain input
+    /// ([`crate::rack::ForeignDevice::takes_key`]) hears it, and a device
+    /// without one is untouched.
+    ///
+    /// ⛔ **Taken after the source's devices and before its fader** — Live's
+    /// *Post FX*. Muting the beat to hear the vocal alone keeps the key
+    /// listening (the "ghost kick" every producer reaches for), and the fader
+    /// that sets the beat's level in the mix does not set how hard it keys.
+    ///
+    /// ⛔ **An ordering edge, levelled at the device** — [`Mixer::build_order`]
+    /// renders the source first and refuses a cycle; `to_graph` delays the key
+    /// or the signal, whichever arrives first, so they meet in time.
+    pub key_from: Option<ChannelId>,
     /// Which device-input channel this track captures, if any.
     ///
     /// ⚠ **Choosing an input is not the same as hearing it.** This is the
@@ -422,6 +449,18 @@ pub struct Channel {
     /// in `NodeKind::Instrument`, between the arrangement's notes and the
     /// instrument that voices them.
     pub notes_chain: Vec<ChainSlot>,
+    /// ⛔⛔ **WHETHER THIS TRACK PLAYS NOTES OF ITS OWN** — its clips, or a
+    /// keyboard — the review of B-1.
+    ///
+    /// ▶ A track's plugin output (another track's `notes_from`) carries what
+    /// left its note chain — its own notes, on time — and what its instrument
+    /// made, a block behind. One figure says how late a bus is, so it says the
+    /// instrument's lateness only where the instrument is the bus's ONLY
+    /// source: a generator alone on an empty MIDI track.
+    /// ⚠ **`true` unless the projection knows otherwise** — the engine cannot
+    /// see clips — and an armed track counts as playing them whatever this
+    /// says. See `GraphBuilder::add_instrument_routed`.
+    pub plays_own_notes: bool,
     /// ⛔ **The stock AUDIO devices on this strip, in render order** — Phase 7.
     ///
     /// ⚠ Enabled ones only: `chain::set_enabled` keeps a bypassed device
@@ -429,15 +468,21 @@ pub struct Channel {
     /// filters here so a bypassed device costs no CPU while still costing its
     /// samples. See [`Self::device_latency`].
     pub chain: Vec<ChainSlot>,
-    /// ⛔ **The sum of every device on the strip, including the block a
-    /// sandboxed plugin runs behind.** `wavelyne_host::sandbox::Sandbox::
-    /// latency_samples` already adds that block, so what arrives here is the
-    /// number the signal really experiences rather than the number the plugin
-    /// reported.
+    /// ⛔ **The delay of every device on the strip that the graph does NOT
+    /// run** — switched off, in a switched-off group, or a stock device this
+    /// build does not have. `wavelyne_app::mixer`'s projection is where it is
+    /// summed, and why: a bypass that changed a track's delay would move every
+    /// other track against it.
+    ///
+    /// ⛔⛔ **Counted AND played** — TASK-368B. [`Mixer::to_graph`] delays this
+    /// strip by it (a stand-in line, `GraphBuilder::add_standin`) as well as
+    /// levelling everything else to it. ▶ It used to do only the second, so a
+    /// bypassed linear-phase EQ pulled its track forward by the EQ's delay.
     ///
     /// ⚠ It is a *number*, not a device list: the mixer is a projection of the
-    /// track and it does not host anything. What matters here is what
-    /// [`Mixer::to_graph`] has to delay everything else by.
+    /// track and it does not host anything. ⚠ A hosted plugin is never in it —
+    /// a loaded one is asked by the plan, an absent one is its slot's
+    /// [`HostedSlot::latency`].
     pub device_latency: u32,
     /// Extra destinations.
     pub sends: Vec<Send>,
@@ -460,6 +505,7 @@ impl Channel {
             mute: false,
             solo: false,
             notes_from: None,
+            key_from: None,
             input: None,
             monitor: false,
             armed: false,
@@ -468,6 +514,7 @@ impl Channel {
             automation: None,
             instrument: None,
             notes_chain: Vec::new(),
+            plays_own_notes: true,
             chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
@@ -668,6 +715,10 @@ impl Mixer {
                 channel.parent = Some(inherited.unwrap_or(self.master));
             }
             channel.sends.retain(|send| send.to != id);
+            // ⚠ A key from a track that is gone is no key — TASK-361H.
+            if channel.key_from == Some(id) {
+                channel.key_from = None;
+            }
         }
         true
     }
@@ -994,6 +1045,16 @@ impl Mixer {
                     indegree[index] += 1;
                 }
             }
+            // ⛔⛔ **AND SO IS A KEY** — TASK-361H, pointing the same way: the
+            // track whose audio keys this one's plugins renders first, or the
+            // key is last block's; two tracks keying each other have no order
+            // and are refused, not rendered a block late for ever.
+            if let Some(source) = channel.key_from {
+                if let Some(&source) = positions.get(&source) {
+                    consumers[source].push(index);
+                    indegree[index] += 1;
+                }
+            }
         }
 
         let mut ready: std::collections::VecDeque<usize> =
@@ -1022,6 +1083,18 @@ impl Mixer {
             // rather than an infinite loop.
             None
         }
+    }
+
+    /// ⛔ **Can this mixer be rendered in some order at all?** — the question a
+    /// gesture asks before it commits a route, so a loop is refused with a
+    /// sentence instead of a plan that quietly stops being rebuilt.
+    ///
+    /// ⚠ The same [`Self::build_order`] `to_graph` runs, so the two cannot
+    /// disagree about what a loop is — the parent, the sends, the note routes
+    /// and the keys all count.
+    #[must_use]
+    pub fn orders(&self) -> bool {
+        self.build_order(&self.positions()).is_some()
     }
 
     /// ⛔ **A strip's slot, as something the builder can put in the rack.**
@@ -1297,6 +1370,13 @@ impl Mixer {
                 // `GraphBuilder::add_instrument_routed`: a note moved in time *is* the
                 // effect, and delaying the track to undo it would be undoing the
                 // device. That asymmetry is intended, and this is not it.
+                //
+                // ⚠ **No stand-in here, unlike the audio chain's** (TASK-368B):
+                // an absent instrument's node is silence, and counting its delay
+                // as this input's lateness makes the sum below delay every OTHER
+                // input on the strip by it — the clips, the live input — so
+                // everything audible on the track is late by exactly what the
+                // track claims.
                 let instrument = channel
                     .instrument
                     .as_ref()
@@ -1332,6 +1412,9 @@ impl Mixer {
                     // writing is asked per block by the plan, because arming
                     // rebuilds the plan and pressing Record does not.
                     capturing == Some(index),
+                    // ⛔ The review of B-1: whether anything but its instrument
+                    // puts notes on its bus. ⚠ A keyboard does while armed.
+                    channel.plays_own_notes || channel.armed,
                 );
                 // ⚠ An instrument generates rather than delays, so this is
                 // normally zero — but it is read from the device rather than
@@ -1360,19 +1443,9 @@ impl Mixer {
             let aligned: Vec<NodeId> = inputs
                 .iter()
                 .zip(owed)
-                .map(|(&(node, _), owed)| {
-                    // ⚠ Zero is skipped rather than given a line of its own.
-                    // `GraphBuilder::add_delay` will happily add one — a caller
-                    // that wants the graph's shape to be independent of the
-                    // compensation needs that — but `to_graph` rebuilds the
-                    // whole plan on every change anyway, so a node per input
-                    // per channel would be paid for nothing.
-                    if owed == 0 {
-                        node
-                    } else {
-                        builder.add_delay(node, owed)
-                    }
-                })
+                // ⚠ Zero is skipped rather than given a line of its own — see
+                // `GraphBuilder::delayed`.
+                .map(|(&(node, _), owed)| builder.delayed(node, owed))
                 .collect();
             let summed = builder.add(NodeKind::Sum, &aligned);
 
@@ -1406,7 +1479,19 @@ impl Mixer {
                         // is the ONE place the placeholder's delay is counted —
                         // see `HostedSlot::latency` for why it is not also
                         // counted in `device_latency`.
-                        stock_latency = stock_latency.saturating_add(slot.placeholder_latency());
+                        //
+                        // ⛔⛔ **AND IT IS PLAYED HERE, WHERE THE PLUGIN IS** —
+                        // TASK-368B. ▶ It used to be counted and nothing else:
+                        // every other track was levelled to the figure and this
+                        // one went through undelayed, early by exactly what the
+                        // file remembers (480 frames when TASK-368 measured it),
+                        // live and in every export. ⚠ A stand-in, not a
+                        // compensation line — see `GraphBuilder::add_standin`.
+                        // ⛔ `a_missing_plugin_keeps_its_track_in_time.rs` is the
+                        // null that holds it.
+                        let latency = slot.placeholder_latency();
+                        pre_node = builder.add_standin(pre_node, latency);
+                        stock_latency = stock_latency.saturating_add(latency);
                         continue;
                     }
                 };
@@ -1429,7 +1514,40 @@ impl Mixer {
                     ),
                     // ⛔⛔ **A HOSTED PLUGIN, IN THE SIGNAL PATH AT LAST.**
                     Built::Foreign(device) => {
-                        Some(builder.add_foreign_device(pre_node, device, channel_index))
+                        // ⛔⛔ **AND ITS SIDE CHAIN, LEVEL WITH ITS SIGNAL** —
+                        // TASK-361H. The key is the source's strip after its
+                        // devices and before its fader (see
+                        // `Channel::key_from`), already rendered:
+                        // `build_order` made the key an ordering edge. ⚠ Only
+                        // for a device that has a side-chain input; any other
+                        // is untouched, and nothing is held back for it.
+                        let key = channel
+                            .key_from
+                            .filter(|_| device.takes_key())
+                            .and_then(|source| positions.get(&source).copied())
+                            .filter(|&source| source != index)
+                            .and_then(|source| {
+                                pre[source].map(|node| (node, channel_latency[source]))
+                            });
+                        let (signal, key) = match key {
+                            Some((key_node, key_late)) => {
+                                // ⛔ **One summing point, levelled by the one
+                                // rule** — `pdc::level` — so the signal and its
+                                // key meet: a late key holds the signal back, a
+                                // late signal holds the key back. ⚠ What the
+                                // signal is held back by is real delay on this
+                                // strip, counted with its devices', so every
+                                // other track is levelled to it in turn.
+                                let mut owed = [arriving.saturating_add(stock_latency), key_late];
+                                crate::pdc::level(&mut owed);
+                                let [signal_owed, key_owed] = owed;
+                                let signal = builder.delayed(pre_node, signal_owed);
+                                stock_latency = stock_latency.saturating_add(signal_owed);
+                                (signal, Some(builder.delayed(key_node, key_owed)))
+                            }
+                            None => (pre_node, None),
+                        };
+                        Some(builder.add_foreign_device(signal, key, device, channel_index))
                     }
                 };
                 if let Some((node, latency)) = placed {
@@ -1437,6 +1555,21 @@ impl Mixer {
                     stock_latency = stock_latency.saturating_add(latency);
                 }
             }
+            // ⛔⛔ **AND WHAT THE STRIP COUNTS FOR THE DEVICES IT DOES NOT RUN** —
+            // TASK-368B.
+            //
+            // ▶ `device_latency` is a switched-off device's delay, a device in a
+            // switched-off group, a stock device this build does not have —
+            // counted ON PURPOSE, so bypassing a linear-phase EQ does not pull
+            // its track forward against every other one. ⚠ And then nothing
+            // delayed the track by it, so bypassing one did exactly that: the
+            // placeholder's defect by another door. ⛔ Played here, after the
+            // chain the devices sit in and before anything taps it, as a
+            // stand-in — see `GraphBuilder::add_standin`. ⚠ One line for the
+            // sum, because the projection hands over a sum; a delay commutes,
+            // so where in the chain it would have been changes nothing a send
+            // or the fader can hear.
+            pre_node = builder.add_standin(pre_node, channel.device_latency);
             // ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS — AFTER ITS DEVICES, BEFORE ITS
             // FADER** — Freally Flipcopy's knob grid, where a console's channel
             // section sits. A pre-fader send taps them as it taps the devices.

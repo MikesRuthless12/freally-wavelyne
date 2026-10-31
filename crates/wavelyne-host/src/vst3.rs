@@ -83,8 +83,8 @@ use vst3::Steinberg::{
 use vst3::{Class, ComPtr, ComWrapper, Interface};
 
 use crate::device::{
-    copy_padded, Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor, DeviceError,
-    Event, ParamFlags, ParamId, ParamInfo, PendingParams, PluginFormat, ProcessBlock,
+    copy_lanes, copy_padded, Activation, BusInfo, BusKind, BusLayout, Device, DeviceDescriptor,
+    DeviceError, Event, ParamFlags, ParamId, ParamInfo, PendingParams, PluginFormat, ProcessBlock,
     MAX_BUS_CHANNELS, MAX_STATE_BYTES,
 };
 
@@ -1031,6 +1031,16 @@ pub struct Vst3Device {
     /// reserved at activation, beside the channels they point into.
     input_pointers: Vec<*mut f32>,
     output_pointers: Vec<*mut f32>,
+    /// ⛔ **The side chain's channels and their pointers** — TASK-361H. Empty
+    /// for a plugin with no side-chain bus.
+    key_channels: Vec<Vec<f32>>,
+    key_pointers: Vec<*mut f32>,
+    /// ⛔⛔ **Whether the side-chain bus is switched on** — B-6. Only while a
+    /// key is routed to it; see [`Self::follow_the_key`].
+    keyed: bool,
+    /// ⚠ **A switch of the side chain the plugin refused** — not asked again
+    /// until the key changes, or every block would be a reconfiguration.
+    key_refused: Option<bool>,
     events_in: ComWrapper<EventList>,
     events_out: ComWrapper<EventList>,
     changes_in: ComWrapper<ParameterChanges>,
@@ -1040,6 +1050,9 @@ pub struct Vst3Device {
     /// through `inputParameterChanges`, which is filled from here.
     pending: PendingParams,
     project_samples: i64,
+    /// ⛔ **An export's instance** — TASK-368. Set up with `kOffline` at its
+    /// next activation, and every block says so; see [`Self::set_offline`].
+    offline: bool,
 }
 
 impl std::fmt::Debug for Vst3Device {
@@ -1261,13 +1274,37 @@ impl Vst3Device {
             output_channels: Vec::new(),
             input_pointers: Vec::new(),
             output_pointers: Vec::new(),
+            key_channels: Vec::new(),
+            key_pointers: Vec::new(),
+            keyed: false,
+            key_refused: None,
             events_in: ComWrapper::new(EventList::new()),
             events_out: ComWrapper::new(EventList::new()),
             changes_in: ComWrapper::new(ParameterChanges::new()),
             changes_out: ComWrapper::new(ParameterChanges::new()),
             pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             project_samples: 0,
+            offline: false,
         })
+    }
+
+    /// ⛔⛔ **WHETHER THIS INSTANCE RENDERS OFFLINE — AN EXPORT** (TASK-368).
+    ///
+    /// ⚠ **Read at the next [`Device::activate`]**, because VST 3 takes the
+    /// mode in `setupProcessing`, which is only legal while the component is
+    /// inactive; and carried in every block's `ProcessData`, which the spec
+    /// requires to agree with the setup.
+    pub fn set_offline(&mut self, offline: bool) {
+        self.offline = offline;
+    }
+
+    /// The process mode this instance is set up in.
+    fn process_mode(&self) -> vst3::Steinberg::int32 {
+        if self.offline {
+            as_int32(ProcessModes_::kOffline)
+        } else {
+            as_int32(ProcessModes_::kRealtime)
+        }
     }
 
     /// ⛔⛔ **DO WHAT A `restartComponent` ASKED, BETWEEN TWO BLOCKS** — IT4.
@@ -1318,6 +1355,59 @@ impl Vst3Device {
                 }
             }
         });
+    }
+
+    /// ⛔⛔ **THE SIDE CHAIN FOLLOWS THE KEY, BETWEEN TWO BLOCKS** — B-6 of
+    /// the M2 closeout review.
+    ///
+    /// ▶ A routed key switches the bus on, and a key taken away switches it
+    /// off again — VST 3's convention, so a gate or a ducker listens to its
+    /// side chain only while something is routed to it. ⚠ Called at the top of
+    /// `process`, as [`Self::honour_restart`] is, so the reconfiguration
+    /// ([`switch_key_bus`]) happens between two blocks and never inside the
+    /// plugin's own `process`; it happens only when the routing changes, which
+    /// is a plan rebuild, never block to block.
+    ///
+    /// ⛔ A component that will not start again after the switch is a fault:
+    /// it is inactive, and processing it would be calling an inactive plugin.
+    ///
+    /// ⚠ **A bus the plugin refuses stays as it was** and is not asked for
+    /// again until the key changes: each try is a reconfiguration, and one a
+    /// block would be a dropout a block.
+    fn follow_the_key(&mut self, routed: bool) {
+        let wanted = routed && !self.key_channels.is_empty();
+        if wanted == self.keyed {
+            self.key_refused = None;
+            return;
+        }
+        if !self.active || self.key_refused == Some(wanted) {
+            return;
+        }
+        match switch_key_bus(&self.component, self.processor.as_ref(), wanted) {
+            KeySwitch::Done => {
+                self.keyed = wanted;
+                if let Some(bus) = self.layout.inputs.get_mut(KEY_BUS as usize) {
+                    bus.active = wanted;
+                }
+            }
+            KeySwitch::Refused => {
+                eprintln!(
+                    "[vst3] {} refused to switch its side chain {}",
+                    self.descriptor.identity.name,
+                    if wanted { "on" } else { "off" }
+                );
+                self.key_refused = Some(wanted);
+            }
+            KeySwitch::Dead => {
+                let error = DeviceError::Crashed(format!(
+                    "{} would not start again after its side chain was switched",
+                    self.descriptor.identity.name
+                ));
+                eprintln!("[vst3] {error}");
+                self.fault = Some(error);
+                self.active = false;
+            }
+        }
     }
 
     /// ⛔ **Show the plugin's own window, parented to a native handle** —
@@ -1484,6 +1574,79 @@ fn domain_from_subcategories(subcategories: &str) -> wavelyne_project::track::Do
     Domain::Audio
 }
 
+/// ⛔ **The side chain's bus**: the auxiliary input at index 1, right after a
+/// main input at index 0 — exactly the bus [`BusLayout::key_input_channels`]
+/// names, so the bus switched on and the bus `process` feeds cannot be two
+/// different ones (TASK-361H).
+const KEY_BUS: i32 = 1;
+
+/// ⛔⛔ **SWITCH THE SIDE CHAIN ON OR OFF — A RECONFIGURATION, SO BETWEEN TWO
+/// BLOCKS AND WITH THE COMPONENT STOPPED** — B-6 of the M2 closeout review.
+///
+/// ⚠ VST 3 switches a bus only while the component is inactive: processing
+/// stops, the component is deactivated, the bus is switched, and both start
+/// again — never inside the plugin's own `process`.
+///
+/// ⛔ **And the plugin's answer is read** — the review of B-6: a bus it
+/// refused is not on, and must never be described to it as on.
+fn switch_key_bus(
+    component: &ComPtr<IComponent>,
+    processor: Option<&ComPtr<IAudioProcessor>>,
+    on: bool,
+) -> KeySwitch {
+    // SAFETY: a live processor and a live component, between two blocks.
+    unsafe {
+        if let Some(processor) = processor {
+            processor.setProcessing(0);
+        }
+        component.setActive(0);
+        let switched = component.activateBus(
+            as_int32(MediaTypes_::kAudio),
+            as_int32(BusDirections_::kInput),
+            KEY_BUS,
+            u8::from(on),
+        ) == kResultOk;
+        if component.setActive(1) != kResultOk {
+            return KeySwitch::Dead;
+        }
+        if let Some(processor) = processor {
+            processor.setProcessing(1);
+        }
+        if switched {
+            KeySwitch::Done
+        } else {
+            KeySwitch::Refused
+        }
+    }
+}
+
+/// ⚠ **What switching the side chain came to** — [`switch_key_bus`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum KeySwitch {
+    /// The bus is as asked, and the component running again.
+    Done,
+    /// ⚠ The plugin refused the bus: it is as it was, and the component is
+    /// running again.
+    Refused,
+    /// ⛔ The component would not start again — a plugin that has stopped.
+    Dead,
+}
+
+/// ⛔ **How many input buses `process` describes** — none, the main one, or
+/// the main one and the side chain (TASK-361H), and the side chain only while
+/// it is switched on (B-6): a bus the plugin was told is off is not handed to
+/// it.
+///
+/// ⚠ The side chain counts only with a main bus before it: it is bus 1, and a
+/// count of one would hand the plugin the key as its signal.
+fn input_bus_count(main_channels: usize, key_channels: usize, keyed: bool) -> i32 {
+    match (main_channels, key_channels, keyed) {
+        (0, _, _) => 0,
+        (_, 0, _) | (_, _, false) => 1,
+        _ => 2,
+    }
+}
+
 /// Read every bus the component declares.
 fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
     let mut layout = BusLayout::default();
@@ -1510,19 +1673,27 @@ fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
             // local. ⚠ A plugin whose output bus is off renders nothing while
             // reporting no error, so the main one must be on.
             //
-            // ⚠ Side-chains and multiple outputs are a real feature and they
-            // are not built: they need a render plan that can route a second
-            // bus, which is a graph change rather than a host one. The
-            // auxiliary buses are still *described* — the rack can show them —
-            // and `active` says truthfully that they are off.
+            // ⚠ Multiple outputs are a real feature and they are not built.
+            // The other auxiliary buses are still *described* — the rack can
+            // show them — and `active` says truthfully that they are off.
+            //
+            // ⛔⛔ **AND THE SIDE CHAIN STAYS OFF UNTIL A KEY IS ROUTED** —
+            // B-6 of the M2 closeout review. ▶ It was switched on here, keyed
+            // or not, and fed silence: VST 3's convention is that an auxiliary
+            // bus stays off until the host routes something to it, and a gate
+            // or a ducker with its side chain on listens to it — so the
+            // silence closed the gate on every track that never asked for a
+            // key. ⚠ Described here, and switched by `Vst3Device::follow_the_key`
+            // the block a key arrives, between two blocks ([`switch_key_bus`]).
             let is_main = info.busType == as_int32(vst3::Steinberg::Vst::BusTypes_::kMain);
+            let on = is_main;
             // SAFETY: a live component.
             unsafe {
                 component.activateBus(
                     as_int32(MediaTypes_::kAudio),
                     direction,
                     index,
-                    u8::from(is_main),
+                    u8::from(on),
                 );
             }
             let bus = BusInfo {
@@ -1531,9 +1702,10 @@ fn read_layout(component: &ComPtr<IComponent>) -> BusLayout {
                     .unwrap_or(MAX_BUS_CHANNELS)
                     .min(MAX_BUS_CHANNELS),
                 kind: if is_main { BusKind::Main } else { BusKind::Aux },
-                // ⚠ **What is true, not what was asked for.** An auxiliary bus
-                // is described and switched off — see the note above.
-                active: is_main,
+                // ⚠ **What is true, not what was asked for.** Every auxiliary
+                // bus is described and switched off; the side chain's flag
+                // follows the key (`Vst3Device::follow_the_key`).
+                active: on,
             };
             if is_input {
                 layout.inputs.push(bus);
@@ -1767,7 +1939,7 @@ impl Device for Vst3Device {
             })?;
 
         let mut setup = ProcessSetup {
-            processMode: as_int32(ProcessModes_::kRealtime),
+            processMode: self.process_mode(),
             symbolicSampleSize: as_int32(SymbolicSampleSizes_::kSample32),
             maxSamplesPerBlock: i32::try_from(activation.max_block_frames).unwrap_or(i32::MAX),
             sampleRate: activation.sample_rate,
@@ -1778,6 +1950,29 @@ impl Device for Vst3Device {
                 sample_rate: activation.sample_rate,
                 frames: activation.max_block_frames,
             });
+        }
+        // ⛔ B-6: the side chain as the key last left it — off until one is
+        // routed — switched while the component is still inactive, which is
+        // the only time VST 3 allows it. ⚠ A restart re-read the layout, which
+        // describes every auxiliary bus as off; its flag is put back here.
+        if self.layout.key_input_channels() > 0 {
+            // SAFETY: a live component, inactive.
+            let switched = unsafe {
+                self.component.activateBus(
+                    as_int32(MediaTypes_::kAudio),
+                    as_int32(BusDirections_::kInput),
+                    KEY_BUS,
+                    u8::from(self.keyed),
+                )
+            } == kResultOk;
+            // ⚠ A side chain the plugin will not switch on is off — never
+            // described to it as on (the review of B-6).
+            if !switched {
+                self.keyed = false;
+            }
+            if let Some(bus) = self.layout.inputs.get_mut(KEY_BUS as usize) {
+                bus.active = self.keyed;
+            }
         }
         // SAFETY: a live component.
         if unsafe { self.component.setActive(1) } != kResultOk {
@@ -1794,6 +1989,9 @@ impl Device for Vst3Device {
         self.output_channels = vec![vec![0.0; frames]; self.layout.main_output_channels() as usize];
         self.input_pointers = Vec::with_capacity(self.input_channels.len());
         self.output_pointers = Vec::with_capacity(self.output_channels.len());
+        // ⛔ TASK-361H: the side chain, sized beside the signal it keys.
+        self.key_channels = vec![vec![0.0; frames]; self.layout.key_input_channels() as usize];
+        self.key_pointers = Vec::with_capacity(self.key_channels.len());
         self.activation = Some(activation);
         self.active = true;
         Ok(())
@@ -1914,6 +2112,9 @@ impl Device for Vst3Device {
             return Err(DeviceError::BusLayoutRefused);
         }
         self.layout = read_layout(&self.component);
+        // ⚠ B-6: reading the layout switched the side chain off, so it is off;
+        // a key still routed switches it on again at the next block.
+        self.keyed = false;
         Ok(())
     }
 
@@ -1976,6 +2177,9 @@ impl Device for Vst3Device {
         // ⛔ IT4 — a restart the plugin asked for happens BETWEEN blocks, before
         // anything below borrows the processor.
         self.honour_restart();
+        // ⛔ B-6 — and so does switching the side chain for a key routed or
+        // taken away.
+        self.follow_the_key(!block.key.is_empty());
         let (Some(processor), Some(activation)) = (self.processor.as_ref(), self.activation) else {
             block.silence_outputs();
             return;
@@ -1990,13 +2194,11 @@ impl Device for Vst3Device {
             return;
         }
 
-        for (index, channel) in self.input_channels.iter_mut().enumerate() {
-            copy_padded(
-                channel,
-                block.inputs.get(index).copied().unwrap_or_default(),
-                frames,
-            );
-        }
+        copy_lanes(&mut self.input_channels, block.inputs, frames);
+        // ⛔ TASK-361H: the side chain, or silence where nothing keys it — the
+        // bus is off then (B-6), and its lanes are cleared anyway, so a key
+        // routed again never replays the last one it was given.
+        copy_lanes(&mut self.key_channels, block.key, frames);
 
         // Events and automation in.
         self.events_in.events.borrow_mut().clear();
@@ -2104,14 +2306,39 @@ impl Device for Vst3Device {
                 .iter_mut()
                 .map(|channel| channel.as_mut_ptr()),
         );
+        self.key_pointers.clear();
+        self.key_pointers.extend(
+            self.key_channels
+                .iter_mut()
+                .map(|channel| channel.as_mut_ptr()),
+        );
 
-        let mut input_bus = vst3::Steinberg::Vst::AudioBusBuffers {
-            numChannels: i32::try_from(self.input_pointers.len()).unwrap_or(0),
-            silenceFlags: 0,
-            __field0: vst3::Steinberg::Vst::AudioBusBuffers__type0 {
-                channelBuffers32: self.input_pointers.as_mut_ptr(),
+        // ⛔⛔ **One input bus, or two with the side chain** — TASK-361H. The
+        // main bus first and the key second, in bus order: VST 3 hands a
+        // plugin its buses by position, and the side chain is described only
+        // while it is switched on (B-6, `follow_the_key`). ⚠ On the stack, so
+        // a block allocates nothing.
+        let mut input_buses = [
+            vst3::Steinberg::Vst::AudioBusBuffers {
+                numChannels: i32::try_from(self.input_pointers.len()).unwrap_or(0),
+                silenceFlags: 0,
+                __field0: vst3::Steinberg::Vst::AudioBusBuffers__type0 {
+                    channelBuffers32: self.input_pointers.as_mut_ptr(),
+                },
             },
-        };
+            vst3::Steinberg::Vst::AudioBusBuffers {
+                numChannels: i32::try_from(self.key_pointers.len()).unwrap_or(0),
+                silenceFlags: 0,
+                __field0: vst3::Steinberg::Vst::AudioBusBuffers__type0 {
+                    channelBuffers32: self.key_pointers.as_mut_ptr(),
+                },
+            },
+        ];
+        let buses_in = input_bus_count(
+            self.input_channels.len(),
+            self.key_channels.len(),
+            self.keyed,
+        );
         let mut output_bus = vst3::Steinberg::Vst::AudioBusBuffers {
             numChannels: i32::try_from(self.output_pointers.len()).unwrap_or(0),
             silenceFlags: 0,
@@ -2126,12 +2353,12 @@ impl Device for Vst3Device {
         let changes_out = self.changes_out.to_com_ptr::<IParameterChanges>();
 
         let mut data = ProcessData {
-            processMode: as_int32(ProcessModes_::kRealtime),
+            processMode: self.process_mode(),
             symbolicSampleSize: as_int32(SymbolicSampleSizes_::kSample32),
             numSamples: i32::try_from(frames).unwrap_or(0),
-            numInputs: i32::from(!self.input_channels.is_empty()),
+            numInputs: buses_in,
             numOutputs: i32::from(!self.output_channels.is_empty()),
-            inputs: &mut input_bus,
+            inputs: input_buses.as_mut_ptr(),
             outputs: &mut output_bus,
             inputParameterChanges: changes_in
                 .as_ref()
@@ -2624,6 +2851,33 @@ mod tests {
         );
     }
 
+    /// ⛔ **One input bus, or two with a key — never the key alone, and never
+    /// a side chain that is switched off** (B-6).
+    #[test]
+    fn the_key_is_described_as_the_second_bus_or_not_at_all() {
+        assert_eq!(
+            input_bus_count(0, 0, false),
+            0,
+            "an instrument has no input bus"
+        );
+        assert_eq!(input_bus_count(2, 0, false), 1);
+        assert_eq!(
+            input_bus_count(2, 2, true),
+            2,
+            "⛔ the side chain was not described"
+        );
+        assert_eq!(
+            input_bus_count(2, 2, false),
+            1,
+            "⛔ a side chain nothing keys was handed to the plugin as a second bus"
+        );
+        assert_eq!(
+            input_bus_count(0, 2, true),
+            0,
+            "a key with no signal bus before it would be read as the signal"
+        );
+    }
+
     #[test]
     fn a_string128_round_trips_through_utf16() {
         let mut buffer: String128 = [0; 128];
@@ -3102,6 +3356,497 @@ mod tests {
         assert!(
             (first.1 - 0.5).abs() < f64::EPSILON,
             "the last point of the block wins"
+        );
+    }
+
+    // ── B-6: a side chain is switched on only while a key is routed ───────
+
+    /// ⚠ **A component with a stereo main input and a stereo side chain after
+    /// it** — Freally Takelight's layout — **and one more auxiliary input and
+    /// an auxiliary output** besides its main one, writing down every bus it is
+    /// asked to switch, every activation and every block it is handed (how many
+    /// input buses), in order. ⚠ It can refuse to switch its side chain on
+    /// (`refuse_bus`) and to start again (`refuse_restart`).
+    #[derive(Default)]
+    struct Keyed {
+        said: RefCell<Vec<String>>,
+        refuse_bus: std::cell::Cell<bool>,
+        refuse_restart: std::cell::Cell<bool>,
+    }
+
+    impl Class for Keyed {
+        type Interfaces = (IComponent, IAudioProcessor);
+    }
+
+    impl IAudioProcessorTrait for Keyed {
+        unsafe fn setBusArrangements(
+            &self,
+            _inputs: *mut vst3::Steinberg::Vst::SpeakerArrangement,
+            _num_ins: int32,
+            _outputs: *mut vst3::Steinberg::Vst::SpeakerArrangement,
+            _num_outs: int32,
+        ) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn getBusArrangement(
+            &self,
+            _direction: vst3::Steinberg::Vst::BusDirection,
+            _index: int32,
+            _arrangement: *mut vst3::Steinberg::Vst::SpeakerArrangement,
+        ) -> tresult {
+            kResultFalse
+        }
+
+        unsafe fn canProcessSampleSize(&self, _size: int32) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn getLatencySamples(&self) -> uint32 {
+            0
+        }
+
+        unsafe fn setupProcessing(&self, _setup: *mut ProcessSetup) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn setProcessing(&self, state: vst3::Steinberg::TBool) -> tresult {
+            self.said.borrow_mut().push(format!(
+                "processing {}",
+                if state == 0 { "off" } else { "on" }
+            ));
+            kResultOk
+        }
+
+        unsafe fn process(&self, data: *mut ProcessData) -> tresult {
+            // SAFETY: the host's own `ProcessData`, live for the call.
+            let inputs = unsafe { data.as_ref() }.map_or(-1, |data| data.numInputs);
+            self.said.borrow_mut().push(format!("process {inputs} in"));
+            kResultOk
+        }
+
+        unsafe fn getTailSamples(&self) -> uint32 {
+            0
+        }
+    }
+
+    impl IPluginBaseTrait for Keyed {
+        unsafe fn initialize(&self, _context: *mut vst3::Steinberg::FUnknown) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn terminate(&self) -> tresult {
+            kResultOk
+        }
+    }
+
+    impl IComponentTrait for Keyed {
+        unsafe fn getControllerClassId(&self, _class_id: *mut TUID) -> tresult {
+            kResultFalse
+        }
+
+        unsafe fn setIoMode(&self, _mode: vst3::Steinberg::Vst::IoMode) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn getBusCount(
+            &self,
+            media: vst3::Steinberg::Vst::MediaType,
+            direction: vst3::Steinberg::Vst::BusDirection,
+        ) -> int32 {
+            if media != as_int32(MediaTypes_::kAudio) {
+                return 0;
+            }
+            if direction == as_int32(BusDirections_::kInput) {
+                3
+            } else {
+                2
+            }
+        }
+
+        unsafe fn getBusInfo(
+            &self,
+            media: vst3::Steinberg::Vst::MediaType,
+            direction: vst3::Steinberg::Vst::BusDirection,
+            index: int32,
+            bus: *mut vst3::Steinberg::Vst::BusInfo,
+        ) -> tresult {
+            let input = direction == as_int32(BusDirections_::kInput);
+            if media != as_int32(MediaTypes_::kAudio)
+                || bus.is_null()
+                || !(0..if input { 3 } else { 2 }).contains(&index)
+            {
+                return kInvalidArgument;
+            }
+            // SAFETY: a real out-parameter the host handed over, checked above.
+            let info = unsafe { &mut *bus };
+            info.mediaType = media;
+            info.direction = direction;
+            info.channelCount = 2;
+            info.busType = if index == 0 {
+                as_int32(vst3::Steinberg::Vst::BusTypes_::kMain)
+            } else {
+                as_int32(vst3::Steinberg::Vst::BusTypes_::kAux)
+            };
+            kResultOk
+        }
+
+        unsafe fn getRoutingInfo(
+            &self,
+            _in_info: *mut vst3::Steinberg::Vst::RoutingInfo,
+            _out_info: *mut vst3::Steinberg::Vst::RoutingInfo,
+        ) -> tresult {
+            kResultFalse
+        }
+
+        unsafe fn activateBus(
+            &self,
+            media: vst3::Steinberg::Vst::MediaType,
+            direction: vst3::Steinberg::Vst::BusDirection,
+            index: int32,
+            state: vst3::Steinberg::TBool,
+        ) -> tresult {
+            if self.refuse_bus.get() && index == 1 && state != 0 {
+                self.said.borrow_mut().push("audio in 1 refused".to_owned());
+                return kResultFalse;
+            }
+            self.said.borrow_mut().push(format!(
+                "{} {} {index} {}",
+                if media == as_int32(MediaTypes_::kAudio) {
+                    "audio"
+                } else {
+                    "event"
+                },
+                if direction == as_int32(BusDirections_::kInput) {
+                    "in"
+                } else {
+                    "out"
+                },
+                if state == 0 { "off" } else { "on" }
+            ));
+            kResultOk
+        }
+
+        unsafe fn setActive(&self, state: vst3::Steinberg::TBool) -> tresult {
+            if self.refuse_restart.get() && state != 0 {
+                self.said.borrow_mut().push("active refused".to_owned());
+                return kResultFalse;
+            }
+            self.said
+                .borrow_mut()
+                .push(format!("active {}", if state == 0 { "off" } else { "on" }));
+            kResultOk
+        }
+
+        unsafe fn setState(&self, _state: *mut IBStream) -> tresult {
+            kResultOk
+        }
+
+        unsafe fn getState(&self, _state: *mut IBStream) -> tresult {
+            kResultOk
+        }
+    }
+
+    /// ⛔⛔ **A SIDE-CHAIN BUS NOTHING KEYS IS LEFT OFF** — B-6 of the M2
+    /// closeout review.
+    ///
+    /// ▶ Every VST 3 with an auxiliary input after its main one had that bus
+    /// switched on at load, keyed or not, and fed silence. VST 3's convention
+    /// is that an auxiliary bus stays off until the host routes something to
+    /// it — and a gate or a ducker with its side chain on listens to it, so
+    /// the silence closed the gate on every track that never asked for a key.
+    #[test]
+    fn a_side_chain_bus_nothing_keys_is_left_off() {
+        let keyed = ComWrapper::new(Keyed::default());
+        let component = keyed
+            .to_com_ptr::<IComponent>()
+            .expect("the stand-in is a component");
+        let layout = read_layout(&component);
+        assert_eq!(
+            layout.key_input_channels(),
+            2,
+            "the side chain is no longer described, so no key can ever be offered to it"
+        );
+        let said = keyed.said.borrow().clone();
+        assert!(
+            said.iter().any(|line| line == "audio in 0 on"),
+            "the main input was not switched on: {said:?}"
+        );
+        assert!(
+            said.iter().any(|line| line == "audio in 1 off"),
+            "⛔ the side-chain bus was switched on with nothing routed to it — a gate keyed by \
+             it hears silence and closes: {said:?}"
+        );
+        assert!(
+            !layout.inputs[1].active,
+            "the layout says the side chain is on"
+        );
+        // ⚠ And no other auxiliary bus either: `process` describes two input
+        // buffers and one output, and a plugin told a third was active would
+        // read past them.
+        for other in ["audio in 2 on", "audio out 1 on"] {
+            assert!(
+                !said.iter().any(|line| line == other),
+                "{other}: an auxiliary bus `process` never feeds was switched on: {said:?}"
+            );
+        }
+    }
+
+    /// ⛔⛔ **A ROUTED KEY SWITCHES THE SIDE CHAIN ON, BETWEEN TWO BLOCKS,
+    /// AND IT IS HANDED TO THE PLUGIN** — B-6, and TASK-361H's own claim kept:
+    /// a plugin that keys from its side chain (Freally Takelight's *Auto Key*)
+    /// hears the key the graph routes to it.
+    ///
+    /// ⚠ VST 3 switches a bus only while the component is inactive, so the
+    /// switch is a reconfiguration: stopped, switched, started again — and
+    /// only the side chain's bus, never another auxiliary.
+    #[test]
+    fn a_routed_key_switches_the_side_chain_on_and_a_removed_one_off() {
+        let keyed = ComWrapper::new(Keyed::default());
+        let component = keyed
+            .to_com_ptr::<IComponent>()
+            .expect("the stand-in is a component");
+        let layout = read_layout(&component);
+        let key = layout.key_input_channels() as usize;
+        keyed.said.borrow_mut().clear();
+
+        assert_eq!(switch_key_bus(&component, None, true), KeySwitch::Done);
+        assert_eq!(
+            *keyed.said.borrow(),
+            ["active off", "audio in 1 on", "active on"],
+            "⛔ the side chain was not switched on, with the component stopped, for a key"
+        );
+        assert_eq!(
+            input_bus_count(2, key, true),
+            2,
+            "⛔ the keyed plugin was not handed its side chain"
+        );
+
+        keyed.said.borrow_mut().clear();
+        assert_eq!(switch_key_bus(&component, None, false), KeySwitch::Done);
+        assert_eq!(
+            *keyed.said.borrow(),
+            ["active off", "audio in 1 off", "active on"],
+            "the side chain was left on after its key was taken away"
+        );
+        assert_eq!(input_bus_count(2, key, false), 1);
+    }
+
+    // ── B-6, through the device: what `process` and `activate` do with it ──
+
+    /// ⚠ **A `Vst3Device` over the stand-in**, as `load` would make one — its
+    /// module this test process itself, since no `.vst3` is on a CI runner.
+    fn a_device_over(stand_in: &ComWrapper<Keyed>) -> Vst3Device {
+        let component = stand_in
+            .to_com_ptr::<IComponent>()
+            .expect("the stand-in is a component");
+        let processor = stand_in.to_com_ptr::<IAudioProcessor>();
+        #[cfg(windows)]
+        let library = libloading::os::windows::Library::this()
+            .expect("this process can name itself")
+            .into();
+        #[cfg(unix)]
+        let library = libloading::os::unix::Library::this().into();
+        let layout = read_layout(&component);
+        Vst3Device {
+            processor,
+            controller: None,
+            component,
+            handler: ComWrapper::new(ComponentHandler::new()),
+            _host: ComWrapper::new(HostApplication),
+            module: Module {
+                factory: None,
+                exit: None,
+                library,
+            },
+            descriptor: DeviceDescriptor {
+                identity: wavelyne_project::track::PluginIdentity {
+                    uid: "com.example.keyed".to_owned(),
+                    name: "Keyed".to_owned(),
+                    vendor: "Example".to_owned(),
+                    version: "1".to_owned(),
+                },
+                format: PluginFormat::Vst3,
+                path: "Keyed.vst3".to_owned(),
+                domain: wavelyne_project::track::Domain::Audio,
+                has_editor: false,
+                what_it_is: String::new(),
+            },
+            params: Vec::new(),
+            values: HashMap::new(),
+            layout,
+            activation: None,
+            fault: None,
+            active: false,
+            view: None,
+            input_channels: Vec::new(),
+            output_channels: Vec::new(),
+            input_pointers: Vec::new(),
+            output_pointers: Vec::new(),
+            key_channels: Vec::new(),
+            key_pointers: Vec::new(),
+            keyed: false,
+            key_refused: None,
+            events_in: ComWrapper::new(EventList::new()),
+            events_out: ComWrapper::new(EventList::new()),
+            changes_in: ComWrapper::new(ParameterChanges::new()),
+            changes_out: ComWrapper::new(ParameterChanges::new()),
+            pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
+            project_samples: 0,
+            offline: false,
+        }
+    }
+
+    /// ⚠ The device, activated, with what the stand-in said so far forgotten.
+    fn running(stand_in: &ComWrapper<Keyed>) -> Vst3Device {
+        let mut device = a_device_over(stand_in);
+        device
+            .activate(Activation {
+                sample_rate: 48_000.0,
+                max_block_frames: 512,
+            })
+            .expect("the stand-in activates");
+        stand_in.said.borrow_mut().clear();
+        device
+    }
+
+    /// One block through `device`, with a key routed or none.
+    fn a_block(device: &mut Vst3Device, keyed: bool) {
+        let signal = [0.25_f32; 64];
+        let key = [0.5_f32; 64];
+        let mut left = [0.0_f32; 64];
+        let mut right = [0.0_f32; 64];
+        let mut events_out = crate::device::EventList::new();
+        let inputs: [&[f32]; 2] = [&signal, &signal];
+        let keys: [&[f32]; 2] = [&key, &key];
+        let mut outputs: [&mut [f32]; 2] = [&mut left, &mut right];
+        let mut block = ProcessBlock {
+            frames: 64,
+            inputs: &inputs,
+            key: if keyed { &keys } else { &[] },
+            outputs: &mut outputs,
+            events_in: &[],
+            events_out: &mut events_out,
+            transport: crate::device::TransportInfo::default(),
+        };
+        device.process(&mut block);
+    }
+
+    /// ⛔⛔ **`process` SWITCHES THE SIDE CHAIN FOR A ROUTED KEY, BETWEEN TWO
+    /// BLOCKS, AND HANDS IT OVER** — B-6, the wiring. ▶ Every other gate drove
+    /// `switch_key_bus` by hand, and stayed green with `process` never calling
+    /// it.
+    #[test]
+    fn process_switches_the_side_chain_for_a_routed_key_and_hands_it_over() {
+        let stand_in = ComWrapper::new(Keyed::default());
+        let mut device = running(&stand_in);
+        a_block(&mut device, false);
+        a_block(&mut device, true);
+        a_block(&mut device, true);
+        a_block(&mut device, false);
+        assert_eq!(
+            *stand_in.said.borrow(),
+            [
+                "process 1 in",
+                "processing off",
+                "active off",
+                "audio in 1 on",
+                "active on",
+                "processing on",
+                "process 2 in",
+                "process 2 in",
+                "processing off",
+                "active off",
+                "audio in 1 off",
+                "active on",
+                "processing on",
+                "process 1 in",
+            ],
+            "⛔ a routed key did not switch the side chain on — stopped, switched, started \
+             again, between two blocks — and the plugin was not handed it as its second bus"
+        );
+    }
+
+    /// ⛔⛔ **A RESTART KEEPS A ROUTED SIDE CHAIN ON.** ▶ A restart reads the
+    /// layout again, which switches every auxiliary bus off; `activate` puts
+    /// the side chain back as the key left it, or the plugin is handed a
+    /// second bus it was just told is off.
+    #[test]
+    fn a_restart_keeps_a_routed_side_chain_switched_on() {
+        let stand_in = ComWrapper::new(Keyed::default());
+        let mut device = running(&stand_in);
+        a_block(&mut device, true);
+        // SAFETY: a plain object this test owns — what a plugin does when its
+        // latency changes.
+        unsafe {
+            device
+                .handler
+                .restartComponent(vst3::Steinberg::Vst::RestartFlags_::kLatencyChanged);
+        }
+        stand_in.said.borrow_mut().clear();
+        a_block(&mut device, true);
+        let said = stand_in.said.borrow().clone();
+        assert_eq!(
+            said.iter()
+                .rev()
+                .find(|line| line.starts_with("audio in 1"))
+                .map(String::as_str),
+            Some("audio in 1 on"),
+            "⛔ the restart left the side chain off under a routed key: {said:?}"
+        );
+        assert_eq!(said.last().map(String::as_str), Some("process 2 in"));
+        assert!(device.layout.inputs[1].active, "the layout says it is off");
+    }
+
+    /// ⛔⛔ **A SIDE CHAIN THE PLUGIN WILL NOT SWITCH ON IS NOT DESCRIBED AS
+    /// ON** — and is not asked again every block. ▶ `activateBus`'s answer was
+    /// ignored, so a refused bus was handed to the plugin as its second one.
+    #[test]
+    fn a_side_chain_the_plugin_refuses_is_not_described_as_on() {
+        let stand_in = ComWrapper::new(Keyed::default());
+        stand_in.refuse_bus.set(true);
+        let mut device = running(&stand_in);
+        a_block(&mut device, true);
+        a_block(&mut device, true);
+        let said = stand_in.said.borrow().clone();
+        assert_eq!(
+            said.iter().filter(|line| *line == "process 1 in").count(),
+            2,
+            "⛔ a side chain the plugin refused was handed to it as a second bus: {said:?}"
+        );
+        assert_eq!(
+            said.iter().filter(|line| *line == "active off").count(),
+            1,
+            "the refused switch was tried again on every block, a reconfiguration each: {said:?}"
+        );
+        assert!(!device.layout.inputs[1].active, "the layout says it is on");
+        assert!(
+            device.fault().is_none(),
+            "a refused bus is not a dead plugin"
+        );
+    }
+
+    /// ⛔ **A plugin that will not start again after the switch is faulted**,
+    /// and inactive — never processed while it is stopped. ⚠ The sandbox's
+    /// loop reports it (`wavelyne-hostproc`'s own gate).
+    #[test]
+    fn a_plugin_that_will_not_start_again_after_the_switch_is_faulted() {
+        let stand_in = ComWrapper::new(Keyed::default());
+        let mut device = running(&stand_in);
+        stand_in.refuse_restart.set(true);
+        a_block(&mut device, true);
+        assert!(
+            device.fault().is_some(),
+            "the plugin that stopped is not faulted"
+        );
+        assert!(!device.is_active());
+        assert!(
+            !stand_in
+                .said
+                .borrow()
+                .iter()
+                .any(|line| line.starts_with("process ")),
+            "a stopped plugin was asked to process"
         );
     }
 }

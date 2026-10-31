@@ -28,11 +28,14 @@
 
 use wavelyne_project::op::{Edit, OpKind, Target, Value};
 use wavelyne_project::ops;
+use wavelyne_project::project::{TempoMark, MAX_TEMPO_MARKS, MAX_TIME_SIG_MARKS};
 use wavelyne_project::source::MidiSource;
 use wavelyne_project::track::TrackKind;
 use wavelyne_project::{AudioSource, Project, Track, TrackId};
 use serde::Serialize;
 use ts_rs::TS;
+
+use crate::smf_import::{self, Shape, Sound};
 
 /// ⛔ **What a dragged file is, as far as a track is concerned.**
 ///
@@ -104,10 +107,17 @@ pub enum Landing {
     Midi {
         /// What the producer will see the pattern called.
         name: String,
-        /// Its notes, in seconds from the start of the file.
+        /// Its notes, in seconds from the start of the file — every track
+        /// merged, which is what it becomes as a clip.
         notes: Vec<wavelyne_explorer::smf::Note>,
         /// How long the file is, in seconds.
         seconds: f64,
+        /// ⛔ **Whether it is one clip or a whole song** — TASK-361C, and the
+        /// sound it carries — TASK-361D. See `smf_import` for where the line
+        /// falls. ⚠ A field rather than a third `Landing`, so every `match`
+        /// over a landing's kind — the seam's clean-up among them — still says
+        /// what it says about a `.mid`.
+        shape: Shape,
     },
 }
 
@@ -167,6 +177,43 @@ pub enum Refusal {
     NoSuchTrack,
     /// Nothing was being dragged.
     Nothing,
+    /// ⛔ **The drop would make more tracks than one drop may** — a song of
+    /// more parts than [`smf_import::MAX_TRACKS_PER_DROP`], which is a hostile
+    /// file far more often than it is a song. ⚠ Said with the count, in the
+    /// seam's own sentence for too many files at once.
+    TooManyTracks {
+        /// How many it would have made.
+        tracks: usize,
+    },
+    /// ⛔ **The drop would place more section markers than one drop may** —
+    /// [`smf_import::MAX_SECTIONS_PER_DROP`], A1-1. ⚠ Said with the count.
+    TooManySections {
+        /// How many it would have placed.
+        sections: usize,
+    },
+    /// ⛔ **The drop would end past the two-hour ceiling of the tempo map it
+    /// brings** — A1-3. `detail` is the model's own sentence for where.
+    TooLong {
+        /// `length::too_long`'s words: the minutes, and the limit.
+        detail: String,
+    },
+    /// ⛔ **The drop would leave a tempo map longer than a project holds** —
+    /// `MAX_TEMPO_MARKS`, A1-5. ⚠ Refused rather than thinned: a tempo change
+    /// moves every note after it in time, and a song whose timing Wavelyne
+    /// rewrote is not the song that was dropped.
+    TooManyTempoChanges {
+        /// How many marks the map would hold.
+        changes: usize,
+    },
+    /// ⛔ The same, for the time-signature map — `MAX_TIME_SIG_MARKS`.
+    TooManyMetreChanges {
+        /// How many marks the map would hold.
+        changes: usize,
+    },
+    /// ⛔ **The project changed between the drop's plan and its commit** — an
+    /// Open, an undo, a peer's edit (A1-8). The plan carries tempo, metres and
+    /// markers worked out from the project as it was, and would overwrite.
+    Moved,
 }
 
 impl Refusal {
@@ -198,6 +245,25 @@ impl Refusal {
             ),
             Self::NoSuchTrack => "that track is not there any more".to_owned(),
             Self::Nothing => "nothing was being dragged".to_owned(),
+            Self::TooManyTracks { tracks } => format!(
+                "that drop would make {tracks} tracks — Wavelyne lands up to {} in one drop",
+                smf_import::MAX_TRACKS_PER_DROP
+            ),
+            Self::TooManySections { sections } => format!(
+                "that song has {sections} sections — Wavelyne places up to {} markers in one drop",
+                smf_import::MAX_SECTIONS_PER_DROP
+            ),
+            Self::TooLong { detail } => format!("that drop would end {detail}"),
+            Self::TooManyTempoChanges { changes } => format!(
+                "that drop would make {changes} tempo changes — a project holds up to {MAX_TEMPO_MARKS}"
+            ),
+            Self::TooManyMetreChanges { changes } => format!(
+                "that drop would make {changes} time-signature changes — a project holds up to \
+                 {MAX_TIME_SIG_MARKS}"
+            ),
+            Self::Moved => {
+                "the project changed while the drop was being placed — drop it again".to_owned()
+            }
         }
     }
 }
@@ -234,15 +300,54 @@ pub struct DropOffer {
     pub files: Vec<DropCandidate>,
 }
 
-/// ⛔⛔ **EVERY DROPPED FILE, AS ONE OPERATION.**
+/// ⛔⛔ **WHAT A DROP LANDED, FOR THE PAGE TO SAY** — TASK-361C, TASK-361D.
 ///
-/// ⛔ **One gesture, one undo press** — the rule `capture_take` carries and for
-/// the same reason. A producer who drags four loops in and presses `Ctrl+Z`
-/// means *"not that"*, not *"remove the fourth"*.
+/// ▶ A song drop makes tracks and sections the producer did not place one by
+/// one, and a part that could not keep its sound is a part they will hear on
+/// the wrong instrument — so the drop says both, by name, rather than leaving
+/// a producer to audit five tracks to find out which one is not what MIDI
+/// Master played.
 ///
-/// ⚠ **The sources come before the clips that name them**, because edits apply
-/// in order and a clip pointing at a source that does not exist yet is refused
-/// by `Project::apply` — which is the check working, not a bug to route around.
+/// ⚠ **Names, never a sentence.** Rust has no locale; the page turns this into
+/// words in the producer's language (`landedLines`, `src/state/drop.ts`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct DropLanded {
+    /// How many tracks the drop made.
+    pub tracks: u32,
+    /// How many section markers it put on the ruler.
+    pub sections: u32,
+    /// ⚠ The parts that landed on the default sound — they carried no preset,
+    /// or one this build does not have.
+    pub default_sound: Vec<String>,
+    /// ⚠ The parts that landed on their instrument's signature sound rather
+    /// than MIDI Master's exact preset.
+    pub signature_sound: Vec<String>,
+}
+
+impl DropLanded {
+    /// Files one part under what it ended up sounding like.
+    fn heard(&mut self, part: &str, sound: &Sound) {
+        match sound {
+            Sound::Preset { .. } => {}
+            Sound::Signature { .. } => self.signature_sound.push(part.to_owned()),
+            Sound::Default => self.default_sound.push(part.to_owned()),
+        }
+    }
+}
+
+/// ⛔ **A drop, planned: its one gesture and what it will have landed.**
+#[derive(Clone, Debug, PartialEq)]
+pub struct Planned {
+    /// What to commit — ONE operation, whatever the drop held.
+    pub gesture: (OpKind, Vec<Edit>),
+    /// What to tell the producer once it has committed.
+    pub landed: DropLanded,
+}
+
+/// ⛔⛔ **EVERY DROPPED FILE, AS ONE OPERATION** — [`plan_landed`]'s gesture,
+/// for a caller with nothing to say about it afterwards.
 ///
 /// # Errors
 /// [`Refusal`], one variant per reason.
@@ -252,6 +357,31 @@ pub fn plan(
     onto: Onto,
     start_tick: u64,
 ) -> Result<(OpKind, Vec<Edit>), Refusal> {
+    plan_landed(project, landings, onto, start_tick).map(|planned| planned.gesture)
+}
+
+/// ⛔⛔ **EVERY DROPPED FILE, AS ONE OPERATION — AND WHAT IT LANDED.**
+///
+/// ⛔ **One gesture, one undo press** — the rule `capture_take` carries and for
+/// the same reason. A producer who drags four loops in and presses `Ctrl+Z`
+/// means *"not that"*, not *"remove the fourth"*. ⛔ **A whole song is still
+/// one** (TASK-361C): its tracks, patterns, clips, tempo map, metres and
+/// sections are edits in the same operation.
+///
+/// ⚠ **The sources come before the clips that name them**, because edits apply
+/// in order and a clip pointing at a source that does not exist yet is refused
+/// by `Project::apply` — which is the check working, not a bug to route around.
+/// ⚠ And the tempo map and metres come before EVERYTHING, for the reason
+/// [`smf_import::Grid::edits`] gives.
+///
+/// # Errors
+/// [`Refusal`], one variant per reason.
+pub fn plan_landed(
+    project: &Project,
+    landings: &[Landing],
+    onto: Onto,
+    start_tick: u64,
+) -> Result<Planned, Refusal> {
     if landings.is_empty() {
         return Err(Refusal::Nothing);
     }
@@ -269,16 +399,83 @@ pub fn plan(
         }
     }
 
+    // ⛔ **Counted before anything is built**, because building is the cost the
+    // bound exists to refuse — see `smf_import::MAX_TRACKS_PER_DROP`. ⚠ Only
+    // on empty ground: aimed at a lane, a song is one clip there.
+    if onto == Onto::NewTrack {
+        let tracks: usize = landings
+            .iter()
+            .map(|landing| match landing {
+                Landing::Midi {
+                    shape: Shape::Song(song),
+                    ..
+                } => song.parts.len(),
+                _ => 1,
+            })
+            .sum();
+        if tracks > smf_import::MAX_TRACKS_PER_DROP {
+            return Err(Refusal::TooManyTracks { tracks });
+        }
+        // ⛔ A1-1: and the sections, by the same rule — see
+        // `smf_import::MAX_SECTIONS_PER_DROP`.
+        let sections: usize = landings
+            .iter()
+            .map(|landing| match landing {
+                Landing::Midi {
+                    shape: Shape::Song(song),
+                    ..
+                } => smf_import::sections_in(song),
+                _ => 0,
+            })
+            .sum();
+        if sections > smf_import::MAX_SECTIONS_PER_DROP {
+            return Err(Refusal::TooManySections { sections });
+        }
+    }
+
     let mut edits: Vec<Edit> = Vec::new();
+    let mut landed = DropLanded::default();
+    // ⛔ TASK-361C: the tempo map, metres and markers as the drop builds them,
+    // written back once at the end — see `smf_import::Grid`.
+    let mut grid = smf_import::Grid::of(project);
+    let mut songs = 0_u32;
     // ⛔ **Files land END TO END, not on top of each other.** Dropping a folder
     // of loops onto one lane and getting them all stacked at the same tick is a
     // pile, not an arrangement.
     let mut at = start_tick;
 
     for landing in landings {
+        // ⛔⛔ **A WHOLE SONG ON EMPTY GROUND IS A TRACK PER PART** — TASK-361C.
+        // ⚠ Onto a MIDI track it falls through to the clip below, every part
+        // merged, as before: see `smf_import` for where the line falls.
+        if let (
+            Onto::NewTrack,
+            Landing::Midi {
+                shape: Shape::Song(song),
+                ..
+            },
+        ) = (onto, landing)
+        {
+            // ⛔ A1-4: a song with sections, or a metre of its own, lands on
+            // the first bar line at or after where it was let go, so they
+            // start on the ruler's bars; a plain loop lands where it was let
+            // go — see `smf_import::lands_at`.
+            let bar = smf_import::lands_at(project, &grid, song, at);
+            let made = smf_import::land(project, &mut grid, song, bar);
+            for (part, sound) in &made.sounds {
+                landed.heard(part, sound);
+            }
+            landed.tracks = landed.tracks.saturating_add(made.tracks);
+            landed.sections = landed.sections.saturating_add(made.sections);
+            edits.extend(made.edits);
+            at = bar.saturating_add(made.length_ticks);
+            songs += 1;
+            continue;
+        }
+
         // ⚠ A clip is never zero long; the floor is the LENGTH's, not the
         // conversion's — see `ticks_for`.
-        let length_ticks = ticks_for(project, at, landing.seconds()).max(1);
+        let length_ticks = ticks_for(project.ppq(), &grid.tempo, at, landing.seconds()).max(1);
         let track_id = match onto {
             Onto::Track(id) => id,
             Onto::NewTrack => {
@@ -290,9 +487,23 @@ pub fn plan(
                 };
                 // ⛔ **Named after the file**, which is the roadmap's word and
                 // the only name a producer has for it at that moment.
-                let track = Track::new(kind, landing.name());
+                let mut track = Track::new(kind, landing.name());
+                // ⛔ TASK-361D: **a single part that carries its sound takes it
+                // onto the track the drop makes** — and only that one. A track
+                // the producer aimed at already has the sound they chose, and a
+                // drop is not a reason to replace it.
+                if let Landing::Midi {
+                    shape: Shape::Clip { sound: Some(sound) },
+                    ..
+                } = landing
+                {
+                    let (device, became) = smf_import::device_for(sound);
+                    track.chain.devices.extend(device);
+                    landed.heard(landing.name(), &became);
+                }
                 let id = track.id;
                 edits.extend(ops::add_track(track).1);
+                landed.tracks = landed.tracks.saturating_add(1);
                 id
             }
         };
@@ -311,7 +522,14 @@ pub fn plan(
                 );
             }
             Landing::Midi { notes, .. } => {
-                let source = pattern_from(project, at, length_ticks, landing.name(), notes);
+                let source = pattern_from(
+                    project,
+                    &grid.tempo,
+                    at,
+                    length_ticks,
+                    landing.name(),
+                    notes,
+                );
                 let source_id = source.id;
                 edits.push(ops::edit(
                     Target::MidiSource { id: source_id },
@@ -326,7 +544,107 @@ pub fn plan(
         at = at.saturating_add(length_ticks);
     }
 
-    Ok((OpKind::AddClip, edits))
+    // ⛔ A1-5: a map past what a project holds is refused by name, here,
+    // rather than planned and then refused by the model in its own words.
+    if grid.tempo.len() > MAX_TEMPO_MARKS {
+        return Err(Refusal::TooManyTempoChanges {
+            changes: grid.tempo.len(),
+        });
+    }
+    if grid.metres.len() > MAX_TIME_SIG_MARKS {
+        return Err(Refusal::TooManyMetreChanges {
+            changes: grid.metres.len(),
+        });
+    }
+    // ⛔⛔ A1-3: **measured against the tempo map the drop brings**, because
+    // the commit measures against the one it replaces — see `Grid::edits`. ⚠
+    // Everything the project will hold is measured, not only what landed: a
+    // slower map pulls the ceiling in under markers and clips already there,
+    // and a project left past its own ceiling refuses every marker edit after.
+    if grid.tempo.as_slice() != project.tempo_map() {
+        let ppq = project.ppq();
+        let furthest = grid
+            .markers
+            .iter()
+            .map(|marker| marker.tick)
+            .fold(at.max(project.content_end_tick()), u64::max);
+        if !wavelyne_project::length::fits(furthest, ppq, &grid.tempo) {
+            return Err(Refusal::TooLong {
+                detail: wavelyne_project::length::too_long(furthest, ppq, &grid.tempo),
+            });
+        }
+    }
+
+    let (mut all, markers) = grid.edits(project);
+    all.extend(edits);
+    all.extend(markers);
+    // ⚠ A label, never the mechanism (`OpKind`): a song is mostly the tracks
+    // it made, and *"Undo Add track"* is the truer of the two for it.
+    let kind = if songs > 0 {
+        OpKind::AddTrack
+    } else {
+        OpKind::AddClip
+    };
+    Ok(Planned {
+        gesture: (kind, all),
+        landed,
+    })
+}
+
+/// ⛔ **A drop planned over the session as it was at one moment** —
+/// [`commit_in`] lands it only if nothing has moved since.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlannedIn {
+    /// The plan.
+    pub planned: Planned,
+    /// ⛔ The session's serial when it was planned (`Session::serial`), which
+    /// every change moves — an edit, an undo, a peer's edit, an Open.
+    serial: u64,
+}
+
+/// ⛔⛔ **[`plan_landed`], OVER `session`'s PROJECT AS IT IS NOW** — A1-8,
+/// review of 2026-10-30.
+///
+/// ▶ The seam planned a drop under the session's lock, gave it back, and
+/// committed under a second. ⛔ The plan's tempo map, metres and markers are
+/// whole values worked out from the project as it was, so an Open or a peer's
+/// edit between the two was overwritten by them. ⚠ The seam now plans and
+/// commits under ONE lock; this pair keeps the guard for any caller that
+/// cannot.
+///
+/// # Errors
+/// [`Refusal`], one variant per reason.
+pub fn plan_in(
+    session: &crate::session::Session,
+    landings: &[Landing],
+    onto: Onto,
+    start_tick: u64,
+) -> Result<PlannedIn, Refusal> {
+    Ok(PlannedIn {
+        planned: plan_landed(session.project(), landings, onto, start_tick)?,
+        serial: session.serial(),
+    })
+}
+
+/// ⛔ **Commits a drop [`plan_in`] planned — only onto the session it was
+/// planned over, unmoved.**
+///
+/// # Errors
+/// [`Refusal::Moved`]'s sentence when anything changed since the plan, or
+/// the session's own when the commit is refused.
+pub fn commit_in(
+    session: &mut crate::session::Session,
+    planned: PlannedIn,
+    now: i64,
+) -> Result<DropLanded, String> {
+    let PlannedIn { planned, serial } = planned;
+    if session.serial() != serial {
+        return Err(Refusal::Moved.message());
+    }
+    session
+        .commit(planned.gesture, now)
+        .map_err(|error| error.to_string())?;
+    Ok(planned.landed)
 }
 
 /// ⛔ **A `.mid`'s notes, on the PROJECT's grid.**
@@ -335,20 +653,24 @@ pub fn plan(
 /// the tick it lands on.** A loop written at 120 BPM dropped into a 174 BPM
 /// project has to cover the bars it covers *here* — a straight tick copy would
 /// put it at the wrong tempo, and a straight seconds copy would ignore the map
-/// the rest of the project is on.
+/// the rest of the project is on. ⚠ `map` is the map as the drop is building
+/// it, which is the project's own unless a song earlier in the same drop
+/// brought one.
 fn pattern_from(
     project: &Project,
+    map: &[TempoMark],
     start_tick: u64,
     length_ticks: u64,
     name: &str,
     notes: &[wavelyne_explorer::smf::Note],
 ) -> MidiSource {
+    let ppq = project.ppq();
     let mut source = MidiSource::empty(name, length_ticks.max(1));
     for note in notes {
-        let start = ticks_for(project, start_tick, note.start);
+        let start = ticks_for(ppq, map, start_tick, note.start);
         // ⚠ **Never zero.** A zero-length note is refused on apply, and a note
         // shorter than one tick is a note that was played, not an error.
-        let length = ticks_for(project, start_tick.saturating_add(start), note.duration).max(1);
+        let length = ticks_for(ppq, map, start_tick.saturating_add(start), note.duration).max(1);
         // ⛔ **An imported or recorded note plays every time, at the velocity
         // it was played at** — `ops::note`'s defaults. B5-2's chance and B5-3's
         // deviation are things a producer ADDS afterwards; a file reader that
@@ -427,13 +749,15 @@ pub fn must_be_copied_in(path: &std::path::Path) -> bool {
 /// tick — a rule for LENGTHS — and it is also asked for where a note STARTS, so
 /// the downbeat of every dropped `.mid` landed a tick late. The floor lives at
 /// the two call sites that want a length.
-fn ticks_for(project: &Project, from: u64, seconds: f64) -> u64 {
+///
+/// ⚠ Against `map` rather than the project's own, so a file dropped after a
+/// song in the same gesture is measured against the tempo the song brought.
+fn ticks_for(ppq: u32, map: &[TempoMark], from: u64, seconds: f64) -> u64 {
     if !seconds.is_finite() || seconds <= 0.0 {
         return 0;
     }
-    let at = project.seconds_at(from);
-    wavelyne_project::timeline::tick_at(at + seconds, project.ppq(), project.tempo_map())
-        .saturating_sub(from)
+    let at = wavelyne_project::timeline::seconds_at(from, ppq, map);
+    wavelyne_project::timeline::tick_at(at + seconds, ppq, map).saturating_sub(from)
 }
 
 /// ⛔ **Reads one dropped file into something the planner can place.**
@@ -562,7 +886,7 @@ fn read_landing(path: &std::path::Path) -> Result<Landing, String> {
             })
         }
         DropKind::Midi => {
-            let bytes = std::fs::read(path).map_err(|error| format!("{name}: {error}"))?;
+            let bytes = read_midi(path, &name)?;
             // ⚠ **`wavelyne_explorer::smf` is the ONE reader**, the same one the
             // browser previews a `.mid` with. Two readers of one format is two
             // answers about the same file.
@@ -571,16 +895,60 @@ fn read_landing(path: &std::path::Path) -> Result<Landing, String> {
             if midi.notes.is_empty() {
                 return Err(format!("{name} has no notes in it"));
             }
+            // ⛔ TASK-361C: **the same bytes, read again as a song** — by the
+            // same reader, so it cannot refuse what `read` just took. ⚠ Should
+            // it ever, the file is the clip it always was rather than a refusal.
+            let shape = wavelyne_explorer::smf::read_song(&bytes)
+                .map_or(Shape::Clip { sound: None }, |song| {
+                    smf_import::shape(song, &stem)
+                });
             Ok(Landing::Midi {
                 name: stem,
                 seconds: midi.seconds,
                 notes: midi.notes,
+                shape,
             })
         }
         DropKind::Unknown => Err(format!(
             "Wavelyne does not import {name} — a drop takes .wav and .mid"
         )),
     }
+}
+
+/// ⛔⛔ **A DROPPED `.mid`'s BYTES, NEVER MORE THAN THE INTAKE TAKES** — A1-2,
+/// review of 2026-10-30.
+///
+/// ▶ It was `fs::read`, whole, with no cap: a few hundred megabytes of empty
+/// chunks were read, then walked into a track each, and the allocation was the
+/// first thing to fail. ⛔ **The intake's own cap**, `intake::MAX_MIDI_BYTES`
+/// — the same file brought in as parts is refused at the same size — asked
+/// of the file's size before a byte is read, and the read itself bounded, so
+/// a file that grows while it is read stops at the cap. ⚠ A regular file
+/// only: a pipe named `verse.mid` would hold the read open for ever.
+fn read_midi(path: &std::path::Path, name: &str) -> Result<Vec<u8>, String> {
+    use std::io::Read as _;
+    let cap = crate::intake::MAX_MIDI_BYTES;
+    let too_big = || {
+        format!(
+            "{name} is bigger than {} MB — a dropped MIDI file is at most that",
+            cap / (1024 * 1024)
+        )
+    };
+    let meta = std::fs::metadata(path).map_err(|error| format!("{name}: {error}"))?;
+    if !meta.is_file() {
+        return Err(format!("{name} is not a file Wavelyne can read"));
+    }
+    if meta.len() > cap {
+        return Err(too_big());
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|file| file.take(cap.saturating_add(1)).read_to_end(&mut bytes))
+        .map_err(|error| format!("{name}: {error}"))?;
+    if u64::try_from(bytes.len()).unwrap_or(u64::MAX) > cap {
+        return Err(too_big());
+    }
+    Ok(bytes)
 }
 
 /// ⛔ **Copies a dropped file into Wavelyne's own store, under a name that cannot
@@ -760,6 +1128,7 @@ mod tests {
                 velocity: 100,
             }],
             seconds,
+            shape: Shape::Clip { sound: None },
         }
     }
 

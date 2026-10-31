@@ -11,6 +11,11 @@
     "canvas": "Dòng thời gian",
     "colourNumber": "Màu {{number}}",
     "colours": "Màu track",
+    "drop": {
+      "defaultSound": "Dùng âm thanh mặc định (Wavelyne không có preset này): {{parts}}",
+      "landed": "Đã thả — track: {{tracks}}, phần: {{sections}}",
+      "signatureSound": "Dùng âm thanh gốc của chính nhạc cụ, không phải preset chính xác của MIDI Master: {{parts}}"
+    },
     "fit": "Vừa toàn bộ bài",
     "follow": "Theo dõi đầu phát",
     "hasGenerator": "Track này có một nhạc cụ.",
@@ -674,7 +679,28 @@
     "switchOn": "Bật",
     "ungroup": "Bỏ nhóm",
     "addToGroup": "Thêm mục đã chọn",
-    "addToGroupHint": "Thêm các thiết bị đã chọn vào nhóm này"
+    "addToGroupHint": "Thêm các thiết bị đã chọn vào nhóm này",
+    "sidechainFrom": "Sidechain từ",
+    "sidechainFromFor": "Nguồn sidechain của {{name}}",
+    "sidechainNone": "Không có",
+    "sidechainWhy": "Âm thanh của một track khác vào ngõ vào sidechain của plugin này, lấy sau các thiết bị và trước fader của track đó, nên track bị tắt tiếng vẫn điều khiển được. Mọi plugin trên track này có ngõ vào sidechain đều nghe thấy."
+  },
+  "dragout": {
+    "format": "Kéo dưới dạng",
+    "formatHint": "Chọn thứ được mang theo khi kéo: MIDI, hoặc âm thanh giữ nguyên bản phối",
+    "handle": "Kéo {{track}} ra ngoài thành tệp",
+    "hint": "Kéo ra màn hình nền hoặc vào chương trình khác. Bấm để chọn các track đi cùng nhau.",
+    "preparing": "Đang chuẩn bị…",
+    "preparingPercent": "Đang chuẩn bị… {{percent}}%",
+    "previewTracks": "Số track: {{tracks}}",
+    "previewWhole": "Toàn bộ bản phối",
+    "stalled": "Việc đó đã ngừng tiến triển",
+    "tellAudioPlain": "Mỗi track một tệp âm thanh ({{files}})",
+    "tellAudioStacked": "Một tệp âm thanh đã trộn",
+    "tellMidiPlain": "Mỗi phần một tệp MIDI ({{files}})",
+    "tellMidiStacked": "Một tệp MIDI chứa mọi phần",
+    "whole": "Kéo toàn bộ bản phối ra ngoài thành tệp",
+    "wholeHint": "Kéo mọi track ra màn hình nền hoặc vào chương trình khác. Giữ Ctrl (⌘ trên Mac) để có một tệp."
   },
   "editor": {
     "acrossClips_other": "Trên {{count}} đoạn",
@@ -887,6 +913,7 @@
     "notBuilt": "không có trong bản dựng này",
     "overall": "Toàn bộ bản xuất đã được bao nhiêu",
     "sampleRate": "Tần số lấy mẫu",
+    "startingPlugins": "Đang khởi động plugin cho bản xuất…",
     "stemPattern": "Tên stem",
     "stemPatternHint": "{{project}} và {{track}} sẽ được thay.",
     "tail": "Đuôi",
@@ -919,6 +946,44 @@
     "title": "Thư mục",
     "unavailable": "Không khả dụng",
     "up": "Lên"
+  },
+  "gradePanel": {
+    "bars": "ô nhịp {{from}}–{{to}}",
+    "before": "Các ô nhịp trước ô nhịp {{bar}}, nơi có điểm đánh dấu đầu tiên, không thuộc phần nào và không được chấm.",
+    "close": "Đóng độ sẵn sàng thành hit",
+    "drop": {
+      "bringIn": "Đưa vào: {{parts}}.",
+      "named": "Drop là “{{name}}”, từ ô nhịp {{bar}}.",
+      "none": "Không có điệp khúc nào tăng năng lượng so với phần trước nó. Một đoạn dồn nhẹ hơn trước điệp khúc là chỗ cho một drop.",
+      "ready": "Trống và bass đã vào, giai điệu đã nghỉ: nó vang lên như một drop.",
+      "suggested": "Một drop có thể đặt ở “{{name}}”, từ ô nhịp {{bar}}: đó là nơi năng lượng tăng nhiều nhất so với phần trước, từ {{from}} lên {{to}}.",
+      "takeOut": "Bỏ ra: {{parts}}."
+    },
+    "dropOut": {
+      "none": "Không có điệp khúc nào đi sau một phần khác, nên không có chỗ cho drop-out.",
+      "present": "Trước “{{name}}”: phách cuối của ô nhịp {{bar}} đã im lặng.",
+      "suggested": "Trước “{{name}}”: một phách im lặng ở cuối ô nhịp {{bar}} giúp nó vào mạnh hơn."
+    },
+    "drops": "Drop và drop-out",
+    "energy": "năng lượng {{energy}} trên 5",
+    "menu": "Độ sẵn sàng thành hit",
+    "noWords": "Chưa có trang lời bài hát, nên các mục kiểm tra lời không được tính.",
+    "ownKind": "một loại riêng, được tính cùng các bridge",
+    "readFrom": "Đọc từ",
+    "reading": "Đang đọc bản phối…",
+    "sections": "Các phần",
+    "sitsOut": {
+      "no": "Không có bè nào nghỉ một phần nằm giữa hai phần nó chơi. Cho một bè nghỉ sẽ tạo chỗ cho phần tiếp theo.",
+      "yes": "Một bè nghỉ một phần nằm giữa hai phần nó chơi."
+    },
+    "unavailable": "Không thể đọc độ sẵn sàng thành hit từ bản phối.",
+    "ungraded": {
+      "longSection": "“{{name}}” dài hơn 128 ô nhịp. Thêm một điểm đánh dấu ở nơi phần tiếp theo bắt đầu.",
+      "noNotes": "Chưa có track MIDI nào chứa nốt. Phần chấm điểm đọc các track MIDI: bốn track đầu là hợp âm, giai điệu, giai điệu phụ và bass, còn bộ trống là trống.",
+      "noSections": "Chưa có phần nào. Thêm một điểm đánh dấu ở nơi mỗi phần bắt đầu và đặt tên: Dạo đầu, Phiên khúc, Tiền điệp khúc, Điệp khúc, Đoạn chuyển hoặc Kết. Mỗi phần kéo dài đến điểm đánh dấu tiếp theo.",
+      "tooBig": "Bản phối này vượt quá những gì phần chấm điểm đọc được: tối đa 64 phần, 1.024 ô nhịp và 4.096 nốt mỗi bè."
+    },
+    "words": "Lời từ trang lời bài hát của {{track}}."
   },
   "hints": {
     "addTrack": "Thêm một track vào bàn trộn.",
@@ -1703,5 +1768,95 @@
     "activity": "Hoạt động nốt",
     "nothingArmed": "Chưa có rãnh nào sẵn sàng ghi, nên bàn phím không có chỗ để chơi. Hãy cho một rãnh sẵn sàng ghi để nghe.",
     "unsaved": "Không lưu được lựa chọn này, nên nó chỉ có hiệu lực cho đến khi đóng Wavelyne."
+  },
+  "intake": {
+    "action": "Nhập thành các phần",
+    "decoding": "Đang giải mã {{name}}…",
+    "drumsLeftOut": "Phần trống đã được bỏ ra.",
+    "hearing": "Đang tìm các phần trong {{name}}…",
+    "matches": "Trùng với {{song}}: {{parts}}.",
+    "matchesKnown": "Trùng với một giai điệu nổi tiếng: {{parts}}.",
+    "menu": "Thao tác với tệp",
+    "notHeard": "Không nghe thấy: {{parts}}.",
+    "pick": "Nhập thành các phần…",
+    "pickHint": "Chọn một tệp âm thanh hoặc MIDI và đưa giai điệu, hợp âm và bè trầm của nó vào thành các track MIDI, từ đầu phát",
+    "reading": "Đang đọc {{name}}…",
+    "refused": {
+      "codec": "Tệp {{format}} đó dùng một codec mà Wavelyne không giải mã được.",
+      "noFormat": "Wavelyne không thể nhập tệp đó thành các phần — WAV, AIFF, FLAC, MP3, M4A, OGG hoặc MIDI.",
+      "nothingHeard": "Không có gì trong tệp đó nghe ra được thành nốt.",
+      "replaced": "Dự án đã được thay thế trong khi đang đọc tệp đó, nên không có gì được nhập.",
+      "silent": "Tệp đó im lặng.",
+      "tooMuch": "Tệp đó chứa nhiều hơn mức Wavelyne có thể nhập thành các phần.",
+      "undecodable": "Wavelyne không đọc được tệp {{format}} đó.",
+      "unsupported": "Wavelyne không thể nhập tệp {{format}} thành các phần — WAV, AIFF, FLAC, MP3, M4A, OGG hoặc MIDI.",
+      "vocalOnly": "Tệp đó chỉ có giọng hát — nó được để nguyên."
+    },
+    "tempo": "Đọc ở {{bpm}} BPM; dự án phát ở {{project}} BPM.",
+    "truncated": "Tệp đó dài {{bars}} ô nhịp — 32 ô nhịp đầu đã được nhập.",
+    "vocalAlone": "Giọng hát được để nguyên — không có track giai điệu."
+  },
+  "tutorial": {
+    "menu": "Hướng dẫn: MIDI Master, Flipcopy và Takelight",
+    "step": "Bước {{step}} / {{steps}}",
+    "back": "Quay lại",
+    "next": "Tiếp",
+    "finish": "Hoàn tất",
+    "close": "Đóng hướng dẫn",
+    "finished": "Đã hoàn tất",
+    "find": {
+      "title": "Tìm ba plugin trong trình duyệt",
+      "about": "{{name}} đi kèm với Wavelyne, nên trình duyệt của nó liệt kê chúng trong mục Plugin, cạnh các thiết bị của chính nó."
+    },
+    "addMidiMaster": {
+      "title": "Đặt MIDI Master lên một track MIDI",
+      "about": "MIDI Master viết nốt và chơi chúng bằng âm thanh riêng, nên nó thuộc về một track MIDI."
+    },
+    "openMidiMaster": {
+      "title": "Dựng một bài hát trong MIDI Master",
+      "about": "Mở cửa sổ của nó. Trong tab Bài hát, chọn một nghệ sĩ rồi nhấn Tạo: nó phối cả một bài hát, từ intro đến outro."
+    },
+    "dragSong": {
+      "title": "Kéo cả bài hát vào bố cục",
+      "about": "Trong cửa sổ MIDI Master, mở Stem: chip MIDI của hàng Bài hát mang cả bài hát. Kéo nó ra khỏi cửa sổ."
+    },
+    "dropNotice": {
+      "title": "Đọc những gì đã đến",
+      "about": "Một bài hát trọn vẹn cho biết nó đã tạo ra gì: bao nhiêu track và đoạn, và mọi phần không giữ được âm thanh của mình."
+    },
+    "flipcopy": {
+      "title": "Sao một loop sang MIDI và ngược lại với Flipcopy",
+      "about": "Flipcopy là máy photocopy cho clip: audio trên mặt kính in ra MIDI, MIDI in ra audio, và mỗi bản sao ra thành một trang để kéo."
+    },
+    "takelight": {
+      "title": "Đặt Takelight lên một giọng hát đã thu",
+      "about": "Takelight là cả một chuỗi xử lý giọng cho một nghệ sĩ và một thời kỳ: chỉnh cao độ, EQ, nén, khử xì, delay và reverb."
+    },
+    "say": {
+      "theThree": "Chúng đây, mang huy hiệu Wavelyne. Thêm sẽ đặt một plugin lên track đang chọn.",
+      "openPlugins": "Mở Plugin để tìm {{name}}.",
+      "noneFit": "Không có gì ở đây hợp với track đang chọn. Chọn một track MIDI cho MIDI Master, hoặc một track audio cho Flipcopy và Takelight.",
+      "backToPlaces": "Quay lại các danh mục của trình duyệt bằng mũi tên này, rồi mở Plugin.",
+      "showExplorer": "Hiện Trình duyệt tệp: trình duyệt trong đó liệt kê {{name}} ở mục Plugin.",
+      "onRack": "{{name}} đã ở trên giá thiết bị của track này. Nhấn Tiếp.",
+      "add": "Nhấn Thêm: {{name}} được đặt lên track đang chọn.",
+      "selectTrack": "Chưa có track nào được chọn. Nhấn vào tên một track ở đây, rồi nhấn Thêm ở {{name}}.",
+      "selectVocal": "Chọn track đã thu giọng hát của bạn: nhấn vào tên track ở đây, rồi nhấn Thêm ở {{name}}.",
+      "chooseMidi": "Chọn MIDI: một track MIDI mới, đã chọn và sẵn sàng cho {{name}}.",
+      "chooseAudio": "Chọn Âm thanh: một track audio mới, đã chọn và sẵn sàng cho {{name}}.",
+      "midiTrack": "{{name}} được đặt trên track MIDI. Chọn một track trong bố cục, hoặc tạo trong menu này: Track ▸ MIDI.",
+      "audioTrack": "{{name}} được đặt trên track audio. Chọn một track trong bố cục, hoặc tạo trong menu này: Track ▸ Âm thanh.",
+      "open": "Nhấn Mở: cửa sổ của {{name}} sẽ mở ra.",
+      "noWindow": "{{name}} đang ở trên track này, nhưng hệ thống này không thể hiện cửa sổ của plugin.",
+      "rackTab": "Mở tab Giá thiết bị: các thiết bị của track đang chọn nằm ở đó.",
+      "notOnTrack": "{{name}} không có trên track này. Chọn track bạn đã đặt nó lên, hoặc lùi lại một bước.",
+      "showEditor": "Hiện Trình chỉnh sửa: tab Giá thiết bị trong đó chứa các thiết bị của track đang chọn.",
+      "dropHere": "Thả nó vào vùng trống ở đây, bên dưới track cuối cùng: bài hát đến trọn vẹn, thành các track và đoạn.",
+      "showArrangement": "Hiện bố cục: bài hát sẽ đến đó.",
+      "noticeHere": "Chính là dòng này. Nút ✕ của nó cất dòng đi khi bạn đã đọc xong.",
+      "noticeAfter": "Dòng này hiện phía trên bố cục khi một bài hát trọn vẹn đến. Một loop đơn lẻ không báo gì.",
+      "flipOpen": "Nhấn Mở. Đặt một loop lên mặt kính và nhấn START, rồi kéo một trang có nhãn KÉO VÀO DAW vào bố cục: nó đến dưới dạng clip.",
+      "takeOpen": "Nhấn Mở. Gõ tên nghệ sĩ vào Tìm nghệ sĩ, chọn một trong các thời kỳ của họ, rồi một vai trò: Giọng chính, Ad-lib, Double, Hòa âm hoặc FX."
+    }
   }
 }

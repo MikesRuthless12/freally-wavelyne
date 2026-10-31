@@ -16,7 +16,8 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import '../../i18n';
+import i18n from '../../i18n';
+import { EXPORT_NONE, EXPORT_STARTING_PLUGINS } from '../../lib/meterBridge';
 import { absorbBouncing, resetExportForTest, useExportOptions } from '../../state/exporting';
 import { idleSnapshot } from '../../test/snapshot';
 
@@ -115,5 +116,71 @@ describe('the export bar reads the meter courier', () => {
     });
     expect(useExportOptions.getState().bouncing).not.toBe(first);
     expect(useExportOptions.getState().bouncing?.permille).toBe(251);
+  });
+});
+
+/**
+ * ⛔⛔ **TASK-368B — THE SECONDS BEFORE FILE 1, WHILE THE EXPORT STARTS ITS
+ * PLUGINS.**
+ *
+ * ▶ An export runs every hosted plugin in a sandbox of its own, and starting
+ * them — a process each, its state handed over, activated — can take seconds
+ * before the first file begins. The page showed nothing for them, which reads
+ * as an export that never started. ⚠ Through the courier, as everything here
+ * is: layout 9's `exportState`.
+ */
+describe('the export bar says when an export is starting its plugins', () => {
+  it('⛔⛔ a courier frame saying so reaches the screen', () => {
+    act(() => {
+      absorbBouncing(idleSnapshot({ exportState: EXPORT_STARTING_PLUGINS }));
+    });
+    render(<ExportBar />);
+
+    const starting = screen.getByTestId('export-starting');
+    expect(starting).toBeVisible();
+    expect(starting).toHaveAttribute('role', 'status');
+    expect(i18n.exists('export.startingPlugins')).toBe(true);
+    expect(starting.textContent).toBe(i18n.t('export.startingPlugins'));
+    // ⚠ No file is being written yet, so there is no bar to draw.
+    expect(screen.queryByTestId('export-overall')).not.toBeInTheDocument();
+  });
+
+  it('⛔ it gives way to the bar when the first file starts', () => {
+    act(() => {
+      absorbBouncing(idleSnapshot({ exportState: EXPORT_STARTING_PLUGINS }));
+    });
+    const { rerender } = render(<ExportBar />);
+    expect(screen.getByTestId('export-starting')).toBeVisible();
+
+    act(() => {
+      absorbBouncing(courier(1, 3, 0));
+    });
+    rerender(<ExportBar />);
+    expect(screen.queryByTestId('export-starting')).not.toBeInTheDocument();
+    expect(screen.getByTestId('export-progress')).toBeVisible();
+  });
+
+  it('⛔ and nothing is drawn once the courier is back at rest', () => {
+    act(() => {
+      absorbBouncing(idleSnapshot({ exportState: EXPORT_STARTING_PLUGINS }));
+    });
+    const { rerender } = render(<ExportBar />);
+    act(() => {
+      absorbBouncing(idleSnapshot({ exportState: EXPORT_NONE }));
+    });
+    rerender(<ExportBar />);
+    expect(screen.queryByTestId('export-starting')).not.toBeInTheDocument();
+    expect(useExportOptions.getState().starting).toBe(false);
+  });
+
+  it('⚠ a frame that changed nothing does not write the store', () => {
+    act(() => {
+      absorbBouncing(idleSnapshot({ exportState: EXPORT_STARTING_PLUGINS }));
+    });
+    const before = useExportOptions.getState();
+    act(() => {
+      absorbBouncing(idleSnapshot({ exportState: EXPORT_STARTING_PLUGINS }));
+    });
+    expect(useExportOptions.getState()).toBe(before);
   });
 });

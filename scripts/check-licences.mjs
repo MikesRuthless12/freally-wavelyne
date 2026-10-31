@@ -25,16 +25,66 @@
  * Flags:
  *   `--check`  verify the generated files match a fresh generation (the drift
  *              gate, same shape as the ts-rs bindings check) and do not write.
+ *   `--for <dir> --name <product> --source <repo@tag> --out <file>`
+ *              ⛔ a BUNDLED PLUGIN's notices, not Wavelyne's — TASK-361B (owner,
+ *              2026-10-30: *"generate MIDI Master's notices here, this once"*).
+ *              The same gate over `<dir>`'s `Cargo.lock` and `package-lock.json`,
+ *              written as ONE notices file to `<file>`, and nothing of
+ *              Wavelyne's own: neither generated file is touched, and
+ *              Wavelyne's SDK, data and artwork rows and its two category
+ *              guards (which are about Wavelyne's graph) are left out. With
+ *              `--check`, `<file>` is compared instead of written.
+ *              ⛔ **Whose allowlist**: the plugin's own `deny.toml` at that tag —
+ *              its licence decisions are its own, and its own CI held its
+ *              graph to them — with **this** script's copyleft denials
+ *              (`DENIED_PREFIXES`) over it, because Wavelyne's installer is
+ *              what carries it. ▶ Found the first time it ran (2026-10-30):
+ *              MIDI Master's `webpki-roots` is CDLA-Permissive-2.0, which its
+ *              `deny.toml` allows and Wavelyne's allows for `webpki-root-certs`
+ *              alone.
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { ROOT, cargoGraph, npmLockPackages } from './lib/files.mjs';
 const CREDITS_JSON = join(ROOT, 'src', 'assets', 'credits.generated.json');
 const NOTICES_MD = join(ROOT, 'THIRD-PARTY-NOTICES.md');
 
 const CHECK_ONLY = process.argv.includes('--check');
+
+/**
+ * ⛔ **`--for`: the bundled plugin whose notices are wanted, or `undefined`
+ * for Wavelyne's own.** Every one of its four values is required: a notices
+ * file that does not say whose it is and where it came from discharges nothing.
+ *
+ * @returns {{ tree: string, name: string, source: string, out: string } | undefined}
+ */
+function pluginFlags() {
+  const value = (flag) => {
+    const at = process.argv.indexOf(flag);
+    const given = at === -1 ? undefined : process.argv[at + 1];
+    return given === undefined || given.startsWith('--') ? undefined : given;
+  };
+  if (!process.argv.includes('--for')) return undefined;
+  const flags = {
+    tree: value('--for'),
+    name: value('--name'),
+    source: value('--source'),
+    out: value('--out'),
+  };
+  const missing = Object.entries(flags).filter(([, given]) => given === undefined);
+  if (missing.length > 0) {
+    process.stderr.write(
+      `\n⛔ --for needs --for <dir> --name <product> --source <repo@tag> --out <file>; ` +
+        `${missing.map(([key]) => key).join(', ')} not given.\n`,
+    );
+    process.exit(1);
+  }
+  return { ...flags, tree: resolve(flags.tree), out: resolve(flags.out) };
+}
+
+const PLUGIN = pluginFlags();
 
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -51,8 +101,11 @@ const CHECK_ONLY = process.argv.includes('--check');
  *
  * ⚠ Read once, into `DENY_TOML`, and both parsers below take the text — the
  * allowlist was re-read and re-parsed once per `NPM_ONLY` entry.
+ *
+ * ⚠ With `--for`, the bundled plugin's own (see the header); `DENIED_PREFIXES`
+ * still refuses every copyleft licence over it.
  */
-const DENY_TOML = readFileSync(join(ROOT, 'deny.toml'), 'utf8');
+const DENY_TOML = readFileSync(join(PLUGIN?.tree ?? ROOT, 'deny.toml'), 'utf8');
 
 function allowedFromDenyToml(toml) {
   const block = /\[licenses\][\s\S]*?\nallow = \[([\s\S]*?)\n\]/.exec(toml);
@@ -300,12 +353,16 @@ function evaluateNode(expression) {
 
   // A leaf: possibly `Apache-2.0 WITH LLVM-exception`.
   const leaf = node.replace(/\s+/g, ' ').trim();
+  // ⛔⛔ **The denial is asked FIRST, and an allowlist cannot answer it.** ▶
+  // 369.2 (D-3): the allowlist was read first, so with `--for` — whose
+  // allowlist is the bundled plugin's own `deny.toml` — a plugin that allowed
+  // `GPL-3.0` carried a GPL-3.0 package into Wavelyne's installer, every gate
+  // green. The header promises the denials sit on top; now they do.
+  const reason = deniedReason(leaf);
+  if (reason !== null) return { ok: false, reason };
   if (isAllowed(leaf)) return { ok: true, taken: leaf };
   const withBase = /^(.+?)\s+WITH\s+/i.exec(leaf);
   if (withBase !== null && isAllowed(withBase[1])) return { ok: true, taken: leaf };
-
-  const reason = deniedReason(leaf);
-  if (reason !== null) return { ok: false, reason };
   return { ok: false, reason: `"${leaf}" is not on the allowlist` };
 }
 
@@ -382,7 +439,12 @@ function categorise(dependency) {
 // ── The Rust half ───────────────────────────────────────────────────────────
 
 function rustDependencies() {
-  const metadata = cargoGraph();
+  // ⚠ With `--for`, the bundled plugin's tree, `--locked` so its own
+  // `Cargo.lock` is read and never re-resolved — through `cargoGraph`, whose
+  // flag set is the one both gates share.
+  const metadata = cargoGraph(
+    PLUGIN === undefined ? undefined : { root: PLUGIN.tree, locked: true },
+  );
   const members = new Set(metadata.workspace_members);
   return metadata.packages
     .filter((p) => !members.has(p.id))
@@ -399,7 +461,8 @@ function rustDependencies() {
 // ── The npm half ────────────────────────────────────────────────────────────
 
 function npmDependencies() {
-  return npmLockPackages().map((entry) => ({ kind: 'npm', authors: [], ...entry }));
+  // ⚠ With `--for`, the bundled plugin's own `package-lock.json`.
+  return npmLockPackages(PLUGIN?.tree).map((entry) => ({ kind: 'npm', authors: [], ...entry }));
 }
 
 // ── The owner-supplied half ─────────────────────────────────────────────────
@@ -520,18 +583,19 @@ const DATA = [
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ⚠ Wavelyne's own SDK, data and artwork rows are Wavelyne's: a bundled
+// plugin's notices carry its two lockfiles and nothing of this repository's.
 const dependencies = [
   ...rustDependencies(),
   ...npmDependencies(),
-  ...PLUGIN_SDKS,
-  ...DATA,
-  ...OWNER_ASSETS,
+  ...(PLUGIN === undefined ? [...PLUGIN_SDKS, ...DATA, ...OWNER_ASSETS] : []),
 ].map(categorise);
 
 for (const [licence, reason] of Object.entries(NPM_ONLY)) {
   // ⛔ An extra that is now in deny.toml is a duplicate, and a duplicate is the
-  // drift this gate was rewritten to remove.
-  if (ALLOWED_BY_DENY.includes(licence)) {
+  // drift this gate was rewritten to remove. ⚠ Wavelyne's own two lists only:
+  // a bundled plugin's `deny.toml` (`--for`) is not this list's to tidy.
+  if (PLUGIN === undefined && ALLOWED_BY_DENY.includes(licence)) {
     fail(
       `NPM_ONLY still lists "${licence}", which deny.toml now allows too. Delete the entry — ` +
         'the whole point of parsing deny.toml is that the list exists once.',
@@ -579,8 +643,10 @@ credits.sort(
 );
 
 // ── ⛔ The two guards that make an omitted category a build failure ──────────
+// ⚠ Both are about Wavelyne's graph and § F-30's page, so a bundled plugin's
+// notices (`--for`) are held to neither.
 
-for (const key of RELABELLED.keys()) {
+for (const key of PLUGIN === undefined ? RELABELLED.keys() : []) {
   if (!relabelsUsed.has(key)) {
     fail(
       `the re-label for "${key}" matches nothing in the graph — the component has left the tree. ` +
@@ -590,7 +656,7 @@ for (const key of RELABELLED.keys()) {
   }
 }
 
-for (const { id } of CREDIT_KINDS) {
+for (const { id } of PLUGIN === undefined ? CREDIT_KINDS : []) {
   if (!credits.some((entry) => entry.kind === id)) {
     fail(
       `§ F-30 category "${id}" has no components. "Never omit a category" is a rule, so this is a ` +
@@ -649,7 +715,14 @@ const creditsJson = `${JSON.stringify(
   2,
 )}\n`;
 
-const noticesMd = `# Third-party notices
+/**
+ * ⚠ What the notices say about themselves: Wavelyne's, or — `--for` — a
+ * bundled plugin's, which says whose it is, where it was generated from, and
+ * by whom, because its own repository is not where it was written.
+ */
+const noticesIntro =
+  PLUGIN === undefined
+    ? `# Third-party notices
 
 ⛔ **Generated by \`scripts/check-licences.mjs\`. Do not edit.**
 Run \`npm run check:licences\` to regenerate; \`npm run ci:local\` fails if this
@@ -666,7 +739,29 @@ Wavelyne's licence restricts any right you have under theirs.
 
 **${shipped} components ship inside Freally Wavelyne.** A further ${buildOnly} are build
 tooling — marked *(build only)* below — and never reach the installed
-application. ${credits.length} in total.
+application. ${credits.length} in total.`
+    : `# Third-party notices — ${PLUGIN.name}
+
+⛔ **Generated by Freally Wavelyne's \`scripts/check-licences.mjs\` from
+${PLUGIN.source} — its \`Cargo.lock\` and \`package-lock.json\`. Do not edit.**
+${PLUGIN.name} carries no notices file of its own at that tag, so Freally
+Wavelyne, whose installer carries ${PLUGIN.name}, generated this one, and
+\`bundled-plugins.lock\` pins it by hash.
+
+${PLUGIN.name} incorporates the components below. **Every one of them is free of
+charge and permissively licensed** — each was read against ${PLUGIN.name}'s own
+\`deny.toml\` at that tag, under Freally Wavelyne's copyleft denials. GPL and LGPL
+dependencies are denied outright, and a dependency whose licence cannot be read
+is a build failure rather than a warning.
+
+Each component remains governed by its own licence, and nothing in
+${PLUGIN.name}'s licence restricts any right you have under theirs.
+
+**${shipped} components are in ${PLUGIN.name}'s dependency graph.** A further ${buildOnly}
+are build tooling — marked *(build only)* below — and never reach the installed
+plugin. ${credits.length} in total.`;
+
+const noticesMd = `${noticesIntro}
 
 ${Object.entries(summary)
   .sort(([a], [b]) => a.localeCompare(b))
@@ -708,20 +803,47 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-if (CHECK_ONLY) {
-  const drift = [];
-  const compare = (path, expected) => {
-    let actual;
-    try {
-      actual = readFileSync(path, 'utf8');
-    } catch {
-      drift.push(`${path} does not exist`);
-      return;
+/**
+ * Why `path` does not hold `expected`, line endings aside — or `null` when it
+ * does. ⚠ The one comparison `--check` makes, for Wavelyne's two files and
+ * for a bundled plugin's one alike.
+ */
+function driftOf(path, expected) {
+  let actual;
+  try {
+    actual = readFileSync(path, 'utf8');
+  } catch {
+    return `${path} does not exist`;
+  }
+  return actual.replace(/\r\n/g, '\n') === expected ? null : `${path} is out of date`;
+}
+
+// ⛔ `--for`: the plugin's one file, and never either of Wavelyne's.
+if (PLUGIN !== undefined) {
+  if (CHECK_ONLY) {
+    if (driftOf(PLUGIN.out, noticesMd) !== null) {
+      process.stderr.write(
+        `\n⛔ ${PLUGIN.out} is not what ${PLUGIN.source} generates — ${credits.length} components\n`,
+      );
+      process.exit(1);
     }
-    if (actual.replace(/\r\n/g, '\n') !== expected) drift.push(`${path} is out of date`);
-  };
-  compare(CREDITS_JSON, creditsJson);
-  compare(NOTICES_MD, noticesMd);
+    process.stdout.write(
+      `licences: ${PLUGIN.name}'s notices are what ${PLUGIN.source} generates — ${credits.length} components\n`,
+    );
+    process.exit(0);
+  }
+  mkdirSync(dirname(PLUGIN.out), { recursive: true });
+  writeFileSync(PLUGIN.out, noticesMd, 'utf8');
+  process.stdout.write(
+    `licences: clean — ${PLUGIN.name}'s ${credits.length} components written to ${PLUGIN.out}\n`,
+  );
+  process.exit(0);
+}
+
+if (CHECK_ONLY) {
+  const drift = [driftOf(CREDITS_JSON, creditsJson), driftOf(NOTICES_MD, noticesMd)].filter(
+    (item) => item !== null,
+  );
 
   if (drift.length > 0) {
     process.stderr.write('\n⛔ THE CREDITS ARE OUT OF DATE\n');

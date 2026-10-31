@@ -90,4 +90,16 @@ group: number | null,
  * plugin's state — the same reason `Open` sends a hosted plugin to its own
  * window instead of a panel of ours.
  */
-knobs: Array<CardKnob>, };
+knobs: Array<CardKnob>, 
+/**
+ * ⛔⛔ **Whether the running plugin has a side-chain input** — TASK-361H,
+ * and so whether the card offers *Sidechain from*.
+ *
+ * ⚠ **The running plugin's own answer** — its layout as it loaded — so
+ * `None` until it is loaded, and for every stock device: the scan's
+ * description of a plugin carries no buses, and guessing from a name would
+ * put a picker on a reverb that cannot hear a key. Filled by the
+ * application, which holds the running plugins (`main.rs`'s
+ * `device_rack`).
+ */
+sidechain?: boolean, };

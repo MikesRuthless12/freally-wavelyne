@@ -250,7 +250,7 @@ pub fn default_folders() -> Vec<PluginFolder> {
     };
 
     if cfg!(target_os = "windows") {
-        let common = std::env::var_os("COMMONPROGRAMFILES").map(PathBuf::from);
+        let common = common_program_files();
         push(
             common.as_ref().map(|base| base.join("VST3")),
             PluginFormat::Vst3,
@@ -294,6 +294,15 @@ pub fn default_folders() -> Vec<PluginFolder> {
         push(home().map(|base| base.join(".clap")), PluginFormat::Clap);
     }
     folders
+}
+
+/// ⛔ **Windows' Common Files** (`%COMMONPROGRAMFILES%`), where the standard
+/// `VST3` and `CLAP` folders are and where Wavelyne's installer puts the
+/// plugins it carries (`scan::bundled_root`). `None` when it is not set — and
+/// read here only, so the two cannot disagree about where that is.
+#[must_use]
+pub fn common_program_files() -> Option<PathBuf> {
+    std::env::var_os("COMMONPROGRAMFILES").map(PathBuf::from)
 }
 
 /// The user's home folder, where the platform has one.

@@ -31,6 +31,7 @@ use wavelyne_project::{ops, AuthorId, NoteId, TrackId};
 use freally_extract as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
+use wavelyne_score as _;
 use png as _;
 use serde as _;
 use thiserror as _;

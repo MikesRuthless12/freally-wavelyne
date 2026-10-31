@@ -202,9 +202,27 @@ export function seamSerial(): number {
   return newest;
 }
 
+/**
+ * ⛔⛔ **WHICH CLIPS THE NEWEST ANSWER WAS ABOUT** — TASK-368A. See
+ * `ArrangementView.clipRevision`.
+ *
+ * ⚠ Module scope, beside [[newest]], and NOT read off the store's view: Session
+ * Rewind puts a replay's view in the store without absorbing it, and the clips
+ * this window holds are the live project's whatever that view says. ⚠
+ * `undefined` until an answer carrying one is absorbed, and after one that
+ * carried none — see the foot of [[absorb]].
+ */
+let clipRevision: string | undefined;
+
+/** ⛔ The clip revision this window has absorbed — see [[clipRevision]]. */
+export function seamClipRevision(): string | undefined {
+  return clipRevision;
+}
+
 /** ⚠ Tests only. */
 export function resetSeamForTest(): void {
   newest = NOTHING_YET;
+  clipRevision = undefined;
   // ⚠ And the follow, or one a test left pending swallows the next test's.
   followAll.reset();
 }
@@ -277,10 +295,8 @@ export function absorb(state: SeamState | undefined, local = true): void {
   // redo and the arrangement's edits say so explicitly — see
   // [[projectMovedUnder]].
   //
-  // ⚠ **And the clip window is not fetched here**, a peer's answer included
-  // (`/code-review`, 2026-10-28): a fader move moves the serial too, and a clip
-  // read per fader move is the cost the window exists to avoid. The room's
-  // doors in `arrangement.ts` fetch it after absorbing.
+  // ⚠ The clip window is fetched at the foot of this function — when the
+  // answer's clip revision moved, and never for the serial alone.
   if (!local) projectMovedUnder();
   useProject.setState({
     summary: state.summary,
@@ -321,6 +337,55 @@ export function absorb(state: SeamState | undefined, local = true): void {
     // press does nothing and nothing says why.
     snap: snapModeOf((state.arrangement as { settings?: { snap?: unknown } }).settings?.snap),
   });
+  // ⛔⛔ **THE CLIPS UNDER THIS ANSWER MOVED, SO THE WINDOW IS FETCHED** —
+  // TASK-368A, M1's reviews of 2026-10-28.
+  //
+  // ▶ The answer carries the tracks and not the clips, and `state/windows.ts`
+  // re-reads only when the snapshot's serial is AHEAD of this window — so a
+  // command that answered within a frame left its own clips drawn as they
+  // were, and every door had to remember to fetch them. Eleven did by M1; the
+  // audio editor, the piano roll and a landed take did not. ⛔ Asked HERE, of
+  // every answer this window takes, so a door that forgets cannot exist.
+  //
+  // ⚠ **The revision, never the serial.** A fader move moves the serial on
+  // every frame and the revision not at all, and a clip read per fader frame
+  // is the cost the window exists to avoid. ⚠ Last, so the read sees the
+  // tracks this answer brought.
+  //
+  // ⚠ **An answer with no revision says nothing either way** — a build older
+  // than the field. It is left to the door that sent it (`arrangement.ts`'s
+  // `projectChanged` reads the clips when there is no revision to trust), and
+  // the one held from before is let go: what it vouched for may not be what
+  // this answer stands on.
+  const revision = state.arrangement.clipRevision;
+  if (revision === undefined) {
+    clipRevision = undefined;
+  } else if (revision !== clipRevision) {
+    clipRevision = revision;
+    for (const follow of clipFollowers) follow();
+  }
+}
+
+/**
+ * ⛔ **What fetches the clips when the clip revision moves** — the arrangement's
+ * clip window. ⚠ Module scope: nothing renders it.
+ */
+const clipFollowers = new Set<() => void>();
+
+/**
+ * ⛔⛔ **REGISTERS WHAT FETCHES THE CLIPS WHEN AN ANSWER'S REVISION MOVES** —
+ * TASK-368A.
+ *
+ * ⚠ **Registered, the way [[whenProjectMovesUnder]] is**, because the clip
+ * window lives in `state/arrangement.ts`, which imports this module: importing
+ * it back would be the cycle this module's header exists to avoid. Returns the
+ * unregister.
+ */
+export function whenClipsMove(follow: () => void): () => void {
+  clipFollowers.add(follow);
+  return () => {
+    clipFollowers.delete(follow);
+  };
 }
 
 /**
@@ -354,8 +419,8 @@ const followAll = coalesced(async () => {
  * ⛔ **The project changed by a path this window's editors did not take** — a
  * peer, an undo or redo, an open, an arrangement edit. ⚠ Called by [[absorb]]
  * for a peer's answer and by `arrangement.ts`'s `projectChanged` for this
- * window's own; the room's answers and `projectChanged` both fetch the clip
- * window as well.
+ * window's own. ⚠ The clip window is not this: [[absorb]] fetches it whenever
+ * an answer's clip revision moves, whoever's answer it is.
  *
  * ⚠ **Coalesced**: one round of re-reads in flight at a time, and at most one
  * more owed after it — a burst of peer operations must not become a burst of

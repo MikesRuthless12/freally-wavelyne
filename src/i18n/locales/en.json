@@ -12,6 +12,11 @@
     "canvas": "Timeline",
     "colourNumber": "Colour {{number}}",
     "colours": "Track colours",
+    "drop": {
+      "defaultSound": "On the default sound (no preset Wavelyne has): {{parts}}",
+      "landed": "Dropped — tracks: {{tracks}}, sections: {{sections}}",
+      "signatureSound": "On the instrument's own factory sound, not MIDI Master's exact preset: {{parts}}"
+    },
     "fit": "Fit the whole song",
     "follow": "Follow the playhead",
     "hasGenerator": "This track has an instrument on it.",
@@ -679,7 +684,28 @@
     "switchOn": "Switch on",
     "ungroup": "Ungroup",
     "addToGroup": "Add ticked",
-    "addToGroupHint": "Adds the ticked devices to this group"
+    "addToGroupHint": "Adds the ticked devices to this group",
+    "sidechainFrom": "Sidechain from",
+    "sidechainFromFor": "Sidechain source for {{name}}",
+    "sidechainNone": "None",
+    "sidechainWhy": "Another track's sound on this plugin's sidechain input, taken after that track's devices and before its fader, so a muted track still keys it. Every plugin on this track with a sidechain input hears it."
+  },
+  "dragout": {
+    "format": "Drag as",
+    "formatHint": "Choose what a drag carries: MIDI, or audio with the mix kept",
+    "handle": "Drag {{track}} out as a file",
+    "hint": "Drag to the desktop or another program. Click to pick tracks that go together.",
+    "preparing": "Getting it ready…",
+    "preparingPercent": "Getting it ready… {{percent}}%",
+    "previewTracks": "Tracks: {{tracks}}",
+    "previewWhole": "The whole arrangement",
+    "stalled": "That stopped making progress",
+    "tellAudioPlain": "An audio file per track ({{files}})",
+    "tellAudioStacked": "One audio file, mixed",
+    "tellMidiPlain": "A MIDI file per part ({{files}})",
+    "tellMidiStacked": "One MIDI file holding every part",
+    "whole": "Drag the whole arrangement out as files",
+    "wholeHint": "Drag every track to the desktop or another program. Hold Ctrl (⌘ on a Mac) for one file."
   },
   "editor": {
     "acrossClips_one": "Across {{count}} clip",
@@ -894,6 +920,7 @@
     "notBuilt": "not in this build",
     "overall": "How far through the whole export",
     "sampleRate": "Sample rate",
+    "startingPlugins": "Starting the export's plugins…",
     "stemPattern": "Stem names",
     "stemPatternHint": "{{project}} and {{track}} are filled in.",
     "tail": "Tail",
@@ -926,6 +953,44 @@
     "title": "Folders",
     "unavailable": "Unavailable",
     "up": "Up"
+  },
+  "gradePanel": {
+    "bars": "bars {{from}}–{{to}}",
+    "before": "The bars before bar {{bar}}, where the first marker is, are in no section and are not graded.",
+    "close": "Close the grade",
+    "drop": {
+      "bringIn": "Bring in: {{parts}}.",
+      "named": "The drop is “{{name}}”, from bar {{bar}}.",
+      "none": "No chorus rises in energy from the section before it. A quieter build before a chorus is where a drop goes.",
+      "ready": "The drums and the bass are in and the melody is out: it plays as a drop.",
+      "suggested": "A drop could go at “{{name}}”, from bar {{bar}}: it rises most in energy from the section before it, {{from}} to {{to}}.",
+      "takeOut": "Take out: {{parts}}."
+    },
+    "dropOut": {
+      "none": "No chorus follows another section, so there is nowhere for a drop-out.",
+      "present": "Before “{{name}}”: the last beat of bar {{bar}} is already silent.",
+      "suggested": "Before “{{name}}”: a beat of silence at the end of bar {{bar}} lets it land harder."
+    },
+    "drops": "Drops and drop-outs",
+    "energy": "energy {{energy}} of 5",
+    "menu": "Hit-readiness grade",
+    "noWords": "No lyric sheet yet, so the word checks are left out.",
+    "ownKind": "a kind of its own, counted with the bridges",
+    "readFrom": "Read from",
+    "reading": "Reading the arrangement…",
+    "sections": "Sections",
+    "sitsOut": {
+      "no": "No part sits out a section between two it plays in. Letting one rest gives the next section room.",
+      "yes": "A part sits out a section between two it plays in."
+    },
+    "unavailable": "The grade could not be read from the arrangement.",
+    "ungraded": {
+      "longSection": "“{{name}}” runs past 128 bars. Add a marker where the next section starts.",
+      "noNotes": "No MIDI track holds a note yet. The grade reads the MIDI tracks: the first four as the chords, the melody, the counter-melody and the bass, and a drum kit as the drums.",
+      "noSections": "No sections yet. Add a marker where each section starts and name it Intro, Verse, Pre-Chorus, Chorus, Bridge or Outro: each runs to the next marker.",
+      "tooBig": "This arrangement is past what the grade reads: at most 64 sections, 1,024 bars and 4,096 notes a part."
+    },
+    "words": "Words from the lyric sheet of {{track}}."
   },
   "hints": {
     "addTrack": "Add a track to the mixer.",
@@ -1723,5 +1788,95 @@
     "activity": "Note activity",
     "nothingArmed": "No track is armed, so the keyboard has nowhere to play. Arm a track to hear it.",
     "unsaved": "This choice could not be saved, so it lasts only until Wavelyne closes."
+  },
+  "intake": {
+    "action": "Import as parts",
+    "decoding": "Decoding {{name}}…",
+    "drumsLeftOut": "The drums were left out.",
+    "hearing": "Finding the parts in {{name}}…",
+    "matches": "Matches {{song}}: {{parts}}.",
+    "matchesKnown": "Matches a well-known melody: {{parts}}.",
+    "menu": "File actions",
+    "notHeard": "Not heard: {{parts}}.",
+    "pick": "Import as parts…",
+    "pickHint": "Choose an audio or MIDI file and bring its melody, chords and bass in as MIDI tracks, from the playhead",
+    "reading": "Reading {{name}}…",
+    "refused": {
+      "codec": "That {{format}} file uses a codec Wavelyne can’t decode.",
+      "noFormat": "Wavelyne can’t bring that file in as parts — WAV, AIFF, FLAC, MP3, M4A, OGG or MIDI.",
+      "nothingHeard": "Nothing in that file could be heard as notes.",
+      "replaced": "The project was replaced while that file was read, so nothing came in.",
+      "silent": "That file is silent.",
+      "tooMuch": "There is more in that file than Wavelyne can bring in as parts.",
+      "undecodable": "Wavelyne couldn’t read that {{format}} file.",
+      "unsupported": "Wavelyne can’t bring {{format}} files in as parts — WAV, AIFF, FLAC, MP3, M4A, OGG or MIDI.",
+      "vocalOnly": "Only a vocal in that file — it was left alone."
+    },
+    "tempo": "Read at {{bpm}} BPM; the project plays at {{project}} BPM.",
+    "truncated": "That file is {{bars}} bars long — its first 32 came in.",
+    "vocalAlone": "The vocal was left alone — no melody track."
+  },
+  "tutorial": {
+    "menu": "Tutorial: MIDI Master, Flipcopy and Takelight",
+    "step": "Step {{step}} of {{steps}}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "close": "Close the tutorial",
+    "finished": "Finished",
+    "find": {
+      "title": "Find the three in the browser",
+      "about": "{{name}} ship with Wavelyne, so its browser lists them under Plugins beside its own devices."
+    },
+    "addMidiMaster": {
+      "title": "Put MIDI Master on a MIDI track",
+      "about": "MIDI Master writes notes and plays them on a sound of its own, so it goes on a MIDI track."
+    },
+    "openMidiMaster": {
+      "title": "Build a song in MIDI Master",
+      "about": "Open its window. In the Song tab, choose an artist and press Generate: it arranges a whole song, from the intro to the outro."
+    },
+    "dragSong": {
+      "title": "Drag the whole song onto the arrangement",
+      "about": "In MIDI Master's window, open Stems: the Song row's MIDI chip carries the whole song. Drag it out of the window."
+    },
+    "dropNotice": {
+      "title": "Read what landed",
+      "about": "A whole song says what it made: how many tracks and sections, and any part that could not keep its sound."
+    },
+    "flipcopy": {
+      "title": "Copy a loop to MIDI and back with Flipcopy",
+      "about": "Flipcopy is a copy machine for clips: audio on its glass prints MIDI, MIDI prints audio, and each copy comes out as a page to drag."
+    },
+    "takelight": {
+      "title": "Put Takelight on a recorded vocal",
+      "about": "Takelight is a whole vocal chain for an artist and an era: tuning, EQ, compression, de-essing, delays and reverbs."
+    },
+    "say": {
+      "theThree": "Here they are, with the Wavelyne badge. Add puts one on the selected track.",
+      "openPlugins": "Open Plugins to find {{name}}.",
+      "noneFit": "Nothing here fits the selected track. Select a MIDI track for MIDI Master, or an audio track for Flipcopy and Takelight.",
+      "backToPlaces": "Go back to the browser's categories with this arrow, then open Plugins.",
+      "showExplorer": "Show the File Explorer: its browser lists {{name}} under Plugins.",
+      "onRack": "{{name}} is on this track's device rack. Press Next.",
+      "add": "Press Add: {{name}} goes on the selected track.",
+      "selectTrack": "No track is selected. Press a track's name here, then Add on {{name}}.",
+      "selectVocal": "Select the track your vocal is recorded on: press its name here, then Add on {{name}}.",
+      "chooseMidi": "Choose MIDI: a new MIDI track, selected and ready for {{name}}.",
+      "chooseAudio": "Choose Audio: a new audio track, selected and ready for {{name}}.",
+      "midiTrack": "{{name}} goes on a MIDI track. Select one in the arrangement, or make one in this menu: Track ▸ MIDI.",
+      "audioTrack": "{{name}} goes on an audio track. Select one in the arrangement, or make one in this menu: Track ▸ Audio.",
+      "open": "Press Open: {{name}}'s window opens.",
+      "noWindow": "{{name}} is on this track, but this system cannot show a plugin's window.",
+      "rackTab": "Open the Device rack tab: the selected track's devices are on it.",
+      "notOnTrack": "{{name}} is not on this track. Select the track you put it on, or go back a step.",
+      "showEditor": "Show the Editor: its Device rack tab holds the selected track's devices.",
+      "dropHere": "Drop it on empty ground here, below the last track: the song lands whole, as tracks and sections.",
+      "showArrangement": "Show the arrangement: the song lands there.",
+      "noticeHere": "This line is it. Its ✕ puts it away once you have read it.",
+      "noticeAfter": "It appears above the arrangement once a whole song lands. A single loop says nothing.",
+      "flipOpen": "Press Open. Put a loop on the glass and press START, then drag a page marked DRAG TO DAW onto the arrangement: it lands as a clip.",
+      "takeOpen": "Press Open. Type an artist in Search an artist, choose one of their eras, then a role on it: Lead, Ad-lib, Double, Harmony or FX."
+    }
   }
 }

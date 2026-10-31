@@ -446,6 +446,82 @@ pub trait ForeignDevice: Send {
         context: Context,
     );
 
+    /// ⛔⛔ **ONE BLOCK, WITH ANOTHER TRACK'S AUDIO ON ITS SIDECHAIN** —
+    /// TASK-361H.
+    ///
+    /// ▶ A vocal chain that hears the key from the beat (Freally Takelight's
+    /// *Auto Key*), a compressor ducked by the kick: each needs a second input,
+    /// and a hosted plugin had none — `vst3.rs` described a side-chain bus and
+    /// switched it off, because nothing in the graph could feed one.
+    ///
+    /// ⚠ `key` is planar like `samples`, `CHANNELS · frames`, and already
+    /// levelled against it by `Mixer::to_graph`: what the key track played at
+    /// the moment `samples` was played, never a block early or late.
+    ///
+    /// ⚠ **The default ignores the key**, which is the truth about a device
+    /// with no side-chain input — see [`Self::takes_key`].
+    fn process_foreign_keyed(
+        &mut self,
+        samples: &mut [f64],
+        key: &[f64],
+        notes: &[wavelyne_dsp::device::TimedNote],
+        events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+        context: Context,
+    ) {
+        let _ = key;
+        self.process_foreign(samples, notes, events_out, context);
+    }
+
+    /// ⛔ **Whether it has a side-chain input to feed** — TASK-361H. Asked off
+    /// the audio thread, while a plan is built.
+    ///
+    /// ⚠ **`false` unless the device says so**, and the graph routes no key and
+    /// adds no alignment delay to a device that says no: a track pointed at a
+    /// key with nothing on it to hear one must sound exactly as it did.
+    fn takes_key(&self) -> bool {
+        false
+    }
+
+    /// ⛔⛔ **HOW LATE THE NOTES IT JUST EMITTED ARE**, in frames — TASK-361.
+    ///
+    /// ▶ **A hosted plugin answers one block behind** (`wavelyne_host::sandbox`)
+    /// — the audio is compensated for it, and the NOTES were not. A note Freally
+    /// MIDI Master wrote at frame 40 of the block it was asked for came back in
+    /// the next block, was read as frame 40 of THAT one, and an armed track
+    /// recorded the whole part one callback late — 512 frames is about 21 ticks
+    /// at 120 bpm.
+    ///
+    /// ⚠ **Asked on the audio thread, after every block**, because what is
+    /// owed is the length of the block the answer belongs to, and a loop that
+    /// wraps mid-callback makes the spans uneven. ⚠ The compensation of the
+    /// track that plays them is sized when a plan is built, from the declared
+    /// figure — see [`Self::emitted_notes_late_by`]. ⛔ Zero for
+    /// a device that answers in the block it was asked in — every stock device,
+    /// and an export's instance, which renders in step.
+    fn notes_late_by(&self) -> u32 {
+        0
+    }
+
+    /// ⛔⛔ **HOW LATE WHAT IT EMITS ARRIVES, IF IT CAN EMIT AT ALL** — B-1
+    /// of the M2 closeout review. Asked off the audio thread, while a plan is
+    /// built.
+    ///
+    /// ▶ A hosted INSTRUMENT that makes notes — a note-emitting plugin loaded
+    /// where a synth goes — answers a block behind like any hosted device, and
+    /// a track playing its notes (*MIDI From → track → Plug-in Output*) heard
+    /// them that late while the bus said they were on time: the compensation
+    /// held that track back another block to meet the instrument's own.
+    ///
+    /// ⚠ **`None` unless the device has a note output.** ⛔ **And the figure
+    /// is its NOTES' lateness, never its audio's** — the review of B-1: a
+    /// live voice's notes are the block it runs behind late, an export's
+    /// instance's are not late at all, and a plugin's own lookahead delays its
+    /// sound, not what it emits. [`Self::latency_samples`] counted the
+    /// lookahead too, and put the track playing them that much early.
+    fn emitted_notes_late_by(&self) -> Option<u32> {
+        None
+    }
+
     /// ⛔ **Its declared delay, re-read every block.**
     ///
     /// ⚠ A hosted plugin may change its latency at any time — a linear-phase
@@ -841,6 +917,40 @@ impl DeviceRack {
         }
     }
 
+    /// ⛔⛔ **RUN ONE BLOCK THROUGH THE DEVICE IN `slot`, WITH ITS KEY** —
+    /// TASK-361H. The audio thread.
+    ///
+    /// ⚠ `key` is planar, the same shape as `samples`, and already aligned by
+    /// the plan. ⚠ A stock slot never gets here — the graph keys only a device
+    /// that [`ForeignDevice::takes_key`] — and is run as [`Self::process`]
+    /// would run it if it ever does.
+    pub fn process_keyed(
+        &mut self,
+        slot: usize,
+        samples: &mut [f64],
+        key: &[f64],
+        context: Context,
+    ) {
+        match self.devices.get_mut(slot) {
+            Some(Slot::Foreign { device, events }) => {
+                events.clear();
+                device.process_foreign_keyed(samples, key, &[], events, context);
+            }
+            _ => self.process(slot, samples, context),
+        }
+    }
+
+    /// ⛔ **How late the notes the device in `slot` last emitted are**, in
+    /// frames — see [`ForeignDevice::notes_late_by`]. The audio thread. ⚠ Zero
+    /// for a stock device and for a slot the rack does not have.
+    #[must_use]
+    pub fn notes_late_by(&self, slot: usize) -> u32 {
+        match self.devices.get(slot) {
+            Some(Slot::Foreign { device, .. }) => device.notes_late_by(),
+            _ => 0,
+        }
+    }
+
     /// ⛔⛔ **RUN ONE BLOCK THROUGH THE DEVICE IN `slot`, WITH NOTES — AND KEEP
     /// WHAT IT EMITTED.** The audio thread.
     ///
@@ -856,15 +966,27 @@ impl DeviceRack {
     /// ⚠ **`events_out` is cleared here, once**, so a caller reusing one buffer
     /// down a chain gets each device's own output rather than an accumulation
     /// nobody asked for.
+    ///
+    /// ⛔⛔ **`notes` is the instrument's own copy, and it is moved inside the
+    /// block here** — B-2, and its review. Every note is handed to the
+    /// instrument inside the block it plays ([`inside`]); ⛔ what the caller
+    /// published on a bus and what a take read were copied out before this,
+    /// and keep the frame the note was made at. What the instrument EMITS is
+    /// handed back untouched: the track that plays it moves its own copy.
     pub fn process_notes_out(
         &mut self,
         slot: usize,
         samples: &mut [f64],
-        notes: &[wavelyne_dsp::device::TimedNote],
+        notes: &mut [wavelyne_dsp::device::TimedNote],
         events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
         context: Context,
     ) {
         events_out.clear();
+        let frames = samples.len() / crate::graph::CHANNELS;
+        for note in notes.iter_mut() {
+            *note = inside(*note, frames);
+        }
+        let notes = &*notes;
         match self.devices.get_mut(slot) {
             Some(Slot::Stock(Stock {
                 device: Some(device),
@@ -891,24 +1013,42 @@ impl DeviceRack {
         &mut self,
         slot: usize,
         stream: &mut wavelyne_dsp::device::NoteStream<'_>,
+        silence: &mut [f64],
     ) {
         match self.devices.get_mut(slot) {
             Some(Slot::Stock(Stock {
                 device: Some(device),
                 ..
             })) => device.process_notes(stream),
-            // ⛔⛔ **A HOSTED ARPEGGIATOR, CHORD DEVICE OR HUMANISER RUNS
-            // HERE.** ⚠ **No audio at all** — an empty slice: a `Domain::Note`
-            // device is between the arrangement and the instrument, so there is
-            // no sound yet for it to be an effect on. § 2.4a's `Note*
-            // Instrument? Audio*` is the same statement from the other side.
+            // ⛔⛔ **A HOSTED ARPEGGIATOR, CHORD DEVICE OR GENERATOR RUNS
+            // HERE — ON THE BLOCK'S TIME.**
+            //
+            // ▶ **It was handed an empty slice, and an empty slice is no
+            // time.** The sandbox sent a block zero frames long, and both hosts
+            // answer a zero-frame block with silence without calling the plugin
+            // — so a hosted note device was never run at all: Freally MIDI
+            // Master, whose CLAP is a `note-effect`, sat on a MIDI track and
+            // generated nothing (TASK-361). Every DAW runs a MIDI effect for the
+            // block's length; the audio it is given is silence, because there is
+            // no sound yet for it to be an effect on (§ 2.4a), and what it
+            // answers with is thrown away.
+            //
+            // ⚠ `silence` is the caller's scratch, at least `CHANNELS · frames`
+            // long and free at this point of the block; zeroed here, so a
+            // device can never hear the previous block's instrument.
             Some(Slot::Foreign { device, events }) => {
                 events.clear();
-                device.process_foreign(&mut [], stream.input(), events, stream.context);
+                let wanted = (stream.frames * crate::graph::CHANNELS).min(silence.len());
+                let silence = &mut silence[..wanted];
+                silence.fill(0.0);
+                device.process_foreign(silence, stream.input(), events, stream.context);
                 for note in events.iter() {
                     // ⚠ `emit` answering false is an overflow the stream
                     // records; stopping is what every stock note device does
-                    // with the same answer.
+                    // with the same answer. ⛔ The frame the plugin wrote is
+                    // kept — what leaves a chain is what a bus carries and a
+                    // take reads; the next device is handed a copy moved
+                    // inside its block (`RenderPlan::process`).
                     if !stream.emit(*note) {
                         break;
                     }
@@ -919,6 +1059,32 @@ impl DeviceRack {
             // still hears the part. ⚠ The same for a carry that found nothing.
             Some(Slot::Stock(_)) | None => stream.pass_through(),
         }
+    }
+}
+
+/// ⛔⛔ **A HOSTED DEVICE'S NOTE, INSIDE THE BLOCK IT IS HANDED ON IN** —
+/// B-2 of the M2 closeout review.
+///
+/// ▶ A live voice plays, in call N, its answer to call N-1 — at the frames
+/// THAT call was given. A loop wrap cuts a callback into a long span and a
+/// short one, so the short call is handed notes past its own end: a note at
+/// frame 300 into a block 112 frames long. Every stock instrument but one
+/// plays a block's notes inside it, so the note-on never sounded and a
+/// note-off that went the same way left a voice stuck on for the session.
+/// ⚠ **Moved to the block's last frame**, which keeps them in the order they
+/// came and as near the time they were written as the block holds — and
+/// ⛔⛔ **only in the copy a device is handed** (the review of B-2): what a
+/// bus carries and what a take reads keep the frame the note was made at, so
+/// a note made at frame 300 of a 400-frame block is recorded at 300, not at
+/// the end of the 112-frame block it came back in.
+pub(crate) fn inside(
+    note: wavelyne_dsp::device::TimedNote,
+    frames: usize,
+) -> wavelyne_dsp::device::TimedNote {
+    let last = u32::try_from(frames.saturating_sub(1)).unwrap_or(u32::MAX);
+    wavelyne_dsp::device::TimedNote {
+        frame: note.frame.min(last),
+        ..note
     }
 }
 
@@ -1120,7 +1286,7 @@ mod tests {
 
         let mut samples = [0.0_f64; 8];
         let mut events = Vec::new();
-        rack.process_notes_out(slot, &mut samples, &[], &mut events, Context::default());
+        rack.process_notes_out(slot, &mut samples, &mut [], &mut events, Context::default());
 
         assert_eq!(events.len(), 2, "the device's notes were dropped");
     }
@@ -1148,8 +1314,20 @@ mod tests {
 
         let mut samples = [0.0_f64; 8];
         let mut events = Vec::new();
-        rack.process_notes_out(first, &mut samples, &[], &mut events, Context::default());
-        rack.process_notes_out(second, &mut samples, &[], &mut events, Context::default());
+        rack.process_notes_out(
+            first,
+            &mut samples,
+            &mut [],
+            &mut events,
+            Context::default(),
+        );
+        rack.process_notes_out(
+            second,
+            &mut samples,
+            &mut [],
+            &mut events,
+            Context::default(),
+        );
 
         assert_eq!(events.len(), 1, "the list accumulated across two devices");
     }
@@ -1167,7 +1345,7 @@ mod tests {
 
         let mut samples = [0.0_f64; 8];
         let mut events = vec![a_note(60)];
-        rack.process_notes_out(slot, &mut samples, &[], &mut events, Context::default());
+        rack.process_notes_out(slot, &mut samples, &mut [], &mut events, Context::default());
 
         assert!(
             events.is_empty(),
@@ -1215,7 +1393,7 @@ mod tests {
         let mut written = [a_note(0); wavelyne_dsp::device::MAX_BLOCK_NOTES];
         let mut stream =
             wavelyne_dsp::device::NoteStream::new(&arrived, &mut written, 128, Context::default());
-        rack.process_note_chain(slot, &mut stream);
+        rack.process_note_chain(slot, &mut stream, &mut [0.0; 128 * crate::graph::CHANNELS]);
 
         let out: Vec<u8> = stream
             .written()
@@ -1277,7 +1455,7 @@ mod tests {
         rack.process_notes_out(
             slot,
             &mut samples,
-            &[a_note(60)],
+            &mut [a_note(60)],
             &mut caller,
             Context::default(),
         );
@@ -1291,7 +1469,7 @@ mod tests {
         let mut written = [a_note(0); wavelyne_dsp::device::MAX_BLOCK_NOTES];
         let mut stream =
             wavelyne_dsp::device::NoteStream::new(&arrived, &mut written, 128, Context::default());
-        rack.process_note_chain(slot, &mut stream);
+        rack.process_note_chain(slot, &mut stream, &mut [0.0; 128 * crate::graph::CHANNELS]);
 
         assert_eq!(
             capacity(&rack),
@@ -1305,7 +1483,7 @@ mod tests {
         let mut rack = DeviceRack::new();
         let mut samples = [0.25_f64; 8];
         let mut events = vec![a_note(60)];
-        rack.process_notes_out(9, &mut samples, &[], &mut events, Context::default());
+        rack.process_notes_out(9, &mut samples, &mut [], &mut events, Context::default());
         assert_eq!(samples, [0.25_f64; 8]);
         assert!(events.is_empty());
     }
@@ -1356,5 +1534,264 @@ mod tests {
         }
         let after = samples.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
         assert!(after < before * 0.5, "before {before}, after {after}");
+    }
+
+    // ── B-2: a late answer's notes land inside the block they are handed on in ──
+
+    /// ⚠ **A hosted note device as a live voice behaves across a loop wrap.**
+    /// It plays, in call N, its answer to call N-1 — at the frames that call
+    /// was given — so a wrap that cut a 300-frame span and then a 112-frame one
+    /// hands notes at frame 300 into a block 112 frames long. `script` is what
+    /// it hands back on each call, in turn; then nothing.
+    struct Late {
+        script: std::collections::VecDeque<Vec<wavelyne_dsp::device::TimedNote>>,
+    }
+
+    impl ForeignDevice for Late {
+        fn process_foreign(
+            &mut self,
+            samples: &mut [f64],
+            _notes: &[wavelyne_dsp::device::TimedNote],
+            events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+            _context: Context,
+        ) {
+            samples.fill(0.0);
+            if let Some(answer) = self.script.pop_front() {
+                events_out.extend_from_slice(&answer);
+            }
+        }
+
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+
+        fn name(&self) -> &str {
+            "Late"
+        }
+    }
+
+    /// The block a wrap left short.
+    const SHORT: usize = 112;
+    /// Where in the longer span before it the answer's notes were written.
+    const PAST_IT: u32 = 300;
+
+    fn at(
+        frame: u32,
+        message: wavelyne_dsp::device::NoteMessage,
+    ) -> wavelyne_dsp::device::TimedNote {
+        wavelyne_dsp::device::TimedNote { frame, message }
+    }
+
+    fn on(frame: u32) -> wavelyne_dsp::device::TimedNote {
+        at(
+            frame,
+            wavelyne_dsp::device::NoteMessage::On {
+                note: 60,
+                velocity: 1.0,
+            },
+        )
+    }
+
+    fn off(frame: u32) -> wavelyne_dsp::device::TimedNote {
+        at(frame, wavelyne_dsp::device::NoteMessage::Off { note: 60 })
+    }
+
+    /// ⛔ **An instrument that writes down the frames it is handed.**
+    struct Frames {
+        handed: std::sync::Arc<std::sync::Mutex<Vec<u32>>>,
+    }
+
+    impl ForeignDevice for Frames {
+        fn process_foreign(
+            &mut self,
+            samples: &mut [f64],
+            notes: &[wavelyne_dsp::device::TimedNote],
+            _events_out: &mut Vec<wavelyne_dsp::device::TimedNote>,
+            _context: Context,
+        ) {
+            samples.fill(0.0);
+            if let Ok(mut handed) = self.handed.lock() {
+                handed.extend(notes.iter().map(|note| note.frame));
+            }
+        }
+
+        fn latency_samples(&self) -> u32 {
+            0
+        }
+
+        fn name(&self) -> &str {
+            "Frames"
+        }
+    }
+
+    /// ⛔⛔ **AN INSTRUMENT IS HANDED ITS NOTES INSIDE THE BLOCK, AND WHAT
+    /// LEAVES A DEVICE KEEPS ITS FRAME** — B-2 of the M2 closeout review, and
+    /// its review. ⚠ What a note chain hands on and what an instrument emits
+    /// are what a bus carries and a take reads — moved, a note made at 300 of
+    /// a 400-frame block was recorded at the end of the 112-frame one it came
+    /// back in. Only the copy the instrument is handed moves.
+    #[test]
+    fn an_instrument_is_handed_a_late_answer_inside_the_block() {
+        let mut rack = DeviceRack::new();
+        let chain = rack.push_foreign(Box::new(Late {
+            script: [vec![on(PAST_IT), off(PAST_IT + 5)]].into(),
+        })) as usize;
+        let mut written = [on(0); wavelyne_dsp::device::MAX_BLOCK_NOTES];
+        let mut stream =
+            wavelyne_dsp::device::NoteStream::new(&[], &mut written, SHORT, Context::default());
+        rack.process_note_chain(
+            chain,
+            &mut stream,
+            &mut [0.0; SHORT * crate::graph::CHANNELS],
+        );
+        let mut notes = stream.written().to_vec();
+        let left: Vec<u32> = notes.iter().map(|note| note.frame).collect();
+        assert_eq!(
+            left,
+            [PAST_IT, PAST_IT + 5],
+            "⛔ what left the note chain was moved — the bus and the take read it"
+        );
+
+        let handed = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let instrument = rack.push_foreign(Box::new(Frames {
+            handed: std::sync::Arc::clone(&handed),
+        })) as usize;
+        let mut samples = [0.0_f64; SHORT * crate::graph::CHANNELS];
+        let mut events = Vec::with_capacity(wavelyne_dsp::device::MAX_BLOCK_NOTES);
+        rack.process_notes_out(
+            instrument,
+            &mut samples,
+            &mut notes,
+            &mut events,
+            Context::default(),
+        );
+        let handed = handed
+            .lock()
+            .map(|frames| frames.clone())
+            .unwrap_or_default();
+        assert_eq!(
+            handed.len(),
+            2,
+            "the note and its release did not both arrive"
+        );
+        assert!(
+            handed.iter().all(|&frame| (frame as usize) < SHORT),
+            "⛔ an instrument was handed notes at frames {handed:?} in a block {SHORT} frames long \
+             — it plays a block's notes inside it, so these are lost"
+        );
+
+        let emitter = rack.push_foreign(Box::new(Late {
+            script: [vec![on(PAST_IT)]].into(),
+        })) as usize;
+        rack.process_notes_out(
+            emitter,
+            &mut samples,
+            &mut [],
+            &mut events,
+            Context::default(),
+        );
+        let emitted: Vec<u32> = events.iter().map(|note| note.frame).collect();
+        assert_eq!(
+            emitted,
+            [PAST_IT],
+            "what an instrument emitted was moved — the track that plays it moves its own copy"
+        );
+    }
+
+    /// ⛔ **A sampler that holds a looped tone while its key is down**, released
+    /// in 10 ms — so whether a note sounded, and whether it stopped, can be
+    /// heard.
+    fn a_held_sampler() -> Box<dyn wavelyne_dsp::device::StockDevice> {
+        let Some(mut device) = wavelyne_dsp::registry::build("flint", 48_000.0, 512) else {
+            panic!("the sampler is not in this build");
+        };
+        let lane: Vec<f32> = (0..48_000)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let phase = core::f64::consts::TAU * 440.0 * n as f64 / 48_000.0;
+                #[allow(clippy::cast_possible_truncation)]
+                let value = (0.5 * phase.sin()) as f32;
+                value
+            })
+            .collect();
+        device.load_sample(
+            0,
+            Some(std::sync::Arc::new(
+                wavelyne_dsp::sample::SampleData::from_lanes(lane.clone(), lane, 48_000.0),
+            )),
+        );
+        // ⚠ Loop mode, no attack, a 10 ms release.
+        device.set_param(2, 1.0);
+        device.set_param(7, 0.0);
+        device.set_param(8, 10.0);
+        device
+    }
+
+    /// Runs `blocks` short blocks through a late note device into a stock
+    /// sampler, as a track's note chain feeds its instrument, and answers the
+    /// loudest sample of each block.
+    fn through_a_sampler(
+        script: Vec<Vec<wavelyne_dsp::device::TimedNote>>,
+        blocks: usize,
+    ) -> Vec<f64> {
+        let mut rack = DeviceRack::new();
+        let chain = rack.push_foreign(Box::new(Late {
+            script: script.into(),
+        })) as usize;
+        let sampler = rack.push(a_held_sampler()) as usize;
+        let mut written = [on(0); wavelyne_dsp::device::MAX_BLOCK_NOTES];
+        let mut events = Vec::with_capacity(wavelyne_dsp::device::MAX_BLOCK_NOTES);
+        let context = Context {
+            sample_rate: 48_000.0,
+            ..Context::default()
+        };
+        (0..blocks)
+            .map(|_| {
+                let mut stream =
+                    wavelyne_dsp::device::NoteStream::new(&[], &mut written, SHORT, context);
+                rack.process_note_chain(
+                    chain,
+                    &mut stream,
+                    &mut [0.0; SHORT * crate::graph::CHANNELS],
+                );
+                let mut notes = stream.written().to_vec();
+                let mut samples = [0.0_f64; SHORT * crate::graph::CHANNELS];
+                rack.process_notes_out(sampler, &mut samples, &mut notes, &mut events, context);
+                samples
+                    .iter()
+                    .fold(0.0_f64, |top, sample| top.max(sample.abs()))
+            })
+            .collect()
+    }
+
+    /// ⛔⛔ **A LATE NOTE-ON SOUNDS ON A STOCK INSTRUMENT.** ▶ Red before B-2:
+    /// the sampler plays a block's notes inside it, and one at frame 300 of a
+    /// 112-frame block was never played.
+    #[test]
+    fn a_late_note_on_sounds_on_a_stock_instrument() {
+        let peaks = through_a_sampler(vec![vec![on(PAST_IT)]], 8);
+        assert!(
+            peaks.iter().any(|&peak| peak > 0.05),
+            "⛔ a note a late answer handed on past the end of a short block never sounded: \
+             peaks {peaks:?}"
+        );
+    }
+
+    /// ⛔⛔ **AND A LATE NOTE-OFF RELEASES IT** — a dropped release is a voice
+    /// stuck on for the rest of the session.
+    #[test]
+    fn a_late_note_off_releases_a_stock_instrument() {
+        let mut script = vec![vec![on(0)]];
+        script.extend(std::iter::repeat_n(Vec::new(), 3));
+        script.push(vec![off(PAST_IT)]);
+        let peaks = through_a_sampler(script, 64);
+        assert!(peaks[1] > 0.05, "the held note never sounded: {peaks:?}");
+        let last = peaks.last().copied().unwrap_or_default();
+        assert!(
+            last < 1e-4,
+            "⛔ a note-off a late answer handed on past the end of a short block was lost, and \
+             the voice is still sounding {} blocks later: peak {last}",
+            peaks.len() - 5
+        );
     }
 }

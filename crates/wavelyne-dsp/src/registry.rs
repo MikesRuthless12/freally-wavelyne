@@ -8630,6 +8630,11 @@ pub fn build(type_id: &str, sample_rate: f64, max_block: usize) -> Option<Box<dy
     // four block sizes, for devices that differ only by the patch they load. ⚠
     // They share `Crucible`'s controls, because that is exactly what they are:
     // the same imported engine with an authored patch installed.
+    //
+    // ⛔ **And every other preset of theirs** — TASK-361I. `factory.cello@3.5.0.0`
+    // finds a row whose preset is that genre, variation, articulation and tone,
+    // and `patch_for` builds it: the same branch, the same one door, so
+    // `is_buildable` mirrors it with no case of its own.
     if let Some(instrument) = crate::secretarium::find(type_id) {
         let spec = find("crucible")?;
         let mut device = Box::new(crate::devices::instrument::Crucible::factory(
@@ -8847,6 +8852,32 @@ mod buildable {
                 "{id} does not have crucible's latency, so the shared cache slot in                  wavelyne_app::plugins::latency_of_stock is now wrong"
             );
         }
+    }
+
+    /// ⛔ **And about a variant of one** — TASK-361I — which resolves through
+    /// the same `secretarium::find`, so the two must agree on the ids it
+    /// refuses as much as on the ones it takes. ⚠ Two real variants, each a
+    /// primed synth; the refused ones build nothing.
+    #[test]
+    fn is_buildable_agrees_with_build_for_a_variant() {
+        for id in [
+            "factory.cello@3.5.0.0",
+            "factory.cello@0.0.6.0",
+            "factory.cello@0.0.0.0",
+            "factory.cello@3.24.0.0",
+            "factory.there-is-no-such-device@1.0.0.0",
+        ] {
+            assert_eq!(
+                is_buildable(id),
+                build(id, 48_000.0, 512).is_some(),
+                "is_buildable and build disagree about the variant {id}"
+            );
+        }
+        assert!(is_buildable("factory.cello@3.5.0.0"));
+        assert!(
+            !is_buildable("factory.cello@0.0.0.0"),
+            "⛔ the signature's second spelling is a device"
+        );
     }
 
     /// ⛔ **The negative control.** Without this, an `is_buildable` that simply

@@ -64,3 +64,66 @@ describe('a coalesced task, reset', () => {
     await after;
   });
 });
+
+describe('⛔⛔ waiting for a coalesced task without owing it a run — TASK-368A', () => {
+  // ▶ A door that changed the project waits for the clip read the change
+  // already started. `run()` is the wrong way to wait: called while a run is
+  // out, it OWES one more, so every such wait was a second clip read.
+
+  it('⛔ `idle` waits for the run out, and starts nothing', async () => {
+    const finish: (() => void)[] = [];
+    const task = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish.push(resolve);
+        }),
+    );
+    const once = coalesced(task);
+
+    void once.run();
+    let waited = false;
+    const wait = once.idle().then(() => {
+      waited = true;
+    });
+    await settle();
+    expect(waited, 'idle settled while the run was still out').toBe(false);
+
+    finish.shift()?.();
+    await wait;
+    expect(task, 'waiting for the run owed it another').toHaveBeenCalledTimes(1);
+  });
+
+  it('⚠ `idle` waits for what the run out owes, too', async () => {
+    // ⚠ A call that landed while the run was out is part of what is in flight:
+    // the change it brought is seen only once the owed run is done.
+    const finish: (() => void)[] = [];
+    const task = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish.push(resolve);
+        }),
+    );
+    const once = coalesced(task);
+
+    void once.run();
+    void once.run();
+    let waited = false;
+    const wait = once.idle().then(() => {
+      waited = true;
+    });
+    finish.shift()?.();
+    await settle();
+    expect(waited, 'idle settled before the owed run had happened').toBe(false);
+
+    finish.shift()?.();
+    await wait;
+    expect(task).toHaveBeenCalledTimes(2);
+  });
+
+  it('⚠ with nothing out, `idle` settles at once', async () => {
+    const task = vi.fn(() => Promise.resolve());
+    const once = coalesced(task);
+    await once.idle();
+    expect(task).not.toHaveBeenCalled();
+  });
+});

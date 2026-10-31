@@ -351,19 +351,21 @@ pub fn reading(project: &Project, clip: ClipId) -> Result<ReadPlan, ReadRefusal>
     })
 }
 
-/// The project's tempo and meter at `tick`: the last time signature at or
-/// before it (4/4 with none), the tempo the map gives there.
-fn hear_at(project: &Project, tick: u64) -> HearAt {
-    let meter = project
-        .time_sig_map()
-        .iter()
-        .take_while(|mark| mark.tick <= tick)
-        .last()
-        .map_or((4, 4), |mark| (mark.numerator, mark.denominator));
+/// ⛔ **The project's tempo and metre at `tick`** — what a file is heard
+/// against, a clip's (*Convert to MIDI*) or the intake's: the tempo the map
+/// gives there, and the metre `timeline::signature_at` gives — the shared
+/// rule the ruler, the transport and `Session::ticks_per_bar` read: the last
+/// mark at or before the tick, the first mark's before any, 4/4 with none.
+///
+/// ▶ This kept a reading of its own — the marks taken as sorted, 4/4 before
+/// the first — and the intake carried a second copy of it.
+#[must_use]
+pub fn hear_at(project: &Project, tick: u64) -> HearAt {
+    let metre = wavelyne_project::timeline::signature_at(tick, project.time_sig_map());
     HearAt {
         bpm: wavelyne_project::timeline::tempo_at(tick, project.tempo_map()),
-        numerator: meter.0,
-        denominator: meter.1,
+        numerator: metre.numerator,
+        denominator: metre.denominator,
     }
 }
 
@@ -380,6 +382,53 @@ pub struct HearAt {
     pub denominator: u8,
 }
 
+/// ⛔⛔ **WHERE BEAT ONE IS IN `audio`, IN SECONDS FROM ITS TOP** — the beat a
+/// split heard at `heard_bpm` counted its ticks from.
+///
+/// ▶ **Found while TASK-362 was built, and proven** by
+/// `a_clip_with_a_lead_in_converts_to_notes_where_it_sounds_them`. The
+/// extractor places every note from beat one, and beat one is where the grid it
+/// fitted put it: `grid::Grid::offset_seconds` from the top of the file. A file
+/// not cut on its bar line is read from its hits alone (`grid::fit_free`), which
+/// keeps beat one within half a beat of the top — 0.2 s of silence before a
+/// groove at 120 put it 0.2 s in, and 0.3 s put it 0.2 s BEFORE the file starts.
+/// The conversion took beat one for the top, so every note of such a clip
+/// landed a fifth of a second early, or late; the intake's parts did the same.
+///
+/// ⚠ **`AudioSplit` does not carry it** (`shared-v25`), so the grid is fitted
+/// again here from the same hits by the same two readings `split_with` makes
+/// with `free_tempo` on, as both callers ask — pure functions of the samples, so
+/// the same grid. ⛔ Believed only when its tempo is the split's to the bit: a
+/// later tag that reads differently gets the old answer, never a wrong one.
+/// ▶ The extractor reporting its beat one beside its tempo would retire this.
+///
+/// ⛔ **Zero for a loop read as whole bars** (`grid::fit`): that reading's
+/// premise is a file cut on its bar line, beat one at its top, and its phase —
+/// inside half a sixteenth — is the detector's own lag and the loop's feel, not
+/// a lead-in; a loop dropped on a bar line converts onto the bar lines exactly
+/// as it did. ⚠ Zero too when nothing was measured: the project's tempo, from
+/// the top.
+#[must_use]
+pub fn beat_one(audio: &freally_extract::DecodedAudio, at: HearAt, heard_bpm: f32) -> f64 {
+    use freally_extract::{grid, onsets};
+    let rate = audio.sample_rate;
+    if rate == 0 || audio.samples.is_empty() {
+        return 0.0;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let seconds = audio.samples.len() as f32 / rate as f32;
+    // ⚠ The tempo `split_with` was handed, cast as both callers cast it.
+    #[allow(clippy::cast_possible_truncation)]
+    let session_bpm = at.bpm as f32;
+    let hits = onsets::detect(&onsets::analyse(&audio.samples, rate));
+    if grid::fit(&hits, seconds, session_bpm, at.numerator, at.denominator).measured {
+        return 0.0;
+    }
+    grid::fit_free(&hits, seconds, session_bpm, at.numerator, at.denominator)
+        .filter(|free| free.bpm.to_bits() == heard_bpm.to_bits())
+        .map_or(0.0, |free| f64::from(free.offset_seconds))
+}
+
 /// ⛔ **The same as [`hear`], for samples that are already mono.**
 ///
 /// ⚠ Split out so the caller can reverse the fold before transcribing: what a
@@ -390,6 +439,10 @@ pub struct HearAt {
 /// grid read from the hits, and each part's notes — every pitched part's notes
 /// here, together, and a drum part's hits counted as unpitched (a clip
 /// conversion lands one pitched pattern).
+///
+/// ⛔⛔ **Each note from BEAT ONE, where the grid put it ([`beat_one`]), not from
+/// the top of the clip** — or a clip with a lead-in lands its notes off the
+/// sound by however far in that is.
 #[must_use]
 pub fn hear_mono(mono: &[f32], sample_rate: f64, at: HearAt) -> (Vec<Heard>, usize) {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -412,6 +465,7 @@ pub fn hear_mono(mono: &[f32], sample_rate: f64, at: HearAt) -> (Vec<Heard>, usi
         // no audio, or nothing in it read as notes: nothing heard
         return (Vec::new(), 0);
     };
+    let one = beat_one(&audio, at, split.bpm);
     let mut notes: Vec<Heard> = Vec::new();
     let mut unpitched = 0_usize;
     for part in &split.parts {
@@ -422,7 +476,9 @@ pub fn hear_mono(mono: &[f32], sample_rate: f64, at: HearAt) -> (Vec<Heard>, usi
         let seconds_per_tick = 60.0 / f64::from(split.bpm) / f64::from(part.pattern.ppq.max(1));
         for lane in &part.pattern.lanes {
             notes.extend(lane.notes.iter().map(|note| Heard {
-                start: f64::from(note.start_tick) * seconds_per_tick,
+                // ⚠ Never before the clip: a beat one ahead of the file holds
+                // no note that sounds before it.
+                start: (one + f64::from(note.start_tick) * seconds_per_tick).max(0.0),
                 duration: f64::from(note.len_ticks) * seconds_per_tick,
                 key: note.pitch,
                 velocity: note.vel.max(1),
@@ -1544,5 +1600,41 @@ mod tests {
                 "⛔ {hostile} reached the reader"
             );
         }
+    }
+
+    /// ⛔ **The metre a file is heard against is the one the ruler draws** —
+    /// `timeline::signature_at`, the shared rule: the last mark at or before
+    /// the tick, and before the first mark, the first mark's metre. ▶ This read
+    /// 4/4 before a map's first mark while the ruler, the transport and
+    /// `Session::ticks_per_bar` drew the mark's own.
+    #[test]
+    fn the_metre_heard_against_is_the_rulers_before_the_first_mark_too() {
+        let mut project = Project::new(AuthorId::new(), "Metre", 0);
+        project
+            .commit(
+                ops::set_time_sig_map(vec![
+                    wavelyne_project::project::TimeSigMark {
+                        tick: 3_840,
+                        numerator: 3,
+                        denominator: 4,
+                    },
+                    wavelyne_project::project::TimeSigMark {
+                        tick: 7_680,
+                        numerator: 6,
+                        denominator: 8,
+                    },
+                ]),
+                0,
+            )
+            .expect("a sorted map applies")
+            .expect("and changes the project");
+        let metre = |tick: u64| {
+            let at = hear_at(&project, tick);
+            (at.numerator, at.denominator)
+        };
+        assert_eq!(metre(0), (3, 4), "⛔ before the first mark");
+        assert_eq!(metre(3_840), (3, 4));
+        assert_eq!(metre(7_679), (3, 4));
+        assert_eq!(metre(7_680), (6, 8));
     }
 }

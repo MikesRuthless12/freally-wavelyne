@@ -26,7 +26,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.7.0"
+version = "0.8.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
@@ -118,6 +118,27 @@ freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-maste
 # there, by name. ⛔ A DSP fix goes to MIDI Master and comes back with a tag —
 # never a patch here.
 synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "synth" }
+
+# ⛔⛔ **THE OS DRAG SOURCE — MIDI MASTER'S, CONSUMED, NEVER COPIED** (TASK-367).
+# A track, several tracks or the whole arrangement leave the window as files:
+# OLE `DoDragDrop` on Windows, `NSDraggingSession` on macOS, GTK
+# `text/uri-list` on Linux, with the prepare/status/start/cancel slot, the spool
+# folder and its sweep, and the rule that a dropped `.wav` is never deleted.
+# ⚠ An HTML5 drag inside the webview never reaches the desktop, so this is the
+# only way a file leaves Wavelyne by hand. Taken only by `src-tauri`, which
+# owns the commands; what is dragged is rendered by `wavelyne_app::dragout`.
+# ⚠ A fifth line on the one tag, moving with the four above:
+# `scripts/shared-crates.test.mjs` holds them together.
+#
+# ⚠⚠ **On Windows it brings MIDI Master's webview adapter with it**
+# (`nih_plug_webview`, and through it `nih_plug`, `baseview`, the adapter's
+# vendored `wry` 0.35 and `clap-sys`). The drag reads one function of it —
+# `own_queue_editor_window`, the plugin standalone's window to raise after a
+# drop — which answers null in Wavelyne, so the shell's own focus is used.
+# None of it is called; all of it is built. `deny.toml` names the three git
+# sources it adds. ▶ The way out is upstream: that lookup behind a feature of
+# `freally-drag`, at a later shared tag.
+freally-drag = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "freally-drag" }
 
 # The lessons' Days, the classics and CMUdict compiled into `wavelyne-score`
 # (TASK-315), so it relies on no install layout. MIT.

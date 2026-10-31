@@ -41,6 +41,7 @@ import {
   setDeviceEnabled,
   groupDevices,
   setDeviceParam,
+  setKeyFrom,
   setGroupCollapsed,
   setGroupEnabled,
   setRackCollapsed,
@@ -55,6 +56,7 @@ import { ChainPresetMenu } from './ChainPresetMenu';
 import { DeviceCardView } from './DeviceCard';
 import { DevicePanel } from './DevicePanel';
 import { HardButton, HardToggle } from '../hardware/HardButton';
+import { useOtherTracks } from '../mixer/trackSources';
 
 export function DeviceRack() {
   const { t } = useTranslation();
@@ -91,6 +93,11 @@ export function DeviceRack() {
     [track, panelFor, panel],
   );
   const openEditors = useRack((store) => store.openEditors);
+  // ⛔ TASK-361H — the tracks a side chain can come from: every other track.
+  // ⛔⛔ Their ids and names, never the strips (M2's `/simplify`): the strips
+  // change on every fader frame, and the rack re-drew every card and knob with
+  // them. See `mixer/trackSources.ts`.
+  const keySources = useOtherTracks(track);
   const [dragging, setDragging] = useState<string | null>(null);
   // ⚠ Which group's header is being renamed, or `null`. One at a time: two
   // open fields would be two places a producer could be typing a name.
@@ -462,6 +469,13 @@ export function DeviceRack() {
                   // `setDeviceParam` — rather than two paths that could clamp or
                   // undo differently.
                   onParam={(id, at, value) => void setDeviceParam(track, id, at, value)}
+                  // ⛔ TASK-361H — the track's key, on every card that can hear
+                  // one; the card decides whether to draw it.
+                  sidechain={{
+                    from: view.keyFrom ?? null,
+                    sources: keySources,
+                    onChange: (source) => void setKeyFrom(track, source),
+                  }}
                 />
               </>
             )}

@@ -30,11 +30,17 @@ pub mod clipwindow;
 /// ⛔ The companion export — stems and MIDI any DAW can open, TASK-125.
 pub mod companion;
 pub mod crash;
+/// ⛔ What a track, several or the whole arrangement carry when they are
+/// dragged out of the window, as MIDI or as audio — TASK-367.
+pub mod dragout;
 /// ⛔ What a file dragged onto the arrangement becomes — TASK-049.
 pub mod drop;
 pub mod editor;
 pub mod exporting;
 pub mod external;
+/// ⛔ Freally Handscore's intake: an audio or MIDI file's melody, chords and
+/// bass, brought in as MIDI tracks — TASK-362.
+pub mod intake;
 /// ⛔ Honest master metering and the platform table — TASK-124.
 pub mod loudness;
 /// ⛔ The Lyric Lane's view and edit pair — TASK-118, FR-025.
@@ -53,9 +59,13 @@ pub mod prefs;
 pub mod preview;
 pub mod recipe;
 pub mod relink;
+/// ⛔ Freally Handscore's bridge, behind one Tauri command — TASK-351.
+pub mod score;
 pub mod session;
 /// ⛔ The Discord session card — TASK-121.
 pub mod sessioncard;
+/// ⛔ A whole song dropped onto the arrangement, and each part's sound — TASK-361C/D.
+pub mod smf_import;
 pub mod store;
 pub mod tags;
 pub mod takewire;

@@ -38,8 +38,10 @@ use crate::model::{
 };
 use crate::parts::{carry_mix, lane, notes_of, number, BASSLINE_808};
 
-/// A part's name in a clip's id.
-pub(crate) fn part_word(part: EnginePart) -> &'static str {
+/// A part's name in a clip's id — and wherever a part is named in words
+/// (Wavelyne's hit-readiness grade names each part's track by it).
+#[must_use]
+pub fn part_word(part: EnginePart) -> &'static str {
     match part {
         EnginePart::Chords => "chords",
         EnginePart::Melody => "melody",

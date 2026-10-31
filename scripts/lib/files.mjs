@@ -140,13 +140,19 @@ export function committableFiles(root = ROOT, pathspec = []) {
  * ⛔ Both gates call **this**, not `execFileSync` of their own. The flag set is
  * load-bearing, and two copies of it are two gates that can quietly start
  * answering different questions about the same graph.
+ *
+ * ⚠ `root` and `locked` are for `check-licences.mjs --for`, a bundled plugin's
+ * tree (TASK-361B): `--locked`, so its own `Cargo.lock` is read and never
+ * re-resolved. ⚠ Wavelyne's own call passes neither, and is unchanged.
+ *
+ * @param {{ root?: string, locked?: boolean }} [options]
  */
-export function cargoGraph() {
-  const raw = execFileSync('cargo', ['metadata', '--format-version', '1', '--all-features'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-  });
+export function cargoGraph({ root = ROOT, locked = false } = {}) {
+  const raw = execFileSync(
+    'cargo',
+    ['metadata', '--format-version', '1', '--all-features', ...(locked ? ['--locked'] : [])],
+    { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
+  );
   return JSON.parse(raw);
 }
 
@@ -163,9 +169,14 @@ export function cargoLockNames() {
  * `node_modules/a/node_modules/@scope/b`. The package is the part after the
  * last `node_modules/`, which is the one rule both gates need and neither
  * should be deciding for itself.
+ *
+ * ⚠ `root` is for `check-licences.mjs --for`, a bundled plugin's tree
+ * (TASK-361B), which had grown a copy of this loop of its own.
+ *
+ * @param {string} [root] the tree whose `package-lock.json` is read
  */
-export function npmLockPackages() {
-  const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8'));
+export function npmLockPackages(root = ROOT) {
+  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
   const out = new Map();
   for (const [path, entry] of Object.entries(lock.packages ?? {})) {
     if (path === '' || entry.link === true) continue;

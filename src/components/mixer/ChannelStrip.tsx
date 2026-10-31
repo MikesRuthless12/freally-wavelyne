@@ -29,7 +29,7 @@
  * why `Channel::monitor` defaults to false in the engine as well.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ChannelStrip as Strip } from '../../bindings/ChannelStrip';
@@ -60,6 +60,8 @@ import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
 import { formatPan, PAN_TYPED } from './pan';
 import { STRIP_FX } from './stripFx';
+import { TrackSourcePicker } from './TrackSourcePicker';
+import { useOtherTracks } from './trackSources';
 import { HardToggle } from '../hardware/HardButton';
 
 /** A strip effect's readout: a level in decibels, or an amount in percent. */
@@ -118,22 +120,12 @@ export function ChannelStripView({
   // ⚠ **Not filtered to MIDI tracks.** An audio track can carry a hosted
   // plugin that emits notes, and deciding here which tracks are allowed to be
   // sources would be a second opinion about what a plugin can do.
-  // ⛔⛔ **THE SELECTOR RETURNS `strips`, AND THE FILTER HAPPENS AFTER IT.**
-  // Written the obvious way — `useMixer((state) => state.strips.filter(...))` —
-  // this made every strip in the rack re-render for ever: the selector builds a
-  // NEW array on every call, the store compares by reference, sees a change, and
-  // renders again. React stops it with "Maximum update depth exceeded", which
-  // names the symptom and not the cause.
-  const strips = useMixer((state) => state.strips);
-  // ⛔⛔ **MEMOISED, AND IT IS AN O(N²) FIX RATHER THAN A TIDY-UP.** The filter
-  // was in the render body, so every strip filtered the whole roster on every
-  // render: one meter tick over a 200-track session is 40 000 element visits and
-  // 200 new arrays. ⚠ `strips` is reference-stable between store updates, so
-  // this re-runs only when the roster actually changes. Found by `/simplify`.
-  const sources = useMemo(
-    () => strips.filter((other) => other.trackId !== null && other.trackId !== strip.trackId),
-    [strips, strip.trackId],
-  );
+  // ⛔⛔ **Ids and names through `useShallow`, never the strips** — M2's
+  // `/simplify`, 2026-10-30, the rack card's *Sidechain from* sharing it
+  // (`trackSources.ts`). ▶ A selector that filtered the strips built a NEW array
+  // on every call (TASK-088C's *Maximum update depth exceeded*); one that took
+  // the strips re-rendered every strip on every fader frame anywhere.
+  const sources = useOtherTracks(strip.trackId);
 
   useEffect(() => {
     if (renaming) nameField.current?.select();
@@ -359,27 +351,16 @@ export function ChannelStripView({
           clips, so a producer layering an arpeggio over a written part gets
           both. */}
       {!isMaster && track !== null && sources.length > 0 && (
-        <label className="wavelyne-strip-input">
-          <span className="wavelyne-strip-input-label">{t('mixer.notesFrom')}</span>
-          <select
-            value={strip.notesFrom ?? ''}
-            aria-label={t('mixer.notesFromFor', { channel: strip.name })}
-            data-testid={`strip-notes-from-${strip.id}`}
-            onChange={(event) => {
-              const raw = event.target.value;
-              void setNotesFrom(track, raw === '' ? null : raw);
-            }}
-          >
-            {/* ⚠ Always offered, so a route can be undone. A picker you cannot
-                back out of is a trap. */}
-            <option value="">{t('mixer.notesFromNone')}</option>
-            {sources.map((other) => (
-              <option key={other.id} value={other.trackId ?? ''}>
-                {other.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <TrackSourcePicker
+          className="wavelyne-strip-input"
+          label={t('mixer.notesFrom')}
+          ariaLabel={t('mixer.notesFromFor', { channel: strip.name })}
+          none={t('mixer.notesFromNone')}
+          value={strip.notesFrom}
+          sources={sources}
+          onChange={(source) => void setNotesFrom(track, source)}
+          testId={`strip-notes-from-${strip.id}`}
+        />
       )}
 
       {/* ⚠ **The master has no input.** Everything reaches it through the

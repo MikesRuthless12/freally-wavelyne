@@ -8,6 +8,84 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [0.8.0] — 2026-10-30
+
+**MIDI Master, Flipcopy and Takelight in the box — there are no downloads
+yet.** Wavelyne's installer now brings three Freally plugins with it, as its
+own stock plugins: Freally MIDI Master for writing parts and whole songs,
+Freally Flipcopy for copying audio to MIDI and back, and Freally Takelight for
+vocals.
+
+### Added
+
+- **Three Freally plugins come with Wavelyne**, listed in the browser's
+  Plugins place as stock, with no scan needed. The installer puts them in the
+  system's VST3 and CLAP folders, so every DAW on the computer finds them too,
+  and uninstalling Wavelyne leaves them there. It never replaces a newer copy,
+  or one you installed yourself.
+- **A tutorial**, under Help, walks you through all three in seven steps, each
+  pointing at the real control: adding MIDI Master to a MIDI track, dragging a
+  song from it onto the arrangement, copying with Flipcopy and putting
+  Takelight on a vocal. It speaks all 18 of Wavelyne's languages.
+- **Drop a whole song from MIDI Master's Song Mode** onto empty ground, and it
+  lands as a track per part, with the song's tempo changes and a marker for
+  each section. One undo takes it all back.
+- **Import as parts.** An audio file or a `.mid` (from the browser, a file
+  picker, or an audio clip's own menu) comes in as MIDI tracks: the melody, the
+  chords and the bass, without the drums.
+- **The hit-readiness grade**, under View: a grade from A to F for any
+  arrangement, read from its section markers, with advice on where to drop
+  parts out before a hook. Sections can be named in any of Wavelyne's 18
+  languages.
+- **Drag tracks out of Wavelyne**, by the handle on each track header, into a
+  folder or another DAW: as MIDI (a file per part, or one with Ctrl) or as
+  audio (a stem per track with its plugins, or the mix with Ctrl).
+- **A sidechain into a plugin.** A plugin with a sidechain input, such as
+  Takelight, gets a *Sidechain from* choice on its card, so it can hear
+  another track (the beat, for Takelight's Auto Key).
+
+### Changed
+
+- **The installer is per machine**: one UAC prompt, Wavelyne into Program
+  Files. The per-user `0.7.0` is replaced.
+- **An export carries every plugin you use.** A bounce, a stem and a master
+  now run each hosted plugin offline, so a part a plugin plays is never silent
+  in a file. A plugin that is missing or fails is named in the export's notes.
+- **Every factory preset, not only each instrument's main sound**, can be
+  loaded, so a part from MIDI Master lands on the exact sound it was written
+  with.
+
+### Fixed
+
+- **Wavetable presets play their own vibrato**, as they do in MIDI Master. The
+  Pitch knob at zero had been switching it off.
+- **Convert to MIDI on a clip with a lead-in** puts the notes on the beat; they
+  landed early before.
+- **A plugin that plays notes, such as MIDI Master, makes sound in Wavelyne**,
+  and the parts it plays are recorded on the beat rather than one block late.
+- **A plugin that changes its delay** (Takelight switching its chain) stays in
+  time with the other tracks.
+- **A missing plugin keeps its track in time.** A track whose plugin is missing
+  played early by that plugin's delay.
+- **Edits in the audio editor and the piano roll redraw the timeline at once.**
+- **Esc on a right-click menu closes the menu** and no longer clears what you
+  had selected on the timeline as well.
+- **A MIDI export from a project with a tempo ramp keeps the ramp's timing**,
+  so in another DAW every note lands where Wavelyne plays it. The ramp used
+  to arrive as a single jump, and every note after it was late.
+- **An export to FLAC, OGG or MP3 on a full disk** says it failed, rather than
+  leaving a cut-off file and reporting it written.
+
+### Security
+
+- **The installer never follows a link planted in the system's plugin
+  folders.** Where those folders can be written by any user, a planted link
+  could otherwise have steered the installer, which runs with administrator
+  rights, into writing or deleting files elsewhere.
+- **A MIDI file dropped on the arrangement is refused above 4 MB**, or as soon
+  as it carries more notes, markers or tempo changes than a project holds,
+  before it can fill the computer's memory.
+
 ## [0.7.0] — 2026-10-28
 
 **One engine — there are no downloads yet.** The same DAW, now built on the

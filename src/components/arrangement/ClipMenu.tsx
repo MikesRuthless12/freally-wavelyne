@@ -11,6 +11,12 @@
  * greyed out would put a permanently dead control in front of every producer who
  * ever right-clicks a clip.
  *
+ * ⛔ **And an audio clip offers *Import as parts* beside it** — TASK-362,
+ * Freally Handscore's intake folded into the drop: the file behind the clip
+ * comes in as its melody, chords and bass, MIDI tracks from the clip's start,
+ * through the explorer's own job and bar (`state/intake.ts`). ⚠ Not on a
+ * pattern, which is notes already, nor on a blank clip, which has no file.
+ *
  * ## ⛔⛔ AND IT WAS A ONE-ITEM MENU OVER A BACKEND THAT COULD DO SEVEN THINGS
  *
  * ▶ Wiring review, 2026-09-17. `ArrangementEdit` has carried `SetClipMuted`,
@@ -31,17 +37,19 @@
  *
  * ⚠ **It closes on Escape, on a click elsewhere, and on choosing** — a popup
  * that can only be dismissed by choosing something is a trap, and this one sits
- * over the surface a producer is trying to work on.
+ * over the surface a producer is trying to work on. The shell that does it —
+ * focus, Escape, the press outside, the swallowed right-click, the physical
+ * position — is `menus/ContextMenu.tsx`, which the explorer's file menu shares.
  */
-
-import { useEffect, useRef } from 'react';
 
 import { useTranslation } from 'react-i18next';
 import { edit } from '../../state/arrangement';
 import { clipToAudio, clipToMidi } from '../../state/convert';
+import { importClip } from '../../state/intake';
+import { ContextMenu, type MenuPoint } from '../menus/ContextMenu';
 
 /** Which clip was clicked, and where the pointer was. */
-export interface ClipMenuTarget {
+export interface ClipMenuTarget extends MenuPoint {
   /** The clip's id. */
   readonly clip: string;
   /**
@@ -74,9 +82,6 @@ export interface ClipMenuTarget {
    * that always did nothing is the decorative control § F-34 forbids.
    */
   readonly placements: number;
-  /** Where to draw it, in client pixels. */
-  readonly x: number;
-  readonly y: number;
 }
 
 interface Props {
@@ -88,35 +93,6 @@ interface Props {
 
 export function ClipMenu({ target, onClose }: Props) {
   const { t } = useTranslation();
-  const box = useRef<HTMLDivElement>(null);
-
-  // ⛔ **Focus moves into the menu**, so a keyboard reaches it at all. Without
-  // this the producer can see the menu and cannot use it, which is worse than
-  // not having one.
-  useEffect(() => {
-    if (target === null) return;
-    box.current?.querySelector('button')?.focus();
-  }, [target]);
-
-  useEffect(() => {
-    if (target === null) return undefined;
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose();
-    };
-    // ⚠ **`pointerdown`, not `click`.** A click outside lands after the button
-    // it hit has already acted, so the menu would still be open over whatever
-    // the producer did next.
-    const onOutside = (event: PointerEvent): void => {
-      if (box.current?.contains(event.target as Node) === true) return;
-      onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('pointerdown', onOutside);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('pointerdown', onOutside);
-    };
-  }, [target, onClose]);
 
   if (target === null) return null;
 
@@ -140,38 +116,35 @@ export function ClipMenu({ target, onClose }: Props) {
     onClose();
   };
 
+  // ⚠ **Positioned in the layer's own pixels**: the layer is fixed to the
+  // viewport, so the client coordinates the pointer event carried are the right
+  // ones with no scroll arithmetic to get wrong. ⚠ Not portalled: the menu is
+  // drawn beside the canvas's element, whose own `preventDefault` no longer
+  // covers it — the shell swallows its right-click.
   return (
-    <div
-      ref={box}
-      className="wavelyne-clip-menu"
-      role="menu"
-      aria-label={t('convert.menu')}
-      data-testid="clip-menu"
-      // ⚠ **Positioned in the layer's own pixels.** The layer is fixed to the
-      // viewport, so the client coordinates the pointer event carried are the
-      // right ones with no scroll arithmetic to get wrong.
-      //
-      // ⛔⛔ **`left`/`top`, NOT `insetInlineStart`/`insetBlockStart`.** The
-      // logical properties flip with the writing direction, and Wavelyne sets
-      // `dir="rtl"` for Arabic — so `insetInlineStart: 640px` resolved to
-      // `right: 640px` and drew the menu on the far side of the window from the
-      // pointer, off-screen entirely for a click on the right half. ⚠ A client
-      // coordinate is **physical**, and a physical number belongs in a physical
-      // property. ▶ Found by `/code-review`.
-      style={{ left: `${target.x}px`, top: `${target.y}px` }}
-      // ⛔⛔ **A RIGHT-CLICK ON THE MENU IS SWALLOWED HERE** — `/code-review`,
-      // 2026-10-28. ▶ The menu is drawn beside the canvas's element now, not in
-      // it, so the canvas's own `preventDefault` no longer covers it, and a
-      // right-click on an entry opened WebView2's menu — *Reload*, *Inspect* —
-      // over the session. `convertwiring.test.tsx` holds it.
-      onContextMenu={(event) => {
-        event.preventDefault();
-      }}
-    >
+    <ContextMenu target={target} label={t('convert.menu')} testId="clip-menu" onClose={onClose}>
       {/* ⚠ Absent for a blank clip, which holds nothing to convert. */}
       {target.kind !== null && (
         <button type="button" role="menuitem" data-testid="clip-menu-convert" onClick={convert}>
           {target.kind === 'audio' ? t('convert.toMidi') : t('convert.toAudio')}
+        </button>
+      )}
+
+      {/* ⛔⛔ **IMPORT AS PARTS — THE FILE BEHIND AN AUDIO CLIP** (TASK-362).
+          ⚠ The clip's id crosses, never a path: Rust reads the file from the
+          project and lands the parts at the clip's start. The entry is named as
+          the explorer's is, one feature under one name. */}
+      {target.kind === 'audio' && (
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="clip-menu-parts"
+          onClick={() => {
+            void importClip(target.clip);
+            onClose();
+          }}
+        >
+          {t('intake.action')}
         </button>
       )}
 
@@ -224,6 +197,6 @@ export function ClipMenu({ target, onClose }: Props) {
       >
         {t('convert.clearComp')}
       </button>
-    </div>
+    </ContextMenu>
   );
 }

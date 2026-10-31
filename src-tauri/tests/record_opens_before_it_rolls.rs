@@ -44,6 +44,9 @@
 #[cfg(all(unix, not(target_os = "macos")))]
 use webkit2gtk as _;
 
+// ⚠ Linked on every platform (TASK-367).
+use freally_drag as _;
+
 use std::fs;
 use std::path::Path;
 

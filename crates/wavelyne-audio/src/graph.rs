@@ -466,6 +466,9 @@ pub struct GraphBuilder {
     /// ⛔ **What each delay line delays**, as a number a rebuild reproduces —
     /// R1 (review item 4). See [`GraphBuilder::line_key`].
     delay_keys: Vec<u64>,
+    /// ⛔ **Which delay lines are stand-ins rather than compensation** —
+    /// TASK-368B. See [`GraphBuilder::add_standin`].
+    standins: Vec<bool>,
     /// ⛔ **The stock devices this plan will run**, indexed by
     /// `NodeKind::Device::slot`. Built here, off the audio thread.
     rack: crate::rack::DeviceRack,
@@ -478,6 +481,16 @@ pub struct GraphBuilder {
     /// channel. A bus is `MAX_BLOCK_NOTES` notes, the mixer is deliberately
     /// unbounded (FR-013), and in nearly every session the answer here is zero.
     note_buses: usize,
+    /// ⛔⛔ **HOW LATE EACH BUS'S NOTES ARE, BY THE PLAN** — TASK-361, indexed
+    /// by bus.
+    ///
+    /// ▶ What the source's note chain holds its part back by — a hosted
+    /// generator answers a block behind, and its latency says so. ⚠ A track
+    /// that plays those notes is that late too, and
+    /// [`Self::add_instrument_routed`] says so for it, so the compensation
+    /// lines it up with every other track instead of leaving it one block
+    /// behind them.
+    bus_latency: Vec<u32>,
     /// ⛔⛔ **WHAT THIS PLAN MAY TAKE OVER FROM THE ONE PLAYING** — ST1. Empty
     /// for every builder but the seam's, so a bounce or a test builds fresh.
     carry: crate::rack::Carry,
@@ -544,6 +557,14 @@ impl Span {
         {
             self.from.saturating_add(into as u64)
         }
+    }
+
+    /// ⛔ **How many subticks `frames` frames cover at this block's rate** —
+    /// TASK-361, what a late note is owed. ⚠ `subtick_of`'s own arithmetic
+    /// from zero, so taking it back off lands exactly where `subtick_of` would
+    /// have put the note had it come in the block it was made for.
+    fn subticks_in(self, frames: u32) -> u64 {
+        Self { from: 0, ..self }.subtick_of(frames)
     }
 }
 
@@ -666,10 +687,55 @@ impl GraphBuilder {
     /// different number — and rebuilding the graph mid-session is the thing
     /// this architecture is arranged to make rare.
     pub fn add_delay(&mut self, input: NodeId, frames: u32) -> NodeId {
+        self.add_line(input, frames, false)
+    }
+
+    /// ⚠ **`input` held back by `frames`, or `input` itself at zero** — what
+    /// every levelling point in `Mixer::to_graph` wants. ⚠ Not
+    /// [`Self::add_delay`]'s rule, on purpose: `to_graph` rebuilds the whole
+    /// plan on every change anyway, so a zero line per input would be paid for
+    /// nothing.
+    pub fn delayed(&mut self, input: NodeId, frames: u32) -> NodeId {
+        if frames == 0 {
+            input
+        } else {
+            self.add_delay(input, frames)
+        }
+    }
+
+    /// ⛔⛔ **A DELAY THAT STANDS IN FOR SOMETHING THE PLAN DOES NOT RUN** —
+    /// TASK-368B.
+    ///
+    /// ▶ **A missing plugin's recorded latency was counted and never played.**
+    /// `Mixer::to_graph` added a placeholder's figure to its channel's lateness
+    /// and levelled every other track to it, and the placeholder's own track
+    /// went through untouched — early by exactly the figure, live and in every
+    /// export (TASK-368 measured it at 480 frames). A switched-off device's
+    /// latency, counted on purpose so a bypass does not move its track, was the
+    /// same defect by another door.
+    ///
+    /// ⛔ **This line is the plugin's delay, played where the plugin is.** It is
+    /// a `Delay` node like any compensation line — allocated at build, carried
+    /// across a rebuild by its key (R1) — and it is told apart from one, so
+    /// [`RenderPlan::total_delay_frames`] still means the levelling: the same
+    /// with the plugin and without it, which is the whole point of having one.
+    ///
+    /// ⚠ **Nothing to stand in for at zero**: `input` comes back as it is.
+    pub fn add_standin(&mut self, input: NodeId, frames: u32) -> NodeId {
+        if frames == 0 {
+            return input;
+        }
+        self.add_line(input, frames, true)
+    }
+
+    /// The one place a delay line is made — see [`Self::add_delay`] and
+    /// [`Self::add_standin`].
+    fn add_line(&mut self, input: NodeId, frames: u32, standin: bool) -> NodeId {
         let line = u32::try_from(self.delays.len()).unwrap_or(u32::MAX);
         self.delays.push(frames);
         let key = self.line_key(input, frames);
         self.delay_keys.push(key);
+        self.standins.push(standin);
         self.add(NodeKind::Delay { line }, &[input])
     }
 
@@ -726,8 +792,9 @@ impl GraphBuilder {
     /// ⚠ Called once, before the channels are walked, because a bus index has to
     /// be known when the *reader* is built and the reader may come first in the
     /// source order even though it comes second in the render order.
-    pub const fn reserve_note_buses(&mut self, count: usize) {
+    pub fn reserve_note_buses(&mut self, count: usize) {
         self.note_buses = count;
+        self.bus_latency = vec![0; count];
     }
 
     /// ⛔⛔ **THE ONE DOOR TO A STOCK DEVICE IN THE GRAPH.**
@@ -787,18 +854,27 @@ impl GraphBuilder {
     /// the number it has to compensate for. That is the rule
     /// `tests/one_door_to_a_stock_device.rs` states, and it is the fix that
     /// generalises past the defect it was written for.
+    ///
+    /// ⛔⛔ **`key` is another track on its sidechain** — TASK-361H: the node's
+    /// SECOND input, which the `Device` arm of [`RenderPlan::process`] hands the
+    /// device beside its block. ⛔ Both inputs must already be level:
+    /// `Mixer::to_graph` delays whichever arrives first, so the key and the
+    /// signal are the same moment.
     pub fn add_foreign_device(
         &mut self,
         input: NodeId,
+        key: Option<NodeId>,
         device: Box<dyn crate::rack::ForeignDevice>,
         channel: u32,
     ) -> (NodeId, u32) {
         let latency = device.latency_samples();
         let slot = self.rack.push_foreign(device);
-        (
-            self.add(NodeKind::Device { slot, channel }, &[input]),
-            latency,
-        )
+        let kind = NodeKind::Device { slot, channel };
+        let node = match key {
+            Some(key) => self.add(kind, &[input, key]),
+            None => self.add(kind, &[input]),
+        };
+        (node, latency)
     }
 
     /// ⛔ **Either kind, into the rack, with the latency it declared.**
@@ -1002,7 +1078,9 @@ impl GraphBuilder {
     ///
     /// ⛔⛔ **And its note routing** — TASK-088C. `emits_to` publishes this
     /// track's plugin output on a bus; `notes_from` plays another track's. ▶ See
-    /// [`NodeKind::Instrument::emits_to`].
+    /// [`NodeKind::Instrument::emits_to`]. ⚠ `plays_own_notes` is whether the
+    /// track puts notes of its own on that bus — see
+    /// [`crate::mixer::Channel::plays_own_notes`].
     #[allow(clippy::too_many_arguments)]
     pub fn add_instrument_routed(
         &mut self,
@@ -1015,6 +1093,7 @@ impl GraphBuilder {
         emits_to: Option<u32>,
         notes_from: Option<u32>,
         capture: bool,
+        plays_own_notes: bool,
     ) -> (NodeId, u32) {
         #[allow(clippy::cast_possible_truncation)]
         let start = self.note_chain.len() as u32;
@@ -1031,6 +1110,12 @@ impl GraphBuilder {
         #[allow(clippy::cast_possible_truncation)]
         let length = self.note_chain.len() as u32 - start;
 
+        // ⛔ B-1: how late the notes the instrument makes arrive, if it can
+        // make any — asked before the rack takes it.
+        let emitted = match &instrument {
+            Some(Built::Foreign(device)) => device.emitted_notes_late_by(),
+            _ => None,
+        };
         // ⛔ Through the same door — see `rack_device`. ⚠ A hosted INSTRUMENT
         // arrives here too: a VSTi is the commonest hosted plugin there is, and
         // before this it was the one thing a producer could load and never hear.
@@ -1041,7 +1126,54 @@ impl GraphBuilder {
             None => (None, 0),
         };
         // ⛔ CRD3: the node's output is late by the chain AND the instrument.
-        let latency = latency.saturating_add(chain_latency);
+        let mut latency = latency.saturating_add(chain_latency);
+        // ⛔⛔ **AND BY HOW LATE THE NOTES IT PLAYS FROM ANOTHER TRACK ARE** —
+        // TASK-361. ▶ A hosted generator on that track answers a block behind,
+        // its own track's figure says so (`chain_latency` there), and a track
+        // playing the same notes heard them just as late while claiming to be
+        // on time — so the compensation lined every other track up with the
+        // generator's own sound and left this one a block behind them all.
+        // ⚠ `build_order` puts the source first, so its figure is written.
+        let routed = notes_from
+            .and_then(|bus| self.bus_latency.get(bus as usize).copied())
+            .unwrap_or(0);
+        latency = latency.saturating_add(routed);
+        // ⚠ What this track publishes left its note chain that late — and a
+        // routed part passed through it is later still by its own source's.
+        //
+        // ⛔⛔ **AND WHERE THE INSTRUMENT IS THE BUS'S ONLY SOURCE, AS LATE AS
+        // ITS NOTES** — B-1 of the M2 closeout review, and its review. ▶ A
+        // note-emitting plugin loaded as the instrument answers a block behind,
+        // and this said its notes were only as late as the chain's: the track
+        // playing them claimed to be on time, and the compensation held it back
+        // ANOTHER block to meet this track — the take already put them back
+        // (`BusLate::emitted`), the playback did not.
+        //
+        // ⛔ **The notes' lateness, never the plugin's audio delay** —
+        // [`crate::rack::ForeignDevice::emitted_notes_late_by`]: the block a
+        // live voice runs behind, nothing for an export's instance; a
+        // lookahead delays the sound and not what the plugin emits.
+        //
+        // ⛔⛔ **And only where nothing else is on the bus**: no notes of the
+        // track's own (`plays_own_notes` — its clips, a keyboard), no note
+        // chain, nothing routed in. ▶ The bus also carries those, on time, and
+        // one figure covers both halves (see `BusLate`): declared late, a track
+        // doubling a VSTi track's part played a block EARLY against it — and
+        // Kontakt, Superior Drummer and every JUCE synth with
+        // `ProducesMidiOutput` declare a note output and make no notes at all.
+        // ⚠ The trade-off, kept on purpose: a track that plays its own notes
+        // into an instrument that also makes some publishes the made ones a
+        // block late. Holding the passed notes back to match would mean notes
+        // in flight across plan rebuilds — fifty a second while automation
+        // plays — and a note-off lost in one is a stuck note.
+        if let Some(late) = emits_to.and_then(|bus| self.bus_latency.get_mut(bus as usize)) {
+            let passed = chain_latency.saturating_add(routed);
+            let alone = !plays_own_notes && length == 0 && notes_from.is_none();
+            *late = match emitted {
+                Some(lag) if alone => lag,
+                _ => passed,
+            };
+        }
         (
             self.add(
                 NodeKind::Instrument {
@@ -1208,6 +1340,10 @@ impl GraphBuilder {
                 NodeKind::Device { .. } | NodeKind::Instrument { .. }
             )
         });
+        // ⚠ A device node with a second input is a keyed one — TASK-361H.
+        let keyed = steps.iter().any(|step: &Step| {
+            matches!(step.kind, NodeKind::Device { .. }) && step.inputs.len() > 1
+        });
 
         Ok(RenderPlan {
             steps: steps.into_boxed_slice(),
@@ -1247,6 +1383,14 @@ impl GraphBuilder {
                 self.note_buses * MAX_BLOCK_NOTES
             ],
             note_bus_len: vec![0; self.note_buses],
+            note_bus_late: vec![BusLate::default(); self.note_buses],
+            // ⚠ One block, and only when a device has a key to read — see
+            // `RenderPlan::key_scratch`.
+            key_scratch: if keyed {
+                vec![0.0; frames * CHANNELS].into_boxed_slice()
+            } else {
+                Box::default()
+            },
             // ⚠ Attached by `publish_plan`, which is the one door every plan
             // goes through — see `set_capture`.
             capture: None,
@@ -1331,6 +1475,7 @@ impl GraphBuilder {
                 .collect::<Vec<_>>()
                 .into_boxed_slice(),
             delay_keys: self.delay_keys.clone().into_boxed_slice(),
+            standins: self.standins.clone().into_boxed_slice(),
             // ⛔ **The one allocation, here, on the thread that is allowed to
             // make it.** One flat block rather than a `Vec<Vec<f32>>`: a vector
             // of vectors is `buffer_count` separate allocations, `buffer_count`
@@ -1410,6 +1555,54 @@ pub struct Step {
     pub output: BufferId,
     /// Which meter slot its output feeds, if any.
     pub meter: Option<u32>,
+}
+
+/// ⛔⛔ **HOW LATE THE NOTES ON ONE BUS ARE, THIS BLOCK** — TASK-361.
+///
+/// ▶ **A hosted plugin answers one block behind**, so what it emits belongs to
+/// the block BEFORE the one it arrives in. Played, that is a block of latency
+/// the compensation already counts; **recorded**, it put every note of a part
+/// a block late in the clip — Freally MIDI Master's part recorded on an armed
+/// track came back about 21 ticks behind the beat it was written on.
+///
+/// ⚠ **Two figures, because a bus holds two kinds of note**: what left the
+/// source's note chain (`[0, split)`) and what its instrument emitted after
+/// them. Each is as late as the devices that made it said they were —
+/// [`crate::rack::ForeignDevice::notes_late_by`], asked after each block.
+#[derive(Clone, Copy, Debug, Default)]
+struct BusLate {
+    /// How many of the bus's notes left the note chain; the rest the
+    /// instrument emitted.
+    split: usize,
+    /// How late the note chain's are, in frames.
+    chain: u32,
+    /// How late the instrument's are, in frames.
+    emitted: u32,
+}
+
+impl BusLate {
+    /// ⚠ How late the bus's `index`th note is.
+    fn of(self, index: usize) -> u32 {
+        if index < self.split {
+            self.chain
+        } else {
+            self.emitted
+        }
+    }
+}
+
+/// ⚠ **One buffer of the plan's `f32` scratch, widened into a device's planar
+/// `f64`** — `frames` per lane, the shape `wavelyne_dsp::device::Block::split`
+/// takes. The signal and a sidechain key (TASK-361H) both cross this way. The
+/// audio thread: slices, no allocation.
+fn widen(scratch: &[f32], base: usize, lane_stride: usize, frames: usize, out: &mut [f64]) {
+    for lane in 0..CHANNELS {
+        let from = &scratch[base + lane * lane_stride..][..frames];
+        let to = &mut out[lane * frames..][..frames];
+        for (to, &from) in to.iter_mut().zip(from) {
+            *to = f64::from(from);
+        }
+    }
 }
 
 /// ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, THIS SPAN** — the four per-span
@@ -1506,6 +1699,10 @@ pub struct RenderPlan {
     /// ⛔ **What each delay NODE delays**, one key per node — R1 (review item
     /// 4). See `GraphBuilder::line_key` and [`RenderPlan::take_over`].
     delay_keys: Box<[u64]>,
+    /// ⛔ **Which delay NODES are stand-ins**, one per node — TASK-368B. See
+    /// [`GraphBuilder::add_standin`]. ⚠ Read by the two gates' accessors and
+    /// nothing on the audio thread: a stand-in delays exactly as a line does.
+    standins: Box<[bool]>,
     /// One block of scratch the delay nodes read through — see the
     /// `NodeKind::Delay` arm of [`RenderPlan::process`].
     ///
@@ -1582,6 +1779,14 @@ pub struct RenderPlan {
     /// [`Self::process`], so a route that stopped feeding goes quiet rather than
     /// repeating its last block for ever.
     note_bus_len: Vec<usize>,
+    /// ⛔⛔ **HOW LATE THIS BLOCK'S NOTES ON EACH BUS ARE** — TASK-361, one per
+    /// bus, written by the source beside its notes. See [`BusLate`].
+    note_bus_late: Vec<BusLate>,
+    /// ⛔ **One block of a sidechain, widened for a keyed device** — TASK-361H.
+    ///
+    /// ⚠ Allocated at build, and only for a plan that has a keyed device: the
+    /// audio thread allocates nothing, and nearly every plan keys nothing.
+    key_scratch: Box<[f64]>,
     /// ⛔⛔ **WHERE AN ARMED TRACK'S NOTES GO ON THEIR WAY TO A CLIP** —
     /// TASK-089.
     ///
@@ -1908,11 +2113,17 @@ impl RenderPlan {
     /// ⚠ The sum of every `Delay` line rather than the count: a missing plugin
     /// and a present one must produce the same *amount* of compensation, and a
     /// count would be equal while the alignment silently changed.
+    ///
+    /// ⛔ **Compensation only — never a stand-in** (TASK-368B). A missing
+    /// plugin's own delay, played by [`GraphBuilder::add_standin`], is the
+    /// plugin's and not the levelling's: it is what the plugin would have done
+    /// to its track, and it is why the levelling CAN be the same either way.
+    /// See [`Self::standin_delay_frames`].
     #[must_use]
     pub fn total_delay_frames(&self) -> u64 {
-        self.delays
-            .iter()
-            .map(|line| line.delay_frames() as u64)
+        self.lines()
+            .filter(|&(_, standin)| !standin)
+            .map(|(frames, _)| u64::from(frames) * CHANNELS as u64)
             .sum()
     }
 
@@ -1920,12 +2131,33 @@ impl RenderPlan {
     /// node's lanes all delay by the same amount). ⚠ For a gate that has to
     /// know the amounts, not their sum — a line compensating twice what a
     /// device declared adds up to the same total as two lines compensating it
-    /// once.
+    /// once. ⚠ Stand-ins are not compensation and are not listed.
     pub fn delay_lines(&self) -> impl Iterator<Item = u32> + '_ {
+        self.lines()
+            .filter(|&(_, standin)| !standin)
+            .map(|(frames, _)| frames)
+    }
+
+    /// ⛔⛔ **HOW LONG EACH STAND-IN DELAYS** — TASK-368B: one per latency the
+    /// plan COUNTS for something it does not run (a missing plugin, a
+    /// switched-off device), in the order they were placed.
+    ///
+    /// ⚠ For a gate that has to see the delay a missing plugin's track really
+    /// gets — the number the defect hid, because the compensation around it
+    /// was all there. See [`GraphBuilder::add_standin`].
+    pub fn standin_delay_frames(&self) -> impl Iterator<Item = u32> + '_ {
+        self.lines()
+            .filter(|&(_, standin)| standin)
+            .map(|(frames, _)| frames)
+    }
+
+    /// Every `Delay` node's length, and whether it is a stand-in.
+    fn lines(&self) -> impl Iterator<Item = (u32, bool)> + '_ {
         self.delays
             .iter()
             .step_by(CHANNELS)
             .map(crate::pdc::DelayLine::delay_frames)
+            .zip(self.standins.iter().copied())
     }
 
     /// ⛔ **How many times a note chain has run out of room**, ever.
@@ -2013,6 +2245,15 @@ impl RenderPlan {
         self.tempo_bpm
     }
 
+    /// ⚠ **And the meter the devices were last told**, numerator over
+    /// denominator — TASK-361, for the same reason: a hosted plugin is handed
+    /// it every block, and a value with no way to read it back is a value no
+    /// gate can check.
+    #[must_use]
+    pub const fn time_sig(&self) -> (u16, u16) {
+        self.time_sig
+    }
+
     /// ⚠ **And the playhead in seconds**, for the same reason — it has to
     /// describe the same moment as `playhead_ticks`, and a gate has to be able to
     /// ask both.
@@ -2027,6 +2268,28 @@ impl RenderPlan {
     /// the plan has no tempo map, and a second one would be a second answer.
     pub fn set_seconds(&mut self, seconds: f64) {
         self.seconds = seconds;
+    }
+
+    /// ⛔⛔ **WHERE ONE SPAN IS, TOLD AT ONCE** — the span in subticks, and the
+    /// tempo, the meter and the seconds at its start, all from ONE tick.
+    ///
+    /// ▶ The live engine and the offline bounce each wrote these four out, and
+    /// they drifted: the engine set the meter per span (TASK-361, a loop wrap
+    /// from a 7/8 bar back to a 4/4 one) while the bounce still set it once per
+    /// block. ⛔ **Ticks, not subticks**: `bpm_at`, `seconds_at` and `at` all
+    /// take ticks, and `bpm_at` handed `from` raw once told every device the
+    /// end of the tempo map from the downbeat. ⚠ The audio thread: binary
+    /// searches and stores, nothing else.
+    pub fn place(&mut self, transport: &crate::transport::Transport, from: u64, to: u64) {
+        self.set_span(from, to);
+        let tick = from / crate::transport::SUBTICKS_PER_TICK;
+        self.set_tempo(transport.tempo().bpm_at(tick));
+        let signature = transport.signatures().at(tick);
+        self.set_time_sig(
+            u16::from(signature.numerator),
+            u16::from(signature.denominator),
+        );
+        self.set_seconds(transport.tempo().seconds_at(tick));
     }
 
     /// ⛔ **Where this block sits on the timeline, in SUBTICKS** — TASK-058.
@@ -2462,9 +2725,14 @@ impl RenderPlan {
                     // written part is the ordinary case, and a routing choice
                     // that silently muted a part would be a bug report nobody
                     // could describe.
+                    // ⛔ TASK-361: where the routed notes start in the merge,
+                    // and how late each is — see `BusLate`.
+                    let from_bus = merged;
+                    let mut bus_late = BusLate::default();
                     if let Some(bus) = notes_from {
                         let bus = bus as usize;
                         let filled = self.note_bus_len.get(bus).copied().unwrap_or(0);
+                        bus_late = self.note_bus_late.get(bus).copied().unwrap_or_default();
                         let base = bus * MAX_BLOCK_NOTES;
                         for index in 0..filled {
                             if merged >= self.timed_scratch.len() {
@@ -2526,11 +2794,25 @@ impl RenderPlan {
                                     // happened.
                                     _ => continue,
                                 };
+                                // ⛔⛔ TASK-361: **a routed note is put back on
+                                // the block it was MADE for.** A hosted plugin
+                                // answers a block behind, so its frame counts
+                                // from that earlier block's start — and a take
+                                // that read it against this one recorded the
+                                // whole part a block late. ⚠ Zero for every
+                                // note that is not the bus's.
+                                let late = if index >= from_bus {
+                                    bus_late.of(index - from_bus)
+                                } else {
+                                    0
+                                };
                                 keep.push(crate::capture::CapturedNote {
                                     // ⚠ The inverse of the conversion the
                                     // arrangement's notes made on the way in —
                                     // one identity, one place. See `Span`.
-                                    at_subtick: span.subtick_of(note.frame),
+                                    at_subtick: span
+                                        .subtick_of(note.frame)
+                                        .saturating_sub(span.subticks_in(late)),
                                     message,
                                 });
                             }
@@ -2557,6 +2839,11 @@ impl RenderPlan {
                     // owning a buffer and without an allocation on this thread.
                     let mut note_count = taken.min(self.timed_scratch.len());
                     let (start, length) = (note_chain.0 as usize, note_chain.1 as usize);
+                    // ⛔ TASK-361: how late what leaves the chain is — each
+                    // hosted device in it answers a block behind the one
+                    // before, so their figures add, exactly as the chain's
+                    // latencies do in `add_instrument_routed`.
+                    let mut chain_late = 0_u32;
                     if length > 0 {
                         // ⛔ Two disjoint halves of one allocation — see
                         // `RenderPlan::note_pair`.
@@ -2568,13 +2855,30 @@ impl RenderPlan {
                             let Some(which) = self.note_chain.get(start + step).copied() else {
                                 continue;
                             };
+                            // ⛔ B-2: each device is handed its notes inside
+                            // its block — a stock one plays a block's notes
+                            // inside it and drops the rest. ⚠ The take has
+                            // already read its copy, so a routed note keeps
+                            // the frame it was made at there.
+                            for note in &mut carried[..note_count] {
+                                *note = crate::rack::inside(*note, frames);
+                            }
                             let mut stream = wavelyne_dsp::device::NoteStream::new(
                                 &carried[..note_count],
                                 writing,
                                 frames,
                                 context,
                             );
-                            self.rack.process_note_chain(which as usize, &mut stream);
+                            // ⚠ `device_scratch` is free until the instrument
+                            // below runs — the silence a hosted note device is
+                            // run on, for the block's own length.
+                            self.rack.process_note_chain(
+                                which as usize,
+                                &mut stream,
+                                &mut self.device_scratch,
+                            );
+                            chain_late =
+                                chain_late.saturating_add(self.rack.notes_late_by(which as usize));
                             note_count = stream.len();
                             if stream.overflowed() {
                                 // ⛔ Counted, never hidden. See
@@ -2619,6 +2923,18 @@ impl RenderPlan {
                             self.note_bus[base..base + room]
                                 .copy_from_slice(&self.timed_scratch[..room]);
                             self.note_bus_len[bus] = room;
+                            // ⛔ TASK-361: and how late they are — see
+                            // `BusLate`. ⚠ One figure for all of them: a part
+                            // routed in from a third track and passed straight
+                            // through is counted as this chain's, the one case
+                            // a figure per bus cannot tell apart.
+                            if let Some(late) = self.note_bus_late.get_mut(bus) {
+                                *late = BusLate {
+                                    split: room,
+                                    chain: chain_late,
+                                    emitted: 0,
+                                };
+                            }
                         }
                     }
 
@@ -2641,10 +2957,13 @@ impl RenderPlan {
                         //
                         // ⚠ `self.emitted` is reserved at build; the audio
                         // thread does not allocate.
+                        // ⛔ B-2: the instrument's own copy, moved inside
+                        // the block by the rack — the bus above already has
+                        // what left the chain, at the frames it was made at.
                         self.rack.process_notes_out(
                             device as usize,
                             &mut self.device_scratch[..wanted],
-                            &self.timed_scratch[..note_count],
+                            &mut self.timed_scratch[..note_count],
                             &mut self.emitted,
                             context,
                         );
@@ -2667,6 +2986,12 @@ impl RenderPlan {
                                     at += 1;
                                 }
                                 self.note_bus_len[bus] = at;
+                                // ⛔ TASK-361: what the instrument emitted is as
+                                // late as the instrument said.
+                                let emitted = self.rack.notes_late_by(device as usize);
+                                if let Some(late) = self.note_bus_late.get_mut(bus) {
+                                    late.emitted = emitted;
+                                }
                             }
                         }
                         for lane in 0..CHANNELS {
@@ -2744,20 +3069,43 @@ impl RenderPlan {
                         .map(|buffer| buffer.0 as usize * stride);
                     match in_base {
                         Some(in_base) => {
-                            // ⚠ Planar, `frames` per lane — the shape
-                            // `wavelyne_dsp::device::Block::split` takes.
-                            for lane in 0..CHANNELS {
-                                for frame in 0..frames {
-                                    self.device_scratch[lane * frames + frame] = f64::from(
-                                        self.scratch[in_base + lane * lane_stride + frame],
+                            widen(
+                                &self.scratch,
+                                in_base,
+                                lane_stride,
+                                frames,
+                                &mut self.device_scratch,
+                            );
+                            // ⛔⛔ TASK-361H: **a second input is the side
+                            // chain**, widened beside the signal into its own
+                            // scratch — `Mixer::to_graph` levelled the two, so
+                            // the key is the same moment as the block.
+                            let key_base = self.steps[index]
+                                .inputs
+                                .get(1)
+                                .map(|buffer| buffer.0 as usize * stride);
+                            match key_base {
+                                Some(key_base) if self.key_scratch.len() >= frames * CHANNELS => {
+                                    widen(
+                                        &self.scratch,
+                                        key_base,
+                                        lane_stride,
+                                        frames,
+                                        &mut self.key_scratch,
+                                    );
+                                    self.rack.process_keyed(
+                                        slot as usize,
+                                        &mut self.device_scratch[..frames * CHANNELS],
+                                        &self.key_scratch[..frames * CHANNELS],
+                                        context,
                                     );
                                 }
+                                _ => self.rack.process(
+                                    slot as usize,
+                                    &mut self.device_scratch[..frames * CHANNELS],
+                                    context,
+                                ),
                             }
-                            self.rack.process(
-                                slot as usize,
-                                &mut self.device_scratch[..frames * CHANNELS],
-                                context,
-                            );
                             for lane in 0..CHANNELS {
                                 for frame in 0..frames {
                                     #[allow(clippy::cast_possible_truncation)]
@@ -3105,6 +3453,37 @@ mod tests {
         assert!(matches!(order[0], NodeKind::Capture { .. }));
         assert!(matches!(order[1], NodeKind::Gain { .. }));
         assert!(matches!(order[2], NodeKind::Emit { .. }));
+    }
+
+    /// ⛔⛔ **A SPAN IS TOLD ITS METER AND ITS SECONDS FROM ITS OWN TICK** —
+    /// `RenderPlan::place`, the one door the engine and the bounce share.
+    /// ⚠ A span at bar 2 is in the 7/8 that starts there, and two seconds in at
+    /// 120 bpm — a subtick handed where a tick belongs is 65 536 times further.
+    #[test]
+    fn a_placed_span_is_told_its_meter_and_seconds_from_its_own_tick() {
+        use crate::transport::{TimeSignature, TimeSignatureMap, Transport, SUBTICKS_PER_TICK};
+        let mut transport = Transport::new(48_000);
+        let bar_two = u64::from(crate::transport::PPQ) * 4;
+        let mut signatures = TimeSignatureMap::new(TimeSignature::new(4, 4));
+        signatures.set(bar_two, TimeSignature::new(7, 8));
+        transport.set_signatures(signatures);
+        let mut plan = passthrough(1.0).build(128).expect("builds");
+
+        plan.place(&transport, 0, bar_two * SUBTICKS_PER_TICK);
+        assert_eq!(plan.time_sig(), (4, 4), "bar 1 is in 4/4");
+        let at = bar_two * SUBTICKS_PER_TICK;
+        plan.place(&transport, at, at + SUBTICKS_PER_TICK);
+        assert_eq!(
+            plan.time_sig(),
+            (7, 8),
+            "⛔ the span at bar 2 was told bar 1's meter"
+        );
+        assert!(
+            (plan.seconds() - transport.tempo().seconds_at(bar_two)).abs() < 1e-9,
+            "⛔ the seconds were not taken at the span's own tick: {}",
+            plan.seconds()
+        );
+        assert!((plan.tempo_bpm() - transport.tempo().bpm_at(bar_two)).abs() < 1e-9);
     }
 
     #[test]

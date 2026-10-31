@@ -1,0 +1,894 @@
+{
+  "about": "Every command Freally Handscore's bridge answered (plugin/src/bridge.rs COMMANDS at 7949472) and its fate in Wavelyne: m2 (answered now), m2-later (a later task of Phase M2), m3, m4 or m5 (with the stage, the sheets or the lessons), never (generation, and Song Mode, which stays in MIDI Master), wavelyne (Wavelyne's own command does it) or moot (a host's). A row the bridge answers says answered and whether it mutates; each later phase marks its own rows answered as its view comes in. Read by wavelyne_app::score, its tests and scripts/check-commands.mjs.",
+  "handscore": "7949472",
+  "commands": [
+    {
+      "name": "app_info",
+      "fate": "m2",
+      "answered": true,
+      "mutates": false,
+      "reason": "The build's own facts, for the page that asks who it is talking to."
+    },
+    {
+      "name": "editor_size",
+      "fate": "moot",
+      "reason": "A plugin editor's size inside a host's window; Wavelyne's window is its own."
+    },
+    {
+      "name": "set_editor_size",
+      "fate": "moot",
+      "reason": "A plugin editor's size inside a host's window; Wavelyne's window is its own."
+    },
+    {
+      "name": "eula_status",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own EULA and its gate."
+    },
+    {
+      "name": "eula_accept",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own EULA and its gate."
+    },
+    {
+      "name": "eula_decline",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own EULA and its gate."
+    },
+    {
+      "name": "report_pending",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own crash reports."
+    },
+    {
+      "name": "report_open",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own crash reports."
+    },
+    {
+      "name": "report_dismiss",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own crash reports."
+    },
+    {
+      "name": "ui_sfx",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's interface sounds."
+    },
+    {
+      "name": "transport_get",
+      "fate": "m2",
+      "answered": true,
+      "mutates": false,
+      "reason": "Where Wavelyne's transport is, in Handscore's ticks (PPQ 960, the subticks as the fraction), its loop and the tempo at the playhead (TASK-366)."
+    },
+    {
+      "name": "keys_audition",
+      "fate": "m3",
+      "reason": "The stage's live keys (TASK-381)."
+    },
+    {
+      "name": "pads_set",
+      "fate": "m3",
+      "reason": "The pad controller on the stage (TASK-376)."
+    },
+    {
+      "name": "pads_hit",
+      "fate": "m3",
+      "reason": "The pad controller on the stage (TASK-376)."
+    },
+    {
+      "name": "drums_record_start",
+      "fate": "wavelyne",
+      "reason": "Wavelyne records pads as it always has, into its own takes (TASK-360 void)."
+    },
+    {
+      "name": "drums_record_status",
+      "fate": "wavelyne",
+      "reason": "Wavelyne records pads as it always has, into its own takes (TASK-360 void)."
+    },
+    {
+      "name": "drums_record_undo",
+      "fate": "wavelyne",
+      "reason": "Wavelyne records pads as it always has, into its own takes (TASK-360 void)."
+    },
+    {
+      "name": "drums_record_stop",
+      "fate": "wavelyne",
+      "reason": "Wavelyne records pads as it always has, into its own takes (TASK-360 void)."
+    },
+    {
+      "name": "drums_takes",
+      "fate": "wavelyne",
+      "reason": "Wavelyne records pads as it always has, into its own takes (TASK-360 void)."
+    },
+    {
+      "name": "drums_take_pick",
+      "fate": "wavelyne",
+      "reason": "Wavelyne records pads as it always has, into its own takes (TASK-360 void)."
+    },
+    {
+      "name": "drum_machine_get",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drum_machine_set",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drum_pad_set",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drum_machine_undo",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's one undo: every edit is an Operation (TASK-380 brings the machine's edits there)."
+    },
+    {
+      "name": "drum_machine_redo",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's one undo: every edit is an Operation (TASK-380 brings the machine's edits there)."
+    },
+    {
+      "name": "drum_sample_import",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drum_sample_pick",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drum_sample_status",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drum_sample_peaks",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drum_sample_audition",
+      "fate": "m3",
+      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+    },
+    {
+      "name": "drums_edit",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drum grid, which the step sequencer folds into (TASK-380)."
+    },
+    {
+      "name": "drums_edit_undo",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drum grid, which the step sequencer folds into (TASK-380)."
+    },
+    {
+      "name": "drums_edit_redo",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drum grid, which the step sequencer folds into (TASK-380)."
+    },
+    {
+      "name": "drums_import",
+      "fate": "m3",
+      "reason": "The Drum Map: an imported drum file's rows onto kit pieces (TASK-380)."
+    },
+    {
+      "name": "drum_map_get",
+      "fate": "m3",
+      "reason": "The Drum Map: an imported drum file's rows onto kit pieces (TASK-380)."
+    },
+    {
+      "name": "drum_map_set",
+      "fate": "m3",
+      "reason": "The Drum Map: an imported drum file's rows onto kit pieces (TASK-380)."
+    },
+    {
+      "name": "instruments_list",
+      "fate": "m3",
+      "reason": "The stage's instruments: the pianos, the guitars and the basses (TASK-373 to TASK-375)."
+    },
+    {
+      "name": "instrument_set",
+      "fate": "m3",
+      "reason": "The stage's instruments: the pianos, the guitars and the basses (TASK-373 to TASK-375)."
+    },
+    {
+      "name": "instrument_preview",
+      "fate": "m3",
+      "reason": "The stage's instruments: the pianos, the guitars and the basses (TASK-373 to TASK-375)."
+    },
+    {
+      "name": "instrument_preview_stop",
+      "fate": "m3",
+      "reason": "The stage's instruments: the pianos, the guitars and the basses (TASK-373 to TASK-375)."
+    },
+    {
+      "name": "fixtures_list",
+      "fate": "m3",
+      "reason": "The stage's built-in passages, if TASK-370 keeps them beside following a track."
+    },
+    {
+      "name": "fixture_load",
+      "fate": "m3",
+      "reason": "The stage's built-in passages, if TASK-370 keeps them beside following a track."
+    },
+    {
+      "name": "classics_list",
+      "fate": "m5",
+      "reason": "The public-domain classics to learn (TASK-401)."
+    },
+    {
+      "name": "classic_load",
+      "fate": "m5",
+      "reason": "The public-domain classics to learn (TASK-401)."
+    },
+    {
+      "name": "arrangement_get",
+      "fate": "m2",
+      "answered": true,
+      "mutates": false,
+      "reason": "The project's MIDI tracks as the four parts Handscore's page reads; the hands and the melody check come with the stage."
+    },
+    {
+      "name": "transport_play",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's transport and its keys: there is no second clock to drive (TASK-366)."
+    },
+    {
+      "name": "transport_stop",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's transport and its keys: there is no second clock to drive (TASK-366)."
+    },
+    {
+      "name": "transport_seek",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's transport and its keys: there is no second clock to drive (TASK-366)."
+    },
+    {
+      "name": "transport_pause",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's transport and its keys: there is no second clock to drive (TASK-366)."
+    },
+    {
+      "name": "transport_scrub",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's transport and its keys: there is no second clock to drive (TASK-366)."
+    },
+    {
+      "name": "metronome_set",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's metronome, a project setting."
+    },
+    {
+      "name": "transport_rate",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's transport and its keys: there is no second clock to drive (TASK-366)."
+    },
+    {
+      "name": "roster_search",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "roster_entry",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "session_get",
+      "fate": "m3",
+      "reason": "The stage's session (its instrument, parts and camera) as project state; its generation overrides never come."
+    },
+    {
+      "name": "session_patch",
+      "fate": "m3",
+      "reason": "The stage's session (its instrument, parts and camera) as project state; its generation overrides never come."
+    },
+    {
+      "name": "generate",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "reroll_part",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "set_voicing",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "part_set",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's track headers and mixer (mute, solo, gain, pan); a part's lock was generation's."
+    },
+    {
+      "name": "set_bars",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "part_clear",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's piano roll edits a track's notes, each edit one Operation, undone by its one undo."
+    },
+    {
+      "name": "lyrics_set",
+      "fate": "m4",
+      "reason": "Lyrics under the notes and the dictionary's kept words (TASK-395)."
+    },
+    {
+      "name": "words_get",
+      "fate": "m4",
+      "reason": "Lyrics under the notes and the dictionary's kept words (TASK-395)."
+    },
+    {
+      "name": "words_add",
+      "fate": "m4",
+      "reason": "Lyrics under the notes and the dictionary's kept words (TASK-395)."
+    },
+    {
+      "name": "history_get",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "history_step",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "drag_supported",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drags out of the DAW (TASK-367)."
+    },
+    {
+      "name": "drag_prepare",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drags out of the DAW (TASK-367)."
+    },
+    {
+      "name": "drag_status",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drags out of the DAW (TASK-367)."
+    },
+    {
+      "name": "drag_start",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drags out of the DAW (TASK-367)."
+    },
+    {
+      "name": "drag_cancel",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drags out of the DAW (TASK-367)."
+    },
+    {
+      "name": "export_midi",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's MIDI export and companion export."
+    },
+    {
+      "name": "export_status",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's MIDI export and companion export."
+    },
+    {
+      "name": "scale_pitches",
+      "fate": "wavelyne",
+      "reason": "The project's scale, which Wavelyne's piano roll already tints and folds by."
+    },
+    {
+      "name": "part_edit",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's piano roll edits a track's notes, each edit one Operation, undone by its one undo."
+    },
+    {
+      "name": "part_undo",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's piano roll edits a track's notes, each edit one Operation, undone by its one undo."
+    },
+    {
+      "name": "part_redo",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's piano roll edits a track's notes, each edit one Operation, undone by its one undo."
+    },
+    {
+      "name": "chord_keys_set",
+      "fate": "m3",
+      "reason": "The stage's live keys (TASK-381)."
+    },
+    {
+      "name": "record_start",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's recording, armed on a track."
+    },
+    {
+      "name": "record_status",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's recording, armed on a track."
+    },
+    {
+      "name": "record_stop",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's recording, armed on a track."
+    },
+    {
+      "name": "suggest_part",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "redream",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "rack_pick",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "rack_keep",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "drums_add",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "flip",
+      "fate": "never",
+      "reason": "Generation: MIDI Master's, the plugin that ships with Wavelyne (owner, 2026-10-28)."
+    },
+    {
+      "name": "credits_get",
+      "fate": "m4",
+      "reason": "The PDF and its credits (TASK-396)."
+    },
+    {
+      "name": "credits_set",
+      "fate": "m4",
+      "reason": "The PDF and its credits (TASK-396)."
+    },
+    {
+      "name": "pdf_chunk",
+      "fate": "m4",
+      "reason": "The PDF and its credits (TASK-396)."
+    },
+    {
+      "name": "export_pdf",
+      "fate": "m4",
+      "reason": "The PDF and its credits (TASK-396)."
+    },
+    {
+      "name": "lessons_enter",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_exit",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_day",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_show",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_preview",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_preview_end",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_wait_status",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_take_status",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_take_stop",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_place_set",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_clock_add",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_read_aloud_set",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_course",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_ask_status",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_make_start",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_make_check",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_intended",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_notebook",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_chart",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_flow_take_start",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_flow_take_status",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "lessons_flow_take_stop",
+      "fate": "m5",
+      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+    },
+    {
+      "name": "tts_speak",
+      "fate": "m5",
+      "reason": "A lesson's read-aloud."
+    },
+    {
+      "name": "tts_stop",
+      "fate": "m5",
+      "reason": "A lesson's read-aloud."
+    },
+    {
+      "name": "mixer_meters",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's mixer and its meter snapshot."
+    },
+    {
+      "name": "mixer_clip_clear",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's mixer and its meter snapshot."
+    },
+    {
+      "name": "mixer_own",
+      "fate": "m3",
+      "reason": "Handscore's own sounds' Room, Echo and Heat, which become Wavelyne devices (TASK-378)."
+    },
+    {
+      "name": "mixer_preview",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's mixer and its meter snapshot."
+    },
+    {
+      "name": "plugins_status",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "plugins_catalog",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "plugins_scan",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "plugins_folders",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "plugins_folder_pick",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "plugins_unblock",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "part_instrument",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "plugin_window",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "plugin_reload",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's plugin scan, sandbox and device chain."
+    },
+    {
+      "name": "song_get",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_new",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_forms",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_edit",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_undo",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_redo",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_reroll",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_fill",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_clear",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_play",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "drums_set",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_redream",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_rack_pick",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_rack_keep",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "files_folders",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's explorer, its folders and its preview."
+    },
+    {
+      "name": "files_folder_pick",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's explorer, its folders and its preview."
+    },
+    {
+      "name": "files_folder_remove",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's explorer, its folders and its preview."
+    },
+    {
+      "name": "files_list",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's explorer, its folders and its preview."
+    },
+    {
+      "name": "files_preview",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's explorer, its folders and its preview."
+    },
+    {
+      "name": "files_preview_stop",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's explorer, its folders and its preview."
+    },
+    {
+      "name": "song_fill_file",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_fill_status",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_fill_loop",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_from_file",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_record_start",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_record_stop",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "drop_events",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drop and its native file dialog (the intake folds into them, TASK-362)."
+    },
+    {
+      "name": "drop_dismiss",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drop and its native file dialog (the intake folds into them, TASK-362)."
+    },
+    {
+      "name": "open_file_dialog",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's drop and its native file dialog (the intake folds into them, TASK-362)."
+    },
+    {
+      "name": "import_file",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's intake_browsed (an explorer row's Import as parts) and intake_pick (Import as parts…) start the job (TASK-362); its parts land as MIDI tracks, not as Handscore's loop."
+    },
+    {
+      "name": "import_status",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's intake_poll: where the job is, and the poll that finds it finished lands its parts as one Operation (TASK-362)."
+    },
+    {
+      "name": "import_cancel",
+      "fate": "wavelyne",
+      "reason": "Wavelyne's intake_cancel: the job let go at its next step, and nothing it brings back lands (TASK-362)."
+    },
+    {
+      "name": "import_mix_set",
+      "fate": "wavelyne",
+      "reason": "The Audio ↔ MIDI blend is Wavelyne's mixer: the WAV dropped as a clip beside its parts and the two tracks' faders (TASK-362); a recording kept under its parts in any format waits for playback to decode one."
+    },
+    {
+      "name": "song_words_set",
+      "fate": "never",
+      "reason": "Song Mode stays in MIDI Master, and its songs are dragged in (TASK-359 void, TASK-361C)."
+    },
+    {
+      "name": "song_title_set",
+      "fate": "m5",
+      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+    },
+    {
+      "name": "song_versions",
+      "fate": "m5",
+      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+    },
+    {
+      "name": "song_version_keep",
+      "fate": "m5",
+      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+    },
+    {
+      "name": "song_version_diff",
+      "fate": "m5",
+      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+    },
+    {
+      "name": "song_version_restore",
+      "fate": "m5",
+      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+    },
+    {
+      "name": "song_craft",
+      "fate": "m2",
+      "answered": true,
+      "mutates": false,
+      "reason": "The hit-readiness grade (TASK-364), read from any arrangement: its markers as the sections, its MIDI tracks as the parts, its lyric sheet as the words."
+    },
+    {
+      "name": "listen_status",
+      "fate": "m5",
+      "reason": "Live listening through Wavelyne's recording input."
+    },
+    {
+      "name": "listen_devices",
+      "fate": "m5",
+      "reason": "Live listening through Wavelyne's recording input."
+    },
+    {
+      "name": "listen_set",
+      "fate": "m5",
+      "reason": "Live listening through Wavelyne's recording input."
+    },
+    {
+      "name": "listen_open",
+      "fate": "m5",
+      "reason": "Live listening through Wavelyne's recording input."
+    },
+    {
+      "name": "listen_close",
+      "fate": "m5",
+      "reason": "Live listening through Wavelyne's recording input."
+    },
+    {
+      "name": "listen_calibrate",
+      "fate": "m5",
+      "reason": "Live listening through Wavelyne's recording input."
+    },
+    {
+      "name": "listen_calibrate_keep",
+      "fate": "m5",
+      "reason": "Live listening through Wavelyne's recording input."
+    }
+  ]
+}

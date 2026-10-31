@@ -13,6 +13,11 @@
     "canvas": "Linea temporale",
     "colourNumber": "Colore {{number}}",
     "colours": "Colori traccia",
+    "drop": {
+      "defaultSound": "Con il suono predefinito (nessun preset che Wavelyne abbia): {{parts}}",
+      "landed": "Rilasciato — tracce: {{tracks}}, sezioni: {{sections}}",
+      "signatureSound": "Con il suono di fabbrica dello strumento, non con il preset esatto di MIDI Master: {{parts}}"
+    },
     "fit": "Adatta l’intero brano",
     "follow": "Segui la testina",
     "hasGenerator": "Questa traccia ha uno strumento.",
@@ -684,7 +689,28 @@
     "switchOn": "Accendi",
     "ungroup": "Separa",
     "addToGroup": "Aggiungi selezionati",
-    "addToGroupHint": "Aggiunge i dispositivi selezionati a questo gruppo"
+    "addToGroupHint": "Aggiunge i dispositivi selezionati a questo gruppo",
+    "sidechainFrom": "Sidechain da",
+    "sidechainFromFor": "Sorgente sidechain di {{name}}",
+    "sidechainNone": "Nessuna",
+    "sidechainWhy": "Il suono di un’altra traccia sull’ingresso sidechain di questo plugin, preso dopo i suoi dispositivi e prima del suo fader: una traccia in mute continua quindi a pilotarlo. Ogni plugin di questa traccia con un ingresso sidechain lo sente."
+  },
+  "dragout": {
+    "format": "Trascina come",
+    "formatHint": "Scegli cosa porta un trascinamento: MIDI, o audio con il mix",
+    "handle": "Trascina fuori {{track}} come file",
+    "hint": "Trascina sul desktop o in un altro programma. Fai clic per scegliere le tracce che vanno insieme.",
+    "preparing": "Preparazione…",
+    "preparingPercent": "Preparazione… {{percent}}%",
+    "previewTracks": "Tracce: {{tracks}}",
+    "previewWhole": "L’intero arrangiamento",
+    "stalled": "Ha smesso di avanzare",
+    "tellAudioPlain": "Un file audio per traccia ({{files}})",
+    "tellAudioStacked": "Un solo file audio, mixato",
+    "tellMidiPlain": "Un file MIDI per parte ({{files}})",
+    "tellMidiStacked": "Un file MIDI con tutte le parti",
+    "whole": "Trascina fuori l’intero arrangiamento come file",
+    "wholeHint": "Trascina tutte le tracce sul desktop o in un altro programma. Tieni premuto Ctrl (⌘ su Mac) per un solo file."
   },
   "editor": {
     "acrossClips_many": "Su {{count}} clip",
@@ -901,6 +927,7 @@
     "notBuilt": "non presente in questa build",
     "overall": "A che punto è l’intera esportazione",
     "sampleRate": "Frequenza di campionamento",
+    "startingPlugins": "Avvio dei plug-in dell’esportazione…",
     "stemPattern": "Nomi degli stem",
     "stemPatternHint": "{{project}} e {{track}} vengono sostituiti.",
     "tail": "Coda",
@@ -933,6 +960,44 @@
     "title": "Cartelle",
     "unavailable": "Non disponibile",
     "up": "Su"
+  },
+  "gradePanel": {
+    "bars": "battute {{from}}–{{to}}",
+    "before": "Le battute prima della battuta {{bar}}, dove si trova il primo marcatore, non appartengono a nessuna sezione e non vengono valutate.",
+    "close": "Chiudi la maturità da hit",
+    "drop": {
+      "bringIn": "Aggiungi: {{parts}}.",
+      "named": "Il drop è «{{name}}», dalla battuta {{bar}}.",
+      "none": "Nessun ritornello sale di energia rispetto alla sezione precedente. Una salita più quieta prima di un ritornello è il posto per un drop.",
+      "ready": "Batteria e basso ci sono e la melodia tace: suona come un drop.",
+      "suggested": "Un drop potrebbe andare su «{{name}}», dalla battuta {{bar}}: è lì che l'energia sale di più rispetto alla sezione precedente, da {{from}} a {{to}}.",
+      "takeOut": "Togli: {{parts}}."
+    },
+    "dropOut": {
+      "none": "Nessun ritornello segue un'altra sezione, quindi non c'è posto per una pausa.",
+      "present": "Prima di «{{name}}»: l'ultimo movimento della battuta {{bar}} è già in silenzio.",
+      "suggested": "Prima di «{{name}}»: un movimento di silenzio alla fine della battuta {{bar}} lo fa entrare più forte."
+    },
+    "drops": "Drop e pause",
+    "energy": "energia {{energy}} su 5",
+    "menu": "Maturità da hit",
+    "noWords": "Ancora nessun foglio del testo, quindi i controlli sulle parole restano fuori.",
+    "ownKind": "un tipo a sé, contato con i bridge",
+    "readFrom": "Letto da",
+    "reading": "Lettura dell'arrangiamento…",
+    "sections": "Sezioni",
+    "sitsOut": {
+      "no": "Nessuna parte resta ferma per una sezione tra due in cui suona. Lasciarne riposare una dà spazio alla sezione successiva.",
+      "yes": "Una parte resta ferma per una sezione tra due in cui suona."
+    },
+    "unavailable": "La maturità da hit non si è potuta leggere dall'arrangiamento.",
+    "ungraded": {
+      "longSection": "«{{name}}» supera le 128 battute. Aggiungi un marcatore dove inizia la sezione successiva.",
+      "noNotes": "Nessuna traccia MIDI contiene ancora una nota. La valutazione legge le tracce MIDI: le prime quattro come accordi, melodia, controcanto e basso, e un kit di batteria come batteria.",
+      "noSections": "Ancora nessuna sezione. Aggiungi un marcatore dove inizia ogni sezione e chiamalo Intro, Strofa, Pre-ritornello, Ritornello, Ponte o Outro: ognuna arriva fino al marcatore successivo.",
+      "tooBig": "Questo arrangiamento supera ciò che la valutazione legge: al massimo 64 sezioni, 1.024 battute e 4.096 note per parte."
+    },
+    "words": "Parole dal foglio del testo di {{track}}."
   },
   "hints": {
     "addTrack": "Aggiunge una traccia al mixer.",
@@ -1743,5 +1808,95 @@
     "activity": "Attività delle note",
     "nothingArmed": "Nessuna traccia è armata, quindi la tastiera non ha dove suonare. Arma una traccia per sentirla.",
     "unsaved": "Non è stato possibile salvare questa scelta, quindi vale solo fino alla chiusura di Wavelyne."
+  },
+  "intake": {
+    "action": "Importa come parti",
+    "decoding": "Decodifica di {{name}}…",
+    "drumsLeftOut": "La batteria è stata lasciata fuori.",
+    "hearing": "Ricerca delle parti in {{name}}…",
+    "matches": "Corrisponde a {{song}}: {{parts}}.",
+    "matchesKnown": "Corrisponde a una melodia nota: {{parts}}.",
+    "menu": "Azioni sul file",
+    "notHeard": "Non sentito: {{parts}}.",
+    "pick": "Importa come parti…",
+    "pickHint": "Scegli un file audio o MIDI e porta melodia, accordi e basso come tracce MIDI, dalla testina di riproduzione",
+    "reading": "Lettura di {{name}}…",
+    "refused": {
+      "codec": "Quel file {{format}} usa un codec che Wavelyne non sa decodificare.",
+      "noFormat": "Wavelyne non può importare quel file come parti — WAV, AIFF, FLAC, MP3, M4A, OGG o MIDI.",
+      "nothingHeard": "In quel file non si è sentito nulla come note.",
+      "replaced": "Il progetto è stato sostituito mentre si leggeva quel file, quindi non è entrato nulla.",
+      "silent": "Quel file è muto.",
+      "tooMuch": "In quel file c’è più di quanto Wavelyne possa importare come parti.",
+      "undecodable": "Wavelyne non è riuscito a leggere quel file {{format}}.",
+      "unsupported": "Wavelyne non può importare file {{format}} come parti — WAV, AIFF, FLAC, MP3, M4A, OGG o MIDI.",
+      "vocalOnly": "In quel file c’è solo una voce — è stata lasciata com’è."
+    },
+    "tempo": "Letto a {{bpm}} BPM; il progetto suona a {{project}} BPM.",
+    "truncated": "Quel file è lungo {{bars}} battute — sono entrate le prime 32.",
+    "vocalAlone": "La voce è stata lasciata com’è — nessuna traccia di melodia."
+  },
+  "tutorial": {
+    "menu": "Tutorial: MIDI Master, Flipcopy e Takelight",
+    "step": "Passo {{step}} di {{steps}}",
+    "back": "Indietro",
+    "next": "Avanti",
+    "finish": "Fine",
+    "close": "Chiudi il tutorial",
+    "finished": "Completato",
+    "find": {
+      "title": "Trova i tre nel browser",
+      "about": "{{name}} sono inclusi in Wavelyne, quindi il suo browser li elenca in Plug-in accanto ai suoi dispositivi."
+    },
+    "addMidiMaster": {
+      "title": "Metti MIDI Master su una traccia MIDI",
+      "about": "MIDI Master scrive note e le suona con un suono suo, quindi va su una traccia MIDI."
+    },
+    "openMidiMaster": {
+      "title": "Costruisci un brano in MIDI Master",
+      "about": "Apri la sua finestra. Nella scheda Brano scegli un artista e premi Genera: arrangia un brano intero, dall’intro all’outro."
+    },
+    "dragSong": {
+      "title": "Trascina il brano intero nell’arrangiamento",
+      "about": "Nella finestra di MIDI Master apri Tracce: il chip MIDI della riga Brano porta il brano intero. Trascinalo fuori dalla finestra."
+    },
+    "dropNotice": {
+      "title": "Leggi cosa è arrivato",
+      "about": "Un brano intero dice cosa ha creato: quante tracce e sezioni, e ogni parte che non ha potuto tenere il suo suono."
+    },
+    "flipcopy": {
+      "title": "Copia un loop in MIDI e ritorno con Flipcopy",
+      "about": "Flipcopy è una fotocopiatrice per clip: l’audio sul suo vetro stampa MIDI, il MIDI stampa audio, e ogni copia esce come una pagina da trascinare."
+    },
+    "takelight": {
+      "title": "Metti Takelight su una voce registrata",
+      "about": "Takelight è un’intera catena vocale per un artista e un’epoca: intonazione, EQ, compressione, de-essing, delay e riverberi."
+    },
+    "say": {
+      "theThree": "Eccoli, con il badge di Wavelyne. Aggiungi ne mette uno sulla traccia selezionata.",
+      "openPlugins": "Apri Plug-in per trovare {{name}}.",
+      "noneFit": "Niente qui va bene per la traccia selezionata. Seleziona una traccia MIDI per MIDI Master, o una traccia audio per Flipcopy e Takelight.",
+      "backToPlaces": "Torna alle categorie del browser con questa freccia, poi apri Plug-in.",
+      "showExplorer": "Mostra Esplora file: il suo browser elenca {{name}} in Plug-in.",
+      "onRack": "{{name}} è nel rack dei dispositivi di questa traccia. Premi Avanti.",
+      "add": "Premi Aggiungi: {{name}} va sulla traccia selezionata.",
+      "selectTrack": "Nessuna traccia è selezionata. Premi qui il nome di una traccia, poi Aggiungi su {{name}}.",
+      "selectVocal": "Seleziona la traccia su cui è registrata la tua voce: premi qui il suo nome, poi Aggiungi su {{name}}.",
+      "chooseMidi": "Scegli MIDI: una nuova traccia MIDI, selezionata e pronta per {{name}}.",
+      "chooseAudio": "Scegli Audio: una nuova traccia audio, selezionata e pronta per {{name}}.",
+      "midiTrack": "{{name}} va su una traccia MIDI. Selezionane una nell’arrangiamento o creane una in questo menu: Traccia ▸ MIDI.",
+      "audioTrack": "{{name}} va su una traccia audio. Selezionane una nell’arrangiamento o creane una in questo menu: Traccia ▸ Audio.",
+      "open": "Premi Apri: si apre la finestra di {{name}}.",
+      "noWindow": "{{name}} è su questa traccia, ma questo sistema non può mostrare la finestra di un plug-in.",
+      "rackTab": "Apri la scheda Rack dei dispositivi: lì ci sono i dispositivi della traccia selezionata.",
+      "notOnTrack": "{{name}} non è su questa traccia. Seleziona la traccia su cui l’hai messo, o torna indietro di un passo.",
+      "showEditor": "Mostra l’Editor: la sua scheda Rack dei dispositivi contiene i dispositivi della traccia selezionata.",
+      "dropHere": "Rilascialo qui, su uno spazio vuoto sotto l’ultima traccia: il brano arriva intero, come tracce e sezioni.",
+      "showArrangement": "Mostra l’arrangiamento: il brano arriva lì.",
+      "noticeHere": "È questa riga. La sua ✕ la toglie quando l’hai letta.",
+      "noticeAfter": "Compare sopra l’arrangiamento quando arriva un brano intero. Un singolo loop non dice nulla.",
+      "flipOpen": "Premi Apri. Metti un loop sul vetro e premi START, poi trascina una pagina con TRASCINA NELLA DAW nell’arrangiamento: arriva come clip.",
+      "takeOpen": "Premi Apri. Scrivi un artista in Cerca un artista, scegli una delle sue epoche, poi un ruolo: Lead, Ad-lib, Doppia, Armonia o FX."
+    }
   }
 }
