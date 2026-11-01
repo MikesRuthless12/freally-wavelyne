@@ -1030,6 +1030,13 @@ const ofBlock = (us, load) =>
  * taken off again at the end. ⚠ After the frame-rate window, so the counting
  * costs it nothing. Triangles are counted as drawn (every pass), so they are an
  * upper bound on the visible ones. `null` where there is no context to ask.
+ *
+ * ⛔ **A frame is one render, ended by its draw to the screen** (2026-10-31): the
+ * stage's pipeline draws its shadows and the scene into render targets and ends
+ * every render with one full-screen pass onto the canvas (`pipeline.ts`). Counted
+ * between the probe's own animation frames instead, a tick where the stage's
+ * callback and the probe's swapped places held two renders, and read 450 calls
+ * for a frame of 225. The first frame, counted from mid-render, is dropped.
  */
 function drawCalls(win, ms) {
   return win.evaluate(
@@ -1043,12 +1050,28 @@ function drawCalls(win, ms) {
         }
         let calls = 0;
         let triangles = 0;
+        const frames = [];
+        // Whether the draws go to the canvas: three binds its targets through the context.
+        let toScreen = false;
+        let first = true;
         const tally = (mode, count, instances = 1) => {
           calls += 1;
           if (mode === gl.TRIANGLES) triangles += Math.floor(count / 3) * instances;
           else if (mode === gl.TRIANGLE_STRIP || mode === gl.TRIANGLE_FAN) {
             triangles += Math.max(0, count - 2) * instances;
           }
+          if (!toScreen) return;
+          if (!first) frames.push([calls, triangles]);
+          first = false;
+          calls = 0;
+          triangles = 0;
+        };
+        const bind = gl.bindFramebuffer;
+        gl.bindFramebuffer = (target, framebuffer) => {
+          if (target === gl.FRAMEBUFFER || target === gl.DRAW_FRAMEBUFFER) {
+            toScreen = framebuffer === null;
+          }
+          return bind.call(gl, target, framebuffer);
         };
         const counted = {
           drawArrays: (args) => tally(args[0], args[2]),
@@ -1064,26 +1087,15 @@ function drawCalls(win, ms) {
             return original.apply(gl, args);
           };
         }
-        const frames = [];
         let over = false;
         // ⚠ The context's own methods back, once, however the count ends.
         const finish = () => {
           if (over) return;
           over = true;
-          for (const name of Object.keys(counted)) delete gl[name];
+          for (const name of [...Object.keys(counted), 'bindFramebuffer']) delete gl[name];
           done(frames);
         };
-        const end = globalThis.performance.now() + ms;
-        const step = (at) => {
-          if (over) return;
-          if (calls > 0) frames.push([calls, triangles]);
-          calls = 0;
-          triangles = 0;
-          if (at < end) globalThis.requestAnimationFrame(step);
-          else finish();
-        };
-        globalThis.requestAnimationFrame(step);
-        globalThis.setTimeout(finish, ms + 3000);
+        globalThis.setTimeout(finish, ms);
       }),
     ms,
   );
@@ -1600,6 +1612,17 @@ async function main() {
     await shootStage(win, `03-kit-left-handed-${first}`);
     const kitRighty = await flip(win, 'stage-kit-left-handed', false);
     check("the kit's Left-handed switch mirrors the drummer and back", kitLefty && kitRighty);
+    // ⛔ The sticks in the drummer's hands, seen close (the owner, 2026-10-31: *"the drumsticks
+    // aren't in the drummers hands"*, on the kit's Hands shot after the switch went on and off).
+    const kitShots = await options(win, 'stage-view-shot');
+    const handsShot = kitShots.find((shot) => /hand/i.test(shot));
+    if (handsShot) {
+      await win.getByTestId('stage-view-shot').selectOption(handsShot);
+      await settledCanvas(win);
+      await shootStage(win, `03-kit-hands-${first}`);
+      await win.getByTestId('stage-view-shot').selectOption(kitShots[0]);
+      await settledCanvas(win);
+    }
 
     // ── (4) The cameras ───────────────────────────────────────────────────
     section = '(4) the cameras';

@@ -10,11 +10,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import GENERATIONS from '../../score/test/ipc-generations.json';
 import { mockKitPlan } from '../../score/test/ipc-mock-kit';
+import type { HandsModel } from '../hands/rig';
 import type { StageSong } from '../input';
 import type { Arrangement, HandPlan } from '../../bindings/score';
 import { VisualClock, msPerTick } from '../../score/state/transport';
 import { Stage } from '../Stage';
 import { kitShotPose } from '../camera/shots';
+import { STICK } from './layout';
 import type * as ThreeModule from 'three';
 import type * as PianoLoadModule from '../pianos/load';
 import type * as HandRigModule from '../hands/rig';
@@ -224,6 +226,46 @@ describe('the drum kit on the stage (PRD FR-148, FR-153)', () => {
     // At rest, the left hand's stick over the hats where the right's was, mirrored.
     const left = stage.kitSticks();
     expect(left.left.tip[0]).toBeCloseTo(-right.right.tip[0]!, 6);
+    stage.dispose();
+  });
+
+  /**
+   * ⛔ The sticks in the drummer's hands (the owner, 2026-10-31, the 0.9.0 window stopped on the
+   * kit after its Left-handed switch went on and off: *"the drumsticks aren't in the drummers
+   * hands"*): each hand's thumb and index finger pinch the stick it holds, as drawn, at every
+   * turn of the switch.
+   */
+  it('keeps the sticks in the drummer’s hands as Left-handed goes on and off again', async () => {
+    const { stage, internals } = await standing();
+    await stage.setPads(true);
+    await stage.setKit(true);
+    const hands = (internals.hands as unknown as { model: HandsModel }).model;
+    const pinched = (lefty: boolean) => {
+      internals.tick(0);
+      for (const side of ['right', 'left'] as const) {
+        // A left-handed drummer's right hand holds the mirrored kit's left stick.
+        const held = lefty ? (side === 'right' ? 'left' : 'right') : side;
+        const stick = internals.drumKit.root!.getObjectByName(`stick_${held}`)!;
+        stick.updateWorldMatrix(true, false);
+        const fulcrum = new THREE.Vector3().setFromMatrixPosition(stick.matrixWorld);
+        const dir = new THREE.Vector3().setFromMatrixColumn(stick.matrixWorld, 2).normalize();
+        for (const finger of ['thumb', 'index'] as const) {
+          const chain = hands[side].fingers[finger];
+          chain.bones[2].updateWorldMatrix(true, false);
+          const rel = chain.pad.clone().applyMatrix4(chain.bones[2].matrixWorld).sub(fulcrum);
+          const off = rel.addScaledVector(dir, -rel.dot(dir)).length() - STICK.diameter / 2;
+          expect(
+            Math.abs(off) * 1000,
+            `left-handed ${lefty}: ${side} ${finger} off its stick's surface (mm)`,
+          ).toBeLessThan(3);
+        }
+      }
+    };
+    pinched(false);
+    await stage.setKit(true, true);
+    pinched(true);
+    await stage.setKit(true, false);
+    pinched(false);
     stage.dispose();
   });
 });

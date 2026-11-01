@@ -74,10 +74,13 @@ describe('the hands on their sticks (PRD FR-148)', () => {
             expect(Math.abs(surface), `${side} ${finger} at ${t.toFixed(0)}`).toBeLessThan(0.003);
             expect(Math.abs(along), `${side} ${finger} at ${t.toFixed(0)}`).toBeLessThan(0.012);
           }
+          // ⛔ Closed round it, every finger on the stick (the owner, 2026-10-31: *"the drumsticks
+          // aren't in the drummers hands"*: the middle, ring and little fingers hung 7, 9 and 20 mm
+          // off it, an open hand beside a stick).
           for (const finger of ['middle', 'ring', 'little'] as const) {
             const { surface } = fromStick(pad(side, finger), stick);
-            expect(surface, `${side} ${finger}`).toBeLessThan(0.025);
-            expect(surface, `${side} ${finger}`).toBeGreaterThan(-0.004);
+            expect(surface * 1000, `${side} ${finger} off the stick (mm)`).toBeLessThan(4);
+            expect(surface * 1000, `${side} ${finger} into the stick (mm)`).toBeGreaterThan(-4);
           }
           // The wrist a hand's length behind the fulcrum, on the stick's butt side.
           const wrist = drivers[side].rig.root.position;

@@ -17,6 +17,9 @@ verified but not published.
 
 ### Fixed
 
+- **The drummer holds the sticks.** Each hand closes round its stick with every
+  finger, the stick lying across the palm as a drummer holds one, instead of
+  pinching it between the thumb and the first finger with the rest hanging open.
 - **Fingers with nothing to play lie on the keys.** Beside a chord, a hand's idle
   fingers no longer stand up over the keys, perch on a black key or flick up on
   every beat.

@@ -33,7 +33,7 @@ import type { Implement, KitEvent, KitPiece, KitPlan } from '../../bindings/scor
 import { msPerTick } from '../../score/state/transport';
 import { smootherstep } from '../camera/focus';
 import { closeOn, holdTool, type HandDriver } from '../hands/pose';
-import { FINGERS, type Finger, type Side } from '../hands/rig';
+import { FINGERS, type Finger, type HandRig, type Side } from '../hands/rig';
 import { lastAtOrBefore } from '../noteIndex';
 import {
   BRUSH,
@@ -655,23 +655,39 @@ export function lastStroke(
 /**
  * The matched grip (the right hand's, in its own frame: fingers toward −z, the back up, the
  * thumb toward −x — `rig.ts`): the fulcrum between the thumb's pad and the index finger's
- * middle joint, the stick turned toward the thumb and tipped a little down from the palm, the
- * hand rolled a little onto its little finger's side (the thumb up). The left hand's is its mirror.
+ * middle joint, the stick turned toward the thumb and tipped down from the palm, the hand rolled
+ * a little onto its little finger's side (the thumb up). The left hand's is its mirror.
+ *
+ * ⛔ The stick lies diagonally across the palm, 52° off the fingers' line, its butt toward the
+ * heel of the hand, so it passes under every finger and each closes on it (the owner, 2026-10-31:
+ * *"the drumsticks aren't in the drummers hands"*). At 22° and 6° it ran out past the index
+ * finger's side, and the middle, ring and little fingers, bent sideways to their limits, hung
+ * 7, 22 and 33 mm off it. Searched with the hand's own IK: 52° and 15° close all five within
+ * 2.2 mm, the wrist still a hand's length behind the fulcrum.
  */
 const GRIP = {
   fulcrum: new THREE.Vector3(-0.03, -0.034, -0.106),
-  tip: new THREE.Vector3(-Math.sin(22 * DEG), -Math.sin(6 * DEG), -Math.cos(22 * DEG)).normalize(),
+  tip: new THREE.Vector3(-Math.sin(52 * DEG), -Math.sin(15 * DEG), -Math.cos(52 * DEG)).normalize(),
   roll: 28 * DEG,
 };
 
-/** Where each finger's pad wraps the stick: along it from the fulcrum (m), and round it (radians from the stick's side away from the thumb, + up). */
+/**
+ * Where each finger's pad wraps the stick: along it (m), and round it (radians from the stick's side
+ * away from the thumb, + up). The thumb and the index finger pinch it at the fulcrum (`along` from
+ * there); ⛔ the middle, ring and little fingers close under it where it passes under each one's own
+ * knuckle (`along` from there, toward the tip as a curled finger comes forward) — the owner,
+ * 2026-10-31: *"the drumsticks aren't in the drummers hands"*: aimed at fixed points behind the
+ * fulcrum, past their reach across the hand, they hung 7, 9 and 20 mm off it, open.
+ */
 const WRAP: Record<Finger, { along: number; round: number; off: number }> = {
   thumb: { along: 0.0, round: 150 * DEG, off: 0.001 },
   index: { along: 0.004, round: -40 * DEG, off: 0.001 },
-  middle: { along: -0.018, round: -70 * DEG, off: 0.003 },
-  ring: { along: -0.036, round: -80 * DEG, off: 0.005 },
-  little: { along: -0.052, round: -85 * DEG, off: 0.008 },
+  middle: { along: 0.01, round: -70 * DEG, off: 0.001 },
+  ring: { along: 0.01, round: -80 * DEG, off: 0.001 },
+  little: { along: 0.01, round: -85 * DEG, off: 0.001 },
 };
+/** The fingers that close under the stick below their own knuckles. */
+const UNDER: ReadonlySet<Finger> = new Set(['middle', 'ring', 'little']);
 
 /** The stick's frame from its fulcrum and direction: x across, y up (as near as it can be), −z to the tip. */
 export function stickFrame(
@@ -717,19 +733,30 @@ const MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1);
 /** `m` mirrored: the world's x and the frame's own x both turned round (a rigid pose again). */
 const mirrored = (m: THREE.Matrix4) => m.premultiply(MIRROR).multiply(MIRROR);
 
-/** Where each finger's pad grips the stick, in side `side`'s hand's own frame. */
-function gripTargets(side: Side): Record<Finger, THREE.Vector3> {
+/** Where each finger's pad grips the stick, in the hand's own frame (`rig`'s, the grip's side). */
+function gripTargets(rig: HandRig): Record<Finger, THREE.Vector3> {
+  const side = rig.side;
   const frame = gripFrame(side);
+  const fromHand = frame.clone().invert();
+  rig.root.updateMatrixWorld(true);
+  const toHand = rig.root.matrixWorld.clone().invert();
   const flip = side === 'right' ? 1 : -1;
   const out = {} as Record<Finger, THREE.Vector3>;
   const r = STICK.diameter / 2;
   for (const finger of FINGERS) {
     const { along, round, off } = WRAP[finger];
+    // Along the stick from the fulcrum, or from where it passes under the finger's knuckle.
+    const from = UNDER.has(finger)
+      ? -new THREE.Vector3()
+          .setFromMatrixPosition(rig.fingers[finger].bones[0].matrixWorld)
+          .applyMatrix4(toHand)
+          .applyMatrix4(fromHand).z
+      : 0;
     // In the stick's frame: x across (away from the thumb on the right hand), y up, −z to the tip.
     const local = new THREE.Vector3(
       (r + off) * Math.cos(round) * flip,
       (r + off) * Math.sin(round),
-      -along,
+      -(from + along),
     );
     out[finger] = local.applyMatrix4(frame);
   }
@@ -743,7 +770,7 @@ const grips = new WeakMap<HandDriver, Record<Finger, THREE.Quaternion[]>>();
 function gripOf(drive: HandDriver): Record<Finger, THREE.Quaternion[]> {
   const known = grips.get(drive);
   if (known) return known;
-  const out = closeOn(drive, gripTargets(drive.rig.side));
+  const out = closeOn(drive, gripTargets(drive.rig));
   grips.set(drive, out);
   return out;
 }
