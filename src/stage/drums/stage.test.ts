@@ -234,7 +234,7 @@ describe('the drum kit on the stage (PRD FR-148, FR-153)', () => {
    * track: a bare 88-key keyboard stood over the snare). The keys the stage draws until a piano
    * loads were hidden only by a piano's loading; opened straight on the drums, none ever loads.
    */
-  it('stands the kit with no stand-in keys across it when it opens on the drums', async () => {
+  it('stands the kit with no stand-in keys, nor their names, across it when it opens on the drums', async () => {
     const canvas = document.createElement('canvas');
     document.createElement('div').append(canvas);
     const stage = new Stage(canvas);
@@ -249,6 +249,9 @@ describe('the drum kit on the stage (PRD FR-148, FR-153)', () => {
     expect(parts.drumKit.root!.visible).toBe(true);
     for (const part of ['whites', 'blacks', 'keySlip'] as const)
       expect(parts[part].visible, `the stand-in ${part}`).toBe(false);
+    // Nor their names, hanging in mid-air over the kit where the keys were.
+    const labels = (stage as unknown as { labels: { mesh: THREE.Object3D } }).labels.mesh;
+    expect(labels.visible, 'the stand-in keys’ names').toBe(false);
     stage.dispose();
   });
 

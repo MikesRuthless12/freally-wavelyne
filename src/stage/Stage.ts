@@ -776,6 +776,8 @@ export class Stage {
       this.blacks.visible =
       this.keySlip.visible =
         want === 'piano' && !this.piano;
+    // Their names too, which hang in the scene until a piano takes them (and hides them with it).
+    this.labels.mesh.visible = want === 'piano' || this.piano !== null;
     this.hands.setAtPads(want === 'pads');
     this.hands.setAtKit(want === 'kit');
     this.hands.setAtGuitar(want === 'guitar');
