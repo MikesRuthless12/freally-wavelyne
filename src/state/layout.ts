@@ -548,7 +548,7 @@ export const useViewport = create<ViewportState>((set) => ({
  * is the shape § F-34 exists to forbid, and it was the last thing standing
  * between an 853 CSS px laptop and a room.
  */
-function panelIsShown(id: PanelId): boolean {
+export function panelIsShown(id: PanelId): boolean {
   const { panels } = usePreferences.getState();
   const { away, insisted } = usePanels.getState();
   return isShown(id, panels, collapsedAt(useViewport.getState().width), insisted, away);

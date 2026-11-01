@@ -27,7 +27,13 @@ import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/
 import { togglePlayback } from '../state/transport';
 import { runRollCommand, togglePencil, toggleRollView } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
-import { PANELS, toggleCentreView, togglePanel, useSettingsOpen } from '../state/layout';
+import {
+  PANELS,
+  panelIsShown,
+  toggleCentreView,
+  togglePanel,
+  useSettingsOpen,
+} from '../state/layout';
 import { stepView } from '../stage/views';
 
 /**
@@ -250,6 +256,14 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       if (action === 'stage.viewNext' || action === 'stage.viewBack') {
         event.preventDefault();
         if (!event.repeat) stepView(action === 'stage.viewNext' ? 1 : -1);
+        return;
+      }
+      // ⛔ The same two from anywhere, while the stage shows. ⚠ With the stage hidden the chord is
+      // left alone: nothing claims it, so nothing prevents it.
+      if (action === 'stage.viewNextShown' || action === 'stage.viewBackShown') {
+        if (!panelIsShown('stage')) return;
+        event.preventDefault();
+        if (!event.repeat) stepView(action === 'stage.viewNextShown' ? 1 : -1);
         return;
       }
 

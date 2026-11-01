@@ -9,7 +9,7 @@ import { fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useShortcuts } from '../lib/useShortcuts';
-import { resetPreferencesForTest } from '../state/preferences';
+import { resetPreferencesForTest, usePreferences } from '../state/preferences';
 import { shotOn, shotsOf, stepShot } from './camera/order';
 import type { StageInstrument } from './input';
 import { resetViewsForTest, setStand, setView, standOf, stepView, useStageShot } from './views';
@@ -97,5 +97,41 @@ describe('⛔ V and Shift+V (TASK-377)', () => {
     // ⛔ Elsewhere V is the arrangement's pointer, and the stage's view stays.
     fireEvent.keyDown(getByTestId('elsewhere'), { key: 'v', code: 'KeyV' });
     expect(useStageShot.getState().view).toBe('hands');
+  });
+});
+
+/**
+ * ⛔⛔ **ALT+V AND ALT+SHIFT+V, WHEREVER THE FOCUS IS, WHILE THE STAGE SHOWS** — the owner,
+ * 2026-10-31: *"i also need shortcut keys to change views of the instruments from front, to top,
+ * to side, etc. while the stage is showing"*.
+ */
+describe('⛔ Alt+V and Alt+Shift+V (TASK-398D)', () => {
+  function Anywhere() {
+    useShortcuts(true);
+    return (
+      <button type="button" data-testid="elsewhere">
+        elsewhere
+      </button>
+    );
+  }
+  const stageShown = (shown: boolean) =>
+    usePreferences.setState({ panels: { ...usePreferences.getState().panels, stage: shown } });
+
+  it('steps the view from outside the stage while it shows, and leaves it while it is hidden', () => {
+    standing({ kind: 'pads' });
+    stageShown(true);
+    const { getByTestId } = render(<Anywhere />);
+    const elsewhere = getByTestId('elsewhere');
+    fireEvent.keyDown(elsewhere, { key: 'v', code: 'KeyV', altKey: true });
+    expect(useStageShot.getState().view, '⛔⛔ Alt+V did not step the view').toBe('top');
+    fireEvent.keyDown(elsewhere, { key: 'V', code: 'KeyV', altKey: true, shiftKey: true });
+    expect(useStageShot.getState().view, '⛔⛔ Alt+Shift+V did not step back').toBe('front');
+    // ⚠ A held key is one step.
+    fireEvent.keyDown(elsewhere, { key: 'v', code: 'KeyV', altKey: true, repeat: true });
+    expect(useStageShot.getState().view).toBe('front');
+    // ⛔ With the stage hidden, nothing moves.
+    stageShown(false);
+    fireEvent.keyDown(elsewhere, { key: 'v', code: 'KeyV', altKey: true });
+    expect(useStageShot.getState().view, '⛔⛔ Alt+V moved a hidden stage').toBe('front');
   });
 });

@@ -1752,7 +1752,9 @@
     },
     "stage": {
       "viewBack": "Tampilan sebelumnya",
-      "viewNext": "Tampilan berikutnya"
+      "viewBackShown": "Tampilan sebelumnya, dari mana saja selama panggung tampil",
+      "viewNext": "Tampilan berikutnya",
+      "viewNextShown": "Tampilan berikutnya, dari mana saja selama panggung tampil"
     },
     "transport": {
       "playPause": "Putar atau jeda"

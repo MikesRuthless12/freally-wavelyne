@@ -190,10 +190,54 @@ export function shotPose(
   aspect: number,
   topAnchor: THREE.Vector3,
   mirror = false,
+  piano: THREE.Box3 | null = null,
 ): CameraPose {
   if (shot === 'top') return topPose(topAnchor, aspect);
   if (shot === 'side') return sidePose(aspect, mirror);
-  return frontPose(frontViewFor(id), aspect);
+  return frontPoseWhole(frontViewFor(id), aspect, piano);
+}
+
+/**
+ * ⛔⛔ **THE WHOLE PIANO IN VIEW, CENTRED** — TASK-387E (the owner, 2026-10-31:
+ * *"the piano and the render should be in the middle so you can always see the
+ * entire piano"*; *"it changes the piano's only to show the entire piano,
+ * upright piano, etc. when you have the stage size smaller"*).
+ *
+ * ▶ The front shot fills the width with the keyboard ({@link frontPose}); in a
+ * short, wide stage that left the music desk filling the frame and the keys
+ * cut off below it. ⚠ So the camera stands at whichever is FARTHER: the
+ * keyboard filling the width, or every corner of the piano's own box inside
+ * the frame — and when the box decides, it looks at the box's centre, so the
+ * piano stands in the middle. A tall stage keeps the width's framing.
+ */
+export function frontPoseWhole(
+  view: FrontView,
+  aspect: number,
+  piano: THREE.Box3 | null,
+): CameraPose {
+  const filled = frontPose(view, aspect);
+  if (!piano || piano.isEmpty()) return filled;
+  const toward = filled.position.clone().sub(filled.target).normalize();
+  const centre = piano.getCenter(new THREE.Vector3());
+  // ⚠ Up and down only: across, the keyboard filling the width IS the Front (the owner,
+  // 2026-10-12), so the corners are taken on the centre's line and only a short stage moves it.
+  const corners = cornersOf(piano).map((corner) => corner.setX(centre.x));
+  const whole = fitted(corners, centre, toward, view.fov, aspect, filled.up);
+  return whole.position.distanceTo(whole.target) > filled.position.distanceTo(filled.target)
+    ? whole
+    : filled;
+}
+
+/** A box's eight corners. */
+function cornersOf(box: THREE.Box3): THREE.Vector3[] {
+  const { min, max } = box;
+  const out: THREE.Vector3[] = [];
+  for (const x of [min.x, max.x]) {
+    for (const y of [min.y, max.y]) {
+      for (const z of [min.z, max.z]) out.push(new THREE.Vector3(x, y, z));
+    }
+  }
+  return out;
 }
 
 /** The share of the frame a fitted shot fills, each way. */
@@ -446,4 +490,27 @@ export function guitarShotPose(
   const toward = new THREE.Vector3(0, Math.sin(elevation), -Math.cos(elevation));
   const points = [...frame.guitar, ...frame.desk];
   return fitted(points, middleOf(points), toward, looks.front.fov, aspect, up);
+}
+
+/**
+ * ⛔ **What the Front shows of a piano: its face** — TASK-387E. The keyboard, the music desk and
+ * an upright's upper panel, as wide as its case. ⚠ Never the whole model: a grand is 2.7 m deep
+ * with its lid propped 2.2 m high, and fitting all of it stood the camera 7.7 m back on every
+ * stage, however tall. The face fits a 16:10 stage as the width's framing does, and pulls the
+ * camera back only on a short one, where the keys were cut off.
+ */
+export function pianoFace(root: THREE.Object3D): THREE.Box3 | null {
+  root.updateMatrixWorld(true);
+  const face = new THREE.Box3();
+  for (const name of ['keyboard', 'music_desk', 'upper_panel_pivot', 'fallboard']) {
+    const part = root.getObjectByName(name);
+    if (part) face.expandByObject(part);
+  }
+  if (face.isEmpty()) return null;
+  const whole = new THREE.Box3().setFromObject(root);
+  face.min.x = whole.min.x;
+  face.max.x = whole.max.x;
+  // The keybed's front under the keys, so the hands' wrists are never cut off.
+  face.min.y -= 0.06;
+  return face;
 }

@@ -1769,7 +1769,9 @@
     },
     "stage": {
       "viewBack": "Vorige Ansicht",
-      "viewNext": "Nächste Ansicht"
+      "viewBackShown": "Vorige Ansicht, überall, solange die Bühne zu sehen ist",
+      "viewNext": "Nächste Ansicht",
+      "viewNextShown": "Nächste Ansicht, überall, solange die Bühne zu sehen ist"
     },
     "transport": {
       "playPause": "Wiedergabe oder Pause"

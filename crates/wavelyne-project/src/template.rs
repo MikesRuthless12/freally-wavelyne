@@ -93,6 +93,12 @@ pub struct TemplateTrack {
     pub gain_db: f32,
     /// Pan.
     pub pan: f32,
+    /// ⛔ **Its notes are a drum kit's** — the drum grid opens on it and the
+    /// stage stands the kit for it. ▶ The owner's screenshot, 2026-10-31: the
+    /// factory "Drums" track was a plain MIDI track, and the stage stood a
+    /// grand piano for it. ⚠ Defaulted, so a template saved before it reads.
+    #[serde(default)]
+    pub drum_kit: bool,
     /// Which group it sits in, as an **index into [`Template::tracks`]**.
     ///
     /// ⚠ An index rather than an id, for the same reason there is no `id` field.
@@ -150,7 +156,10 @@ impl Template {
             tracks: vec![
                 plain(TrackKind::Audio, "Vocal", 0x00C8_5A5A),
                 plain(TrackKind::Audio, "Guitar", 0x00C8_9B5A),
-                plain(TrackKind::Midi, "Drums", 0x005A_9BC8),
+                TemplateTrack {
+                    drum_kit: true,
+                    ..plain(TrackKind::Midi, "Drums", 0x005A_9BC8)
+                },
                 plain(TrackKind::Midi, "Keys", 0x008B_5AC8),
             ],
             master_chain: DeviceChain::default(),
@@ -178,6 +187,7 @@ impl Template {
                 chain: track.chain.clone(),
                 gain_db: track.gain_db,
                 pan: track.pan,
+                drum_kit: track.drum_kit,
                 parent: track
                     .parent_id
                     .and_then(|parent| order.iter().position(|id| *id == parent)),
@@ -311,6 +321,7 @@ impl Template {
                 track.chain = wanted.chain.clone();
                 track.gain_db = wanted.gain_db;
                 track.pan = wanted.pan;
+                track.drum_kit = wanted.drum_kit;
                 track.parent_id = wanted.parent.and_then(|parent| ids.get(parent).copied());
                 // ⛔ Never armed and never monitoring, whatever the template
                 // says. A new session that opens with an input live in front of
@@ -352,6 +363,7 @@ fn plain(kind: TrackKind, name: &str, color: u32) -> TemplateTrack {
         chain: DeviceChain::default(),
         gain_db: 0.0,
         pan: 0.0,
+        drum_kit: false,
         parent: None,
     }
 }
@@ -408,6 +420,48 @@ mod tests {
             .filter(|t| t.kind == TrackKind::Midi)
             .count();
         assert_eq!((audio, midi), (2, 2));
+    }
+
+    /// ⛔⛔ **THE FACTORY "DRUMS" TRACK IS A DRUM TRACK** — the owner's screenshot, 2026-10-31:
+    /// the stage stood a grand piano for it, because it was a plain MIDI track.
+    #[test]
+    fn the_factory_drums_track_opens_as_a_drum_kit() {
+        let project = Template::factory().open(AuthorId::new(), 0);
+        let tracks = project.tracks();
+        let drums = tracks
+            .iter()
+            .find(|track| track.name == "Drums")
+            .expect("the factory has a Drums track");
+        assert!(
+            drums.drum_kit,
+            "⛔⛔ the factory Drums track opened as a plain MIDI track, so the stage stood a piano"
+        );
+        assert!(
+            tracks
+                .iter()
+                .filter(|track| track.name != "Drums")
+                .all(|track| !track.drum_kit),
+            "⛔ another factory track was flagged a drum kit"
+        );
+    }
+
+    /// ⛔ A saved default keeps a drum track's flag, and one saved before the flag reads `false`.
+    #[test]
+    fn a_saved_default_keeps_its_drum_tracks() {
+        let mut project = Template::factory().open(AuthorId::new(), 0);
+        let saved = Template::from_project(&project);
+        assert!(
+            saved.tracks.iter().any(|track| track.drum_kit),
+            "⛔⛔ saving the default dropped the Drums track's flag"
+        );
+        let mut old = serde_json::to_value(&saved).expect("a template serialises");
+        for track in old["tracks"].as_array_mut().expect("tracks") {
+            track.as_object_mut().expect("a track").remove("drumKit");
+        }
+        let read: Template = serde_json::from_value(old).expect("an old template still reads");
+        assert!(read.tracks.iter().all(|track| !track.drum_kit));
+        project = read.open(AuthorId::new(), 0);
+        assert!(project.tracks().iter().all(|track| !track.drum_kit));
     }
 
     #[test]

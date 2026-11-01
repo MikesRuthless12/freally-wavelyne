@@ -8,6 +8,23 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [Unreleased]
+
+### Added
+
+- **Step the stage's view from anywhere.** While the stage shows, Alt+V moves to
+  its next view and Alt+Shift+V back, wherever you are working.
+
+### Fixed
+
+- **A short stage shows the whole piano.** Make the stage short and the camera
+  pulls back until the keyboard, the hands and the music desk are all in view,
+  centred.
+- **A new project's Drums track is a drum track:** the stage stands the drum kit
+  for it, not a piano.
+- **The arrangement's toolbar stays on screen** when the stage makes the
+  arrangement short, and the lyrics key's icon sits in the middle of its key.
+
 ## [0.9.0] — 2026-10-31
 
 **The stage — there are no downloads yet.** A 3D stage under the arrangement

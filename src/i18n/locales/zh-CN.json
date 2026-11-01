@@ -1752,7 +1752,9 @@
     },
     "stage": {
       "viewBack": "上一个视角",
-      "viewNext": "下一个视角"
+      "viewBackShown": "上一个视角(舞台显示时随处可用)",
+      "viewNext": "下一个视角",
+      "viewNextShown": "下一个视角(舞台显示时随处可用)"
     },
     "transport": {
       "playPause": "播放或暂停"

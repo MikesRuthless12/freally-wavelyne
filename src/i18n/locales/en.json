@@ -1769,7 +1769,9 @@
     },
     "stage": {
       "viewBack": "View before",
-      "viewNext": "Next view"
+      "viewBackShown": "View before, anywhere while the stage shows",
+      "viewNext": "Next view",
+      "viewNextShown": "Next view, anywhere while the stage shows"
     },
     "transport": {
       "playPause": "Play or pause"

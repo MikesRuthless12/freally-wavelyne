@@ -1769,7 +1769,9 @@
     },
     "stage": {
       "viewBack": "Önceki görünüm",
-      "viewNext": "Sonraki görünüm"
+      "viewBackShown": "Önceki görünüm, sahne görünürken her yerden",
+      "viewNext": "Sonraki görünüm",
+      "viewNextShown": "Sonraki görünüm, sahne görünürken her yerden"
     },
     "transport": {
       "playPause": "Oynat veya duraklat"

@@ -163,6 +163,15 @@ describe('⛔ A — the arrangement is held to its region', () => {
     expect(rule(ARRANGEMENT, '.wavelyne-arr-toolbar').get('flex-wrap')).toBe('wrap');
   });
 
+  // ⛔ The owner's screenshot, 2026-10-31: the stage open, the arrangement's region short, the
+  // wrapped toolbar's first row cut off under the region's heading. It stays at the top.
+  it('keeps its toolbar at the top of a short region, drawn over what scrolls under it', () => {
+    const toolbar = rule(ARRANGEMENT, '.wavelyne-arr-toolbar');
+    expect(toolbar.get('position'), '⛔⛔ the toolbar scrolls away with the region').toBe('sticky');
+    expect(toolbar.get('inset-block-start')).toBe('0');
+    expect(toolbar.get('background'), '⛔⛔ what scrolls under it shows through').toBeTruthy();
+  });
+
   // ⚠ `hidden` is still a scroll container: a header control focused from the
   // keyboard scrolled the column natively, out of step with the canvas beside
   // it. `clip` cannot be scrolled at all, so the arrangement's one position

@@ -1769,7 +1769,9 @@
     },
     "stage": {
       "viewBack": "Vorige weergave",
-      "viewNext": "Volgende weergave"
+      "viewBackShown": "Vorige weergave, overal zolang het podium zichtbaar is",
+      "viewNext": "Volgende weergave",
+      "viewNextShown": "Volgende weergave, overal zolang het podium zichtbaar is"
     },
     "transport": {
       "playPause": "Afspelen of pauzeren"

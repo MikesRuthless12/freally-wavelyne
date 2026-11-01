@@ -1786,7 +1786,9 @@
     },
     "stage": {
       "viewBack": "Vista precedente",
-      "viewNext": "Vista successiva"
+      "viewBackShown": "Vista precedente, ovunque finché il palco è visibile",
+      "viewNext": "Vista successiva",
+      "viewNextShown": "Vista successiva, ovunque finché il palco è visibile"
     },
     "transport": {
       "playPause": "Riproduci o metti in pausa"

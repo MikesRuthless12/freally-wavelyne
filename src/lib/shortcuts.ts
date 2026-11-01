@@ -83,7 +83,10 @@ export type ShortcutId =
   // focus (`scope`), where the arrangement's pointer and the roll's velocity lane have nothing to
   // act on.
   | 'stage.viewNext'
-  | 'stage.viewBack';
+  | 'stage.viewBack'
+  // ⛔ And the same two wherever the focus is, while the stage shows (the owner, 2026-10-31).
+  | 'stage.viewNextShown'
+  | 'stage.viewBackShown';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -312,6 +315,12 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // keeps its letters (`isTyping`).
   { id: 'stage.viewNext', chord: 'V', group: 'stage', scope: 'stage' },
   { id: 'stage.viewBack', chord: 'Shift+V', group: 'stage', scope: 'stage' },
+  // ⛔⛔ **AND WHEREVER THE FOCUS IS, WHILE THE STAGE SHOWS** — the owner, 2026-10-31: *"i also
+  // need shortcut keys to change views of the instruments from front, to top, to side, etc.
+  // while the stage is showing"*. ▶ `V` is the arrangement's pointer outside the stage, so these
+  // take `Alt`: free everywhere, and answered only while the stage panel shows (`useShortcuts`).
+  { id: 'stage.viewNextShown', chord: 'Alt+V', group: 'stage' },
+  { id: 'stage.viewBackShown', chord: 'Alt+Shift+V', group: 'stage' },
 ];
 
 /**

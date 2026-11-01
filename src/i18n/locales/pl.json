@@ -1803,7 +1803,9 @@
     },
     "stage": {
       "viewBack": "Poprzedni widok",
-      "viewNext": "Następny widok"
+      "viewBackShown": "Poprzedni widok, z dowolnego miejsca, gdy scena jest widoczna",
+      "viewNext": "Następny widok",
+      "viewNextShown": "Następny widok, z dowolnego miejsca, gdy scena jest widoczna"
     },
     "transport": {
       "playPause": "Odtwórz lub wstrzymaj"

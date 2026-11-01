@@ -1939,6 +1939,18 @@
       "tasks": ["TASK-376"]
     },
     {
+      "id": "stage.view.keys",
+      "name": "The stage's view stepped from anywhere while it shows: Alt+V to the next shot, Alt+Shift+V to the one before, one step for a held key, nothing while the stage is hidden; V and Shift+V still inside it",
+      "specs": [],
+      "tasks": ["TASK-398D"]
+    },
+    {
+      "id": "stage.view.front-whole",
+      "name": "The pianos' Front on a short stage: the camera pulls back until the keyboard, the hands and the music desk are all in view, centred; an ordinary 16:10 stage keeps the keyboard filling the width",
+      "specs": [],
+      "tasks": ["TASK-387E"]
+    },
+    {
       "id": "stage.view.front",
       "name": "The stage's Front shot, every stand's first: the camera cut to it as the stage opens, and a 1.4 s glide back to it from any other (a cut under reduced motion, the hands playing on)",
       "specs": [],

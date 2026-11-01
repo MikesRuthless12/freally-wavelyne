@@ -1752,7 +1752,9 @@
     },
     "stage": {
       "viewBack": "이전 보기",
-      "viewNext": "다음 보기"
+      "viewBackShown": "이전 시점(무대가 보이는 동안 어디서나)",
+      "viewNext": "다음 보기",
+      "viewNextShown": "다음 시점(무대가 보이는 동안 어디서나)"
     },
     "transport": {
       "playPause": "재생 또는 일시정지"

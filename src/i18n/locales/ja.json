@@ -1752,7 +1752,9 @@
     },
     "stage": {
       "viewBack": "前のビュー",
-      "viewNext": "次のビュー"
+      "viewBackShown": "前の視点(ステージ表示中はどこからでも)",
+      "viewNext": "次のビュー",
+      "viewNextShown": "次の視点(ステージ表示中はどこからでも)"
     },
     "transport": {
       "playPause": "再生または一時停止"

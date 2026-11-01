@@ -1786,7 +1786,9 @@
     },
     "stage": {
       "viewBack": "Vue précédente",
-      "viewNext": "Vue suivante"
+      "viewBackShown": "Vue précédente, partout tant que la scène est affichée",
+      "viewNext": "Vue suivante",
+      "viewNextShown": "Vue suivante, partout tant que la scène est affichée"
     },
     "transport": {
       "playPause": "Lecture ou pause"

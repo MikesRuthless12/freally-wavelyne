@@ -1752,7 +1752,9 @@
     },
     "stage": {
       "viewBack": "Góc nhìn trước",
-      "viewNext": "Góc nhìn tiếp"
+      "viewBackShown": "Góc nhìn trước, từ bất kỳ đâu khi sân khấu đang hiện",
+      "viewNext": "Góc nhìn tiếp",
+      "viewNextShown": "Góc nhìn tiếp theo, từ bất kỳ đâu khi sân khấu đang hiện"
     },
     "transport": {
       "playPause": "Phát hoặc tạm dừng"

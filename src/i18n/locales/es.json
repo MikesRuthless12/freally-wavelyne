@@ -1786,7 +1786,9 @@
     },
     "stage": {
       "viewBack": "Vista anterior",
-      "viewNext": "Vista siguiente"
+      "viewBackShown": "Vista anterior, desde cualquier sitio mientras se ve el escenario",
+      "viewNext": "Vista siguiente",
+      "viewNextShown": "Vista siguiente, desde cualquier sitio mientras se ve el escenario"
     },
     "transport": {
       "playPause": "Reproducir o pausar"

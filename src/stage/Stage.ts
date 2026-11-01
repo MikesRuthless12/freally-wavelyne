@@ -54,6 +54,7 @@ import {
   FRONT_VIEW,
   frontPose,
   frontViewFor,
+  pianoFace,
   guitarShotPose,
   kitShotPose,
   padsShotPose,
@@ -1404,6 +1405,8 @@ export class Stage {
               this.camera.aspect,
               this.topAnchor,
               this.mirror,
+              // ⛔ TASK-387E: the piano's face, so a short stage still shows all of it.
+              this.piano ? pianoFace(this.piano.root) : null,
             );
     if (this.shots.size > 32) this.shots.clear();
     this.shots.set(key, pose);

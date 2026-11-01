@@ -41,6 +41,13 @@ gainDb: number,
  */
 pan: number, 
 /**
+ * ⛔ **Its notes are a drum kit's** — the drum grid opens on it and the
+ * stage stands the kit for it. ▶ The owner's screenshot, 2026-10-31: the
+ * factory "Drums" track was a plain MIDI track, and the stage stood a
+ * grand piano for it. ⚠ Defaulted, so a template saved before it reads.
+ */
+drumKit: boolean, 
+/**
  * Which group it sits in, as an **index into [`Template::tracks`]**.
  *
  * ⚠ An index rather than an id, for the same reason there is no `id` field.

@@ -62,6 +62,15 @@
   gap: var(--space-3);
   padding: var(--space-1) var(--space-2);
   border-block-end: 1px solid var(--color-border);
+  /* ⛔ **Never scrolled away** (the owner's screenshot, 2026-10-31: the stage
+   * open, the arrangement's region short, the wrapped toolbar's first row cut
+   * off under the region's heading). ▶ When the region is shorter than the
+   * toolbar and the grid's floor, the region's body scrolls; the toolbar stays
+   * at its top, drawn over what passes under it. */
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--chassis-fill);
 }
 
 /* Follow and the lyric lane: the toggle keys (owner, 2026-10-06), at the size
