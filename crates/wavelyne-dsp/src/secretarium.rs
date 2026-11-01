@@ -597,6 +597,196 @@ pub fn patch_for(instrument: &Instrument) -> Patch {
     instrument.preset.build()
 }
 
+// ── ⛔⛔ THE INSTRUMENT BROWSER'S TWO RENDERS — TASK-382 ──────────────────────
+//
+// ▶ Owner, 2026-10-28: *"Wavelyne's own UI on `freally-library`'s browser and
+// audition"*; 2026-10-30, of PACK: *"up to 25 one-shots from any of the 1,648
+// instruments, auditioned, swapped and exported"*. Both renders below are MIDI
+// Master's own functions at the shared tag — `slot::render_slot_held` for a
+// PACK one-shot and `audition::NoteRenderer` for a track's notes through an
+// instrument — so a one-shot exported here is the file MIDI Master's rack
+// writes for the same preset, and nothing in this file authors a sound.
+//
+// ⛔ **Never on the audio thread.** Each builds or reuses a `SynthEngine` and
+// renders seconds of audio; the callers are a Tauri command's blocking worker
+// and a test. What reaches the audio thread is a finished buffer, through the
+// preview voice's own hand-off (`wavelyne_audio::preview`).
+
+/// ⛔ **How many one-shots a PACK holds** — MIDI Master's own bound, read from
+/// its crate rather than written again: *"Twenty-five, which is the number in
+/// the request"*. Re-exported so `wavelyne-app` need not depend on
+/// `freally-library` (see the note on [`Collection`]).
+pub const PACK_SLOTS: usize = freally_library::slot::MAX_SLOTS;
+
+/// ⛔ **How long a PACK one-shot holds its key, and how long its tail runs.**
+///
+/// ⚠ MIDI Master's PACK lengths (its `pack.rs`: *"a 0.6 s gate and a 1.4 s
+/// tail"*), not the audition's 1.5 s and 2.5 s: a pack file is a one-shot for a
+/// sampler and wants to be tight, which is the distinction
+/// `slot::render_slot_held` takes the two numbers as parameters to keep.
+pub const PACK_GATE_SECS: f32 = 0.6;
+/// See [`PACK_GATE_SECS`].
+pub const PACK_TAIL_SECS: f32 = 1.4;
+
+/// ⛔ **One note of a phrase, in seconds** — `freally-library`'s own, so the
+/// app hands the renderer exactly the shape it reads.
+pub use freally_library::audition::NoteEvent;
+
+/// ⛔ **One PACK one-shot: the preset it is, and its audio.**
+#[derive(Clone, Debug)]
+pub struct OneShot {
+    /// ⛔ The type id of the preset rendered — its instrument's plain id for a
+    /// signature, `factory.<instrument>@…` for any other ([`id_of`]). ⚠ So a
+    /// swapped slot names the sound it holds, and a device added from it later
+    /// plays that sound.
+    pub type_id: String,
+    /// The preset's own name — `PresetId::name`, MIDI Master's words.
+    pub name: String,
+    /// Interleaved stereo, trimmed at the silence floor and faded at the cut,
+    /// **at the instrument's own level**: a pack file is never levelled, which
+    /// is MIDI Master's rule (*"a rendered pack file must keep the
+    /// instrument's own level"*).
+    pub samples: Vec<f32>,
+    /// What it was rendered at.
+    pub sample_rate: f64,
+}
+
+/// ⛔ **The engine every PACK one-shot is rendered through, built once.**
+///
+/// ⚠ `SynthEngine::new` is about half a second; MIDI Master's rack keeps one
+/// for the whole run and swaps patches, and so does this.
+static PACK_ENGINE: LazyLock<Mutex<Option<synth::SynthEngine>>> =
+    LazyLock::new(|| Mutex::new(None));
+
+/// ⛔ **The renderer every phrase is played through, kept warm.** ⚠ The
+/// library's own advice: *"Keep one and reuse it."*
+static PHRASES: LazyLock<Mutex<Option<freally_library::audition::NoteRenderer>>> =
+    LazyLock::new(|| Mutex::new(None));
+
+/// ⛔⛔ **ONE PACK ONE-SHOT OF A FACTORY INSTRUMENT** — its row's own preset,
+/// held for [`PACK_GATE_SECS`] at the note it sounds most like itself on.
+///
+/// `None` for anything that is not one of the 1,648 (or a preset of one), and
+/// for a render under the library's silence floor — *"rejected before it
+/// reaches the rack"*, in MIDI Master's words.
+#[must_use]
+pub fn one_shot(type_id: &str, sample_rate: f64) -> Option<OneShot> {
+    render_one_shot(find(type_id)?.preset, sample_rate)
+}
+
+/// The rate a render asks for, as the shared synth takes it — or `None`, for
+/// one no engine can run at.
+fn engine_rate(sample_rate: f64) -> Option<f32> {
+    #[allow(clippy::cast_possible_truncation)]
+    let rate = sample_rate as f32;
+    (rate.is_finite() && rate > 0.0).then_some(rate)
+}
+
+/// ⛔ **One preset, rendered for the rack** — through the kept engine, at the
+/// note its instrument sounds most like itself on (`render_slot_held` asks the
+/// taxonomy's own `audition_note`), DC removed, trimmed and faded at the cut,
+/// and refused under the silence floor — every one of those MIDI Master's.
+fn render_one_shot(preset: PresetId, sample_rate: f64) -> Option<OneShot> {
+    let rate = engine_rate(sample_rate)?;
+    // ⚠ A panicking render left the engine whole or not at all; carrying on
+    // with it is what MIDI Master's rack does across a run.
+    let mut held = PACK_ENGINE.lock().unwrap_or_else(PoisonError::into_inner);
+    let engine = match held.as_mut() {
+        Some(engine) => {
+            // ⚠ A session whose rate moved: a kept engine at the old rate would
+            // render every one-shot sharp or flat.
+            if (engine.sample_rate() - rate).abs() > f32::EPSILON {
+                engine.set_sample_rate(rate);
+            }
+            engine
+        }
+        None => held.insert(synth::SynthEngine::new(rate)),
+    };
+    let slot =
+        freally_library::slot::render_slot_held(engine, preset, PACK_GATE_SECS, PACK_TAIL_SECS)?;
+    drop(held);
+    Some(OneShot {
+        type_id: id_of(preset),
+        name: slot.name,
+        samples: std::sync::Arc::unwrap_or_clone(slot.samples),
+        sample_rate,
+    })
+}
+
+/// ⛔⛔ **SWAP: ANOTHER TAKE OF THE SAME INSTRUMENT.**
+///
+/// ▶ MIDI Master's rack: *"Swap re-rolls one slot with a fresh generation"*.
+/// Here a fresh generation is the next of the library's 24 variations of the
+/// same instrument, genre, articulation and tone — the instrument the
+/// producer picked stays the one in the slot, and the sound changes. ⚠ A
+/// variation that renders under the silence floor is passed over for the next.
+#[must_use]
+pub fn another_take(type_id: &str, sample_rate: f64) -> Option<OneShot> {
+    let preset = find(type_id)?.preset;
+    let takes = freally_library::presets::VARIATIONS_PER_COMBO;
+    // ⚠ Every other variation once, starting at the next — so pressing Swap
+    // again moves on round the 24 rather than back and forth between two.
+    (1..takes).find_map(|step| {
+        render_one_shot(
+            PresetId {
+                variation: (preset.variation + step) % takes,
+                ..preset
+            },
+            sample_rate,
+        )
+    })
+}
+
+/// ⛔⛔ **A TRACK'S OWN NOTES, PLAYED THROUGH A FACTORY INSTRUMENT** — FR-102,
+/// *"moving onto an instrument plays the track's own MIDI through it"*.
+///
+/// ▶ Through `freally-library`'s `NoteRenderer`, the one note renderer a
+/// Freally product may grow (*"never write a second voice allocator"*): one warm
+/// engine, a patch swap per instrument, so walking a list of instruments costs a
+/// render per row rather than half a second of engine per row.
+///
+/// Answers interleaved stereo at the instrument's own level, `tail_secs` past
+/// the last note so its release is heard; `None` for anything that is not a
+/// factory instrument or for no notes.
+#[must_use]
+pub fn render_phrase(
+    type_id: &str,
+    notes: &[NoteEvent],
+    tail_secs: f32,
+    sample_rate: f64,
+) -> Option<Vec<f32>> {
+    let preset = find(type_id)?.preset;
+    let rate = engine_rate(sample_rate)?;
+    if notes.is_empty() {
+        return None;
+    }
+    let mut held = PHRASES.lock().unwrap_or_else(PoisonError::into_inner);
+    let renderer = match held.as_mut() {
+        Some(renderer) => {
+            // ⚠ The renderer keeps its warm engines and re-rates each when it
+            // is next used — the reason to keep one across a rate change.
+            if (renderer.sample_rate() - rate).abs() > f32::EPSILON {
+                renderer.set_sample_rate(rate);
+            }
+            renderer
+        }
+        None => held.insert(freally_library::audition::NoteRenderer::new(rate)),
+    };
+    let rendered = renderer.render(
+        freally_library::audition::Toner::Preset(preset),
+        notes,
+        &[],
+        tail_secs,
+    );
+    drop(held);
+    let mut samples = Vec::with_capacity(rendered.left.len() * 2);
+    for (left, right) in rendered.left.iter().zip(&rendered.right) {
+        samples.push(*left);
+        samples.push(*right);
+    }
+    (!samples.is_empty()).then_some(samples)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -943,5 +1133,129 @@ mod tests {
         assert!(!cabasa.pitched);
         let cello = find("factory.cello").expect("Cello is missing");
         assert!(cello.pitched);
+    }
+
+    // ── TASK-382: PACK and the phrase ────────────────────────────────────────
+
+    const RATE: f64 = 48_000.0;
+
+    fn peak(samples: &[f32]) -> f32 {
+        samples.iter().fold(0.0_f32, |top, s| top.max(s.abs()))
+    }
+
+    #[test]
+    fn a_pack_one_shot_is_the_instrument_and_it_sounds() {
+        // ⛔ The slot names the preset it holds, and it is a sample a producer
+        // can hear: stereo, finite, over MIDI Master's silence floor, and no
+        // longer than the gate and the tail.
+        let shot = one_shot("factory.cello", RATE).expect("⛔ a Cello one-shot did not render");
+        assert_eq!(shot.type_id, "factory.cello");
+        assert!(!shot.name.is_empty(), "the slot has no name to show");
+        assert_eq!(
+            shot.samples.len() % 2,
+            0,
+            "a one-shot is interleaved stereo"
+        );
+        assert!(
+            shot.samples.iter().all(|s| s.is_finite()),
+            "⛔ not a number in it"
+        );
+        assert!(
+            peak(&shot.samples) >= freally_library::slot::SILENCE_FLOOR,
+            "⛔ the one-shot is silent"
+        );
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let most = ((f64::from(PACK_GATE_SECS + PACK_TAIL_SECS) + 0.01) * RATE) as usize * 2;
+        assert!(
+            shot.samples.len() <= most,
+            "a one-shot longer than its gate and tail"
+        );
+        assert_eq!(PACK_SLOTS, 25, "MIDI Master's rack holds twenty-five");
+    }
+
+    #[test]
+    fn a_swap_is_another_take_of_the_same_instrument() {
+        // ⛔ The instrument the producer picked stays the slot's; the sound is a
+        // different preset of it, and it is a sound.
+        let first = one_shot("factory.cello", RATE).expect("a Cello one-shot");
+        let swapped = another_take(&first.type_id, RATE).expect("⛔ the swap rendered nothing");
+        assert_ne!(
+            swapped.type_id, first.type_id,
+            "⛔ a swap that changes nothing"
+        );
+        let row = find(&swapped.type_id).expect("⛔ a swapped slot's id does not resolve");
+        assert_eq!(
+            row.instrument,
+            cello().instrument,
+            "⛔ a swap changed the instrument"
+        );
+        assert!(peak(&swapped.samples) >= freally_library::slot::SILENCE_FLOOR);
+        // ⚠ And swapping again moves on rather than coming back.
+        let again = another_take(&swapped.type_id, RATE).expect("a second swap");
+        assert_ne!(again.type_id, swapped.type_id);
+    }
+
+    #[test]
+    fn a_track_s_notes_play_through_the_instrument() {
+        // ⛔ Two notes half a second apart: the render holds both and the
+        // second is heard where it falls, not only the first.
+        let notes = [
+            NoteEvent {
+                at: 0.0,
+                hold: 0.3,
+                pitch: 60,
+                velocity: 100,
+            },
+            NoteEvent {
+                at: 0.5,
+                hold: 0.3,
+                pitch: 67,
+                velocity: 100,
+            },
+        ];
+        let samples = render_phrase("factory.acousticpiano", &notes, 1.0, RATE)
+            .expect("⛔ the phrase did not render");
+        assert!(samples.iter().all(|s| s.is_finite()));
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let wanted = (1.8 * RATE) as usize * 2;
+        assert!(
+            samples.len().abs_diff(wanted) <= 4,
+            "the phrase is {} samples, not the notes and the tail ({wanted})",
+            samples.len()
+        );
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let second = (0.5 * RATE) as usize * 2;
+        assert!(
+            peak(&samples[..second]) > 1e-4,
+            "⛔ the first note is silent"
+        );
+        assert!(
+            peak(&samples[second..]) > 1e-4,
+            "⛔ the second note is silent"
+        );
+    }
+
+    #[test]
+    fn nothing_but_a_factory_instrument_is_rendered_here() {
+        // ⚠ A compressor has no voice, and an id this build does not have is
+        // not guessed at.
+        let note = [NoteEvent {
+            at: 0.0,
+            hold: 0.2,
+            pitch: 60,
+            velocity: 100,
+        }];
+        for id in ["vise", "factory.there-is-no-such-device"] {
+            assert!(one_shot(id, RATE).is_none(), "{id} made a one-shot");
+            assert!(another_take(id, RATE).is_none(), "{id} swapped");
+            assert!(
+                render_phrase(id, &note, 0.5, RATE).is_none(),
+                "{id} played a phrase"
+            );
+        }
+        assert!(
+            render_phrase("factory.cello", &[], 0.5, RATE).is_none(),
+            "no notes, no phrase"
+        );
     }
 }

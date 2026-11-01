@@ -178,7 +178,7 @@ impl PluginScan {
     }
 
     /// ⛔⛔ **Every device a producer can reach** — what was scanned, and
-    /// **Wavelyne's own seventy-five**.
+    /// **Wavelyne's own roster** (`registry::ALL`).
     ///
     /// ▶ **THE ROSTER WAS UNREACHABLE, and every gate was green.** Fifty-four
     /// devices, their panels, their curves, their recipe strings — all built,
@@ -640,7 +640,7 @@ pub struct CardKnob {
 /// authored.** Every `DeviceSpec` in the registry lists its controls the way its
 /// panel lays them out, headline first — `cutoff` before `keytrack`, `threshold`
 /// before `knee`. So "the first four" is not arbitrary; it is the specification's
-/// own opinion about which controls matter, already written down 75 times.
+/// own opinion about which controls matter, already written down in every device's spec.
 ///
 /// ⚠ **Choices are skipped.** A dropdown is not a knob, and a card with a mode
 /// selector on it is a card that has become a panel.
@@ -855,7 +855,7 @@ fn card_knobs(device: &Device) -> Vec<CardKnob> {
     // ⛔⛔ **A FACTORY INSTRUMENT IS NOT ITS OWN SPEC, AND THAT COST 248 CARDS
     // THEIR KNOBS.**
     //
-    // ▶ `registry::find` knows the 75 device specs. The 248 instruments are not
+    // ▶ `registry::find` knows the roster's device specs. The 248 instruments are not
     // among them — `registry::build` resolves `factory.cello` through
     // `secretarium::find` and hands it **`Crucible`'s** spec with a patch
     // installed. A lookup that only asked `find` came back empty for every one
@@ -944,7 +944,7 @@ pub fn device_name(kind: &DeviceKind) -> String {
         // descriptor, so the rack disagreed with itself about what a name is.
         //
         // ⚠ **Two lookups, in the order `registry::build` uses**: the roster of
-        // 75 first, then the 248 factory instruments, which are not `ALL`
+        // devices first, then the 248 factory instruments, which are not `ALL`
         // entries and resolve through `secretarium`. Falling back to the id is
         // what a device this build does not have already draws as — a named
         // placeholder that keeps its position and its state.
@@ -1045,11 +1045,61 @@ pub fn device_from(descriptor: &wavelyne_host::device::DeviceDescriptor) -> Devi
     }
 }
 
+/// ⛔⛔ **ONE OF WAVELYNE'S OWN DEVICES, OR A FACTORY PRESET OF ONE, AS A
+/// PROJECT DEVICE** — the one road a drop (`smf_import`), a factory chain
+/// (`chains`) and the browser's add all take.
+///
+/// ⛔ **A preset is its own device**: its instrument's descriptor under the
+/// preset's own id, so its controls are the PRESET's defaults
+/// (`panel::defaults_of`) — the engine its patch plays on included, which is
+/// what a Pizzicato moves — and its name rides on the card
+/// (`Device::preset_name`), so a Cello that is *"Cinematic Dark Cello Legato
+/// 02"* says which Cello it is.
+#[must_use]
+pub fn stock_device(type_id: &str) -> Option<Device> {
+    let variant = wavelyne_dsp::secretarium::find(type_id).filter(|row| !row.is_signature());
+    let listed = variant
+        .and_then(wavelyne_dsp::secretarium::Instrument::signature)
+        .map_or(type_id, |row| row.id.as_str());
+    let descriptor = stock_descriptor(listed)?;
+    let Some(variant) = variant else {
+        return Some(device_from(descriptor));
+    };
+    let mut descriptor = descriptor.clone();
+    descriptor.identity.uid = type_id.to_owned();
+    let mut device = device_from(&descriptor);
+    device.preset_name = Some(variant.preset_name());
+    Some(device)
+}
+
+/// ⛔ **The device an add makes of `uid`**, which the scanned index lists as
+/// `listed` — the plugin itself, or a factory preset's instrument.
+///
+/// ⛔ R4-6, M3's closeout (2026-10-31): **a preset goes [`stock_device`]'s
+/// road.** ▶ The add found it by its instrument and kept the INSTRUMENT's
+/// controls under the preset's id, with no name: a Pizzicato Cello came in on
+/// the bowed engine, and its card said only *Cello*.
+#[must_use]
+pub fn added_device(listed: &wavelyne_host::device::DeviceDescriptor, uid: &str) -> Device {
+    if listed.identity.uid == uid {
+        return device_from(listed);
+    }
+    stock_device(uid).unwrap_or_else(|| {
+        // ⚠ Not a preset this build can make: the listed device under the id
+        // asked for, as before.
+        let mut device = device_from(listed);
+        device.kind = DeviceKind::Stock {
+            type_id: uid.to_owned(),
+        };
+        device
+    })
+}
+
 /// ⛔ **How many devices Wavelyne itself offers.**
 ///
-/// ⚠ **Two lists, and both belong here.** `registry::ALL` is the 75 named
+/// ⚠ **Two lists, and both belong here.** `registry::ALL` is the named
 /// devices; Secretarium's 1,648 instruments are a separate catalogue precisely
-/// so they do not go through the 75-device gate suite — see
+/// so they do not go through the roster's gate suite — see
 /// `wavelyne_dsp::secretarium`. A gate that counted only the first would go green
 /// the day the second stopped being merged, which is how the whole roster was
 /// unreachable once already.
@@ -1379,7 +1429,7 @@ mod browser {
             state.index.plugins.len(),
             crate::plugins::own_device_count(),
             "a default scan has found nothing, so the panel should hold exactly \
-             the roster: the 75 named devices AND Secretarium's 1,648 instruments"
+             the roster: every named device AND Secretarium's 1,648 instruments"
         );
     }
 
@@ -1520,6 +1570,45 @@ mod tests {
     use wavelyne_host::device::DeviceDescriptor;
     use wavelyne_host::scan::{CacheKey, ScannedPlugin};
     use wavelyne_project::track::{PluginIdentity, TrackKind};
+
+    /// ⛔⛔ **R4-6 — A FACTORY PRESET ADDED FROM THE BROWSER IS ITS OWN
+    /// DEVICE.** ▶ The add found the preset by its instrument and kept the
+    /// INSTRUMENT's controls and no name: a Pizzicato Cello came in on the
+    /// bowed engine, and its card said only *Cello*. A drop, a factory chain
+    /// and a saved sound already made it the preset's own way
+    /// (`smf_import::factory_device`); this is the same road.
+    #[test]
+    fn a_factory_preset_added_from_the_browser_is_its_own_device() {
+        let variant = "factory.cello@0.0.6.0";
+        assert_ne!(
+            crate::panel::defaults_of(variant),
+            crate::panel::defaults_of("factory.cello"),
+            "the preset's controls are its instrument's — the fixture proves nothing"
+        );
+        let listed = stock_descriptor("factory.cello").expect("the Cello is on the roster");
+        let device = added_device(listed, variant);
+        assert_eq!(
+            device.kind,
+            DeviceKind::Stock {
+                type_id: variant.to_owned()
+            }
+        );
+        assert_eq!(
+            device.params,
+            crate::panel::defaults_of(variant),
+            "⛔ the preset came in with its instrument's controls"
+        );
+        assert!(
+            device
+                .preset_name
+                .as_deref()
+                .is_some_and(|name| name.contains("Cello")),
+            "⛔ the preset came in with no name of its own: {:?}",
+            device.preset_name
+        );
+        let cello = added_device(listed, "factory.cello");
+        assert_eq!(cello.preset_name, None, "an instrument is not a preset");
+    }
 
     fn descriptor(name: &str, uid: &str, format: PluginFormat) -> DeviceDescriptor {
         DeviceDescriptor {

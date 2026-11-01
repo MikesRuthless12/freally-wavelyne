@@ -30,19 +30,46 @@
 //! ⛔ A row **is** a track — see `wavelyne_project::pattern` — so its name and
 //! its device count are read from the track here rather than stored twice. ▶ The
 //! panel draws what this answers and holds no second opinion about any of it.
+//!
+//! # ⛔⛔ THE WAY FL STUDIO'S RACK WORKS — TASK-387B
+//!
+//! ▶ Owner, 2026-10-31: *"can you ensure that the "New Patterns" are added and
+//! switched to more like FL Studio's"*, and *"where do i go to edit it or place
+//! it on the actual "Arrangement View"?"*. His answers: drums are **one step row
+//! per sound**; Place is **the whole pattern AND per row**, linked.
+//!
+//! - **Every MIDI row owns a part from the start** ([`PatternRow::part`]): a new
+//!   pattern's rows and a row added to one get an empty part of the pattern's
+//!   length, so Edit and Place work at once. The dropdown links another part.
+//! - **Steps in the rack** ([`PatternRackEdit::Steps`]): a click or a drag is one
+//!   operation; the page lays the steps out with the drum grid's own rules.
+//! - **Place pattern** ([`place`], through the arrangement's door): every row on
+//!   its own track at the playhead, one operation, each MIDI clip a reference
+//!   to its part — edit the pattern and every placement changes.
+//! - **The length and the grid** are the pattern's ([`Pattern::bars`],
+//!   [`Pattern::grid`]).
+//!
+//! ⛔ **What plays a pattern is [`parts_of`]** — one function from a pattern to
+//! its rows' parts and the length they run. Place builds its clips from those
+//! rows, and pattern mode (TASK-387C, `crate::patternplay`) plays [`placements`]
+//! — the same rows through the same builders, so the two cannot disagree.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use wavelyne_project::clip::{Clip, ClipContent};
-use wavelyne_project::id::PatternId;
-use wavelyne_project::op::{Edit, OpKind};
+use wavelyne_project::id::{MidiSourceId, PatternId, TrackId};
+use wavelyne_project::op::{Edit, MidiSourceField, OpKind, Target, Value};
 use wavelyne_project::ops;
-use wavelyne_project::pattern::{Pattern, PatternRow, MAX_PATTERNS, MAX_ROWS};
-use wavelyne_project::source::Note;
-use wavelyne_project::Project;
+use wavelyne_project::pattern::{
+    self, Pattern, PatternRow, RowPlays, GRIDS, MAX_BARS, MAX_PATTERNS, MAX_ROWS, MAX_STEPS,
+};
+use wavelyne_project::source::{MidiSource, Note};
+use wavelyne_project::track::TrackKind;
+use wavelyne_project::{AuthorId, Project};
 
 use crate::arrangement::{track_id, EditError};
+use crate::editor::{EditorDrumLane, EditorNote, NewNote, NoteVelocity};
 
 /// ⛔⛔ **ONE NOTE OF A ROW'S SKETCH, NORMALISED.**
 ///
@@ -155,11 +182,58 @@ pub struct PatternRackRow {
     /// id, because what gets placed is a **live reference to the notes** —
     /// place it twice, edit it once, and both placements change.
     pub source: Option<String>,
-    /// ⚠ **How long the row's clip is**, so a placement of it is the same
+    /// ⚠ **How long the row's material is**, so a placement of it is the same
     /// length rather than a guessed bar. `None` when there is nothing to place.
     #[ts(type = "number | null")]
     pub length_ticks: Option<u64>,
+    /// ⛔⛔ **THE ROW'S PART** — TASK-387B: the notes it owns, whether or not
+    /// anything is placed. `None` for an audio row, and for a row from before
+    /// parts (which plays its [`Self::clip`]).
+    ///
+    /// ⚠ When this is set, Edit opens THIS (`routing.ts`, `content: 'part'`),
+    /// and [`Self::source`] is it.
+    pub part: Option<String>,
+    /// ⛔ **The parts this row could play instead** — TASK-387B's dropdown: the
+    /// notes played on this track, by a placed clip or by this track's row in
+    /// another pattern, its own included. ⚠ Empty for an audio row, which
+    /// offers [`Self::choices`].
+    pub parts: Vec<PatternRackClip>,
+    /// ⛔ **What the steps draw and write** — only on the OPEN pattern's MIDI
+    /// rows (see [`view`]'s note on why). `None` elsewhere.
+    pub steps: Option<PatternRackSteps>,
 }
+
+/// ⛔⛔ **WHAT ONE ROW'S STEPS NEED** — TASK-387B.
+///
+/// ▶ The drum grid's inputs, for one row: the page lays the steps out with the
+/// grid's own `layout.ts` (`hitsByCell`, `swungStepTick`, `rawFor`, `rowsOf`),
+/// so the rack and the grid cannot disagree about which step a hit is in.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PatternRackSteps {
+    /// The notes the steps are read from: the row's part, from its start.
+    pub notes: Vec<EditorNote>,
+    /// ⚠ More notes than [`MAX_STEP_NOTES`] — said, never hidden.
+    pub truncated: bool,
+    /// ⛔ **A melodic row's step note**: the row's choice, else its part's
+    /// most-used pitch, else middle C — moved into key when the lock is on.
+    pub note: u8,
+    /// Whether the track is a drum kit — one step row per sound.
+    pub drum_kit: bool,
+    /// The kit's lanes (names, mutes), as the grid reads them.
+    pub lanes: Vec<EditorDrumLane>,
+    /// The track's drum machine, whose pads name the sounds.
+    pub machine: Option<crate::drumgrid::EditorDrumMachine>,
+    /// ⛔ What each note sounds as through the track's Drum Map — empty when
+    /// it has none (TASK-380B).
+    pub plays: Vec<u8>,
+    /// The part's swing, 0–25 (TASK-380A).
+    pub swing: u8,
+}
+
+/// ⛔ **The most notes one row's steps carry**: 256 steps × 16 sounds.
+pub const MAX_STEP_NOTES: usize = 4_096;
 
 /// One pattern, as the rack draws it.
 #[derive(Clone, Debug, PartialEq, Serialize, TS)]
@@ -172,6 +246,22 @@ pub struct PatternRackPattern {
     pub name: String,
     /// Its rows, in the order they are drawn.
     pub rows: Vec<PatternRackRow>,
+    /// ⛔ **Its length, in bars** — TASK-387B; for a pattern from before
+    /// lengths, its longest row's.
+    pub bars: u16,
+    /// ⛔ **Its step grid**: 4, 8, 16 or 32.
+    pub grid: u8,
+    /// Its length, in ticks — what Place puts on the timeline.
+    #[ts(type = "number")]
+    pub length_ticks: u64,
+    /// How many ticks one step is.
+    #[ts(type = "number")]
+    pub step_ticks: u64,
+    /// ⛔ How many steps a row draws (at most [`MAX_STEPS`]).
+    pub steps: u32,
+    /// ⛔ **The swing its parts are laid at** — the first row's part's; the
+    /// knob writes every part's (TASK-380A's rule).
+    pub swing: u8,
 }
 
 /// A track that could become a row.
@@ -205,17 +295,37 @@ pub struct PatternRackView {
     pub max_rows: u32,
     /// And how many patterns.
     pub max_patterns: u32,
+    /// ⛔ **Ticks per quarter note** — TASK-387B: the steps' swing is a share of
+    /// a sixteenth, and the page lays it out with the drum grid's own rule,
+    /// which asks for it.
+    pub ppq: u32,
 }
 
 /// ⛔ **Every edit the rack can make.** One door, one operation.
 #[derive(Clone, Debug, PartialEq, Deserialize, TS)]
-#[serde(rename_all = "camelCase", tag = "kind")]
+// ⚠ `rename_all_fields` too: `start_tick` is the first field of more than one
+// word on this enum, and the wire is camelCase throughout (see `EditorEdit`).
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "kind"
+)]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub enum PatternRackEdit {
-    /// Makes a pattern.
+    /// ⛔ **Makes a pattern, rows and all** — TASK-387B.
+    ///
+    /// ▶ FL's rack is one set of channels that every pattern shares, so a new
+    /// pattern has the open one's rows — the same tracks, each with a FRESH
+    /// empty part, at its length and grid. With nothing open, a row for every
+    /// MIDI track.
     AddPattern {
         /// What to call it.
         name: String,
+        /// ⚠ The pattern whose rows it takes — the open one. Optional on the
+        /// wire, so a caller without one gets every MIDI track.
+        #[serde(default)]
+        #[ts(optional)]
+        like: Option<String>,
     },
     /// Deletes one.
     RemovePattern {
@@ -252,7 +362,9 @@ pub enum PatternRackEdit {
         /// Where it lands, from the top.
         to: u32,
     },
-    /// ⛔ **Points a row at material, or clears it.**
+    /// ⛔ **Points a row at a placed clip, or clears it** — an AUDIO row's
+    /// material. ⚠ A row given a clip plays the clip, so its part (if any) is
+    /// let go of in the same write: one answer to what a row plays.
     SetRowClip {
         /// Which pattern.
         pattern: String,
@@ -260,6 +372,65 @@ pub enum PatternRackEdit {
         track: String,
         /// The clip, or `None` to empty the row.
         clip: Option<String>,
+    },
+    /// ⛔⛔ **WHICH PART A MIDI ROW PLAYS** — TASK-387B's dropdown.
+    ///
+    /// ⚠ `Some` links a part already played on this track (by a placed clip, or
+    /// by this track's row in another pattern) — one part in two patterns, and
+    /// one edit changes both. `None` gives the row a fresh empty part.
+    SetRowPart {
+        /// Which pattern.
+        pattern: String,
+        /// Which track's row.
+        track: String,
+        /// The part, or `None` for a new empty one.
+        part: Option<String>,
+    },
+    /// ⛔ **The note a melodic row's steps sit on** — TASK-387B.
+    SetRowNote {
+        /// Which pattern.
+        pattern: String,
+        /// Which track's row.
+        track: String,
+        /// The MIDI note, 0–127.
+        note: u8,
+    },
+    /// ⛔⛔ **THE PATTERN'S LENGTH AND STEP GRID** — TASK-387B, one undo step:
+    /// the pattern and every part of its rows, resized together.
+    SetShape {
+        /// Which pattern.
+        pattern: String,
+        /// How many bars, 1 to `MAX_BARS`.
+        bars: u16,
+        /// The step grid: 4, 8, 16 or 32.
+        grid: u8,
+    },
+    /// ⛔⛔ **STEPS SWITCHED ON AND OFF, OR THEIR VELOCITIES** — TASK-387B.
+    ///
+    /// ▶ One click, one drag, one velocity sweep: ONE operation. The page lays
+    /// the steps out with the drum grid's rules and names the notes; this
+    /// writes them to the row's part, through the scale lock (a kit is exempt,
+    /// `Project::in_key`). ⚠ A row with nothing yet gets its part in the same
+    /// operation, so the first step of a row from before parts is one undo.
+    Steps {
+        /// Which pattern.
+        pattern: String,
+        /// Which track's row.
+        track: String,
+        /// Notes to add, in the part's ticks.
+        add: Vec<NewNote>,
+        /// Notes to take away, by id.
+        remove: Vec<String>,
+        /// Velocities to set, by note.
+        velocities: Vec<NoteVelocity>,
+    },
+    /// ⛔ **The pattern's swing** — TASK-380A's rule (`drumgrid::swing_gesture`)
+    /// on every part of its rows, one undo step.
+    Swing {
+        /// Which pattern.
+        pattern: String,
+        /// Whole percent past straight, 0–25.
+        swing: u8,
     },
 }
 
@@ -295,59 +466,41 @@ fn a_pattern(project: &Project, text: &str) -> Result<Pattern, EditError> {
 }
 
 /// ⛔ **Everything the rack draws**, read from the project and nothing else.
+///
+/// ⛔⛔ **The steps are drawn for the OPEN pattern only** — TASK-387B. ▶ A row's
+/// steps need its notes, and every row of every pattern on every read (the
+/// rack re-reads on every change to the project) would be the whole song on the
+/// wire after each note. ⚠ `open` is the page's selection, handed in the way the
+/// editor is handed its ghost choice — this view still holds no selection of its
+/// own, and a pattern that is not open draws as it always did.
 #[must_use]
-pub fn view(project: &Project) -> PatternRackView {
+pub fn view(project: &Project, open: Option<PatternId>) -> PatternRackView {
     let patterns = project
         .patterns()
         .iter()
-        .map(|pattern| PatternRackPattern {
-            id: pattern.id.to_string(),
-            name: pattern.name.clone(),
-            rows: pattern
-                .rows
-                .iter()
-                .filter_map(|row| {
-                    // ⚠ **A row whose track is gone draws nothing** rather than
-                    // drawing an empty row. ⛔ Since the RC review (2026-09-25) a
-                    // row naming a missing track or clip is TOLERATED, not
-                    // refused — a peer's row can arrive after the removal it
-                    // raced, and refusing it split the room — so such rows are
-                    // inert: skipped here and never rendered.
-                    let track = project.track(row.track)?;
-                    // ⛔ And a row whose CLIP is gone draws as a row with no
-                    // clip, not as a nameless clip `Edit` cannot open.
-                    let clip = row.clip.and_then(|id| project.clip(id));
-                    Some(PatternRackRow {
-                        track: row.track.to_string(),
-                        name: track.name.clone(),
-                        kind: crate::mixer::kind_name(track.kind).to_owned(),
-                        devices: u32::try_from(track.chain.devices.len()).unwrap_or(u32::MAX),
-                        clip: clip.map(|found| found.id.to_string()),
-                        clip_name: clip.map(|found| found.name.clone()),
-                        // ⚠ The same three words `arrangement.rs` puts on the wire,
-                        // because the router reads one vocabulary.
-                        clip_content: clip.map(|found| {
-                            crate::arrangement::content_word(&found.content).to_owned()
-                        }),
-                        sketch: sketch_of(project, clip),
-                        drum_kit: track.drum_kit,
-                        choices: project
-                            .clips_on(row.track)
-                            .iter()
-                            .map(|found| PatternRackClip {
-                                id: found.id.to_string(),
-                                name: found.name.clone(),
-                            })
-                            .collect(),
-                        // ⚠ Both read off the row's own clip, so they cannot
-                        // disagree with what the strip above them draws.
-                        source: clip
-                            .and_then(|found| found.content.midi_source())
-                            .map(|id| id.to_string()),
-                        length_ticks: clip.map(|found| found.length_ticks),
-                    })
-                })
-                .collect(),
+        .map(|pattern| {
+            let shape = shape_of(project, pattern);
+            let stepping = open == Some(pattern.id);
+            PatternRackPattern {
+                id: pattern.id.to_string(),
+                name: pattern.name.clone(),
+                rows: pattern
+                    .rows
+                    .iter()
+                    .filter_map(|row| row_view(project, row, stepping, &shape))
+                    .collect(),
+                bars: shape.bars,
+                grid: pattern.grid,
+                length_ticks: shape.length_ticks,
+                step_ticks: shape.step_ticks,
+                steps: shape.steps,
+                swing: pattern
+                    .rows
+                    .iter()
+                    .find_map(|row| row.source(project))
+                    .and_then(|id| project.midi_source(id))
+                    .map_or(0, |found| found.swing),
+            }
         })
         .collect();
 
@@ -365,7 +518,316 @@ pub fn view(project: &Project) -> PatternRackView {
             .collect(),
         max_rows: u32::try_from(MAX_ROWS).unwrap_or(u32::MAX),
         max_patterns: u32::try_from(MAX_PATTERNS).unwrap_or(u32::MAX),
+        ppq: project.ppq(),
     }
+}
+
+/// One row, as the rack draws it. ⚠ `None` for a row whose track is gone.
+fn row_view(
+    project: &Project,
+    row: &PatternRow,
+    stepping: bool,
+    shape: &Shape,
+) -> Option<PatternRackRow> {
+    // ⚠ **A row whose track is gone draws nothing** rather than drawing an
+    // empty row. ⛔ Since the RC review (2026-09-25) a row naming a missing
+    // track or clip is TOLERATED, not refused — a peer's row can arrive after
+    // the removal it raced, and refusing it split the room — so such rows are
+    // inert: skipped here and never rendered.
+    let track = project.track(row.track)?;
+    let plays = row.plays(project);
+    // ⛔ And a row whose CLIP is gone draws as a row with no clip, not as a
+    // nameless clip `Edit` cannot open (`PatternRow::plays` drops it).
+    let clip = match plays {
+        RowPlays::Clip(id) => project.clip(id),
+        _ => None,
+    };
+    let part = match plays {
+        RowPlays::Part(id) => project.midi_source(id),
+        _ => None,
+    };
+    let source = row.source(project);
+    let midi = track.kind == TrackKind::Midi;
+    Some(PatternRackRow {
+        track: row.track.to_string(),
+        name: track.name.clone(),
+        kind: crate::mixer::kind_name(track.kind).to_owned(),
+        devices: u32::try_from(track.chain.devices.len()).unwrap_or(u32::MAX),
+        clip: clip.map(|found| found.id.to_string()),
+        // ⚠ **What the row plays, called** — its part's name, or its clip's.
+        clip_name: part
+            .map(|found| found.name.clone())
+            .or_else(|| clip.map(|found| found.name.clone())),
+        // ⚠ The same three words `arrangement.rs` puts on the wire, because
+        // the router reads one vocabulary.
+        clip_content: clip.map(|found| crate::arrangement::content_word(&found.content).to_owned()),
+        sketch: match (part, clip) {
+            (Some(found), _) => sketch_window(found, 0, found.length_ticks),
+            (None, Some(found)) => sketch_of(project, found),
+            (None, None) => Vec::new(),
+        },
+        drum_kit: track.drum_kit,
+        choices: if midi {
+            Vec::new()
+        } else {
+            project
+                .clips_on(row.track)
+                .iter()
+                .map(|found| PatternRackClip {
+                    id: found.id.to_string(),
+                    name: found.name.clone(),
+                })
+                .collect()
+        },
+        // ⚠ Both read off what the row plays, so they cannot disagree with
+        // what the strip above them draws.
+        source: source.map(|id| id.to_string()),
+        length_ticks: part
+            .map(|found| found.length_ticks)
+            .or_else(|| clip.map(|found| found.length_ticks)),
+        part: part.map(|found| found.id.to_string()),
+        parts: if midi {
+            parts_on(project, row.track, source)
+        } else {
+            Vec::new()
+        },
+        steps: (stepping && midi).then(|| steps_of(project, row, track, source, shape)),
+    })
+}
+
+/// ⛔ **The parts a MIDI row on `track` could play** — its own (`current`), the
+/// sources of the MIDI clips placed on the track, and this track's rows' parts
+/// in every pattern; each once, in that order.
+fn parts_on(
+    project: &Project,
+    track: TrackId,
+    current: Option<MidiSourceId>,
+) -> Vec<PatternRackClip> {
+    let mut seen: Vec<MidiSourceId> = Vec::new();
+    let mut add = |id: MidiSourceId| {
+        if !seen.contains(&id) && project.midi_source(id).is_some() {
+            seen.push(id);
+        }
+    };
+    if let Some(id) = current {
+        add(id);
+    }
+    for clip in project.clips_on(track) {
+        if let Some(id) = clip.content.midi_source() {
+            add(id);
+        }
+    }
+    for pattern in project.patterns() {
+        if let Some(id) = pattern
+            .row_of(track)
+            .and_then(|at| pattern.rows.get(at))
+            .and_then(|row| row.part)
+        {
+            add(id);
+        }
+    }
+    seen.into_iter()
+        .filter_map(|id| project.midi_source(id))
+        .map(|found| PatternRackClip {
+            id: found.id.to_string(),
+            name: found.name.clone(),
+        })
+        .collect()
+}
+
+/// ⛔ **What one row's steps need** — see [`PatternRackSteps`].
+fn steps_of(
+    project: &Project,
+    row: &PatternRow,
+    track: &wavelyne_project::track::Track,
+    source: Option<MidiSourceId>,
+    shape: &Shape,
+) -> PatternRackSteps {
+    let found = source.and_then(|id| project.midi_source(id));
+    // ⚠ The notes inside the pattern's length, from the part's start: the
+    // steps are the pattern, and a part longer than it draws only what plays.
+    let inside: Vec<&Note> = found
+        .map(|part| {
+            part.notes_in_time_order()
+                .into_iter()
+                .filter(|note| note.start_tick < shape.length_ticks)
+                .collect()
+        })
+        .unwrap_or_default();
+    let truncated = inside.len() > MAX_STEP_NOTES;
+    let empty = MidiSource::empty("", 1);
+    PatternRackSteps {
+        notes: inside
+            .iter()
+            .take(MAX_STEP_NOTES)
+            .map(|note| EditorNote::from(*note))
+            .collect(),
+        truncated,
+        note: project.in_key(row.track, row.note.unwrap_or_else(|| usual_pitch(&inside))),
+        drum_kit: track.drum_kit,
+        lanes: track
+            .drum_lanes
+            .iter()
+            .map(|lane| EditorDrumLane {
+                pitch: lane.pitch,
+                name: lane.name.clone(),
+                muted: lane.muted,
+                choke_group: lane.choke_group,
+                soloed: lane.soloed,
+            })
+            .collect(),
+        machine: track
+            .drum_kit
+            .then(|| crate::drumgrid::machine_of(project, track))
+            .flatten(),
+        plays: crate::drummap::map_view(track, found.unwrap_or(&empty))
+            .map(|map| map.plays)
+            .unwrap_or_default(),
+        swing: found.map_or(0, |part| part.swing),
+    }
+}
+
+/// ⛔ **The note a melodic row's steps sit on when the producer has not said**:
+/// the part's most-used pitch (the lowest of a tie), else middle C.
+fn usual_pitch(notes: &[&Note]) -> u8 {
+    let mut counts = [0_u32; 128];
+    for note in notes {
+        counts[usize::from(note.pitch.min(127))] += 1;
+    }
+    let most = counts.iter().copied().max().unwrap_or(0);
+    if most == 0 {
+        return MIDDLE_C;
+    }
+    counts
+        .iter()
+        .position(|count| *count == most)
+        .and_then(|at| u8::try_from(at).ok())
+        .unwrap_or(MIDDLE_C)
+}
+
+/// ⚠ An empty melodic row's step note: middle C, MIDI 60.
+const MIDDLE_C: u8 = 60;
+
+/// ⛔ **A pattern's length and step, worked out once** — see [`shape_of`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shape {
+    /// Its length in bars — said, or its longest row's.
+    pub bars: u16,
+    /// How many ticks a bar is, in the metre at the song's start.
+    pub bar_ticks: u64,
+    /// Its length in ticks.
+    pub length_ticks: u64,
+    /// How many ticks a step is.
+    pub step_ticks: u64,
+    /// How many steps a row draws, at most [`MAX_STEPS`].
+    pub steps: u32,
+}
+
+/// ⛔ **The metre a pattern's bars are counted in**: the song's first — 4/4
+/// when a project somehow has none.
+fn metre(project: &Project) -> (u8, u8) {
+    project
+        .time_sig_map()
+        .first()
+        .map_or((4, 4), |mark| (mark.numerator, mark.denominator))
+}
+
+/// ⛔⛔ **A PATTERN'S LENGTH AND STEP, IN TICKS** — TASK-387B.
+///
+/// ⚠ **Bars through the metre at the song's start**: a pattern has no metre of
+/// its own (the roll's own note on `snapTicks`), and where it will be placed is
+/// not known yet. ⚠ A pattern from before lengths (`bars == 0`) is as long as
+/// its longest row, in whole bars, at least one and at most [`MAX_BARS`].
+///
+/// ⛔⛔ **AND NO LONGER THAN THE STEPS A ROW DRAWS** — R5A-6/R5B-6, the M3
+/// closeout's fifth review round (387.2, 2026-10-31). ▶ The steps were cut at
+/// [`MAX_STEPS`] while the length stayed what the bars said: sixteen bars of
+/// sixteenths, drawn as 256 steps in 4/4, became 320 once the song went to
+/// 5/4 — and a peer's or a file's sixteen bars of thirty-seconds were 512 —
+/// so the rest of the loop played where nobody could see or edit it. ⚠ The
+/// bars are cut to the whole bars whose steps fit, so `steps × step_ticks`
+/// is the length. ⚠ One case cannot be: a metre one bar of which is more
+/// steps than a row draws (33/4 in thirty-seconds) is one bar long and drawn
+/// in part.
+#[must_use]
+pub fn shape_of(project: &Project, pattern: &Pattern) -> Shape {
+    let (numerator, denominator) = metre(project);
+    let ppq = u64::from(project.ppq());
+    let bar_ticks = (u64::from(numerator) * ppq * 4 / u64::from(denominator.max(1))).max(1);
+    let step_ticks = pattern::step_ticks(pattern.grid, project.ppq()).max(1);
+    // ⛔ The most whole bars a row's steps cover — at least one.
+    let fits = u16::try_from(u64::from(MAX_STEPS) * step_ticks / bar_ticks)
+        .unwrap_or(MAX_BARS)
+        .max(1);
+    let bars = if pattern.bars == 0 {
+        let longest = pattern
+            .rows
+            .iter()
+            .filter_map(|row| match row.plays(project) {
+                RowPlays::Part(id) => project.midi_source(id).map(|found| found.length_ticks),
+                RowPlays::Clip(id) => project.clip(id).map(|found| found.length_ticks),
+                RowPlays::Nothing => None,
+            })
+            .max()
+            .unwrap_or(bar_ticks);
+        u16::try_from(longest.div_ceil(bar_ticks))
+            .unwrap_or(MAX_BARS)
+            .clamp(1, MAX_BARS)
+    } else {
+        pattern.bars.min(MAX_BARS)
+    }
+    .min(fits);
+    let length_ticks = u64::from(bars) * bar_ticks;
+    Shape {
+        bars,
+        bar_ticks,
+        length_ticks,
+        step_ticks,
+        steps: u32::try_from(length_ticks.div_ceil(step_ticks))
+            .unwrap_or(MAX_STEPS)
+            .clamp(1, MAX_STEPS),
+    }
+}
+
+/// ⛔ **One row's part, and how long the pattern plays it** — [`parts_of`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PatternPart {
+    /// The row's track.
+    pub track: TrackId,
+    /// The notes it plays.
+    pub source: MidiSourceId,
+    /// How long the pattern runs, in ticks.
+    pub length_ticks: u64,
+}
+
+/// ⛔⛔ **WHAT PLAYS A PATTERN: EVERY MIDI ROW'S PART, AND THE PATTERN'S
+/// LENGTH** — TASK-387B, in the rack's order.
+///
+/// ▶ The one place that says which notes a pattern is made of. *Place pattern*
+/// places these rows, and pattern mode (TASK-387C: hearing the open pattern loop
+/// without placing it) plays them through [`placements`], so the two cannot
+/// disagree. ⚠ A
+/// row with nothing yet, an audio row and a row whose track is gone are not in
+/// it: none of them has notes to play.
+#[must_use]
+pub fn parts_of(project: &Project, pattern: &Pattern) -> Vec<PatternPart> {
+    let length_ticks = shape_of(project, pattern).length_ticks;
+    pattern
+        .rows
+        .iter()
+        .filter(|row| {
+            project
+                .track(row.track)
+                .is_some_and(|track| track.kind == TrackKind::Midi)
+        })
+        .filter_map(|row| {
+            Some(PatternPart {
+                track: row.track,
+                source: row.source(project)?,
+                length_ticks,
+            })
+        })
+        .collect()
 }
 
 /// ⛔⛔ **THE ROW'S THUMBNAIL: ITS NOTES, NORMALISED INTO 0..1.**
@@ -373,26 +835,29 @@ pub fn view(project: &Project) -> PatternRackView {
 /// ▶ Only what a strip can draw. Audio and blank clips answer an empty sketch;
 /// the strip draws those as a block, because a waveform at 200px that is not the
 /// audio editor's waveform would be a second, worse answer to the same question.
-///
-/// ⚠ **The pitch span is the CLIP'S own, not 0..127.** A bassline normalised
-/// against the whole MIDI range is a flat line at the bottom of the strip; the
-/// thing a producer recognises is the SHAPE, which only appears when the span is
-/// the notes that are actually there. ⚠ A clip whose notes are all one pitch
-/// has no span at all, so it sits at the middle rather than dividing by zero.
-fn sketch_of(project: &Project, clip: Option<&Clip>) -> Vec<PatternRowNote> {
-    let Some(clip) = clip else { return Vec::new() };
+fn sketch_of(project: &Project, clip: &Clip) -> Vec<PatternRowNote> {
     let ClipContent::Midi { source_id, .. } = clip.content else {
         return Vec::new();
     };
     let Some(source) = project.midi_source(source_id) else {
         return Vec::new();
     };
-
     // ⚠ The clip's length, not the source's: the strip is the width of what
     // this row PLAYS, and a clip can be a window onto a longer part.
-    let span = clip.length_ticks.max(1) as f32;
-    let from = clip.content_offset_ticks;
-    let to = from.saturating_add(clip.length_ticks);
+    sketch_window(source, clip.content_offset_ticks, clip.length_ticks)
+}
+
+/// ⛔ **A window of a part, as the strip draws it** — a clip's window, or a
+/// part's whole length (TASK-387B).
+///
+/// ⚠ **The pitch span is the WINDOW'S own, not 0..127.** A bassline normalised
+/// against the whole MIDI range is a flat line at the bottom of the strip; the
+/// thing a producer recognises is the SHAPE, which only appears when the span is
+/// the notes that are actually there. ⚠ A window whose notes are all one pitch
+/// has no span at all, so it sits at the middle rather than dividing by zero.
+fn sketch_window(source: &MidiSource, from: u64, length: u64) -> Vec<PatternRowNote> {
+    let span = length.max(1) as f32;
+    let to = from.saturating_add(length);
 
     // ⛔ Only the notes inside the window. A source ten bars long behind a one
     // bar clip would otherwise draw nine bars of notes nobody hears.
@@ -430,34 +895,87 @@ fn sketch_of(project: &Project, clip: Option<&Clip>) -> Vec<PatternRowNote> {
         .collect()
 }
 
+/// ⛔ **A fresh, empty part for a row of `pattern`** — TASK-387B: named after
+/// the pattern (a placement of it reads as the pattern on the timeline, as FL's
+/// pattern clips do) and as long as the pattern.
+fn new_part(project: &Project, pattern: &Pattern) -> MidiSource {
+    MidiSource::empty(
+        pattern.name.clone(),
+        shape_of(project, pattern).length_ticks,
+    )
+}
+
+/// Where `track`'s row sits in `pattern`, or says it is not a row of it.
+fn the_row(pattern: &Pattern, track: TrackId) -> Result<usize, EditError> {
+    pattern
+        .row_of(track)
+        .ok_or_else(|| "that track is not a row of this pattern".to_owned())
+}
+
+/// ⛔ **A MIDI track, or a sentence** — only a MIDI row has a part and steps.
+fn a_midi_track(project: &Project, track: TrackId) -> Result<(), EditError> {
+    match project.track(track) {
+        Some(found) if found.kind == TrackKind::Midi => Ok(()),
+        Some(_) => Err("only a MIDI row has a part and steps".to_owned()),
+        None => Err("there is no such track".to_owned()),
+    }
+}
+
+/// Parses a note id, in the producer's words.
+fn note_id(text: &str) -> Result<wavelyne_project::id::NoteId, EditError> {
+    wavelyne_project::id::NoteId::parse(text).ok_or_else(|| "that is not a note".to_owned())
+}
+
 /// ⛔⛔ **Turns one rack gesture into one operation.**
+///
+/// ⚠ `author` signs the notes a step writes — the ledger reads who wrote what
+/// off the note itself (`Note::author`).
 ///
 /// # Errors
 /// Names the thing that was not there, in the producer's words.
 pub fn gesture(
     project: &Project,
+    author: AuthorId,
     edit: &PatternRackEdit,
 ) -> Result<(OpKind, Vec<Edit>), EditError> {
     match edit {
-        PatternRackEdit::AddPattern { name } => {
+        PatternRackEdit::AddPattern { name, like } => {
             // ⛔ **The bound is enforced HERE as well as in the model**, because
             // a producer who has hit it needs a sentence rather than a refusal.
             if project.patterns().len() >= MAX_PATTERNS {
                 return Err(format!("a project holds up to {MAX_PATTERNS} patterns"));
             }
-            Ok(ops::add_pattern(Pattern::new(name.clone())))
+            Ok(new_pattern(project, name, like.as_deref())?)
         }
         PatternRackEdit::RemovePattern { pattern } => {
             let id = pattern_id(pattern)?;
             if project.pattern(id).is_none() {
                 return Err("there is no such pattern".to_owned());
             }
+            // ⛔ **Its parts stay**, deliberately: a peer may be placing one in
+            // the same moment, and a removal racing that placement is the
+            // dangling reference that splits a room (S1). Unplayed, a part is
+            // a few bytes in the file and plays nothing.
             Ok(ops::remove_pattern(id))
         }
         PatternRackEdit::RenamePattern { pattern, name } => {
             let mut found = a_pattern(project, pattern)?;
-            found.name = name.clone();
-            Ok(ops::set_pattern(found))
+            let old = std::mem::replace(&mut found.name, name.clone());
+            // ⚠ TASK-387B: its own parts still called by the old name follow it,
+            // so the next placement reads as the pattern it is.
+            let mut renamed: Vec<MidiSourceId> = Vec::new();
+            let mut edits = Vec::new();
+            for part in found.rows.iter().filter_map(|row| row.part) {
+                let called = project
+                    .midi_source(part)
+                    .is_some_and(|held| held.name == old);
+                if called && !renamed.contains(&part) {
+                    renamed.push(part);
+                    edits.extend(ops::rename_midi_source(part, name.clone()).1);
+                }
+            }
+            edits.extend(ops::set_pattern(found).1);
+            Ok((OpKind::EditPattern, edits))
         }
         PatternRackEdit::AddRow { pattern, track } => {
             let mut found = a_pattern(project, pattern)?;
@@ -482,27 +1000,31 @@ pub fn gesture(
             if found.rows.len() >= MAX_ROWS {
                 return Err(format!("a pattern holds up to {MAX_ROWS} rows"));
             }
-            found.rows.push(PatternRow {
-                track: id,
-                clip: None,
-            });
-            Ok(ops::set_pattern(found))
+            // ⛔⛔ TASK-387B: **a MIDI row gets its part NOW**, so Edit and
+            // Place work the moment the row exists — the dead end the owner
+            // reported. ⚠ The part first, then the pattern naming it: one
+            // operation, so one undo takes both away.
+            let mut row = PatternRow::new(id);
+            let mut edits = Vec::new();
+            if found_track.kind == TrackKind::Midi {
+                let part = new_part(project, &found);
+                row.part = Some(part.id);
+                edits.extend(ops::add_midi_source(part).1);
+            }
+            found.rows.push(row);
+            edits.extend(ops::set_pattern(found).1);
+            Ok((OpKind::EditPattern, edits))
         }
         PatternRackEdit::RemoveRow { pattern, track } => {
             let mut found = a_pattern(project, pattern)?;
-            let id = track_id(track)?;
-            let Some(at) = found.row_of(id) else {
-                return Err("that track is not a row of this pattern".to_owned());
-            };
+            let at = the_row(&found, track_id(track)?)?;
+            // ⚠ Its part stays — see `RemovePattern`.
             found.rows.remove(at);
             Ok(ops::set_pattern(found))
         }
         PatternRackEdit::MoveRow { pattern, track, to } => {
             let mut found = a_pattern(project, pattern)?;
-            let id = track_id(track)?;
-            let Some(at) = found.row_of(id) else {
-                return Err("that track is not a row of this pattern".to_owned());
-            };
+            let at = the_row(&found, track_id(track)?)?;
             // ⚠ **Clamped rather than refused.** A drag that overshoots the end
             // of the rack means "put it last", which is what a producer doing it
             // intends — and refusing would make the row snap back.
@@ -517,10 +1039,7 @@ pub fn gesture(
             clip,
         } => {
             let mut found = a_pattern(project, pattern)?;
-            let id = track_id(track)?;
-            let Some(at) = found.row_of(id) else {
-                return Err("that track is not a row of this pattern".to_owned());
-            };
+            let at = the_row(&found, track_id(track)?)?;
             let landing = match clip {
                 Some(text) => {
                     let clip_id = crate::arrangement::clip_id(text)?;
@@ -535,9 +1054,423 @@ pub fn gesture(
                 return Err("that track is not a row of this pattern".to_owned());
             };
             row.clip = landing;
+            // ⛔ One answer to what a row plays: given a clip, it lets go of
+            // its part (`PatternRow::plays`).
+            row.part = None;
             Ok(ops::set_pattern(found))
         }
+        PatternRackEdit::SetRowPart {
+            pattern,
+            track,
+            part,
+        } => {
+            let mut found = a_pattern(project, pattern)?;
+            let id = track_id(track)?;
+            let at = the_row(&found, id)?;
+            a_midi_track(project, id)?;
+            let mut edits = Vec::new();
+            let chosen = match part {
+                Some(text) => {
+                    let source =
+                        MidiSourceId::parse(text).ok_or_else(|| "that is not a part".to_owned())?;
+                    if project.midi_source(source).is_none() {
+                        return Err("there is no such part".to_owned());
+                    }
+                    source
+                }
+                None => {
+                    let fresh = new_part(project, &found);
+                    let source = fresh.id;
+                    edits.extend(ops::add_midi_source(fresh).1);
+                    source
+                }
+            };
+            let Some(row) = found.rows.get_mut(at) else {
+                return Err("that track is not a row of this pattern".to_owned());
+            };
+            row.part = Some(chosen);
+            row.clip = None;
+            edits.extend(ops::set_pattern(found).1);
+            Ok((OpKind::EditPattern, edits))
+        }
+        PatternRackEdit::SetRowNote {
+            pattern,
+            track,
+            note,
+        } => {
+            let mut found = a_pattern(project, pattern)?;
+            let at = the_row(&found, track_id(track)?)?;
+            let Some(row) = found.rows.get_mut(at) else {
+                return Err("that track is not a row of this pattern".to_owned());
+            };
+            row.note = Some((*note).min(127));
+            Ok(ops::set_pattern(found))
+        }
+        PatternRackEdit::SetShape {
+            pattern,
+            bars,
+            grid,
+        } => shape_gesture(project, pattern, *bars, *grid),
+        PatternRackEdit::Steps {
+            pattern,
+            track,
+            add,
+            remove,
+            velocities,
+        } => steps_gesture(project, author, pattern, track, add, remove, velocities),
+        PatternRackEdit::Swing { pattern, swing } => {
+            let found = a_pattern(project, pattern)?;
+            let mut parts: Vec<MidiSourceId> = Vec::new();
+            for source in found.rows.iter().filter_map(|row| row.source(project)) {
+                if !parts.contains(&source) {
+                    parts.push(source);
+                }
+            }
+            if parts.is_empty() {
+                return Err("this pattern has no parts to swing yet".to_owned());
+            }
+            // ⛔ TASK-380A's rule, once per part — the field and the off-beat
+            // hits it moves — in ONE operation.
+            let mut edits = Vec::new();
+            for source in parts {
+                edits.extend(crate::drumgrid::swing_gesture(project, source, *swing)?.1);
+            }
+            Ok((OpKind::EditNotes, edits))
+        }
     }
+}
+
+/// ⛔ **A new pattern, rows and all** — see [`PatternRackEdit::AddPattern`].
+fn new_pattern(
+    project: &Project,
+    name: &str,
+    like: Option<&str>,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let mut made = Pattern::new(name);
+    let rows: Vec<PatternRow> = match like {
+        Some(text) => {
+            let model = a_pattern(project, text)?;
+            // ⛔ R5B-6: its bars as `shape_of` plays them — cut to what a row
+            // draws — and held to `SetShape`'s rule, which this copied past.
+            made.bars = shape_of(project, &model).bars;
+            made.grid = model.grid;
+            let (numerator, denominator) = metre(project);
+            if pattern::steps_in(made.bars, made.grid, numerator, denominator) > MAX_STEPS {
+                return Err(format!(
+                    "that is more than {MAX_STEPS} steps a row — fewer bars, or a coarser grid"
+                ));
+            }
+            model
+                .rows
+                .iter()
+                .filter(|row| project.track(row.track).is_some())
+                .map(|row| PatternRow {
+                    // ⚠ The note a producer chose carries over; an audio row
+                    // keeps its clip, which IS its material.
+                    note: row.note,
+                    clip: match row.plays(project) {
+                        RowPlays::Clip(clip) => Some(clip),
+                        _ => None,
+                    },
+                    ..PatternRow::new(row.track)
+                })
+                .collect()
+        }
+        None => project
+            .tracks()
+            .iter()
+            .filter(|track| track.kind == TrackKind::Midi)
+            .take(MAX_ROWS)
+            .map(|track| PatternRow::new(track.id))
+            .collect(),
+    };
+    let mut edits = Vec::new();
+    for mut row in rows {
+        // ⛔ A MIDI row gets a FRESH part — FL's channels are shared, their
+        // notes are each pattern's own.
+        if project
+            .track(row.track)
+            .is_some_and(|track| track.kind == TrackKind::Midi)
+        {
+            let part = new_part(project, &made);
+            row.part = Some(part.id);
+            row.clip = None;
+            edits.extend(ops::add_midi_source(part).1);
+        }
+        made.rows.push(row);
+    }
+    edits.extend(ops::add_pattern(made).1);
+    Ok((OpKind::AddPattern, edits))
+}
+
+/// ⛔ **The pattern's length and grid, its parts resized with it** — one undo
+/// step. See [`PatternRackEdit::SetShape`].
+fn shape_gesture(
+    project: &Project,
+    pattern: &str,
+    bars: u16,
+    grid: u8,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let mut found = a_pattern(project, pattern)?;
+    if !(1..=MAX_BARS).contains(&bars) {
+        return Err(format!("a pattern is 1 to {MAX_BARS} bars long"));
+    }
+    if !GRIDS.contains(&grid) {
+        return Err("a step is a quarter, an eighth, a sixteenth or a thirty-second".to_owned());
+    }
+    let (numerator, denominator) = metre(project);
+    if pattern::steps_in(bars, grid, numerator, denominator) > MAX_STEPS {
+        return Err(format!(
+            "that is more than {MAX_STEPS} steps a row — fewer bars, or a coarser grid"
+        ));
+    }
+    found.bars = bars;
+    found.grid = grid;
+    let length = shape_of(project, &found).length_ticks;
+    let mut resized: Vec<MidiSourceId> = Vec::new();
+    let mut edits = Vec::new();
+    for row in &found.rows {
+        let RowPlays::Part(part) = row.plays(project) else {
+            continue;
+        };
+        let held = project.midi_source(part).map(|found| found.length_ticks);
+        if held != Some(length) && !resized.contains(&part) {
+            resized.push(part);
+            edits.push(ops::edit(
+                Target::MidiSourceField {
+                    id: part,
+                    field: MidiSourceField::LengthTicks,
+                },
+                Value::Ticks(length),
+            ));
+        }
+    }
+    edits.extend(ops::set_pattern(found).1);
+    Ok((OpKind::EditPattern, edits))
+}
+
+/// ⛔⛔ **STEPS, ONE OPERATION** — see [`PatternRackEdit::Steps`].
+fn steps_gesture(
+    project: &Project,
+    author: AuthorId,
+    pattern: &str,
+    track: &str,
+    add: &[NewNote],
+    remove: &[String],
+    velocities: &[NoteVelocity],
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let mut found = a_pattern(project, pattern)?;
+    let id = track_id(track)?;
+    let at = the_row(&found, id)?;
+    a_midi_track(project, id)?;
+    if add.len() + remove.len() + velocities.len() > MAX_STEP_NOTES {
+        return Err(format!(
+            "that is more than {MAX_STEP_NOTES} steps in one go"
+        ));
+    }
+    let mut edits = Vec::new();
+    let source = match found.rows.get(at).and_then(|row| row.source(project)) {
+        Some(source) => source,
+        None => {
+            // ⛔ A row with nothing yet — one from before parts — gets its part
+            // in THIS operation, so the step that made it is one undo.
+            if add.is_empty() {
+                return Err("there are no steps to change".to_owned());
+            }
+            let fresh = new_part(project, &found);
+            let source = fresh.id;
+            edits.extend(ops::add_midi_source(fresh).1);
+            if let Some(row) = found.rows.get_mut(at) {
+                row.part = Some(source);
+                row.clip = None;
+            }
+            edits.extend(ops::set_pattern(found).1);
+            source
+        }
+    };
+    if !remove.is_empty() {
+        let gone = remove
+            .iter()
+            .map(|text| note_id(text))
+            .collect::<Result<Vec<_>, EditError>>()?;
+        edits.extend(ops::remove_notes(source, &gone).1);
+    }
+    if !add.is_empty() {
+        let made: Vec<Note> = add
+            .iter()
+            .map(|fresh| {
+                ops::note(
+                    author,
+                    fresh.start_tick,
+                    fresh.length_ticks.max(1),
+                    // ⛔ **B5-9 — nothing may be written out of key**, by the
+                    // ROW's track: a kit is exempt (`Project::in_key`).
+                    project.in_key(id, fresh.pitch.min(127)),
+                    fresh.velocity.clamp(1, 127),
+                )
+            })
+            .collect();
+        edits.extend(ops::add_notes(source, made).1);
+    }
+    if !velocities.is_empty() {
+        let struck = velocities
+            .iter()
+            .map(|each| Ok((note_id(&each.note)?, each.velocity.clamp(1, 127))))
+            .collect::<Result<Vec<_>, EditError>>()?;
+        edits.extend(ops::set_velocities(source, &struck).1);
+    }
+    if edits.is_empty() {
+        return Err("there are no steps to change".to_owned());
+    }
+    Ok((OpKind::EditNotes, edits))
+}
+
+/// ⛔⛔ **PLACE PATTERN: EVERY ROW ON ITS OWN TRACK, AT ONCE** — TASK-387B,
+/// through the arrangement's door (`ArrangementEdit::PlaceRackPattern`).
+///
+/// ▶ Owner, 2026-10-31: *"Place pattern puts every row's part on its own track
+/// at the playhead as one undo step, linked so editing the pattern changes every
+/// placement"*. ⚠ A MIDI row's clip points at its PART ([`parts_of`]'s rows),
+/// so it is a reference and not a copy; a row with nothing yet gets its part in
+/// the same operation. ⚠ The owner's call for audio: an audio row's clip is
+/// placed as a new clip on the same samples, and an audio row with nothing is
+/// skipped.
+///
+/// ⚠ The order matters: new parts first, then the pattern naming them, then the
+/// clips pointing at them — each edit sees the ones before it.
+///
+/// # Errors
+/// No such pattern, or nothing in it to place.
+pub(crate) fn place(
+    project: &Project,
+    pattern: &str,
+    start_tick: u64,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let mut found = a_pattern(project, pattern)?;
+    let length = shape_of(project, &found).length_ticks;
+    let mut parts = Vec::new();
+    let mut clips = Vec::new();
+    let mut rewritten = false;
+    for at in 0..found.rows.len() {
+        let Some(row) = found.rows.get(at).cloned() else {
+            continue;
+        };
+        let Some(track) = project.track(row.track) else {
+            continue;
+        };
+        match track.kind {
+            TrackKind::Midi => {
+                // ⛔ A reference to the row's part — edit the pattern and this
+                // placement changes too.
+                let source = match row.source(project) {
+                    Some(source) => source,
+                    None => {
+                        // ⚠ A row with nothing yet is placed as its new,
+                        // empty part, so the steps drawn later are heard here.
+                        let fresh = MidiSource::empty(found.name.clone(), length);
+                        let source = fresh.id;
+                        parts.extend(ops::add_midi_source(fresh).1);
+                        if let Some(held) = found.rows.get_mut(at) {
+                            held.part = Some(source);
+                            held.clip = None;
+                        }
+                        rewritten = true;
+                        source
+                    }
+                };
+                let part = PatternPart {
+                    track: row.track,
+                    source,
+                    length_ticks: length,
+                };
+                clips.extend(ops::add_clip(part_clip(project, &part, start_tick, &found.name)).1);
+            }
+            TrackKind::Audio => {
+                // ⚠ The owner's call (2026-10-31): an audio row is placed too,
+                // as a new clip on the SAME samples; with nothing, skipped.
+                if let Some(clip) = audio_row_clip(project, &row, start_tick) {
+                    clips.extend(ops::add_clip(clip).1);
+                }
+            }
+            _ => {}
+        }
+    }
+    if clips.is_empty() {
+        return Err("this pattern has nothing to place yet".to_owned());
+    }
+    let mut edits = parts;
+    if rewritten {
+        edits.extend(ops::set_pattern(found).1);
+    }
+    edits.extend(clips);
+    Ok((OpKind::AddClip, edits))
+}
+
+/// ⛔ **A MIDI row's placement: a clip pointing at its part** — [`place`]'s
+/// rule and pattern mode's ([`placements`]), one copy.
+///
+/// ⚠ Named as the part is (as `ArrangementEdit::PlacePattern` names a
+/// placement), or as the pattern while the part is still being made.
+fn part_clip(project: &Project, part: &PatternPart, start_tick: u64, pattern: &str) -> Clip {
+    let name = project
+        .midi_source(part.source)
+        .map_or_else(|| pattern.to_owned(), |held| held.name.clone());
+    ops::pattern_clip(part.track, part.source, start_tick, part.length_ticks, name)
+}
+
+/// ⛔ **An audio row's placement: a new clip on the SAME samples** — the
+/// owner's call for [`place`] (2026-10-31), and pattern mode's too. `None` for
+/// a row with no audio clip (or one whose clip is gone).
+///
+/// ⚠ On the main lane: a copy placed from the rack is a take, not an
+/// alternate. ⚠ Placed in the SONG under a comp that chooses another lane over
+/// those bars, it is silent there, as any main-lane clip is; pattern mode's
+/// copy has no comp (`Track::to_listen`, R5B-4), so there it is always heard.
+fn audio_row_clip(project: &Project, row: &PatternRow, start_tick: u64) -> Option<Clip> {
+    let RowPlays::Clip(clip) = row.plays(project) else {
+        return None;
+    };
+    let held = project
+        .clip(clip)
+        .filter(|held| held.content.audio_source().is_some())?;
+    Some(Clip {
+        id: wavelyne_project::ClipId::new(),
+        track_id: row.track,
+        start_tick,
+        take_lane: 0,
+        ..held.clone()
+    })
+}
+
+/// ⛔⛔ **WHAT PATTERN MODE PLAYS: THE PATTERN AS *PLACE PATTERN* WOULD PUT IT
+/// AT `start_tick`** — TASK-387C.
+///
+/// ▶ Every MIDI row's part ([`parts_of`], the seam TASK-387B left for this) and
+/// every audio row's clip, through the very builders [`place`] uses — so what
+/// pattern mode plays and what *Place pattern* puts on the timeline cannot
+/// disagree. ⚠ A MIDI row with nothing yet is not here: *Place pattern* gives it
+/// a new empty part, which plays nothing either.
+///
+/// ⚠ An audio row plays its clip from the clip's own start, at the pattern's
+/// start — and for as long as the clip runs, cut where the loop wraps.
+#[must_use]
+pub fn placements(project: &Project, pattern: &Pattern, start_tick: u64) -> Vec<Clip> {
+    let mut clips: Vec<Clip> = parts_of(project, pattern)
+        .iter()
+        .map(|part| part_clip(project, part, start_tick, &pattern.name))
+        .collect();
+    clips.extend(
+        pattern
+            .rows
+            .iter()
+            .filter(|row| {
+                project
+                    .track(row.track)
+                    .is_some_and(|track| track.kind == TrackKind::Audio)
+            })
+            .filter_map(|row| audio_row_clip(project, row, start_tick)),
+    );
+    clips
 }
 
 #[cfg(test)]
@@ -573,7 +1506,7 @@ mod tests {
         // groups two tracks, *Add row* offered the bus: a row that would draw a
         // name, a device count and an *open* button that can never be pressed.
         let (project, _bus) = a_project_with_a_bus();
-        let offered = view(&project);
+        let offered = view(&project, None);
         assert!(
             !offered.tracks.is_empty(),
             "no tracks were offered at all, so this proves nothing"
@@ -606,12 +1539,14 @@ mod tests {
         pattern.rows.push(PatternRow {
             track: track_id,
             clip: Some(wavelyne_project::ClipId::new()),
+            part: None,
+            note: None,
         });
         project
             .commit(ops::add_pattern(pattern), 2)
             .expect("a pattern whose row names a missing clip is tolerated");
 
-        let drawn = view(&project);
+        let drawn = view(&project, None);
         let Some(row) = drawn.patterns.first().and_then(|found| found.rows.first()) else {
             panic!("the row was not drawn at all: {drawn:?}");
         };
@@ -652,6 +1587,7 @@ mod tests {
 
         let refused = gesture(
             &project,
+            AuthorId::nil(),
             &PatternRackEdit::AddRow {
                 pattern: id.clone(),
                 track: bus.to_string(),
@@ -675,6 +1611,7 @@ mod tests {
         assert!(
             gesture(
                 &project,
+                AuthorId::nil(),
                 &PatternRackEdit::AddRow {
                     pattern: id,
                     track: ordinary.to_string(),
@@ -682,6 +1619,1060 @@ mod tests {
             )
             .is_ok(),
             "an ordinary track was refused as a row"
+        );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // ⛔⛔ TASK-387B — the rack the way FL Studio's works
+    // ─────────────────────────────────────────────────────────────────────
+
+    use wavelyne_project::history::History;
+    use wavelyne_project::op::Operation;
+
+    /// One bar of 4/4 at 960 PPQ.
+    const BAR: u64 = 3_840;
+
+    /// A melodic track, a drum-kit track playing the drum machine, and an
+    /// audio track with one clip on it.
+    struct Rack {
+        project: Project,
+        keys: TrackId,
+        drums: TrackId,
+        vox: TrackId,
+        vox_clip: wavelyne_project::ClipId,
+    }
+
+    fn landed(project: &mut Project, gesture: (OpKind, Vec<Edit>), at: i64) -> Operation {
+        match project.commit(gesture, at) {
+            Ok(Some(operation)) => operation,
+            Ok(None) => panic!("the gesture changed nothing"),
+            Err(error) => panic!("the gesture was refused: {error}"),
+        }
+    }
+
+    /// Runs one rack gesture through the door and commits it.
+    fn rack(project: &mut Project, edit: &PatternRackEdit, at: i64) -> Operation {
+        let made = gesture(project, AuthorId::nil(), edit)
+            .unwrap_or_else(|refused| panic!("{edit:?} was refused: {refused}"));
+        landed(project, made, at)
+    }
+
+    fn a_rack() -> Rack {
+        let mut project = Project::new(AuthorId::nil(), "Beat", 0);
+        let keys = Track::new(TrackKind::Midi, "Keys");
+        let keys_id = keys.id;
+        landed(&mut project, ops::add_track(keys), 1);
+        let mut drums = Track::new(TrackKind::Midi, "Drums");
+        drums.drum_kit = true;
+        drums.chain.devices.push(crate::plugins::device_from(
+            crate::plugins::stock_descriptor(crate::drumpads::TYPE_ID).expect("the drum machine"),
+        ));
+        let drums_id = drums.id;
+        landed(&mut project, ops::add_track(drums), 2);
+        let vox = Track::new(TrackKind::Audio, "Vox");
+        let vox_id = vox.id;
+        landed(&mut project, ops::add_track(vox), 3);
+        let take = ops::import_audio(
+            wavelyne_project::AudioSource {
+                id: wavelyne_project::AudioSourceId::new(),
+                name: "Take".to_owned(),
+                path: None,
+                embedded: false,
+                channels: 2,
+                sample_rate: 48_000,
+                frames: 48_000,
+                peaks_chunk: None,
+                sha256: [0; 32],
+                need: None,
+                recorded: false,
+            },
+            vox_id,
+            0,
+            BAR,
+            "Take",
+        );
+        let vox_clip = take
+            .1
+            .iter()
+            .find_map(|edit| match edit.target {
+                Target::Clip { id } => Some(id),
+                _ => None,
+            })
+            .expect("import_audio makes a clip");
+        landed(&mut project, take, 4);
+        Rack {
+            project,
+            keys: keys_id,
+            drums: drums_id,
+            vox: vox_id,
+            vox_clip,
+        }
+    }
+
+    /// A pattern called `name` with no rows, committed; answers its id.
+    fn an_empty_pattern(project: &mut Project, name: &str, at: i64) -> PatternId {
+        let pattern = Pattern::new(name);
+        let id = pattern.id;
+        landed(project, ops::add_pattern(pattern), at);
+        id
+    }
+
+    fn row_of(project: &Project, pattern: PatternId, track: TrackId) -> PatternRow {
+        let found = project.pattern(pattern).expect("the pattern");
+        let at = found.row_of(track).expect("the row");
+        found.rows[at].clone()
+    }
+
+    fn undo(project: &mut Project, op: &Operation, at: i64) {
+        let mut history = History::from_log(project.log().operations());
+        history.observe(op);
+        match history.undo(project, op.author, at) {
+            Ok(Some(_)) => {}
+            Ok(None) => panic!("there was nothing to undo"),
+            Err(error) => panic!("the undo was refused: {error}"),
+        }
+    }
+
+    /// ⛔ *Place pattern*, through the ARRANGEMENT's door — where every
+    /// placement goes (OWNER-B3's rule, kept by TASK-387B).
+    fn place_it(project: &mut Project, pattern: PatternId, start_tick: u64, at: i64) -> Operation {
+        let made = crate::arrangement::gesture(
+            project,
+            &crate::arrangement::ArrangementEdit::PlaceRackPattern {
+                pattern: pattern.to_string(),
+                start_tick,
+            },
+        )
+        .unwrap_or_else(|refused| panic!("Place pattern was refused: {refused}"));
+        landed(project, made, at)
+    }
+
+    fn step(start_tick: u64, pitch: u8) -> NewNote {
+        NewNote {
+            start_tick,
+            length_ticks: 240,
+            pitch,
+            velocity: 100,
+        }
+    }
+
+    /// ⛔⛔ **A NEW ROW CAN BE EDITED AND PLACED AT ONCE** — the owner's report:
+    /// *"when i go to edit a Guitar or Place a Guitar the button does nothing"*.
+    #[test]
+    fn a_new_row_owns_a_part_it_can_edit_and_place_at_once() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        let added = rack(
+            &mut project,
+            &PatternRackEdit::AddRow {
+                pattern: verse.to_string(),
+                track: keys.to_string(),
+            },
+            11,
+        );
+        let row = row_of(&project, verse, keys);
+        let part = row.part.expect("⛔ a new MIDI row has no part of its own");
+        let held = project
+            .midi_source(part)
+            .expect("the part is in the project");
+        assert_eq!(held.length_ticks, BAR, "the part is the pattern's length");
+        assert_eq!(project.placements_of(part), 0, "nothing was placed");
+
+        let drawn = view(&project, Some(verse));
+        let shown = &drawn.patterns[0].rows[0];
+        assert_eq!(shown.part.as_deref(), Some(part.to_string().as_str()));
+        assert_eq!(shown.source.as_deref(), Some(part.to_string().as_str()));
+        assert_eq!(shown.length_ticks, Some(BAR), "Place has a length to place");
+
+        // ⚠ One undo step: the row and its part go together.
+        undo(&mut project, &added, 12);
+        assert!(project.pattern(verse).expect("verse").rows.is_empty());
+        assert!(
+            project.midi_source(part).is_none(),
+            "the part outlived its undo"
+        );
+    }
+
+    /// ⛔ **A new pattern has the open one's rows, each with a FRESH part** —
+    /// FL's rack is one set of channels every pattern shares.
+    #[test]
+    fn a_new_pattern_takes_the_open_ones_rows_each_with_a_fresh_part() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            vox,
+            ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        for (at, track) in [keys, drums, vox].into_iter().enumerate() {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                11 + i64::try_from(at).unwrap_or(0),
+            );
+        }
+        rack(
+            &mut project,
+            &PatternRackEdit::SetShape {
+                pattern: verse.to_string(),
+                bars: 2,
+                grid: 8,
+            },
+            20,
+        );
+        rack(
+            &mut project,
+            &PatternRackEdit::AddPattern {
+                name: "Chorus".to_owned(),
+                like: Some(verse.to_string()),
+            },
+            21,
+        );
+        let chorus = project
+            .patterns()
+            .iter()
+            .find(|found| found.name == "Chorus")
+            .expect("the chorus")
+            .clone();
+        let tracks: Vec<TrackId> = chorus.rows.iter().map(|row| row.track).collect();
+        assert_eq!(tracks, vec![keys, drums, vox], "⛔ the open pattern's rows");
+        assert_eq!((chorus.bars, chorus.grid), (2, 8), "its length and grid");
+        let verse_keys = row_of(&project, verse, keys).part;
+        let chorus_keys = row_of(&project, chorus.id, keys).part;
+        assert!(
+            chorus_keys.is_some(),
+            "a MIDI row of a new pattern has a part"
+        );
+        assert_ne!(chorus_keys, verse_keys, "⛔ a FRESH part, not the verse's");
+        assert_eq!(
+            chorus_keys
+                .and_then(|id| project.midi_source(id))
+                .map(|p| p.length_ticks),
+            Some(2 * BAR)
+        );
+        assert_eq!(
+            row_of(&project, chorus.id, vox).part,
+            None,
+            "audio has no part"
+        );
+
+        // ⚠ With nothing open: a row for every MIDI track.
+        rack(
+            &mut project,
+            &PatternRackEdit::AddPattern {
+                name: "Bridge".to_owned(),
+                like: None,
+            },
+            22,
+        );
+        let bridge = project
+            .patterns()
+            .iter()
+            .find(|found| found.name == "Bridge")
+            .expect("the bridge");
+        let tracks: Vec<TrackId> = bridge.rows.iter().map(|row| row.track).collect();
+        assert_eq!(tracks, vec![keys, drums], "every MIDI track, in order");
+        assert!(bridge.rows.iter().all(|row| row.part.is_some()));
+    }
+
+    /// ⛔⛔ **A STEP LANDS IN THE PART, AND A CLICK OR A DRAG IS ONE STEP OF
+    /// UNDO.**
+    #[test]
+    fn steps_land_in_the_part_as_one_operation() {
+        let Rack {
+            mut project, drums, ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        rack(
+            &mut project,
+            &PatternRackEdit::AddRow {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+            },
+            11,
+        );
+        let part = row_of(&project, verse, drums).part.expect("a part");
+        let before = project.log().len();
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+                add: vec![step(0, 36), step(960, 36), step(1_920, 36), step(2_880, 36)],
+                remove: Vec::new(),
+                velocities: Vec::new(),
+            },
+            12,
+        );
+        assert_eq!(
+            project.log().len(),
+            before + 1,
+            "⛔ a drag of four steps is ONE operation"
+        );
+        let notes = &project.midi_source(part).expect("the part").notes;
+        assert_eq!(notes.len(), 4, "the steps did not land in the part");
+        let first = notes
+            .values()
+            .find(|note| note.start_tick == 0)
+            .expect("the first step")
+            .id;
+
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+                add: Vec::new(),
+                remove: vec![first.to_string()],
+                velocities: Vec::new(),
+            },
+            13,
+        );
+        let second = project
+            .midi_source(part)
+            .and_then(|held| held.notes.values().find(|note| note.start_tick == 960))
+            .map(|note| note.id)
+            .expect("the second step");
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+                add: Vec::new(),
+                remove: Vec::new(),
+                velocities: vec![NoteVelocity {
+                    note: second.to_string(),
+                    velocity: 40,
+                }],
+            },
+            14,
+        );
+        let held = project.midi_source(part).expect("the part");
+        assert_eq!(held.notes.len(), 3, "the step switched off is gone");
+        assert_eq!(held.notes.get(&second).map(|note| note.velocity), Some(40));
+    }
+
+    /// ⛔ **The first step of a row from before parts gives it one — in the
+    /// same operation**, so that step is one undo too.
+    #[test]
+    fn the_first_step_of_a_row_with_nothing_gives_it_a_part_in_the_same_step() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let mut old = Pattern::new("Old");
+        old.bars = 0;
+        old.rows.push(PatternRow::new(keys));
+        let id = old.id;
+        landed(&mut project, ops::add_pattern(old), 10);
+        assert_eq!(
+            row_of(&project, id, keys).plays(&project),
+            RowPlays::Nothing
+        );
+
+        let before = project.log().len();
+        let op = rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: id.to_string(),
+                track: keys.to_string(),
+                add: vec![step(0, 60)],
+                remove: Vec::new(),
+                velocities: Vec::new(),
+            },
+            11,
+        );
+        assert_eq!(project.log().len(), before + 1, "one operation");
+        let part = row_of(&project, id, keys)
+            .part
+            .expect("⛔ the row got no part");
+        assert_eq!(
+            project.midi_source(part).map(|held| held.notes.len()),
+            Some(1)
+        );
+
+        undo(&mut project, &op, 12);
+        assert_eq!(row_of(&project, id, keys).part, None);
+        assert!(project.midi_source(part).is_none());
+    }
+
+    /// ⛔ **B5-9 reaches a step**: a melodic row's step is written in key, a
+    /// kit's is not (`Project::in_key`'s exemption).
+    #[test]
+    fn a_melodic_step_is_written_in_key_and_a_kits_is_not() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            ..
+        } = a_rack();
+        let settings = wavelyne_project::project::ProjectSettings {
+            scale_lock: true,
+            ..project.settings().clone()
+        };
+        landed(&mut project, ops::set_settings(settings), 5);
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        for (at, track) in [(11, keys), (12, drums)] {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                at,
+            );
+            rack(
+                &mut project,
+                &PatternRackEdit::Steps {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                    // ⚠ C♯ — out of C major.
+                    add: vec![step(0, 61)],
+                    remove: Vec::new(),
+                    velocities: Vec::new(),
+                },
+                at + 10,
+            );
+        }
+        let pitch = |track| {
+            let part = row_of(&project, verse, track).part.expect("a part");
+            project
+                .midi_source(part)
+                .and_then(|held| held.notes.values().next().map(|note| note.pitch))
+        };
+        assert_ne!(
+            pitch(keys),
+            Some(61),
+            "⛔ a melodic step was written out of key"
+        );
+        assert_eq!(
+            pitch(drums),
+            Some(61),
+            "⛔ a drum step was moved into a key"
+        );
+    }
+
+    /// ⛔⛔ **PLACE PATTERN: EVERY ROW ON ITS OWN TRACK, ONE UNDO STEP,
+    /// LINKED.**
+    #[test]
+    fn place_pattern_puts_every_row_on_its_track_as_one_undo_step() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            vox,
+            vox_clip,
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        for (at, track) in [(11, keys), (12, drums), (13, vox)] {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                at,
+            );
+        }
+        rack(
+            &mut project,
+            &PatternRackEdit::SetRowClip {
+                pattern: verse.to_string(),
+                track: vox.to_string(),
+                clip: Some(vox_clip.to_string()),
+            },
+            14,
+        );
+        let before = project.log().len();
+        let placed = place_it(&mut project, verse, 4 * BAR, 15);
+        assert_eq!(
+            project.log().len(),
+            before + 1,
+            "⛔ one operation, one undo"
+        );
+        for track in [keys, drums] {
+            let part = row_of(&project, verse, track).part.expect("a part");
+            let at_playhead: Vec<_> = project
+                .clips_on(track)
+                .into_iter()
+                .filter(|clip| clip.start_tick == 4 * BAR)
+                .collect();
+            assert_eq!(at_playhead.len(), 1, "a row was not placed on its track");
+            assert_eq!(
+                at_playhead[0].content.midi_source(),
+                Some(part),
+                "⛔ the placement is not a REFERENCE to the row's part"
+            );
+            assert_eq!(at_playhead[0].length_ticks, BAR, "the pattern's length");
+        }
+        let audio = project
+            .clip(vox_clip)
+            .expect("the take")
+            .content
+            .audio_source();
+        let copies: Vec<_> = project
+            .clips_on(vox)
+            .into_iter()
+            .filter(|clip| clip.start_tick == 4 * BAR)
+            .collect();
+        assert_eq!(copies.len(), 1, "the audio row was not placed");
+        assert_eq!(copies[0].content.audio_source(), audio, "the same samples");
+
+        undo(&mut project, &placed, 16);
+        for track in [keys, drums, vox] {
+            assert!(
+                project
+                    .clips_on(track)
+                    .iter()
+                    .all(|clip| clip.start_tick != 4 * BAR),
+                "the undo left a placement behind"
+            );
+        }
+    }
+
+    /// ⛔⛔ **EDITING THE PATTERN CHANGES EVERY PLACEMENT** — the owner's
+    /// *"linked so editing the pattern changes every placement"*.
+    #[test]
+    fn editing_the_pattern_changes_every_placement() {
+        let Rack {
+            mut project, drums, ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        rack(
+            &mut project,
+            &PatternRackEdit::AddRow {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+            },
+            11,
+        );
+        for (at, start) in [(12, 0), (13, 2 * BAR)] {
+            place_it(&mut project, verse, start, at);
+        }
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+                add: vec![step(0, 36)],
+                remove: Vec::new(),
+                velocities: Vec::new(),
+            },
+            14,
+        );
+        let clips = project.clips_on(drums);
+        assert_eq!(clips.len(), 2);
+        for clip in clips {
+            let notes = clip
+                .content
+                .midi_source()
+                .and_then(|id| project.midi_source(id))
+                .map_or(0, |held| held.notes.len());
+            assert_eq!(notes, 1, "⛔ a placement did not change with the pattern");
+        }
+    }
+
+    /// ⛔ **The length and the grid**, and the parts resized in the same step.
+    #[test]
+    fn the_shape_resizes_every_part_and_refuses_too_many_steps() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        for (at, track) in [(11, keys), (12, drums)] {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                at,
+            );
+        }
+        let before = project.log().len();
+        rack(
+            &mut project,
+            &PatternRackEdit::SetShape {
+                pattern: verse.to_string(),
+                bars: 4,
+                grid: 16,
+            },
+            13,
+        );
+        assert_eq!(project.log().len(), before + 1, "one operation");
+        for track in [keys, drums] {
+            let part = row_of(&project, verse, track).part.expect("a part");
+            assert_eq!(
+                project.midi_source(part).map(|held| held.length_ticks),
+                Some(4 * BAR),
+                "⛔ a row's part was not resized with the pattern"
+            );
+        }
+        let drawn = view(&project, None);
+        assert_eq!(drawn.patterns[0].steps, 64);
+        assert_eq!(drawn.patterns[0].length_ticks, 4 * BAR);
+        // ⚠ Sixteen bars of 1/32 is 512 steps a row: refused, with a sentence.
+        assert!(gesture(
+            &project,
+            AuthorId::nil(),
+            &PatternRackEdit::SetShape {
+                pattern: verse.to_string(),
+                bars: 16,
+                grid: 32,
+            },
+        )
+        .is_err());
+    }
+
+    /// ⛔ **The dropdown links another part, or gives a fresh one.**
+    #[test]
+    fn a_row_links_another_part_or_takes_a_fresh_one() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        let chorus = an_empty_pattern(&mut project, "Chorus", 11);
+        for (at, pattern) in [(12, verse), (13, chorus)] {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: pattern.to_string(),
+                    track: keys.to_string(),
+                },
+                at,
+            );
+        }
+        let verse_part = row_of(&project, verse, keys).part.expect("a part");
+        // ⚠ The verse's part is offered to the chorus's row.
+        let drawn = view(&project, None);
+        let offered: Vec<&str> = drawn.patterns[1].rows[0]
+            .parts
+            .iter()
+            .map(|part| part.id.as_str())
+            .collect();
+        assert!(offered.contains(&verse_part.to_string().as_str()));
+
+        rack(
+            &mut project,
+            &PatternRackEdit::SetRowPart {
+                pattern: chorus.to_string(),
+                track: keys.to_string(),
+                part: Some(verse_part.to_string()),
+            },
+            14,
+        );
+        assert_eq!(
+            row_of(&project, chorus, keys).part,
+            Some(verse_part),
+            "linked"
+        );
+        rack(
+            &mut project,
+            &PatternRackEdit::SetRowPart {
+                pattern: chorus.to_string(),
+                track: keys.to_string(),
+                part: None,
+            },
+            15,
+        );
+        let fresh = row_of(&project, chorus, keys).part.expect("a fresh part");
+        assert_ne!(fresh, verse_part, "a fresh part, not the linked one");
+    }
+
+    /// ⛔ **The steps are the OPEN pattern's**, and a melodic row's note is its
+    /// part's most-used pitch, or middle C, or the producer's.
+    #[test]
+    fn the_open_patterns_rows_carry_their_steps() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        for (at, track) in [(11, keys), (12, drums)] {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                at,
+            );
+        }
+        let closed = view(&project, None);
+        assert!(closed.patterns[0]
+            .rows
+            .iter()
+            .all(|row| row.steps.is_none()));
+        let open = view(&project, Some(verse));
+        let keys_steps = open.patterns[0].rows[0].steps.as_ref().expect("steps");
+        assert_eq!(
+            keys_steps.note, 60,
+            "an empty melodic row steps on middle C"
+        );
+        assert!(!keys_steps.drum_kit);
+        let drum_steps = open.patterns[0].rows[1].steps.as_ref().expect("steps");
+        assert!(drum_steps.drum_kit);
+        assert_eq!(
+            drum_steps
+                .machine
+                .as_ref()
+                .map(|machine| machine.pads.len()),
+            Some(16),
+            "a drum row opens out into its machine's pads"
+        );
+
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: keys.to_string(),
+                add: vec![step(0, 67), step(240, 67), step(480, 64)],
+                remove: Vec::new(),
+                velocities: Vec::new(),
+            },
+            13,
+        );
+        let open = view(&project, Some(verse));
+        let keys_steps = open.patterns[0].rows[0].steps.as_ref().expect("steps");
+        assert_eq!(keys_steps.note, 67, "the part's most-used pitch");
+        assert_eq!(keys_steps.notes.len(), 3);
+        rack(
+            &mut project,
+            &PatternRackEdit::SetRowNote {
+                pattern: verse.to_string(),
+                track: keys.to_string(),
+                note: 48,
+            },
+            14,
+        );
+        let open = view(&project, Some(verse));
+        assert_eq!(
+            open.patterns[0].rows[0].steps.as_ref().map(|s| s.note),
+            Some(48)
+        );
+    }
+
+    /// ⛔ **A row from before parts still plays its clip** — no migration.
+    #[test]
+    fn a_row_from_before_parts_still_plays_its_clip() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let source = MidiSource::empty("Riff", BAR);
+        let source_id = source.id;
+        landed(&mut project, ops::add_midi_source(source), 5);
+        let place = ops::place_pattern(keys, source_id, 0, BAR, "Riff");
+        let clip = place
+            .1
+            .iter()
+            .find_map(|edit| match edit.target {
+                Target::Clip { id } => Some(id),
+                _ => None,
+            })
+            .expect("a clip");
+        landed(&mut project, place, 6);
+        let mut old = Pattern::new("Old");
+        old.rows.push(PatternRow {
+            clip: Some(clip),
+            ..PatternRow::new(keys)
+        });
+        let id = old.id;
+        landed(&mut project, ops::add_pattern(old), 7);
+        let drawn = view(&project, Some(id));
+        let row = &drawn.patterns[0].rows[0];
+        assert_eq!(
+            row.clip.as_deref(),
+            Some(clip.to_string().as_str()),
+            "Edit opens the clip"
+        );
+        assert_eq!(row.part, None);
+        assert_eq!(row.source.as_deref(), Some(source_id.to_string().as_str()));
+        assert!(row.steps.is_some(), "its steps read the clip's notes");
+    }
+
+    /// ⛔ **The pattern's swing reaches every part, in one step.**
+    #[test]
+    fn the_swing_reaches_every_part_in_one_step() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        for (at, track) in [(11, keys), (12, drums)] {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                at,
+            );
+        }
+        let before = project.log().len();
+        rack(
+            &mut project,
+            &PatternRackEdit::Swing {
+                pattern: verse.to_string(),
+                swing: 16,
+            },
+            13,
+        );
+        assert_eq!(project.log().len(), before + 1);
+        for track in [keys, drums] {
+            let part = row_of(&project, verse, track).part.expect("a part");
+            assert_eq!(project.midi_source(part).map(|held| held.swing), Some(16));
+        }
+        assert_eq!(view(&project, None).patterns[0].swing, 16);
+    }
+
+    /// ⛔ **`parts_of` — the seam TASK-387C's pattern-mode playback reads**: every
+    /// MIDI row's part and the pattern's length, in the rack's order.
+    #[test]
+    fn parts_of_lists_the_rows_parts_and_the_length() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            vox,
+            ..
+        } = a_rack();
+        let verse = an_empty_pattern(&mut project, "Verse", 10);
+        for (at, track) in [(11, drums), (12, vox), (13, keys)] {
+            rack(
+                &mut project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                at,
+            );
+        }
+        let pattern = project.pattern(verse).expect("verse").clone();
+        let parts = parts_of(&project, &pattern);
+        let tracks: Vec<TrackId> = parts.iter().map(|part| part.track).collect();
+        assert_eq!(tracks, vec![drums, keys], "MIDI rows only, in order");
+        assert!(parts.iter().all(|part| part.length_ticks == BAR));
+    }
+
+    /// ⚠ Renaming a pattern renames the parts still called by its old name.
+    #[test]
+    fn renaming_a_pattern_renames_its_own_parts() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        rack(
+            &mut project,
+            &PatternRackEdit::AddPattern {
+                name: "Verse".to_owned(),
+                like: None,
+            },
+            10,
+        );
+        let id = project.patterns()[0].id;
+        rack(
+            &mut project,
+            &PatternRackEdit::RenamePattern {
+                pattern: id.to_string(),
+                name: "Hook".to_owned(),
+            },
+            11,
+        );
+        let part = row_of(&project, id, keys).part.expect("a part");
+        assert_eq!(
+            project.midi_source(part).map(|held| held.name.as_str()),
+            Some("Hook")
+        );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // ⛔⛔ TASK-387B — a row's part, open in the editor
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// A pattern with a row for each of `tracks`; answers its id.
+    fn a_pattern_of(project: &mut Project, tracks: &[TrackId]) -> PatternId {
+        let verse = an_empty_pattern(project, "Verse", 10);
+        for (at, track) in tracks.iter().enumerate() {
+            rack(
+                project,
+                &PatternRackEdit::AddRow {
+                    pattern: verse.to_string(),
+                    track: track.to_string(),
+                },
+                11 + i64::try_from(at).unwrap_or(0),
+            );
+        }
+        verse
+    }
+
+    /// ⛔⛔ **Edit opens a new row's part at once** — no clip, the whole part,
+    /// the row's track deciding the roll or the grid.
+    #[test]
+    fn a_rows_part_opens_in_the_editor_with_no_clip() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            vox,
+            ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys, drums]);
+        let part = row_of(&project, verse, keys).part.expect("a part");
+        let open = crate::editor::part_view(
+            &project,
+            &part.to_string(),
+            &keys.to_string(),
+            &crate::editor::GhostSource::None,
+        )
+        .unwrap_or_else(|refused| panic!("⛔ a row's part did not open: {refused}"));
+        assert_eq!(open.clip, None, "a part has no clip");
+        assert_eq!(open.source_id, part.to_string());
+        assert_eq!((open.window_start_tick, open.window_length_ticks), (0, BAR));
+        assert!(!open.drum_kit);
+        assert!(open.automation.is_empty(), "a part is on no timeline");
+
+        let kit = row_of(&project, verse, drums).part.expect("a part");
+        let grid = crate::editor::part_view(
+            &project,
+            &kit.to_string(),
+            &drums.to_string(),
+            &crate::editor::GhostSource::None,
+        )
+        .expect("the kit's part opens");
+        assert!(grid.drum_kit, "a kit's part opens the GRID");
+        assert!(grid.drum_machine.is_some());
+        assert!(
+            crate::editor::part_view(
+                &project,
+                &part.to_string(),
+                &vox.to_string(),
+                &crate::editor::GhostSource::None,
+            )
+            .is_err(),
+            "a part on an audio track"
+        );
+    }
+
+    /// ⛔ **A step switched on plays its sound** — the owner's call: the part's
+    /// note, through the row's track.
+    #[test]
+    fn a_parts_note_auditions_through_its_track() {
+        let Rack {
+            mut project, drums, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[drums]);
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+                add: vec![step(240, 38)],
+                remove: Vec::new(),
+                velocities: Vec::new(),
+            },
+            20,
+        );
+        let part = row_of(&project, verse, drums).part.expect("a part");
+        let note = project
+            .midi_source(part)
+            .and_then(|held| held.notes.values().next().map(|note| note.id))
+            .expect("the step");
+        let heard = crate::editor::audition_part(
+            &project,
+            &part.to_string(),
+            &drums.to_string(),
+            &note.to_string(),
+        )
+        .expect("⛔ the step's note did not audition");
+        assert_eq!(heard.pitch, 38);
+        assert_eq!(heard.velocity, 100);
+        assert!(heard.hold_ms > 0 && heard.hold_ms <= crate::editor::MAX_AUDITION_MS);
+    }
+
+    /// ⛔ **B5-9 reaches a part open in the roll** — a melodic row's, written in
+    /// key though nothing plays it on the timeline yet.
+    #[test]
+    fn the_roll_on_an_unplaced_part_writes_in_key() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let settings = wavelyne_project::project::ProjectSettings {
+            scale_lock: true,
+            ..project.settings().clone()
+        };
+        landed(&mut project, ops::set_settings(settings), 5);
+        let verse = a_pattern_of(&mut project, &[keys]);
+        let part = row_of(&project, verse, keys).part.expect("a part");
+        let drawn = crate::editor::gesture(
+            &project,
+            AuthorId::nil(),
+            &crate::editor::EditorEdit::AddNotes {
+                source: part.to_string(),
+                notes: vec![step(0, 61)],
+            },
+        )
+        .expect("a note");
+        landed(&mut project, drawn, 20);
+        let pitch = project
+            .midi_source(part)
+            .and_then(|held| held.notes.values().next().map(|note| note.pitch));
+        assert_ne!(
+            pitch,
+            Some(61),
+            "⛔ the roll wrote an unplaced part out of key"
+        );
+    }
+
+    /// ⛔ **The rack's ghosts reach a part** — the other rows of its pattern.
+    #[test]
+    fn a_parts_rack_ghosts_are_the_other_rows() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys, drums]);
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: drums.to_string(),
+                add: vec![step(0, 36), step(960, 38)],
+                remove: Vec::new(),
+                velocities: Vec::new(),
+            },
+            20,
+        );
+        let part = row_of(&project, verse, keys).part.expect("a part");
+        let open = crate::editor::part_view(
+            &project,
+            &part.to_string(),
+            &keys.to_string(),
+            &crate::editor::GhostSource::Rack,
+        )
+        .expect("opens");
+        let mut drawn: Vec<(i64, u8)> = open
+            .ghosts
+            .iter()
+            .map(|ghost| (ghost.start_tick, ghost.pitch))
+            .collect();
+        drawn.sort_unstable();
+        assert_eq!(
+            drawn,
+            vec![(0, 36), (960, 38)],
+            "⛔ the drums were not behind the keys"
         );
     }
 }

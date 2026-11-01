@@ -42,9 +42,16 @@ export interface DeviceRecipeProps {
   readonly onPreview: (text: string) => Promise<RecipePreview | string>;
   /** Put it in. ⛔ One gesture, so one undo step. */
   readonly onApply: (text: string) => Promise<void>;
+  /**
+   * ⛔ **What this device holds that its line does not carry**, as the panel's
+   * `recipeLeavesOut` names it — `drawnEnvelope` for an instrument with an
+   * envelope drawn by hand (TASK-378). ⚠ Said beside the line, because a
+   * recipe that dropped a drawing in silence would paste as a different sound.
+   */
+  readonly leavesOut?: string | undefined;
 }
 
-export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
+export function DeviceRecipe({ load, onPreview, onApply, leavesOut }: DeviceRecipeProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   /** The device's own line, or `undefined` while it is being fetched. */
@@ -91,6 +98,15 @@ export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
   }
 
   const moved = preview?.changes.filter((change) => change.moves) ?? [];
+  // ⚠ Whole literal keys, so the catalogue gate sees them; a reason the backend
+  // adds without a sentence here says nothing rather than a key. ⛔ TASK-380:
+  // `drumPads` is the drum machine's shaped pads, its own data.
+  const leftOut =
+    leavesOut === 'drawnEnvelope'
+      ? t('devices.recipeLeavesOut.drawnEnvelope')
+      : leavesOut === 'drumPads'
+        ? t('devices.recipeLeavesOut.drumPads')
+        : undefined;
 
   return (
     <div className="wavelyne-device-recipe">
@@ -124,6 +140,15 @@ export function DeviceRecipe({ load, onPreview, onApply }: DeviceRecipeProps) {
               {copied ? t('devices.recipeCopied') : t('devices.recipeCopy')}
             </HardButton>
           </label>
+          {leftOut !== undefined && (
+            <p
+              className="wavelyne-device-recipe-note"
+              role="note"
+              data-testid="device-recipe-leaves-out"
+            >
+              {leftOut}
+            </p>
+          )}
 
           <label className="wavelyne-device-recipe-row">
             <span>{t('devices.recipePaste')}</span>

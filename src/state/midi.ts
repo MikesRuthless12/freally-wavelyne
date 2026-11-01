@@ -15,10 +15,17 @@
  * ⛔ **A reply from before a choice is dropped.** A status poll already in
  * flight when the producer picks a port would otherwise land after the
  * choice's own answer and draw the old port for a frame.
+ *
+ * ⛔⛔ **And how the keyboard plays** — TASK-381: transpose, bend range,
+ * velocity curve and Chords, held by the backend (`MidiPlaying`, in
+ * `midi.json` beside the port) and drawn from the status it answers, never
+ * from what was asked for.
  */
 
 import { create } from 'zustand';
 
+import type { MidiPads } from '../bindings/MidiPads';
+import type { MidiPlaying } from '../bindings/MidiPlaying';
 import type { MidiPort } from '../bindings/MidiPort';
 import type { MidiStatus } from '../bindings/MidiStatus';
 import { callBackend } from '../lib/backend';
@@ -41,6 +48,32 @@ export const STATUS_MS = 200;
 export const PORTS_MS = 2_000;
 
 /**
+ * ⛔ **How the keyboard plays before the backend has answered** — Rust's own
+ * defaults (`MidiPlaying::default`): untransposed, a ±2 bend, as played, no
+ * chords.
+ */
+export const DEFAULT_PLAYING: MidiPlaying = {
+  transpose: 0,
+  bendRange: 2,
+  velocityCurve: 'linear',
+  chords: false,
+  chordSize: 3,
+};
+
+/**
+ * ⛔ **The pad controller before the backend has answered** — TASK-380C,
+ * Rust's own defaults (`MidiPads::default`): not learned, the common layout,
+ * every finger.
+ */
+export const DEFAULT_PADS: MidiPads = { learned: null, layout: 'default', fingers: 'full' };
+
+/** The widest transpose either way, in semitones — `midiin::MAX_TRANSPOSE`. */
+export const MAX_TRANSPOSE = 48;
+
+/** The widest bend range, in semitones — `midiin::MAX_BEND_RANGE`. */
+export const MAX_BEND_RANGE = 48;
+
+/**
  * ⛔ Which answer is current. Bumped by every choice, so a status poll sent
  * before it is recognised and dropped — see the module header.
  */
@@ -52,7 +85,12 @@ export async function refreshMidiPorts(): Promise<void> {
   useMidi.setState({ ports: ports ?? [] });
 }
 
-async function readStatus(): Promise<void> {
+/**
+ * ⛔ **The status read once** — the poll's read, and TASK-380C's: the stage
+ * reads the pad controller's layout and fingers off it while it shows the
+ * pads, with Settings ▸ MIDI shut.
+ */
+export async function readMidiStatus(): Promise<void> {
   const mine = generation;
   const status = await callBackend<MidiStatus>('midi_input_status');
   if (status !== undefined && mine === generation) useMidi.setState({ status });
@@ -73,6 +111,34 @@ export async function chooseMidiInput(name: string | null): Promise<void> {
     useMidi.setState({ busy: false });
   }
   await refreshMidiPorts();
+}
+
+/**
+ * ⛔⛔ **HOW THE KEYBOARD PLAYS, CHANGED** — TASK-381. The whole of it is sent,
+ * so the backend never has to guess what an absent field meant, and the
+ * status it answers is what the panel then draws.
+ *
+ * ⚠ A choice like any other: a status poll in flight is dropped (see the
+ * module header), so the old settings never flash back.
+ */
+export function playMidiAs(playing: MidiPlaying): Promise<void> {
+  return chooseSetting('midi_input_play_as', { playing });
+}
+
+/**
+ * ⛔⛔ **THE PAD CONTROLLER, CHANGED** — TASK-380C: the learned map, the
+ * layout and the fingers, sent whole and written to `midi.json` with the port;
+ * the status it answers is what the panel draws.
+ */
+export function setMidiPads(pads: MidiPads): Promise<void> {
+  return chooseSetting('midi_input_pads', { pads });
+}
+
+/** ⚠ A setting chosen: a poll in flight is dropped, and the status answered is drawn. */
+async function chooseSetting(command: string, args: Record<string, unknown>): Promise<void> {
+  generation += 1;
+  const status = await callBackend<MidiStatus>(command, args);
+  if (status !== undefined) useMidi.setState({ status });
 }
 
 /**
@@ -112,7 +178,7 @@ let watchers = 0;
 export function watchMidi(): () => void {
   watchers += 1;
   if (watchers === 1) {
-    const pollStatus = guarded(readStatus);
+    const pollStatus = guarded(readMidiStatus);
     const pollPorts = guarded(refreshMidiPorts);
     pollStatus();
     pollPorts();

@@ -34,6 +34,7 @@ import { DeviceFace } from './DeviceFace';
 import { bandsOf } from './bands';
 import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
+import { EnvelopeEditor, type EnvelopeEditorProps } from './envelopes/EnvelopeEditor';
 import { ParamKnob } from './ParamKnob';
 
 export interface DevicePanelProps {
@@ -48,6 +49,13 @@ export interface DevicePanelProps {
    * that did nothing would be worse than no button.
    */
   readonly recipe?: DeviceRecipeProps;
+  /**
+   * ⛔⛔ **Draws one side of one of an instrument's envelopes by hand** —
+   * TASK-378, stage 2: `device_draw_envelope`. ⚠ Optional, for the recipe's
+   * reason: without it the envelope editor is not drawn, because a curve that
+   * could be dragged and kept nothing would be worse than no curve.
+   */
+  readonly onDraw?: EnvelopeEditorProps['onDraw'];
 }
 
 /**
@@ -113,7 +121,14 @@ function Control({
   );
 }
 
-export function DevicePanel({ panel, enabled, onBypass, onParam, recipe }: DevicePanelProps) {
+export function DevicePanel({
+  panel,
+  enabled,
+  onBypass,
+  onParam,
+  recipe,
+  onDraw,
+}: DevicePanelProps) {
   const { t } = useTranslation();
   return (
     <DeviceShell
@@ -143,10 +158,23 @@ export function DevicePanel({ panel, enabled, onBypass, onParam, recipe }: Devic
         transfer={panel.transfer}
         bands={bandsOf(panel.params)}
         onParam={onParam}
+        envelopes={panel.envelopes}
       />
+      {/* ⛔⛔ **The envelopes to draw by hand, under their traces** — TASK-378,
+          stage 2. ⚠ The face above is the runtime's run of them; this is
+          where they are changed. */}
+      {panel.envelopes !== undefined && onDraw !== undefined && (
+        <EnvelopeEditor
+          name={panel.name}
+          traces={panel.envelopes}
+          params={panel.params}
+          onParam={onParam}
+          onDraw={onDraw}
+        />
+      )}
       {/* ⛔ **Above the controls and below the picture**, because a recipe is
           about the whole device rather than any one knob. */}
-      {recipe !== undefined && <DeviceRecipe {...recipe} />}
+      {recipe !== undefined && <DeviceRecipe {...recipe} leavesOut={panel.recipeLeavesOut} />}
       {panel.params.length === 0 ? (
         <p className="wavelyne-region-empty">{t('devices.noControls')}</p>
       ) : (

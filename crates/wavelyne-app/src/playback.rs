@@ -276,6 +276,81 @@ struct Stream {
     /// track that late. Cleared by the seek that abandons it — in `follow`, or
     /// in `plan` for a caller that never follows.
     fresh: bool,
+    /// ⛔⛔ **THE DRUM MAP ITS NOTES WERE PUSHED UNDER** — F2-8, M3's closeout
+    /// round two: `clipwindow::drum_map`, the map while the track is a kit.
+    /// ▶ A note's ON went out at its MAPPED pitch and, with the map changed
+    /// or the drum view turned off before its OFF, the off went out at
+    /// another — the mapped pitch hung on a hosted drum plugin until the
+    /// transport stopped. A change abandons what was pushed for this track
+    /// (`NoteRing::seek`, whose drain releases every pitch it had down) and
+    /// pushes again under the new map. See `plan_notes`.
+    mapped: Option<wavelyne_project::track::DrumMap>,
+    /// ⛔⛔ **THE NOTES WHOSE ON THIS STREAM PUSHED AND WHOSE OFF IT HAS NOT**
+    /// — R5B-2, M3's closeout round five. ▶ Notes go out a beat ahead, and an
+    /// edit between a note's ON and its OFF — its step switched off, the
+    /// pattern switched, a row's part relinked or removed, the clip muted,
+    /// moved or deleted — took the OFF out of everything the worker reads: the
+    /// note rang on until the loop's wrap, and in a song with no loop until
+    /// Stop. ⚠ Each is checked against the heard project after an edit
+    /// (`recheck`); one it no longer places, or whose OFF moved behind the
+    /// high-water mark, gets an OFF at the next window's start — unless a note
+    /// still placed holds the same key (R6A-2, see `Sounding`). ⚠ A record of
+    /// the worker's own pushes, never a reading of the audio thread. Emptied
+    /// by every seek — whose drain releases what the ring had down — and
+    /// bounded by [`MAX_SOUNDING`].
+    sounding: Vec<Sounding>,
+    /// ⚠ An edit has landed since `sounding` was last checked — set by
+    /// [`Playback::reproject`], the one path from the model to the worker, so
+    /// a render that never edits never pays for the check.
+    recheck: bool,
+}
+
+/// ⛔ **How many struck-and-not-released notes a stream remembers** — R5B-2.
+/// ⚠ Twice the keys MIDI has: a ring has at most 128 pitches down, and two
+/// overlapping notes on one pitch are legal. Past it a note is released only
+/// by its own OFF, a wrap or a seek — as every note was before.
+const MAX_SOUNDING: usize = 256;
+
+/// ⛔ **One note a stream struck and has not released** — R5B-2.
+///
+/// ⛔⛔ **NAMED BY ITS KEY AND WHERE IT WAS STRUCK, NEVER BY ITS PART, ITS CLIP
+/// OR ITS ID** — R6A-2, M3's closeout round six. ▶ Matched by part and note
+/// id, *Make unique* — a new part and new note ids under a note still
+/// sounding — read as the note taken away, and it was released at the next
+/// window though the same note played on at the same place. ⚠ What sounds is
+/// a key struck at a moment; any note placed on this track that strikes the
+/// same key at the same moment carries it on, whoever's it is — and pattern
+/// mode's copy mints new clips on every edit (`patternrack::placements`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Sounding {
+    /// The pitch its ON went out at — mapped and transposed.
+    pitch: u8,
+    /// Where its ON went out, in subticks.
+    on: u64,
+    /// The pass it was pushed in.
+    pass: u64,
+}
+
+/// ⛔ **Whether the heard project still places a note that holds `held`**: a
+/// note on this track striking the same key at the same subtick, playing on
+/// this pass (`key`, its `pass_key`), **with its OFF at or after `from`**,
+/// where the windows will still push it — R6A-2: whatever its clip, its part
+/// or its id. ⚠ Through `clipwindow::placed_notes`, the one placement rule: a
+/// muted clip places nothing.
+fn still_placed(project: &Project, track: TrackId, held: &Sounding, from: u64, key: u64) -> bool {
+    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+    let on_tick = held.on / PER;
+    project
+        .clips_between(track, on_tick, on_tick.saturating_add(1))
+        .into_iter()
+        .any(|clip| {
+            crate::clipwindow::placed_notes(project, clip).any(|placed| {
+                placed.pitch == held.pitch
+                    && placed.on_tick * PER == held.on
+                    && placed.off_tick * PER >= from
+                    && placed.note.plays_at(held.on, key)
+            })
+        })
 }
 
 /// ⛔⛔ **THE LOOP THE TRANSPORT IS WRAPPING AT, IN TIMELINE FRAMES** — CRPA11.
@@ -530,6 +605,11 @@ impl Playback {
         // slots are minted in.
         let keep: std::collections::BTreeSet<TrackId> = wanted.iter().copied().collect();
         self.streams.retain(|stream| keep.contains(&stream.track));
+        // ⛔ R5B-2: an edit can take a sounding note's OFF away — each stream
+        // checks what it struck on its next pass. See `Stream::sounding`.
+        for stream in &mut self.streams {
+            stream.recheck = true;
+        }
         let mut have: std::collections::BTreeSet<TrackId> =
             self.streams.iter().map(|stream| stream.track).collect();
         let mut next = self.streams.iter().map(|s| s.slot + 1).max().unwrap_or(0);
@@ -548,6 +628,12 @@ impl Playback {
                 phase: 0.0,
                 // ⛔ Re-read before its first pass — see `Stream::fresh`.
                 fresh: true,
+                mapped: project
+                    .track(track)
+                    .and_then(crate::clipwindow::drum_map)
+                    .cloned(),
+                sounding: Vec::new(),
+                recheck: false,
             });
             next += 1;
         }
@@ -716,6 +802,8 @@ impl Playback {
         for stream in &mut self.streams {
             stream.notes_to = position;
             stream.notes_lap = lap;
+            // ⚠ R5B-2: the drain releases what the ring had down.
+            stream.sounding.clear();
         }
         // ⛔⛔ **EVERY SEEK IS A NEW PASS, AND THAT IS WHAT MAKES B5-2's CHANCE
         // VARY INSIDE A LOOP BRACE.**
@@ -802,6 +890,25 @@ impl Playback {
             }
             let ring = bank.ring(stream.slot as usize);
 
+            // ⛔⛔ **F2-8 — A MAP CHANGED UNDER A SOUNDING NOTE RELEASES IT.**
+            // The notes pushed under the old map are abandoned for this track
+            // alone — the drain releases every pitch the ring had down, the
+            // mapped one included — and pushed again from the playhead under
+            // the new one. ⚠ A note already sounding is not struck again: it
+            // stops, as at a locate. See `Stream::mapped`.
+            let mapped = project
+                .track(stream.track)
+                .and_then(crate::clipwindow::drum_map);
+            if mapped != stream.mapped.as_ref() {
+                stream.mapped = mapped.cloned();
+                if let Some(ring) = ring {
+                    ring.seek();
+                }
+                stream.sounding.clear();
+                stream.notes_lap = lap;
+                stream.notes_to = position;
+            }
+
             // ⛔ R1: where this stream's mark stands against the playhead's
             // pass. Behind it, the transport wrapped past what was pushed: that
             // pass is over — the ring steps over its leftovers — and pushing
@@ -813,11 +920,15 @@ impl Playback {
                 if let Some(ring) = ring {
                     ring.seek();
                 }
+                stream.sounding.clear();
             }
             if stream.notes_lap < lap || ahead_of_the_loop {
                 stream.notes_lap = lap;
                 stream.notes_to = position;
             }
+            // ⚠ R5B-2: a pass that is over took what it struck with it — the
+            // wrap that ended it released the ring's notes (`NoteRing::release`).
+            stream.sounding.retain(|held| held.pass >= lap);
 
             // ⛔⛔ **THE WINDOWS: THIS PASS UP TO THE LOOP'S END, AND THE NEXT
             // PASS FROM THE LOOP'S START** — R1 (review item 1). ▶ Pushed in
@@ -863,6 +974,10 @@ impl Playback {
 
             // Each window's events, in order, with the pass it is stamped.
             let mut batches: [(Vec<NoteEvent>, u64); 2] = [(Vec::new(), 0), (Vec::new(), 0)];
+            // ⛔ R5B-2: what this push strikes and does not release, and what
+            // it releases — taken into `sounding` only once the ring has it.
+            let mut struck: Vec<Sounding> = Vec::new();
+            let mut ended: Vec<Sounding> = Vec::new();
             for (batch, &(from, to, pass)) in batches.iter_mut().zip(windows) {
                 batch.1 = pass;
                 if to == from {
@@ -874,6 +989,45 @@ impl Playback {
                 // see `pass_key`.
                 let note_pass = pass_key(note_pass, pass);
                 let events = &mut batch.0;
+
+                // ⛔⛔ **R5B-2 — A NOTE AN EDIT TOOK AWAY BETWEEN ITS ON AND ITS
+                // OFF IS RELEASED**, here at the window's start: the first
+                // subtick the ring has not been pushed past, and the earliest an
+                // event can go in without breaking its time order. ⚠ Pushed
+                // before anything else in the window, so the stable sort below
+                // keeps it ahead of a new strike on the same pitch at `from`.
+                //
+                // ⛔⛔ **AND NEVER A KEY A NOTE STILL PLACED HOLDS** — R6A-2. ▶ An
+                // OFF releases a KEY: A held for two bars and B struck on the
+                // same key inside it, deleting B cut A. ⚠ Each held note of this
+                // pass is asked once; one taken away is let go silently while
+                // another on its key is still placed — that one's own OFF
+                // releases the key.
+                if stream.recheck {
+                    let asked: Vec<(Sounding, bool)> = stream
+                        .sounding
+                        .iter()
+                        .filter(|held| held.pass == pass)
+                        .map(|held| {
+                            (
+                                *held,
+                                still_placed(project, stream.track, held, from, note_pass),
+                            )
+                        })
+                        .collect();
+                    for &(held, placed) in &asked {
+                        if placed {
+                            continue;
+                        }
+                        if !asked
+                            .iter()
+                            .any(|&(other, kept)| kept && other.pitch == held.pitch)
+                        {
+                            events.push(NoteEvent::off(from, held.pitch));
+                        }
+                        ended.push(held);
+                    }
+                }
 
                 // ⛔⛔ **THE KIT'S LANES — MUTE AND CHOKE, AND NEITHER WAS PLAYED.**
                 //
@@ -891,9 +1045,11 @@ impl Playback {
                 // handful of lanes and a bar has hundreds of notes; asking the
                 // project inside the note loop would be the shape `Reading::Audible`
                 // exists to undo, one layer up.
+                // ⛔ R4-9: the lanes speak only while the track is a kit —
+                // `clipwindow::kit_lanes`, what the roll draws.
                 let lanes: &[wavelyne_project::track::DrumLane] = project
                     .track(stream.track)
-                    .map_or(&[], |track| track.drum_lanes.as_slice());
+                    .map_or(&[], crate::clipwindow::kit_lanes);
                 // ⛔ **One tick earlier than the window, because a note's OFF can
                 // be the last thing a clip does.** A note that runs to its clip's
                 // end has its *off* at exactly `end_tick` — and a clip that ends
@@ -961,9 +1117,13 @@ impl Playback {
                         // an off for a pitch that is not sounding releases nothing.
                         // ⚠ The TRANSPOSED pitch, because that is the voice that
                         // would sound.
-                        let muted_lane = lanes.iter().any(|lane| lane.pitch == pitch && lane.muted);
+                        //
+                        // ⛔ TASK-380A: **and a soloed lane silences the rest**,
+                        // asked through `kit_plays` — the one question the
+                        // export and the preview ask too — in this same pass.
+                        let lane_plays = wavelyne_project::track::kit_plays(lanes, pitch);
 
-                        if (from..to).contains(&on) && !muted_lane {
+                        if (from..to).contains(&on) && lane_plays {
                             // ⛔⛔ **THE CHOKE, PUSHED BEFORE THE STRIKE IT BELONGS
                             // TO.**
                             //
@@ -996,8 +1156,15 @@ impl Playback {
                             // bounce is reproducible and two peers hear one take.
                             events.push(NoteEvent::on(on, pitch, note.struck_at(on, note_pass)));
                         }
+                        // ⛔ R5B-2: a strike whose OFF is in a later window is
+                        // remembered until that OFF goes out.
+                        let held = Sounding { pitch, on, pass };
+                        if (from..to).contains(&on) && lane_plays && !(from..to).contains(&off) {
+                            struck.push(held);
+                        }
                         if (from..to).contains(&off) {
                             events.push(NoteEvent::off(off, pitch));
+                            ended.push(held);
                         }
                     }
                 }
@@ -1029,7 +1196,18 @@ impl Playback {
                         ring.push_lap(events, if followed { *pass } else { ANY_LAP });
                     }
                 }
+                // ⛔ R5B-2: what is sounding now, as the ring has it.
+                stream.sounding.retain(|held| !ended.contains(held));
+                for held in struck {
+                    if stream.sounding.len() < MAX_SOUNDING {
+                        stream.sounding.push(held);
+                    }
+                }
+            } else {
+                // ⚠ No ring, nothing sounding.
+                stream.sounding.clear();
             }
+            stream.recheck = false;
             if let Some(&(_, to, pass)) = windows.last() {
                 stream.notes_to = to;
                 stream.notes_lap = pass;
@@ -2985,7 +3163,9 @@ mod tests {
     fn muting_a_lane_while_its_note_sounds_still_releases_it() {
         const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
         let mut project = Project::new(AuthorId::nil(), "Kit", 0);
-        let track = Track::new(TrackKind::Midi, "Drums");
+        let mut track = Track::new(TrackKind::Midi, "Drums");
+        // ⚠ A kit: its lanes speak only while it is one (R4-9).
+        track.drum_kit = true;
         let id = track.id;
         project
             .commit(ops::add_track(track), 1)
@@ -2996,6 +3176,7 @@ mod tests {
             name: "Kick".to_owned(),
             muted,
             choke_group: None,
+            soloed: false,
         };
         project
             .commit(ops::set_drum_lane(id, lane(false)), 2)
@@ -3043,6 +3224,288 @@ mod tests {
             1,
             "the kick's note-off was dropped when its lane was muted — a stuck voice: {:?}",
             &events[..taken]
+        );
+    }
+
+    /// ⛔⛔ **F2-8 — TURNING THE DRUM VIEW OFF UNDER A MAPPED NOTE RELEASES
+    /// THE PITCH IT STRUCK.** ▶ The map applies only while the track is a kit
+    /// (R4-9), so a long note struck at its MAPPED pitch had its off sent at
+    /// the RAW one once the view went off — the mapped pitch hung on a hosted
+    /// drum plugin until the transport stopped. The same for a map changed or
+    /// taken away under it.
+    #[test]
+    fn turning_the_drum_view_off_under_a_mapped_note_releases_it() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        for change in ["the view off", "the map away"] {
+            let mut project = Project::new(AuthorId::nil(), "Kit", 0);
+            let mut track = Track::new(TrackKind::Midi, "Drums");
+            track.drum_kit = true;
+            let id = track.id;
+            project
+                .commit(ops::add_track(track), 1)
+                .expect("commits")
+                .expect("applies");
+            // ⚠ Toontrack's 22 plays as the closed hat, 42.
+            let map = wavelyne_project::track::DrumMap {
+                preset: wavelyne_project::track::DrumMapPreset::Toontrack,
+                rows: Vec::new(),
+            };
+            project
+                .commit(ops::set_drum_map(id, Some(map)), 2)
+                .expect("commits")
+                .expect("applies");
+            let mut source = wavelyne_project::source::MidiSource::empty("Beat", 7_680);
+            let long = ops::note(AuthorId::nil(), 0, 3_840, 22, 100);
+            source.notes.insert(long.id, long);
+            let source_id = source.id;
+            project
+                .commit(ops::add_midi_source(source), 3)
+                .expect("commits")
+                .expect("applies");
+            project
+                .commit(ops::place_pattern(id, source_id, 0, 7_680, "Beat"), 4)
+                .expect("commits")
+                .expect("applies");
+
+            let mut worker = Playback::new(48_000);
+            worker.reproject(&project);
+            let notes = NoteBank::new(worker.slots_needed());
+            worker.seek_notes(&notes, 0);
+            worker.plan_notes(&project, &notes, 0, 960 * PER);
+            let slot = worker.slot_of(id).expect("has a slot") as usize;
+            let ring = notes.ring(slot).expect("has a ring");
+            let mut events = [NoteEvent::off(0, 0); 16];
+            // The audio thread plays the first beat: the mapped strike sounds.
+            let taken = ring.drain_until(960 * PER, &mut events);
+            assert!(
+                events[..taken].contains(&NoteEvent::on(0, 42, 100)),
+                "the mapped strike did not sound: {:?}",
+                &events[..taken]
+            );
+            assert!(ring.is_down(42));
+
+            let gesture = if change == "the view off" {
+                ops::set_drum_kit(id, false)
+            } else {
+                ops::set_drum_map(id, None)
+            };
+            project
+                .commit(gesture, 5)
+                .expect("commits")
+                .expect("applies");
+            for beat in 1..6_u64 {
+                worker.plan_notes(&project, &notes, beat * 960 * PER, (beat + 1) * 960 * PER);
+            }
+            let taken = ring.drain_until(u64::MAX, &mut events);
+            assert!(
+                !ring.is_down(42),
+                "⛔ {change} under a mapped note left its pitch hanging: {:?}",
+                &events[..taken]
+            );
+        }
+    }
+
+    /// The OFFs of `pitch` a ring was pushed, in ticks — everything the
+    /// worker put in it, drained at once.
+    fn offs_of(notes: &NoteBank, slot: usize, pitch: u8) -> Vec<u64> {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let ring = notes.ring(slot).expect("has a ring");
+        let mut events = [NoteEvent::off(0, 0); 64];
+        let taken = ring.drain_until(u64::MAX, &mut events);
+        events[..taken]
+            .iter()
+            .filter(|event| **event == NoteEvent::off(event.at_subtick, pitch))
+            .map(|event| event.at_subtick / PER)
+            .collect()
+    }
+
+    /// ⛔⛔ **R6A-2 — A NOTE STILL PLACED IS NOT RELEASED FOR ANOTHER NOTE OF
+    /// ITS PITCH.** ▶ R5B-2 releases a sounding note an edit took away, and it
+    /// releases by PITCH: A held from bar 1 for two bars, B on the same key at
+    /// beat 2, and deleting B sent an OFF at the next window that cut A — which
+    /// was still placed, and before round five rang to its own end.
+    #[test]
+    fn deleting_one_of_two_notes_on_a_key_does_not_cut_the_one_still_placed() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let mut project = Project::new(AuthorId::nil(), "Same key", 0);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Part", 7_680);
+        let a = ops::note(AuthorId::nil(), 0, 7_680, 60, 100);
+        let b = ops::note(AuthorId::nil(), 960, 1_920, 60, 100);
+        let b_id = b.id;
+        source.notes.insert(a.id, a);
+        source.notes.insert(b.id, b);
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 2)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::place_pattern(id, source_id, 0, 7_680, "Part"), 3)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let notes = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&notes, 0);
+        // A's ON, then B's: both sounding, neither OFF pushed.
+        worker.plan_notes(&project, &notes, 0, 960 * PER);
+        worker.plan_notes(&project, &notes, 960 * PER, 1_920 * PER);
+
+        project
+            .commit(ops::remove_notes(source_id, &[b_id]), 4)
+            .expect("commits")
+            .expect("applies");
+        worker.reproject(&project);
+        for beat in 2..9_u64 {
+            worker.plan_notes(&project, &notes, beat * 960 * PER, (beat + 1) * 960 * PER);
+        }
+
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let offs = offs_of(&notes, slot, 60);
+        assert_eq!(
+            offs,
+            vec![7_680],
+            "⛔⛔ A — still placed, to tick 7 680 — was released at ticks {offs:?}: the OFF for \
+             the deleted B cut the key A holds"
+        );
+    }
+
+    /// ⛔⛔ **R6A-2 — *MAKE UNIQUE* UNDER A SOUNDING NOTE DOES NOT CUT IT.** ▶
+    /// The fork mints a new part and new note ids, so R5B-2's recheck — which
+    /// matched a held note by its part and its id — found the note gone and
+    /// released it, though the same note still played at the same place. The
+    /// copies (`transform`, the editor's, `clipconvert`) are the same shape.
+    #[test]
+    fn make_unique_under_a_sounding_note_does_not_cut_it() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let mut project = Project::new(AuthorId::nil(), "Unique", 0);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Part", 7_680);
+        let a = ops::note(AuthorId::nil(), 0, 7_680, 60, 100);
+        source.notes.insert(a.id, a);
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 2)
+            .expect("commits")
+            .expect("applies");
+        let placed = ops::place_pattern(id, source_id, 0, 7_680, "Part");
+        let clip = placed
+            .1
+            .iter()
+            .find_map(|edit| match edit.target {
+                wavelyne_project::op::Target::Clip { id } => Some(id),
+                _ => None,
+            })
+            .expect("a clip");
+        project
+            .commit(placed, 3)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let notes = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&notes, 0);
+        worker.plan_notes(&project, &notes, 0, 960 * PER);
+
+        let unique = ops::make_clip_unique(&project, clip).expect("a MIDI clip");
+        project
+            .commit(unique, 4)
+            .expect("commits")
+            .expect("applies");
+        worker.reproject(&project);
+        for beat in 1..9_u64 {
+            worker.plan_notes(&project, &notes, beat * 960 * PER, (beat + 1) * 960 * PER);
+        }
+
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let offs = offs_of(&notes, slot, 60);
+        assert_eq!(
+            offs,
+            vec![7_680],
+            "⛔⛔ the note — unchanged, still placed to tick 7 680 — was released at ticks \
+             {offs:?} after Make unique"
+        );
+    }
+
+    /// ⛔⛔ **R4-9 — A KIT'S LANES SPEAK ONLY WHILE THE TRACK IS A KIT.** ▶ A
+    /// lane soloed in the drum view kept every other pitch silent after the
+    /// view was turned off — a roll of notes that played nothing, with nothing
+    /// on screen to say why. What you see is what you hear.
+    #[test]
+    fn a_lane_solo_is_heard_only_while_the_track_is_a_kit() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let mut project = Project::new(AuthorId::nil(), "Kit", 0);
+        let mut track = Track::new(TrackKind::Midi, "Drums");
+        track.drum_kit = true;
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let kick = wavelyne_project::track::DrumLane {
+            pitch: 36,
+            name: "Kick".to_owned(),
+            muted: false,
+            choke_group: None,
+            soloed: true,
+        };
+        project
+            .commit(ops::set_drum_lane(id, kick), 2)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Beat", 7_680);
+        for pitch in [36, 38] {
+            let note = ops::note(AuthorId::nil(), 0, 240, pitch, 100);
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 3)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::place_pattern(id, source_id, 0, 7_680, "Beat"), 4)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::set_drum_kit(id, false), 5)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let notes = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&notes, 0);
+        worker.plan_notes(&project, &notes, 0, 960 * PER);
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let ring = notes.ring(slot).expect("has a ring");
+        let mut events = [NoteEvent::off(0, 0); 16];
+        let taken = ring.drain_until(u64::MAX, &mut events);
+        let mut struck: Vec<u8> = events[..taken]
+            .iter()
+            .filter_map(|event| match event.message {
+                wavelyne_audio::midi::Message::NoteOn { note, .. } => Some(note),
+                _ => None,
+            })
+            .collect();
+        struck.sort_unstable();
+        assert_eq!(
+            struck,
+            [36, 38],
+            "⛔ a lane soloed in a drum view that is off still silences the snare"
         );
     }
 

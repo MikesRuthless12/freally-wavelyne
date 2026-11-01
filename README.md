@@ -15,6 +15,13 @@ Windows · macOS · Linux
 ---
 
 > **Status: Wavelyne is growing into a larger free DAW, rung by rung.**
+> `v0.9.0` brings **the stage**: a 3D stage under the arrangement where hands
+> play any MIDI track on pianos, guitars, basses and drums, following the
+> transport. Beside it come a drum machine with its own kits and a step
+> sequencer, a guitar amp, an instrument browser with all 1,648 instruments,
+> a Pattern Rack that works the way FL Studio's does (with a Pattern / Song
+> switch), a MIDI keyboard's pitch bend, mod wheel and pressure on every
+> instrument, and a new dark graphite knob.
 > `v0.8.0` ships **Freally MIDI Master, Freally Flipcopy and Freally Takelight
 > inside its installer**, as stock plugins in its browser: MIDI Master as its
 > generators and song tool, Flipcopy as its audio↔MIDI copier, Takelight as
@@ -94,8 +101,9 @@ nothing ever opened a port. It is real now. Pick a keyboard in *Settings ▸
 MIDI* and it plays the armed track and records into takes, exactly as the
 on-screen keyboard does — notes, velocity and the sustain pedal, with a note
 released on the track it was played on, and every note stopped if the keyboard
-is unplugged. ⛔ **Pitch bend, the mod wheel and pressure are to follow**; they
-are dropped today rather than half-played.
+is unplugged. Since `v0.9.0` pitch bend, the mod wheel and pressure play too:
+the wheel bends held notes, and the mod wheel and pressure bring in vibrato, on
+every instrument and in hosted VST3 and CLAP plugins.
 
 **Done — it keeps your work.** The `.wavelyne` project file, the operation log
 every change goes through, unlimited per-author undo, save and open with a
@@ -129,9 +137,9 @@ reorder, remove and open it. Plugin-delay compensation is graph-wide and is
 proved by a null test — the same signal through a latency-reporting device and
 around it, cancelling to silence.
 
-**Done — its own devices.** **Sixty-nine of a roster of seventy-five**, and all
-twenty-eight of the core effects: the equalisers, the compressors, the drives and
-amplifiers, the delays, the reverbs, the modulation, **every one of the sixteen
+**Done — its own devices.** **Seventy-one of a roster of seventy-seven**, and all
+thirty of the core effects: the equalisers, the compressors, the drives and
+amplifiers (Freally Handscore's guitar amp among them), the delays, the reverbs, the modulation, **every one of the sixteen
 note devices**, three modelled drum voices, a four-operator FM synth, five
 samplers and a section of up to twelve players from one part. Every panel is drawn from the
 device's own description, so the readout on the knob is the number the DSP is
@@ -319,15 +327,14 @@ nothing anybody can switch off.
   LUFS on the master, and a masking view that is arithmetic rather than a model
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- **Sixty-nine of its own instruments and effects**, including **Freally
+- **Seventy-one of its own instruments and effects**, including **Freally
   Secretarium**, with panels that draw the curve the device is applying —
   measured against the audio to a tenth of a decibel, not sketched
 - **Recipe strings**: a device's settings as one line you can paste into a chat,
   and a whole rack saved as a file that still loads on a machine missing one of
   its plugins
 - Audio recording, and a hardware MIDI keyboard on Windows, macOS and Linux —
-  notes, velocity and the sustain pedal, with pitch bend, the mod wheel and
-  pressure to follow
+  notes, velocity, the sustain pedal, pitch bend, the mod wheel and pressure
 - A File Explorer with a full-width waveform preview strip, and **drag a file
   straight out of Explorer or Finder onto the timeline** — MIDI onto MIDI
   tracks, audio onto audio tracks, the wrong kind refused rather than silently

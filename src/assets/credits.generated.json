@@ -1,10 +1,10 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1101,
+    "total": 1111,
     "byLicence": {
-      "MIT": 818,
-      "Apache-2.0": 116,
+      "MIT": 825,
+      "Apache-2.0": 117,
       "BSD-3-Clause": 13,
       "0BSD": 2,
       "Unlicense": 13,
@@ -14,7 +14,7 @@
       "MPL-2.0": 37,
       "Apache-2.0 AND MIT": 1,
       "CC0-1.0": 1,
-      "LicenseRef-AllRightsReserved": 10,
+      "LicenseRef-AllRightsReserved": 12,
       "Unicode-3.0": 18,
       "ISC": 24,
       "Apache-2.0 WITH LLVM-exception": 7,
@@ -8136,6 +8136,16 @@
     },
     {
       "kind": "npm",
+      "name": "@dimforge/rapier3d-compat",
+      "version": "0.12.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@dimforge/rapier3d-compat/-/rapier3d-compat-0.12.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@emnapi/core",
       "version": "1.11.1",
       "licence": "MIT",
@@ -9286,6 +9296,16 @@
     },
     {
       "kind": "npm",
+      "name": "@tweenjs/tween.js",
+      "version": "23.1.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@tweenjs/tween.js/-/tween.js-23.1.3.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@tybys/wasm-util",
       "version": "0.10.2",
       "licence": "MIT",
@@ -9411,6 +9431,36 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.2.5.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@types/stats.js",
+      "version": "0.17.4",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@types/stats.js/-/stats.js-0.17.4.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@types/three",
+      "version": "0.186.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@types/three/-/three-0.186.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@types/webxr",
+      "version": "0.5.24",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@types/webxr/-/webxr-0.5.24.tgz",
       "dev": true
     },
     {
@@ -10214,6 +10264,16 @@
     },
     {
       "kind": "npm",
+      "name": "fflate",
+      "version": "0.8.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "file-entry-cache",
       "version": "8.0.0",
       "licence": "MIT",
@@ -10772,6 +10832,16 @@
     },
     {
       "kind": "npm",
+      "name": "meshoptimizer",
+      "version": "1.1.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-1.1.1.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "min-indent",
       "version": "1.0.1",
       "licence": "MIT",
@@ -11288,6 +11358,15 @@
     },
     {
       "kind": "npm",
+      "name": "three",
+      "version": "0.186.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/three/-/three-0.186.1.tgz"
+    },
+    {
+      "kind": "npm",
       "name": "tinybench",
       "version": "2.9.0",
       "licence": "MIT",
@@ -11691,6 +11770,30 @@
       ],
       "url": "images/freally-logo-gif-2.gif",
       "note": "Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "The stage’s instrument and hand models",
+      "version": "1",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "public/models/manifest.json",
+      "note": "Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "The stage’s studio light",
+      "version": "1",
+      "licence": "LicenseRef-AllRightsReserved",
+      "taken": "LicenseRef-AllRightsReserved",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "public/env/manifest.json",
+      "note": "Two environment maps, one a theme (public/env/studio_dark.hdr, studio_light.hdr): a room and its softboxes rendered by Freally Handscore’s own Blender script (art/blender/studio.py). No borrowed HDRI. See ATTRIBUTION.md."
     }
   ]
 }

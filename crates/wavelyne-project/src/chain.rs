@@ -324,6 +324,79 @@ pub fn with_latency(chain: &DeviceChain, id: DeviceId, samples: u32) -> Option<D
 /// all — CRAPP5. ⚠ The widest panel in the roster has twenty controls.
 pub const MAX_DEVICE_PARAMS: usize = 256;
 
+/// ⛔ **The most bytes a stock device keeps as its own data** — TASK-378's
+/// drawn envelopes (`Target::DeviceState`). ⚠ The same 64 KiB the device's own
+/// reader refuses past (`wavelyne_dsp::contour::MAX_STATE_BYTES`), so a block
+/// the project took is never one the device refuses for its length; a hosted
+/// plugin's state is not written through this target and is not bound by it.
+/// ⛔ R3-1: held wherever a stock device arrives — this target, and a whole
+/// track or chain (`Project`'s `check_chain`) — since its state now crosses a
+/// room (`Device::shared`).
+pub const MAX_DEVICE_STATE: usize = 64 * 1024;
+
+/// ⚠ The stock device `id` in `track`'s chain, or `None` — the one device the
+/// two device-grained doors below open on.
+fn stock_device(track: &Track, id: DeviceId) -> Option<&Device> {
+    track
+        .chain
+        .devices
+        .iter()
+        .find(|device| device.id == id)
+        .filter(|device| device.kind.is_stock())
+}
+
+/// ⛔⛔ **A STOCK DEVICE'S OWN DATA, REPLACED — one edit, the device's grain**
+/// (TASK-378). ⚠ Not [`set_state`], a hosted plugin's blob written with its
+/// whole track: this one touches the device and nothing else. The block is the
+/// device's to read; this only addresses it. ⚠ `None` when the device is not
+/// in the chain or the block is past [`MAX_DEVICE_STATE`].
+///
+/// ⛔⛔ **And `None` for a hosted plugin** — R3-1, the M3 review of 2026-10-31.
+/// ▶ It built this edit for any kind, and `Value::State` crosses a room whole
+/// (`Value::shared`), so a plugin's vendor blob could be written through the
+/// one door SEC-R1's strip does not stand in. `Project::apply` refuses the
+/// same edit from a file or a peer that skipped this.
+#[must_use]
+pub fn set_device_state(track: &Track, id: DeviceId, state: Vec<u8>) -> Option<crate::op::Edit> {
+    if state.len() > MAX_DEVICE_STATE || stock_device(track, id).is_none() {
+        return None;
+    }
+    Some(crate::ops::edit(
+        Target::DeviceState {
+            track: track.id,
+            device: id,
+        },
+        Value::State(state),
+    ))
+}
+
+/// ⛔ **The most sample slots a device keeps** — TASK-380D. ⚠ Armory, the
+/// widest, has 64; a `.wavelyne` claiming more is refused, not allocated.
+pub const MAX_DEVICE_SAMPLES: usize = 128;
+
+/// ⛔⛔ **THE FILES A STOCK DEVICE PLAYS, REPLACED — one edit, the device's
+/// grain** (TASK-380D, `Target::DeviceSamples`). ⚠ `None` when the device is
+/// not in the chain, is not a stock device (R3-1 — a hosted plugin's files are
+/// its own business), or the list is past [`MAX_DEVICE_SAMPLES`]; every source
+/// named is checked against the project on apply.
+#[must_use]
+pub fn set_device_samples(
+    track: &Track,
+    id: DeviceId,
+    samples: Vec<Option<crate::id::AudioSourceId>>,
+) -> Option<crate::op::Edit> {
+    if samples.len() > MAX_DEVICE_SAMPLES || stock_device(track, id).is_none() {
+        return None;
+    }
+    Some(crate::ops::edit(
+        Target::DeviceSamples {
+            track: track.id,
+            device: id,
+        },
+        Value::Samples(samples),
+    ))
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Gestures
 // ─────────────────────────────────────────────────────────────────────────────
@@ -597,6 +670,18 @@ pub fn replace_chain(track: &Track, chain: DeviceChain) -> Result<Gesture, Refus
         // out of order — a note device that ended up after the instrument.
         return Err(Refusal::NoteAfterInstrument);
     }
+    // ⛔ **And the track has to be able to play it** — TASK-374A. `add_device`
+    // refuses an instrument or a note device on an audio track; a whole chain
+    // recalled onto one (a saved rig, or the browser's factory chains) went
+    // through, and played nothing with no reason given. One rule, asked here
+    // exactly as a single drop asks it (`wrong_kind_of_track`).
+    if let Some(refusal) = chain
+        .devices
+        .iter()
+        .find_map(|device| wrong_kind_of_track(track, device.domain))
+    {
+        return Err(refusal);
+    }
     Ok(with_chain(track, chain))
 }
 
@@ -723,6 +808,28 @@ mod tests {
                 limit: MAX_CHAIN_LENGTH
             }
         );
+    }
+
+    #[test]
+    fn a_recalled_instrument_chain_needs_a_midi_track() {
+        // ⛔ TASK-374A: the browser's factory chains start with an instrument,
+        // and so does many a saved preset. `add_device` refuses an instrument
+        // on an audio track (`NeedsAMidiTrack`); a whole chain recalled onto
+        // one was let through, and played nothing with no reason given.
+        let vocals = Track::new(TrackKind::Audio, "Vocal");
+        let rig = chain_of(&[Domain::Instrument, Domain::Audio]);
+        assert_eq!(
+            replace_chain(&vocals, rig.clone()).expect_err("refused"),
+            Refusal::NeedsAMidiTrack
+        );
+        let notes = chain_of(&[Domain::Note, Domain::Audio]);
+        assert_eq!(
+            replace_chain(&vocals, notes).expect_err("refused"),
+            Refusal::NeedsAMidiTrack
+        );
+        // ⚠ An audio chain is an audio track's, and the MIDI track takes the rig.
+        assert!(replace_chain(&vocals, chain_of(&[Domain::Audio, Domain::Audio])).is_ok());
+        assert!(replace_chain(&Track::new(TrackKind::Midi, "Lead"), rig).is_ok());
     }
 
     #[test]

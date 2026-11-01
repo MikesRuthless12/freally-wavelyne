@@ -28,11 +28,45 @@ import { useRack } from '../../state/plugins';
  */
 let newest = 0;
 
-/** Re-reads the device panel that is open, if one is. */
+/**
+ * ⛔ **What is drawn under the open panel and reads the project itself** — the
+ * drum machine's face, a sampler's slots. ⚠ Module scope: nothing renders it.
+ */
+const followers = new Set<() => Promise<void>>();
+
+/**
+ * ⛔⛔ **REGISTERS SOMETHING UNDER THE OPEN PANEL THAT FOLLOWS IT** — R5-1, M3's
+ * closeout (2026-10-31).
+ *
+ * ▶ The drum machine's face and a sampler's slots read their own state (the
+ * pads block, the files) when they opened and after their own gestures, and
+ * after nothing else — the CRA9 bug this file fixed for the panel, again one
+ * level down. Worse there: every pad gesture writes the WHOLE block, so an
+ * undo of a pad edit followed by any knob wrote the undone edit straight back,
+ * and a collaborator's edit was written over the same way. ⚠ Registered by
+ * the component while it is mounted, and so run exactly when the panel it
+ * sits under is re-read. Returns the unregister.
+ */
+export function whenOpenPanelFollows(follow: () => Promise<void>): () => void {
+  followers.add(follow);
+  return () => {
+    followers.delete(follow);
+  };
+}
+
+/**
+ * Re-reads the device panel that is open, if one is — and whatever under it
+ * follows it ([[whenOpenPanelFollows]]). ⚠ Never rejects.
+ */
 export async function refreshOpenDevicePanel(): Promise<void> {
   const { panelFor, view } = useRack.getState();
   const track = view.track;
   if (panelFor === undefined || track === null) return;
+  await Promise.allSettled([readPanel(track, panelFor), ...[...followers].map((f) => f())]);
+}
+
+/** The open panel's own re-read. */
+async function readPanel(track: string, panelFor: string): Promise<void> {
   newest += 1;
   const ticket = newest;
   const answer = await callBackendResult<DevicePanelView | null>('device_panel', {

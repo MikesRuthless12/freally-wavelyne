@@ -33,10 +33,31 @@
  */
 
 import type { Auditioned } from '../bindings/Auditioned';
+import type { EditorPart } from '../bindings/EditorPart';
 import { callBackendResult } from '../lib/backend';
 
-/** What is sounding, or `null`. */
-let sounding: { readonly clip: string; readonly pitch: number } | null = null;
+/**
+ * ⛔ **What a note is sounded FROM**: a clip's id — or a Pattern Rack row's PART,
+ * which has no clip (TASK-387B: the roll open on a part, a step switched on).
+ */
+export type Heard = string | EditorPart;
+
+/** ⚠ How the backend is told which. */
+function argsOf(from: Heard): { readonly clip: string } | { readonly part: EditorPart } {
+  return typeof from === 'string' ? { clip: from } : { part: from };
+}
+
+/** ⚠ One string per source of sound, so two presses can be told apart. */
+function keyOf(from: Heard): string {
+  return typeof from === 'string' ? from : `part:${from.source}@${from.track}`;
+}
+
+/** What is sounding, or `null`. ⚠ `clip` is [[keyOf]]'s answer. */
+let sounding: {
+  readonly clip: string;
+  readonly from: Heard;
+  readonly pitch: number;
+} | null = null;
 
 /** The timer that ends it at the note's own length. */
 let until: ReturnType<typeof setTimeout> | null = null;
@@ -58,37 +79,40 @@ let ticket = 0;
  * ⚠ It answers nothing: the roll has no use for a promise, and awaiting one at
  * a pointer-down would make the press feel late.
  */
-export function sound(clip: string, note: string): void {
+export function sound(from: Heard, note: string): void {
   // ⛔ **Whatever was sounding stops first**, always. Two notes from one pointer
   // is a producer holding a chord they did not play.
   silence();
   const mine = ++ticket;
+  const clip = keyOf(from);
 
-  void callBackendResult<Auditioned>('editor_note_on', { clip, note }).then(({ value }) => {
-    // ⚠ Nothing started, so there is nothing to stop.
-    if (value === undefined) return;
-    // ⚠ A newer press has already happened, or this one was released while the
-    // round trip was in flight.
-    //
-    // ⛔⛔ **AND IT IS ONLY STOPPED WHEN NOTHING ELSE IS HOLDING THAT PITCH.**
-    // ▶ `editor_note_off` is addressed by PITCH on the track's channel — it does
-    // not know which press it belongs to. So clicking a note, releasing, and
-    // clicking the SAME note again before the first round trip answered would
-    // have had the first press's cleanup silence the note now being held: the
-    // producer hears nothing on the second press.
-    if (mine !== ticket) {
-      if (sounding?.pitch !== value.pitch || sounding.clip !== clip) {
-        void stop(clip, value.pitch);
+  void callBackendResult<Auditioned>('editor_note_on', { ...argsOf(from), note }).then(
+    ({ value }) => {
+      // ⚠ Nothing started, so there is nothing to stop.
+      if (value === undefined) return;
+      // ⚠ A newer press has already happened, or this one was released while the
+      // round trip was in flight.
+      //
+      // ⛔⛔ **AND IT IS ONLY STOPPED WHEN NOTHING ELSE IS HOLDING THAT PITCH.**
+      // ▶ `editor_note_off` is addressed by PITCH on the track's channel — it does
+      // not know which press it belongs to. So clicking a note, releasing, and
+      // clicking the SAME note again before the first round trip answered would
+      // have had the first press's cleanup silence the note now being held: the
+      // producer hears nothing on the second press.
+      if (mine !== ticket) {
+        if (sounding?.pitch !== value.pitch || sounding.clip !== clip) {
+          void stop(from, value.pitch);
+        }
+        return;
       }
-      return;
-    }
-    sounding = { clip, pitch: value.pitch };
-    // ⛔ *"or until the end of the note"* — the length the MODEL measured,
-    // through the project's tempo map. See `editor::audition`.
-    until = setTimeout(() => {
-      silence();
-    }, value.holdMs);
-  });
+      sounding = { clip, from, pitch: value.pitch };
+      // ⛔ *"or until the end of the note"* — the length the MODEL measured,
+      // through the project's tempo map. See `editor::audition`.
+      until = setTimeout(() => {
+        silence();
+      }, value.holdMs);
+    },
+  );
 }
 
 /**
@@ -109,12 +133,12 @@ export function silence(): void {
   }
   const held = sounding;
   sounding = null;
-  if (held !== null) void stop(held.clip, held.pitch);
+  if (held !== null) void stop(held.from, held.pitch);
 }
 
 /** ⚠ Split out so every path sends exactly the same message. */
-async function stop(clip: string, pitch: number): Promise<void> {
-  await callBackendResult<boolean>('editor_note_off', { clip, pitch });
+async function stop(from: Heard, pitch: number): Promise<void> {
+  await callBackendResult<boolean>('editor_note_off', { ...argsOf(from), pitch });
 }
 
 /** ⚠ Tests only. */
@@ -130,5 +154,5 @@ export function resetAuditionForTest(): void {
 
 /** ⚠ Tests only — what is sounding, if anything. */
 export function soundingForTest(): { readonly clip: string; readonly pitch: number } | null {
-  return sounding;
+  return sounding === null ? null : { clip: sounding.clip, pitch: sounding.pitch };
 }

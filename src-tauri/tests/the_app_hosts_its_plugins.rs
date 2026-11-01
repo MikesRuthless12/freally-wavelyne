@@ -555,6 +555,68 @@ fn a_save_captures_the_plugins_state_and_a_load_restores_it() {
     );
 }
 
+/// ⛔⛔ **F3-3 — A SANDBOX KNOWS WHICH PLUGIN IT RUNS, AND A LOAD HANDS A
+/// PARKED STATE ONLY TO THAT PLUGIN.**
+///
+/// ▶ Every route a plugin's state took was keyed by the device id, and a peer
+/// can bring the same id back as another plugin. ⚠ The routes themselves are
+/// gated in `hosting.rs` (`a_parked_state_is_handed_only_to_the_plugin_it_came_from`,
+/// `a_plugin_swapped_under_a_loaded_device_is_loaded_again_with_nothing_of_the_other`,
+/// `a_remembered_state_comes_back_only_to_the_same_plugin`); this checks the
+/// one load the application really runs records what it spawned, refuses a
+/// state of another plugin, and replaces a sandbox running another plugin
+/// rather than reusing it.
+#[test]
+fn a_sandbox_knows_its_plugin_and_a_load_hands_on_only_that_plugins_state() {
+    let main = source("main.rs");
+    let load = body(&main, "load_device");
+    for needle in [".load_as(", "hosting::state_for(", ".loaded_as()"] {
+        assert!(
+            load.contains(needle),
+            "`load_device` never calls `{needle}` — a state can land on another plugin"
+        );
+    }
+    // ⛔ R5B-5: *Reload* asks the same question before it restarts anything
+    // (`hosting::reload_of`, gated in `hosting.rs`).
+    let reload = body(&main, "device_reload");
+    for needle in ["hosting::reload_of(", ".loaded_as()"] {
+        assert!(
+            reload.contains(needle),
+            "⛔⛔ `device_reload` never calls `{needle}` — it restarts whatever sandbox the \
+             entry holds, another plugin's binary with this device's state"
+        );
+    }
+}
+
+/// ⛔⛔ **R6A-4 — *OPEN* ON A DEVICE A PEER SWAPPED KEEPS WHAT THE OLD PLUGIN
+/// HELD.** ▶ A peer made X another plugin, and *Open* reached X before the
+/// reconcile did: `load_device`'s F3-3 branch dropped the sandbox still
+/// running plugin one without asking it anything, so its unsaved tweaks were
+/// gone when the peer undid the swap. ⚠ Asked through the capture that skips a
+/// plugin at defaults it never chose (`hosting::capture_held`, on the slot this
+/// branch already holds), and parked under that plugin before the sandbox
+/// goes — as *Reload* (R5B-5) and the reconcile (R5B-3) do.
+#[test]
+fn opening_a_device_a_peer_swapped_parks_the_old_plugins_state_before_it_goes() {
+    let main = source("main.rs");
+    let load = squeezed(&body(&main, "load_device"));
+    let Some(asked) = load.find(".loaded_as()") else {
+        panic!("`load_device` no longer asks what its sandbox runs, so this checks nothing");
+    };
+    let branch = &load[asked..];
+    let Some(dropped) = branch.find("drop(slot.take())") else {
+        panic!("`load_device` no longer replaces a sandbox running another plugin");
+    };
+    let before = &branch[..dropped];
+    for needle in ["hosting::capture_held(", ".parked.park(device,"] {
+        assert!(
+            before.contains(needle),
+            "⛔⛔ `load_device` drops a sandbox running another plugin without `{needle}` first \
+             — the old plugin's unsaved tweaks are lost when the peer's swap is undone"
+        );
+    }
+}
+
 /// ⛔⛔ **IT3 — A PLUGIN TAKEN OUT COMES BACK ON UNDO WITH THE SOUND IT HAD.**
 ///
 /// ▶ `device_remove` promises *"one undo step, and it comes back with its
@@ -570,6 +632,8 @@ fn a_removal_records_the_live_state_it_takes_away() {
     for (command, removes) in [
         ("device_remove", "chain::remove_device("),
         ("chain_preset_load", "chain::replace_chain("),
+        // ⚠ TASK-374A: a factory chain loaded over a rack replaces it the same way.
+        ("chain_factory_load", "chain::replace_chain("),
         ("mixer_remove_track", "ops::remove_track("),
     ] {
         let text = body(&main, command);

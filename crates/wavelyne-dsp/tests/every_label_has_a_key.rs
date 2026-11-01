@@ -14,6 +14,8 @@ use wavelyne_dsp::registry;
 
 // ⚠ Named rather than the lint weakened — a gate binary has no use for these.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -121,7 +123,9 @@ fn the_roster_carries_the_number_of_labels_the_catalogs_are_written_for() {
     // Translated in the same commit.
     assert_eq!(
         labels().len(),
-        482,
+        // ⚠ 482 → 522 with TASK-378: `Crucible`'s forty envelope controls.
+        // (The Granular Wash's one, `Amount`, was already a label.)
+        522,
         "the roster's control labels changed — translate the new ones and move this number"
     );
 }

@@ -31,7 +31,7 @@
 //! which is the audible half of it.
 
 use crate::device::{Block, DeviceSpec, NoteMessage, StockDevice, TimedNote};
-use crate::devices::{Params, Smoothed};
+use crate::devices::{Params, Smoothed, Wheels};
 use crate::filter::{Band, DcBlocker, OnePole, Svf};
 use crate::level;
 use crate::modal::{plate_ratio, pole_radius, Bank, Mode, MAX_MODES, MEMBRANE_RATIOS};
@@ -220,6 +220,11 @@ pub(crate) struct Skin {
     /// ⚠ The bend the object was last built at, as bits, or `None` once
     /// [`Skin::prime`] has laid in new controls.
     built_at: Option<u64>,
+    /// ⛔ **The track's wheels** — TASK-381. ⚠ A tuned drum: the pitch wheel
+    /// re-tunes the object while it rings, on top of its own sweep, which is
+    /// a tom roll bent down. A clap is noise and has nothing to bend, so it
+    /// does not hear it. The mod wheel and pressure have no target here.
+    wheels: Wheels,
 }
 
 impl Skin {
@@ -249,6 +254,7 @@ impl Skin {
             shell_decay: 0.0,
             shell_radius: 0.0,
             built_at: None,
+            wheels: Wheels::default(),
         }
     }
 
@@ -435,6 +441,7 @@ impl StockDevice for Skin {
         let notes: &[TimedNote] = block.notes;
         let [left, right] = &mut block.lanes;
         let mut next_note = 0;
+        let mut retune = false;
 
         for index in 0..frames {
             while next_note < notes.len() && notes[next_note].frame as usize <= index {
@@ -448,7 +455,7 @@ impl StockDevice for Skin {
                         // whose bend began one sample late would click.
                         self.bend
                             .strike(bend_st, bend_time.max(0.001), self.sample_rate);
-                        self.build(self.bend.level);
+                        self.build(self.bend.level + f64::from(self.wheels.bend));
                         if model == SKIN_CLAP {
                             for (slot, offset) in self.claps.iter_mut().zip(CLAP_OFFSETS) {
                                 *slot = offset / 1_000.0 * self.sample_rate;
@@ -488,15 +495,24 @@ impl StockDevice for Skin {
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ **The pitch wheel** — held, and laid on the sweep below.
+                    NoteMessage::Channel(expression) => {
+                        if self.wheels.hear(expression) && model != SKIN_CLAP {
+                            retune = true;
+                        }
+                    }
                 }
             }
 
             // ⛔ **The bend retunes the object while it rings.** The modes keep
             // their state, so the drum bends rather than restarting. ⚠ Only the
             // frequencies are re-solved per sample — see `Skin::prime`.
+            // ⚠ The wheel's too, but only while it is off centre or has just
+            // come back — at rest nothing here runs that did not run before.
             let bent = self.bend.process();
-            if bend_st.abs() > 1e-6 {
-                self.build(bent);
+            if bend_st.abs() > 1e-6 || retune || self.wheels.bend != 0.0 {
+                self.build(bent + f64::from(self.wheels.bend));
+                retune = false;
             }
 
             let voice;
@@ -819,6 +835,12 @@ impl StockDevice for Bronze {
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⚠ **Ignored, all three — TASK-381.** A cymbal has no
+                    // pitch to bend: its partials are inharmonic and its Size
+                    // is what sets them, so a wheel moving them would be a
+                    // second Size knob under the producer's thumb. The mod
+                    // wheel and pressure have no target here either.
+                    NoteMessage::Channel(_) => {}
                 }
             }
 
@@ -948,6 +970,10 @@ pub(crate) struct Sideband {
     scratch: Vec<f64>,
     /// What pitch is sounding.
     note: f64,
+    /// ⛔ **The track's wheels** — TASK-381. ⚠ Its pitch follows the note, so
+    /// the pitch wheel bends it like any pitched voice; the mod wheel and
+    /// pressure have no target here.
+    wheels: Wheels,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -968,6 +994,7 @@ impl Sideband {
             oversampler: Oversampler::new(SIDEBAND_OVERSAMPLE, 1),
             scratch: Vec::new(),
             note: 60.0,
+            wheels: Wheels::default(),
             // ⛔ SD13: per SAMPLE, in seconds — see `Skin::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
@@ -1108,6 +1135,7 @@ impl StockDevice for Sideband {
             oversampler,
             scratch,
             note: sounding,
+            wheels,
             ..
         } = self;
         for sample in &mut scratch[..taken] {
@@ -1151,13 +1179,17 @@ impl StockDevice for Sideband {
                             NoteMessage::Pressure { .. }
                             | NoteMessage::Timbre { .. }
                             | NoteMessage::Bend { .. } => {}
+                            // ⛔ **The pitch wheel**, laid on the note below.
+                            NoteMessage::Channel(expression) => {
+                                wheels.hear(expression);
+                            }
                         }
                     }
                 }
 
                 *attack = (*attack + attack_step).min(1.0);
                 let amplitude = envelope.process() * *attack;
-                let base = Self::hertz(*sounding + bend.process());
+                let base = Self::hertz(*sounding + bend.process() + f64::from(wheels.bend));
 
                 let mut voice = 0.0;
                 for op in 0..OPERATORS {
@@ -1529,5 +1561,104 @@ mod tests {
         for type_id in ["skin", "bronze", "sideband"] {
             assert!(silence_in_silence_out(type_id), "{type_id}");
         }
+    }
+
+    // ── TASK-381: the track's wheels ────────────────────────────────────────
+
+    /// The pitch wheel at `semitones`, at the top of a block.
+    fn wheel(semitones: f32) -> TimedNote {
+        TimedNote {
+            frame: 0,
+            message: NoteMessage::Channel(crate::device::Expression::Bend {
+                semitones,
+                position: semitones / 2.0,
+            }),
+        }
+    }
+
+    /// One strike of `note` on `type_id`, with `before` sent first, from a
+    /// fresh build set as `settings` says.
+    fn struck_after(
+        type_id: &str,
+        settings: &[(usize, f64)],
+        before: &[TimedNote],
+        note: u8,
+    ) -> Vec<f64> {
+        let mut built = device(type_id);
+        for (index, value) in settings {
+            built.set_param(*index, *value);
+        }
+        let mut notes = before.to_vec();
+        notes.push(TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note,
+                velocity: 0.9,
+            },
+        });
+        let mut heard = Vec::new();
+        let context = Context {
+            sample_rate: GATE_RATE,
+            rolling: true,
+            ..Context::default()
+        };
+        let mut lanes = vec![0.0_f64; 2 * 256];
+        for block in 0..48 {
+            lanes.fill(0.0);
+            let (left, right) = lanes.split_at_mut(256);
+            let mut frame = Block {
+                lanes: [left, right],
+                notes: if block == 0 { &notes } else { &[] },
+                context,
+            };
+            built.process(&mut frame);
+            heard.extend_from_slice(&lanes[..256]);
+        }
+        heard
+    }
+
+    /// How alike two renders are: their normalised correlation, 1.0 for the
+    /// same sound.
+    fn alike(a: &[f64], b: &[f64]) -> f64 {
+        let dot: f64 = a.iter().zip(b).map(|(x, y)| x * y).sum();
+        let power = |signal: &[f64]| signal.iter().map(|x| x * x).sum::<f64>().sqrt();
+        dot / (power(a) * power(b)).max(f64::MIN_POSITIVE)
+    }
+
+    /// ⛔⛔ **THE PITCH WHEEL RE-TUNES THE PITCHED DRUMS, AND A CYMBAL IGNORES
+    /// IT** — TASK-381. ▶ Measured against the drum TUNED where the wheel puts
+    /// it, which is exact where a pitch estimate on an inharmonic drum is not:
+    /// `Skin` bent +2 sounds as `Skin` tuned two semitones up, and `Sideband`
+    /// (FM on the note) bent +2 as the note two semitones up. `Bronze` has no
+    /// pitch to bend and renders bit for bit the same.
+    #[test]
+    fn the_wheel_retunes_the_pitched_drums_and_a_cymbal_ignores_it() {
+        let skin = |tune: f64| [(skin::BEND, 0.0), (skin::TUNE, tune), (skin::NOISE, -60.0)];
+        let raised = 200.0 * (2.0_f64 / 12.0).exp2();
+        let bent = struck_after("skin", &skin(200.0), &[wheel(2.0)], 60);
+        let tuned = struck_after("skin", &skin(raised), &[], 60);
+        let straight = struck_after("skin", &skin(200.0), &[], 60);
+        assert!(
+            alike(&bent, &tuned) > 0.999,
+            "⛔ Skin bent +2 is not Skin tuned two semitones up: {:.4}",
+            alike(&bent, &tuned)
+        );
+        assert!(
+            alike(&straight, &tuned) < 0.9,
+            "the reference proves nothing: an unbent drum already sounds like it"
+        );
+
+        let side = [(sideband::BEND, 0.0), (sideband::NOISE, 0.0)];
+        let bent = struck_after("sideband", &side, &[wheel(2.0)], 60);
+        let up = struck_after("sideband", &side, &[], 62);
+        assert!(
+            alike(&bent, &up) > 0.999,
+            "⛔ Sideband's 60 bent +2 is not its 62: {:.4}",
+            alike(&bent, &up)
+        );
+
+        let still = struck_after("bronze", &[], &[], 60);
+        let wheeled = struck_after("bronze", &[], &[wheel(2.0)], 60);
+        assert_eq!(still, wheeled, "⛔ a cymbal was bent by the wheel");
     }
 }

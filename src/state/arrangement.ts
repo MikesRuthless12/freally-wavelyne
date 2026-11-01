@@ -903,6 +903,14 @@ export function scrollTracksBy(delta: number, max: number): void {
 }
 
 /**
+ * Puts the track list at `y`, never past `max` — the vertical bar's drag and
+ * keys, and a header revealed from the keyboard (M3's closeout).
+ */
+export function scrollTracksTo(y: number, max: number): void {
+  useArrangement.setState({ scrollY: Math.min(Math.max(0, max), Math.max(0, y)) });
+}
+
+/**
  * ⛔⛔ **CHOOSES THE SNAP GRID, AND THE PROJECT REMEMBERS IT.**
  *
  * ▶ Wiring review, 2026-09-17. This wrote the local zustand field and nothing

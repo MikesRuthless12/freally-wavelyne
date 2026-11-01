@@ -154,10 +154,11 @@ export function Knob({
         style={{ width: size, height: size }}
       >
         {/* ⛔⛔ **The cap is the Freally playbook's Blender render** — the same
-            knob in every Freally app (owner, 2026-10-06; `hardware/art.ts`).
-            Its shadow, its body at this turn's atlas frame (the knurl turns,
-            the light baked into the render never does), and its pointer
-            turned to the value. */}
+            knob in every Freally app (owner, 2026-10-06; `hardware/art.ts`),
+            dark graphite with a green pointer since TASK-387D (2026-10-31).
+            Its shadow, its body at this turn's atlas frame (the light baked
+            into the render never turns; the smooth body's frames are one
+            render), and its pointer turned to the value. */}
         <span
           className="wavelyne-knob-shadow"
           aria-hidden="true"

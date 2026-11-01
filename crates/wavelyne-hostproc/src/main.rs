@@ -1202,11 +1202,12 @@ mod tests {
 
     // ── TASK-361H: the side chain ─────────────────────────────────────────
 
-    /// What [`Ears`] heard on its first frame: each signal lane, each key lane.
-    type Heard = std::sync::Arc<std::sync::Mutex<(Vec<f32>, Vec<f32>)>>;
+    /// What [`Ears`] heard: on its first frame each signal lane and each key
+    /// lane, and every event it was handed, block by block (TASK-381).
+    type Heard = std::sync::Arc<std::sync::Mutex<(Vec<f32>, Vec<f32>, Vec<Event>)>>;
 
-    /// ⚠ **A plugin with a side-chain bus that writes down what reached
-    /// each**, laid out as `layout` says.
+    /// ⚠ **A plugin that writes down what reached each of its buses, and the
+    /// events it was handed**, laid out as `layout` says.
     struct Ears {
         descriptor: wavelyne_host::device::DeviceDescriptor,
         layout: BusLayout,
@@ -1259,6 +1260,7 @@ mod tests {
             if let Ok(mut heard) = self.heard.lock() {
                 heard.0 = block.inputs.iter().map(|lane| lane[0]).collect();
                 heard.1 = block.key.iter().map(|lane| lane[0]).collect();
+                heard.2.extend_from_slice(block.events_in);
             }
             block.silence_outputs();
         }
@@ -1318,8 +1320,8 @@ mod tests {
         let mut payload = Vec::new();
         request.encode_into(&mut payload);
         sandbox.process(&payload).expect("well formed");
-        let out = heard.lock().expect("not poisoned").clone();
-        out
+        let (signal, key, _) = heard.lock().expect("not poisoned").clone();
+        (signal, key)
     }
 
     /// ⛔⛔ **THE KEY REACHES THE SIDE-CHAIN BUS, THE SIGNAL THE MAIN ONE.**
@@ -1462,5 +1464,73 @@ mod tests {
     #[test]
     fn a_side_chain_nobody_feeds_is_handed_no_key() {
         assert_eq!(ears_hearing(2, 2, 0), (vec![1.0, 2.0], Vec::new()));
+    }
+
+    // ── TASK-381: the track's wheels ──────────────────────────────────────
+
+    /// ⛔⛔ **A HOSTED PLUGIN IS HANDED THE TRACK'S WHEELS** — TASK-381: the
+    /// pitch wheel, the mod wheel and channel pressure cross the pipe in a
+    /// block's request and reach the plugin's `process`, in order and at
+    /// their frames, beside the note they bend. ▶ Channel pressure had no
+    /// event to travel as before it, and the other two had nothing on the
+    /// engine's side that ever sent them.
+    #[test]
+    fn a_hosted_plugin_is_handed_the_tracks_wheels() {
+        let heard: Heard = std::sync::Arc::default();
+        let (blob, _) = Blob::holding(Vec::new());
+        let mut sandbox = Sandboxed::new();
+        // ⚠ The stand-in for an instrument a keyboard plays: a note input and
+        // a stereo output.
+        sandbox.device = Some(Hosted::Fake(Box::new(Ears {
+            descriptor: blob.descriptor,
+            layout: BusLayout {
+                inputs: Vec::new(),
+                outputs: vec![bus(wavelyne_host::device::BusKind::Main, 2)],
+                note_inputs: 1,
+                note_outputs: 0,
+            },
+            heard: std::sync::Arc::clone(&heard),
+        })));
+        sandbox.allocate(Activation {
+            sample_rate: 48_000.0,
+            max_block_frames: 64,
+        });
+        let sent = vec![
+            Event::PitchBend {
+                sample_offset: 0,
+                channel: 0,
+                value: -0.5,
+            },
+            Event::NoteOn {
+                sample_offset: 1,
+                channel: 0,
+                key: 60,
+                velocity: 0.8,
+            },
+            Event::Controller {
+                sample_offset: 2,
+                channel: 0,
+                controller: 1,
+                value: 1.0,
+            },
+            Event::ChannelPressure {
+                sample_offset: 3,
+                channel: 0,
+                value: 0.25,
+            },
+        ];
+        let request = AudioMessage {
+            frames: 4,
+            events: sent.clone(),
+            ..AudioMessage::default()
+        };
+        let mut payload = Vec::new();
+        request.encode_into(&mut payload);
+        sandbox.process(&payload).expect("well formed");
+        let (_, _, told) = heard.lock().expect("not poisoned").clone();
+        assert_eq!(
+            told, sent,
+            "⛔ the plugin was not handed the bend, the mod wheel and the pressure as sent"
+        );
     }
 }

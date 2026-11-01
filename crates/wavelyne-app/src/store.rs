@@ -162,19 +162,106 @@ fn update_document_in(
     name: &str,
     change: impl FnOnce(Option<&str>) -> Option<String>,
 ) -> io::Result<bool> {
+    update_with(dir, name, |path| Ok(fs::read_to_string(path).ok()), change)
+}
+
+/// ⛔ The read-change-write every document goes through, under [`DOCUMENTS`],
+/// reading the document as `read` says.
+fn update_with(
+    dir: &Path,
+    name: &str,
+    read: impl FnOnce(&Path) -> io::Result<Option<String>>,
+    change: impl FnOnce(Option<&str>) -> Option<String>,
+) -> io::Result<bool> {
     // ⚠ A poisoned lock means a writer panicked mid-change; the file itself is
     // whole (the write is atomic), so carrying on is safe.
     let _held = DOCUMENTS
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let path = dir.join(name);
-    let before = fs::read_to_string(&path).ok();
+    let before = read(&path)?;
     let Some(after) = change(before.as_deref()) else {
         return Ok(false);
     };
     fs::create_dir_all(dir)?;
     write_atomic(&path, &after)?;
     Ok(true)
+}
+
+/// ⛔⛔ **A DOCUMENT WHOSE LOSS MATTERS, READ WHOLE OR NOT AT ALL** — R4-4,
+/// M3's closeout (2026-10-31).
+///
+/// `Ok(None)` is *there is no such file*, and nothing else is. ⛔ A file that
+/// cannot be opened, is not text, or is larger than `most` bytes is an error
+/// naming it — so a caller never takes a damaged document for an empty one and
+/// writes over it. ▶ [`read_document`]'s *"unreadable is nothing"* is right for
+/// a theme or a layout; it let the next star replace a damaged
+/// `instrument-browser.json` — every saved sound in it — with an empty one.
+///
+/// ⛔ **Bounded before it is read**: one byte past `most` is read, never the
+/// whole file.
+///
+/// # Errors
+/// The file is unreadable, not text, or too large — a sentence naming it.
+pub fn read_document_whole(name: &str, most: usize) -> io::Result<Option<String>> {
+    let dir = data_dir().ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::NotFound,
+            "this machine has no application data directory",
+        )
+    })?;
+    read_document_whole_in(&dir, name, most)
+}
+
+/// [`read_document_whole`] in a given folder — so a test can read without
+/// this machine's data directory.
+///
+/// # Errors
+/// As [`read_document_whole`].
+pub fn read_document_whole_in(dir: &Path, name: &str, most: usize) -> io::Result<Option<String>> {
+    read_whole(&dir.join(name), most)
+}
+
+/// [`read_document_whole`] at a path.
+fn read_whole(path: &Path, most: usize) -> io::Result<Option<String>> {
+    use std::io::Read;
+    let named = path
+        .file_name()
+        .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
+    let file = match fs::File::open(path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(io::Error::new(error.kind(), format!("{named}: {error}"))),
+    };
+    let mut bytes = Vec::new();
+    let limit = u64::try_from(most).unwrap_or(u64::MAX).saturating_add(1);
+    file.take(limit)
+        .read_to_end(&mut bytes)
+        .map_err(|error| io::Error::new(error.kind(), format!("{named}: {error}")))?;
+    if bytes.len() > most {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("{named} is larger than {most} bytes"),
+        ));
+    }
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, format!("{named} is not text")))
+}
+
+/// ⛔ **[`update_document`] for a document whose loss matters** — read with
+/// [`read_document_whole`], so one this build cannot read is never written
+/// over: the error comes back and the file is left as it is.
+///
+/// # Errors
+/// The document could not be read whole, or the write failed.
+pub(crate) fn update_document_whole_in(
+    dir: &Path,
+    name: &str,
+    most: usize,
+    change: impl FnOnce(Option<&str>) -> Option<String>,
+) -> io::Result<bool> {
+    update_with(dir, name, |path| read_whole(path, most), change)
 }
 
 /// ⛔⛔ **DELEGATED. THERE IS ONE ATOMIC WRITER AND THIS IS NOT IT.**

@@ -183,6 +183,13 @@
      transparent. */
   --rewind-hue: 210;
 
+  /* ⛔ **The Pattern Rack's playhead** — TASK-387C. ⚠ DEFAULTS, not palette
+     entries: each step sets its own index (`--rack-cell`) and the rack's root
+     the step the playhead is in (`--rack-step`), from the meter snapshot. They
+     never match at rest, so a rack whose values never arrive rings nothing. */
+  --rack-cell: 0;
+  --rack-step: -1;
+
   /* The arrangement grid. */
   --grid-bar: #262b36;
   --grid-beat: #1b1e26;
@@ -440,7 +447,7 @@
    * whole declaration invalid, so a missing variable does not fall back to
    * something sensible, it removes the size from every region at once.
    *
-   * ⛔ These four numbers are also `DEFAULTS.panelSizes` in
+   * ⛔ These five numbers are also `DEFAULTS.panelSizes` in
    * `src/state/preferences.ts`, and `preferences.read.test.ts` fails if the two
    * disagree. Two copies is a real cost and it is paid deliberately: the only
    * way to have one would be to leave the CSS invalid until JavaScript runs. */
@@ -448,6 +455,8 @@
   --room-width: 300px;
   --editor-height: 260px;
   --mixer-height: 160px;
+  /* ⛔ The stage's band under the arrangement (TASK-372). */
+  --stage-height: 320px;
 
   --track-height-min: 28px;
   --track-height-default: 64px;

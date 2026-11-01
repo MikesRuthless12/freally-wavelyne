@@ -1045,6 +1045,8 @@
     "learnAgain": "That note is on another pad already. Hit pad {{n}} again.",
     "learnAsk": "Hit pad {{n}} of 16 on your controller, counting from the bottom-left. Esc cancels.",
     "learnCancel": "Cancel",
+    "learnDouble": "Your controller sends two notes per pad, so pad {{was}} took the last one, note {{note}}. Hit pad {{n}}.",
+    "learnTwice": "Two notes came in at once. Hit pad {{n}} again, on its own.",
     "noDrums": "This loop has no drums yet: play some in with Record.",
     "offPads_one": "Hits with no pad: {{count}}. They still play.",
     "offPads_other": "Hits with no pad: {{count}}. They still play.",

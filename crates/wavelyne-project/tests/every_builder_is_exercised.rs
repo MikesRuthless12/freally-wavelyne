@@ -329,6 +329,18 @@ fn every_source_and_clip_builder_reaches_the_project() {
     );
     assert_eq!(f.project.midi_source(f.pattern).unwrap().name, "Chorus");
 
+    // ⛔ TASK-380A: the drum grid's swing is the pattern's, kept, undone, and
+    // refused past 75 %.
+    commit(&mut f.project, ops::set_pattern_swing(f.pattern, 16), 41);
+    assert_eq!(f.project.midi_source(f.pattern).unwrap().swing, 16);
+    assert!(
+        f.project
+            .commit(ops::set_pattern_swing(f.pattern, 26), 42)
+            .is_err(),
+        "a swing past 75 % was taken"
+    );
+    assert_eq!(f.project.midi_source(f.pattern).unwrap().swing, 16);
+
     // ⛔ `Target::AudioSource` is constructible only through `add_audio_source`,
     // so this is the only thing that runs its write arm.
     assert_eq!(f.project.audio_source(f.samples).unwrap().channels, 2);

@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**735 components ship inside Freally Wavelyne.** A further 366 are build
+**738 components ship inside Freally Wavelyne.** A further 373 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 1101 in total.
+application. 1111 in total.
 
-0BSD: 2 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 7 · BlueOak-1.0.0: 2 · BSD-2-Clause: 12 · BSD-3-Clause: 13 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 24 · LicenseRef-AllRightsReserved: 10 · MIT: 818 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 37 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 20
+0BSD: 2 · Apache-2.0: 117 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 7 · BlueOak-1.0.0: 2 · BSD-2-Clause: 12 · BSD-3-Clause: 13 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 24 · LicenseRef-AllRightsReserved: 12 · MIT: 825 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 37 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 20
 
 ## Plug-in SDKs (3)
 
@@ -758,7 +758,7 @@ application. 1101 in total.
 |---|---|---|
 | lucide-react | 1.34.0 | ISC |
 
-## npm packages (379)
+## npm packages (387)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -790,6 +790,7 @@ application. 1101 in total.
 | @csstools/css-color-parser *(build only)* | 3.1.0 | MIT |
 | @csstools/css-parser-algorithms *(build only)* | 3.0.5 | MIT |
 | @csstools/css-tokenizer *(build only)* | 3.0.4 | MIT |
+| @dimforge/rapier3d-compat *(build only)* | 0.12.0 | Apache-2.0 |
 | @emnapi/core *(build only)* | 1.11.1 | MIT |
 | @emnapi/runtime *(build only)* | 1.11.1 | MIT |
 | @emnapi/wasi-threads *(build only)* | 1.2.2 | MIT |
@@ -905,6 +906,7 @@ application. 1101 in total.
 | @testing-library/jest-dom *(build only)* | 6.9.1 | MIT |
 | @testing-library/react *(build only)* | 16.3.2 | MIT |
 | @testing-library/user-event *(build only)* | 14.6.6 | MIT |
+| @tweenjs/tween.js *(build only)* | 23.1.3 | MIT |
 | @tybys/wasm-util *(build only)* | 0.10.2 | MIT |
 | @types/aria-query *(build only)* | 5.0.4 | MIT |
 | @types/babel__core *(build only)* | 7.20.5 | MIT |
@@ -918,6 +920,9 @@ application. 1101 in total.
 | @types/node *(build only)* | 22.20.1 | MIT |
 | @types/react | 19.2.18 | MIT |
 | @types/react-dom *(build only)* | 19.2.5 | MIT |
+| @types/stats.js *(build only)* | 0.17.4 | MIT |
+| @types/three *(build only)* | 0.186.0 | MIT |
+| @types/webxr *(build only)* | 0.5.24 | MIT |
 | @typescript-eslint/eslint-plugin *(build only)* | 8.68.0 | MIT |
 | @typescript-eslint/parser *(build only)* | 8.68.0 | MIT |
 | @typescript-eslint/project-service *(build only)* | 8.68.0 | MIT |
@@ -998,6 +1003,7 @@ application. 1101 in total.
 | fast-json-stable-stringify *(build only)* | 2.1.0 | MIT |
 | fast-levenshtein *(build only)* | 2.0.6 | MIT |
 | fdir *(build only)* | 6.5.0 | MIT |
+| fflate *(build only)* | 0.8.3 | MIT |
 | file-entry-cache *(build only)* | 8.0.0 | MIT |
 | find-up *(build only)* | 5.0.0 | MIT |
 | flat-cache *(build only)* | 4.0.1 | MIT |
@@ -1054,6 +1060,7 @@ application. 1101 in total.
 | lru-cache *(build only)* | 5.1.1 | ISC |
 | lz-string *(build only)* | 1.5.0 | MIT |
 | magic-string *(build only)* | 0.30.21 | MIT |
+| meshoptimizer *(build only)* | 1.1.1 | MIT |
 | min-indent *(build only)* | 1.0.1 | MIT |
 | minimatch *(build only)* | 10.2.6 | BlueOak-1.0.0 |
 | minimatch *(build only)* | 3.1.5 | ISC |
@@ -1106,6 +1113,7 @@ application. 1101 in total.
 | symbol-tree *(build only)* | 3.2.4 | MIT |
 | tailwindcss *(build only)* | 4.3.3 | MIT |
 | tapable *(build only)* | 2.3.3 | MIT |
+| three | 0.186.1 | MIT |
 | tinybench *(build only)* | 2.9.0 | MIT |
 | tinyexec *(build only)* | 1.3.1 | MIT |
 | tinyglobby *(build only)* | 0.2.17 | MIT |
@@ -1142,7 +1150,7 @@ application. 1101 in total.
 | zod *(build only)* | 3.25.76 | MIT |
 | zustand | 5.0.15 | MIT |
 
-## Artwork and assets (5)
+## Artwork and assets (7)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -1151,9 +1159,13 @@ application. 1101 in total.
 | Freally Wavelyne panel glyphs and wordmark | 1 | LicenseRef-AllRightsReserved |
 | Freally Wavelyne splash animation | 1 | LicenseRef-AllRightsReserved |
 | Freally Wavelyne status strip mark | 1 | LicenseRef-AllRightsReserved |
+| The stage’s instrument and hand models | 1 | LicenseRef-AllRightsReserved |
+| The stage’s studio light | 1 | LicenseRef-AllRightsReserved |
 
 - **CMU Pronouncing Dictionary (cmudict)** — Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved. Modified: lower case, the first pronunciation of each word only, each phoneme packed to one character (crates/wavelyne-score/data/lyrics/cmudict.txt), compiled into the lyric tools. The licence's full text, its conditions and its disclaimer are in CMUDICT-LICENSE beside it.
 - **Freally Wavelyne application icon** — Owner-supplied, generated with ChatGPT. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md.
 - **Freally Wavelyne panel glyphs and wordmark** — Drawn by arithmetic from the design tokens — the panel glyphs in src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. Nothing traced, no icon-pack glyph, no font.
 - **Freally Wavelyne splash animation** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
 - **Freally Wavelyne status strip mark** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
+- **The stage’s instrument and hand models** — Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ATTRIBUTION.md.
+- **The stage’s studio light** — Two environment maps, one a theme (public/env/studio_dark.hdr, studio_light.hdr): a room and its softboxes rendered by Freally Handscore’s own Blender script (art/blender/studio.py). No borrowed HDRI. See ATTRIBUTION.md.

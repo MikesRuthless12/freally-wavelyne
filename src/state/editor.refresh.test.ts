@@ -119,6 +119,29 @@ describe('⛔ CRS6 — a re-read lands only on the clip it asked about', () => {
     expect(useEditor.getState().view?.notes.map((note) => note.id)).toEqual(['newest']);
   });
 
+  it('⛔ a Pattern Rack row’s PART re-reads as itself, and one part is not another', async () => {
+    // ⛔ TASK-387B: a part has no clip (`clip: null`), so the re-read names the
+    // part — and two parts both being "no clip" must not read as the same notes.
+    const part = (source: string, noteId: string): EditorView =>
+      emptyClip({
+        clip: null,
+        sourceId: source,
+        track: 'keys',
+        notes: [fixtureNote({ id: noteId })],
+      });
+    useEditor.setState({ view: part('part-a', 'before') });
+    const refreshing = refreshEditor();
+    expect(reads[0]?.args, 'a part was re-read as a clip').toEqual({
+      part: { source: 'part-a', track: 'keys' },
+      ghostOf: { of: 'none' },
+    });
+    // ⚠ Another part opens before the first answer lands: that answer is dropped.
+    useEditor.setState({ view: part('part-b', 'other') });
+    reads[0]?.answer({ value: part('part-a', 'stale') });
+    await refreshing;
+    expect(useEditor.getState().view?.sourceId).toBe('part-b');
+  });
+
   it('⚠ the negative control — a lone refresh still lands', async () => {
     // ⛔ Without this, both cases above pass on a refresh that never applies
     // anything at all.

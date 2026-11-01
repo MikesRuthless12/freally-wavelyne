@@ -1,7 +1,8 @@
 //! ⛔ `Amp::process` and `Amp::reset` never allocate and never free: they run on
 //! the audio thread. Held to zero by a counting allocator, across many blocks of
 //! every length — none, one sample, shorter than `max_block`, as long, longer,
-//! sixteen times longer — for both voices at 44.1, 48 and 96 kHz.
+//! sixteen times longer — for both voices at 44.1, 48 and 96 kHz, through both
+//! `Amp::process` and the `f64` path a host graph runs, `Amp::process_f64`.
 //!
 //! ## How the counting works
 //!
@@ -125,8 +126,11 @@ fn noise(len: usize) -> Vec<f32> {
 fn process_and_reset_never_allocate() {
     let longest = BLOCKS.iter().copied().max().unwrap_or(0);
     let input = noise(longest);
+    let wide_input: Vec<f64> = input.iter().map(|&x| f64::from(x)).collect();
     let mut left = vec![0.0f32; longest];
     let mut right = vec![0.0f32; longest];
+    let mut wide_left = vec![0.0f64; longest];
+    let mut wide_right = vec![0.0f64; longest];
     for voice in [Voice::Crunch, Voice::HighGain] {
         for rate in RATES {
             let mut amp = Amp::new(voice, rate, MAX_BLOCK);
@@ -136,6 +140,10 @@ fn process_and_reset_never_allocate() {
                         left[..block].copy_from_slice(&input[..block]);
                         right[..block].copy_from_slice(&input[..block]);
                         amp.process(&mut left[..block], &mut right[..block]);
+                        // ⛔ And the `f64` path the device runs (TASK-379).
+                        wide_left[..block].copy_from_slice(&wide_input[..block]);
+                        wide_right[..block].copy_from_slice(&wide_input[..block]);
+                        amp.process_f64(&mut wide_left[..block], &mut wide_right[..block]);
                     }
                     if round % 50 == 49 {
                         amp.reset();

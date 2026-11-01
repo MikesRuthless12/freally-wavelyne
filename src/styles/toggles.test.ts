@@ -189,6 +189,8 @@ describe('a toggle that is on', () => {
       'wavelyne-preview-button',
       'wavelyne-browser-pill',
       'wavelyne-device-rack-button',
+      // ⛔ TASK-378, stage 2: the envelope editor's envelope and A/B segments
+      'wavelyne-envelope-pick',
     ]) {
       expect(TOGGLES, known).toContain(known);
     }

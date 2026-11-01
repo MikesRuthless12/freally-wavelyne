@@ -53,9 +53,13 @@ fn a_plugin(state: &[u8]) -> Device {
 
 /// A project holding one track with one plugin on it.
 fn a_project_with_a_plugin(state: &[u8]) -> (Project, TrackId, DeviceId) {
+    a_project_holding(a_plugin(state))
+}
+
+/// A project holding one track with `device` on it.
+fn a_project_holding(device: Device) -> (Project, TrackId, DeviceId) {
     let mut project = Project::new(AuthorId::new(), "Room", 0);
     let mut track = Track::new(TrackKind::Audio, "Keys");
-    let device = a_plugin(state);
     let device_id = device.id;
     track.chain.devices.push(device);
     let track_id = track.id;
@@ -122,6 +126,162 @@ fn a_peers_whole_track_write_keeps_this_machines_plugin_state() {
         b"my sampler, dialled in",
         "a peer's whole-track write wiped this machine's stored plugin state"
     );
+}
+
+/// ⛔ **A PLUGIN A PEER RELOCATED KEEPS THIS MACHINE'S STATE; ANOTHER PLUGIN
+/// DOES NOT** — F2-1, the M3 review's second round (2026-10-31).
+///
+/// ▶ The state is kept for the same device of the same kind only
+/// (`DeviceKind::reads_the_state_of`). ⚠ *Locate…* (`device_locate`) rebinds a
+/// device to the file the producer picked, matching the uid without regard to
+/// case and taking the version from the file: on every other machine that is
+/// the same plugin, and its stored state must survive. A different plugin
+/// under the same id is not, and starts at its defaults.
+#[test]
+fn a_relocated_plugin_keeps_this_machines_state_and_another_does_not() {
+    let identity = |uid: &str, version: &str| PluginIdentity {
+        uid: uid.to_owned(),
+        name: "Sampler".to_owned(),
+        vendor: "Example".to_owned(),
+        version: version.to_owned(),
+    };
+
+    let (mut project, track_id, _) = a_project_with_a_plugin(b"my sampler, dialled in");
+    let at = project.log().lamport();
+    a_peers_whole_track_write(
+        &mut project,
+        track_id,
+        DeviceKind::Clap {
+            identity: identity("COM.EXAMPLE.SAMPLER", "2"),
+        },
+        at + 1,
+    );
+    assert_eq!(
+        project.track(track_id).expect("the track").chain.devices[0]
+            .state
+            .as_slice(),
+        b"my sampler, dialled in",
+        "⛔ a plugin a peer relocated lost this machine's stored state"
+    );
+
+    a_peers_whole_track_write(
+        &mut project,
+        track_id,
+        DeviceKind::Clap {
+            identity: identity("com.example.another", "1"),
+        },
+        at + 2,
+    );
+    assert!(
+        project.track(track_id).expect("the track").chain.devices[0]
+            .state
+            .is_empty(),
+        "⛔⛔ another plugin under the same id was handed this machine's state"
+    );
+}
+
+/// ⛔⛔ **A PLUGIN A PEER RENAMED TO ANOTHER STARTS AT ITS DEFAULTS** — S-2,
+/// the M3 closeout's security review (387.2, 2026-10-31).
+///
+/// ▶ The uid was all `reads_the_state_of` asked, and `identity::resolve`
+/// falls back to the name and vendor. So my Alpha — not installed here, its
+/// card *Missing*, its state kept — sent back by a peer as Charlie under
+/// Alpha's uid kept Alpha's state, `resolve` found the Charlie this machine
+/// has, and Charlie's sandbox was handed Alpha's blob. SECURITY.md: *"a
+/// project or a peer naming another plugin under the same device never makes
+/// one plugin parse another's."* ⛔ The same plugin is the same uid, name and
+/// vendor, each without regard to ASCII case.
+#[test]
+fn a_plugin_a_peer_renamed_to_another_does_not_keep_this_machines_state() {
+    let vst3 = |name: &str, vendor: &str| DeviceKind::Vst3 {
+        identity: PluginIdentity {
+            uid: "A1B2C3D4E5F60718293A4B5C6D7E8F90".to_owned(),
+            name: name.to_owned(),
+            vendor: vendor.to_owned(),
+            version: "1".to_owned(),
+        },
+    };
+    let mut alpha = a_plugin(b"ALPHA-OWN-BLOB");
+    alpha.kind = vst3("Alpha", "VendorA");
+    let (mut project, track_id, _) = a_project_holding(alpha);
+    let at = project.log().lamport();
+    let state = |project: &Project| {
+        project.track(track_id).expect("the track").chain.devices[0]
+            .state
+            .clone()
+    };
+
+    // ⚠ The control: the same plugin, its name and vendor said in another
+    // case, is still the same plugin.
+    a_peers_whole_track_write(&mut project, track_id, vst3("alpha", "VENDORA"), at + 1);
+    assert_eq!(
+        state(&project),
+        b"ALPHA-OWN-BLOB",
+        "⛔ the same plugin, named in another case, lost this machine's stored state"
+    );
+
+    a_peers_whole_track_write(&mut project, track_id, vst3("Charlie", "VendorC"), at + 2);
+    assert!(
+        state(&project).is_empty(),
+        "⛔⛔ a peer renamed my plugin to another under its uid, and this machine kept the \
+         state it stored for mine — the one `resolve` would hand to the other: {:?}",
+        String::from_utf8_lossy(&state(&project))
+    );
+}
+
+/// ⚠ A peer's whole-track write of `track_id` with its first device made
+/// `kind`, admitted and applied here as a room would — its states stripped
+/// on the way.
+fn a_peers_whole_track_write(
+    project: &mut Project,
+    track_id: TrackId,
+    kind: DeviceKind,
+    stamp: u64,
+) {
+    let Some(mut theirs) = project.track(track_id).cloned() else {
+        panic!("the track is there");
+    };
+    theirs.chain.devices[0].kind = kind;
+    let operation = Operation::new(
+        AuthorId::new(),
+        stamp,
+        OpKind::EditTrack,
+        vec![Edit::new(
+            Target::Track { id: track_id },
+            Value::Absent,
+            Value::Track(Box::new(theirs)),
+        )],
+        0,
+    );
+    let raw = match Sync::publish(&operation) {
+        Ok(raw) => raw,
+        Err(error) => panic!("an operation publishes: {error}"),
+    };
+    let grants = Grants::default();
+    let battle = Battle::default();
+    let mut sync = Sync::new();
+    for written in project.log().operations() {
+        sync.wrote(written);
+    }
+    let verdict = sync.admit(
+        &raw,
+        &PeerId::new("cccccccccccccccc"),
+        project.log().author(),
+        project.log().lamport(),
+        Permissions {
+            grants: &grants,
+            tracks: &*project,
+            battle: &battle,
+            clips: &*project,
+        },
+    );
+    let admitted = match verdict {
+        Ok(Verdict::Apply(admitted)) => admitted,
+        other => panic!("nothing newer wrote this track, so it applies: {other:?}"),
+    };
+    if let Err(error) = project.accept(&admitted) {
+        panic!("the peer's track applies: {error}");
+    }
 }
 
 /// ⛔⛔ **ONE DEVICE ID ON TWO TRACKS IS REFUSED AS AN EDIT** — item 15.

@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_audio as _;

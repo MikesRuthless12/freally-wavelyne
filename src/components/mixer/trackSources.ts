@@ -29,6 +29,19 @@ export interface TrackSource {
   readonly name: string;
 }
 
+/**
+ * ⚠ **The flat pairs back as tracks** — `[id, name, id, name, …]`, the shape a
+ * `useShallow` selector hands over (see the module note), and the stage's
+ * track picker reads its MIDI tracks the same way (`stage/follow.ts`).
+ */
+export function sourcesOf(flat: readonly string[]): TrackSource[] {
+  const sources: TrackSource[] = [];
+  for (let at = 0; at < flat.length; at += 2) {
+    sources.push({ trackId: flat[at] ?? '', name: flat[at + 1] ?? '' });
+  }
+  return sources;
+}
+
 /** Every track but `exclude` and the master, by id and name, in the mixer's order. */
 export function useOtherTracks(exclude: string | null): readonly TrackSource[] {
   const flat = useMixer(
@@ -38,11 +51,5 @@ export function useOtherTracks(exclude: string | null): readonly TrackSource[] {
       ),
     ),
   );
-  return useMemo(() => {
-    const sources: TrackSource[] = [];
-    for (let at = 0; at < flat.length; at += 2) {
-      sources.push({ trackId: flat[at] ?? '', name: flat[at + 1] ?? '' });
-    }
-    return sources;
-  }, [flat]);
+  return useMemo(() => sourcesOf(flat), [flat]);
 }

@@ -1045,6 +1045,8 @@
     "learnAgain": "Diese Note liegt schon auf einem anderen Pad. Schlag Pad {{n}} noch einmal an.",
     "learnAsk": "Schlag Pad {{n}} von 16 auf deinem Controller an, von unten links gezählt. Esc bricht ab.",
     "learnCancel": "Abbrechen",
+    "learnDouble": "Dein Controller sendet zwei Noten pro Pad, also hat Pad {{was}} die letzte genommen, Note {{note}}. Schlag Pad {{n}} an.",
+    "learnTwice": "Zwei Noten kamen gleichzeitig. Schlag Pad {{n}} noch einmal an, allein.",
     "noDrums": "Dieser Loop hat noch kein Schlagzeug: Spiel es mit „Aufnehmen“ ein.",
     "offPads_one": "Schläge ohne Pad: {{count}}. Sie erklingen trotzdem.",
     "offPads_other": "Schläge ohne Pad: {{count}}. Sie erklingen trotzdem.",

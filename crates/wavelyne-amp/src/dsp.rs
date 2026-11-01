@@ -131,6 +131,17 @@ impl Biquad {
         )
     }
 
+    /// Its gain at `hz` at `rate`, dB: `|H(e^{jω})|` of its own coefficients,
+    /// so the curve is the filter that runs (TASK-379).
+    pub(crate) fn magnitude_db(&self, rate: f64, hz: f64) -> f64 {
+        let w = 2.0 * PI * hz / rate;
+        let (c1, s1) = (w.cos(), w.sin());
+        let (c2, s2) = ((2.0 * w).cos(), (2.0 * w).sin());
+        let num = (self.b0 + self.b1 * c1 + self.b2 * c2).hypot(self.b1 * s1 + self.b2 * s2);
+        let den = (1.0 + self.a1 * c1 + self.a2 * c2).hypot(self.a1 * s1 + self.a2 * s2);
+        20.0 * (num / den).log10()
+    }
+
     #[inline]
     fn tick(&mut self, x: f64) -> f64 {
         let y = self.b0 * x + self.s1;
@@ -191,6 +202,25 @@ impl OnePole {
         x - self.lowpass(x)
     }
 
+    /// The low-pass's gain at `hz` at `rate`, dB — `a / (1 − (1 − a)·z⁻¹)`
+    /// on the unit circle, from its own coefficient (TASK-387).
+    pub(crate) fn lowpass_db(&self, rate: f64, hz: f64) -> f64 {
+        let w = 2.0 * PI * hz / rate;
+        let b = 1.0 - self.a;
+        let den = (1.0 - b * w.cos()).hypot(b * w.sin());
+        20.0 * (self.a / den).log10()
+    }
+
+    /// The high-pass's gain at `hz` at `rate`, dB: one minus the low-pass,
+    /// `(1 − a)·(1 − z⁻¹) / (1 − (1 − a)·z⁻¹)` (TASK-387).
+    pub(crate) fn highpass_db(&self, rate: f64, hz: f64) -> f64 {
+        let w = 2.0 * PI * hz / rate;
+        let b = 1.0 - self.a;
+        let num = b * 2.0 * (w / 2.0).sin().abs();
+        let den = (1.0 - b * w.cos()).hypot(b * w.sin());
+        20.0 * (num / den).log10()
+    }
+
     pub(crate) fn reset(&mut self) {
         self.z = 0.0;
     }
@@ -212,6 +242,15 @@ impl OnePole {
 pub(crate) struct Shaper {
     u: f64,
     root: f64,
+}
+
+/// ⛔ **What a [`Shaper`]'s mean does to `hz` at a whisper**, at `rate`, dB
+/// (TASK-387). ▶ Under a small signal the clip is a straight line, and the
+/// mean of a straight line between the last input and this one is the two
+/// averaged: `(1 + z⁻¹) / 2`, `|cos(ω/2)|` — a hair under nothing in the band
+/// at eight times the host's rate.
+pub(crate) fn mean_db(rate: f64, hz: f64) -> f64 {
+    20.0 * (PI * hz / rate).cos().abs().log10()
 }
 
 impl Shaper {

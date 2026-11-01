@@ -9,7 +9,7 @@
  * common way a "fixed" DAW layout comes apart, and the locale sweep finds it
  * first in German at 1280 px.
  *
- * ⚠ The four region sizes arrive as custom properties set by `AppFrame` from
+ * ⚠ The five region sizes arrive as custom properties set by `AppFrame` from
  * this machine's stored preferences. This file decides what they mean.
  */
 
@@ -55,7 +55,21 @@
   min-height: 0;
 }
 
-.wavelyne-centre > .wavelyne-region:first-child {
+/* ⛔ **A detached window's region is the whole window** — M3's closeout probe,
+ * run 10. ▶ A detached arrangement filled its window only because its tracks
+ * grew it; held to its region, it was as tall as its toolbar and its floor. */
+.wavelyne-panel-window > .wavelyne-region {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ⛔ **The centre's own region — the arrangement, or the rack in its place —
+ * takes the room the column has.** ⚠ Named by having no fixed size, never by
+ * being the first child: the transport is the first child now, so the old
+ * `:first-child` grew nothing, and the region was as tall as what it held — the
+ * arrangement's whole track list while that grew it, and once it no longer
+ * did, an empty foot under it (M3's closeout probe, run 10). */
+.wavelyne-centre > .wavelyne-region:not([data-size]) {
   flex: 1;
   min-height: 0;
 }
@@ -98,6 +112,13 @@
 .wavelyne-region[data-size='mixer'] {
   flex: none;
   height: var(--mixer-height);
+}
+
+/* ⛔ The stage's band under the arrangement (TASK-372), as tall as its splitter
+ * leaves it: the timeline keeps the rest. */
+.wavelyne-region[data-size='stage'] {
+  flex: none;
+  height: var(--stage-height);
 }
 
 /* ⚠ **The header paints nothing.** It sits at the top of the chassis, where
@@ -567,6 +588,36 @@
 .wavelyne-transport-buttons {
   display: flex;
   gap: var(--space-1);
+}
+
+/* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch. Two transport
+ * buttons joined into one control, so they read as one choice rather than two
+ * commands. ⚠ Their look is the transport's toggles' (gray off, white under the
+ * pointer, Freally green on, its own `:hover`) — no second rule for it. */
+.wavelyne-transport-listen {
+  display: flex;
+  align-items: center;
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button {
+  padding: 0 var(--space-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button + .wavelyne-transport-button {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* ⚠ The pressed side's green border sits over its neighbour's gray one. */
+.wavelyne-transport-listen > .wavelyne-transport-button[aria-pressed='true'] {
+  position: relative;
 }
 
 /* ⛔ § F-35's floor again: a transport button is the one a producer hits

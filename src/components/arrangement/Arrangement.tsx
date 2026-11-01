@@ -40,6 +40,7 @@ import {
   setSnap,
   setTempo,
   rerollSeed,
+  scrollTracksTo,
   setTimeSignature,
   setTool,
   setTrackParent,
@@ -57,7 +58,7 @@ import { ExportBar } from './ExportBar';
 import { DismissButton } from './StatusBar';
 import { IntakeBar } from './IntakeBar';
 import { Readout } from './Readout';
-import { rowsIn, rowsOf, totalHeight } from './layout';
+import { revealing, rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
 import { Scrollbar } from './Scrollbar';
 import { reportCursor } from '../../lib/room/cursor';
@@ -66,6 +67,9 @@ import { LyricLane } from '../lyrics/LyricLane';
 import { PeerCursors } from '../room/PeerCursors';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
+import { TrackScrollbar } from './TrackScrollbar';
+import { wheelTheArrangement } from './wheel';
+import { useWheel } from '../../lib/useWheel';
 import { DragOutBar } from './DragOut';
 import { loadDragSupport } from '../../state/dragout';
 import { HardButton, HardToggle } from '../hardware/HardButton';
@@ -203,6 +207,48 @@ export function Arrangement() {
   // for a list that had not changed.
   const tracks = view?.tracks;
   const rows = useMemo(() => (tracks === undefined ? [] : rowsOf(tracks)), [tracks]);
+
+  /**
+   * ⛔⛔ **THE HEADER COLUMN SCROLLS THE TRACKS, AND IS THEIR VIEWPORT** — M3's
+   * closeout (2026-10-31).
+   *
+   * ▶ Held to its region, the arrangement no longer scrolls natively, and the
+   * wheel over the timeline was the only way to a track below the fold. ⚠ The
+   * wheel over the headers is the timeline's own (`wheel.ts`) — the same step
+   * and the same position — anchored at the timeline's start for a zoom.
+   * ⚠ And the column's height, measured, is how tall the tracks' viewport is:
+   * the vertical bar's whole question (`TrackScrollbar`).
+   */
+  const headers = useRef<HTMLDivElement>(null);
+  /** ⚠ A pointer is down in the column — its focus is not the keyboard's. */
+  const pressed = useRef(false);
+  const shown = view !== undefined;
+  const [viewport, setViewport] = useState(0);
+  useEffect(() => {
+    const element = headers.current;
+    if (!shown || element === null) return undefined;
+    const observer = new ResizeObserver((entries) => {
+      setViewport(entries[0]?.contentRect.height ?? element.clientHeight);
+    });
+    observer.observe(element);
+    setViewport(element.clientHeight);
+    return () => {
+      observer.disconnect();
+    };
+  }, [shown]);
+  useWheel(
+    headers,
+    (event) => {
+      event.preventDefault();
+      wheelTheArrangement(event, {
+        x: 0,
+        height: headers.current?.clientHeight ?? 0,
+        rows,
+        pixelsPerTick: zoom,
+      });
+    },
+    shown,
+  );
 
   if (view === undefined) {
     return (
@@ -684,7 +730,42 @@ export function Arrangement() {
           </>
         )}
 
-        <div className="wavelyne-arr-headers" data-testid="arrangement-headers">
+        {/* ⛔ **A header control reached from the keyboard brings its track
+            into view** — through `scrollY`, so the canvas moves with it. The
+            column is `overflow: clip`, so the browser cannot scroll it on its
+            own and leave the headers beside the wrong clips.
+            ⚠ **Told by the press, never `:focus-visible`** (the fleet's
+            rule): a pointer's press focuses what it landed on, already on
+            screen, and moving that row would take the button away before the
+            release — and the click with it. */}
+        <div
+          ref={headers}
+          className="wavelyne-arr-headers"
+          data-testid="arrangement-headers"
+          onPointerDownCapture={() => {
+            pressed.current = true;
+          }}
+          onPointerUpCapture={() => {
+            pressed.current = false;
+          }}
+          // ⚠ And a release outside the column cannot leave it pressed: a key
+          // in it, or focus leaving it, is the keyboard's turn again.
+          onKeyDownCapture={() => {
+            pressed.current = false;
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) pressed.current = false;
+          }}
+          onFocus={(event) => {
+            if (pressed.current) return;
+            const at = (event.target as HTMLElement).closest<HTMLElement>('[data-row]');
+            const row = rows[Number(at?.dataset.row)];
+            const height = event.currentTarget.clientHeight;
+            if (row === undefined || height <= 0) return;
+            const to = revealing(row, scrollY, height);
+            if (to !== scrollY) scrollTracksTo(to, Math.max(0, totalHeight(rows) - height));
+          }}
+        >
           {/* ⚠ Virtualised: only the rows on screen exist as elements, and they
               are offset by the scroll rather than scrolled natively — one
               scroll position for the whole surface. */}
@@ -695,6 +776,7 @@ export function Arrangement() {
             {visible.map((row) => (
               <div
                 key={row.track.id}
+                data-row={row.index}
                 style={{ position: 'absolute', top: `${row.top}px`, insetInline: 0 }}
               >
                 <TrackHeader
@@ -739,6 +821,10 @@ export function Arrangement() {
             against anything else. */}
         <div className="wavelyne-arr-corner" aria-hidden="true" />
         <Scrollbar />
+
+        {/* ⛔ **The tracks' own bar**, beside them in a third column that is
+            only as wide as the bar — nothing at all while every track fits. */}
+        <TrackScrollbar total={totalHeight(rows)} viewport={viewport} />
       </div>
     </div>
   );

@@ -69,10 +69,10 @@ use vst3::Steinberg::Vst::{
     BusDirections_, IAudioProcessor, IAudioProcessorTrait, IComponent, IComponentHandler,
     IComponentHandlerTrait, IComponentTrait, IConnectionPoint, IConnectionPointTrait,
     IEditController, IEditControllerTrait, IEventList, IEventListTrait, IHostApplication,
-    IHostApplicationTrait, IParamValueQueue, IParamValueQueueTrait, IParameterChanges,
-    IParameterChangesTrait, MediaTypes_, ParamID, ParamValue, ParameterInfo, ParameterInfo_,
-    ProcessContext, ProcessContext_, ProcessData, ProcessModes_, ProcessSetup, String128,
-    SymbolicSampleSizes_, ViewType,
+    IHostApplicationTrait, IMidiMapping, IMidiMappingTrait, IParamValueQueue,
+    IParamValueQueueTrait, IParameterChanges, IParameterChangesTrait, MediaTypes_, ParamID,
+    ParamValue, ParameterInfo, ParameterInfo_, ProcessContext, ProcessContext_, ProcessData,
+    ProcessModes_, ProcessSetup, String128, SymbolicSampleSizes_, ViewType,
 };
 use vst3::Steinberg::{
     char16, char8, int32, int64, kInvalidArgument, kPlatformTypeHWND, kPlatformTypeNSView,
@@ -1053,6 +1053,13 @@ pub struct Vst3Device {
     /// ⛔ **An export's instance** — TASK-368. Set up with `kOffline` at its
     /// next activation, and every block says so; see [`Self::set_offline`].
     offline: bool,
+    /// ⛔⛔ **WHICH PARAMETER EACH MIDI CONTROLLER MOVES** — TASK-381, from
+    /// the plugin's own `IMidiMapping`, asked once at load for every CC,
+    /// `kAfterTouch` and `kPitchBend` (see [`read_midi_map`]). A VST 3 takes
+    /// no controller as an event, so this is how the mod wheel, channel
+    /// pressure and the pitch wheel reach one at all. ⚠ `None` where the
+    /// plugin maps nothing — it then hears nothing, which is its choice.
+    midi_map: Vec<Option<ParamID>>,
 }
 
 impl std::fmt::Debug for Vst3Device {
@@ -1236,6 +1243,7 @@ impl Vst3Device {
 
         let layout = read_layout(&component);
         let params = controller.as_ref().map(read_params).unwrap_or_default();
+        let midi_map = controller.as_ref().map(read_midi_map).unwrap_or_default();
         let values = params
             .iter()
             .map(|info| (info.id, info.default_normalized))
@@ -1285,6 +1293,7 @@ impl Vst3Device {
             pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             project_samples: 0,
             offline: false,
+            midi_map,
         })
     }
 
@@ -1786,6 +1795,33 @@ fn hand_the_state_over(component: &ComPtr<IComponent>, controller: &ComPtr<IEdit
     }
 }
 
+/// ⛔⛔ **EVERY MIDI CONTROLLER THE PLUGIN MAPS, AND TO WHICH PARAMETER** —
+/// TASK-381.
+///
+/// ▶ Asked once, off the audio thread, for bus 0 and channel 0 (Wavelyne
+/// sends every note on channel 0 — a track is the channel): each CC,
+/// `kAfterTouch` and `kPitchBend`. ⚠ A controller that does not implement
+/// `IMidiMapping` maps nothing, and a plugin that changes its mapping later
+/// (`kMidiCCAssignmentChanged`) is heard as it was at load until it is
+/// loaded again.
+fn read_midi_map(controller: &ComPtr<IEditController>) -> Vec<Option<ParamID>> {
+    let mut map = vec![None; crate::device::VST3_CONTROLLERS];
+    let Some(mapping) = controller.cast::<IMidiMapping>() else {
+        return map;
+    };
+    for (number, slot) in map.iter_mut().enumerate() {
+        let Ok(number) = i16::try_from(number) else {
+            continue;
+        };
+        let mut id: ParamID = 0;
+        // SAFETY: a live controller, and a real local out-parameter.
+        if unsafe { mapping.getMidiControllerAssignment(0, 0, number, &mut id) } == kResultOk {
+            *slot = Some(id);
+        }
+    }
+    map
+}
+
 fn read_params(controller: &ComPtr<IEditController>) -> Vec<ParamInfo> {
     // SAFETY: a live controller.
     let count = unsafe { controller.getParameterCount() };
@@ -2239,12 +2275,20 @@ impl Device for Vst3Device {
                         .changes_in
                         .push(id.0, offset, normalized.clamp(0.0, 1.0));
                 }
-                // ⚠ Controllers and pitch bend reach a VST 3 plugin as
-                // parameters through `IMidiMapping`, not as events. That
-                // mapping is a whole extension and it is not built here; the
-                // events are dropped rather than being turned into something
-                // they are not.
-                Event::Controller { .. } | Event::PitchBend { .. } => {}
+                // ⛔⛔ **Controllers, the pitch wheel and channel pressure reach
+                // a VST 3 as the parameters its `IMidiMapping` names**
+                // (TASK-381) — the SDK's own way, since a VST 3 takes none of
+                // them as events. ⚠ One the plugin maps to nothing is
+                // dropped: there is nothing else honest to turn it into.
+                Event::Controller { .. }
+                | Event::PitchBend { .. }
+                | Event::ChannelPressure { .. } => {
+                    if let Some((number, value)) = event.vst3_controller() {
+                        if let Some(Some(id)) = self.midi_map.get(usize::from(number)) {
+                            let _ = self.changes_in.push(*id, offset, value);
+                        }
+                    }
+                }
             }
         }
 
@@ -3694,6 +3738,7 @@ mod tests {
             pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             project_samples: 0,
             offline: false,
+            midi_map: vec![None; crate::device::VST3_CONTROLLERS],
         }
     }
 
@@ -3730,6 +3775,70 @@ mod tests {
             transport: crate::device::TransportInfo::default(),
         };
         device.process(&mut block);
+    }
+
+    /// ⛔⛔ **THE TRACK'S WHEELS REACH A VST 3 AS THE PARAMETERS ITS
+    /// `IMidiMapping` NAMES** — TASK-381. Through the device's own `process`:
+    /// the mod wheel to what CC 1 maps to, channel pressure to `kAfterTouch`'s
+    /// and the pitch wheel to `kPitchBend`'s (full down is 0.0), at their
+    /// offsets — and a controller the plugin maps to nothing reaches nothing.
+    /// ▶ They were dropped here, every one, before it.
+    #[test]
+    fn the_wheels_reach_a_vst3_through_its_midi_mapping() {
+        use crate::device::{Event, VST3_AFTERTOUCH, VST3_PITCH_BEND};
+        let stand_in = ComWrapper::new(Keyed::default());
+        let mut device = running(&stand_in);
+        device.midi_map[1] = Some(42);
+        device.midi_map[usize::from(VST3_AFTERTOUCH)] = Some(43);
+        device.midi_map[usize::from(VST3_PITCH_BEND)] = Some(44);
+        let events = [
+            Event::Controller {
+                sample_offset: 0,
+                channel: 0,
+                controller: 1,
+                value: 1.0,
+            },
+            Event::PitchBend {
+                sample_offset: 4,
+                channel: 0,
+                value: -1.0,
+            },
+            Event::ChannelPressure {
+                sample_offset: 8,
+                channel: 0,
+                value: 0.5,
+            },
+            Event::Controller {
+                sample_offset: 9,
+                channel: 0,
+                controller: 74,
+                value: 0.3,
+            },
+        ];
+        let signal = [0.25_f32; 64];
+        let mut left = [0.0_f32; 64];
+        let mut right = [0.0_f32; 64];
+        let mut events_out = crate::device::EventList::new();
+        let inputs: [&[f32]; 2] = [&signal, &signal];
+        let mut outputs: [&mut [f32]; 2] = [&mut left, &mut right];
+        let mut block = ProcessBlock {
+            frames: 64,
+            inputs: &inputs,
+            key: &[],
+            outputs: &mut outputs,
+            events_in: &events,
+            events_out: &mut events_out,
+            transport: crate::device::TransportInfo::default(),
+        };
+        device.process(&mut block);
+        let mut heard = device.changes_in.collect();
+        heard.sort_by_key(|(id, _)| *id);
+        assert_eq!(
+            heard,
+            vec![(42, 1.0), (43, 0.5), (44, 0.0)],
+            "⛔ the mod wheel, the pressure and the bend did not reach the parameters \
+             the plugin maps them to"
+        );
     }
 
     /// ⛔⛔ **`process` SWITCHES THE SIDE CHAIN FOR A ROUTED KEY, BETWEEN TWO

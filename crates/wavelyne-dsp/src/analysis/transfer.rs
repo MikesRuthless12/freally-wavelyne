@@ -17,6 +17,13 @@
 //! ▶ **So this takes the measurement.** The declaration was already right; only
 //! the tap was missing.
 //!
+//! ⚠ **Seven since TASK-387.** `furnace` and the Guitar Amp (`amp`) declared it
+//! too, and measured here each drew a line a twentieth of its input's height —
+//! the probe sits under their high-passes, and their filters' phase makes the
+//! reading a loop. They draw their tone (`Visual::EqCurve`) instead; a curve
+//! that does not span a quarter of its input fails `the_curve_rises_with_its_
+//! input`.
+//!
 //! # ⛔⛔ IT RUNS THE DEVICE. IT DOES NOT ASK IT.
 //!
 //! ⚠ **This is stronger than `curve_db_at` and deliberately a different shape.**
@@ -202,16 +209,25 @@ mod tests {
 
     const RATE: f64 = 48_000.0;
 
-    /// ⛔ The eight devices that declare `Visual::TransferCurve`.
-    const SATURATORS: [&str; 8] = [
-        "shear", "triode", "oxide", "rasp", "fold", "furnace", "wear", "gild",
-    ];
+    /// ⛔ The devices that declare `Visual::TransferCurve`. ⚠ Seven since
+    /// TASK-387: `furnace` and the Guitar Amp (`amp`, TASK-379) draw their
+    /// tone instead — measured here, each drew a line a twentieth of its
+    /// input's height (`the_curve_rises_with_its_input`).
+    const SATURATORS: [&str; 7] = ["shear", "triode", "oxide", "rasp", "fold", "wear", "gild"];
 
     #[test]
     fn every_device_that_declares_a_transfer_curve_now_draws_one() {
         // ⛔⛔ **THE WHOLE POINT.** ▶ Eight cards declared this picture and drew
         // nothing, which is what the owner was looking at when they said "not
         // just knobs and that is it".
+        // ⚠ And the list is the roster's, so a card that comes or goes is
+        // held here the day it does.
+        let declared: Vec<&str> = registry::ALL
+            .iter()
+            .filter(|spec| spec.face.visual == crate::face::Visual::TransferCurve)
+            .map(|spec| spec.type_id)
+            .collect();
+        assert_eq!(declared, SATURATORS, "the transfer-curve cards moved");
         for id in SATURATORS {
             let Some(mut device) = registry::build(id, RATE, 512) else {
                 panic!("{id} is not in the registry")
@@ -250,7 +266,24 @@ mod tests {
         // next. So `fold` is held here where it does NOT fold — one stage, −3 dB
         // in, so the sine's peak stays inside the linear segment — and the
         // assertion is unchanged for all eight.
-        for id in SATURATORS {
+        //
+        // ⛔⛔ **R2-4 (TASK-387) TIGHTENED THIS, ON PURPOSE.** ▶ The Guitar Amp
+        // drew a flat line and passed: its curve was measured with a 50 Hz
+        // probe, under its 90/150 Hz high-pass and its cabinet's, so its
+        // output spanned 0.06 of an input that spans 2 — and a fall of 0.25
+        // was five times everything it did. ⚠ So a curve must also SPAN: at
+        // least a quarter of what went in, or it is a line that says nothing
+        // of the device whatever its slope. And the devices are every one that
+        // declares the picture, read from the roster, so a new one is held
+        // the day it arrives. ▶ Tightened, it found a second: `furnace`
+        // spanned 0.09, FALLING (three inverting triodes). Both draw their
+        // tone now (`Visual::EqCurve`).
+        let mut held = 0_usize;
+        for spec in registry::ALL
+            .iter()
+            .filter(|spec| spec.face.visual == crate::face::Visual::TransferCurve)
+        {
+            let id = spec.type_id;
             let Some(mut device) = registry::build(id, RATE, 512) else {
                 continue;
             };
@@ -268,7 +301,26 @@ mod tests {
                 worst < 0.25,
                 "{id}'s transfer curve falls by {worst:.3} somewhere as its input rises"
             );
+            let (low, high) = curve
+                .iter()
+                .fold((f64::MAX, f64::MIN), |(low, high), point| {
+                    (low.min(point.output), high.max(point.output))
+                });
+            let went_in = curve.last().map_or(0.0, |point| point.input)
+                - curve.first().map_or(0.0, |point| point.input);
+            assert!(
+                high - low >= 0.25 * went_in,
+                "{id}'s transfer curve spans {:.3} of an input spanning {went_in:.3}: a line \
+                 that flat draws nothing the device does",
+                high - low
+            );
+            held += 1;
         }
+        assert_eq!(
+            held,
+            SATURATORS.len(),
+            "only {held} transfer curves were held"
+        );
     }
 
     #[test]

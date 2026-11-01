@@ -317,6 +317,11 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     // so muting a lane still means a write through `apply` against
     // `Target::DrumLane`. See `DrumLane`.
     "DrumLane",
+    // ⚠ TASK-380B: the Drum Map and its rows — records that ride INSIDE
+    // `Track`, reachable only behind a shared reference, so a map still changes
+    // through `apply` against `TrackField::DrumMap`. See `DrumMap`.
+    "DrumMap",
+    "DrumMapRow",
     // ⛔ The strip's seven knobs — a seven-number record that rides INSIDE
     // `Track`, which is on this list. Reachable only behind a shared reference,
     // so turning a knob still means a write through `apply` against one

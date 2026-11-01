@@ -442,8 +442,13 @@ fn a_stopped_transport_delivers_nothing() {
 
 // ── THE KIT'S LANES, WHICH THE ENGINE NEVER READ ─────────────────────────────
 
-/// Gives a track one drum lane, exactly as the grid's own controls do.
+/// Gives a track one drum lane, exactly as the grid's own controls do — on a
+/// kit, which is where the grid is: a kit's lanes speak only while the track is
+/// one (R4-9, `clipwindow::kit_lanes`).
 fn lane(project: &mut Project, track: TrackId, pitch: u8, muted: bool, choke: Option<u8>, at: i64) {
+    if !project.track(track).is_some_and(|found| found.drum_kit) {
+        commit(project, ops::set_drum_kit(track, true), at);
+    }
     commit(
         project,
         ops::set_drum_lane(
@@ -453,9 +458,51 @@ fn lane(project: &mut Project, track: TrackId, pitch: u8, muted: bool, choke: Op
                 name: String::new(),
                 muted,
                 choke_group: choke,
+                soloed: false,
             },
         ),
         at,
+    );
+}
+
+/// ⛔⛔ **TASK-380A — A SOLOED LANE PLAYS ALONE**, in `plan_notes`' same pass
+/// as the mute: the S button on the drum grid reaches the engine, and every
+/// other voice of the kit — one with no lane as well — is silent under it.
+#[test]
+fn a_soloed_lane_plays_alone() {
+    let (mut project, track, _) = session(
+        vec![
+            note(0, u64::from(PPQ) / 4, 36),
+            note(0, u64::from(PPQ) / 4, 38),
+            note(0, u64::from(PPQ) / 4, 42),
+        ],
+        0,
+    );
+    lane(&mut project, track, 42, false, None, 10);
+    commit(
+        &mut project,
+        ops::set_drum_lane(
+            track,
+            wavelyne_project::track::DrumLane {
+                pitch: 38,
+                name: String::new(),
+                muted: false,
+                choke_group: None,
+                soloed: true,
+            },
+        ),
+        11,
+    );
+
+    let (bank, slot) = deliver(&project, track, 0, u64::from(PPQ) * SUBTICKS_PER_TICK / 8);
+    let Some(ring) = bank.ring(slot) else {
+        panic!("the track has no note ring");
+    };
+    assert!(ring.is_down(38), "the soloed snare was silent");
+    assert!(!ring.is_down(42), "the hat played through the snare's solo");
+    assert!(
+        !ring.is_down(36),
+        "the kick, which has no lane, played through the snare's solo"
     );
 }
 

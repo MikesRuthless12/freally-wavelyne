@@ -136,6 +136,8 @@ impl Held {
             NoteMessage::Pressure { .. }
             | NoteMessage::Timbre { .. }
             | NoteMessage::Bend { .. } => {}
+            // ⚠ Nor do the track's wheels (TASK-381).
+            NoteMessage::Channel(_) => {}
         }
     }
 
@@ -406,6 +408,10 @@ impl Emitted {
             NoteMessage::Pressure { .. }
             | NoteMessage::Timbre { .. }
             | NoteMessage::Bend { .. } => self.follow(stream, event),
+            // ⛔ **The track's wheels pass through as they came** (TASK-381):
+            // they belong to no note, so whatever the notes became, the wheels
+            // bend all of it.
+            NoteMessage::Channel(_) => stream.emit(event),
         }
     }
 
@@ -890,6 +896,15 @@ impl StockDevice for Runner {
                             message: event.message,
                         });
                     }
+                    // ⛔ **The track's wheels pass through, latched or not**
+                    // (TASK-381): they bend the pattern, which is what a
+                    // keyboard player bending an arpeggio hears.
+                    NoteMessage::Channel(_) => {
+                        let _ = stream.emit(TimedNote {
+                            frame: at,
+                            message: event.message,
+                        });
+                    }
                     NoteMessage::On { .. }
                     | NoteMessage::Off { .. }
                     | NoteMessage::Pressure { .. }
@@ -1320,7 +1335,9 @@ impl StockDevice for Hold {
                     // and silently — the notes would still sound.
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
-                    | NoteMessage::Bend { .. } => {
+                    | NoteMessage::Bend { .. }
+                    // ⛔ And so are the track's wheels (TASK-381).
+                    | NoteMessage::Channel(_) => {
                         let _ = stream.emit(TimedNote {
                             frame: at,
                             message: event.message,
@@ -2065,6 +2082,11 @@ impl StockDevice for Stack {
                 | NoteMessage::Bend { .. } => {
                     let _ = self.emitted.follow(stream, *event);
                 }
+                // ⛔ The track's wheels bend the whole chord, as they came
+                // (TASK-381).
+                NoteMessage::Channel(_) => {
+                    let _ = stream.emit(*event);
+                }
             }
         }
     }
@@ -2587,9 +2609,12 @@ impl StockDevice for Turn {
                     NoteMessage::AllOff => self.down = [0; 128],
                     // ⚠ A pedal change sounds no note and lets none up.
                     NoteMessage::ChangePedal => {}
+                    // ⚠ Expression and the track's wheels hold no key down;
+                    // they pass on through `Emitted::map` below.
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
-                    | NoteMessage::Bend { .. } => {}
+                    | NoteMessage::Bend { .. }
+                    | NoteMessage::Channel(_) => {}
                 }
                 end += 1;
             }
@@ -2839,7 +2864,9 @@ impl StockDevice for Approach {
                     }
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
-                    | NoteMessage::Bend { .. } => {
+                    | NoteMessage::Bend { .. }
+                    // ⛔ And the track's wheels, as they came (TASK-381).
+                    | NoteMessage::Channel(_) => {
                         let _ = stream.emit(event);
                     }
                 }
@@ -3345,6 +3372,13 @@ impl StockDevice for Weave {
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ **The track's wheels pass on at their frame**
+                    // (TASK-381): they belong to no note, so they bend
+                    // whatever voicing is sounding. Swallowed here, a keyboard
+                    // bent over a voice-led part would play it in tune.
+                    NoteMessage::Channel(_) => {
+                        let _ = stream.emit(input[end]);
+                    }
                 }
                 end += 1;
             }
@@ -3822,7 +3856,9 @@ impl StockDevice for Tread {
                 // and silently — the notes would still sound.
                 NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
-                | NoteMessage::Bend { .. } => {
+                | NoteMessage::Bend { .. }
+                // ⛔ And the track's wheels, as they came (TASK-381).
+                | NoteMessage::Channel(_) => {
                     let _ = stream.emit(event);
                 }
             }
@@ -4254,6 +4290,16 @@ impl StockDevice for Revoice {
             let mut pedal = false;
             while next_event < input.len() && input[next_event].frame as usize <= frame {
                 let event = input[next_event];
+                // ⛔ **The track's wheels pass on at their frame** (TASK-381),
+                // and change no voicing.
+                if let NoteMessage::Channel(_) = event.message {
+                    let _ = stream.emit(TimedNote {
+                        frame: at,
+                        message: event.message,
+                    });
+                    next_event += 1;
+                    continue;
+                }
                 self.held.apply(event.message);
                 pedal |= matches!(event.message, NoteMessage::ChangePedal);
                 if matches!(event.message, NoteMessage::AllOff) {
@@ -4762,10 +4808,12 @@ impl StockDevice for Yield {
                     None
                 }
                 NoteMessage::ChangePedal => None,
+                // ⚠ The track's wheels pass on through `Emitted::map` below.
                 NoteMessage::Off { .. }
                 | NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
-                | NoteMessage::Bend { .. } => None,
+                | NoteMessage::Bend { .. }
+                | NoteMessage::Channel(_) => None,
             };
             // ⛔⛔ **AN OFF FOLLOWS ITS OWN ON — THE ONE THAT WAS SENT.** ⚠ A
             // note moved up an octave whose note-off went out at the original
@@ -5098,6 +5146,13 @@ impl StockDevice for Press {
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ **The track's wheels are FORWARDED** (TASK-381): this
+                    // device rewrites each note's own axes, and the keyboard's
+                    // wheels are the whole track's — a different axis, so the
+                    // two never land on the same number.
+                    NoteMessage::Channel(_) => {
+                        let _ = stream.emit(event);
+                    }
                 }
             }
 
@@ -5341,7 +5396,8 @@ mod tests {
                 // are sounding, and an expression message changes none of them.
                 NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
-                | NoteMessage::Bend { .. } => {}
+                | NoteMessage::Bend { .. }
+                | NoteMessage::Channel(_) => {}
             }
             assert!(sounding <= 1, "two notes sounded at once");
         }
@@ -5513,7 +5569,8 @@ mod tests {
                     // are sounding, and an expression message changes none of them.
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
-                    | NoteMessage::Bend { .. } => {}
+                    | NoteMessage::Bend { .. }
+                    | NoteMessage::Channel(_) => {}
                 }
             }
             let stuck: Vec<(u8, i32)> = sounding
@@ -5703,7 +5760,8 @@ mod tests {
                 // are sounding, and an expression message changes none of them.
                 NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
-                | NoteMessage::Bend { .. } => {}
+                | NoteMessage::Bend { .. }
+                | NoteMessage::Channel(_) => {}
             }
         }
         let stuck: Vec<(u8, i32)> = sounding.into_iter().filter(|(_, n)| *n != 0).collect();

@@ -184,6 +184,16 @@ export async function pressSolo(track: string, additive: boolean): Promise<void>
 }
 
 /**
+ * ⛔ **Solos `track` alone** — every other solo out, this one in — as ONE
+ * operation, one undo, whatever was soloed (S1-1, the M3 review). ⚠ Not a
+ * press: a press on a track soloed beside others clears every solo, so the
+ * stage's Backing took two, and a failed second left nothing soloed.
+ */
+export async function soloAlone(track: string): Promise<void> {
+  await change('mixer_solo_alone', { track });
+}
+
+/**
  * Patches a strip to a device input, or unpatches it.
  *
  * ⚠ **Patched is not monitored.** Choosing an input does not make it audible —

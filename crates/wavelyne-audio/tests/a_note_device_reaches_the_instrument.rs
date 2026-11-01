@@ -20,6 +20,7 @@ use wavelyne_audio::notes::{NoteBank, NoteEvent};
 
 // ⚠ Workspace dependencies this test does not use.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use rusty_mp3 as _;
@@ -53,6 +54,8 @@ fn render(note_chain: Vec<ChainSlot>) -> f32 {
         StockSlot {
             type_id: "crucible".to_owned(),
             params: Vec::new(),
+            state: Vec::new(),
+            samples: Vec::new(),
             key: None,
         }
         .into(),
@@ -97,6 +100,8 @@ fn an_arpeggiator_in_front_of_an_instrument_changes_what_it_plays() {
     let arpeggiated = render(vec![StockSlot {
         type_id: "runner".to_owned(),
         params: Vec::new(),
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()]);
@@ -124,6 +129,8 @@ fn a_note_device_this_build_does_not_have_is_not_a_broken_chain() {
     let played = render(vec![StockSlot {
         type_id: "a-note-device-from-2027".to_owned(),
         params: Vec::new(),
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()]);
@@ -149,6 +156,8 @@ fn a_declared_note_device_is_skipped_rather_than_silencing_the_track() {
     let played = render(vec![StockSlot {
         type_id: type_id.to_owned(),
         params: Vec::new(),
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()]);
@@ -194,6 +203,8 @@ fn a_note_devices_declared_latency_is_compensated() {
                 StockSlot {
                     type_id: "crucible".to_owned(),
                     params: Vec::new(),
+                    state: Vec::new(),
+                    samples: Vec::new(),
                     key: None,
                 }
                 .into(),
@@ -201,6 +212,8 @@ fn a_note_devices_declared_latency_is_compensated() {
             strip.notes_chain = vec![StockSlot {
                 type_id: "tread".to_owned(),
                 params,
+                state: Vec::new(),
+                samples: Vec::new(),
                 key: None,
             }
             .into()];

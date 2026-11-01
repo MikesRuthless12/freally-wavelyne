@@ -22,6 +22,7 @@ use wavelyne_project::automation::{
 };
 use wavelyne_project::id::{ClipId, MidiSourceId, NoteId};
 use wavelyne_project::op::{Edit, NoteField, OpKind, Target, Value};
+use wavelyne_project::pattern::RowPlays;
 use wavelyne_project::project::{Project, Scale, ScaleKind};
 use wavelyne_project::source::Note;
 use wavelyne_project::timeline::{signature_at, ticks_per_bar};
@@ -102,6 +103,27 @@ pub struct EditorNote {
     pub chance: u8,
     /// ⛔ **How far its velocity may wander**, 0–127 — B5-3. ⚠ 0 is *never*.
     pub velocity_deviation: u8,
+}
+
+/// ⛔ **A note as the roll draws it — and the rack's steps** (TASK-387B), from
+/// one conversion, so the two surfaces read one note the same way.
+impl From<&Note> for EditorNote {
+    fn from(note: &Note) -> Self {
+        Self {
+            id: note.id.to_string(),
+            start_tick: note.start_tick,
+            length_ticks: note.length_ticks,
+            pitch: note.pitch,
+            velocity: note.velocity,
+            // ⛔ **B5-2 and B5-3, as DECLARED — never as rolled.** ▶ The roll
+            // draws what a producer asked for; what actually sounds is decided
+            // per occurrence by `Note::plays_at` and `Note::struck_at`. A lane
+            // that drew the roll would flicker, and would be asking the model a
+            // question about a playhead position it does not have.
+            chance: note.chance,
+            velocity_deviation: note.velocity_deviation,
+        }
+    }
 }
 
 /// ⛔⛔ **ONE NOTE A PRODUCER IS NOT EDITING, DRAWN BEHIND THE ONES THEY ARE** —
@@ -214,8 +236,12 @@ pub struct EditorCcPoint {
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct EditorView {
-    /// Which clip was opened.
-    pub clip: String,
+    /// ⛔ **Which clip was opened — or `None` for a Pattern Rack row's PART**
+    /// (TASK-387B): notes that are not placed anywhere yet, so there is no clip,
+    /// no window onto them and no place on the timeline. ⚠ Every surface that
+    /// addresses the CLIP (Repeat, the automation lane, a take's comp, an
+    /// audition) asks this first; the notes are [`Self::source_id`]'s either way.
+    pub clip: Option<String>,
     /// The source it plays. ⚠ Note edits address THIS, not the clip.
     pub source_id: String,
     /// What the producer calls it.
@@ -279,6 +305,16 @@ pub struct EditorView {
     /// ⚠ Only the lanes a producer has touched. A pitch with no entry is an
     /// ordinary unnamed, unmuted, unchoked voice — see `Track::drum_lanes`.
     pub drum_lanes: Vec<EditorDrumLane>,
+    /// ⛔ **The pattern's swing** — TASK-380A: whole percent past straight,
+    /// 0–25 (50–75 %). The grid's off-beat sixteenths sit this far late.
+    pub swing: u8,
+    /// ⛔ **The track's drum machine**, when its instrument is one (`bench`)
+    /// — TASK-380A: the grid's rows are named by its pads, and its choke
+    /// picker writes their Choke controls.
+    pub drum_machine: Option<crate::drumgrid::EditorDrumMachine>,
+    /// ⛔ **The track's Drum Map, as the panel draws it for this pattern** —
+    /// TASK-380B; `None` for a track that is not a drum kit.
+    pub drum_map: Option<crate::drummap::EditorDrumMap>,
     /// ⛔ **The track's automation**, in target order — TASK-058, FR-021.
     pub automation: Vec<AutomationLane>,
     /// ⛔ **What each lane ACTUALLY DOES**, sampled across the clip — TASK-062.
@@ -333,6 +369,8 @@ pub struct EditorDrumLane {
     pub muted: bool,
     /// ⛔ Which choke group it is in, or `None`.
     pub choke_group: Option<u8>,
+    /// ⛔ Soloed — TASK-380A. ⚠ While any lane is, only the soloed play.
+    pub soloed: bool,
 }
 
 /// ⛔ **Every gesture that changes what is inside a clip.**
@@ -430,6 +468,46 @@ pub enum EditorEdit {
         muted: bool,
         /// Which choke group, or none.
         choke_group: Option<u8>,
+        /// ⛔ Soloed — TASK-380A: while any lane is, only the soloed play.
+        soloed: bool,
+    },
+    /// ⛔⛔ **THE DRUM GRID'S SWING** — TASK-380A (Handscore's FR-147), 0
+    /// (straight, 50 %) to `source::MAX_SWING` (75 %).
+    ///
+    /// ⛔ **One gesture, one undo step: the pattern's swing AND the off-beat
+    /// hits it moves** (`crate::drumgrid::swing_gesture`, on
+    /// `wavelyne_score::drums::edit`'s rule): a hit exactly on an off-beat
+    /// sixteenth moves with the swing, one played off the grid stays where it
+    /// was played, and swinging back returns every moved hit exactly.
+    SetSwing {
+        /// Which pattern.
+        source: String,
+        /// Whole percent past straight.
+        swing: u8,
+    },
+    /// ⛔⛔ **A TRACK'S WHOLE DRUM MAP** — TASK-380B (Handscore's FR-152):
+    /// which kit piece each imported row plays, **non-destructively** — the
+    /// notes stay as they came and `clipwindow::placed_notes` sounds them
+    /// through it. `None` takes the map away. ⚠ One undo step, whatever it
+    /// changed (`crate::drummap::map_gesture`).
+    SetDrumMap {
+        /// Which track.
+        track: String,
+        /// The map, or none.
+        map: Option<wavelyne_project::track::DrumMap>,
+    },
+    /// ⛔⛔ **THE CHOKE PICKER ON A DRUM-MACHINE TRACK** — TASK-380A (the
+    /// main session's decision in TASK-380): a row a pad of the track's drum
+    /// machine plays writes that pad's **Choke** control, the machine's own
+    /// choke, rather than the lane's group — one choke, one home. A group the
+    /// lane already had is cleared in the same undo step.
+    SetPadChoke {
+        /// Which track.
+        track: String,
+        /// The row's pitch: the pad is `pitch − Root Note`.
+        pitch: u8,
+        /// The group, 1–15, or none.
+        group: Option<u8>,
     },
     /// Takes a lane back to being an ordinary voice.
     RemoveDrumLane {
@@ -1507,6 +1585,18 @@ pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> 
     Ok(onsets::onsets_at(&energy, 0))
 }
 
+/// ⛔ **A Pattern Rack row's part, as the editor opens and sounds it** —
+/// TASK-387B: its notes, and the track it plays on.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorPart {
+    /// The part — a `MidiSourceId`.
+    pub source: String,
+    /// The row's track.
+    pub track: String,
+}
+
 /// ⛔ **What one window tells the others to open** — TASK-063A, FR-008.
 ///
 /// ⚠ **The clip, not its id.** The routing rule needs its kind and whether
@@ -1518,12 +1608,18 @@ pub fn transients(project: &Project, clip: &str) -> Result<Vec<u64>, EditError> 
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct OpenedClip {
-    /// Its identity.
+    /// Its identity — ⚠ a PART's source id when `content` is `part`.
     pub id: String,
-    /// `audio` or `midi`.
+    /// `audio` or `midi` — ⛔ or `part`, a Pattern Rack row's notes with no
+    /// clip (TASK-387B), which `routing.ts` opens on [`Self::track`].
     pub content: String,
     /// Whether the track it sits on is a drum kit.
     pub drum_kit: bool,
+    /// ⛔ **The track a part plays on** — TASK-387B; `None` for a clip, whose
+    /// track is its own. ⚠ `serde(default)`: an older window's message has none.
+    #[serde(default)]
+    #[ts(optional)]
+    pub track: Option<String>,
 }
 
 /// ⛔ **Where the producer's attention is** — TASK-063A, FR-008.
@@ -1691,6 +1787,61 @@ fn measure_dc(path: &str) -> Option<f32> {
     mean.is_finite().then_some(mean)
 }
 
+/// ⛔ **Where the open notes are** — B5-1's frame, for a clip and for a
+/// TASK-387B part alike.
+struct Here {
+    /// The open clip, or `None` for a part.
+    clip: Option<ClipId>,
+    /// The open notes.
+    source: MidiSourceId,
+    /// ⚠ Where their tick zero sits on the timeline — zero for a part.
+    /// **Saturating**, like everything else on this path: a note's `start_tick`
+    /// has no timeline ceiling in the model, so a raw `-` panics in a test
+    /// build and wraps in a shipped one.
+    at: i64,
+}
+
+impl Here {
+    /// Whether `row` plays what is open: its part, or (for a row from before
+    /// parts) the open clip.
+    fn is(&self, row: &wavelyne_project::pattern::PatternRow) -> bool {
+        match row.part {
+            Some(part) => part == self.source,
+            None => self.clip.is_some() && row.clip == self.clip,
+        }
+    }
+}
+
+/// ⛔ **One source drawn behind**: its notes, transposed by its placement, with
+/// its tick zero at `at` on the timeline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Behind {
+    source: MidiSourceId,
+    transpose: i32,
+    at: i64,
+}
+
+/// A MIDI clip, as something drawn behind — `None` for audio or a clip gone.
+fn behind_clip(project: &Project, id: ClipId) -> Option<Behind> {
+    let other = project.clip(id)?;
+    // ⚠ An audio clip has no notes to ghost. Not a refusal — a producer may well
+    // have picked one, and the answer is that it draws nothing.
+    let ClipContent::Midi {
+        source_id,
+        transpose_semis,
+    } = other.content
+    else {
+        return None;
+    };
+    Some(Behind {
+        source: source_id,
+        transpose: i32::from(transpose_semis),
+        at: i64::try_from(other.start_tick)
+            .unwrap_or(i64::MAX)
+            .saturating_sub(i64::try_from(other.content_offset_ticks).unwrap_or(0)),
+    })
+}
+
 /// ⛔⛔ **WHAT IS DRAWN BEHIND THE OPEN CLIP** — B5-1.
 ///
 /// # ⛔ ONE ALIGNMENT RULE, AND IT IS THE TIMELINE
@@ -1706,30 +1857,42 @@ fn measure_dc(path: &str) -> Option<f32> {
 /// rather than clamped** — the same two rules `playback::` follows, because a
 /// ghost is a picture of what a producer will hear. ⚠ A clamp would draw a wall
 /// of notes on pitch 127 that nothing plays.
-fn ghost_notes(project: &Project, open: &Clip, ghost_of: &GhostSource) -> Vec<EditorGhost> {
-    let wanted: Vec<ClipId> = match ghost_of {
+///
+/// ⚠ **A row's PART has no place on the timeline** (TASK-387B), so a part —
+/// open, or behind — is aligned at its tick zero with the open notes' tick zero:
+/// the rows of a pattern start together, which is the one alignment a pattern
+/// that is not placed has.
+fn ghost_notes(project: &Project, here: &Here, ghost_of: &GhostSource) -> Vec<EditorGhost> {
+    let wanted: Vec<Behind> = match ghost_of {
         GhostSource::None => return Vec::new(),
         GhostSource::Clip { clip } => match ClipId::parse(clip) {
             // ⚠ A clip that has gone is nothing behind the notes, never a
             // refusal: the roll must still open.
-            Some(id) if id != open.id => vec![id],
+            Some(id) if Some(id) != here.clip => behind_clip(project, id).into_iter().collect(),
             _ => return Vec::new(),
         },
-        // ⛔ **Every OTHER row of every pattern this clip is a row of.** ⚠ One
-        // clip may be a row of several patterns — that is what made the rack
-        // worth building — so the rows are de-duplicated rather than drawn twice
-        // at the same opacity, which would make a shared row look louder.
+        // ⛔ **Every OTHER row of every pattern the open notes are a row of.**
+        // ⚠ One part may be a row of several patterns — that is what made the
+        // rack worth building — so the rows are de-duplicated rather than drawn
+        // twice at the same opacity, which would make a shared row look louder.
         GhostSource::Rack => {
-            let mut seen: Vec<ClipId> = Vec::new();
+            let mut seen: Vec<Behind> = Vec::new();
             for pattern in project.patterns() {
-                if !pattern.rows.iter().any(|row| row.clip == Some(open.id)) {
+                if !pattern.rows.iter().any(|row| here.is(row)) {
                     continue;
                 }
-                for row in &pattern.rows {
-                    if let Some(id) = row.clip {
-                        if id != open.id && !seen.contains(&id) {
-                            seen.push(id);
-                        }
+                for row in pattern.rows.iter().filter(|row| !here.is(row)) {
+                    let found = match row.plays(project) {
+                        RowPlays::Part(part) => Some(Behind {
+                            source: part,
+                            transpose: 0,
+                            at: here.at,
+                        }),
+                        RowPlays::Clip(clip) => behind_clip(project, clip),
+                        RowPlays::Nothing => None,
+                    };
+                    if let Some(found) = found.filter(|found| !seen.contains(found)) {
+                        seen.push(found);
                     }
                 }
             }
@@ -1737,40 +1900,19 @@ fn ghost_notes(project: &Project, open: &Clip, ghost_of: &GhostSource) -> Vec<Ed
         }
     };
 
-    // ⚠ Where source tick zero of the OPEN clip sits on the timeline. Every
-    // ghost is converted against this one number.
-    // ⚠ **Saturating, like everything else on this path.** A note's
-    // `start_tick` has no timeline ceiling in the model — `check_span` only
-    // refuses `start + length` overflow — so a `.wavelyne` can carry one near
-    // `u64::MAX`, and a raw `-` here panics in a test build and wraps in a
-    // shipped one.
-    let here = i64::try_from(open.start_tick)
-        .unwrap_or(i64::MAX)
-        .saturating_sub(i64::try_from(open.content_offset_ticks).unwrap_or(0));
-
-    // ⚠ How many clips are sharing the budget — see the loop below.
+    // ⚠ How many sources are sharing the budget — see the loop below.
     let wanted_len = wanted.len();
     let mut ghosts = Vec::new();
-    for id in wanted {
-        let Some(other) = project.clip(id) else {
-            continue;
-        };
-        let ClipContent::Midi {
-            source_id,
-            transpose_semis,
-        } = other.content
-        else {
-            // ⚠ An audio clip has no notes to ghost. Not a refusal — a producer
-            // may well have picked one, and the answer is that it draws nothing.
-            continue;
-        };
+    for Behind {
+        source: source_id,
+        transpose: transpose_semis,
+        at: there,
+    } in wanted
+    {
         let Some(pattern) = project.midi_source(source_id) else {
             continue;
         };
-        let there = i64::try_from(other.start_tick)
-            .unwrap_or(i64::MAX)
-            .saturating_sub(i64::try_from(other.content_offset_ticks).unwrap_or(0));
-        let offset = there.saturating_sub(here);
+        let offset = there.saturating_sub(here.at);
 
         // ⛔⛔ **A SHARE OF THE BUDGET PER CLIP, NOT FIRST COME FIRST SERVED.**
         //
@@ -1792,8 +1934,7 @@ fn ghost_notes(project: &Project, open: &Clip, ghost_of: &GhostSource) -> Vec<Ed
                 break;
             }
             // ⛔ Dropped off the keyboard, never wrapped — see the doc above.
-            let Ok(pitch) =
-                u8::try_from(i32::from(note.pitch).saturating_add(i32::from(transpose_semis)))
+            let Ok(pitch) = u8::try_from(i32::from(note.pitch).saturating_add(transpose_semis))
             else {
                 continue;
             };
@@ -1831,7 +1972,7 @@ fn ghost_notes(project: &Project, open: &Clip, ghost_of: &GhostSource) -> Vec<Ed
 /// *"Nothing sounds there"* is an answer a producer is allowed to discover by
 /// asking, and pre-filtering the list would hide the clips they most want to
 /// check for.
-fn ghost_choices(project: &Project, open: &Clip) -> Vec<EditorGhostChoice> {
+fn ghost_choices(project: &Project, open: Option<ClipId>) -> Vec<EditorGhostChoice> {
     let mut choices = Vec::new();
     // ⛔ **Track by track, through the index** — `Project::clips_on` is O(the
     // clips on that track) and answers in tick order. ⚠ A walk over every clip
@@ -1842,7 +1983,7 @@ fn ghost_choices(project: &Project, open: &Clip) -> Vec<EditorGhostChoice> {
             if choices.len() >= MAX_GHOST_CHOICES {
                 return choices;
             }
-            if each.id == open.id || !matches!(each.content, ClipContent::Midi { .. }) {
+            if Some(each.id) == open || !matches!(each.content, ClipContent::Midi { .. }) {
                 continue;
             }
             choices.push(EditorGhostChoice {
@@ -1922,6 +2063,43 @@ pub fn audition(project: &Project, clip: &str, note: &str) -> Option<Auditioned>
     let at = found
         .start_tick
         .saturating_add(note.start_tick.saturating_sub(found.content_offset_ticks));
+    Some(struck(project, note, pitch, at))
+}
+
+/// ⛔⛔ **A PART'S NOTE, AS THE ROLL OR THE RACK SOUNDS IT** — TASK-387B: a
+/// note of a Pattern Rack row's part, through the row's track.
+///
+/// ▶ Owner's call (2026-10-31): *a step switched on plays its sound*, as FL's
+/// does — and the roll open on a part sounds a pressed note, as it does on a
+/// clip. ⚠ **Through the track's Drum Map** (TASK-380B), because playback
+/// sounds a kit's notes through it (`clipwindow::drum_map`): the rack writes
+/// a row's RAW note, and the producer must hear the sound the row is named by.
+/// ⚠ No placement, so no transposition; its length is measured from the song's
+/// start, the only place a part has.
+///
+/// ⚠ `None` for a part, a track or a note that is not there — a race with the
+/// producer's own editing, as for [`audition`].
+#[must_use]
+pub fn audition_part(
+    project: &Project,
+    source: &str,
+    track: &str,
+    note: &str,
+) -> Option<Auditioned> {
+    let held = project.track(wavelyne_project::TrackId::parse(track)?)?;
+    let note = project
+        .midi_source(MidiSourceId::parse(source)?)?
+        .notes
+        .get(&NoteId::parse(note)?)?;
+    let pitch = crate::clipwindow::drum_map(held).map_or(note.pitch, |map| {
+        crate::drummap::table(map)[usize::from(note.pitch.min(127))]
+    });
+    Some(struck(project, note, pitch.min(127), note.start_tick))
+}
+
+/// ⛔ **How a note is struck for an audition**: `pitch`, its velocity, and its
+/// length in milliseconds at timeline tick `at` (capped — [`MAX_AUDITION_MS`]).
+fn struck(project: &Project, note: &Note, pitch: u8, at: u64) -> Auditioned {
     let seconds =
         project.seconds_at(at.saturating_add(note.length_ticks.max(1))) - project.seconds_at(at);
     #[allow(
@@ -1931,13 +2109,13 @@ pub fn audition(project: &Project, clip: &str, note: &str) -> Option<Auditioned>
     )]
     let hold_ms = (seconds.max(0.0) * 1000.0).min(f64::from(MAX_AUDITION_MS)) as u32;
 
-    Some(Auditioned {
+    Auditioned {
         pitch,
         velocity: note.velocity.clamp(1, 127),
         // ⚠ Never zero: a hold of nothing is a note-on and a note-off in the
         // same frame, which a producer hears as a click rather than as a note.
         hold_ms: hold_ms.max(1),
-    })
+    }
 }
 
 /// ⛔⛔ **ONE PATTERN'S SHARE OF A TRANSFORM** — the body both transform arms
@@ -2151,37 +2329,126 @@ pub fn view(
         .track(found.track_id)
         .ok_or_else(|| "the track this clip sits on is missing".to_owned())?;
 
+    Ok(view_of(
+        project,
+        &Opened {
+            clip: Some(found),
+            source_id,
+            pattern,
+            track,
+        },
+        ghost_of,
+    ))
+}
+
+/// ⛔⛔ **A PATTERN RACK ROW'S PART, OPEN IN THE EDITOR** — TASK-387B.
+///
+/// ▶ Owner, 2026-10-31: *"how can i edit them because when i go to edit a
+/// Guitar … the button does nothing"*. A row's part exists before anything is
+/// placed, so there is no clip to open — the roll opens the NOTES, on the row's
+/// track (whose kit, lanes and instrument decide the grid and the sound).
+///
+/// ⚠ **The whole part is the window**, at tick zero, not repeating: it has no
+/// placement. ⚠ No automation: a track's automation is on the timeline, and a
+/// part is not on it yet — drawing the lane here would put points at the
+/// song's start. Everything else is the clip view's, from one body.
+///
+/// # Errors
+/// Names what was not there, in the producer's words.
+pub fn part_view(
+    project: &Project,
+    source: &str,
+    track: &str,
+    ghost_of: &GhostSource,
+) -> Result<EditorView, EditError> {
+    let source_id = pattern_id(source)?;
+    let pattern = project
+        .midi_source(source_id)
+        .ok_or_else(|| "there is no such part".to_owned())?;
+    let held = project
+        .track(track_id(project, track)?)
+        .ok_or_else(|| "there is no such track".to_owned())?;
+    if held.kind != wavelyne_project::track::TrackKind::Midi {
+        return Err("a part plays on a MIDI track".to_owned());
+    }
+    Ok(view_of(
+        project,
+        &Opened {
+            clip: None,
+            source_id,
+            pattern,
+            track: held,
+        },
+        ghost_of,
+    ))
+}
+
+/// ⛔ **What the editor has open** — a placed clip, or a row's part with none.
+struct Opened<'a> {
+    /// The clip, or `None` for a part.
+    clip: Option<&'a Clip>,
+    /// The notes.
+    source_id: MidiSourceId,
+    /// …and what they are.
+    pattern: &'a wavelyne_project::source::MidiSource,
+    /// The track they play on.
+    track: &'a wavelyne_project::track::Track,
+}
+
+/// ⛔ **The view's one body**, for a clip and for a part alike.
+fn view_of(project: &Project, opened: &Opened<'_>, ghost_of: &GhostSource) -> EditorView {
+    let Opened {
+        clip,
+        source_id,
+        pattern,
+        track,
+    } = *opened;
     let ordered = pattern.notes_in_time_order();
     let truncated = ordered.len() > MAX_NOTES;
+    // ⛔ B5-2 and B5-3 as declared — see `From<&Note> for EditorNote`.
     let notes = ordered
         .iter()
         .take(MAX_NOTES)
-        .map(|note| EditorNote {
-            id: note.id.to_string(),
-            start_tick: note.start_tick,
-            length_ticks: note.length_ticks,
-            pitch: note.pitch,
-            velocity: note.velocity,
-            // ⛔ **B5-2 and B5-3, as DECLARED — never as rolled.** ▶ The roll
-            // draws what a producer asked for; what actually sounds is decided
-            // per occurrence by `Note::plays_at` and `Note::struck_at`. A lane
-            // that drew the roll would flicker, and would be asking the model a
-            // question about a playhead position it does not have.
-            chance: note.chance,
-            velocity_deviation: note.velocity_deviation,
-        })
+        .map(|note| EditorNote::from(*note))
         .collect();
+    // ⚠ A part's window is all of it, from tick zero, at no place on the timeline.
+    let (window_start, window_length, clip_start, looping) =
+        clip.map_or((0, pattern.length_ticks, 0, false), |found| {
+            (
+                found.content_offset_ticks,
+                found.length_ticks,
+                found.start_tick,
+                found.loop_enabled,
+            )
+        });
+    // ⚠ Where source tick zero sits on the timeline, for the ghosts — a part
+    // has no place, so its tick zero is the ghosts' too.
+    let here = Here {
+        clip: clip.map(|found| found.id),
+        source: source_id,
+        at: clip.map_or(0, |found| {
+            i64::try_from(found.start_tick)
+                .unwrap_or(i64::MAX)
+                .saturating_sub(i64::try_from(found.content_offset_ticks).unwrap_or(0))
+        }),
+    };
+    // ⛔ A part has no automation to draw — see `part_view`.
+    let automation = if clip.is_some() {
+        track.automation.clone()
+    } else {
+        Vec::new()
+    };
 
-    Ok(EditorView {
-        clip: id.to_string(),
+    EditorView {
+        clip: clip.map(|found| found.id.to_string()),
         source_id: source_id.to_string(),
-        name: found.name.clone(),
+        name: clip.map_or_else(|| pattern.name.clone(), |found| found.name.clone()),
         length_ticks: pattern.length_ticks,
-        window_start_tick: found.content_offset_ticks,
-        window_length_ticks: found.length_ticks,
+        window_start_tick: window_start,
+        window_length_ticks: window_length,
         // ⛔ CRA3 — the one number that turns a source tick into a timeline one.
-        clip_start_tick: found.start_tick,
-        looping: found.loop_enabled,
+        clip_start_tick: clip_start,
+        looping,
         ppq: project.ppq(),
         scale: project.settings().scale,
         scale_lock: project.settings().scale_lock,
@@ -2204,7 +2471,7 @@ pub fn view(
         truncated,
         // ⛔ **B5-1.** ⚠ Read from the SAME project this view came from, so a
         // ghost can never be of a clip that has just been deleted.
-        ghosts: ghost_notes(project, found, ghost_of),
+        ghosts: ghost_notes(project, &here, ghost_of),
         // ⛔⛔ **UNCONDITIONAL, AND A CHEAPER-LOOKING GATE WAS TRIED AND
         // REVERTED.**
         //
@@ -2221,8 +2488,8 @@ pub fn view(
         // `MAX_GHOST_CHOICES` strings, against an in-memory index. It is real on
         // a project far larger than any that exists, and paying it is the price
         // of a picker that works.
-        ghost_choices: ghost_choices(project, found),
-        track: found.track_id.to_string(),
+        ghost_choices: ghost_choices(project, here.clip),
+        track: track.id.to_string(),
         drum_kit: track.drum_kit,
         drum_lanes: track
             .drum_lanes
@@ -2232,16 +2499,25 @@ pub fn view(
                 name: lane.name.clone(),
                 muted: lane.muted,
                 choke_group: lane.choke_group,
+                soloed: lane.soloed,
             })
             .collect(),
-        automation: track.automation.clone(),
+        // ⛔ TASK-380A: the pattern's swing, so the grid knows where its
+        // off-beat steps sit.
+        swing: pattern.swing,
+        // ⛔ TASK-380A: the track's drum machine, which names the grid's rows
+        // and takes its choke picker.
+        drum_machine: crate::drumgrid::machine_of(project, track),
+        // ⛔ TASK-380B: the map's rows for this pattern, and what each note
+        // sounds as — the grid draws the rows that are heard.
+        drum_map: crate::drummap::map_view(track, pattern),
         // ⛔ **Resolved through the engine's own function.** See
         // `EditorView::resolved`.
-        resolved: track
-            .automation
+        resolved: automation
             .iter()
-            .map(|lane| resolve_lane(project, lane, found.start_tick, found.length_ticks))
+            .map(|lane| resolve_lane(project, lane, clip_start, window_length))
             .collect(),
+        automation,
         automation_mode: track.automation_mode,
         katas: project
             .katas()
@@ -2253,7 +2529,7 @@ pub fn view(
                 stamps: u32::try_from(project.stamps_of(kata.id)).unwrap_or(u32::MAX),
             })
             .collect(),
-    })
+    }
 }
 
 /// ⛔ **Turns one editor edit into one gesture.**
@@ -2513,6 +2789,7 @@ pub fn gesture(
             name,
             muted,
             choke_group,
+            soloed,
         } => Ok(ops::set_drum_lane(
             track_id(project, track)?,
             wavelyne_project::track::DrumLane {
@@ -2520,8 +2797,23 @@ pub fn gesture(
                 name: name.clone(),
                 muted: *muted,
                 choke_group: *choke_group,
+                soloed: *soloed,
             },
         )),
+
+        EditorEdit::SetDrumMap { track, map } => {
+            crate::drummap::map_gesture(project, track_id(project, track)?, map.as_ref())
+        }
+
+        EditorEdit::SetSwing { source, swing } => {
+            crate::drumgrid::swing_gesture(project, pattern_id(source)?, *swing)
+        }
+
+        EditorEdit::SetPadChoke {
+            track,
+            pitch,
+            group,
+        } => crate::drumgrid::pad_choke_gesture(project, track_id(project, track)?, *pitch, *group),
 
         EditorEdit::RemoveDrumLane { track, pitch } => {
             Ok(ops::remove_drum_lane(track_id(project, track)?, *pitch))
@@ -2774,12 +3066,40 @@ pub fn gesture(
 /// failure that would ruin a session; leaving one melodic placement unlocked is
 /// a note they can still move themselves.
 ///
-/// ⚠ `None` when nothing plays the pattern yet — a source with no placement, so
-/// there is no track to ask and nothing to lock against.
+/// ⛔ **And a Pattern Rack row's part with no placement yet is its ROW's track's**
+/// (TASK-387B): the roll opened on a part writes through the lock exactly as on a
+/// clip — the part of a melodic row in key, a kit's left alone. ⚠ `None` only
+/// when neither a clip nor a row plays the pattern, so there is nothing to lock
+/// against.
 fn track_of_source(project: &Project, source: MidiSourceId) -> Option<wavelyne_project::TrackId> {
     lock_tracks(project, |each| each == source)
         .get(&source)
         .copied()
+        .or_else(|| row_track_of(project, source))
+}
+
+/// ⛔ **The track of a Pattern Rack row whose part is `source`** — a kit's first,
+/// for [`track_of_source`]'s rule that a kit wins.
+fn row_track_of(project: &Project, source: MidiSourceId) -> Option<wavelyne_project::TrackId> {
+    if !project.settings().scale_lock {
+        return None;
+    }
+    let mut found = None;
+    for row in project
+        .patterns()
+        .iter()
+        .flat_map(|pattern| pattern.rows.iter())
+        .filter(|row| row.part == Some(source))
+    {
+        let Some(track) = project.track(row.track) else {
+            continue;
+        };
+        if track.drum_kit {
+            return Some(track.id);
+        }
+        found = found.or(Some(track.id));
+    }
+    found
 }
 
 /// ⛔ **[`track_of_source`] for every pattern `wanted` accepts, in one walk.**

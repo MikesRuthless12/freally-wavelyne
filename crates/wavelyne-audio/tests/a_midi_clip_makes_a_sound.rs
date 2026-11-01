@@ -22,6 +22,7 @@ use std::sync::Arc;
 // ⚠ An integration test binary links the whole crate's dependency list — see
 // the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_dsp as _;
@@ -56,6 +57,8 @@ fn session(instrument: Option<&str>) -> Mixer {
                 StockSlot {
                     type_id: type_id.to_owned(),
                     params: Vec::new(),
+                    state: Vec::new(),
+                    samples: Vec::new(),
                     key: None,
                 }
                 .into()
@@ -211,6 +214,8 @@ fn the_instrument_is_in_the_rack_and_the_effects_are_after_it() {
             strip.chain = vec![StockSlot {
                 type_id: "hilt".to_owned(),
                 params: Vec::new(),
+                state: Vec::new(),
+                samples: Vec::new(),
                 key: None,
             }
             .into()];

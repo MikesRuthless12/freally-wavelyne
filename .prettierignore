@@ -49,3 +49,14 @@ src/components/motion/motion.json
 crates/wavelyne-score/src/classics/
 crates/wavelyne-score/tests/golden_plans/
 crates/wavelyne-score/tests/page/
+
+# ⛔ Freally Handscore's stage, carried in Phase M3 (TASK-371), byte for byte:
+# - the models' manifest, as `JSON.stringify` writes it (Handscore's
+#   `scripts/build-models.mjs`, which its `art:models:check` compares with what it
+#   would write) — and `wavelyne-score`'s `tests/page/models-manifest.json` is the
+#   same bytes, read by `fretted_models.rs`;
+# - Handscore's mock records (`src/lib/ipc-generations.json`, written compact by
+#   its `core/tests/golden_generations.rs`), which the stage's tests play.
+# A reformat would make either differ from the file it is a copy of.
+public/models/manifest.json
+src/score/test/ipc-generations.json

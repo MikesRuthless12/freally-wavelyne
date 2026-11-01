@@ -65,6 +65,60 @@ pub enum DeviceKind {
     },
 }
 
+impl DeviceKind {
+    /// ⛔ **One of Wavelyne's own** — whose `Device::state` is a block this
+    /// build wrote and reads back whole, not somebody else's opaque blob.
+    ///
+    /// ⚠ The question a room and the device's own doors turn on (R3-1, R3-2):
+    /// `Target::DeviceState` and `Target::DeviceSamples` open on a stock device
+    /// only, and only a stock device's state crosses a room.
+    #[must_use]
+    pub const fn is_stock(&self) -> bool {
+        matches!(self, Self::Stock { .. })
+    }
+
+    /// ⛔⛔ **WHETHER A STATE WRITTEN FOR `held` IS ONE THIS KIND READS** —
+    /// F2-1, the M3 review's second round (2026-10-31).
+    ///
+    /// ▶ The question `keep_local_states` never asked: it copied a held
+    /// device's state into any incoming device of the same id, whatever the
+    /// kinds — so a stock device's block a peer planted (it crosses a room,
+    /// R3-2) reached a hosted plugin when the peer sent the id back as one,
+    /// and this machine's vendor blob became a stock device's data, which
+    /// `Device::shared` SENDS. ⛔ A stock device's block is read by the same
+    /// stock device (`type_id`); a plugin's blob by the same plugin (`uid`,
+    /// within one format). ⚠ The uid without regard to ASCII case, because
+    /// that is how *Locate…* matches a plugin it rebinds
+    /// (`wavelyne_host::identity::locate`), and a relocated plugin is the same
+    /// plugin with the same state. The version is not asked: it moves with an
+    /// update, and the state goes with it.
+    ///
+    /// ⛔⛔ **AND THE NAME AND THE VENDOR** — S-2, the M3 closeout's security
+    /// review (387.2, 2026-10-31). ▶ `identity::resolve` falls back to the name
+    /// and vendor when no plugin here has the uid, so a peer who sent my Alpha
+    /// back as Charlie under Alpha's uid kept Alpha's state on this machine,
+    /// `resolve` found the Charlie installed here, and Charlie's sandbox was
+    /// handed Alpha's blob. ⚠ Each without regard to ASCII case, as the uid
+    /// is. ⚠ The accepted cost: a peer's *Locate…* onto a build that names
+    /// itself differently leaves every other machine's stored state for that
+    /// device behind, and the plugin starts there at its defaults — the
+    /// locating machine's own gesture carries its state with it
+    /// (`device_locate`).
+    #[must_use]
+    pub fn reads_the_state_of(&self, held: &Self) -> bool {
+        match (self, held) {
+            (Self::Stock { type_id: mine }, Self::Stock { type_id: theirs }) => mine == theirs,
+            (Self::Vst3 { identity: mine }, Self::Vst3 { identity: theirs })
+            | (Self::Clap { identity: mine }, Self::Clap { identity: theirs }) => {
+                mine.uid.eq_ignore_ascii_case(&theirs.uid)
+                    && mine.name.eq_ignore_ascii_case(&theirs.name)
+                    && mine.vendor.eq_ignore_ascii_case(&theirs.vendor)
+            }
+            _ => false,
+        }
+    }
+}
+
 /// Enough about a plugin to find it again, or to name it when it is gone.
 ///
 /// ⛔ Stored so a missing plugin becomes a **named placeholder that keeps its
@@ -329,6 +383,65 @@ impl Track {
             ..self.clone()
         }
     }
+
+    /// ⛔⛔ **THIS TRACK AS PATTERN MODE PLAYS IT** — TASK-387C, for
+    /// [`crate::Project::listening_copy`].
+    ///
+    /// - ⚠ **Without its automation lanes.** FL Studio's own rule: automation
+    ///   belongs to the song's timeline, and a pattern looping on its own is at
+    ///   no place on it — so the faders and the strip's knobs stand where the
+    ///   mixer holds them, as the owner asked (*"the mixer's faders, mutes and
+    ///   solos as in the song"*).
+    /// - ⚠ **Its chain without any device's own data**
+    ///   ([`DeviceChain::to_listen`]) — a hosted plugin's blob, and a stock
+    ///   device's too (R5A-5, the M3 closeout's fifth review round,
+    ///   2026-10-31: `DeviceChain::shared` kept a stock device's, up to 64 KiB
+    ///   each, copied on every edit). The copy is rebuilt after every edit
+    ///   while pattern mode is on, and nothing that reads it — the playback
+    ///   worker (clips, notes, drum maps), the transport's loop, the automation
+    ///   pass — reads one: the devices that sound are built from the SONG
+    ///   (`Projection::apply` is handed the song, never the copy).
+    /// - ⛔ **Without its comp** — R5B-4, the same round. A comp names which
+    ///   take lane plays over the SONG's bars; a pattern loops at no place on
+    ///   the song's timeline, as its automation does not apply, and an audio
+    ///   row's copy sits on the main lane at the pattern's bar 1 — so a comp
+    ///   over the song's first bars choosing another lane silenced it, with
+    ///   nothing to say why.
+    ///
+    /// ⚠ Every field named rather than `..self.clone()`, so the chain is not
+    /// cloned whole to be dropped, and a field added to `Track` is a decision
+    /// here about whether pattern mode hears it.
+    #[must_use]
+    pub fn to_listen(&self) -> Self {
+        Self {
+            id: self.id,
+            kind: self.kind,
+            name: self.name.clone(),
+            color: self.color,
+            height: self.height,
+            parent_id: self.parent_id,
+            chain: self.chain.to_listen(),
+            device_groups: self.device_groups.clone(),
+            input: self.input,
+            output: self.output,
+            sends: self.sends.clone(),
+            gain_db: self.gain_db,
+            pan: self.pan,
+            fx: self.fx,
+            muted: self.muted,
+            soloed: self.soloed,
+            armed: self.armed,
+            monitor: self.monitor,
+            frozen: self.frozen,
+            drum_kit: self.drum_kit,
+            drum_lanes: self.drum_lanes.clone(),
+            drum_map: self.drum_map.clone(),
+            automation: Vec::new(),
+            automation_mode: self.automation_mode,
+            comp: Vec::new(),
+            comp_crossfade_ticks: self.comp_crossfade_ticks,
+        }
+    }
 }
 
 impl Device {
@@ -354,11 +467,40 @@ impl Device {
     /// are not shared even though stock-device settings are ([`Self::params`] is
     /// a handful of numbers this build wrote and can account for). If the owner
     /// decides vendor state should travel, this method is the one place to change.
+    ///
+    /// ⛔⛔ **A STOCK DEVICE'S STATE IS NOT A BLOB, AND IT TRAVELS** — R3-2, the
+    /// M3 review of 2026-10-31. ▶ This cleared `state` for EVERY kind, so once
+    /// TASK-378 gave Crucible drawn envelopes and TASK-380 the drum machine its
+    /// shaped pads, a joining peer heard factory envelopes and unshaped pads,
+    /// and a device a peer restored with its whole track or chain lost its
+    /// data — while `Target::DeviceState` sent the same block live. ⚠ A stock
+    /// device's block is this build's own: numbers, shapes and kit names, read
+    /// back whole by the device (`StockDevice::load_state`), with nowhere to
+    /// put a path — its files are [`Self::samples`], by id. Bounded at
+    /// `chain::MAX_DEVICE_STATE`, the limit every door checks on the way in;
+    /// one past it (which no door lets in) is left behind rather than sent to
+    /// be refused.
     #[must_use]
     pub fn shared(&self) -> Self {
+        let keeps = self.kind.is_stock() && self.state.len() <= crate::chain::MAX_DEVICE_STATE;
         Self {
-            state: Vec::new(),
-            ..self.clone()
+            state: if keeps {
+                self.state.clone()
+            } else {
+                Vec::new()
+            },
+            // ⚠ Every field named rather than `..self.clone()`, so a field added
+            // to `Device` is a decision here about whether it travels — and the
+            // state is not cloned twice to be dropped once.
+            id: self.id,
+            kind: self.kind.clone(),
+            domain: self.domain,
+            enabled: self.enabled,
+            params: self.params.clone(),
+            samples: self.samples.clone(),
+            group: self.group,
+            preset_name: self.preset_name.clone(),
+            latency_samples: self.latency_samples,
         }
     }
 }
@@ -369,6 +511,32 @@ impl DeviceChain {
     pub fn shared(&self) -> Self {
         Self {
             devices: self.devices.iter().map(Device::shared).collect(),
+        }
+    }
+
+    /// ⛔ **This chain as pattern mode's copy holds it** — every device without
+    /// its own data. See [`Track::to_listen`] for why nothing misses it (R5A-5).
+    #[must_use]
+    pub fn to_listen(&self) -> Self {
+        Self {
+            devices: self
+                .devices
+                .iter()
+                .map(|device| Device {
+                    // ⚠ Every field named, as `Device::shared` does: the state
+                    // is not cloned to be dropped.
+                    id: device.id,
+                    kind: device.kind.clone(),
+                    domain: device.domain,
+                    enabled: device.enabled,
+                    state: Vec::new(),
+                    params: device.params.clone(),
+                    samples: device.samples.clone(),
+                    group: device.group,
+                    preset_name: device.preset_name.clone(),
+                    latency_samples: device.latency_samples,
+                })
+                .collect(),
         }
     }
 }
@@ -798,6 +966,17 @@ pub struct Track {
     /// ⚠ In pitch order, and one entry per pitch — checked on apply.
     #[serde(default)]
     pub drum_lanes: Vec<DrumLane>,
+    /// ⛔⛔ **The Drum Map** — TASK-380B (Freally Handscore's FR-152): which
+    /// kit piece each row of an imported drum part plays, **non-destructively**.
+    ///
+    /// ⛔ The notes stay as they came; `clipwindow::placed_notes` — the one
+    /// placement rule — sounds each through this map, so playback, the export
+    /// and the stage hear and see the same piece. `None` is no map: every note
+    /// plays its own pitch, as it always has.
+    ///
+    /// ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+    #[serde(default)]
+    pub drum_map: Option<DrumMap>,
     /// ⛔ **Its automation** — TASK-058, FR-021.
     ///
     /// ⚠ **In target order, one lane per parameter.** Two lanes for one
@@ -855,6 +1034,105 @@ pub struct DrumLane {
     /// numbered rather than named: the number is a producer's own label and
     /// there is nothing for a name to say that "1" does not.
     pub choke_group: Option<u8>,
+    /// ⛔ **Soloed** — TASK-380A: while any lane of the kit is soloed, only the
+    /// soloed lanes play ([`kit_plays`]).
+    ///
+    /// ⚠ A LANE solo, inside the track — the drum machine's per-pad solo
+    /// (Handscore's FR-144), whose one home is here, beside the lane mute.
+    /// ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+    #[serde(default)]
+    pub soloed: bool,
+}
+
+/// ⛔⛔ **A TRACK'S DRUM MAP** — TASK-380B (Handscore's FR-152,
+/// `wavelyne_score::drummap::DrumMap`).
+///
+/// ⚠ **The same JSON as the score crate's map**, field for field, so the app
+/// reads it there (`wavelyne_app::drummap`) and every rule — a preset's
+/// reading, a piece's General MIDI note, the fold of six toms onto four — has
+/// one home. The model holds only its shape and its bounds: this crate does not
+/// know what a kit is.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct DrumMap {
+    /// The layout an imported part is read by.
+    pub preset: DrumMapPreset,
+    /// ⛔ The rows the producer changed — each overrides the preset's reading.
+    /// ⚠ In note order, one per note: checked on apply.
+    pub rows: Vec<DrumMapRow>,
+}
+
+/// ⛔ **The layouts a part can be read by** — `drummap::Preset`, by name.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum DrumMapPreset {
+    /// General MIDI: the default, and how generated drums are played.
+    #[default]
+    GeneralMidi,
+    /// Ableton's Drum Rack (read as General MIDI).
+    AbletonDrumRack,
+    /// FL Studio's FPC (read as General MIDI).
+    FlStudioFpc,
+    /// Logic's Drummer (its General MIDI rows).
+    LogicDrummer,
+    /// EZdrummer and Superior Drummer.
+    Toontrack,
+    /// Addictive Drums (its General MIDI rows).
+    AddictiveDrums,
+}
+
+/// ⛔ **One row the producer changed**: a note of the part, and what it plays.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct DrumMapRow {
+    /// The note, as the part holds it.
+    pub note: u8,
+    /// What it plays.
+    pub target: DrumMapTarget,
+}
+
+/// ⛔ **What a row plays** — `drummap::Target`, the same JSON.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(tag = "type", content = "piece", rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum DrumMapTarget {
+    /// A piece of the kit: the drummer plays it.
+    Piece(DrumPiece),
+    /// Heard, never played by the drummer.
+    NotOnKit,
+    /// An 808's sub notes: the bassline's, never the kit's.
+    Bassline,
+}
+
+/// ⛔ **A piece of the kit** — `drummap::KitPiece`, by name. ⚠ The app holds
+/// the two lists together (`wavelyne_app::drummap`'s tests), so a piece added
+/// to one and not the other fails there, never in a producer's file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[allow(missing_docs)]
+pub enum DrumPiece {
+    Kick,
+    Snare,
+    CrossStick,
+    Rimshot,
+    HatClosed,
+    HatOpen,
+    HatPedal,
+    Tom1,
+    Tom2,
+    Tom3,
+    Tom4,
+    CrashLeft,
+    CrashRight,
+    Ride,
+    RideBell,
+    China,
+    Splash,
+    Cowbell,
 }
 
 impl Track {
@@ -887,6 +1165,7 @@ impl Track {
             frozen: false,
             drum_kit: false,
             drum_lanes: Vec::new(),
+            drum_map: None,
             automation: Vec::new(),
             automation_mode: crate::automation::AutomationMode::Read,
             comp: Vec::new(),
@@ -908,9 +1187,17 @@ pub const DEFAULT_TRACK_HEIGHT: u32 = 96;
 /// to ask the same question here.
 ///
 /// ⚠ A pitch with no lane is an ordinary voice: unnamed, unmuted, unchoked.
+///
+/// ⛔ **TASK-380A: while any lane is soloed, only the soloed lanes play** — a
+/// voice with no lane included, since nobody soloed it. A lane both soloed and
+/// muted stays silent, as a mixer's channel does: the mute is the louder word.
 #[must_use]
 pub fn kit_plays(lanes: &[DrumLane], pitch: u8) -> bool {
-    !lanes.iter().any(|lane| lane.pitch == pitch && lane.muted)
+    let lane = lane_for(lanes, pitch);
+    if lane.is_some_and(|lane| lane.muted) {
+        return false;
+    }
+    !lanes.iter().any(|each| each.soloed) || lane.is_some_and(|lane| lane.soloed)
 }
 
 /// The lane for one pitch, if the kit has named it.

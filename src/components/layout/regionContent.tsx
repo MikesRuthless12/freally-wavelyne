@@ -24,10 +24,11 @@ import { PatternRack } from '../patterns/PatternRack';
 import { RoomPanel } from '../room/RoomPanel';
 import { SessionRewind } from '../history/SessionRewind';
 import { PrompterView } from '../lyrics/PrompterView';
+import { StagePanel } from '../../stage/StagePanel';
 
-import type { DetachableId } from '../../state/preferences';
+import type { RegionId } from '../../state/layout';
 
-export function contentFor(id: DetachableId): React.ReactNode {
+export function contentFor(id: RegionId): React.ReactNode {
   // ⚠ A switch rather than a lookup table, so a `DetachableId` added without
   // contents is a compile error at the `default` rather than a silent
   // `undefined` — the same reason the locale gate exists.
@@ -104,6 +105,12 @@ export function contentFor(id: DetachableId): React.ReactNode {
     // two modes that work and say so.
     case 'prompter':
       return <PrompterView mode="window" />;
+    // ⛔⛔ **THE STAGE — Phase M3, TASK-372, PRD § 8.10.** Handscore's 3D stage,
+    // following one MIDI track on Wavelyne's transport. ⚠ The application
+    // window's alone: it is never a window of its own (`DETACHABLE_IDS`), and
+    // three loads when it first opens, not before (`stage/open.ts`).
+    case 'stage':
+      return <StagePanel />;
     default: {
       // ⛔⛔ **A DETACHABLE REGION WITH NO CONTENTS IS NOW ACTUALLY A COMPILE
       // ERROR** — TASK-119.

@@ -1,5 +1,5 @@
 {
-  "about": "Every command Freally Handscore's bridge answered (plugin/src/bridge.rs COMMANDS at 7949472) and its fate in Wavelyne: m2 (answered now), m2-later (a later task of Phase M2), m3, m4 or m5 (with the stage, the sheets or the lessons), never (generation, and Song Mode, which stays in MIDI Master), wavelyne (Wavelyne's own command does it) or moot (a host's). A row the bridge answers says answered and whether it mutates; each later phase marks its own rows answered as its view comes in. Read by wavelyne_app::score, its tests and scripts/check-commands.mjs.",
+  "about": "Every command Freally Handscore's bridge answered (plugin/src/bridge.rs COMMANDS at 7949472) and its fate in Wavelyne: m2 (answered now), m2-later (a later task of Phase M2), m3, m4 or m5 (with the stage, the sheets or the lessons), never (generation, and Song Mode, which stays in MIDI Master), wavelyne (Wavelyne's own command does it) or moot (a host's). A row the bridge answers says answered and whether it mutates; each later phase marks its own rows answered as its view comes in. A row marked \"handscore\": false is Wavelyne's own command, which Handscore never had (TASK-372's stage_get). Read by wavelyne_app::score, its tests and scripts/check-commands.mjs.",
   "handscore": "7949472",
   "commands": [
     {
@@ -108,18 +108,18 @@
     },
     {
       "name": "drum_machine_get",
-      "fate": "m3",
-      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own drum_pads_get: the drum machine is a device, and a project holds as many as it likes, so its pads are read per device (TASK-380)."
     },
     {
       "name": "drum_machine_set",
-      "fate": "m3",
-      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own drum_pads_set: a device's whole pads block, one undo step through Target::DeviceState (TASK-380)."
     },
     {
       "name": "drum_pad_set",
-      "fate": "m3",
-      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own drum_pads_set: a pad is edited as its device's whole block, one undo step (TASK-380)."
     },
     {
       "name": "drum_machine_undo",
@@ -153,8 +153,8 @@
     },
     {
       "name": "drum_sample_audition",
-      "fate": "m3",
-      "reason": "The drum machine as an instrument, its pads and samples (TASK-380)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own drum_sound_audition for a kit sound, and preview_file for a drum pack's one-shot (TASK-380)."
     },
     {
       "name": "drums_edit",
@@ -889,6 +889,14 @@
       "name": "listen_calibrate_keep",
       "fate": "m5",
       "reason": "Live listening through Wavelyne's recording input."
+    },
+    {
+      "name": "stage_get",
+      "fate": "m3",
+      "answered": true,
+      "mutates": false,
+      "handscore": false,
+      "reason": "Wavelyne's own (TASK-372): one MIDI track as the song the stage follows, with the hands' plan made for it and what stands. Handscore's stage held one song and never asked for a track."
     }
   ]
 }

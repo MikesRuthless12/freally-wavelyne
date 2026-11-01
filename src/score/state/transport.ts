@@ -86,6 +86,12 @@ export class VisualClock {
   private bpm = 120;
   private loopTicks = 0;
   private loopStart = 0;
+  /**
+   * ⛔ **Whether the transport will go round the loop from where it was last put** — inside the
+   * brace, or before it on its way in. A playhead past the brace's end plays straight on
+   * (`Transport::loop_boundary`), and the stage drew it wrapped into the brace (TASK-372).
+   */
+  private wraps = false;
   private playing = false;
   private rate = 1;
   private latency = 0;
@@ -154,6 +160,7 @@ export class VisualClock {
     this.bpm = bpm;
     this.loopTicks = loopTicks;
     this.loopStart = loopStart;
+    this.wraps = this.wrapsFrom(tick);
     this.playing = playing;
     this.rate = rate;
     if (jumped) {
@@ -172,10 +179,15 @@ export class VisualClock {
     return this.anchorTick + (this.rate * (now - this.anchorAt)) / msPerTick(this.bpm);
   }
 
-  /** A difference of ticks, the short way round the loop. */
+  /** Whether a transport put at `tick` goes round the loop: before its end, not past it. */
+  private wrapsFrom(tick: number): boolean {
+    return this.loopTicks > 0 && tick < this.loopStart + this.loopTicks;
+  }
+
+  /** A difference of ticks, the short way round the loop (none past its end). */
   private wrapDelta(delta: number): number {
     const loop = this.loopTicks;
-    if (loop <= 0) return delta;
+    if (loop <= 0 || !this.wraps) return delta;
     const d = ((delta % loop) + loop) % loop;
     return d > loop / 2 ? d - loop : d;
   }
@@ -188,6 +200,7 @@ export class VisualClock {
     this.anchorTick = tick;
     this.anchorAt = now;
     this.movedAt = now;
+    this.wraps = this.wrapsFrom(tick);
     if (this.playing) {
       this.startedAt = now - this.latency;
       this.startTick = tick;
@@ -214,17 +227,20 @@ export class VisualClock {
    * ⚠ Handscore wrapped every tick into `[0, loop)`, a negative one included
    * (held Rewind). Wavelyne's transport never runs backwards, so a tick before
    * the loop's start is never a wrap: it is the music before the brace.
+   *
+   * ⛔ **And a transport put past the brace's end plays straight on** (TASK-372):
+   * it wraps only what it reaches from inside the brace or before it.
    */
   private wrap(raw: number): number {
     const loop = this.loopTicks;
-    if (loop <= 0 || raw < this.loopStart) return Math.max(0, raw);
+    if (loop <= 0 || !this.wraps || raw < this.loopStart) return Math.max(0, raw);
     return this.loopStart + ((((raw - this.loopStart) % loop) + loop) % loop);
   }
 
-  /** [`tick`] in milliseconds from the loop's start, at this tempo. */
-  ms(now: number): number {
-    return this.tick(now) * msPerTick(this.bpm);
-  }
+  // ⛔ **No `ms()`** (TASK-372). Handscore's timed the song as `tick × msPerTick(tempo)` at the
+  // tempo AT THE PLAYHEAD, and its notes at the song's own: one number, so they agreed. Under
+  // Wavelyne's tempo map they part at the first change, and every note after it lands off its
+  // tick. The stage times a tick on the song's own clock (`src/stage/time.ts`).
 }
 
 /**

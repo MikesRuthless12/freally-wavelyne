@@ -168,7 +168,14 @@ impl AutoRelease {
     }
 }
 
-/// A four-stage envelope, in seconds, for every voice in every instrument.
+/// ⛔ **A sampler's four envelope controls, in seconds** — what `Flint`,
+/// `Armory` and `Hammer` send with a strike.
+///
+/// ⚠ **Settings only, since TASK-380.** The runtime that played them here — an
+/// exponential `Adsr` aimed past its target — is gone: the sampler pool runs
+/// them as DAHDSR on the one envelope runtime, [`crate::contour`] (TASK-378),
+/// because that one keeps its times (the old one's 10 ms attack reached full at
+/// 17.9 ms, and a 100 ms one never did).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AdsrSettings {
     /// Time to full.
@@ -189,155 +196,6 @@ impl Default for AdsrSettings {
             sustain: 0.8,
             release_s: 0.150,
         }
-    }
-}
-
-/// Which segment an [`Adsr`] is in.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Stage {
-    /// Not sounding.
-    #[default]
-    Idle,
-    /// Rising.
-    Attack,
-    /// Falling to sustain.
-    Decay,
-    /// Held.
-    Sustain,
-    /// Falling to silence.
-    Release,
-}
-
-/// ⛔ **An ADSR that cannot click**, because release always starts from wherever
-/// the envelope actually was.
-///
-/// ⚠ **Exponential segments with an overshoot target, not linear ramps.** A
-/// linear attack sounds like a click at short settings and a linear release
-/// leaves an audible corner. The overshoot is what makes an exponential
-/// approach *arrive* rather than asymptote — a segment aiming at 1.0 would
-/// never reach it and the envelope would never advance.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct Adsr {
-    /// Where it is.
-    stage: Stage,
-    /// The current level.
-    level: f64,
-    /// The settings, in per-sample coefficients.
-    attack_coefficient: f64,
-    /// Decay coefficient.
-    decay_coefficient: f64,
-    /// Release coefficient.
-    release_coefficient: f64,
-    /// The sustain level.
-    sustain: f64,
-}
-
-/// How far past its target an exponential segment aims.
-///
-/// ⚠ 0.2 is about a 1.6 % overshoot budget, which reaches the target in roughly
-/// the stated time and is inaudible. A smaller value makes the stated time a
-/// lie; a larger one makes the segment audibly abrupt at its end.
-const OVERSHOOT: f64 = 0.2;
-
-impl Adsr {
-    /// An envelope with these settings at this rate.
-    #[must_use]
-    pub fn new(settings: AdsrSettings, sample_rate: f64) -> Self {
-        let mut adsr = Self::default();
-        adsr.set(settings, sample_rate);
-        adsr
-    }
-
-    /// Change the settings. ⚠ Takes effect on the next sample of the segment
-    /// currently running, so a knob move during a long release is heard.
-    pub fn set(&mut self, settings: AdsrSettings, sample_rate: f64) {
-        self.attack_coefficient = coefficient(settings.attack_s, sample_rate);
-        self.decay_coefficient = coefficient(settings.decay_s, sample_rate);
-        self.release_coefficient = coefficient(settings.release_s, sample_rate);
-        self.sustain = settings.sustain.clamp(0.0, 1.0);
-    }
-
-    /// Start.
-    pub fn note_on(&mut self) {
-        self.stage = Stage::Attack;
-    }
-
-    /// Let go.
-    pub fn note_off(&mut self) {
-        if self.stage != Stage::Idle {
-            self.stage = Stage::Release;
-        }
-    }
-
-    /// Cut it dead. ⚠ For a voice being stolen, where the caller applies its own
-    /// short fade — not for a note ending.
-    pub fn kill(&mut self) {
-        self.stage = Stage::Idle;
-        self.level = 0.0;
-    }
-
-    /// Whether it is still making sound.
-    #[must_use]
-    pub fn is_active(&self) -> bool {
-        self.stage != Stage::Idle
-    }
-
-    /// Which segment.
-    #[must_use]
-    pub const fn stage(&self) -> Stage {
-        self.stage
-    }
-
-    /// The level right now.
-    #[must_use]
-    pub const fn level(&self) -> f64 {
-        self.level
-    }
-
-    /// One sample.
-    pub fn process(&mut self) -> f64 {
-        match self.stage {
-            Stage::Idle => self.level = 0.0,
-            Stage::Attack => {
-                let target = 1.0 + OVERSHOOT;
-                self.level = self.attack_coefficient.mul_add(self.level - target, target);
-                if self.level >= 1.0 {
-                    self.level = 1.0;
-                    self.stage = Stage::Decay;
-                }
-            }
-            Stage::Decay => {
-                let target = self.sustain - OVERSHOOT;
-                self.level = self.decay_coefficient.mul_add(self.level - target, target);
-                if self.level <= self.sustain {
-                    self.level = self.sustain;
-                    self.stage = Stage::Sustain;
-                }
-            }
-            Stage::Sustain => self.level = self.sustain,
-            Stage::Release => {
-                let target = -OVERSHOOT;
-                self.level = self
-                    .release_coefficient
-                    .mul_add(self.level - target, target);
-                if self.level <= 0.0 {
-                    self.level = 0.0;
-                    self.stage = Stage::Idle;
-                }
-            }
-        }
-        self.level
-    }
-}
-
-/// The per-sample coefficient for a segment of `seconds`.
-///
-/// ⚠ Zero seconds is an instant segment, not a division by zero.
-fn coefficient(seconds: f64, sample_rate: f64) -> f64 {
-    if seconds <= 0.0 {
-        0.0
-    } else {
-        (-1.0 / (seconds * sample_rate)).exp()
     }
 }
 
@@ -419,69 +277,6 @@ mod tests {
             (at_turn - first_release).abs() < 0.001,
             "jumped from {at_turn} to {first_release}"
         );
-    }
-
-    #[test]
-    fn an_adsr_runs_every_segment_and_ends_idle() {
-        let mut adsr = Adsr::new(
-            AdsrSettings {
-                attack_s: 0.005,
-                decay_s: 0.020,
-                sustain: 0.5,
-                release_s: 0.030,
-            },
-            RATE,
-        );
-        adsr.note_on();
-        let mut seen_decay = false;
-        let mut seen_sustain = false;
-        for _ in 0..(0.100 * RATE) as usize {
-            adsr.process();
-            seen_decay |= adsr.stage() == Stage::Decay;
-            seen_sustain |= adsr.stage() == Stage::Sustain;
-        }
-        assert!(seen_decay && seen_sustain);
-        assert!((adsr.level() - 0.5).abs() < 1e-6);
-        adsr.note_off();
-        for _ in 0..(0.200 * RATE) as usize {
-            adsr.process();
-        }
-        assert_eq!(adsr.stage(), Stage::Idle);
-        assert_eq!(adsr.level(), 0.0);
-        assert!(!adsr.is_active());
-    }
-
-    #[test]
-    fn an_adsr_released_mid_attack_starts_from_where_it_was() {
-        let mut adsr = Adsr::new(AdsrSettings::default(), RATE);
-        adsr.note_on();
-        for _ in 0..24 {
-            adsr.process();
-        }
-        let at_release = adsr.level();
-        adsr.note_off();
-        let first = adsr.process();
-        assert!(
-            first < at_release && first > at_release * 0.9,
-            "{at_release} -> {first}"
-        );
-    }
-
-    #[test]
-    fn a_zero_length_segment_does_not_divide_by_zero() {
-        let mut adsr = Adsr::new(
-            AdsrSettings {
-                attack_s: 0.0,
-                decay_s: 0.0,
-                sustain: 1.0,
-                release_s: 0.0,
-            },
-            RATE,
-        );
-        adsr.note_on();
-        for _ in 0..16 {
-            assert!(adsr.process().is_finite());
-        }
     }
 
     #[test]

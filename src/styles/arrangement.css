@@ -15,8 +15,36 @@
 .wavelyne-arrangement {
   display: flex;
   flex: 1;
-  min-height: 0;
+  /* ⛔⛔ **HELD TO ITS REGION** — M3's closeout probe (2026-10-31), on the
+   * owner's 1707 × 1019 window. ▶ `.wavelyne-region-body` was a BLOCK
+   * container, so the `flex: 1` and `min-height: 0` here meant nothing: the grid
+   * grew to every track (12 tracks, 1 234 px in a 443 px region), every header
+   * rendered, and the region scrolled the toolbar and the ruler away under the
+   * wheel. ⚠ The region's body is a column now (below), which this `flex: 1`
+   * fills, and the tracks' cells are contained (`contain: size`), so the
+   * tracks cannot grow it. ⚠ Never a `height`: run 10's `height: 100%` was its
+   * minimum too, so Session Rewind hung below the region and the tracks' floor
+   * could not show. `layout.holds.test.ts` holds it. */
+  /* ⛔ **`auto`, never 0**: the toolbar and the grid's floor (the ruler and the
+   * horizontal bar) are the arrangement's own minimum — a zero minimum let the
+   * region's column squeeze them out over Session Rewind. */
+  min-height: auto;
   min-width: 0;
+  flex-direction: column;
+}
+
+/* ⛔⛔ **THE ARRANGEMENT OVER SESSION REWIND, IN ONE COLUMN** — M3's closeout
+ * probe, run 10 (2026-10-31). ▶ Session Rewind shares the arrangement's region
+ * (`regionContent.tsx`): with the arrangement the region's whole height, it hung
+ * 53 px below it, and the region still scrolled the toolbar and the ruler away.
+ * ⚠ So the region's body lays the two out as a column: the arrangement takes
+ * what Session Rewind leaves. */
+.wavelyne-region-body:has(> .wavelyne-arrangement) {
+  display: flex;
+  /* ⛔ **It never scrolls** (owner, 2026-10-31): a native scroll here slid the
+   * toolbar away under the region's heading. ⚠ `clip`, not `hidden`, which is
+   * still a scroll container that a focused control can scroll. */
+  overflow: clip;
   flex-direction: column;
 }
 
@@ -24,6 +52,12 @@
 .wavelyne-arr-toolbar {
   display: flex;
   flex: none;
+  /* ⛔ **It wraps** — M3's closeout probe (2026-10-31). ▶ At the owner's
+   * window the readout ran past the region's edge ("… of 120" cut off) and the
+   * region grew a native scrollbar SIDEWAYS, which slides the whole
+   * arrangement — headers and all — under the producer. A second line costs
+   * the timeline a row's height; the grid below takes what is left. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-1) var(--space-2);
@@ -208,16 +242,47 @@
 .wavelyne-arr-grid {
   display: grid;
   flex: 1;
-  min-height: 0;
+  /* ⛔⛔ **THE TOOLBAR AND THE RULER STAY WHOLE; THE TRACKS GIVE WAY** — owner,
+   * 2026-10-31, from his window with the stage open. ▶ A one-track floor here
+   * made a ~130 px region scroll natively to it, and the toolbar's first row
+   * was cut off under the region's heading. ⚠ So the floor is the ruler and the
+   * horizontal bar alone: the tracks' row goes down to nothing, and their own
+   * bar (`TrackScrollbar`) reaches every track. */
+  min-height: calc(var(--ruler-height) + var(--scrollbar-size));
   min-width: 0;
   /* ⚠ The header column is fixed and the timeline takes everything left over —
    * § F-35 applied to the arrangement: the space a resize adds goes to the
    * thing a producer wants more of. */
-  grid-template-columns: var(--track-header-width) minmax(0, 1fr);
+  /* ⛔ A third column for the tracks' own scrollbar (`TrackScrollbar`, M3's
+   * closeout): `auto`, so it is the bar's width while the tracks overflow and
+   * nothing at all while they fit. */
+  grid-template-columns: var(--track-header-width) minmax(0, 1fr) auto;
   /* ⛔ A third row for the horizontal scrollbar — owner's requirement. It
    * sits under the timeline and shares its column, so the thumb's travel is
    * measured against exactly the width the clips are drawn in. */
   grid-template-rows: var(--ruler-height) minmax(0, 1fr) var(--scrollbar-size);
+}
+
+/* ⚠ **Every cell names its column**, because a third one now exists: placed by
+ * order alone, the headers would land beside the ruler. A corner and the
+ * headers are the first column; the ruler, the lyric lane, the timeline and
+ * its bar the second. The tracks' bar is the third, in the timeline's row —
+ * counted from the END of the rows, so the lyric lane's row cannot move it. */
+.wavelyne-arr-grid > .wavelyne-arr-corner,
+.wavelyne-arr-grid > .wavelyne-arr-headers {
+  grid-column: 1;
+}
+
+.wavelyne-arr-grid > .wavelyne-arr-ruler,
+.wavelyne-arr-grid > .wavelyne-lyric-lane,
+.wavelyne-arr-grid > .wavelyne-arr-surface,
+.wavelyne-arr-grid > .wavelyne-arr-scrollbar:not(.wavelyne-arr-vscrollbar) {
+  grid-column: 2;
+}
+
+.wavelyne-arr-grid > .wavelyne-arr-vscrollbar {
+  grid-column: 3;
+  grid-row: -3 / -2;
 }
 
 /* ⛔ **The Lyric Lane opens a fourth row under the ruler** — TASK-118, § F-14.
@@ -229,6 +294,7 @@
  * `layout.ts`'s own header names. ⚠ The row exists only while the lane does,
  * so a session that never presses the toggle is laid out exactly as before. */
 .wavelyne-arr-grid[data-lyrics='true'] {
+  min-height: calc(var(--ruler-height) + var(--lyric-lane-height) + var(--scrollbar-size));
   grid-template-rows:
     var(--ruler-height) var(--lyric-lane-height)
     minmax(0, 1fr) var(--scrollbar-size);
@@ -391,6 +457,19 @@
   background: var(--color-primary);
 }
 
+/* ⛔ **The tracks' bar** (`TrackScrollbar`) — the horizontal bar turned on its
+ * side: its edge against the timeline, the thumb inset the same 2 px, moved by
+ * a `translateY` from the top. */
+.wavelyne-arr-vscrollbar {
+  width: var(--scrollbar-size);
+  border-block-start: 0;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.wavelyne-arr-vscrollbar .wavelyne-arr-thumb {
+  inset: 0 2px auto;
+}
+
 .wavelyne-arr-corner {
   border-inline-end: 1px solid var(--color-border);
   border-block-end: 1px solid var(--color-border);
@@ -407,9 +486,25 @@
 .wavelyne-arr-headers {
   position: relative;
   min-height: 0;
-  overflow: hidden;
+  /* ⛔ **`clip`, not `hidden`** — M3's closeout. A hidden box is still a
+   * scroll container: a header control focused from the keyboard scrolled the
+   * column natively, out of step with the canvas beside it. Clipped, the only
+   * thing that moves a header is the arrangement's one position (`scrollY`),
+   * which the focus now brings the track into (`Arrangement`'s `onFocus`). */
+  overflow: clip;
   border-inline-end: 1px solid var(--color-border);
   background: var(--chassis-flat);
+}
+
+/* ⛔⛔ **THE TRACKS' CELLS ARE THEIR OWN SIZE** — M3's closeout probe, run 10.
+ * ▶ The header column holds every track (12 tracks, 1 152 px) and the canvas
+ * its own drawn height: as the arrangement's content, either made it as tall
+ * as its tracks the moment nothing fixed its height. ⚠ Both scroll what they
+ * hold by the arrangement's one position, so neither has a size of its own to
+ * give the grid: the row is what the arrangement leaves it, down to its floor. */
+.wavelyne-arr-grid > .wavelyne-arr-headers,
+.wavelyne-arr-grid > .wavelyne-arr-surface {
+  contain: size;
 }
 
 .wavelyne-arr-headers-inner {
@@ -419,6 +514,11 @@
 
 .wavelyne-arr-canvas {
   position: relative;
+  /* ⛔⛔ **HELD TO ITS ROW** — M3's closeout probe, run 10. ▶ `prepareCanvas`
+   * (`draw.ts`) sizes the canvas from this holder, and the holder had no height
+   * but the canvas's own: it kept the height it was first drawn at (425 px in a
+   * 22 px row), hung out over the scrollbar, and made the region scroll. */
+  height: 100%;
   min-height: 0;
   min-width: 0;
   overflow: hidden;
@@ -816,9 +916,26 @@
    a short editor — and the editor is the region a producer shrinks first. */
 .wavelyne-roll-body {
   display: flex;
-  flex: 1;
+  /* ⛔⛔ **…AND THE ROLL KEEPS ITS ROOM, AS THE DRUM GRID DOES** — M3's
+   * closeout (2026-10-31). ▶ \`flex: 1; min-height: 0\` let the rigid lanes in
+   * here — automation (197 px), takes (98 px) — take everything at the default
+   * 260 px editor: the notes squeezed to nothing, and the lanes, overflowing
+   * this box, painted over the keyboard under it. ⚠ It never shrinks now: its
+   * own size is an octave of notes (below) and its lanes, and the editor region
+   * scrolls to whatever does not fit — the lanes go under the notes, never over
+   * them. It grows into any room left. */
+  flex: 1 0 auto;
   flex-direction: column;
-  min-height: 0;
+}
+
+/* ⚠ **A zero basis and an octave's floor** — twelve rows at the roll's
+ * \`ROW_HEIGHT\` (14 px, \`pianoroll/layout.ts\`; \`layout.holds.test.ts\` holds
+ * the two together). The zero basis keeps the canvas's drawn size from ever
+ * becoming its own floor. ⚠ The roll's alone: the waveform editor's canvas
+ * shares the class and has no lanes beside it. */
+.wavelyne-roll-body > .wavelyne-roll-canvas {
+  flex: 1 1 0px;
+  min-height: calc(12 * 14px);
 }
 
 .wavelyne-roll-canvas {
@@ -897,19 +1014,40 @@
   cursor: crosshair;
 }
 
-/* ⛔ The drum grid — TASK-057, FR-021. */
+/* ⛔ The drum grid — TASK-057, FR-021.
+ *
+ * ⛔⛔ **THE GRID KEEPS ITS ROOM; THE LANES UNDER IT GIVE WAY** — M3's closeout
+ * probe (2026-10-31). ▶ In the default 260 px editor the grid opened 0 px tall:
+ * the automation lane (197 px) and the take lanes (98 px) keep `flex: 0 0
+ * auto`, the grid's `min-height: 0` gave everything up to them, and its toolbar
+ * and rows then painted over the lanes — no pad row showed at all.
+ *
+ * - **It never shrinks** (`1 0 auto`), and what it counts as its own size is
+ *   its toolbar, its velocity lane and the body's floor of whole rows below —
+ *   never every row of a 33-pad kit, which scroll inside the body. It grows
+ *   into whatever room the lanes leave.
+ * - ⚠ **So the lanes give way the way the piano roll's do**: they keep their
+ *   height and go under the grid, and the editor region scrolls to them (it is
+ *   `overflow: auto`) — never over it.
+ * - ⚠ **`clip`, not `hidden`**: a hidden box is still a scroll container, and
+ *   a focused cell could scroll it with no scrollbar to bring the toolbar
+ *   back. `clip` also leaves its automatic minimum alone. */
 .wavelyne-drums {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   flex-direction: column;
-  min-height: 0;
+  overflow: clip;
 }
 
+/* ⚠ **A zero basis and a floor of three rows** (`LANE_HEIGHT`, 26 px — the
+ * grid's own `layout.ts`; `layout.holds.test.ts` holds the two together). The
+ * zero basis is what keeps every row out of the grid's own size above; the
+ * floor is what keeps the first rows in it. */
 .wavelyne-drums-body {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0px;
   flex-direction: column;
-  min-height: 0;
+  min-height: calc(3 * 26px);
   overflow: auto;
 }
 
@@ -933,7 +1071,8 @@
   flex: 0 0 auto;
   gap: var(--space-1);
   align-items: center;
-  width: 148px;
+  /* ⚠ TASK-380A: wide enough for the name, M, S and the choke. */
+  width: 184px;
   padding-left: var(--space-1);
   font-size: var(--text-micro);
   color: var(--color-text-2);
@@ -941,9 +1080,29 @@
 
 .wavelyne-drums-name {
   flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
   overflow: hidden;
+  font: inherit;
+  color: var(--color-text-2);
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* ⛔ TASK-380A: the row's name chooses the velocity lane's row — a toggle in
+ * the fleet's look: gray, white under the pointer, Freally green when it is the
+ * lane's, with its own `:hover` so it stays green there. */
+.wavelyne-drums-name:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-drums-name[aria-pressed='true'],
+.wavelyne-drums-name[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
 }
 
 /* ⛔ A voice's mute is the track's M key, drawn (`HardToggle`, owner
@@ -968,7 +1127,11 @@
 /* ⛔ `direction: ltr` — review of 2026-09-25. A right-to-left locale mirrors
    the row (the voice column moves right), and that is correct; but the steps
    are TIME, which runs left to right in every locale, and the automation lane
-   under the grid measures them as such. Mirrored, step 1 drew at the right. */
+   under the grid measures them as such. Mirrored, step 1 drew at the right.
+   ⛔ `touch-action: none` — R5C-8, M3's closeout round five (2026-10-31): a
+   touch on the steps (the grid's, the rack's, either velocity lane) paints, as
+   the mouse does; left to the browser it was taken for a scroll, and the
+   gesture cancelled under the finger. */
 .wavelyne-drums-steps {
   display: flex;
   flex: 1 1 auto;
@@ -976,9 +1139,11 @@
   min-width: 0;
   overflow-x: auto;
   direction: ltr;
+  touch-action: none;
 }
 
 .wavelyne-drums-cell {
+  position: relative;
   flex: 1 0 18px;
   height: 20px;
   padding: 0;
@@ -1013,6 +1178,153 @@
 .wavelyne-drums-cell[data-on='true']:hover:not(:disabled) {
   background: var(--color-primary);
   border-color: var(--color-primary-ink);
+}
+
+/* ⛔ TASK-380A: **a hit's velocity is its height** — the green ink rising from
+ * the cell's foot over the lime, Handscore's sequencer's bar. */
+.wavelyne-drums-hit {
+  position: absolute;
+  inset: auto 1px 1px;
+  min-height: 3px;
+  pointer-events: none;
+  background: var(--color-primary-ink);
+  border-radius: 1px;
+}
+
+/* ⛔ A hit played off its step: a notch on the side it was played toward. */
+.wavelyne-drums-hit[data-off]::after {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 6px;
+  content: '';
+  background: var(--color-text);
+}
+
+.wavelyne-drums-hit[data-off='early']::after {
+  left: -1px;
+}
+
+.wavelyne-drums-hit[data-off='late']::after {
+  right: -1px;
+}
+
+/* ⛔ A hit the right-drag's box will take away: an outline, until the button
+ * comes up — and back to a hit if the drag comes back. */
+.wavelyne-drums-cell[data-state='erasing'] .wavelyne-drums-hit {
+  background: none;
+  border: 1px dashed var(--color-error);
+}
+
+/* ⛔ The selected row's velocity lane, under the grid. */
+.wavelyne-drums-lane {
+  height: 48px;
+  border-top: 1px solid var(--color-border);
+}
+
+.wavelyne-drums-lane-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-drums-lane .wavelyne-drums-steps {
+  align-self: stretch;
+  padding: 2px 0;
+}
+
+.wavelyne-drums-vel {
+  position: relative;
+  flex: 1 0 18px;
+  cursor: ns-resize;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-drums-vel-bar {
+  position: absolute;
+  inset: auto 3px 0;
+  pointer-events: none;
+  background: var(--color-primary-ink);
+  border-radius: 1px;
+}
+
+/* ⛔ The Drum Map — TASK-380B: which piece each imported row plays. */
+.wavelyne-drum-map {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 40%;
+  padding: var(--space-1);
+  overflow: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wavelyne-drum-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.wavelyne-drum-map-rows {
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  border-collapse: collapse;
+}
+
+.wavelyne-drum-map-rows th,
+.wavelyne-drum-map-rows td {
+  padding: 2px var(--space-1);
+  text-align: start;
+}
+
+.wavelyne-drum-map-rows tr[data-changed='true'] .wavelyne-drum-map-note {
+  color: var(--color-text);
+}
+
+.wavelyne-drum-map-number {
+  display: inline-block;
+  min-width: 3ch;
+  margin-inline-end: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-drum-map-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-drum-map-select {
+  height: 20px;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-drum-map-changed {
+  margin-inline-start: var(--space-1);
+  color: var(--color-text);
+}
+
+.wavelyne-drum-map-reset {
+  min-width: var(--hit-target-min);
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-drum-map-reset:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-drum-map-reset:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 /* ⛔ The automation lane — TASK-058, FR-021. */

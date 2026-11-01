@@ -13,7 +13,17 @@
  * `src/bindings/score.ts`, which ts-rs writes.
  */
 
-import type { Arrangement, Grade, HandPlan, MatchReport, SectionKind } from '../../bindings/score';
+import type {
+  Arrangement,
+  FrettedSpec,
+  Grade,
+  HandPlan,
+  InstrumentId,
+  MatchReport,
+  PartKind,
+  SectionKind,
+  View,
+} from '../../bindings/score';
 
 /**
  * The build's own facts (`app_info`).
@@ -77,6 +87,118 @@ export interface NothingLoaded {
   arrangement: null;
   handPlan: null;
   match: null;
+}
+
+/**
+ * ⛔ **What stands for the followed track** (`stage_get`'s `stand`, TASK-372) — the bridge's one
+ * decision (`score/stage.rs`' `stand_of`), spelt as `src/stage/input.ts`' `StageInstrument`
+ * spells it: a piano or a guitar or a bass for a melodic track — the one its instrument is, or the
+ * one the stage's header chose (TASK-373, TASK-374, TASK-375) — and for a drum track the 16-pad
+ * controller (the drum machine's) or the kit (any other), or the one the header chose (TASK-376).
+ * ⚠ `piano` is the stage's own name for a piano (`pianos/ids.ts`' `PIANOS`), checked where it is
+ * read (`stage/follow.ts`' `instrumentFor`).
+ */
+export type StageStand =
+  | { kind: 'piano'; piano: string }
+  | {
+      kind: 'guitar';
+      /**
+       * ⛔ The card `Stage.setGuitar` stands (Handscore's `instruments_list` card, the three
+       * fields the stage reads): `asset` the instrument (`muted`, `distortion`), `model` its neck
+       * (`electric`, `rock`, `pluckBass5`) and `fretted` the neck it is played on.
+       */
+      card: { asset: string; model: string; fretted: FrettedSpec };
+      /** What it plays the track as: a guitar's Chords, Melody or Counter, a bass's Bass. */
+      plays: PartKind;
+      /** Its strings: a guitar's 6, a bass's 4 — or 5, the bass guitars' choice. */
+      strings: number;
+    }
+  /**
+   * ⛔ The pad controller (TASK-376): `notes` the layout the fingers were planned on, the note each
+   * of the sixteen pads plays from the bottom-left — what each pad is coloured by and plays.
+   */
+  | { kind: 'pads'; notes: number[] }
+  /** The studio kit, mirrored for a left-handed drummer as its plan was made (TASK-376). */
+  | { kind: 'kit'; leftHanded: boolean };
+
+/** ⛔ The song the stage plays for one MIDI track (`stage_get`, TASK-372). */
+export interface StageSongAnswer {
+  /** The track alone: one part (a melodic track), or the drums and no part (a kit). */
+  arrangement: Arrangement;
+  /** The hands' plan for it: the keyboard's, the fretted planner's (`frets`, `strokes`), or the
+   * kit's (`handPlan.kit`). */
+  handPlan: HandPlan;
+  stand: StageStand;
+}
+
+/**
+ * ⛔⛔ **`stage_get { trackId, known?, instrument?, plays?, strings?, leftHanded?, padLayout?,
+ * padFingers? }`'s answer** (TASK-372, `score/stage.rs`' `follow`). The header's choices:
+ * `instrument`, one of the stage's thirteen by its asset id (TASK-373 to TASK-375), or `pads` or
+ * `kit` for a drum track (TASK-376); `plays`, a guitar's Chords, Melody or Counter (TASK-374);
+ * `strings`, a bass guitar's 4 or 5 (TASK-375); `leftHanded`, a left-handed drummer at the kit
+ * (TASK-376); `padLayout` and `padFingers`, the pad controller as Settings ▸ MIDI keeps it
+ * (TASK-380C).
+ *
+ * - `revision` names the song: the same revision, the same song. `null`: the track is not a MIDI
+ *   track (audio, a group, gone) — nothing to follow.
+ * - `song` is `null` too when `revision` is the `known` one the page sent: it holds that song
+ *   already, so nothing was planned or sent again.
+ * - ⛔ `tooMany` (R1-5, the M3 review): the track has more notes than the stage plays — `notes` of
+ *   them, past the `most` it plays (Handscore's bounds: 4,096 a part, 200,000 a kit's hits) — so
+ *   nothing was planned, under the session's lock, and `song` is `null`. Named by `revision` like
+ *   any song: asked again unchanged, it is answered by name.
+ */
+export interface StageAnswer {
+  revision: string | null;
+  song: StageSongAnswer | null;
+  tooMany?: StageTooMany;
+}
+
+/** ⛔ How far past the stage's bound a followed track is (`StageAnswer.tooMany`, R1-5). */
+export interface StageTooMany {
+  /** The notes the track plays (a kit's hits). */
+  notes: number;
+  /** The most the stage plays of a track like it. */
+  most: number;
+}
+
+/**
+ * ⛔ **An instrument's card, as Handscore's `instruments_list` sent it** —
+ * Phase M3, TASK-371: the stage reads a card's `asset`, `model` and `fretted`
+ * to stand a guitar (`src/stage/Stage.ts`' `setGuitar`). ▶ Carried as-is from
+ * Freally Handscore's `src/lib/bridge-types.ts` at `7949472`.
+ *
+ * ⚠ **Nothing sends it whole.** Wavelyne's bridge answers no `instruments_list`:
+ * the stage's guitars and basses (TASK-374, TASK-375) come as `stage_get`'s
+ * `stand.card` — the three fields the stage reads — and the stage's tests
+ * build whole cards from Handscore's mock records.
+ */
+export interface InstrumentInfo {
+  id: InstrumentId;
+  /** Its thumbnail and card ("grand", "nylon", "muted"): `core::instruments::asset`. */
+  asset: string;
+  /** Its stage model (`public/models/<model>.glb`): the muted guitar is the electric's, a bass
+   * guitar on five strings the 5-string's (`pluckBass5`). */
+  model: string;
+  /** MIDI Master's own name: "Grand Piano", "Nylon Guitar". */
+  name: string;
+  /** "pianos" | "guitars" | "basses" (later families append). */
+  family: string;
+  libraryInstrument: string;
+  /** Its camera shots, in the order V steps through them (`InstrumentSpec::shots`). */
+  shots: View[];
+  /** Its lowest and highest pitch. */
+  range: [number, number];
+  /** A guitar's neck; `null` for a keyboard. */
+  fretted: FrettedSpec | null;
+  /** The parts it can be asked to play (PRD FR-063): a piano every part, a guitar one of these,
+   * a bass the Bass. */
+  plays: PartKind[];
+  /** The strings it can be chosen with (owner instruction 124): `[4, 5]` for a bass guitar,
+   * none for anything else. */
+  strings: number[];
+  current: boolean;
 }
 
 /**

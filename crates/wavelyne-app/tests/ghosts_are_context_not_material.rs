@@ -101,6 +101,8 @@ fn rack_of(project: &mut Project, rows: [(TrackId, ClipId); 2], at: i64) {
         pattern.rows.push(PatternRow {
             track,
             clip: Some(clip),
+            part: None,
+            note: None,
         });
     }
     commit(project, ops::add_pattern(pattern), at);
@@ -381,6 +383,8 @@ fn a_huge_row_does_not_spend_the_whole_budget_and_hide_the_others() {
         pattern.rows.push(PatternRow {
             track,
             clip: Some(clip),
+            part: None,
+            note: None,
         });
     }
     commit(&mut project, ops::add_pattern(pattern), 30);

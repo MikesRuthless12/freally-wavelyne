@@ -27,6 +27,7 @@ import {
   DETACHABLE_IDS,
   PANEL_IDS,
   SPLIT_MAX,
+  isDetachable,
   splitMin,
   usePreferences,
   type CentreView,
@@ -37,6 +38,9 @@ import {
 
 export type { DetachableId, PanelId, SplitId };
 export { DETACHABLE_IDS, PANEL_IDS };
+
+/** Every region of the frame: the panels, the arrangement and the prompter. */
+export type RegionId = DetachableId | PanelId;
 
 /** Everything the titlebar needs to draw one region's button. */
 export interface PanelDescriptor {
@@ -110,6 +114,15 @@ export const PANELS: readonly PanelDescriptor[] = [
     labelKey: 'panels.room',
     hintKey: 'panels.roomHint',
     shortcut: 'panel.room',
+  },
+  // ⛔⛔ **THE STAGE** — Phase M3, TASK-372. Last in the row, as it is last in
+  // `PANEL_IDS` (`Mod+6`): the newest region, and the one that opens hidden.
+  {
+    id: 'stage',
+    glyph: 'stage',
+    labelKey: 'panels.stage',
+    hintKey: 'panels.stageHint',
+    shortcut: 'panel.stage',
   },
 ];
 
@@ -187,16 +200,18 @@ const REGION_META = {
   >),
   arrangement: ARRANGEMENT_REGION,
   prompter: PROMPTER_REGION,
-} satisfies Record<DetachableId, RegionMeta>;
+} satisfies Record<RegionId, RegionMeta>;
 
 /**
- * ⛔ **Every region that can be a window**, for the two places that draw one:
- * the detached window's own header, and the region header's detach button.
+ * ⛔ **Every region's name, glyph and hint**, for the places that draw one: the
+ * frame's region headers and splitters, the detached window's own header, and
+ * the region header's detach button.
  *
  * ⚠ `PANELS` plus the arrangement and the prompter — see [`ARRANGEMENT_REGION`]
- * and [`PROMPTER_REGION`] for why the lists are different.
+ * and [`PROMPTER_REGION`] for why the lists are different. ⚠ The stage is a
+ * panel and never a window (`DETACHABLE_IDS`), and has its name all the same.
  */
-export function regionMeta(id: DetachableId): RegionMeta {
+export function regionMeta(id: RegionId): RegionMeta {
   return REGION_META[id];
 }
 
@@ -235,7 +250,7 @@ export function togglePanel(id: PanelId): void {
   // button is unlit here because it is not in this window, and "showing" it set
   // a preference that was already on: the press did nothing at all. The same
   // rule `showPanel` and `setCentreView` follow.
-  if (usePanels.getState().away[id]) {
+  if (isDetachable(id) && usePanels.getState().away[id]) {
     void detachPanel(id);
     return;
   }
@@ -347,7 +362,7 @@ export function showPanel(id: PanelId): void {
   // — TASK-063A, FR-008. Setting the preference would put a second copy of the
   // same panel inside the application window and leave a producer looking at
   // two of them, one of which is not the one their gesture reached.
-  if (usePanels.getState().away[id]) {
+  if (isDetachable(id) && usePanels.getState().away[id]) {
     void detachPanel(id);
     return;
   }
@@ -551,7 +566,8 @@ function isShown(
   insisted: Readonly<Record<PanelId, boolean>>,
   away: Readonly<Record<DetachableId, boolean>>,
 ): boolean {
-  return panels[id] && (!collapsed.includes(id) || insisted[id]) && !away[id];
+  // ⚠ The stage is never away: it cannot be a window (`DETACHABLE_IDS`).
+  return panels[id] && (!collapsed.includes(id) || insisted[id]) && !(isDetachable(id) && away[id]);
 }
 
 /**

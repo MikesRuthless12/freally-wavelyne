@@ -1,0 +1,193 @@
+/* ⛔ The drum machine's face — TASK-380. Tokens only; the toggles are the
+ * fleet's: gray off, white under the pointer, Freally green on with the pointer
+ * over it or not (owner, 2026-10-23). Each on rule carries its own `:hover`
+ * selector so it outranks the white one (`toggles.test.ts`). */
+
+.wavelyne-drums-machine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.wavelyne-drums-machine-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wavelyne-drums-machine-refusal {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-small);
+}
+
+.wavelyne-drums-machine-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(10rem, 14rem);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.wavelyne-drums-pads {
+  display: grid;
+  grid-template-columns: repeat(4, 3.5rem);
+  gap: var(--space-1);
+}
+
+/* A pad: gray, white under the pointer, green when it is the one edited. */
+.wavelyne-drums-pad {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wavelyne-drums-pad:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-drums-pad[aria-pressed='true'],
+.wavelyne-drums-pad[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-drums-pad[data-shaped='true'] .wavelyne-drums-pad-number {
+  text-decoration: underline;
+}
+
+.wavelyne-drums-pad-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-drums-pad-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-drums-pad:focus-visible,
+.wavelyne-drums-toggle:focus-visible,
+.wavelyne-drums-shot-name:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-drums-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.wavelyne-drums-editor-title {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text);
+}
+
+/* ⛔ Its own name (S5-1): `.wavelyne-drums-row` is the drum grid's row
+   (`styles/arrangement.css`), and one class in two sheets styled both. */
+.wavelyne-drums-machine-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-drums-label,
+.wavelyne-drums-note,
+.wavelyne-drums-group {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+/* A switch: gray off, white under the pointer, green on. */
+.wavelyne-drums-toggle {
+  min-height: var(--hit-target-min);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.wavelyne-drums-toggle:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-drums-toggle[aria-pressed='true'],
+.wavelyne-drums-toggle[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-drums-layers,
+.wavelyne-drums-shots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-drums-layer,
+.wavelyne-drums-shot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-drums-layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-small);
+}
+
+.wavelyne-drums-knobs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.wavelyne-drums-oneshots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.wavelyne-drums-shot-name {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--hit-target-min);
+  padding: 0 var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.wavelyne-drums-shot-name:hover:not(:disabled) {
+  color: var(--color-text);
+}

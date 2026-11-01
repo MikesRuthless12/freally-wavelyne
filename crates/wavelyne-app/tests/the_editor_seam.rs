@@ -615,6 +615,7 @@ fn a_lane_written_through_the_editor_comes_back_in_the_view() {
             name: "Hat".to_owned(),
             muted: true,
             choke_group: Some(1),
+            soloed: true,
         },
         4,
     );
@@ -627,6 +628,8 @@ fn a_lane_written_through_the_editor_comes_back_in_the_view() {
     assert_eq!(view.drum_lanes[0].name, "Hat");
     assert!(view.drum_lanes[0].muted);
     assert_eq!(view.drum_lanes[0].choke_group, Some(1));
+    // ⛔ TASK-380A: the lane's solo comes back with it.
+    assert!(view.drum_lanes[0].soloed, "the lane's solo was dropped");
 }
 
 #[test]
@@ -641,6 +644,7 @@ fn removing_a_lane_takes_it_back_out_of_the_view() {
             name: "Hat".to_owned(),
             muted: true,
             choke_group: None,
+            soloed: false,
         },
         4,
     );
@@ -672,6 +676,7 @@ fn a_kit_edit_for_a_track_that_is_not_there_is_refused() {
             name: String::new(),
             muted: true,
             choke_group: None,
+            soloed: false,
         },
         EditorEdit::RemoveDrumLane {
             track: gone.clone(),

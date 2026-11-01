@@ -579,18 +579,25 @@ pub struct RenderedClip {
 /// answers the same question for the browser's play button, from the same
 /// place — a second rule here would be a second answer to *"can this sound?"*.
 ///
-/// ⛔⛔ **AND NOTHING IN THIS BUILD LOADS ONE.** `Device.samples` records the
-/// producer's choice and no code path carries it into
-/// `StockDevice::load_sample` — so a sampler cannot be rendered at all yet,
-/// whether or not a file is assigned to it. ▶ Refusing by name is the honest
-/// answer; rendering it would hand back two seconds of silence with no way to
-/// tell why.
+/// ⛔⛔ **A TYPE THAT NEEDS ONE, NOT A DEVICE WITHOUT ONE.** [`render`]
+/// refuses such a device only when none of its slots holds a decoded file
+/// (F2-13, M3's closeout round two). ▶ This said *"nothing in this build loads
+/// one"* — true until TASK-380D put files on the slots — and every sampler was
+/// refused by type, a Flint playing a file included. ⚠ Refusing by name is
+/// still the honest answer for an empty one; rendering it would hand back two
+/// seconds of silence with no way to tell why.
+///
+/// ⚠ **A device that takes a file but has sounds of its own does not need
+/// one** — the drum machine (`bench`, TASK-380), whose kits are built in. Its
+/// spec says so the way every self-sounding device does: it can demonstrate
+/// itself (`DeviceSpec::audition`).
 #[must_use]
 pub fn needs_sample(type_id: &str) -> bool {
     wavelyne_dsp::registry::ALL.iter().any(|spec| {
         spec.type_id == type_id
             && spec.category == wavelyne_dsp::device::Category::Instrument
             && !spec.samples.is_empty()
+            && spec.audition.is_none()
     })
 }
 
@@ -615,6 +622,15 @@ pub fn needs_sample(type_id: &str) -> bool {
 /// through `groups::silenced_by_group`, which is the one place that question is
 /// answered.
 ///
+/// ⛔⛔ **EVERY DEVICE AS THE LIVE RACK HANDS IT OVER** (F2-13, M3's closeout
+/// round two): its controls, its own data — a drum machine's pads, a
+/// `Crucible`'s drawn envelopes — and its files, warmed here if no plan has
+/// yet (`samples::warmed_slots`). ▶ It was built from its controls alone: a
+/// drum machine converted with the default kit, a drawn envelope at the
+/// device's starting shape, and `clips_to_audio` then deletes the MIDI.
+/// ⛔ **Never under the session's lock**: it reads files and renders whole
+/// clips; the callers render a copy taken with the lock given back.
+///
 /// # Errors
 /// [`RenderRefusal`], one variant per reason.
 pub fn render(
@@ -637,7 +653,15 @@ pub fn render(
     };
 
     let voice = voice_for(track);
-    if needs_sample(voice.type_id()) {
+    // ⚠ **The track's own instrument when it has one**, so its settings, its
+    // data and its files are the ones rendered; `None` for the fallback,
+    // which the track does not hold.
+    let stock = match voice {
+        Voice::Track(_) => instrument_of(track),
+        Voice::Default(_) => None,
+    };
+    let samples = stock.map_or_else(Vec::new, |held| crate::samples::warmed_slots(project, held));
+    if needs_sample(voice.type_id()) && samples.iter().all(Option::is_none) {
         return Err(RenderRefusal::NeedsSample(voice.type_id().to_owned()));
     }
     project
@@ -653,11 +677,23 @@ pub fn render(
         project,
         clip,
         track,
-        voice,
+        Instrument {
+            voice,
+            held: stock,
+            samples: &samples,
+        },
         &notes,
         start_seconds,
         sample_rate,
     )
+}
+
+/// ⛔ **The instrument a render plays through** — its voice, the device the
+/// track holds for it (`None` for the fallback) and that device's files.
+struct Instrument<'a> {
+    voice: Voice,
+    held: Option<&'a wavelyne_project::track::Device>,
+    samples: &'a [Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>],
 }
 
 /// ⛔⛔ **THE NOTES A CONVERSION RENDERS — WHAT THE CLIP PLAYS, WHERE IT PLAYS
@@ -681,17 +717,15 @@ fn sequenced(
 ) -> Vec<wavelyne_dsp::audition::SequencedNote> {
     const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
     // ⛔ **A muted lane of the kit is silent**, exactly as `playback` plays it —
-    // on the TRANSPOSED pitch, because that is the voice that would sound.
+    // on the TRANSPOSED pitch, because that is the voice that would sound. ⛔
+    // TASK-380A: and a soloed one silences the rest (`kit_plays`).
+    // ⛔ R4-9: only while the track is a kit (`clipwindow::kit_lanes`).
     let lanes: &[wavelyne_project::track::DrumLane] = project
         .track(clip.track_id)
-        .map_or(&[], |track| track.drum_lanes.as_slice());
+        .map_or(&[], crate::clipwindow::kit_lanes);
     let mut placed: Vec<crate::clipwindow::PlacedNote<'_>> =
         crate::clipwindow::notes_in_window(project, clip)
-            .filter(|placed| {
-                !lanes
-                    .iter()
-                    .any(|lane| lane.pitch == placed.pitch && lane.muted)
-            })
+            .filter(|placed| wavelyne_project::track::kit_plays(lanes, placed.pitch))
             // ⛔⛔ **B5-2's CHANCE DECIDES WHETHER A NOTE IS RENDERED AT ALL.**
             //
             // ▶ A render that ignored it put every note in the file at full
@@ -731,21 +765,20 @@ fn render_notes(
     project: &Project,
     clip: &wavelyne_project::clip::Clip,
     track: &Track,
-    voice: Voice,
+    instrument: Instrument<'_>,
     notes: &[wavelyne_dsp::audition::SequencedNote],
     start_seconds: f64,
     sample_rate: f64,
 ) -> Result<RenderedClip, RenderRefusal> {
     // ⚠ **The producer's own settings**, not the device's defaults — the same
-    // two steps `GraphBuilder::rack_device` takes, because a render through a
+    // steps `GraphBuilder::rack_device` takes, because a render through a
     // filter at its default cutoff is not a render of what they hear.
-    // ⚠ **The track's own instrument when it has one**, so its settings are the
-    // ones rendered; `None` for the fallback, which the track does not hold.
-    let stock = match voice {
-        Voice::Track(_) => instrument_of(track),
-        Voice::Default(_) => None,
-    };
-    let mut device = built(stock, voice.type_id(), sample_rate)
+    let Instrument {
+        voice,
+        held,
+        samples: files,
+    } = instrument;
+    let mut device = built(held, voice.type_id(), sample_rate, files)
         .ok_or_else(|| RenderRefusal::NotBuilt(voice.type_id().to_owned()))?;
 
     let music_seconds =
@@ -800,7 +833,7 @@ fn render_notes(
             // applied and a producer can see their plugin is not in it.
             continue;
         };
-        let Some(mut effect) = built(Some(held), type_id, sample_rate) else {
+        let Some(mut effect) = built(Some(held), type_id, sample_rate, &[]) else {
             continue;
         };
         wavelyne_dsp::audition::through(effect.as_mut(), &mut samples, sample_rate, placed);
@@ -825,10 +858,16 @@ fn render_notes(
 ///
 /// ⚠ **`None` for the fallback**, which the track does not hold: it is built at
 /// its defaults, which is the only thing it can be.
+///
+/// ⛔⛔ **ITS OWN DATA AND ITS FILES TOO** (F2-13), in the live rack's order
+/// (`graph::rack_keyed`): controls, data, files, then settled. ▶ It was the
+/// controls alone — a drum machine's shaped pads and a `Crucible`'s drawn
+/// envelopes never reached the render, nor a sampler's file.
 fn built(
     held: Option<&wavelyne_project::track::Device>,
     type_id: &str,
     sample_rate: f64,
+    files: &[Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>],
 ) -> Option<Box<dyn wavelyne_dsp::device::StockDevice>> {
     // ⛔ **CRD16 — `build_with`, so the saved controls are where the render
     // STARTS.** Setting them after a plain `build` left every smoothed control
@@ -838,7 +877,22 @@ fn built(
     let params: Vec<(usize, f64)> = held
         .map(|held| held.params.iter().copied().enumerate().collect())
         .unwrap_or_default();
-    wavelyne_dsp::registry::build_with(type_id, &params, sample_rate, 512)
+    let mut device = wavelyne_dsp::registry::build_with(type_id, &params, sample_rate, 512)?;
+    // ⚠ A block the device cannot read is refused by it, which keeps its
+    // starting shapes — as the rack does.
+    if let Some(state) = held
+        .map(|held| held.state.as_slice())
+        .filter(|state| !state.is_empty())
+    {
+        let _ = device.load_state(state);
+    }
+    for (slot, file) in files.iter().enumerate() {
+        if file.is_some() {
+            device.load_sample(slot, file.clone());
+        }
+    }
+    device.settle();
+    Some(device)
 }
 
 /// ⛔ **How much release is rendered past the clip's end.**
@@ -879,6 +933,19 @@ mod tests {
         let mut track = Track::new(TrackKind::Midi, "Keys");
         track.chain.devices.push(instrument("crucible"));
         assert_eq!(voice_for(&track), Voice::Track("crucible".to_owned()));
+    }
+
+    #[test]
+    fn the_drum_machine_needs_no_file_and_a_sampler_does() {
+        // ⛔ TASK-380: the drum machine (`bench`) takes a file on a pad, and its
+        // kits are its own — a clip on it renders, as a modelled drum's does.
+        assert!(
+            !needs_sample("bench"),
+            "the drum machine was refused for want of a file"
+        );
+        for sampler in ["flint", "armory", "hammer", "filings"] {
+            assert!(needs_sample(sampler), "{sampler} would render silence");
+        }
     }
 
     #[test]
@@ -1054,6 +1121,11 @@ mod tests {
 
     /// A one-note project on a track built by `build`, and the clip on it.
     fn one_note(build: impl FnOnce(&mut Track)) -> (Project, ClipId, TrackId) {
+        one_note_on(60, build)
+    }
+
+    /// [`one_note`] at `pitch`.
+    fn one_note_on(pitch: u8, build: impl FnOnce(&mut Track)) -> (Project, ClipId, TrackId) {
         let mut project = Project::new(AuthorId::new(), "Convert", 0);
         let mut track = Track::new(TrackKind::Midi, "Keys");
         track.chain.devices.push(instrument("crucible"));
@@ -1071,7 +1143,7 @@ mod tests {
                 id,
                 start_tick: 0,
                 length_ticks: 480,
-                pitch: 60,
+                pitch,
                 velocity: 100,
                 release_velocity: 64,
                 channel: 0,
@@ -1238,6 +1310,215 @@ mod tests {
         assert_eq!(
             render(&project, clip, track_id, 48_000.0),
             Err(RenderRefusal::NeedsSample("flint".to_owned()))
+        );
+    }
+
+    /// A mono float `.wav` of a 440 Hz tone at half scale, a quarter second.
+    fn tone(name: &str) -> std::path::PathBuf {
+        const FRAMES: u32 = 12_000;
+        let path = std::env::temp_dir().join(format!(
+            "wavelyne-convert-{name}-{}.wav",
+            std::process::id()
+        ));
+        let data = FRAMES * 4;
+        let mut bytes = Vec::with_capacity(44 + data as usize);
+        bytes.extend_from_slice(b"RIFF");
+        bytes.extend_from_slice(&(36 + data).to_le_bytes());
+        bytes.extend_from_slice(b"WAVEfmt ");
+        bytes.extend_from_slice(&16_u32.to_le_bytes());
+        bytes.extend_from_slice(&3_u16.to_le_bytes());
+        bytes.extend_from_slice(&1_u16.to_le_bytes());
+        bytes.extend_from_slice(&48_000_u32.to_le_bytes());
+        bytes.extend_from_slice(&(48_000_u32 * 4).to_le_bytes());
+        bytes.extend_from_slice(&4_u16.to_le_bytes());
+        bytes.extend_from_slice(&32_u16.to_le_bytes());
+        bytes.extend_from_slice(b"data");
+        bytes.extend_from_slice(&data.to_le_bytes());
+        for frame in 0..FRAMES {
+            #[allow(clippy::cast_possible_truncation)]
+            let sample =
+                (0.5 * (std::f64::consts::TAU * 440.0 * f64::from(frame) / 48_000.0).sin()) as f32;
+            bytes.extend_from_slice(&sample.to_le_bytes());
+        }
+        if let Err(error) = std::fs::write(&path, bytes) {
+            panic!("the fixture did not write: {error}");
+        }
+        path
+    }
+
+    /// The project's only instrument's id.
+    fn instrument_id(project: &Project, track: TrackId) -> DeviceId {
+        project
+            .track(track)
+            .and_then(instrument_of)
+            .map(|device| device.id)
+            .expect("an instrument")
+    }
+
+    /// `file` put on slot 0 of the track's instrument, through the app's own
+    /// door — the decoded audio NOT kept in the cache, as a project opened
+    /// from disk finds it.
+    fn with_file(project: &mut Project, track: TrackId, file: &std::path::Path) {
+        let device = instrument_id(project, track);
+        let prepared = crate::samples::prepare(file).unwrap_or_else(|error| panic!("{error}"));
+        let gesture = crate::samples::assign_gesture(project, track, device, 0, vec![prepared])
+            .unwrap_or_else(|error| panic!("{error}"));
+        if project.commit(gesture, 1).is_err() {
+            panic!("the file did not land");
+        }
+    }
+
+    /// How far two renders are apart, at their loudest.
+    fn apart(one: &[f32], other: &[f32]) -> f32 {
+        one.iter()
+            .zip(other)
+            .map(|(a, b)| (a - b).abs())
+            .fold(0.0, f32::max)
+    }
+
+    /// ⛔⛔ **F2-13 — A SAMPLER WITH A FILE ON IT CONVERTS.** ▶ The conversion
+    /// built the instrument from its controls alone and never handed it its
+    /// files, and `needs_sample` refused every sampler by type — *"nothing in
+    /// this build loads one"*, true until TASK-380D put files on the slots. A
+    /// Flint playing a file was refused as if it had none.
+    #[test]
+    fn a_sampler_with_a_file_converts_through_it() {
+        let file = tone("flint");
+        let (mut project, clip, track_id) = one_note(|track| {
+            track.chain.devices.clear();
+            track.chain.devices.push(instrument("flint"));
+        });
+        with_file(&mut project, track_id, &file);
+        let made = render(&project, clip, track_id, 48_000.0);
+        let _ = std::fs::remove_file(&file);
+        let made = made.unwrap_or_else(|refusal| {
+            panic!("⛔ a Flint with a file was refused: {}", refusal.message())
+        });
+        let loudest = made
+            .samples
+            .iter()
+            .copied()
+            .map(f32::abs)
+            .fold(0.0, f32::max);
+        assert!(
+            loudest > 0.01,
+            "⛔ the Flint's file is silent in the render: {loudest}"
+        );
+    }
+
+    /// ⛔⛔ **F2-13 — A DRUM MACHINE CONVERTS WITH ITS OWN PADS.** ▶ Built
+    /// from its controls alone, it converted every clip with the default kit:
+    /// a pad the producer had shaped, or pointed at a file, came back as the
+    /// kit's own sound — and `clips_to_audio` then deletes the MIDI.
+    #[test]
+    fn a_drum_machine_converts_with_its_pads_and_their_files() {
+        let machine = |track: &mut Track| {
+            track.chain.devices.clear();
+            track.chain.devices.push(instrument("bench"));
+        };
+        let kit = {
+            let (project, clip, track_id) = one_note_on(36, machine);
+            render(&project, clip, track_id, 48_000.0).expect("the kit renders")
+        };
+
+        // ⚠ Pad 0 shaped to play the floor kit's snare, not the kick.
+        let (mut project, clip, track_id) = one_note_on(36, machine);
+        let device = instrument_id(&project, track_id);
+        let mut pads = project
+            .track(track_id)
+            .and_then(instrument_of)
+            .and_then(crate::drumpads::pads_of)
+            .expect("a drum machine");
+        pads.pads.push(wavelyne_dsp::devices::drums::PadJson {
+            pad: 0,
+            layers: vec![wavelyne_dsp::devices::drums::LayerJson {
+                sample: wavelyne_dsp::devices::drums::SampleJson::Own {
+                    kit: "floor".to_owned(),
+                    sound: "snare".to_owned(),
+                },
+                gain_db: 0.0,
+                pan: 0.0,
+                tune: 0.0,
+                start_ms: 0.0,
+                vel_lo: 1,
+                vel_hi: 127,
+                edits: wavelyne_dsp::devices::drums::EditsJson::default(),
+            }],
+            round_robin: false,
+            amp: wavelyne_dsp::devices::drums::AmpJson::default(),
+            tune: 0.0,
+            pitch_amount: 0.0,
+            pitch_decay_ms: 100.0,
+            filter: wavelyne_dsp::devices::drums::FilterJson::default(),
+            pan: 0.0,
+        });
+        let track = project.track(track_id).cloned().expect("the track");
+        let gesture = crate::drumpads::set_pads(&track, device, &pads).expect("the pads");
+        project
+            .commit(gesture, 1)
+            .expect("commits")
+            .expect("applies");
+        let shaped = render(&project, clip, track_id, 48_000.0).expect("it renders");
+        assert!(
+            apart(&shaped.samples, &kit.samples) > 0.01,
+            "⛔ a pad shaped to play the snare converted as the kit's kick"
+        );
+
+        // ⚠ And a file on pad 0.
+        let file = tone("pad");
+        with_file(&mut project, track_id, &file);
+        let filed = render(&project, clip, track_id, 48_000.0);
+        let _ = std::fs::remove_file(&file);
+        let filed = filed.expect("it renders");
+        assert!(
+            apart(&filed.samples, &shaped.samples) > 0.01
+                && apart(&filed.samples, &kit.samples) > 0.01,
+            "⛔ a pad pointed at a file converted without it"
+        );
+    }
+
+    /// ⛔⛔ **F2-13 — A CRUCIBLE CONVERTS WITH THE ENVELOPE DRAWN ON IT.** ▶
+    /// Its drawn shapes live in its own data, which the conversion never
+    /// handed it: the amp envelope drawn at a quarter converted at the
+    /// device's starting shape.
+    #[test]
+    fn a_drawn_envelope_is_in_the_render() {
+        let spec = crate::panel::spec_of("crucible").expect("in the roster");
+        let at = |id: &str| spec.index_of(id).expect("a control");
+        let quarter = crate::panel::ShapeView::of(&wavelyne_dsp::contour::Shape::dahdsr(
+            0.0, 1.0, 0.0, 1.0, 0.25, 50.0,
+        ));
+        let mut synth = instrument("crucible");
+        synth.params = spec.defaults();
+        synth.params[at("env_amp_on")] = 1.0;
+        let mut holder = Track::new(TrackKind::Midi, "Keys");
+        let synth_id = synth.id;
+        holder.chain.devices.push(synth.clone());
+        let (_, edits) =
+            crate::panel::draw_envelope(&holder, synth_id, 0, 0, Some(&quarter)).expect("drawn");
+        for edit in edits {
+            match (edit.target, edit.after) {
+                (
+                    wavelyne_project::op::Target::DeviceState { .. },
+                    wavelyne_project::op::Value::State(bytes),
+                ) => synth.state = bytes,
+                (
+                    wavelyne_project::op::Target::DeviceParam { index, .. },
+                    wavelyne_project::op::Value::Real(value),
+                ) => synth.params[index as usize] = value,
+                _ => {}
+            }
+        }
+        assert!(!synth.state.is_empty(), "the drawing left no block");
+        let mut undrawn = synth.clone();
+        undrawn.state.clear();
+
+        let drawn = rendered(|track| track.chain.devices = vec![synth.clone()]);
+        let starting = rendered(|track| track.chain.devices = vec![undrawn.clone()]);
+        assert!(
+            apart(&drawn.samples, &starting.samples) > 0.01,
+            "⛔ the drawn amp envelope is not in the render — it converted at the \
+             device's starting shape"
         );
     }
 
@@ -1489,6 +1770,11 @@ mod tests {
     #[test]
     fn a_muted_drum_lane_is_not_converted() {
         let (mut project, clip, track_id) = pattern(&[(0, 480, 36), (0, 480, 42)], 960);
+        // ⚠ A kit: its lanes speak only while it is one (R4-9).
+        project
+            .commit(ops::set_drum_kit(track_id, true), 1)
+            .expect("commits")
+            .expect("applies");
         project
             .commit(
                 ops::set_drum_lane(
@@ -1498,6 +1784,7 @@ mod tests {
                         name: "Hat".to_owned(),
                         muted: true,
                         choke_group: None,
+                        soloed: false,
                     },
                 ),
                 1,
@@ -1508,6 +1795,54 @@ mod tests {
             sequence_of(&project, clip),
             vec![(0, 12_000, 36)],
             "⛔ the muted hat was rendered into the converted audio"
+        );
+    }
+
+    /// ⛔ **TASK-380A — A SOLOED DRUM LANE IS RENDERED ALONE**, as it plays:
+    /// the export asks `kit_plays`, the one question playback asks.
+    #[test]
+    fn a_soloed_drum_lane_converts_alone() {
+        let (mut project, clip, track_id) = pattern(&[(0, 480, 36), (0, 480, 38)], 960);
+        // ⚠ A kit: its lanes speak only while it is one (R4-9).
+        project
+            .commit(ops::set_drum_kit(track_id, true), 1)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::set_drum_lane(track_id, snare_solo()), 1)
+            .expect("commits")
+            .expect("applies");
+        assert_eq!(
+            sequence_of(&project, clip),
+            vec![(0, 12_000, 38)],
+            "⛔ the kick was rendered through the snare's solo"
+        );
+    }
+
+    /// The snare's lane, soloed.
+    fn snare_solo() -> wavelyne_project::track::DrumLane {
+        wavelyne_project::track::DrumLane {
+            pitch: 38,
+            name: String::new(),
+            muted: false,
+            choke_group: None,
+            soloed: true,
+        }
+    }
+
+    /// ⛔ **R4-9 — A KIT'S LANES ARE RENDERED ONLY WHILE THE TRACK IS A KIT**,
+    /// as they play: a solo left in a drum view that is off silences nothing.
+    #[test]
+    fn a_lane_solo_converts_only_while_the_track_is_a_kit() {
+        let (mut project, clip, track_id) = pattern(&[(0, 480, 36), (0, 480, 38)], 960);
+        project
+            .commit(ops::set_drum_lane(track_id, snare_solo()), 1)
+            .expect("commits")
+            .expect("applies");
+        assert_eq!(
+            sequence_of(&project, clip),
+            vec![(0, 12_000, 36), (0, 12_000, 38)],
+            "⛔ a solo in a drum view that is off was rendered"
         );
     }
 

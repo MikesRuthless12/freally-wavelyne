@@ -23,6 +23,8 @@ use freally_library::presets::{
 };
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use wavelyne_dsp as _;
 use serde as _;
 use serde_json as _;

@@ -24,10 +24,12 @@
 import { useTranslation } from 'react-i18next';
 
 import type { CurvePoint } from '../../bindings/CurvePoint';
+import type { EnvelopeTrace } from '../../bindings/EnvelopeTrace';
 import type { Face } from '../../bindings/Face';
 import type { TransferPoint } from '../../bindings/TransferPoint';
 
 import { DeviceCurve } from './DeviceCurve';
+import { EnvelopeFace } from './EnvelopeFace';
 import type { Band } from './bands';
 
 interface DeviceFaceProps {
@@ -55,6 +57,11 @@ interface DeviceFaceProps {
   readonly bands?: readonly Band[] | undefined;
   /** ⛔ Moves one control, in its own units — the same door the knobs use. */
   readonly onParam?: ((index: number, value: number) => void) | undefined;
+  /**
+   * ⛔ **Its envelopes, each as a voice runs it** — TASK-378. ⚠ Absent for
+   * every device whose face is not `envelope`.
+   */
+  readonly envelopes?: readonly EnvelopeTrace[] | undefined;
 }
 
 /**
@@ -205,6 +212,7 @@ export function DeviceFace({
   transfer,
   bands,
   onParam,
+  envelopes,
 }: DeviceFaceProps) {
   const { t } = useTranslation();
 
@@ -221,6 +229,10 @@ export function DeviceFace({
       return correlation === null ? null : (
         <StereoField value={correlation} label={t('devices.faces.stereoField')} />
       );
+    case 'envelope':
+      // ⛔ TASK-378: run by the runtime that plays them, from the saved
+      // controls. ⚠ Nothing when none is on — see `EnvelopeFace`.
+      return envelopes === undefined ? null : <EnvelopeFace traces={envelopes} />;
     case 'transferCurve':
       // ⛔ **The measurement exists now** — `wavelyne_dsp::analysis::transfer`
       // sends a sine through the real device. ⚠ Still nothing when it is empty,

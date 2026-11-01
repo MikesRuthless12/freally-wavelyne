@@ -53,8 +53,8 @@ const SCHEDULES_THAT_KEEP_NO_TIME = {
 };
 
 /**
- * ⛔ **The loop-wraps that are not a clock**, and why: by file, the class whose
- * body may hold them.
+ * ⛔ **The loop-wraps that are not a clock**, and why: by file, the class or
+ * function whose body may hold them.
  */
 const WRAPS_THAT_KEEP_NO_TIME = {
   'src/score/state/transport.ts': {
@@ -62,6 +62,21 @@ const WRAPS_THAT_KEEP_NO_TIME = {
     why:
       "Handscore's visual clock draws Wavelyne's transport BETWEEN its reports, leaning toward " +
       'each one and wrapping where the transport wraps; it schedules nothing and plays nothing',
+  },
+  // ▶ Phase M3, TASK-371: Handscore's stage, carried into `src/stage/`.
+  'src/stage/drums/motion.ts': {
+    within: 'export function inLoop',
+    why:
+      "a pure function of the moment it is handed: the kit's motion reads where a moment of the " +
+      'song falls in its loop, to look back across the loop for the strokes before it; the moment ' +
+      "itself is the visual clock's, read from Wavelyne's transport",
+  },
+  'src/stage/spike.ts': {
+    within: 'export function fingerPress',
+    why:
+      "the GPU spike's demonstration — two placeholder hands repeating a five-finger pattern on " +
+      "the page's own frame time (Ctrl+Alt+Shift+P) to measure the renderer; it plays no music " +
+      'and keeps no song time',
   },
 };
 

@@ -114,6 +114,21 @@ impl NoteCapture {
     ///
     /// ⚠ **The answer is not decoration** — see [`Self::dropped`].
     pub fn push(&self, note: CapturedNote) -> bool {
+        // ⛔ **The track's wheels are not a take's** (TASK-381): `live::pack`
+        // carries them for the live queue, and a clip has no lane to put a
+        // bend in, so they are refused here by name rather than recorded as
+        // notes nothing can read back.
+        if matches!(
+            note.message,
+            Message::PitchBend { .. }
+                | Message::ChannelPressure { .. }
+                | Message::Control {
+                    controller: crate::live::MOD_WHEEL,
+                    ..
+                }
+        ) {
+            return false;
+        }
         let word = pack(note.message);
         if word == 0 {
             // ⚠ Not a note. Refused rather than stored as a tag the drain would
@@ -624,7 +639,10 @@ mod tests {
         let capture = NoteCapture::new();
         assert!(!capture.push(CapturedNote {
             at_subtick: 0,
-            message: Message::PitchBend { semitones: 0.0 },
+            message: Message::PitchBend {
+                semitones: 0.0,
+                range: 2,
+            },
         }));
         assert!(capture.drain().is_empty());
     }

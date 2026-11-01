@@ -38,6 +38,7 @@ use std::path::Path;
 // ⚠ An integration test binary links the whole crate's dependency list — see
 // the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_audio as _;
@@ -153,7 +154,9 @@ fn the_door_hands_back_the_latency_with_the_node() {
             graph
                 .lines()
                 .skip(at)
-                .take(10)
+                // ⚠ 12, since TASK-378 gave the door the device's own data
+                // (`state`) — the return type is the eleventh line now.
+                .take(12)
                 .collect::<Vec<_>>()
                 .join("\n")
         });

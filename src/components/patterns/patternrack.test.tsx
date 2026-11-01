@@ -21,6 +21,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PatternRackView } from '../../bindings/PatternRackView';
 
+/** ⚠ A pattern's length, grid and swing (TASK-387B) — one bar of sixteenths. */
+const SHAPE = {
+  bars: 1,
+  grid: 16,
+  lengthTicks: 3840,
+  stepTicks: 240,
+  steps: 16,
+  swing: 0,
+} as const;
+
 const { asks, reply } = vi.hoisted(() => ({
   asks: [] as { name: string; args: Record<string, unknown> | undefined }[],
   reply: { view: null as PatternRackView | null, error: undefined as string | undefined },
@@ -91,6 +101,11 @@ function aRack(): PatternRackView {
             // be placed on the timeline.
             source: 'source-drums',
             lengthTicks: 3840,
+            // ⚠ A row from before parts: it plays its clip (TASK-387B keeps
+            // that working), and the dropdown offers the clip's notes.
+            part: null,
+            parts: [{ id: 'source-drums', name: 'Drum part' }],
+            steps: null,
           },
           {
             track: 'track-vox',
@@ -105,10 +120,16 @@ function aRack(): PatternRackView {
             drumKit: false,
             // ⚠ Audio has no notes to sketch — the strip draws a block.
             sketch: [],
-            choices: [{ id: 'clip-vox', name: 'Take 3' }],
+            choices: [
+              { id: 'clip-vox', name: 'Take 3' },
+              { id: 'clip-vox-2', name: 'Take 4' },
+            ],
             // ⚠ Audio: a clip, and so a length, but no pattern to point at.
             source: null,
             lengthTicks: 3840,
+            part: null,
+            parts: [],
+            steps: null,
           },
           {
             track: 'track-bass',
@@ -125,8 +146,17 @@ function aRack(): PatternRackView {
             // ⚠ Empty: nothing to place, and nothing to measure.
             source: null,
             lengthTicks: null,
+            part: null,
+            parts: [],
+            steps: null,
           },
         ],
+        bars: 1,
+        grid: 16,
+        lengthTicks: 3840,
+        stepTicks: 240,
+        steps: 16,
+        swing: 0,
       },
     ],
     tracks: [
@@ -139,6 +169,7 @@ function aRack(): PatternRackView {
     ],
     maxRows: 512,
     maxPatterns: 512,
+    ppq: 960,
   };
 }
 
@@ -292,8 +323,8 @@ describe('⛔ the pattern rack', () => {
       // Two patterns, numbered 1 and 3 — the shape left behind by deleting
       // the second of three.
       patterns: [
-        { id: 'pattern-1', name: 'Pattern 1', rows: [] },
-        { id: 'pattern-3', name: 'Pattern 3', rows: [] },
+        { id: 'pattern-1', name: 'Pattern 1', rows: [], ...SHAPE },
+        { id: 'pattern-3', name: 'Pattern 3', rows: [], ...SHAPE },
       ],
     };
     await open();
@@ -317,8 +348,8 @@ describe('⛔ the pattern rack', () => {
     reply.view = {
       ...aRack(),
       patterns: [
-        { id: 'pattern-1', name: 'Pattern 1', rows: [] },
-        { id: 'pattern-5', name: 'Pattern 5', rows: [] },
+        { id: 'pattern-1', name: 'Pattern 1', rows: [], ...SHAPE },
+        { id: 'pattern-5', name: 'Pattern 5', rows: [], ...SHAPE },
       ],
     };
     await open();
@@ -348,7 +379,7 @@ describe('⛔ the pattern rack', () => {
     reply.view = {
       ...renamed,
       patterns: [
-        { id: 'pattern-0', name: 'Intro', rows: [] },
+        { id: 'pattern-0', name: 'Intro', rows: [], ...SHAPE },
         { ...verse, name: 'Hook' },
       ],
     };
@@ -535,9 +566,13 @@ describe('⛔ the pattern rack', () => {
     // the feature meant to demonstrate the opposite: a producer added a row and
     // it said *"Nothing yet"* for ever. ⚠ This is the gate whose absence let
     // that ship.
+    //
+    // ⚠ TASK-387B: **an AUDIO row's** control now — a MIDI row chooses a PART
+    // (the case after the next), because a MIDI row owns its notes from the
+    // start. An audio row's material is still a clip on its track.
     await open();
-    fireEvent.change(screen.getByTestId('pattern-row-clip-track-bass'), {
-      target: { value: 'clip-3' },
+    fireEvent.change(screen.getByTestId('pattern-row-clip-track-vox'), {
+      target: { value: 'clip-vox-2' },
     });
     await waitFor(() => {
       expect(edited()).toBeDefined();
@@ -545,16 +580,17 @@ describe('⛔ the pattern rack', () => {
     expect(edited()).toEqual({
       kind: 'setRowClip',
       pattern: 'pattern-1',
-      track: 'track-bass',
-      clip: 'clip-3',
+      track: 'track-vox',
+      clip: 'clip-vox-2',
     });
   });
 
   it('⚠ and EMPTIED again — the way back matters', async () => {
     // ▶ A producer who put the wrong part on a row needs to take it off, and a
     // control that can only fill is half a control.
+    // ⚠ TASK-387B: an audio row's, as above.
     await open();
-    fireEvent.change(screen.getByTestId('pattern-row-clip-track-drums'), {
+    fireEvent.change(screen.getByTestId('pattern-row-clip-track-vox'), {
       target: { value: '' },
     });
     await waitFor(() => {
@@ -563,15 +599,39 @@ describe('⛔ the pattern rack', () => {
     expect(edited()?.clip).toBeNull();
   });
 
+  it('⛔⛔ a MIDI row chooses its PART — links one, or takes a fresh one', async () => {
+    // ⛔ TASK-387B: the dropdown stays, *to use another part instead* — a part
+    // played on this track, or this track's row in another pattern (one part,
+    // two patterns, one edit changes both) — or a fresh empty one.
+    await open();
+    const options = [
+      ...screen.getByTestId('pattern-row-clip-track-drums').querySelectorAll('option'),
+    ].map((option) => option.getAttribute('value'));
+    expect(options).toEqual(['source-drums', '__fresh__']);
+    fireEvent.change(screen.getByTestId('pattern-row-clip-track-drums'), {
+      target: { value: '__fresh__' },
+    });
+    await waitFor(() => {
+      expect(edited()).toBeDefined();
+    });
+    expect(edited()).toEqual({
+      kind: 'setRowPart',
+      pattern: 'pattern-1',
+      track: 'track-drums',
+      part: null,
+    });
+  });
+
   it('⚠ a row is offered its OWN track’s material, and nothing else', async () => {
     // ⛔ A row is a track: the pattern chooses which of that instrument's parts
     // it plays. Offering another track's clips would let a producer point the
     // drums row at the bass part by accident.
+    // ⚠ TASK-387B: an audio row's clips; a MIDI row's parts are the case above.
     await open();
     const options = [
-      ...screen.getByTestId('pattern-row-clip-track-bass').querySelectorAll('option'),
+      ...screen.getByTestId('pattern-row-clip-track-vox').querySelectorAll('option'),
     ].map((option) => option.getAttribute('value'));
-    expect(options).toEqual(['', 'clip-3']);
+    expect(options).toEqual(['', 'clip-vox', 'clip-vox-2']);
   });
 
   it('⚠ the first row cannot be moved up', async () => {
@@ -637,7 +697,7 @@ describe('⛔ the pattern rack', () => {
       const view = aRack();
       const first = view.patterns[0];
       if (first === undefined) throw new Error('the fixture lost its pattern');
-      reply.view = { ...view, patterns: [{ ...first, rows: [] }] };
+      reply.view = { ...view, patterns: [{ ...first, rows: [], ...SHAPE }] };
       await open();
       expect(screen.getByTestId('pattern-rows-empty')).toBeInTheDocument();
       expect(screen.queryByTestId('pattern-rows')).toBeNull();

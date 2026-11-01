@@ -37,6 +37,29 @@ use wavelyne_audio::rack::ForeignDevice;
 use wavelyne_host::device::{Event, EventList, ProcessBlock, TransportInfo};
 use wavelyne_host::sandbox::{Sandbox, SandboxState, SandboxVoice, VoiceCell};
 use wavelyne_project::id::{DeviceId, TrackId};
+use wavelyne_project::track::DeviceKind;
+
+/// ⛔⛔ **A PLUGIN'S STATE, AND THE PLUGIN IT WAS TAKEN FROM** — F3-3, the M3
+/// review's third round (2026-10-31).
+///
+/// ▶ Every route a captured state took — the Save's capture, a release's
+/// [`Parked`] state, [`Remembered`], an export's live state — was keyed by the
+/// device id alone. ⚠ A peer can send my plugin one back as plugin TWO under
+/// the same id: the sandbox still running plugin one was captured into plugin
+/// two's state, or handed to plugin two at its load, and plugin two parsed
+/// plugin one's blob. ⛔ So a state travels with the kind it was captured
+/// from, and lands only where `DeviceKind::reads_the_state_of` says that kind
+/// is read. The bytes never left the machine; the promise was "the same
+/// plugin".
+pub type Captured = (DeviceKind, Vec<u8>);
+
+/// ⛔ **A state captured from `captured.0`, for a plugin of `kind`** — only when
+/// that plugin reads it (F3-3); `None` otherwise, and the state is dropped.
+#[must_use]
+pub fn state_for(kind: &DeviceKind, captured: Captured) -> Option<Vec<u8>> {
+    let (from, state) = captured;
+    kind.reads_the_state_of(&from).then_some(state)
+}
 
 /// ⛔ **Every loaded plugin's audio half, by device.**
 ///
@@ -89,6 +112,14 @@ pub struct HostedSandbox {
     /// works with the plugin — a control set from its card, or its own window
     /// opened — because from then on what it holds is their choice.
     unrestored: std::sync::atomic::AtomicBool,
+    /// ⛔⛔ **THE PLUGIN THE SANDBOX IN IT WAS LOADED AS** — F3-3. ▶ The entry is
+    /// keyed by the device id, and a peer can turn that device into another
+    /// plugin under the same id: without this a capture could not say whose
+    /// state it was. ⚠ Set in the same hold of [`Self::lock`] that puts a fresh
+    /// sandbox in (`load_device`), and read under it by [`capture_one`]; its own
+    /// small lock, never held across anything slow, so a reconcile can read it
+    /// while a spawn holds the entry. `None` until a sandbox has been spawned.
+    kind: Mutex<Option<DeviceKind>>,
 }
 
 impl HostedSandbox {
@@ -96,6 +127,25 @@ impl HostedSandbox {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    fn kind(&self) -> MutexGuard<'_, Option<DeviceKind>> {
+        self.kind
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// ⛔ F3-3: the sandbox put in this entry runs `kind` — called with
+    /// [`Self::lock`] held, as the sandbox goes in.
+    pub fn load_as(&self, kind: DeviceKind) {
+        *self.kind() = Some(kind);
+    }
+
+    /// ⛔ F3-3: what the sandbox in this entry was loaded as — `None` before one
+    /// was.
+    #[must_use]
+    pub fn loaded_as(&self) -> Option<DeviceKind> {
+        self.kind().clone()
     }
 
     /// ⛔ The plugin refused the state it was handed — see
@@ -198,21 +248,61 @@ pub fn retire(entries: Vec<Arc<HostedSandbox>>) {
 /// addresses it.
 pub type HostedDevice = (TrackId, DeviceId);
 
+/// ⛔ One hosted device as a reconcile wants it: its track, its id, and the
+/// plugin it is NOW — F3-3.
+pub type Wanted = (TrackId, DeviceId, DeviceKind);
+
+/// Every hosted device of a project, with the track it is on. ⚠ Tracks only:
+/// `load_device` addresses a device through its track.
+fn hosted_of(
+    project: &wavelyne_project::Project,
+) -> impl Iterator<Item = (TrackId, &wavelyne_project::track::Device)> {
+    project.tracks().into_iter().flat_map(|track| {
+        track
+            .chain
+            .devices
+            .iter()
+            .filter(|device| wavelyne_host::identity::hosted_identity(&device.kind).is_some())
+            .map(move |device| (track.id, device))
+    })
+}
+
 /// ⛔ **Every hosted plugin a project holds**, as the track it is on and its
 /// id. ⚠ Tracks only: `load_device` addresses a device through its track.
 #[must_use]
 pub fn hosted_devices(project: &wavelyne_project::Project) -> Vec<HostedDevice> {
-    project
-        .tracks()
-        .into_iter()
-        .flat_map(|track| {
-            track
-                .chain
-                .devices
+    hosted_of(project)
+        .map(|(track, device)| (track, device.id))
+        .collect()
+}
+
+/// ⛔ **[`hosted_devices`], with the plugin each one is now** — what a
+/// reconcile compares against what each sandbox was loaded as (F3-3).
+#[must_use]
+pub fn wanted_devices(project: &wavelyne_project::Project) -> Vec<Wanted> {
+    hosted_of(project)
+        .map(|(track, device)| (track, device.id, device.kind.clone()))
+        .collect()
+}
+
+/// ⛔ **Every device with a sandbox entry, and what it was loaded as** — F3-3.
+/// ⚠ The map is held for a moment and each entry's kind read on its own small
+/// lock, never the entry's: a spawn holds that for seconds. An entry that has
+/// not finished its first spawn answers `None`.
+#[must_use]
+pub fn loaded_kinds(map: &SandboxMap) -> HashMap<DeviceId, Option<DeviceKind>> {
+    let entries: Vec<(DeviceId, Arc<HostedSandbox>)> = map
+        .lock()
+        .map(|hosted| {
+            hosted
                 .iter()
-                .filter(|device| wavelyne_host::identity::hosted_identity(&device.kind).is_some())
-                .map(move |device| (track.id, device.id))
+                .map(|(device, entry)| (*device, Arc::clone(entry)))
+                .collect()
         })
+        .unwrap_or_default();
+    entries
+        .into_iter()
+        .map(|(device, entry)| (device, entry.loaded_as()))
         .collect()
 }
 
@@ -220,10 +310,15 @@ pub fn hosted_devices(project: &wavelyne_project::Project) -> Vec<HostedDevice> 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Reconcile {
     /// Sandboxes whose device is no longer in the project — or every one, when
-    /// the project was replaced.
+    /// the project was replaced — or is another plugin now (`swapped`).
     pub release: Vec<DeviceId>,
-    /// Hosted devices in the project that have no sandbox.
-    pub load: Vec<(TrackId, DeviceId)>,
+    /// Hosted devices in the project that have no sandbox, or one running
+    /// another plugin.
+    pub load: Vec<Wanted>,
+    /// ⛔ F3-3: loaded devices that are ANOTHER plugin now — released and loaded
+    /// again, with nothing of the plugin they were handed across (what it held
+    /// is parked under it — R5B-3).
+    pub swapped: Vec<DeviceId>,
 }
 
 /// ⛔⛔ **DECIDE WHAT TO LOAD AND WHAT TO LET GO** — CRT2.
@@ -239,30 +334,61 @@ pub struct Reconcile {
 /// THAT file, not whatever the plugin was left holding by the session before.
 /// An edit (undo, redo, a preset, a peer) keeps every sandbox whose device is
 /// still there, with its live state.
+///
+/// ⛔⛔ **"STILL THERE" MEANS THE SAME PLUGIN** — F3-3, the M3 review's third
+/// round (2026-10-31). ▶ A sandbox was kept for as long as its device id was in
+/// the project, so a peer who sent my plugin one back as plugin TWO under the
+/// same id left plugin one running for it: heard where plugin two should be,
+/// opened as its window, and captured into plugin two's state at the next
+/// Save. ⚠ A loaded device that is another plugin now (`reads_the_state_of`
+/// says no) is released and loaded again, as a removal and an add would be.
+/// An entry whose first spawn has not finished says nothing yet, and is left.
 #[must_use]
 pub fn reconcile(
-    wanted: &[(TrackId, DeviceId)],
-    loaded: &HashSet<DeviceId>,
+    wanted: &[Wanted],
+    loaded: &HashMap<DeviceId, Option<DeviceKind>>,
     replaced: bool,
 ) -> Reconcile {
-    let present: HashSet<DeviceId> = wanted.iter().map(|(_, device)| *device).collect();
+    let present: HashSet<DeviceId> = wanted.iter().map(|(_, device, _)| *device).collect();
+    let mut swapped: Vec<DeviceId> = if replaced {
+        Vec::new()
+    } else {
+        wanted
+            .iter()
+            .filter(|(_, device, kind)| {
+                loaded
+                    .get(device)
+                    .and_then(Option::as_ref)
+                    .is_some_and(|was| !kind.reads_the_state_of(was))
+            })
+            .map(|(_, device, _)| *device)
+            .collect()
+    };
+    swapped.sort_unstable();
     let mut release: Vec<DeviceId> = loaded
-        .iter()
-        .filter(|device| replaced || !present.contains(device))
+        .keys()
+        .filter(|device| replaced || !present.contains(device) || swapped.contains(device))
         .copied()
         .collect();
     release.sort_unstable();
     let load = wanted
         .iter()
-        .filter(|(_, device)| replaced || !loaded.contains(device))
-        .copied()
+        .filter(|(_, device, _)| {
+            replaced || !loaded.contains_key(device) || swapped.contains(device)
+        })
+        .cloned()
         .collect();
-    Reconcile { release, load }
+    Reconcile {
+        release,
+        load,
+        swapped,
+    }
 }
 
 /// ⛔ **How many taken-away states are kept at once.** A bound, not a feature:
 /// each can be megabytes, and a session that undoes forty plugins away and
 /// never brings them back must not hold forty samplers' states for ever.
+/// ⚠ R5B-3: a device keeps one per plugin it has been, all inside this bound.
 pub const MAX_PARKED: usize = 32;
 
 /// ⛔⛔ **THE LIVE STATE OF A PLUGIN AN EDIT TOOK AWAY** — H1, review item 12.
@@ -276,9 +402,15 @@ pub const MAX_PARKED: usize = 32;
 /// the load that brings the same device back hands it the parked state rather
 /// than the project's. ⚠ A REPLACED project (New, Open, a recovery, a room's
 /// snapshot) clears it: that project's states are the ones in THAT file.
+///
+/// ⛔⛔ **AND ONLY TO THE PLUGIN IT CAME FROM** — F3-3. ▶ Keyed by the device
+/// id alone, a state parked from plugin one was handed to plugin TWO when a
+/// peer brought the id back as that. ⚠ Parked with the kind it was captured
+/// from ([`Captured`]); a load of another plugin takes nothing, and leaves it
+/// for its own (R5B-3).
 #[derive(Default)]
 pub struct Parked {
-    held: Mutex<std::collections::VecDeque<(DeviceId, Vec<u8>)>>,
+    held: Mutex<std::collections::VecDeque<(DeviceId, Captured)>>,
 }
 
 impl Parked {
@@ -288,28 +420,35 @@ impl Parked {
         Self::default()
     }
 
-    fn held(&self) -> MutexGuard<'_, std::collections::VecDeque<(DeviceId, Vec<u8>)>> {
+    fn held(&self) -> MutexGuard<'_, std::collections::VecDeque<(DeviceId, Captured)>> {
         self.held
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// ⛔ Keep `state` for `device`, replacing anything parked for it. ⚠ The
-    /// oldest goes first once [`MAX_PARKED`] are held.
-    pub fn park(&self, device: DeviceId, state: Vec<u8>) {
+    /// ⛔ Keep what `device` held, replacing anything parked for it AS THE SAME
+    /// PLUGIN. ⚠ R5B-3: what it held as another plugin stays parked — a device
+    /// a peer swapped away and back gets each plugin's own state. ⚠ The oldest
+    /// goes first once [`MAX_PARKED`] are held, whatever device or plugin.
+    pub fn park(&self, device: DeviceId, captured: Captured) {
         let mut held = self.held();
-        held.retain(|(id, _)| *id != device);
+        held.retain(|(id, (from, _))| *id != device || !captured.0.reads_the_state_of(from));
         if held.len() >= MAX_PARKED {
             let _ = held.pop_front();
         }
-        held.push_back((device, state));
+        held.push_back((device, captured));
     }
 
-    /// ⛔ **The state parked for `device`, taken** — a load hands it over once.
-    pub fn take(&self, device: DeviceId) -> Option<Vec<u8>> {
+    /// ⛔ **The state parked for `device` that a load of `kind` reads** — a
+    /// load hands it over once. ⛔ F3-3: one captured from a plugin `kind` does
+    /// not read is never handed over; ⚠ R5B-3: and it is left parked, for its
+    /// own plugin, rather than dropped.
+    pub fn take(&self, device: DeviceId, kind: &DeviceKind) -> Option<Captured> {
         let mut held = self.held();
-        let at = held.iter().position(|(id, _)| *id == device)?;
-        held.remove(at).map(|(_, state)| state)
+        let at = held
+            .iter()
+            .position(|(id, (from, _))| *id == device && kind.reads_the_state_of(from))?;
+        held.remove(at).map(|(_, captured)| captured)
     }
 
     /// Forget everything — a replaced project brings its own states.
@@ -327,8 +466,9 @@ pub const MAX_REMEMBERED_GONE: usize = 32;
 /// session that deletes forty samplers does not hold them all.
 pub const MAX_REMEMBERED_GONE_BYTES: usize = 2 * wavelyne_project::track::MAX_STATE_BYTES;
 
-/// A state to put back: the track, the device, and the bytes.
-pub type Restored = (TrackId, DeviceId, Vec<u8>);
+/// A state to put back: the track, the device, the plugin it was stored for
+/// (F3-3), and the bytes — what `Session::keep_plugin_states` takes.
+pub type Restored = (TrackId, DeviceId, DeviceKind, Vec<u8>);
 
 /// ⛔⛔ **THE LAST STATE THIS MACHINE STORED FOR EACH HOSTED DEVICE — AND FOR
 /// ONE A PEER TOOK AWAY** — final review B, item 7.
@@ -354,6 +494,16 @@ pub type Restored = (TrackId, DeviceId, Vec<u8>);
 /// (`Session::generation` moved): that project's states are the ones in THAT
 /// file or snapshot.
 ///
+/// ⛔⛔ **AND ONLY INTO THE SAME PLUGIN** — F3-3, the M3 review's third round
+/// (2026-10-31). ▶ Keyed by the device id alone, a peer who sent my plugin one
+/// back as plugin TWO with an empty state — the same id — got plugin one's
+/// state put back into plugin two. ⚠ Each state is remembered with the plugin
+/// it was stored for, and comes back only to a device that reads it
+/// (`DeviceKind::reads_the_state_of`); a device that is another plugin now
+/// starts at its defaults, as `keep_local_states` already leaves it.
+/// ⛔ R5B-3: and what it held as the plugin it WAS is set aside in `gone`,
+/// not overwritten — turned back into that plugin, it gets it back.
+///
 /// ⚠ **Cost**: one more copy of each stored state, compared (not copied) on
 /// every reconcile and copied only when it changed. That is the price of being
 /// able to put back a state the project no longer holds.
@@ -367,25 +517,33 @@ pub struct Remembered {
 struct Memory {
     /// The replacement of the project this was learnt from.
     generation: Option<u64>,
-    /// Every hosted device the project held at the last look, and its state.
-    present: HashMap<DeviceId, Vec<u8>>,
+    /// Every hosted device the project held at the last look: the plugin it
+    /// was, and its state.
+    present: HashMap<DeviceId, Captured>,
     /// Devices that have left the project since, oldest first.
-    gone: std::collections::VecDeque<(DeviceId, Vec<u8>)>,
+    gone: std::collections::VecDeque<(DeviceId, Captured)>,
 }
 
 impl Memory {
-    fn take_gone(&mut self, device: DeviceId) -> Option<Vec<u8>> {
-        let at = self.gone.iter().position(|(id, _)| *id == device)?;
-        self.gone.remove(at).map(|(_, state)| state)
+    /// ⛔ What `device` held as a plugin `kind` reads. ⚠ R5B-3: what it held
+    /// as any other plugin is left.
+    fn take_gone(&mut self, device: DeviceId, kind: &DeviceKind) -> Option<Captured> {
+        let at = self
+            .gone
+            .iter()
+            .position(|(id, (was, _))| *id == device && kind.reads_the_state_of(was))?;
+        self.gone.remove(at).map(|(_, held)| held)
     }
 
-    fn push_gone(&mut self, device: DeviceId, state: Vec<u8>) {
-        let _ = self.take_gone(device);
-        self.gone.push_back((device, state));
-        let mut bytes: usize = self.gone.iter().map(|(_, state)| state.len()).sum();
+    /// Remembers what `device` held, over anything held for it as the same
+    /// plugin — oldest out first, inside both bounds.
+    fn push_gone(&mut self, device: DeviceId, held: Captured) {
+        let _ = self.take_gone(device, &held.0);
+        self.gone.push_back((device, held));
+        let mut bytes: usize = self.gone.iter().map(|(_, (_, state))| state.len()).sum();
         while self.gone.len() > MAX_REMEMBERED_GONE || bytes > MAX_REMEMBERED_GONE_BYTES {
             match self.gone.pop_front() {
-                Some((_, dropped)) => bytes -= dropped.len(),
+                Some((_, (_, dropped))) => bytes -= dropped.len(),
                 None => break,
             }
         }
@@ -409,14 +567,14 @@ impl Remembered {
     /// PUT BACK.**
     ///
     /// `generation` is the project's replacement count; `stored` is every
-    /// hosted device in it, with the state the project holds for it. ⚠ Called
-    /// under the project's own lock, so a state that did not change is only
-    /// compared.
+    /// hosted device in it, with the plugin it is and the state the project
+    /// holds for it. ⚠ Called under the project's own lock, so a state that did
+    /// not change is only compared.
     #[must_use]
     pub fn observe<'a>(
         &self,
         generation: u64,
-        stored: impl IntoIterator<Item = (TrackId, DeviceId, &'a [u8])>,
+        stored: impl IntoIterator<Item = (TrackId, DeviceId, &'a DeviceKind, &'a [u8])>,
     ) -> Vec<Restored> {
         let mut memory = self.memory();
         if memory.generation != Some(generation) {
@@ -427,33 +585,57 @@ impl Remembered {
         }
         let mut seen = HashSet::new();
         let mut back = Vec::new();
-        for (track, device, state) in stored {
+        for (track, device, kind, state) in stored {
             seen.insert(device);
-            let gone = memory.take_gone(device);
+            // ⛔⛔ R5B-3: **ANOTHER PLUGIN AT THE LAST LOOK — WHAT THAT PLUGIN
+            // HELD IS SET ASIDE, NEVER OVERWRITTEN.** ▶ A peer's *Locate…* onto
+            // a build that names itself differently is a swap here, and this
+            // look overwrote plugin one's state with plugin two's empty one:
+            // the peer's undo brought plugin one back with nothing to put back,
+            // and the next Save wrote its defaults over the patch. ⚠ Kept as a
+            // removal is (`gone`), and handed back only to the same plugin.
+            if memory
+                .present
+                .get(&device)
+                .is_some_and(|(was, _)| !kind.reads_the_state_of(was))
+            {
+                if let Some(held) = memory.present.remove(&device) {
+                    if !held.1.is_empty() {
+                        memory.push_gone(device, held);
+                    }
+                }
+            }
+            let gone = memory.take_gone(device, kind);
             if state.is_empty() {
                 // ⛔ Back from a removal (`gone`), or emptied since the last look
                 // (`present`) — a removal and its undo both landed in between.
-                let last = gone.or_else(|| {
-                    memory
-                        .present
-                        .get(&device)
-                        .filter(|held| !held.is_empty())
-                        .cloned()
-                });
-                if let Some(last) = last {
-                    back.push((track, device, last.clone()));
-                    memory.present.insert(device, last);
+                // ⛔ F3-3: and only into the plugin it was stored for.
+                let last = gone
+                    .or_else(|| {
+                        memory
+                            .present
+                            .get(&device)
+                            .filter(|(_, held)| !held.is_empty())
+                            .cloned()
+                    })
+                    .filter(|(was, _)| kind.reads_the_state_of(was));
+                if let Some((_, last)) = last {
+                    back.push((track, device, kind.clone(), last.clone()));
+                    memory.present.insert(device, (kind.clone(), last));
                     continue;
                 }
             }
             match memory.present.get_mut(&device) {
-                Some(held) if held.as_slice() == state => {}
-                Some(held) => {
+                Some((was, held)) if was == kind && held.as_slice() == state => {}
+                Some((was, held)) => {
+                    was.clone_from(kind);
                     held.clear();
                     held.extend_from_slice(state);
                 }
                 None => {
-                    memory.present.insert(device, state.to_vec());
+                    memory
+                        .present
+                        .insert(device, (kind.clone(), state.to_vec()));
                 }
             }
         }
@@ -466,9 +648,9 @@ impl Remembered {
             .copied()
             .collect();
         for device in removed {
-            if let Some(state) = memory.present.remove(&device) {
-                if !state.is_empty() {
-                    memory.push_gone(device, state);
+            if let Some(held) = memory.present.remove(&device) {
+                if !held.1.is_empty() {
+                    memory.push_gone(device, held);
                 }
             }
         }
@@ -476,42 +658,41 @@ impl Remembered {
     }
 }
 
-/// ⛔ **Every hosted device a project holds, with the state it stores for it**
-/// — borrowed, for [`Remembered::observe`] under the project's own lock.
+/// ⛔ **Every hosted device a project holds, with the plugin it is and the state
+/// it stores for it** — borrowed, for [`Remembered::observe`] under the
+/// project's own lock.
 pub fn hosted_states(
     project: &wavelyne_project::Project,
-) -> impl Iterator<Item = (TrackId, DeviceId, &[u8])> {
-    project.tracks().into_iter().flat_map(|track| {
-        track
-            .chain
-            .devices
-            .iter()
-            .filter(|device| wavelyne_host::identity::hosted_identity(&device.kind).is_some())
-            .map(move |device| (track.id, device.id, device.state.as_slice()))
-    })
+) -> impl Iterator<Item = (TrackId, DeviceId, &DeviceKind, &[u8])> {
+    hosted_of(project)
+        .map(|(track, device)| (track, device.id, &device.kind, device.state.as_slice()))
 }
 
 /// ⛔⛔ **WHAT A RECONCILE NEEDS FROM THE APPLICATION** — the seam
 /// [`reconcile_serially`] is driven through, by `main.rs` and by its gates.
 pub trait Host {
-    /// Every hosted device the project holds **now** — read when the reconcile
-    /// runs, never when it was asked for. `None` when the project cannot be read.
-    fn wanted(&self) -> Option<Vec<HostedDevice>>;
-    /// Every device that has a sandbox entry now.
-    fn loaded(&self) -> HashSet<DeviceId>;
+    /// Every hosted device the project holds **now**, with the plugin it is —
+    /// read when the reconcile runs, never when it was asked for. `None` when
+    /// the project cannot be read.
+    fn wanted(&self) -> Option<Vec<Wanted>>;
+    /// Every device that has a sandbox entry now, and the plugin it was loaded
+    /// as (F3-3) — `None` while its first spawn has not finished.
+    fn loaded(&self) -> HashMap<DeviceId, Option<DeviceKind>>;
     /// ⛔⛔ **Show `remembered` the states the project stores, and put back the
     /// ones it answers** — final review B, item 7. ⚠ Under ONE hold of the
     /// project, so nothing can move between the look and the write, and the
     /// write is KEPT, never committed (`Session::keep_plugin_states`).
     fn remember(&self, remembered: &Remembered);
-    /// ⛔ The live state of a plugin about to be released — `None` for one that
-    /// is not running, has faulted, or runs at defaults it never chose
-    /// ([`HostedSandbox::is_unrestored`]). ⚠ A round trip to the plugin.
-    fn capture(&self, device: DeviceId) -> Option<Vec<u8>>;
+    /// ⛔ The live state of a plugin about to be released, and the plugin it
+    /// is — `None` for one that is not running, has faulted, or runs at
+    /// defaults it never chose ([`HostedSandbox::is_unrestored`]). ⚠ A round
+    /// trip to the plugin.
+    fn capture(&self, device: DeviceId) -> Option<Captured>;
     /// Take a sandbox down.
     fn release(&self, device: DeviceId);
     /// Load one, handing it `parked` in place of the project's state when there
-    /// is one. Answers whether the plan must be rebuilt.
+    /// is one — and only if the plugin it loads reads it (F3-3,
+    /// [`state_for`]). Answers whether the plan must be rebuilt.
     ///
     /// # Errors
     /// Whatever stopped the plugin loading.
@@ -519,7 +700,7 @@ pub trait Host {
         &self,
         track: TrackId,
         device: DeviceId,
-        parked: Option<Vec<u8>>,
+        parked: Option<Captured>,
     ) -> Result<bool, String>;
     /// Rebuild the render plan, once.
     fn reproject(&self);
@@ -544,6 +725,18 @@ pub trait Host {
 /// state — a peer's Undo of a track delete — gets the state this machine last
 /// stored for it put back in the project FIRST ([`Remembered`]), because a load
 /// hands a fresh plugin the project's state, and so does the next Save.
+///
+/// ⛔ **F3-3.** A loaded device that is another plugin now is released and
+/// loaded again ([`reconcile`]) with nothing handed across: what the old
+/// plugin held is that plugin's, and the new one starts from what the project
+/// holds for it — which a kind swap leaves empty (F2-1). ⚠ Anything parked is
+/// handed only to the plugin it came from ([`Parked::take`]).
+///
+/// ⛔⛔ **R5B-3 — AND WHAT THE OLD PLUGIN HELD IS SET ASIDE, NOT DESTROYED.**
+/// ▶ A swapped plugin was released without being asked for its state, so a
+/// peer's undo of the swap brought it back at its defaults. ⚠ It is asked and
+/// parked like any edit's release — under the plugin it is, so it reaches
+/// nothing else, and comes back to it if the device becomes it again.
 pub fn reconcile_serially(
     turn: &Mutex<()>,
     parked: &Parked,
@@ -563,16 +756,17 @@ pub fn reconcile_serially(
     }
     let plan = reconcile(&wanted, &host.loaded(), replaced);
     for device in plan.release {
+        // ⚠ A swapped device too (R5B-3): parked as the plugin it was.
         if !replaced {
-            if let Some(state) = host.capture(device) {
-                parked.park(device, state);
+            if let Some(captured) = host.capture(device) {
+                parked.park(device, captured);
             }
         }
         host.release(device);
     }
     let mut moved = false;
-    for (track, device) in plan.load {
-        match host.load(track, device, parked.take(device)) {
+    for (track, device, kind) in plan.load {
+        match host.load(track, device, parked.take(device, &kind)) {
             Ok(changed) => moved |= changed,
             // ⚠ A plugin not on this machine is its card's own state (*Missing —
             // Locate…*), and one that would not start is its card's too. Neither
@@ -594,25 +788,69 @@ pub fn reconcile_serially(
 /// first (`Sandbox::recover`): a slow answer is not a dead plugin, and skipping
 /// it would save stale settings.
 ///
+/// ⛔⛔ F3-3: **and it says which plugin it is** — what the sandbox was loaded
+/// as ([`HostedSandbox::loaded_as`]), read under the same lock that put it
+/// there. A state is only ever kept, parked or handed on where that plugin is
+/// read; a sandbox of no known plugin answers nothing.
+///
 /// ⛔ This device's own lock, never the map's — a round trip to the plugin.
 #[must_use]
-pub fn capture_one(entry: &HostedSandbox) -> Option<Vec<u8>> {
+pub fn capture_one(entry: &HostedSandbox) -> Option<Captured> {
     if entry.is_unrestored() {
         return None;
     }
-    let mut slot = entry.lock();
+    capture_held(entry, &mut entry.lock())
+}
+
+/// ⛔ [`capture_one`], on the sandbox `slot` the caller already holds — R6A-4:
+/// `load_device` holds this device's lock across its whole load, and asks the
+/// plugin it is about to replace before it lets it go. `slot` is `entry`'s.
+#[must_use]
+pub fn capture_held(entry: &HostedSandbox, slot: &mut Option<Sandbox>) -> Option<Captured> {
+    if entry.is_unrestored() {
+        return None;
+    }
     let sandbox = slot.as_mut()?;
+    let kind = entry.loaded_as()?;
     if sandbox.state().is_faulted() && !sandbox.recover() {
         return None;
     }
     // ⚠ Bounded twice over: the watchdog on the round trip, and
     // `MAX_STATE_BYTES` on what comes back — see `Sandbox::save_state`.
     match wavelyne_host::device::Device::save_state(sandbox) {
-        Ok(bytes) => Some(bytes),
+        Ok(bytes) => Some((kind, bytes)),
         Err(error) => {
             eprintln!("[host] its state could not be saved: {error}");
             None
         }
+    }
+}
+
+/// ⛔ **What *Reload* does with the sandbox a device's entry holds** — R5B-5.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reload {
+    /// The plugin the device is now: restarted in place, handed the
+    /// project's state.
+    InPlace,
+    /// Another plugin, or one that cannot say which: let go, and `load_device`
+    /// spawns the plugin the device is now.
+    Replace,
+}
+
+/// ⛔⛔ **R5B-5 — *RELOAD* RESTARTS ONLY THE PLUGIN THE DEVICE IS NOW.**
+/// `loaded` is what the entry's sandbox was loaded as
+/// ([`HostedSandbox::loaded_as`]); `now` is the device's kind in the project.
+///
+/// ▶ `device_reload` restarted whatever sandbox the entry held with the
+/// device's state: a device a peer had made another plugin, before the
+/// reconcile caught up, got the old plugin's binary respawned with the new
+/// plugin's blob. ⚠ The question `load_device` asks before it reuses an
+/// entry, and the same answer: one that cannot say what it runs is replaced.
+#[must_use]
+pub fn reload_of(loaded: Option<&DeviceKind>, now: &DeviceKind) -> Reload {
+    match loaded {
+        Some(was) if now.reads_the_state_of(was) => Reload::InPlace,
+        _ => Reload::Replace,
     }
 }
 
@@ -623,14 +861,20 @@ pub fn capture_one(entry: &HostedSandbox) -> Option<Vec<u8>> {
 /// project, before the dialog, even when it was cancelled. ⛔ A preset is one
 /// track's chain: its own plugins are asked, and what they answer goes into the
 /// preset's copy of the chain and nowhere else. The project is not touched.
+///
+/// ⛔ F3-3: a state goes into the device only if that device is the plugin it
+/// was captured from ([`Captured`]) — a preset is a file somebody else opens.
 #[must_use]
 pub fn chain_with_states(
     chain: &wavelyne_project::track::DeviceChain,
-    captured: &[(DeviceId, Vec<u8>)],
+    captured: &[(DeviceId, Captured)],
 ) -> wavelyne_project::track::DeviceChain {
     let mut copy = chain.clone();
     for device in &mut copy.devices {
-        if let Some((_, state)) = captured.iter().find(|(id, _)| *id == device.id) {
+        if let Some((_, (_, state))) = captured
+            .iter()
+            .find(|(id, (from, _))| *id == device.id && device.kind.reads_the_state_of(from))
+        {
             device.state.clone_from(state);
         }
     }
@@ -1062,10 +1306,33 @@ fn as_event(note: &wavelyne_dsp::device::TimedNote) -> Option<Event> {
             key: note,
             velocity: 0.0,
         }),
-        // ⚠ Everything else — pressure, timbre, all-off — has no lossless event
-        // yet. ⛔ Dropped rather than approximated: a channel-pressure message
-        // turned into a note-on is a wrong note, which is worse than a missing
-        // expression.
+        // ⛔⛔ **THE TRACK'S WHEELS, AS EVERY PLUGIN READS A KEYBOARD'S** —
+        // TASK-381: MIDI's pitch-bend at the wheel's own place (the plugin
+        // bends by its OWN range, set on its own panel), CC 1, and channel
+        // pressure. `wavelyne_host` hands them to a CLAP as MIDI and to a
+        // VST 3 through its `IMidiMapping`.
+        wavelyne_dsp::device::NoteMessage::Channel(expression) => Some(match expression {
+            wavelyne_dsp::device::Expression::Bend { position, .. } => Event::PitchBend {
+                sample_offset,
+                channel: 0,
+                value: f64::from(position),
+            },
+            wavelyne_dsp::device::Expression::Modulation { amount } => Event::Controller {
+                sample_offset,
+                channel: 0,
+                controller: 1,
+                value: f64::from(amount),
+            },
+            wavelyne_dsp::device::Expression::Pressure { amount } => Event::ChannelPressure {
+                sample_offset,
+                channel: 0,
+                value: f64::from(amount),
+            },
+        }),
+        // ⚠ Everything else — per-note pressure, timbre, all-off — has no
+        // lossless event yet. ⛔ Dropped rather than approximated: a per-note
+        // pressure turned into the whole channel's is a wrong expression on
+        // every other note, which is worse than a missing one.
         _ => None,
     }
 }
@@ -1424,8 +1691,9 @@ pub struct OfflinePlan {
 /// ⛔⛔ **WHICH PLUGINS AN EXPORT RUNS, FROM WHERE, AND WITH WHAT STATE.**
 ///
 /// `live` asks the session's own instance of a device for the state it holds
-/// NOW — `None` for one that is not running here, which then starts from what
-/// the project saved. ⚠ A device the producer switched off is not started: it
+/// NOW, and the plugin it is ([`Captured`]) — `None` for one that is not
+/// running here, which then starts from what the project saved, as does one
+/// whose instance is another plugin than the device now is (F3-3). ⚠ A device the producer switched off is not started: it
 /// is not in the mix live either, and the projection leaves it out of every
 /// plan.
 ///
@@ -1438,7 +1706,7 @@ pub struct OfflinePlan {
 pub fn offline_plan(
     project: &wavelyne_project::Project,
     index: &wavelyne_host::scan::PluginIndex,
-    live: impl Fn(DeviceId) -> Option<Vec<u8>> + Sync,
+    live: impl Fn(DeviceId) -> Option<Captured> + Sync,
 ) -> OfflinePlan {
     let mut plan = OfflinePlan::default();
     let mut found: Vec<(OfflinePlugin, &wavelyne_project::track::Device)> = Vec::new();
@@ -1476,7 +1744,12 @@ pub fn offline_plan(
         .into_iter()
         .zip(states)
         .map(|((mut plugin, device), state)| {
-            plugin.state = state.flatten().unwrap_or_else(|| device.state.clone());
+            // ⛔ F3-3: the live state of the plugin this device IS — never of
+            // the one a sandbox still runs under its id after a peer's swap.
+            plugin.state = state
+                .flatten()
+                .and_then(|captured| state_for(&device.kind, captured))
+                .unwrap_or_else(|| device.state.clone());
             plugin
         })
         .collect();
@@ -1930,6 +2203,49 @@ fn transport_from(context: &wavelyne_dsp::device::Context<'_>) -> TransportInfo 
 #[cfg(test)]
 mod tests {
 
+    /// ⛔⛔ **THE TRACK'S WHEELS REACH A HOSTED PLUGIN** — TASK-381. ▶ They
+    /// were dropped here with every other non-note: a keyboard's pitch wheel,
+    /// mod wheel and aftertouch moved nothing in a hosted instrument.
+    #[test]
+    fn the_tracks_wheels_become_a_plugins_events() {
+        use wavelyne_dsp::device::{Expression, NoteMessage, TimedNote};
+        use wavelyne_host::device::Event;
+        let at = |message| TimedNote { frame: 7, message };
+        assert_eq!(
+            super::as_event(&at(NoteMessage::Channel(Expression::Bend {
+                semitones: -6.0,
+                position: -0.5,
+            }))),
+            Some(Event::PitchBend {
+                sample_offset: 7,
+                channel: 0,
+                value: -0.5,
+            }),
+            "⛔ a bend must reach a plugin as where the wheel is, for its own range"
+        );
+        assert_eq!(
+            super::as_event(&at(NoteMessage::Channel(Expression::Modulation {
+                amount: 1.0
+            }))),
+            Some(Event::Controller {
+                sample_offset: 7,
+                channel: 0,
+                controller: 1,
+                value: 1.0,
+            })
+        );
+        assert_eq!(
+            super::as_event(&at(NoteMessage::Channel(Expression::Pressure {
+                amount: 0.25
+            }))),
+            Some(Event::ChannelPressure {
+                sample_offset: 7,
+                channel: 0,
+                value: 0.25,
+            })
+        );
+    }
+
     /// ⛔⛔ **EVERY FIELD OF THE TRANSPORT, AGAINST A SESSION THAT IS NOT THE
     /// DEFAULT ONE.**
     ///
@@ -2012,13 +2328,19 @@ mod tests {
         let kept = DeviceId::new();
         let arrived = DeviceId::new();
         let gone = DeviceId::new();
-        let wanted = vec![(track, kept), (track, arrived)];
-        let loaded = HashSet::from([kept, gone]);
+        let wanted = vec![
+            (track, kept, a_plugin("com.example.one")),
+            (track, arrived, a_plugin("com.example.two")),
+        ];
+        let loaded = HashMap::from([
+            (kept, Some(a_plugin("com.example.one"))),
+            (gone, Some(a_plugin("com.example.three"))),
+        ]);
 
         let edit = reconcile(&wanted, &loaded, false);
         assert_eq!(
             edit.load,
-            vec![(track, arrived)],
+            vec![(track, arrived, a_plugin("com.example.two"))],
             "an undo that brings a plugin back must load it — and must not reload the one \
              that is still running with the producer's live state"
         );
@@ -2038,6 +2360,208 @@ mod tests {
         assert_eq!(
             replaced.load, wanted,
             "a reopened project must load every plugin it holds from ITS state"
+        );
+    }
+
+    /// A VST3 whose format id is `uid`.
+    fn a_plugin(uid: &str) -> DeviceKind {
+        DeviceKind::Vst3 {
+            identity: wavelyne_project::track::PluginIdentity {
+                uid: uid.to_owned(),
+                name: uid.to_owned(),
+                vendor: "Example".to_owned(),
+                version: "1".to_owned(),
+            },
+        }
+    }
+
+    /// ⛔⛔ **F3-3 — A LOADED DEVICE THAT IS ANOTHER PLUGIN NOW IS RELEASED AND
+    /// LOADED AGAIN.**
+    ///
+    /// ▶ A sandbox was kept while its device id stood, so a peer who sent my
+    /// plugin one back as plugin TWO under the same id left plugin one running
+    /// for it — heard, opened and captured as plugin two. ⚠ The same plugin
+    /// relocated (another case in its id) is the same plugin, and is left; an
+    /// entry still on its first spawn says nothing, and is left too.
+    #[test]
+    fn a_loaded_device_that_is_another_plugin_now_is_released_and_loaded_again() {
+        let track = TrackId::new();
+        let (swapped, relocated, spawning) = (DeviceId::new(), DeviceId::new(), DeviceId::new());
+        let wanted = vec![
+            (track, swapped, a_plugin("com.vendor.two")),
+            (track, relocated, a_plugin("COM.VENDOR.ONE")),
+            (track, spawning, a_plugin("com.vendor.two")),
+        ];
+        let loaded = HashMap::from([
+            (swapped, Some(a_plugin("com.vendor.one"))),
+            (relocated, Some(a_plugin("com.vendor.one"))),
+            (spawning, None),
+        ]);
+        let plan = reconcile(&wanted, &loaded, false);
+        assert_eq!(
+            plan.release,
+            vec![swapped],
+            "⛔⛔ a sandbox running plugin one was kept for a device that is plugin two now"
+        );
+        assert_eq!(
+            plan.load,
+            vec![(track, swapped, a_plugin("com.vendor.two"))],
+            "⛔⛔ the device that is plugin two now was not loaded as plugin two"
+        );
+        assert_eq!(plan.swapped, vec![swapped]);
+    }
+
+    /// ⛔⛔ **F3-3 — A PARKED STATE IS HANDED ONLY TO THE PLUGIN IT CAME FROM.**
+    ///
+    /// ⚠ R5B-3 (M3's closeout round five) changed what this pins: a state
+    /// refused for another plugin used to be taken and DROPPED. It now stays
+    /// parked for its own plugin, so a device a peer swapped away and back
+    /// gets its sound back — and each plugin a device has been keeps its own.
+    #[test]
+    fn a_parked_state_is_handed_only_to_the_plugin_it_came_from() {
+        let parked = Parked::new();
+        let device = DeviceId::new();
+        parked.park(device, (a_plugin("com.vendor.one"), b"one's".to_vec()));
+        assert_eq!(
+            parked.take(device, &a_plugin("com.vendor.two")),
+            None,
+            "⛔⛔ plugin one's parked state was handed to plugin two"
+        );
+        assert_eq!(
+            parked.take(device, &a_plugin("com.vendor.one")),
+            Some((a_plugin("com.vendor.one"), b"one's".to_vec())),
+            "⛔⛔ a state refused for another plugin was dropped, not kept for its own"
+        );
+        parked.park(device, (a_plugin("com.vendor.one"), b"one's".to_vec()));
+        parked.park(device, (a_plugin("com.vendor.two"), b"two's".to_vec()));
+        assert_eq!(
+            parked.take(device, &a_plugin("COM.VENDOR.ONE")),
+            Some((a_plugin("com.vendor.one"), b"one's".to_vec())),
+            "⚠ the same plugin, relocated, takes what it held — and parking plugin two's \
+             state for the device did not throw plugin one's away"
+        );
+        assert_eq!(
+            parked.take(device, &a_plugin("com.vendor.two")),
+            Some((a_plugin("com.vendor.two"), b"two's".to_vec()))
+        );
+        assert_eq!(
+            state_for(
+                &a_plugin("com.vendor.two"),
+                (a_plugin("com.vendor.one"), vec![1])
+            ),
+            None,
+            "⛔⛔ a load hands one plugin's state to another"
+        );
+    }
+
+    /// ⛔⛔ **F3-3 — WHAT IS REMEMBERED COMES BACK ONLY TO THE SAME PLUGIN.**
+    ///
+    /// ▶ A peer sends my plugin one back as plugin TWO with an empty state:
+    /// the remembered state was put back by device id, into plugin two.
+    #[test]
+    fn a_remembered_state_comes_back_only_to_the_same_plugin() {
+        let track = TrackId::new();
+        let (one, two) = (a_plugin("com.vendor.one"), a_plugin("com.vendor.two"));
+        let none: [(TrackId, DeviceId, &DeviceKind, &[u8]); 0] = [];
+
+        // Emptied in place, as another plugin.
+        let remembered = Remembered::new();
+        let x = DeviceId::new();
+        let _ = remembered.observe(0, [(track, x, &one, &b"one's"[..])]);
+        assert!(
+            remembered
+                .observe(0, [(track, x, &two, &b""[..])])
+                .is_empty(),
+            "⛔⛔ plugin one's state was put back into plugin two"
+        );
+
+        // Removed, and brought back as another plugin.
+        let remembered = Remembered::new();
+        let y = DeviceId::new();
+        let _ = remembered.observe(0, [(track, y, &one, &b"one's"[..])]);
+        let _ = remembered.observe(0, none);
+        assert!(
+            remembered
+                .observe(0, [(track, y, &two, &b""[..])])
+                .is_empty(),
+            "⛔⛔ a removed plugin's state came back into another plugin"
+        );
+
+        // ⚠ The control: the same plugin gets it back.
+        let remembered = Remembered::new();
+        let z = DeviceId::new();
+        let _ = remembered.observe(0, [(track, z, &one, &b"one's"[..])]);
+        assert_eq!(
+            remembered.observe(0, [(track, z, &one, &b""[..])]),
+            vec![(track, z, one.clone(), b"one's".to_vec())]
+        );
+    }
+
+    /// ⛔⛔ **R5B-3 — A DEVICE SWAPPED AWAY AND BACK GETS EACH PLUGIN'S OWN
+    /// STATE BACK.**
+    ///
+    /// ▶ A peer's *Locate…* onto a build that names itself differently is a
+    /// swap here (`reads_the_state_of`), and the look that saw it OVERWROTE
+    /// what plugin one held with plugin two's empty state: the peer's undo
+    /// brought plugin one back at its defaults, and the next Save wrote them
+    /// over the patch.
+    #[test]
+    fn a_device_swapped_away_and_back_gets_each_plugins_own_state_back() {
+        let track = TrackId::new();
+        let (one, two) = (a_plugin("com.vendor.one"), a_plugin("com.vendor.two"));
+        let remembered = Remembered::new();
+        let x = DeviceId::new();
+        let _ = remembered.observe(0, [(track, x, &one, &b"one's"[..])]);
+        assert!(
+            remembered
+                .observe(0, [(track, x, &two, &b""[..])])
+                .is_empty(),
+            "⛔⛔ plugin one's state was put back into plugin two"
+        );
+        assert_eq!(
+            remembered.observe(0, [(track, x, &one, &b""[..])]),
+            vec![(track, x, one.clone(), b"one's".to_vec())],
+            "⛔⛔ swapped back, plugin one came back at its defaults: the look that saw the \
+             swap threw its state away"
+        );
+
+        // ⚠ And the other way, once plugin two has a state of its own.
+        let _ = remembered.observe(0, [(track, x, &two, &b""[..])]);
+        let _ = remembered.observe(0, [(track, x, &two, &b"two's"[..])]);
+        assert_eq!(
+            remembered.observe(0, [(track, x, &one, &b""[..])]),
+            vec![(track, x, one.clone(), b"one's".to_vec())]
+        );
+        assert_eq!(
+            remembered.observe(0, [(track, x, &two, &b""[..])]),
+            vec![(track, x, two, b"two's".to_vec())],
+            "⛔⛔ plugin two's state was lost when plugin one came back"
+        );
+    }
+
+    /// ⛔⛔ **R5B-5 — *RELOAD* RESTARTS ONLY THE PLUGIN THE DEVICE IS NOW.**
+    ///
+    /// ▶ `device_reload` read the device's state and reloaded whatever sandbox
+    /// the entry held: a device a peer had made another plugin, before the
+    /// reconcile caught up, got the OLD plugin's binary respawned with the
+    /// NEW plugin's blob — the one rule F3-3 exists for, gone round.
+    #[test]
+    fn reload_restarts_only_the_plugin_the_device_is_now() {
+        let (one, two) = (a_plugin("com.vendor.one"), a_plugin("com.vendor.two"));
+        assert_eq!(
+            reload_of(Some(&one), &two),
+            Reload::Replace,
+            "⛔⛔ plugin one's binary was reloaded with plugin two's state"
+        );
+        assert_eq!(
+            reload_of(None, &one),
+            Reload::Replace,
+            "⛔ a sandbox of no known plugin was reloaded with a device's state"
+        );
+        assert_eq!(
+            reload_of(Some(&one), &a_plugin("COM.VENDOR.ONE")),
+            Reload::InPlace,
+            "⚠ the same plugin, relocated, restarts in place"
         );
     }
 
@@ -2067,6 +2591,7 @@ mod tests {
             },
         });
         let hosted_id = hosted.id;
+        let hosted_kind = hosted.kind.clone();
         let stock = device(DeviceKind::Stock {
             type_id: "vise".to_owned(),
         });
@@ -2081,6 +2606,10 @@ mod tests {
             .expect("and it changed something");
 
         assert_eq!(hosted_devices(&project), vec![(track_id, hosted_id)]);
+        assert_eq!(
+            wanted_devices(&project),
+            vec![(track_id, hosted_id, hosted_kind.clone())]
+        );
 
         // ⛔ **CRT2 — and a removed TRACK takes its plugins out of the wanted
         // set**, so the reconcile `mixer_remove_track` runs lets their
@@ -2092,8 +2621,8 @@ mod tests {
             .expect("the track is there")
             .expect("and removing it changed something");
         let plan = reconcile(
-            &hosted_devices(&project),
-            &HashSet::from([hosted_id]),
+            &wanted_devices(&project),
+            &HashMap::from([(hosted_id, Some(hosted_kind))]),
             false,
         );
         assert_eq!(
@@ -2487,6 +3016,7 @@ mod tests {
         let entry = HostedSandbox::new();
         let (sandbox, _) = a_sandbox_holding(b"the plugin's defaults");
         *entry.lock() = Some(sandbox);
+        entry.load_as(the_plugin());
 
         entry.mark_unrestored();
         assert_eq!(
@@ -2497,21 +3027,38 @@ mod tests {
 
         entry.edited();
         assert_eq!(
-            capture_one(&entry).as_deref(),
-            Some(&b"the plugin's defaults"[..]),
-            "a plugin the producer has worked with is captured again"
+            capture_one(&entry),
+            Some((the_plugin(), b"the plugin's defaults".to_vec())),
+            "a plugin the producer has worked with is captured again — as the plugin it is"
         );
+    }
+
+    /// ⛔ **F3-3 — A SANDBOX OF NO KNOWN PLUGIN ANSWERS NOTHING**: a state that
+    /// cannot say whose it is is never kept, parked or handed on.
+    #[test]
+    fn a_sandbox_of_no_known_plugin_is_not_captured() {
+        let entry = HostedSandbox::new();
+        let (sandbox, _) = a_sandbox_holding(b"whose?");
+        *entry.lock() = Some(sandbox);
+        assert_eq!(capture_one(&entry), None);
+    }
+
+    /// The plugin the reconcile gates' devices are, unless one says otherwise.
+    fn the_plugin() -> DeviceKind {
+        a_plugin("com.example.one")
     }
 
     /// A project, as a reconcile sees it, and what the fake plugins hold.
     #[derive(Default)]
     struct World {
-        wanted: Mutex<Vec<HostedDevice>>,
+        wanted: Mutex<Vec<Wanted>>,
         /// ⚠ What the PROJECT stores for each device — none is an empty state.
         stored: Mutex<HashMap<DeviceId, Vec<u8>>>,
         /// The project's replacement count (`Session::generation`).
         generation: std::sync::atomic::AtomicU64,
-        loaded: Mutex<HashMap<DeviceId, Vec<u8>>>,
+        /// What each running fake plugin was loaded as, and holds.
+        loaded: Mutex<HashMap<DeviceId, Captured>>,
+        /// What each load was handed, once checked against the plugin it loads.
         handed: Mutex<Vec<(DeviceId, Option<Vec<u8>>)>>,
         /// How long a load takes — a spawn is seconds.
         slow_load: std::time::Duration,
@@ -2520,13 +3067,17 @@ mod tests {
     }
 
     impl Host for World {
-        fn wanted(&self) -> Option<Vec<HostedDevice>> {
+        fn wanted(&self) -> Option<Vec<Wanted>> {
             self.wanted.lock().ok().map(|held| held.clone())
         }
-        fn loaded(&self) -> HashSet<DeviceId> {
+        fn loaded(&self) -> HashMap<DeviceId, Option<DeviceKind>> {
             self.loaded
                 .lock()
-                .map(|held| held.keys().copied().collect())
+                .map(|held| {
+                    held.iter()
+                        .map(|(device, (kind, _))| (*device, Some(kind.clone())))
+                        .collect()
+                })
                 .unwrap_or_default()
         }
         fn remember(&self, remembered: &Remembered) {
@@ -2535,16 +3086,16 @@ mod tests {
             };
             let back = remembered.observe(
                 self.generation.load(Ordering::SeqCst),
-                wanted.iter().map(|(track, device)| {
+                wanted.iter().map(|(track, device, kind)| {
                     let state = stored.get(device).map_or(&[][..], Vec::as_slice);
-                    (*track, *device, state)
+                    (*track, *device, kind, state)
                 }),
             );
-            for (_, device, state) in back {
+            for (_, device, _, state) in back {
                 stored.insert(device, state);
             }
         }
-        fn capture(&self, device: DeviceId) -> Option<Vec<u8>> {
+        fn capture(&self, device: DeviceId) -> Option<Captured> {
             self.loaded.lock().ok()?.get(&device).cloned()
         }
         fn release(&self, device: DeviceId) {
@@ -2556,9 +3107,24 @@ mod tests {
             &self,
             _track: TrackId,
             device: DeviceId,
-            parked: Option<Vec<u8>>,
+            parked: Option<Captured>,
         ) -> Result<bool, String> {
+            // ⚠ As `load_device`: the plugin the device is when the load
+            // starts (`locate_for_load`), handed a parked state only if it
+            // reads it (`state_for`). ⚠ Read BEFORE the spawn's wait, so a
+            // removal landing during it is the next reconcile's to undo — the
+            // race `two_reconciles_at_once_end_with_what_the_project_holds`
+            // drives.
+            let Some(kind) = self.wanted.lock().ok().and_then(|wanted| {
+                wanted
+                    .iter()
+                    .find(|(_, id, _)| *id == device)
+                    .map(|(_, _, kind)| kind.clone())
+            }) else {
+                return Err("not in the project".to_owned());
+            };
             std::thread::sleep(self.slow_load);
+            let parked = parked.and_then(|captured| state_for(&kind, captured));
             if let Ok(mut handed) = self.handed.lock() {
                 handed.push((device, parked.clone()));
             }
@@ -2572,11 +3138,113 @@ mod tests {
                 .ok()
                 .and_then(|stored| stored.get(&device).cloned());
             if let Ok(mut held) = self.loaded.lock() {
-                held.insert(device, parked.or(project).unwrap_or_default());
+                held.insert(device, (kind, parked.or(project).unwrap_or_default()));
             }
             Ok(true)
         }
         fn reproject(&self) {}
+    }
+
+    /// ⛔⛔ **F3-3 — A PEER TURNS MY LOADED PLUGIN INTO ANOTHER: THE OLD ONE IS
+    /// LET GO, THE NEW ONE LOADED, AND NOTHING OF THE OLD ONE HANDED TO IT.**
+    ///
+    /// ▶ The reconcile kept the sandbox while the device id stood, so plugin
+    /// one ran on as plugin two — and a Save captured plugin one's state into
+    /// plugin two's. ⚠ Brought back as plugin one later, it gets its own
+    /// state back.
+    #[test]
+    fn a_plugin_swapped_under_a_loaded_device_is_loaded_again_with_nothing_of_the_other() {
+        let turn = Mutex::new(());
+        let parked = Parked::new();
+        let remembered = Remembered::new();
+        let track = TrackId::new();
+        let device = DeviceId::new();
+        let (one, two) = (a_plugin("com.vendor.one"), a_plugin("com.vendor.two"));
+        let world = World::default();
+        world
+            .wanted
+            .lock()
+            .expect("fresh")
+            .push((track, device, one.clone()));
+        world
+            .stored
+            .lock()
+            .expect("fresh")
+            .insert(device, b"one's, as saved".to_vec());
+        reconcile_serially(&turn, &parked, &remembered, &world, true);
+        // Tweaked since.
+        world
+            .loaded
+            .lock()
+            .expect("fresh")
+            .insert(device, (one.clone(), b"one's, live".to_vec()));
+
+        // A peer sends the device back as plugin two: the project keeps
+        // nothing of plugin one (F2-1).
+        *world.wanted.lock().expect("fresh") = vec![(track, device, two.clone())];
+        world
+            .stored
+            .lock()
+            .expect("fresh")
+            .insert(device, Vec::new());
+        reconcile_serially(&turn, &parked, &remembered, &world, false);
+
+        assert_eq!(
+            world.loaded.lock().expect("fresh").get(&device).cloned(),
+            Some((two.clone(), Vec::new())),
+            "⛔⛔ plugin one still runs where the project now holds plugin two"
+        );
+        assert_eq!(
+            world.handed.lock().expect("fresh").last(),
+            Some(&(device, None)),
+            "⛔⛔ plugin two was handed plugin one's state"
+        );
+        assert_eq!(
+            world.stored.lock().expect("fresh").get(&device).cloned(),
+            Some(Vec::new()),
+            "⛔⛔ plugin one's state was put back into plugin two"
+        );
+
+        // ⚠ And the other way: turned back into plugin one — a peer's undo,
+        // which carries no state — it is handed nothing of plugin two, and its
+        // OWN state back: the live one set aside when it was swapped away, and
+        // the stored one put back in the project.
+        //
+        // ⚠ R5B-3 (M3's closeout round five) changed what this pins: it used
+        // to be `Some((one, Vec::new()))` — plugin one back at its defaults,
+        // against this gate's own doc above. The swap released plugin one
+        // uncaptured and `Remembered` overwrote what it held.
+        world
+            .loaded
+            .lock()
+            .expect("fresh")
+            .insert(device, (two.clone(), b"two's, live".to_vec()));
+        *world.wanted.lock().expect("fresh") = vec![(track, device, one.clone())];
+        reconcile_serially(&turn, &parked, &remembered, &world, false);
+        assert_eq!(
+            world.loaded.lock().expect("fresh").get(&device).cloned(),
+            Some((one.clone(), b"one's, live".to_vec())),
+            "⛔⛔ swapped away and back, plugin one came back without its own live state"
+        );
+        assert_eq!(
+            world.stored.lock().expect("fresh").get(&device).cloned(),
+            Some(b"one's, as saved".to_vec()),
+            "⛔⛔ swapped away and back, the project kept an empty state for plugin one — the \
+             next Save writes its defaults over the patch"
+        );
+
+        // ⚠ And plugin two, brought back again, gets ITS live state.
+        *world.wanted.lock().expect("fresh") = vec![(track, device, two.clone())];
+        world
+            .stored
+            .lock()
+            .expect("fresh")
+            .insert(device, Vec::new());
+        reconcile_serially(&turn, &parked, &remembered, &world, false);
+        assert_eq!(
+            world.loaded.lock().expect("fresh").get(&device).cloned(),
+            Some((two, b"two's, live".to_vec()))
+        );
     }
 
     /// ⛔⛔ **H1, ITEM 12 — ADD, TWEAK, UNDO, REDO: THE PLUGIN COMES BACK WITH
@@ -2592,12 +3260,16 @@ mod tests {
         let device = DeviceId::new();
         let world = World::default();
         // Added and tweaked: loaded, holding what the producer dialled in.
-        world.wanted.lock().expect("fresh").push((track, device));
+        world
+            .wanted
+            .lock()
+            .expect("fresh")
+            .push((track, device, the_plugin()));
         world
             .loaded
             .lock()
             .expect("fresh")
-            .insert(device, b"an hour of tweaking".to_vec());
+            .insert(device, (the_plugin(), b"an hour of tweaking".to_vec()));
 
         // Ctrl+Z: the project no longer holds it.
         world.wanted.lock().expect("fresh").clear();
@@ -2608,7 +3280,11 @@ mod tests {
         );
 
         // Ctrl+Shift+Z: back in the project.
-        world.wanted.lock().expect("fresh").push((track, device));
+        world
+            .wanted
+            .lock()
+            .expect("fresh")
+            .push((track, device, the_plugin()));
         reconcile_serially(&turn, &parked, &Remembered::new(), &world, false);
         assert_eq!(
             world.handed.lock().expect("fresh").last(),
@@ -2624,13 +3300,13 @@ mod tests {
         let turn = Mutex::new(());
         let parked = Parked::new();
         let device = DeviceId::new();
-        parked.park(device, b"the old project's".to_vec());
+        parked.park(device, (the_plugin(), b"the old project's".to_vec()));
         let world = World::default();
         world
             .wanted
             .lock()
             .expect("fresh")
-            .push((TrackId::new(), device));
+            .push((TrackId::new(), device, the_plugin()));
         reconcile_serially(&turn, &parked, &Remembered::new(), &world, true);
         assert_eq!(
             world.handed.lock().expect("fresh").last(),
@@ -2644,20 +3320,23 @@ mod tests {
     fn parked_states_are_bounded_and_taken_once() {
         let parked = Parked::new();
         let first = DeviceId::new();
-        parked.park(first, vec![1]);
+        parked.park(first, (the_plugin(), vec![1]));
         for _ in 0..MAX_PARKED {
-            parked.park(DeviceId::new(), vec![2]);
+            parked.park(DeviceId::new(), (the_plugin(), vec![2]));
         }
         assert_eq!(
-            parked.take(first),
+            parked.take(first, &the_plugin()),
             None,
             "the oldest was kept past the bound"
         );
         let last = DeviceId::new();
-        parked.park(last, vec![3]);
-        assert_eq!(parked.take(last), Some(vec![3]));
+        parked.park(last, (the_plugin(), vec![3]));
         assert_eq!(
-            parked.take(last),
+            parked.take(last, &the_plugin()),
+            Some((the_plugin(), vec![3]))
+        );
+        assert_eq!(
+            parked.take(last, &the_plugin()),
             None,
             "a parked state was handed out twice"
         );
@@ -2685,7 +3364,11 @@ mod tests {
         };
         // Opened here: the file stores the producer's settings for a plugin
         // this machine does not have.
-        world.wanted.lock().expect("fresh").push((track, device));
+        world
+            .wanted
+            .lock()
+            .expect("fresh")
+            .push((track, device, the_plugin()));
         world
             .stored
             .lock()
@@ -2703,7 +3386,11 @@ mod tests {
         reconcile_serially(&turn, &parked, &remembered, &world, false);
 
         // The peer undoes it: the device is back, with an EMPTY state.
-        world.wanted.lock().expect("fresh").push((track, device));
+        world
+            .wanted
+            .lock()
+            .expect("fresh")
+            .push((track, device, the_plugin()));
         world
             .stored
             .lock()
@@ -2730,7 +3417,11 @@ mod tests {
         let track = TrackId::new();
         let device = DeviceId::new();
         let world = World::default();
-        world.wanted.lock().expect("fresh").push((track, device));
+        world
+            .wanted
+            .lock()
+            .expect("fresh")
+            .push((track, device, the_plugin()));
         world
             .stored
             .lock()
@@ -2742,12 +3433,16 @@ mod tests {
             .loaded
             .lock()
             .expect("fresh")
-            .insert(device, b"as it sounds now".to_vec());
+            .insert(device, (the_plugin(), b"as it sounds now".to_vec()));
 
         world.wanted.lock().expect("fresh").clear();
         world.stored.lock().expect("fresh").remove(&device);
         reconcile_serially(&turn, &parked, &remembered, &world, false);
-        world.wanted.lock().expect("fresh").push((track, device));
+        world
+            .wanted
+            .lock()
+            .expect("fresh")
+            .push((track, device, the_plugin()));
         world
             .stored
             .lock()
@@ -2773,37 +3468,42 @@ mod tests {
     fn remembered_states_are_bounded_and_forgotten_when_the_project_is_replaced() {
         let remembered = Remembered::new();
         let track = TrackId::new();
-        let none: [(TrackId, DeviceId, &[u8]); 0] = [];
+        let kind = the_plugin();
+        let none: [(TrackId, DeviceId, &DeviceKind, &[u8]); 0] = [];
 
         // Within one project, a removed device comes back with its state.
         let back = DeviceId::new();
-        let _ = remembered.observe(0, [(track, back, &b"kept"[..])]);
+        let _ = remembered.observe(0, [(track, back, &kind, &b"kept"[..])]);
         let _ = remembered.observe(0, none);
         assert_eq!(
-            remembered.observe(0, [(track, back, &b""[..])]),
-            vec![(track, back, b"kept".to_vec())]
+            remembered.observe(0, [(track, back, &kind, &b""[..])]),
+            vec![(track, back, kind.clone(), b"kept".to_vec())]
         );
 
         // More removals than the bound: the oldest is forgotten.
         let first = DeviceId::new();
-        let _ = remembered.observe(0, [(track, first, &b"first"[..])]);
+        let _ = remembered.observe(0, [(track, first, &kind, &b"first"[..])]);
         let _ = remembered.observe(0, none);
         for _ in 0..MAX_REMEMBERED_GONE {
             let other = DeviceId::new();
-            let _ = remembered.observe(0, [(track, other, &b"other"[..])]);
+            let _ = remembered.observe(0, [(track, other, &kind, &b"other"[..])]);
             let _ = remembered.observe(0, none);
         }
         assert!(
-            remembered.observe(0, [(track, first, &b""[..])]).is_empty(),
+            remembered
+                .observe(0, [(track, first, &kind, &b""[..])])
+                .is_empty(),
             "a removed device's state was kept past the bound"
         );
 
         // A replaced project brings its own states.
         let old = DeviceId::new();
-        let _ = remembered.observe(0, [(track, old, &b"the old project's"[..])]);
+        let _ = remembered.observe(0, [(track, old, &kind, &b"the old project's"[..])]);
         let _ = remembered.observe(0, none);
         assert!(
-            remembered.observe(1, [(track, old, &b""[..])]).is_empty(),
+            remembered
+                .observe(1, [(track, old, &kind, &b""[..])])
+                .is_empty(),
             "a replaced project was handed the previous project's state"
         );
     }
@@ -2829,7 +3529,7 @@ mod tests {
             .wanted
             .lock()
             .expect("fresh")
-            .push((TrackId::new(), device));
+            .push((TrackId::new(), device, the_plugin()));
 
         std::thread::scope(|scope| {
             scope.spawn(|| reconcile_serially(&turn, &parked, &Remembered::new(), &world, false));
@@ -2870,14 +3570,31 @@ mod tests {
             latency_samples: 0,
         };
         let chain = DeviceChain {
-            devices: vec![device(b"as saved"), device(b"as saved too")],
+            devices: vec![
+                device(b"as saved"),
+                device(b"as saved too"),
+                device(b"mine, as saved"),
+            ],
         };
         let live = chain.devices[0].id;
-        let preset = chain_with_states(&chain, &[(live, b"as it sounds now".to_vec())]);
+        let swapped = chain.devices[2].id;
+        let reverb = chain.devices[0].kind.clone();
+        let preset = chain_with_states(
+            &chain,
+            &[
+                (live, (reverb, b"as it sounds now".to_vec())),
+                // ⛔ F3-3: a sandbox still running ANOTHER plugin under the id.
+                (swapped, (a_plugin("com.vendor.one"), b"one's".to_vec())),
+            ],
+        );
         assert_eq!(preset.devices[0].state, b"as it sounds now");
         assert_eq!(
             preset.devices[1].state, b"as saved too",
             "a plugin that did not answer lost its state from the preset"
+        );
+        assert_eq!(
+            preset.devices[2].state, b"mine, as saved",
+            "⛔⛔ another plugin's live state went into this plugin's preset"
         );
         assert_eq!(
             chain.devices[0].state, b"as saved",
@@ -3645,15 +4362,33 @@ mod tests {
             blocked: Vec::new(),
         };
         let asked = Mutex::new(Vec::new());
+        let nova = DeviceKind::Vst3 {
+            identity: identity("com.example.nova"),
+        };
         let plan = offline_plan(&project, &index, |device| {
             asked.lock().expect("not poisoned").push(device);
-            (device == here_id).then(|| b"as it sounds now".to_vec())
+            (device == here_id).then(|| (nova.clone(), b"as it sounds now".to_vec()))
         });
         assert_eq!(
             asked.into_inner().expect("not poisoned"),
             vec![here_id],
             "⚠ a device that will not start was asked for its state — a round trip to its \
              process, thrown away"
+        );
+
+        // ⛔⛔ F3-3: a sandbox still running ANOTHER plugin under the device's
+        // id — a peer's swap the reconcile has not caught up with — hands the
+        // export nothing; it starts from what the project saved.
+        let other = DeviceKind::Vst3 {
+            identity: identity("com.example.other"),
+        };
+        let swapped = offline_plan(&project, &index, |device| {
+            (device == here_id).then(|| (other.clone(), b"the other's".to_vec()))
+        });
+        assert_eq!(
+            swapped.start.first().map(|plugin| plugin.state.clone()),
+            Some(b"as saved".to_vec()),
+            "⛔⛔ an export handed one plugin's live state to another"
         );
         assert_eq!(
             plan.start,

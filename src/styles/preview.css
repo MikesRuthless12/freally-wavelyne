@@ -737,3 +737,93 @@
   fill: var(--color-primary);
   rx: 1;
 }
+
+/* ── ⛔⛔ THE INSTRUMENT BROWSER — TASK-382 ─────────────────────────────────
+ *
+ * ▶ § 8.13: *"all 1,648 instruments in categories, folders and chips, in
+ * virtualised rows, with search and stars"*, *save a sound*, and PACK. Every
+ * colour through the kit's tokens, so both themes are one rule. */
+
+/* ⛔ **The small marks** — inline SVG in `currentColor` (see `marks.tsx`), one
+ * size, never squeezing a name. */
+.wavelyne-browser-mark {
+  display: block;
+  flex: 0 0 auto;
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+/* ⛔⛔ **THE STAR IS A TOGGLE, SO IT LOOKS LIKE EVERY TOGGLE** (owner,
+ * 2026-10-23, TASK-340): gray off, white off under the pointer, Freally green
+ * on — with the pointer over it or not. ⚠ The on rule has its own `:hover`
+ * selector, so it outranks the white one and a star switched on under the
+ * pointer turns green there and then. */
+.wavelyne-browser-star {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--color-text-2);
+  cursor: default;
+  flex: 0 0 auto;
+  padding: 0.1rem 0.2rem;
+}
+
+.wavelyne-browser-star:hover {
+  color: var(--color-text);
+}
+
+.wavelyne-browser-star[aria-pressed='true'],
+.wavelyne-browser-star[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+/* ⚠ A PACK key the full rack refuses says so by its title; it greys like any
+ * disabled control rather than vanishing, so the row does not reflow. */
+.wavelyne-browser-hear:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-2);
+  opacity: 0.45;
+}
+
+/* ⛔ **A virtual list's spacer** — the height of the rows it stands for, and
+ * nothing a pointer or a reader can meet. */
+.wavelyne-browser-list > .wavelyne-browser-gap {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+/* ⛔ **Save a sound** — two fields and the key, wrapping in a narrow rail
+ * rather than squeezing the fields to nothing. */
+.wavelyne-sounds-save {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+}
+
+.wavelyne-sounds-save input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+/* ⛔ **PACK** — a section of the panel between the browser and the player,
+ * with the panel's own edge above it, as the player has. */
+.wavelyne-pack {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  /* ⛔⛔ **IT KEEPS WHAT IT HOLDS** — M3's closeout probe (2026-10-31). ▶ On the
+   * Instruments shelf the pack was 19 px tall holding 119 px: its sticky heading
+   * alone is 25 px, and Export and ✕ were out of the pointer's reach. ⚠ Its
+   * `overflow-y` makes its automatic minimum zero, so it shrank in step with
+   * the browser list's thousands of pixels; the list beside it gives way
+   * instead, down to its own floor (`.wavelyne-plugins-scroll`). */
+  flex-shrink: 0;
+  gap: var(--space-1, 0.25rem);
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: var(--space-2, 0.5rem);
+}

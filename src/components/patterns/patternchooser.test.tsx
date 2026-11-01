@@ -26,6 +26,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PatternRackPattern } from '../../bindings/PatternRackPattern';
 
+/** ⚠ A pattern's length, grid and swing (TASK-387B) — one bar of sixteenths. */
+const SHAPE = {
+  bars: 1,
+  grid: 16,
+  lengthTicks: 3840,
+  stepTicks: 240,
+  steps: 16,
+  swing: 0,
+} as const;
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, opts?: { readonly query?: string }) =>
@@ -36,7 +46,7 @@ vi.mock('react-i18next', () => ({
 const { PatternChooser } = await import('./PatternChooser');
 
 function pattern(id: string, name: string): PatternRackPattern {
-  return { id, name, rows: [] };
+  return { id, name, rows: [], ...SHAPE };
 }
 
 /** Verse, Chorus, Bridge — two share a letter so filtering has work to do. */

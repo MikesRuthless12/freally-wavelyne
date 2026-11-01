@@ -68,6 +68,17 @@ describe("the editor's toolbar", () => {
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-1', on: true }]);
   });
 
+  it('⛔ a Pattern Rack row’s PART offers no Repeat and no automation lane', () => {
+    // ⛔ TASK-387B: a part has no clip — nothing to repeat — and is on no
+    // timeline, so a track's automation drawn under it would put points at the
+    // song's start. ⚠ The notes are still the roll's to edit.
+    open({ clip: null, sourceId: 'part-1' });
+    render(<Editor />);
+    expect(screen.queryByTestId('roll-loop'), 'a part offered a clip’s Repeat').toBeNull();
+    expect(screen.queryByTestId('automation-panel')).toBeNull();
+    expect(screen.getByTestId('editor-name').textContent).toBe('Verse');
+  });
+
   it('⚠ and off again, rather than only ever on', () => {
     open({ looping: true });
     render(<Editor />);

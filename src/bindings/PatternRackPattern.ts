@@ -16,4 +16,30 @@ name: string,
 /**
  * Its rows, in the order they are drawn.
  */
-rows: Array<PatternRackRow>, };
+rows: Array<PatternRackRow>, 
+/**
+ * ⛔ **Its length, in bars** — TASK-387B; for a pattern from before
+ * lengths, its longest row's.
+ */
+bars: number, 
+/**
+ * ⛔ **Its step grid**: 4, 8, 16 or 32.
+ */
+grid: number, 
+/**
+ * Its length, in ticks — what Place puts on the timeline.
+ */
+lengthTicks: number, 
+/**
+ * How many ticks one step is.
+ */
+stepTicks: number, 
+/**
+ * ⛔ How many steps a row draws (at most [`MAX_STEPS`]).
+ */
+steps: number, 
+/**
+ * ⛔ **The swing its parts are laid at** — the first row's part's; the
+ * knob writes every part's (TASK-380A's rule).
+ */
+swing: number, };

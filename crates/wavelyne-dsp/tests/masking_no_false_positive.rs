@@ -9,6 +9,8 @@
 // every dev-dependency whether it uses one or not. Same stanza as
 // `the_gate_suite.rs` and `every_label_has_a_key.rs`.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;

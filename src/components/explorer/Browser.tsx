@@ -21,6 +21,7 @@ import {
   go,
   goBack,
   goForward,
+  isFactory,
   refreshHome,
   laneOf,
   reloadWhereWeAre,
@@ -29,6 +30,7 @@ import {
 import type { BrowseEntry } from '../../bindings/BrowseEntry';
 import type { DeviceRow } from '../../bindings/DeviceRow';
 import type { PluginFormat } from '../../bindings/PluginFormat';
+import type { Unread } from '../../bindings/Unread';
 import {
   dragMember,
   PLUGIN_DRAG_GROUP,
@@ -40,23 +42,44 @@ import { importPicked } from '../../state/intake';
 import { addDevice, gapRefusal, pickUpPlugin, usePlugins, useRack } from '../../state/plugins';
 import {
   clearTagFilter,
+  hearInstrument,
   keepTagged,
-  previewDevice,
   previewEntry,
   previewSetReverse,
+  previewStop,
   refreshAxes,
   setPitchModFilter,
   toggleTagFamily,
   toggleTagRole,
   usePreview,
 } from '../../state/preview';
+import { addToPack, refreshPack, usePack } from '../../state/pack';
 import { useRoom } from '../../state/room';
 import { useMixer } from '../../state/seam';
+import { refreshSoundbook, toggleStar, useSoundbook } from '../../state/soundbook';
 import { IntakeMenu, type IntakeMenuTarget } from './IntakeMenu';
 import { LocationBar } from './LocationBar';
+import { PackMark, StarMark } from './marks';
+import { ChainsPlace } from './ChainsPlace';
+import { PlaceFolders } from './PlaceFolders';
+import { SoundsPlace } from './SoundsPlace';
 import { TagFilter } from './TagFilter';
-import { current } from './navigation';
+import { current, foldersOf } from './navigation';
+import { useVirtualRows } from './virtualRows';
 import { HardButton } from '../hardware/HardButton';
+
+/**
+ * ⛔⛔ **HOW LONG THE POINTER RESTS ON AN INSTRUMENT BEFORE IT PLAYS** —
+ * TASK-382, *"moving onto an instrument plays the track's own MIDI through
+ * it"*.
+ *
+ * ⚠ **A dwell, not the first pixel.** Crossing the list on the way to the rack
+ * passes over a dozen rows, and a sound per row crossed is a browser that
+ * shouts while the producer is going somewhere else. A third of a second is
+ * long enough to mean *"this one"* and short enough to feel immediate. ⚠ The
+ * keyboard and the click need no dwell: each is a decision already.
+ */
+const HOVER_AUDITION_MS = 350;
 
 /**
  * ⛔ **What each format is called**, never translated — `VST3` and `CLAP` are
@@ -69,6 +92,19 @@ const BADGE: Record<PluginFormat, string> = {
   stock: 'Wavelyne',
   vst3: 'VST3',
   clap: 'CLAP',
+};
+
+/**
+ * ⛔ **What the browser says for each reason the library was not read**
+ * (`Soundbook::unread`, F2-10). ⚠ A record, so a reason Rust adds is a
+ * TypeScript error here rather than the damaged sentence: `unreadable` (F3P-8,
+ * round three — a copy another program held as it was read) is not damaged,
+ * and told to move it aside a producer would lose it for nothing.
+ */
+const LIBRARY_UNREAD: Record<Unread, string> = {
+  damaged: 'browser.libraryDamaged',
+  newer: 'browser.libraryNewer',
+  unreadable: 'browser.libraryUnreadable',
 };
 
 /**
@@ -152,6 +188,9 @@ interface Narrowing {
 /** ⚠ A control that is not on screen narrows nothing. */
 const keepAll = (): boolean => true;
 
+/** ⚠ No family chosen — one array, so a memo keyed on it does not churn. */
+const NO_FAMILIES: readonly string[] = [];
+
 /**
  * ⛔ **Builds the pair from one condition.**
  *
@@ -212,9 +251,27 @@ export function Browser() {
   const axes = usePreview((store) => store.axes);
 
   // ⛔ **Asked for once**, not per navigation. The taxonomy is compiled in.
+  // ⚠ The producer's stars and sounds (TASK-382) and the PACK rack with it:
+  // each is Rust's, and each re-answers in full whenever it changes.
   useEffect(() => {
     void refreshAxes();
+    void refreshSoundbook();
+    void refreshPack();
   }, []);
+
+  /** ⛔ The stars, as a set — a row asks once per render, 1,648 rows deep. */
+  const starList = useSoundbook((store) => store.book.stars);
+  const stars = useMemo(() => new Set(starList), [starList]);
+  const starProblem = useSoundbook((store) => store.problem);
+  /**
+   * ⛔ F2-10 (M3's closeout, round two): **why the library on disk was not
+   * read**, said the moment the browser opens — never an empty library in
+   * silence. Rust names the reason (`Soundbook::unread`); the words are ours.
+   */
+  const libraryUnread = useSoundbook((store) => store.book.unread);
+  const packFull = usePack((store) => store.view.slots.length >= store.view.max);
+  const packMax = usePack((store) => store.view.max);
+  const packBusy = usePack((store) => store.busy);
 
   // ⛔⛔ **THE SELECTED ROW, AND WHY IT EXISTS.**
   //
@@ -424,7 +481,10 @@ export function Browser() {
     view.kind === 'categories'
       ? t('browser.categories')
       : view.kind === 'place'
-        ? t(home.places.find((row) => row.place === view.place)?.labelKey ?? 'browser.categories')
+        ? // ⚠ Inside a folder the bar names the folder — *Keys*, or the
+          // producer's own *Strings* — exactly as it names a folder on disk.
+          (view.folder ??
+          t(home.places.find((row) => row.place === view.place)?.labelKey ?? 'browser.categories'))
         : (listing.path.split(/[\\/]/).filter(Boolean).at(-1) ?? '');
 
   const needle = filter.trim().toLowerCase();
@@ -669,20 +729,133 @@ export function Browser() {
    * Restoring the name test turns that walk red, rather than leaving four
    * shelves quietly un-narrowed under a green suite.
    */
+  //
+  // ⛔⛔ **INSIDE A FAMILY'S FOLDER THE FAMILY PILLS ARE NOT DRAWN, SO THEY DO
+  // NOT ACT** — TASK-382. The folder already IS a family; a row of family pills
+  // there could only narrow *Keys* to nothing. ⚠ The same invariant as the
+  // whole of `narrowing`, applied to one axis: the pills that are drawn are the
+  // only ones the predicate reads. The role pills stay — a role is not a family.
+  const inFolder = view.kind === 'place' && view.folder !== undefined;
+  const familiesHere = inFolder ? NO_FAMILIES : tagFamilies;
+  const axesHere = useMemo(() => (inFolder ? { ...axes, families: [] } : axes), [axes, inFolder]);
   const tagFilter = narrowing(
     devices.some((device) => device.family !== '' || device.roles.length > 0),
     () => (
       <TagFilter
-        axes={axes}
-        families={tagFamilies}
+        axes={axesHere}
+        families={familiesHere}
         roles={tagRoles}
         onToggleFamily={toggleTagFamily}
         onToggleRole={toggleTagRole}
         onClear={clearTagFilter}
       />
     ),
-    (device) => keepTagged(device, tagFamilies, tagRoles),
+    (device) => keepTagged(device, familiesHere, tagRoles),
   );
+
+  /**
+   * ⛔⛔ **THE FOLDERS OF A SHELF — ONE PER FAMILY** — TASK-382, § 8.13's
+   * *"categories, folders and chips"*.
+   *
+   * ▶ MIDI Master's browser is shelf → family → instrument (*"ensure you have
+   * mine separated into folders like Ableton's is for its packs"*), and so is
+   * this: at a shelf's root its families are drawn as folders with their
+   * counts, above the whole shelf's list; opening one is a destination the
+   * arrows retrace. ⚠ **Read off the rows**, which carry their family — never a
+   * list of families written here, so a shelf with no Mallets draws no Mallets.
+   *
+   * ⚠ Counted on the shelf's whole roster, not on what the chips leave: a
+   * folder's number says what is in it (the rule `PlaceRow.count` keeps).
+   */
+  const folders = useMemo(
+    () =>
+      foldersOf(
+        devices.map((device) => device.family),
+        i18n.language,
+      ),
+    [devices, i18n.language],
+  );
+
+  /**
+   * ⛔⛔ **THE ROWS ON SCREEN, AND EVERY GESTURE READS THIS ONE LIST** — the
+   * search, the two narrowings and the folder, in that order. ⚠ ↑/↓ walk it,
+   * the virtual window slices it, and the count a screen reader is told is its
+   * length: the eyes, the arrows and the reader agree about what "next" is.
+   */
+  const shownDevices = devices
+    // ⛔ **The search box, and it IS drawn everywhere** — the location bar's
+    // filter is above every one of these lists, so this one narrows in every
+    // place. That is why it is not a `Narrowing`.
+    .filter((device) => keep(device.name, device.whatItIs))
+    // ⛔⛔ **AND THESE TWO NARROW ONLY WHERE THEIR PILLS ARE ON SCREEN.** Each
+    // `keep` came from the same expression that decided whether to draw its
+    // control, so neither can act invisibly again — see [`narrowing`] and the
+    // owner's report of 2026-09-05.
+    //
+    // ⚠ **TASK-091B's intersection is still a predicate over an array already
+    // in memory** — never a round trip, and never a re-scan of the taxonomy,
+    // because the tags travel on the row.
+    .filter(pitchModFilter.keep)
+    .filter(tagFilter.keep)
+    .filter(
+      (device) =>
+        view.kind !== 'place' || view.folder === undefined || device.family === view.folder,
+    );
+
+  /** ⛔ The device list, and the window of it worth drawing. */
+  const deviceList = useRef<HTMLUListElement | null>(null);
+  // ⚠ Which list is drawn, so the window finds its scroller again when the
+  // place or the folder changes — see `useVirtualRows`.
+  const listKey = view.kind === 'place' ? `${view.place}/${view.folder ?? ''}` : view.kind;
+  /**
+   * ⛔ **The row whose span or key holds focus**, by its type id — the rest of
+   * R5-3 (round two of M3's closeout review). ⚠ A star, PACK or Add key takes
+   * focus without selecting its row, so the selected row alone was not enough.
+   */
+  const [focusedRow, setFocusedRow] = useState<string | null>(null);
+  // ⛔ R5-3: the selected row and the row holding focus are drawn wherever the
+  // panel is scrolled, so focus — and the walk's keys — never leaves the document.
+  const keptRows = [selected, focusedRow].flatMap((typeId) =>
+    typeId === null ? [] : [shownDevices.findIndex((device) => device.typeId === typeId)],
+  );
+  const win = useVirtualRows(deviceList, shownDevices.length, listKey, keptRows);
+
+  /**
+   * ⛔ **The row a keyboard walk wants focused** once it is drawn. ⚠ With the
+   * list virtualised the next row may not be in the document yet: the walk
+   * scrolls it into the window and the row takes focus as it arrives.
+   */
+  const focusWanted = useRef<string | null>(null);
+
+  /** ⛔ The MIDI track whose notes an audition plays, or `null` — see `hearInstrument`. */
+  const midiTrack = lane === 'midi' ? track : null;
+
+  /**
+   * ⛔⛔ **THE POINTER RESTING ON AN INSTRUMENT PLAYS IT, AND LEAVING STOPS
+   * IT** — TASK-382. ⚠ Only what the rest started: a row the producer CLICKED
+   * keeps playing when the pointer moves on to the rack, because a click is a
+   * decision and leaving the row is not a change of mind.
+   */
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** ⚠ The row whose rest is what is sounding, or `null`. */
+  const hovered = useRef<string | null>(null);
+  const settleHover = () => {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  useEffect(() => {
+    const timers = hoverTimer;
+    return () => {
+      if (timers.current !== null) clearTimeout(timers.current);
+    };
+  }, []);
+
+  /** ⛔ The one audition every gesture on an instrument row asks for. */
+  const hear = (device: DeviceRow) => {
+    settleHover();
+    hovered.current = null;
+    void hearInstrument(device, midiTrack);
+  };
 
   return (
     <section
@@ -733,6 +906,15 @@ export function Browser() {
         onBack={() => void goBack()}
         onForward={() => void goForward()}
       />
+      {libraryUnread !== undefined ? (
+        <p
+          className="wavelyne-browser-wrong-lane"
+          role="alert"
+          data-testid="browser-library-unread"
+        >
+          {t(LIBRARY_UNREAD[libraryUnread])}
+        </p>
+      ) : null}
 
       {view.kind === 'categories' ? (
         /*
@@ -1031,166 +1213,312 @@ export function Browser() {
             </p>
           ) : null}
           {/*
-            ⛔⛔ **THE TWO NARROWINGS, EACH CARRYING ITS OWN CONTROL.**
-
-            ⚠ **There is deliberately no condition here.** Whether these draw is
-            decided where the predicate that goes with them is decided — one
-            `narrowing(...)` call each, above. A `{cond ? <pills/> : null}` in
-            this spot is precisely what came apart from the `.filter()` chain
-            below and emptied all sixteen MIDI effects.
+            ⛔⛔ **MY SOUNDS IS THE BOOK'S, NOT A LIST OF DEVICES** — TASK-382.
+            A saved sound is an instrument and its settings, not yet a device,
+            so its place draws the producer's sounds and folders rather than
+            rows `browser_place` answered.
           */}
-          {pitchModFilter.control}
-          {tagFilter.control}
-          <ul
-            className="wavelyne-browser-list"
-            data-composite-rows
-            data-testid="browser-devices"
-            role="listbox"
-          >
-            {devices
-              // ⛔ **The search box, and it IS drawn everywhere** — the location
-              // bar's filter is above every one of these lists, so this one
-              // narrows in every place. That is why it is not a `Narrowing`.
-              .filter((device) => keep(device.name, device.whatItIs))
-              // ⛔⛔ **AND THESE TWO NARROW ONLY WHERE THEIR PILLS ARE ON
-              // SCREEN.** Each `keep` came from the same expression that decided
-              // whether to draw its control, so neither can act invisibly again
-              // — see [`narrowing`] and the owner's report of 2026-09-05.
-              //
-              // ⚠ **TASK-091B's intersection is still a predicate over an array
-              // already in memory** — never a round trip, and never a re-scan of
-              // the taxonomy, because the tags travel on the row.
-              .filter(pitchModFilter.keep)
-              .filter(tagFilter.keep)
-              .map((device) => (
-                <li key={device.typeId}>
-                  <span
-                    className="wavelyne-browser-row"
-                    data-testid={`browser-device-${device.typeId}`}
-                    title={device.whatItIs}
-                    role="option"
-                    aria-selected={selected === device.typeId}
-                    data-selected={selected === device.typeId ? 'true' : undefined}
-                    tabIndex={0}
-                    {...dragMember(PLUGIN_DRAG_GROUP, device.typeId)}
-                    onPointerDown={(event) =>
-                      startPointerDrag(
-                        event,
-                        device.typeId,
-                        dragIntoRack(device.typeId, device.domain),
-                      )
-                    }
-                    // ⛔⛔ **CLICKING THE ROW PLAYS IT — THE OWNER'S FIRST CLICK.**
-                    //
-                    // ▶ **Owner, 2026-09-10:** *"ensure that all Factory packs
-                    // including the Instruments play on first click, and it does
-                    // not just not play anything when you click a file in the
-                    // File Explorer."*
-                    //
-                    // ⛔ **Measured against the shipped binary before it was
-                    // changed**: clicking `606 Closed Hat` marked the row
-                    // selected and left the preview strip reading *"Nothing
-                    // loaded"* — no sound, no refusal, nothing. The row only
-                    // ever called `setSelected`, so the ▶ button beside it was
-                    // the single way to hear anything, and a producer clicking
-                    // the name got silence that looked like a broken build.
-                    //
-                    // ⚠ **The file list next door already worked this way**, and
-                    // the owner's own binding of 2026-08-25 is the rule for
-                    // both: *"selecting anything plays it at once."* A device
-                    // row and a file row disagreeing about what a click means is
-                    // the browser having two rules for one gesture.
-                    //
-                    // ⚠ **`onFocus` still only selects.** Focus arrives from tab
-                    // and from arrow keys as well as from the mouse, and
-                    // `walkFiles`/the key handler below already decide what
-                    // those play — firing a preview from here too is the *"every
-                    // `.wav` playing twice per arrow press"* defect TASK-091
-                    // records, arriving from the other direction.
-                    onClick={() => {
-                      setSelected(device.typeId);
-                      void previewDevice(device.typeId, device.name, device.needsSample);
-                    }}
-                    onFocus={() => setSelected(device.typeId)}
-                    data-type-id={device.typeId}
-                    onKeyDown={(event) => {
-                      // ⚠ **→ forwards, ← backwards**, on whichever row is
-                      // selected. The direction is set *before* the play, or the
-                      // first press of ← plays the clip forwards and only the
-                      // second one reverses it.
-                      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        const reverse = event.key === 'ArrowLeft';
-                        void previewSetReverse(reverse).then(() =>
-                          previewDevice(device.typeId, device.name, device.needsSample),
-                        );
-                        return;
-                      }
-                      // ⛔⛔ **↑/↓ WALK THE LIST** — CRA8. ▶ This listbox answered
-                      // only ←/→, so ↑/↓ fell through to the window's shortcuts,
-                      // which read them as *move the selected clips a track* —
-                      // a producer walking the instruments rearranged their
-                      // song. ⚠ The file list's rule, next door: the selection
-                      // moves AND plays, focus follows it, and it stops at the
-                      // ends rather than wrapping. `stopPropagation`, so the
-                      // arrangement never hears a key this list took.
-                      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        const rows = Array.from(
-                          event.currentTarget
-                            .closest('[role="listbox"]')
-                            ?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
-                        );
-                        const at = rows.indexOf(event.currentTarget);
-                        const next = rows[at + (event.key === 'ArrowDown' ? 1 : -1)];
-                        const found = devices.find((each) => each.typeId === next?.dataset.typeId);
-                        if (next === undefined || found === undefined) return;
-                        // ⚠ Focus selects it — see `onFocus` — and then it plays.
-                        next.focus();
-                        setSelected(found.typeId);
-                        void previewDevice(found.typeId, found.name, found.needsSample);
-                      }
-                    }}
-                  >
-                    <span className="wavelyne-browser-name">{device.name}</span>
-                    {device.pitchMod ? <PitchModMark label={t('browser.withPitchMod')} /> : null}
-                  </span>
-                  {/* ⛔ **Only where there is something to hear** — an effect has
-                    no voice, and a button that always refuses is noise. ⚠ A
-                    sampler keeps its ▶ because the refusal it gives is a real
-                    answer (*load a sample*) rather than a dead end, but it says
-                    so in `data-can-hear`, so a walkthrough looking for a
-                    waveform picks one that has one. Six of the seventy-five
-                    sound unaided; the rest of the instruments want a file. */}
-                  {device.canHear || device.needsSample ? (
-                    <button
-                      type="button"
-                      className="wavelyne-browser-hear"
-                      data-can-hear={device.canHear ? 'true' : 'false'}
-                      data-testid={`plugin-preview-${device.typeId}`}
-                      aria-label={t('preview.hear')}
-                      title={t('preview.hear')}
-                      data-hint={t('hints.previewHear')}
-                      onClick={() =>
-                        void previewDevice(device.typeId, device.name, device.needsSample)
-                      }
+          {view.place === 'sounds' ? (
+            <SoundsPlace
+              key={view.folder ?? ''}
+              folder={view.folder}
+              track={track}
+              midiTrack={midiTrack}
+              needle={needle}
+            />
+          ) : view.place === 'chains' ? (
+            /* ⛔ **The factory chains are whole racks, not devices** (TASK-374A):
+               the place draws its own rows, as My Sounds does. */
+            <ChainsPlace track={track} needle={needle} />
+          ) : (
+            <>
+              {/*
+                ⛔⛔ **THE TWO NARROWINGS, EACH CARRYING ITS OWN CONTROL.**
+
+                ⚠ **There is deliberately no condition here.** Whether these draw is
+                decided where the predicate that goes with them is decided — one
+                `narrowing(...)` call each, above. A `{cond ? <pills/> : null}` in
+                this spot is precisely what came apart from the `.filter()` chain
+                below and emptied all sixteen MIDI effects.
+              */}
+              {pitchModFilter.control}
+              {tagFilter.control}
+              {/*
+                ⛔⛔ **THE SHELF'S FOLDERS, ABOVE ITS LIST** — TASK-382. One per
+                family, with its count; opening one is a destination the arrows
+                retrace. ⚠ Only at the shelf's root: inside a folder the bar
+                names it and Back is the way out.
+              */}
+              {view.folder === undefined && folders.length > 0 ? (
+                <PlaceFolders
+                  place={view.place}
+                  folders={folders}
+                  testId="browser-families"
+                  rowTestId="browser-family-"
+                />
+              ) : null}
+              {starProblem !== null ? (
+                <p
+                  className="wavelyne-browser-wrong-lane"
+                  role="alert"
+                  data-testid="browser-star-problem"
+                >
+                  {starProblem}
+                </p>
+              ) : null}
+              <ul
+                ref={deviceList}
+                className="wavelyne-browser-list"
+                data-composite-rows
+                data-testid="browser-devices"
+                role="listbox"
+                aria-label={where}
+              >
+                {/* ⛔ **Virtualised** (TASK-382): the rows in view and a few
+                    either side, and two spacers standing for the rest so the
+                    scrollbar is the whole list's — see `virtualRows.ts`. ⛔ And
+                    the selected row wherever it is (R5-3), with a spacer of
+                    its own between it and the window. */}
+                {win.before > 0 ? (
+                  <li
+                    className="wavelyne-browser-gap"
+                    role="presentation"
+                    aria-hidden="true"
+                    data-testid="browser-gap-before"
+                    style={{ height: win.before }}
+                  />
+                ) : null}
+                {win.rows.flatMap(({ index, space }) => {
+                  const device = shownDevices[index];
+                  if (device === undefined) return [];
+                  const factory = isFactory(device.typeId);
+                  const starred = stars.has(device.typeId);
+                  const starLabel = t(starred ? 'browser.unstar' : 'browser.star', {
+                    name: device.name,
+                  });
+                  const gap =
+                    space > 0 ? (
+                      <li
+                        key={`gap-above-${device.typeId}`}
+                        className="wavelyne-browser-gap"
+                        role="presentation"
+                        aria-hidden="true"
+                        style={{ height: space }}
+                      />
+                    ) : null;
+                  const row = (
+                    <li
+                      key={device.typeId}
+                      data-virtual-row={index}
+                      // ⛔ R5-3's rest: the row holding focus — its span or any
+                      // of its keys — is kept drawn (see `focusedRow`).
+                      onFocus={() => setFocusedRow(device.typeId)}
+                      onBlur={(event) => {
+                        if (event.currentTarget.contains(event.relatedTarget)) return;
+                        // ⛔ F3P-7, round three: **the window losing focus is
+                        // not the row losing it.** ▶ It blurs the focused
+                        // element with nothing to go to, and the row let go
+                        // of its place: scrolled from another app, it left the
+                        // document, and back in the window ↑/↓ reached its
+                        // shortcuts (CRA8 again). ⚠ The element stays the
+                        // active one and is focused again on return.
+                        if (!document.hasFocus()) return;
+                        setFocusedRow((was) => (was === device.typeId ? null : was));
+                      }}
                     >
-                      ▶
-                    </button>
-                  ) : null}
-                  <HardButton
-                    data-testid={`plugin-add-${device.typeId}`}
-                    disabled={track === null}
-                    title={track === null ? t('plugins.noTrack') : t('plugins.add')}
-                    onClick={() => add(device.typeId)}
-                  >
-                    {t('plugins.add')}
-                  </HardButton>
-                </li>
-              ))}
-          </ul>
+                      <span
+                        className="wavelyne-browser-row"
+                        data-testid={`browser-device-${device.typeId}`}
+                        title={device.whatItIs}
+                        role="option"
+                        aria-selected={selected === device.typeId}
+                        // ⚠ A screen reader is told where this row is in the
+                        // WHOLE list, not in the handful drawn.
+                        aria-posinset={index + 1}
+                        aria-setsize={shownDevices.length}
+                        data-selected={selected === device.typeId ? 'true' : undefined}
+                        tabIndex={0}
+                        ref={(node) => {
+                          // ⛔ A walk's row takes focus as it arrives in the window.
+                          if (node !== null && focusWanted.current === device.typeId) {
+                            focusWanted.current = null;
+                            node.focus();
+                          }
+                        }}
+                        {...dragMember(PLUGIN_DRAG_GROUP, device.typeId)}
+                        onPointerDown={(event) => {
+                          settleHover();
+                          startPointerDrag(
+                            event,
+                            device.typeId,
+                            dragIntoRack(device.typeId, device.domain),
+                          );
+                        }}
+                        // ⛔⛔ **THE POINTER RESTING ON AN INSTRUMENT PLAYS IT** —
+                        // TASK-382. ⚠ Instruments only (an effect has nothing to
+                        // play), a mouse only (a finger has no "resting"), after
+                        // the dwell, and only the rest's own sound stops on leaving.
+                        onPointerEnter={(event) => {
+                          if (event.pointerType === 'touch' || event.pointerType === 'pen') return;
+                          if (device.domain !== 'instrument' || !device.canHear) return;
+                          settleHover();
+                          hoverTimer.current = setTimeout(() => {
+                            hoverTimer.current = null;
+                            hovered.current = device.typeId;
+                            void hearInstrument(device, midiTrack);
+                          }, HOVER_AUDITION_MS);
+                        }}
+                        onPointerLeave={() => {
+                          settleHover();
+                          if (hovered.current !== device.typeId) return;
+                          hovered.current = null;
+                          // ⚠ A stop claims the ticket (R5-2): a render still
+                          // going for this row is neither drawn nor heard.
+                          void previewStop();
+                        }}
+                        // ⛔⛔ **CLICKING THE ROW PLAYS IT — THE OWNER'S FIRST CLICK.**
+                        //
+                        // ▶ **Owner, 2026-09-10:** *"ensure that all Factory packs
+                        // including the Instruments play on first click, and it does
+                        // not just not play anything when you click a file in the
+                        // File Explorer."*
+                        //
+                        // ⚠ **The file list next door already worked this way**, and
+                        // the owner's own binding of 2026-08-25 is the rule for
+                        // both: *"selecting anything plays it at once."*
+                        //
+                        // ⛔ **And with a MIDI track selected it plays the track's
+                        // own notes through the row** (TASK-382) — see `hear`.
+                        //
+                        // ⚠ **`onFocus` still only selects.** Focus arrives from tab
+                        // and from arrow keys as well as from the mouse, and the key
+                        // handler below already decides what those play — firing a
+                        // preview from here too is the *"every `.wav` playing twice
+                        // per arrow press"* defect TASK-091 records.
+                        onClick={() => {
+                          setSelected(device.typeId);
+                          hear(device);
+                        }}
+                        onFocus={() => setSelected(device.typeId)}
+                        data-type-id={device.typeId}
+                        onKeyDown={(event) => {
+                          // ⚠ **→ forwards, ← backwards**, on whichever row is
+                          // selected. The direction is set *before* the play, or the
+                          // first press of ← plays the clip forwards and only the
+                          // second one reverses it.
+                          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            const reverse = event.key === 'ArrowLeft';
+                            void previewSetReverse(reverse).then(() => hear(device));
+                            return;
+                          }
+                          // ⛔⛔ **↑/↓ WALK THE LIST** — CRA8: the selection moves AND
+                          // plays, focus follows it, it stops at the ends rather than
+                          // wrapping, and `stopPropagation` keeps the arrangement
+                          // from hearing a key this list took.
+                          //
+                          // ⛔ **Over the list, not over the drawn rows** (TASK-382):
+                          // virtualised, the next row may not be in the document
+                          // yet, so the walk brings it into the window and it takes
+                          // focus as it arrives (`focusWanted`).
+                          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            const step = event.key === 'ArrowDown' ? 1 : -1;
+                            const next = shownDevices[index + step];
+                            if (next === undefined) return;
+                            focusWanted.current = next.typeId;
+                            setSelected(next.typeId);
+                            win.reveal(index + step);
+                            hear(next);
+                          }
+                        }}
+                      >
+                        <span className="wavelyne-browser-name">{device.name}</span>
+                        {device.pitchMod ? (
+                          <PitchModMark label={t('browser.withPitchMod')} />
+                        ) : null}
+                      </span>
+                      {/* ⛔ **Only where there is something to hear** — an effect has
+                        no voice, and a button that always refuses is noise. ⚠ A
+                        sampler keeps its ▶ because the refusal it gives is a real
+                        answer (*load a sample*) rather than a dead end, but it says
+                        so in `data-can-hear`, so a walkthrough looking for a
+                        waveform picks one that has one. */}
+                      {device.canHear || device.needsSample ? (
+                        <button
+                          type="button"
+                          className="wavelyne-browser-hear"
+                          data-can-hear={device.canHear ? 'true' : 'false'}
+                          data-testid={`plugin-preview-${device.typeId}`}
+                          aria-label={t('preview.hear')}
+                          title={t('preview.hear')}
+                          data-hint={t('hints.previewHear')}
+                          onClick={() => hear(device)}
+                        >
+                          ▶
+                        </button>
+                      ) : null}
+                      {/* ⛔⛔ **THE STAR** — TASK-382. A toggle, so the fleet's look:
+                          gray off, white off under the pointer, Freally green on. */}
+                      {factory ? (
+                        <button
+                          type="button"
+                          className="wavelyne-browser-star"
+                          data-testid={`browser-star-${device.typeId}`}
+                          aria-pressed={starred}
+                          aria-label={starLabel}
+                          title={starLabel}
+                          onClick={() => void toggleStar(device.typeId)}
+                        >
+                          <StarMark on={starred} />
+                        </button>
+                      ) : null}
+                      {/* ⛔⛔ **PACK: A ONE-SHOT OF THIS INSTRUMENT INTO THE RACK** —
+                          FR-102A. ⚠ Refused on the button, with the reason on its
+                          title, once the rack holds its twenty-five. */}
+                      {factory ? (
+                        <button
+                          type="button"
+                          className="wavelyne-browser-hear"
+                          data-testid={`browser-pack-${device.typeId}`}
+                          aria-label={t('pack.add', { name: device.name })}
+                          title={
+                            packFull
+                              ? t('pack.full', { max: packMax })
+                              : t('pack.add', { name: device.name })
+                          }
+                          disabled={packFull || packBusy}
+                          onClick={() => void addToPack(device.typeId)}
+                        >
+                          <PackMark />
+                        </button>
+                      ) : null}
+                      <HardButton
+                        data-testid={`plugin-add-${device.typeId}`}
+                        disabled={track === null}
+                        title={track === null ? t('plugins.noTrack') : t('plugins.add')}
+                        onClick={() => add(device.typeId)}
+                      >
+                        {t('plugins.add')}
+                      </HardButton>
+                    </li>
+                  );
+                  return gap === null ? [row] : [gap, row];
+                })}
+                {win.after > 0 ? (
+                  <li
+                    className="wavelyne-browser-gap"
+                    role="presentation"
+                    aria-hidden="true"
+                    data-testid="browser-gap-after"
+                    style={{ height: win.after }}
+                  />
+                ) : null}
+              </ul>
+            </>
+          )}
         </>
       ) : (
         <ul

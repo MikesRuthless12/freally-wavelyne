@@ -8,6 +8,10 @@
 //! plugin Wavelyne ships with — and Song Mode, which stays there), Wavelyne's
 //! own command already doing it (`wavelyne`), or a host's (`moot`).
 //!
+//! ⚠ **And, since Phase M3, Wavelyne's own bridge commands** — a row marked
+//! `"handscore": false` ([`Row::handscore`]): `stage_get`, the one track the
+//! stage follows (TASK-372), which Handscore's one song never needed.
+//!
 //! ⚠ **JSON rather than a Rust table, on purpose**: `scripts/check-commands.mjs`
 //! reads the same file to count the bridge's answered set as the page's own, and
 //! a gate that parsed Rust to find it would be one formatting change from
@@ -83,8 +87,20 @@ pub struct Row {
     /// held to the handler's kind: a mutation is one `Operation` (TASK-351).
     #[serde(default)]
     pub mutates: Option<bool>,
+    /// ⛔ **Whether Handscore had it.** Every row did until Phase M3: then the
+    /// stage came to follow one of Wavelyne's tracks, which Handscore's one song
+    /// never asked for, and `stage_get` (TASK-372) is Wavelyne's own. ⚠ A row
+    /// says `"handscore": false` to be one; the map's test holds every other row
+    /// to Handscore's list, and this one off it.
+    #[serde(default = "handscores")]
+    pub handscore: bool,
     /// Why, in one line.
     pub reason: String,
+}
+
+/// A row is Handscore's unless it says otherwise.
+const fn handscores() -> bool {
+    true
 }
 
 /// The file's shape.

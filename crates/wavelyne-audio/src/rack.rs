@@ -158,11 +158,48 @@ pub(crate) struct Carried {
     max_block: usize,
     /// The controls that plan asked for.
     params: Arc<[f64]>,
+    /// ⛔ TASK-378: the fingerprint of the device's own data that plan asked
+    /// for ([`state_print`]) — a drawn envelope changed is built fresh.
+    state_print: u64,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
     /// The latency that plan was compensated with.
     assumed: u32,
     report: Arc<Report>,
+}
+
+/// ⛔⛔ **A FINGERPRINT OF A DEVICE'S OWN DATA** — TASK-378 (`Device::state`,
+/// `StockDevice::load_state`). FNV-1a over the bytes; the empty block is 0.
+///
+/// ▶ The carry needs one question answered — *is this the data the running
+/// device was handed?* — and keeping a copy of every block in the plan's
+/// memory to compare would be a copy per device per rebuild. ⚠ A
+/// fingerprint, not the bytes: two different blocks colliding on 64 bits is
+/// not a thing a producer drawing shapes will meet.
+#[must_use]
+pub fn state_print(state: &[u8]) -> u64 {
+    if state.is_empty() {
+        return 0;
+    }
+    state.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+        (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01B3)
+    })
+}
+
+/// ⛔⛔ **A FINGERPRINT OF THE FILES A DEVICE WAS HANDED** — TASK-380D
+/// (`StockDevice::load_sample`): each slot's decoded file by its `Arc`'s
+/// address, which the app's cache keeps for as long as the file is the same.
+/// ⚠ No file anywhere is 0, so every other device's print is unchanged.
+#[must_use]
+pub fn samples_print(samples: &[Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>]) -> u64 {
+    samples
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, sample)| sample.as_ref().map(|data| (slot, data)))
+        .fold(0_u64, |hash, (slot, data)| {
+            let address = std::sync::Arc::as_ptr(data) as usize as u64;
+            (hash ^ address ^ ((slot as u64) << 48)).wrapping_mul(0x0000_0100_0000_01B3)
+        })
 }
 
 /// ⛔⛔ **THE SCHEDULER'S MEMORY OF THE LAST PLAN IT PUBLISHED** — what the
@@ -245,6 +282,7 @@ impl Carry {
         key: DeviceKey,
         type_id: &str,
         params: &[f64],
+        state: u64,
         sample_rate: f64,
         max_block: usize,
     ) -> Option<&Carried> {
@@ -253,6 +291,9 @@ impl Carry {
                 && carried.sample_rate.to_bits() == sample_rate.to_bits()
                 && carried.max_block == max_block
                 && !carried.report.rebuild()
+                // ⛔ TASK-378: its own data is never moved on the audio
+                // thread — changed, it is built fresh and handed the new.
+                && carried.state_print == state
                 // ⛔ An instrument's controls never move on the audio thread —
                 // see the module header. Changed, it is built fresh.
                 && (carried.live_params || same_controls(&carried.params, params))
@@ -371,6 +412,8 @@ struct Stock {
     key: Option<DeviceKey>,
     /// ⛔ The controls this plan wants — and, once `device` is here, has.
     params: Box<[f64]>,
+    /// ⛔ TASK-378: the fingerprint of the own data it was handed.
+    state_print: u64,
     sample_rate: f64,
     max_block: usize,
     source: Source,
@@ -391,6 +434,28 @@ impl Stock {
         self.type_id == other.type_id
             && self.sample_rate.to_bits() == other.sample_rate.to_bits()
             && self.max_block == other.max_block
+    }
+
+    /// ⛔ **A slot with nothing in it** — TASK-384A: what a lane holds between
+    /// blocks, and what the plan's rack holds while the lane has the device.
+    /// ⚠ Renders as a missing device would, but nothing renders it: a slot is
+    /// vacant only on the side of a swap that is not running. Off the audio
+    /// thread (the `Arc` is an allocation).
+    fn vacant() -> Self {
+        Self {
+            device: None,
+            type_id: "",
+            key: None,
+            params: Box::default(),
+            state_print: 0,
+            sample_rate: 0.0,
+            max_block: 0,
+            source: Source::Missing,
+            live_params: false,
+            glides_in: false,
+            assumed: 0,
+            report: Arc::new(Report::default()),
+        }
     }
 }
 
@@ -650,7 +715,7 @@ impl DeviceRack {
     /// [`Self::push_built`] for one that will.
     pub fn push(&mut self, device: Box<dyn StockDevice>) -> u32 {
         let latency = device.latency_samples();
-        self.push_built(device, None, &[], 0.0, 0, latency, false)
+        self.push_built(device, None, &[], 0, 0.0, 0, latency, false)
     }
 
     /// ⛔ **Add a device that was just built, and may be carried onward.** Off
@@ -660,11 +725,15 @@ impl DeviceRack {
     /// what the swap compares the next plan's against. `latency` is what the
     /// plan is compensating it by. `glides_in` says it was NOT settled at those
     /// controls but built at zero to glide to them — see [`Stock::glides_in`].
+    // ⚠ Nine since TASK-378 gave it the device's own data (`state_print`);
+    // each is one fact the carry compares, so a struct would only rename them.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn push_built(
         &mut self,
         device: Box<dyn StockDevice>,
         key: Option<DeviceKey>,
         params: &[f64],
+        state_print: u64,
         sample_rate: f64,
         max_block: usize,
         latency: u32,
@@ -676,6 +745,7 @@ impl DeviceRack {
             device: Some(device),
             key,
             params: params.into(),
+            state_print,
             sample_rate,
             max_block,
             source: Source::Owned,
@@ -704,6 +774,7 @@ impl DeviceRack {
             type_id: carried.type_id,
             key: Some(key),
             params: params.into(),
+            state_print: carried.state_print,
             sample_rate: carried.sample_rate,
             max_block: carried.max_block,
             source: Source::Wanted,
@@ -812,6 +883,7 @@ impl DeviceRack {
                     sample_rate: stock.sample_rate,
                     max_block: stock.max_block,
                     params: Arc::from(&*stock.params),
+                    state_print: stock.state_print,
                     live_params: stock.live_params,
                     assumed: stock.assumed,
                     report: Arc::clone(&stock.report),
@@ -876,6 +948,27 @@ impl DeviceRack {
         let at = u32::try_from(self.devices.len()).unwrap_or(u32::MAX);
         self.devices.push(slot);
         at
+    }
+
+    /// ⛔⛔ **`count` VACANT SLOTS, FOR A LANE TO BORROW DEVICES INTO** —
+    /// TASK-384A. Off the audio thread, when the plan is built.
+    pub(crate) fn vacant(count: usize) -> Self {
+        Self {
+            devices: (0..count).map(|_| Slot::Stock(Stock::vacant())).collect(),
+        }
+    }
+
+    /// ⛔⛔ **SLOT `at` OF THIS RACK CHANGES PLACES WITH SLOT `other_at` OF
+    /// `other`** — TASK-384A: a lane borrowing its devices for one block and
+    /// handing them back. ⚠ The audio thread: a `Slot` is moved whole, device,
+    /// controls, report and all — no allocation, no free. A slot either rack
+    /// does not have leaves both alone.
+    pub(crate) fn swap_slot(&mut self, at: usize, other: &mut Self, other_at: usize) {
+        if let (Some(mine), Some(theirs)) =
+            (self.devices.get_mut(at), other.devices.get_mut(other_at))
+        {
+            core::mem::swap(mine, theirs);
+        }
     }
 
     /// ⚠ Whether the device in `slot` is a hosted one. ⛔ For a gate that has

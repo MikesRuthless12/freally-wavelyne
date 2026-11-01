@@ -95,7 +95,7 @@ use crate::kumite::{Battle, ClipSpans, Verdict as TurnVerdict};
 use crate::op::{Operation, Target};
 use crate::peer::{Binding, Claim, PeerId};
 use crate::project::ApplyError;
-use crate::takeover::{Grants, TrackLookup, Verdict as GrantVerdict};
+use crate::takeover::{Grants, Mend, TrackLookup, Verdict as GrantVerdict};
 
 /// ⛔ **The largest operation this will accept from a peer, or send to one.**
 ///
@@ -268,7 +268,11 @@ pub enum SyncError {
     /// ⚠ It is not the JSON an operation serialises to.
     #[error("that is not an operation")]
     Malformed,
-    /// ⛔ More than [`MAX_EDITS`] in one gesture.
+    /// ⛔ More than [`MAX_EDITS`] in one gesture, as it ARRIVED.
+    ///
+    /// ⚠ Never asked again of what this machine's mend made of it — R5A-2:
+    /// that depends on what this machine holds, and refusing it split the
+    /// room by arrival order. See `Sync::admit`.
     #[error("that operation carries {got} edits and the most one carries is {limit}")]
     TooManyEdits {
         /// What arrived.
@@ -401,6 +405,18 @@ pub enum SyncError {
         /// What is allowed.
         limit: usize,
     },
+    /// ⛔⛔ **A REMOVAL OF A SAMPLE A DEVICE HERE PLAYS, AND THAT DEVICE WRITTEN
+    /// AGAIN AFTER IT** — R6A-1, the M3 closeout's sixth review round (387.2,
+    /// 2026-10-31).
+    ///
+    /// ▶ The one refusal only the mend's walk of the project can find
+    /// (`takeover::Mend::LeftForALaterWrite`): mended, the device would be
+    /// written twice in one operation. As a plain refusal it was free to send
+    /// again, each time at the cost of that walk. ⛔ No gesture of this build
+    /// sends the shape — an assignment's undo writes the slots back BEFORE the
+    /// sample goes, and `delete_take` removes no slot — so it is a strike.
+    #[error("that operation removes a sample a device plays, then writes that device again")]
+    RewritesWhatItEmpties,
 }
 
 /// What [`Sync::admit`] decided.
@@ -603,7 +619,9 @@ impl SyncError {
             // ⛔ F1 (B #8): `publish` never sends the first, and no honest
             // operation comes near the second.
             | Self::DuplicateTarget
-            | Self::TooMuchToReconcile { .. } => true,
+            | Self::TooMuchToReconcile { .. }
+            // ⛔ R6A-1: no gesture of this build sends it.
+            | Self::RewritesWhatItEmpties => true,
 
             // ✅ **A NO, NOT A FORGERY.** ▶ The write is refused and the peer
             // stays. Every one of these is reachable by an honest peer: a grant
@@ -637,11 +655,24 @@ impl Sync {
     ///
     /// ⛔ **Only an operation that LANDED belongs here** — S1, item 1. `admit`
     /// records one only after the project has said it can take it.
+    ///
+    /// ⛔⛔ **AND NOT THE EDITS A MEND ADDED** — R5A-3, the M3 closeout's
+    /// fifth review round (387.2, 2026-10-31). ▶ The mend's write emptying a
+    /// pad was recorded at the stamp of the removal it followed from — on the
+    /// machines where a pad played the sample when the removal arrived, and
+    /// nowhere else — so a newer assignment to that pad was dropped there and
+    /// kept everywhere else. ⚠ What decides last-writer-wins is what the
+    /// sender wrote ([`Operation::mended`] names the rest); and the same here
+    /// for a log relearned by [`Self::rebuilt`], or a newcomer's table would
+    /// disagree with the room's.
     pub fn wrote(&mut self, operation: &Operation) {
         let stamp = Stamp::of(operation);
         // ⛔ S1, item 2: the first author an id is seen with is its owner.
         self.owners.entry(operation.id).or_insert(operation.author);
-        for edit in &operation.edits {
+        for (at, edit) in operation.edits.iter().enumerate() {
+            if u32::try_from(at).is_ok_and(|at| operation.mended.binary_search(&at).is_ok()) {
+                continue;
+            }
             let slot = self.written.entry(edit.target).or_insert(stamp);
             if *slot < stamp {
                 *slot = stamp;
@@ -721,11 +752,14 @@ impl Sync {
     /// like a superseded edit: a removal wins over a write to what it removed,
     /// on every machine alike. ⚠ Never-written-and-absent is NOT this — that is
     /// a target this machine has never seen, which the project refuses.
+    ///
+    /// ⛔ R5A-4, the M3 closeout's fifth review round (387.2, 2026-10-31):
+    /// **asked with `TrackLookup::holds`, which copies nothing.** It asked
+    /// `current`, so every note edit copied its whole part and every knob
+    /// edit its whole track — plugin blobs and all — once per edit.
     fn removed_around(&self, target: Target, here: &dyn TrackLookup) -> bool {
-        std::iter::successors(target.parent(), Target::parent).any(|entity| {
-            self.written.contains_key(&entity)
-                && here.current(&entity).is_some_and(|value| value.is_absent())
-        })
+        std::iter::successors(target.parent(), Target::parent)
+            .any(|entity| self.written.contains_key(&entity) && here.holds(&entity) == Some(false))
     }
 
     /// ⛔ **Whether a write newer than `stamp` already covers this target** —
@@ -778,16 +812,13 @@ impl Sync {
             // came between it and the undo — the removal took the clip's value
             // with it, and nothing keeps a removed entity's newer fields. The
             // clip exists on every machine; its colour can differ.
-            let present_here = here
-                .current(&edit.target)
-                .is_none_or(|value| !value.is_absent());
+            // ⛔ R5A-4: `holds`, never `current` — see `removed_around`.
+            let present_here = here.holds(&edit.target) != Some(false);
             return !decided_later
                 && (edit.after.is_absent() || !(present_here && self.covered(edit.target, stamp)));
         }
-        let removed_here = self.existence.contains_key(&edit.target)
-            && here
-                .current(&edit.target)
-                .is_some_and(|value| value.is_absent());
+        let removed_here =
+            self.existence.contains_key(&edit.target) && here.holds(&edit.target) == Some(false);
         !removed_here && !self.covered(edit.target, stamp)
     }
 
@@ -985,7 +1016,10 @@ impl Sync {
         // history and `apply` ever see a byte of it. `Operation::shared` is the
         // same transform the snapshot door uses, so the two cannot disagree
         // about what a stranger may hand this machine.
-        let operation = operation.shared();
+        let mut operation = operation.shared();
+        // ⛔ R5A-3: which edits a mend added is this machine's word — a peer
+        // naming its own would take them out of last-writer-wins here.
+        operation.mended.clear();
 
         if operation.target_count() > MAX_EDITS {
             return Err(SyncError::TooManyEdits {
@@ -1073,72 +1107,9 @@ impl Sync {
         // ⚠ **Before the clock block below**, for the reason that block's own
         // comment gives: the caller advances the clock from the verdict, so a
         // check that ran afterwards would have already done the damage it was
-        // there to prevent.
-        match permissions
-            .grants
-            .verdict(&operation, from, operation.lamport, permissions.tracks)
-        {
-            GrantVerdict::Free | GrantVerdict::Held => {}
-            GrantVerdict::Outside => return Err(SyncError::OutsideYourScope),
-            GrantVerdict::Unscopable => return Err(SyncError::Unscopable),
-        }
-
-        // ⛔⛔ **AND WHOSE BARS THESE ARE** — TASK-114, § F-01.
-        //
-        // ⚠ **Beside the scope check, not folded into it**, because they answer
-        // different questions and can both be running: a producer may hold a
-        // Takeover grant on a track *and* be inside a battle. ▶ Both are pure
-        // functions of the operation and the tables — see `kumite`'s header for
-        // why the clock is not consulted and never can be.
-        match permissions
-            .battle
-            .verdict(&operation, from, permissions.clips)
-        {
-            TurnVerdict::Free | TurnVerdict::Yours => {}
-            TurnVerdict::NotYourBars => return Err(SyncError::NotYourBars),
-            TurnVerdict::Unplaceable => return Err(SyncError::Unplaceable),
-        }
-        // ⛔⛔ **AND THE BATTLE EVERY MACHINE HOLDS** — CRB5, RC review of
-        // 2026-09-24.
-        //
-        // ▶ The table above is this machine's own, keyed by channel, and it
-        // existed only on the machine that pressed Start — so the room disagreed
-        // about which clips landed. ⚠ The synced arena is project state, read
-        // through the project already handed in as `clips` (see
-        // `ClipSpans::arena`), and keyed by author — which the binding check
-        // above has just tied to the channel this arrived on.
-        //
-        // ⛔⛔ **ONLY WHAT WAS WRITTEN AFTER IT OPENED** — S1, review of
-        // 2026-09-25 (item 4). ▶ A clip placed a moment BEFORE the host pressed
-        // Start was refused on every machine the arena had already reached, and
-        // kept on the others. ⚠ The open is the newest write to `Target::Battle`
-        // this table holds. An operation whose Lamport value is BELOW the
-        // open's cannot have seen it — seeing it would have carried the
-        // sender's clock past it — so it was made before the battle and is not
-        // the battle's to judge. ⚠ From the open's value on it is judged: a tie
-        // is concurrent and judged alike on every machine, and one above it
-        // from a peer who had not yet SEEN the open is judged too — Lamport
-        // order cannot tell that apart, and it is one network hop wide.
-        //
-        // ⚠ **KNOWN LIMIT — final review of 2026-09-25 (B #5), owner's
-        // decision.** That last case still diverges: an operation stamped at
-        // or above the open but made before its sender saw it is judged here
-        // only where the arena has already landed — refused as not its bars on
-        // a machine that holds the battle, kept on one where the open is still
-        // in flight. Closing it needs the sender to say which battle it saw
-        // (an arena id on every clip write), which the wire does not carry.
-        let opened = self.written.get(&Target::Battle).map(|at| at.lamport);
-        if let Some(arena) = permissions
-            .clips
-            .arena()
-            .filter(|_| opened.is_none_or(|at| operation.lamport >= at))
-        {
-            match arena.verdict(&operation, permissions.clips) {
-                TurnVerdict::Free | TurnVerdict::Yours => {}
-                TurnVerdict::NotYourBars => return Err(SyncError::NotYourBars),
-                TurnVerdict::Unplaceable => return Err(SyncError::Unplaceable),
-            }
-        }
+        // there to prevent. ⛔ F3-1: and asked again of whatever the mend below
+        // adds — see `Self::permitted`.
+        self.permitted(&operation, from, &permissions)?;
         // ⛔⛔ **A STAMP FROM THE FUTURE IS REFUSED BEFORE THE CLOCK SEES IT.**
         // ⚠ Before, because the caller advances the clock from the verdict — so
         // a check that ran afterwards would have already done the damage it was
@@ -1206,7 +1177,6 @@ impl Sync {
             // see `Verdict::Superseded`.
             return Ok(Verdict::Superseded(Box::new(operation)));
         }
-        let mut operation = operation;
         if keep.contains(&false) {
             let mut kept = keep.iter();
             operation
@@ -1259,6 +1229,75 @@ impl Sync {
             }
         }
 
+        // ⛔⛔ **AND MENDED TO WHAT THIS MACHINE CAN HOLD** — F2-6, the M3
+        // review's second round (2026-10-31). ▶ R3-5 refuses the removal of a
+        // sample a pad still plays and R3-6 a slot naming a sample that is not
+        // here: right for a producer's own gesture, and an arrival order for a
+        // room's — one producer's undo took a pad's sample out while another's
+        // whole-track write still named it, and each machine refused the
+        // other's, for good. ⚠ After the rebase, which can only bring this
+        // machine's own values in; before the project is asked, so what is
+        // recorded and applied below is the mended operation, and the log, the
+        // journal and a replay all hold exactly what landed. See
+        // `TrackLookup::mend`.
+        let carried = operation.edits.len();
+        // ⛔⛔ **AND WHAT THE MEND ADDED IS PERMITTED AS WHAT ARRIVED WAS** —
+        // F3-1 and F3-2, the M3 review's third round (2026-10-31). ▶ The
+        // permissions were asked of the operation as it arrived, and the mend
+        // then put in writes nobody asked about: a pad on a track this machine
+        // had handed to somebody else, and one edit per removed sample. ⚠ The
+        // mend writes each device once, so it adds at most one edit per stock
+        // device and the master chain; what it makes is permitted again
+        // (`Self::permitted`). ⚠ Only when it added something: emptying a slot
+        // inside an edit the sender wrote changes no scope.
+        //
+        // ⛔⛔ **AND NEVER REFUSED FOR ITS SIZE** — R5A-2, the M3 closeout's
+        // fifth review round (387.2, 2026-10-31). ▶ F4-2 asked `MAX_EDITS`
+        // again of the MENDED operation (`MendedPastTheBound`, no strike), and
+        // S-1 stopped the mend there. ⚠ What a mend adds is a function of what
+        // THIS machine holds: X added 960 drum machines playing a kit while Y
+        // removed it with a hundred more — where X's arrived first, Y's mend
+        // made 1,061 edits and was refused, and the kit stayed; where Y's
+        // arrived first it landed, and the kit went. Two songs, for good, with
+        // no error anywhere. ⛔ The bound is the SENDER's, asked above of what
+        // arrived; the mend always finishes, and it costs one walk of the
+        // project (`Project::mend_slots`).
+        //
+        // ⚠ **What that leaves in the log** — an operation of more than
+        // `MAX_EDITS` edits, the mended one, because the journal and a replay
+        // must hold exactly what landed. Nothing ever sends it again: a peer's
+        // operation is never broadcast back (`Session::admit`), and a
+        // newcomer ADOPTS the snapshot's log rather than admitting it — its
+        // table is relearned (`Self::rebuilt`), which counts nothing.
+        //
+        // ⛔⛔ **AND THE PROJECT IS ASKED BEFORE THE WALK** — R6A-1, the
+        // closeout's sixth review round. ▶ A removal refused by its last edit
+        // was mended over every kit first — 153.8 ms at 4,096 kits, 678 ms at
+        // 16,384 — and then refused, which is no strike: free to send again.
+        // ⚠ The mend asks the project first, everything but the slots it
+        // empties, and a refusal there walks nothing.
+        //
+        // ⛔⛔ **AND THE GRANTS BEFORE THE WALK TOO** — R7-1, the closeout's
+        // seventh review round. ▶ A bare removal is about no track, so the
+        // grants above let it in; the mend then wrote a kit playing it on a
+        // track handed to somebody else, and the second ask below refused the
+        // whole of it — after the walk, and no strike, so free to send again
+        // (69.6 ms at 4,096 kits). ⚠ The mend is handed the tracks this
+        // sender may not write (`Grants::barred`), and a removal whose mend
+        // would write one of them is refused as outside their scope with
+        // nothing walked — after the project's own refusal, as before. ⚠ A
+        // battle bars nothing a mend writes: it judges clips alone
+        // (`kumite::spans_of`), and a mend writes slots.
+        let barred = permissions.grants.barred(from, operation.lamport);
+        let mend = match permissions.tracks.mend(&mut operation, &barred) {
+            Ok(Mend::Barred) => return Err(SyncError::OutsideYourScope),
+            Ok(mend) => mend,
+            Err(refusal) => return Err(SyncError::Refused(refusal)),
+        };
+        if operation.edits.len() != carried {
+            self.permitted(&operation, from, &permissions)?;
+        }
+
         // ⛔⛔ **ASKED BEFORE IT IS RECORDED** — S1, review of 2026-09-25 (items
         // 1 and 8). ▶ `wrote` used to run here unconditionally, and the project
         // was asked only afterwards, by the caller: an operation it then
@@ -1267,10 +1306,105 @@ impl Sync {
         // `Project::apply` makes, against the same project, so the caller's
         // `accept` cannot disagree with it.
         if let Err(refusal) = permissions.tracks.admissible(&operation) {
+            // ⛔ R6A-1: the one refusal only the walk finds — a strike.
+            if mend == Mend::LeftForALaterWrite {
+                return Err(SyncError::RewritesWhatItEmpties);
+            }
             return Err(SyncError::Refused(refusal));
         }
         self.wrote(&operation);
         Ok(Verdict::Apply(Box::new(operation)))
+    }
+
+    /// ⛔⛔ **WHETHER THIS CHANNEL MAY WRITE EVERYTHING THE OPERATION WRITES** —
+    /// the grants (TASK-112) and both battles (TASK-114, CRB5).
+    ///
+    /// ⛔⛔ **ASKED TWICE: OF WHAT ARRIVED, AND OF WHAT THE MEND MADE OF IT** —
+    /// F3-1, the M3 review's third round (2026-10-31). ▶ A bare removal of a
+    /// sample is about no track, so it is free under every grant — and
+    /// `TrackLookup::mend` then put in a write to the pad playing it, on a track
+    /// this machine had handed to somebody else, and nobody asked again: a peer
+    /// holding nothing emptied the holder's pad. SECURITY.md: *"While somebody
+    /// holds a track they are the only writer for it."* ⚠ Refused rather than
+    /// mended around, because the mend is a function of the project alone — the
+    /// same on every machine, which is what lets the room converge — and a grant
+    /// is this machine's alone: it never decides what lands, only whether.
+    /// ⚠ Not a strike either way: an honest peer can race the holder's own
+    /// assignment. ⛔ R7-1: the second ask is now the last word, not the
+    /// first — a mend that would write a track `Grants::barred` names is
+    /// refused before it walks the project, with the same answer.
+    fn permitted(
+        &self,
+        operation: &Operation,
+        from: &PeerId,
+        permissions: &Permissions<'_>,
+    ) -> Result<(), SyncError> {
+        match permissions
+            .grants
+            .verdict(operation, from, operation.lamport, permissions.tracks)
+        {
+            GrantVerdict::Free | GrantVerdict::Held => {}
+            GrantVerdict::Outside => return Err(SyncError::OutsideYourScope),
+            GrantVerdict::Unscopable => return Err(SyncError::Unscopable),
+        }
+
+        // ⛔⛔ **AND WHOSE BARS THESE ARE** — TASK-114, § F-01.
+        //
+        // ⚠ **Beside the scope check, not folded into it**, because they answer
+        // different questions and can both be running: a producer may hold a
+        // Takeover grant on a track *and* be inside a battle. ▶ Both are pure
+        // functions of the operation and the tables — see `kumite`'s header for
+        // why the clock is not consulted and never can be.
+        match permissions
+            .battle
+            .verdict(operation, from, permissions.clips)
+        {
+            TurnVerdict::Free | TurnVerdict::Yours => {}
+            TurnVerdict::NotYourBars => return Err(SyncError::NotYourBars),
+            TurnVerdict::Unplaceable => return Err(SyncError::Unplaceable),
+        }
+        // ⛔⛔ **AND THE BATTLE EVERY MACHINE HOLDS** — CRB5, RC review of
+        // 2026-09-24.
+        //
+        // ▶ The table above is this machine's own, keyed by channel, and it
+        // existed only on the machine that pressed Start — so the room disagreed
+        // about which clips landed. ⚠ The synced arena is project state, read
+        // through the project already handed in as `clips` (see
+        // `ClipSpans::arena`), and keyed by author — which the binding check
+        // above has just tied to the channel this arrived on.
+        //
+        // ⛔⛔ **ONLY WHAT WAS WRITTEN AFTER IT OPENED** — S1, review of
+        // 2026-09-25 (item 4). ▶ A clip placed a moment BEFORE the host pressed
+        // Start was refused on every machine the arena had already reached, and
+        // kept on the others. ⚠ The open is the newest write to `Target::Battle`
+        // this table holds. An operation whose Lamport value is BELOW the
+        // open's cannot have seen it — seeing it would have carried the
+        // sender's clock past it — so it was made before the battle and is not
+        // the battle's to judge. ⚠ From the open's value on it is judged: a tie
+        // is concurrent and judged alike on every machine, and one above it
+        // from a peer who had not yet SEEN the open is judged too — Lamport
+        // order cannot tell that apart, and it is one network hop wide.
+        //
+        // ⚠ **KNOWN LIMIT — final review of 2026-09-25 (B #5), owner's
+        // decision.** That last case still diverges: an operation stamped at
+        // or above the open but made before its sender saw it is judged here
+        // only where the arena has already landed — refused as not its bars on
+        // a machine that holds the battle, kept on one where the open is still
+        // in flight. Closing it needs the sender to say which battle it saw
+        // (an arena id on every clip write), which the wire does not carry.
+        let opened = self.written.get(&Target::Battle).map(|at| at.lamport);
+        if let Some(arena) = permissions
+            .clips
+            .arena()
+            .filter(|_| opened.is_none_or(|at| operation.lamport >= at))
+        {
+            match arena.verdict(operation, permissions.clips) {
+                TurnVerdict::Free | TurnVerdict::Yours => {}
+                TurnVerdict::NotYourBars => return Err(SyncError::NotYourBars),
+                TurnVerdict::Unplaceable => return Err(SyncError::Unplaceable),
+            }
+        }
+        Ok(())
     }
 
     /// ⛔ **An operation, ready to broadcast.**
@@ -1298,7 +1432,20 @@ impl Sync {
         if writes_a_place_twice(&operation.edits) {
             return Err(SyncError::DuplicateTarget);
         }
-        let text = serde_json::to_string(&operation.shared()).map_err(|_| SyncError::Malformed)?;
+        // ⛔ Round 5 of 387.2: and more edits than `admit` reads, which it
+        // counts a strike too. ▶ A gesture that big is applied here and kept
+        // off the wire, as one past the byte bound below is.
+        if operation.target_count() > MAX_EDITS {
+            return Err(SyncError::TooManyEdits {
+                got: operation.target_count(),
+                limit: MAX_EDITS,
+            });
+        }
+        // ⛔ F2-5: `published`, which is `shared` with a stock device's own data
+        // left out of every `before` — carried twice, a 40 KiB pads block put
+        // every whole-track gesture on its track past the bound below.
+        let text =
+            serde_json::to_string(&operation.published()).map_err(|_| SyncError::Malformed)?;
         if text.len() > MAX_MESSAGE_BYTES {
             return Err(SyncError::TooLarge {
                 got: text.len(),
@@ -1718,7 +1865,8 @@ mod tests {
             })
             .collect();
 
-        let text = Sync::publish(&fat).expect("publishes");
+        // ⚠ Straight from the serialiser: `publish` refuses to send this.
+        let text = serde_json::to_string(&fat.published()).expect("serialises");
         assert!(
             text.len() < MAX_MESSAGE_BYTES,
             "the byte bound fired first, so the count bound was never tested"
@@ -1727,6 +1875,41 @@ mod tests {
             admit_from_anybody(&mut sync, &text, me, 0),
             Err(SyncError::TooManyEdits { .. })
         ));
+    }
+
+    /// ⛔⛔ **MORE EDITS THAN A PEER READS ARE NEVER SENT** — round 5 of 387.2.
+    /// ▶ Every peer refuses one as a strike, so an honest producer's own big
+    /// gesture — or a mend past the bound that a rejoin put on their undo
+    /// stack — was a strike against them in every room it reached.
+    #[test]
+    fn an_operation_with_too_many_edits_is_never_sent() {
+        let mut fat = naming(AuthorId::new(), 3, "fat");
+        fat.edits = (0..=MAX_EDITS)
+            .map(|_| {
+                Edit::new(
+                    Target::TrackField {
+                        id: TrackId::new(),
+                        field: TrackField::Muted,
+                    },
+                    Value::Bool(false),
+                    Value::Bool(true),
+                )
+            })
+            .collect();
+        assert_eq!(
+            Sync::publish(&fat).err(),
+            Some(SyncError::TooManyEdits {
+                got: MAX_EDITS + 1,
+                limit: MAX_EDITS,
+            }),
+            "⛔⛔ this build sent {} edits, which every peer refuses as a strike",
+            MAX_EDITS + 1
+        );
+        fat.edits.truncate(MAX_EDITS);
+        assert!(
+            Sync::publish(&fat).is_ok(),
+            "⛔⛔ {MAX_EDITS} edits are within the bound and were not sent"
+        );
     }
 
     /// ⛔⛔ **NOTHING A PEER CAN SEND PANICS THIS.**

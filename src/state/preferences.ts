@@ -42,6 +42,18 @@ import { LOCALE_CODES } from '../i18n/locales';
 import type { ShortcutId } from '../lib/shortcuts';
 import type { ExportSettings } from '../bindings/ExportSettings';
 
+import { KEY_LABELS, QUALITY_PREFS, type KeyLabels, type QualityPref } from '../score/state/prefs';
+// ⚠ Names alone, and no three (TASK-377), as the wire's below.
+import { DEFAULT_TONE, TONES, type Tone } from '../stage/hands/tones';
+// ⚠ Names alone, and no three (TASK-374): `lazy.test.ts` holds that this is all it brings.
+import {
+  WIRE_METALS,
+  WIRE_NECKS,
+  WIRE_PROFILES,
+  type WireChosen,
+  type WireNeck,
+} from '../stage/guitars/ids';
+
 import type { EulaAcceptance } from './eula';
 import type { ThemeChoice } from './theme';
 
@@ -55,7 +67,12 @@ import type { ThemeChoice } from './theme';
 //
 // ⚠ `readFlags` defaults any key it does not know, so a saved preferences
 // file still carrying `generators: true` reads fine and simply drops it.
-export const PANEL_IDS = ['explorer', 'patterns', 'editor', 'mixer', 'room'] as const;
+//
+// ⛔⛔ **`stage` IS THE SIXTH, APPENDED** — Phase M3, TASK-372 (PRD § 8.10: *"a
+// view, beside the arrangement and the mixer"*). Handscore's 3D stage, following
+// one MIDI track; `Mod+6`. ⚠ Appended, so `Mod+1…5` keep their regions — and
+// **not detachable**: see `DETACHABLE_IDS`.
+export const PANEL_IDS = ['explorer', 'patterns', 'editor', 'mixer', 'room', 'stage'] as const;
 
 /** One of Wavelyne's togglable regions. */
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -114,20 +131,45 @@ export type CentreView = (typeof CENTRE_VIEWS)[number];
  * ▶ and `across.test.ts`'s *"the arrangement's own bit"* assertion went red on
  * this change, because it had been reading "the last one" rather than the
  * arrangement by name.
+ *
+ * ⛔⛔ **WRITTEN OUT SINCE TASK-372, AND `stage` IS NOT IN IT.** It was
+ * `[...PANEL_IDS, 'arrangement', 'prompter']`, so the stage's panel, appended to
+ * `PANEL_IDS`, would have taken the arrangement's bit. ⚠ And the stage cannot be
+ * a window of its own: the clock it plays by and the track it follows are fed in
+ * the application window alone (`score/mount.ts`: *"a detached panel's window
+ * draws no score view"*), the arrangement's hover preview draws the stage that
+ * window holds, and `window.rs`' `DETACHABLE` would need a seventh bit. So the
+ * region machinery does not give it for free, and it stays in.
  */
-export const DETACHABLE_IDS = [...PANEL_IDS, 'arrangement', 'prompter'] as const;
+export const DETACHABLE_IDS = [
+  'explorer',
+  'patterns',
+  'editor',
+  'mixer',
+  'room',
+  'arrangement',
+  'prompter',
+] as const;
 
 /** One of Wavelyne's regions that can live in its own window. */
 export type DetachableId = (typeof DETACHABLE_IDS)[number];
 
+/** ⛔ Whether `id` can be a window of its own — every region but the stage (see above). */
+export function isDetachable(id: string): id is DetachableId {
+  return (DETACHABLE_IDS as readonly string[]).includes(id);
+}
+
 /**
- * The four resizable boundaries, and the region each one sizes.
+ * The five resizable boundaries, and the region each one sizes.
  *
  * ⚠ **The Pattern Rack has none.** It is not a region beside the others but one
  * of the two views that fill the centre — see [`CENTRE_VIEWS`] — so it takes
  * whatever room the arrangement would have had.
+ *
+ * ⛔ **`stage` is the fifth** (TASK-372): a band under the arrangement, as tall
+ * as its splitter leaves it.
  */
-export const SPLIT_IDS = ['explorer', 'room', 'editor', 'mixer'] as const;
+export const SPLIT_IDS = ['explorer', 'room', 'editor', 'mixer', 'stage'] as const;
 
 /** One of the resizable boundaries. */
 export type SplitId = (typeof SPLIT_IDS)[number];
@@ -276,6 +318,19 @@ export interface Preferences {
    * panel shortcut that toggled a thing the producer may not be looking at.
    */
   readonly keyboardOpen: boolean;
+  /**
+   * ⛔⛔ **THE STAGE'S OWN SETTINGS** — Phase M3, TASK-373: Freally Handscore's
+   * key labels (FR-012) and finger numbers (FR-019) — and, TASK-374, a
+   * left-handed player (FR-066) and each neck's fret wire (FR-068) — set in the
+   * stage's header (`stage/StagePanel.tsx`, `stage/settings.ts`).
+   *
+   * ⚠ **Per machine, as Handscore kept them** (its `localStorage`, beside the
+   * theme): how a producer likes the keyboard drawn is the view's choice, never
+   * the song's. ⚠ Handscore's defaults: every key named (owner, 2026-10-12,
+   * Handscore's PRD Open Question 7) and no numbers until asked (FR-019's aids
+   * are off by default).
+   */
+  readonly stage: StagePrefs;
   /**
    * ⛔⛔ **WHETHER THE MIXER SHOWS ITS STRIPS' KNOB GRIDS** — Low, Mid, High,
    * Room, Echo, Heat and Pitch Mod on every strip.
@@ -550,6 +605,40 @@ export interface CollaborationSettings {
   readonly handle: string;
 }
 
+/** The stage's settings — see `Preferences.stage`. */
+export interface StagePrefs {
+  /** Which keys carry their name on their front: every key, the white keys, or none. */
+  readonly keyLabels: KeyLabels;
+  /** Each finger's number, 1–5, over the hands as they play. */
+  readonly fingerNumbers: boolean;
+  /**
+   * ⛔ A left-handed player (TASK-374; Handscore's FR-066): every guitar and bass held and played
+   * mirrored. ⚠ The player's, not the song's: per machine, as the hand that holds the instrument.
+   */
+  readonly leftHanded: boolean;
+  /**
+   * ⛔ Each neck's fret wire (TASK-374; Handscore's FR-068), by the neck that offers the choice —
+   * the electric's (the muted guitar's with it), the bass guitars' on four strings and on five,
+   * the rock guitar's. Absent: the wire it is built with. ⚠ A look, never a sound.
+   */
+  readonly fretWire: Readonly<Partial<Record<WireNeck, WireChosen>>>;
+  /**
+   * ⛔ A left-handed drummer (TASK-376; Handscore's `KitOptions::left_handed`): the kit mirrored and
+   * every limb its other side's. ⚠ Its own, not `leftHanded`'s: Handscore kept the drummer's hand
+   * with the kit and the guitarist's with the guitars, and a left-handed guitarist may well drum
+   * right-handed.
+   */
+  readonly kitLeftHanded: boolean;
+  /**
+   * ⛔ The stage's quality preset (TASK-377; Handscore's FR-013): `auto` — two seconds of frames at
+   * each preset from High down once an instrument stands, the highest that holds 55 fps — or one
+   * held. ⚠ Per machine: it is the machine's GPU it measures.
+   */
+  readonly quality: QualityPref;
+  /** ⛔ The hands' skin tone, 1 the fairest … 6 the darkest (TASK-377; Handscore's § 8 Settings). */
+  readonly skinTone: Tone;
+}
+
 /** A TURN server as ICE wants it. */
 export interface TurnCredentials {
   readonly url: string;
@@ -650,7 +739,13 @@ export const DEFAULTS: Preferences = {
   // ⚠ `room` opens showing, and it is not empty when it does — it carries
   // § 8.7's "Nobody else is here" state. A panel that defaults to hidden is a
   // feature most users never find.
-  panels: { explorer: true, patterns: true, editor: true, mixer: true, room: true },
+  //
+  // ⛔⛔ **`stage` opens HIDDEN, and that is the one exception** (TASK-372). It is
+  // the one region that costs the cold start something to show: three.js and 29
+  // MB of models load the first time it opens (TASK-371's door, `stage/open.ts`),
+  // and Wavelyne opens in under 3 s. ⚠ It is found as the others are — the
+  // titlebar's row, View, `Mod+6` — and once opened it stays opened.
+  panels: { explorer: true, patterns: true, editor: true, mixer: true, room: true, stage: false },
   // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
   // written once on each side rather than shared, because this side needs a
   // value before the backend has been asked.
@@ -679,7 +774,9 @@ export const DEFAULTS: Preferences = {
   // ⚠ The two column widths are `product-vision.md` § Layout system's own
   // numbers. The two heights are chosen so the arrangement still has the
   // majority of a 720 px window.
-  panelSizes: { explorer: 320, room: 300, editor: 260, mixer: 160 },
+  // ⚠ The stage's 320 is a keyboard's width of hands at a laptop's width: a
+  // grand seen from the front is wide, not tall.
+  panelSizes: { explorer: 320, room: 300, editor: 260, mixer: 160, stage: 320 },
   // ⚠ The splash plays by default. Whether the setting above is honoured is
   // decided in Rust, which also owns the `splashSeen` record it depends on —
   // see the note on `skipSplash`.
@@ -688,6 +785,17 @@ export const DEFAULTS: Preferences = {
   countIn: 'off',
   // ⚠ **Open**, so the board is found. See the field's own note.
   keyboardOpen: true,
+  // ⚠ **Every key named, no numbers, right-handed, every neck its own wire**: Handscore's
+  // defaults. See the field.
+  stage: {
+    keyLabels: 'all',
+    fingerNumbers: false,
+    leftHanded: false,
+    fretWire: {},
+    kitLeftHanded: false,
+    quality: 'auto',
+    skinTone: DEFAULT_TONE,
+  },
   // ⚠ **Folded away**: the owner asked for the room back. See the field.
   mixerKnobs: false,
   // ⚠ **On**: the owner asked for the sounds, and the switch is for turning
@@ -872,6 +980,7 @@ export function parsePreferences(raw: unknown): Preferences {
     // hand-edited `"keyboardOpen": "no"` — leaves it open rather than hiding a
     // feature the producer never chose to hide.
     keyboardOpen: source.keyboardOpen !== false,
+    stage: readStage(source.stage),
     // ⚠ **`=== true`**: folded is the default, so a missing key — a document
     // from before the key existed — keeps the room the owner asked for.
     mixerKnobs: source.mixerKnobs === true,
@@ -932,6 +1041,46 @@ function readPrompter(source: unknown): PrompterSettings {
     mirror: source.mirror === true,
     contrast: source.contrast === true,
   };
+}
+
+/**
+ * ⛔ **The stage's settings from a stored document, field by field** — TASK-373.
+ *
+ * ⚠ Each against its own list, as `readMotion` below: a hand-edited
+ * `"keyLabels": "some"` must not reach the stage's labels, which draw a mode
+ * they do not know as no name at all — and a key named for nobody looks broken.
+ */
+function readStage(source: unknown): StagePrefs {
+  if (!isRecord(source)) return DEFAULTS.stage;
+  return {
+    keyLabels: KEY_LABELS.find((known) => known === source.keyLabels) ?? 'all',
+    // ⚠ `=== true`: off is the default, and a `"yes"` is not a yes.
+    fingerNumbers: source.fingerNumbers === true,
+    leftHanded: source.leftHanded === true,
+    fretWire: readFretWire(source.fretWire),
+    kitLeftHanded: source.kitLeftHanded === true,
+    // ⚠ Each against its own list: a hand-edited `"quality": "ultra"` is Auto, a tone of 7 the third.
+    quality: QUALITY_PREFS.find((known) => known === source.quality) ?? 'auto',
+    skinTone: TONES.find((known) => known === source.skinTone) ?? DEFAULT_TONE,
+  };
+}
+
+/**
+ * ⛔ **Each neck's fret wire from a stored document** — TASK-374: only a neck that offers the
+ * choice, only a profile and a metal the stage has; ⚠ anything else is that neck's built wire,
+ * so a hand-edited `"profile": "huge"` never reaches the frets the fingertips press onto.
+ */
+function readFretWire(source: unknown): StagePrefs['fretWire'] {
+  if (!isRecord(source)) return {};
+  const out: Partial<Record<WireNeck, WireChosen>> = {};
+  for (const neck of WIRE_NECKS) {
+    const wire = source[neck];
+    if (!isRecord(wire)) continue;
+    const profile = WIRE_PROFILES.find((known) => known === wire.profile);
+    const material = WIRE_METALS.find((known) => known === wire.material);
+    if (profile !== undefined && material !== undefined) out[neck] = { profile, material };
+  }
+  return out;
 }
 
 /** Speed and reduced motion from a stored document, shape-checked. */

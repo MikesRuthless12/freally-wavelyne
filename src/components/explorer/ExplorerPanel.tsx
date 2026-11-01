@@ -25,6 +25,7 @@ import { refreshPlugins, startScan, unblock, usePlugins } from '../../state/plug
 import { setPreviewFilter, usePreview } from '../../state/preview';
 
 import { Browser } from './Browser';
+import { PackRack } from './PackRack';
 import { PreviewPlayer } from './PreviewPlayer';
 
 /** What nothing blocked looks like before the first answer arrives. */
@@ -194,6 +195,10 @@ export function ExplorerPanel() {
           `folder` branch, Back would unmount the player — which stops the sound
           by destroying the thing holding it, and would sail past any gate that
           only watched for a `preview_stop` command going out. */}
+      {/* ⛔ **PACK, between the browser and the player** — TASK-382: added to
+          from any shelf, so outside the destination switch for the same reason
+          the player is, and auditioned through the player beneath it. */}
+      <PackRack />
       <PreviewPlayer />
     </section>
   );

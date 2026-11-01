@@ -71,10 +71,22 @@ export const AREAS = [
   'generate',
   'copy',
   'vocal',
+  // ⚠ Phase M3 (2026-10-30): Handscore's stage, live keys and hardware MIDI,
+  // and the drum machine.
+  'stage',
+  'live',
+  'drums',
+  // ⚠ TASK-387B (2026-10-31): the Pattern Rack the way FL Studio's works — its
+  // rows' parts, its steps and *Place pattern*, named as its Verify names them.
+  'patterns',
 ];
 
-/** `<area>.<feature>`: two parts, each lower-case words joined by hyphens. */
-const ID = /^([a-z][a-z0-9]*)\.([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+/**
+ * `<area>.<feature>`, each part lower-case words joined by hyphens — ⚠ and any further
+ * `.<part>`s, worded alike (TASK-373: `@stage.piano.grand`, one feature of four pianos), as the
+ * roadmap's `NAMED` below already reads them.
+ */
+const ID = /^([a-z][a-z0-9]*)\.([a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*)$/;
 
 /** A roadmap task (`TASK-319A`) or an owner's register item (`OWNER-B5`, `OWNER-B2b`). */
 const TASK_ID = String.raw`TASK-\d{3}[A-Z]?|OWNER-[A-Z]\d+[a-z]?`;

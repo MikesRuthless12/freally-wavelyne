@@ -14,6 +14,7 @@
 import { create } from 'zustand';
 
 import type { EditorEdit } from '../bindings/EditorEdit';
+import type { EditorPart } from '../bindings/EditorPart';
 import type { EditorView } from '../bindings/EditorView';
 import type { GhostSource } from '../bindings/GhostSource';
 import type { NoteTransform } from '../bindings/NoteTransform';
@@ -122,6 +123,40 @@ export const useEditor = create<EditorState>(() => ({
  * one that will open it.
  */
 export async function openClip(clip: string): Promise<boolean> {
+  return open({ clip });
+}
+
+/**
+ * ⛔⛔ **OPENS A PATTERN RACK ROW'S PART** — TASK-387B: its notes, on the row's
+ * track, with no clip because nothing is placed yet. The same roll and the same
+ * grid, the same store — see `editor::part_view`.
+ */
+export async function openPart(source: string, track: string): Promise<boolean> {
+  return open({ part: { source, track } });
+}
+
+/** ⛔ **What the backend is asked to open** — a clip, or a part. */
+type Opening = { readonly clip: string } | { readonly part: EditorPart };
+
+/** ⛔ **What is open, asked again** — see [[Opening]]. */
+function openingOf(view: EditorView): Opening {
+  return view.clip === null
+    ? { part: { source: view.sourceId, track: view.track } }
+    : { clip: view.clip };
+}
+
+/**
+ * ⛔ **Whether two views are of the same open notes** — the same clip, or (a part
+ * having no clip) the same part on the same track. ⚠ Two parts both have
+ * `clip: null`, so comparing clips alone would call every part the same.
+ */
+export function sameOpen(a: EditorView | undefined, b: EditorView): boolean {
+  if (a === undefined || a.clip !== b.clip) return false;
+  return a.clip !== null || (a.sourceId === b.sourceId && a.track === b.track);
+}
+
+/** ⛔ The one door both opens go through. */
+async function open(opening: Opening): Promise<boolean> {
   // ⚠ **`OPENING` resets the ghost choice**, so the read that opens a clip is
   // the one read that always asks for none — sending the store's current value
   // here would draw the previous clip's ghosts for one frame.
@@ -130,7 +165,7 @@ export async function openClip(clip: string): Promise<boolean> {
   // for whatever was open before. See [[newestRead]].
   newestRead += 1;
   const { value, error } = await callBackendResult<EditorView>('editor_view', {
-    clip,
+    ...opening,
     ghostOf: OPENING.ghostOf,
   });
   if (error !== undefined) {
@@ -193,12 +228,12 @@ export async function refreshEditor(): Promise<void> {
   newestRead += 1;
   const ticket = newestRead;
   const { value } = await callBackendResult<EditorView>('editor_view', {
-    clip: open.clip,
+    ...openingOf(open),
     ghostOf,
   });
   // ⛔ CRS6: only the newest read, and only while the clip it asked about is
-  // still the one open. See [[newestRead]].
-  if (ticket !== newestRead || useEditor.getState().view?.clip !== open.clip) return;
+  // still the one open. See [[newestRead]]. ⚠ TASK-387B: or the part.
+  if (ticket !== newestRead || !sameOpen(useEditor.getState().view, open)) return;
   if (value !== undefined) {
     // ⚠ **The selection is pruned, not kept.** A note somebody else deleted
     // would otherwise stay selected, and the next gesture would name a note the
@@ -836,7 +871,7 @@ export async function copyNotes(
   if (!landed) return false;
 
   const now = useEditor.getState().view;
-  if (now?.clip !== open.clip) return true;
+  if (now === undefined || !sameOpen(now, open)) return true;
   const copies = now.notes.filter((note) => !before.has(note.id) && starts.has(note.startTick));
   selectNotes(copies.map((note) => note.id));
   return true;

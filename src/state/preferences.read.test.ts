@@ -187,6 +187,7 @@ describe('the two copies of the opening sizes agree', () => {
       room: '--room-width',
       editor: '--editor-height',
       mixer: '--mixer-height',
+      stage: '--stage-height',
     };
     for (const id of SPLIT_IDS) {
       expect(declared.get(property[id]), `${property[id]} is not declared`).toBeDefined();

@@ -24,6 +24,15 @@ cpal = "0.15"
 # MIDI input — TASK-034. MIT.
 midir = "0.10"
 
+# ⛔⛔ **The render pool's two queues** — TASK-384A, `src/pool.rs`. Bounded
+# (a ring allocated when the pool starts), and the calling thread and every
+# worker take from one queue, which `std::sync::mpsc`'s single receiver cannot.
+# ⚠ **Already in the tree**: `flacenc` (below) and `wry`/`tao` depend on this
+# exact version, so it adds no code and no licence surface. MIT OR Apache-2.0,
+# already on `cargo deny`'s allowlist. The audio thread only ever calls
+# `try_send`/`try_recv`, which take no lock — see the module header.
+crossbeam-channel = "0.5.16"
+
 # ⛔ **The stock devices, so a chain can actually be heard.** `wavelyne-dsp` takes
 # no dependency back on this crate — the DSP is host-agnostic on purpose — so
 # the arrow points one way and `NodeKind::Device` is the only place it is used.

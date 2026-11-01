@@ -3,6 +3,8 @@ import type { AutomationLane } from "./AutomationLane";
 import type { AutomationMode } from "./AutomationMode";
 import type { EditorCcLane } from "./EditorCcLane";
 import type { EditorDrumLane } from "./EditorDrumLane";
+import type { EditorDrumMachine } from "./EditorDrumMachine";
+import type { EditorDrumMap } from "./EditorDrumMap";
 import type { EditorGhost } from "./EditorGhost";
 import type { EditorGhostChoice } from "./EditorGhostChoice";
 import type { EditorKata } from "./EditorKata";
@@ -14,9 +16,13 @@ import type { Scale } from "./Scale";
  */
 export type EditorView = { 
 /**
- * Which clip was opened.
+ * ⛔ **Which clip was opened — or `None` for a Pattern Rack row's PART**
+ * (TASK-387B): notes that are not placed anywhere yet, so there is no clip,
+ * no window onto them and no place on the timeline. ⚠ Every surface that
+ * addresses the CLIP (Repeat, the automation lane, a take's comp, an
+ * audition) asks this first; the notes are [`Self::source_id`]'s either way.
  */
-clip: string, 
+clip: string | null, 
 /**
  * The source it plays. ⚠ Note edits address THIS, not the clip.
  */
@@ -112,6 +118,22 @@ drumKit: boolean,
  * ordinary unnamed, unmuted, unchoked voice — see `Track::drum_lanes`.
  */
 drumLanes: Array<EditorDrumLane>, 
+/**
+ * ⛔ **The pattern's swing** — TASK-380A: whole percent past straight,
+ * 0–25 (50–75 %). The grid's off-beat sixteenths sit this far late.
+ */
+swing: number, 
+/**
+ * ⛔ **The track's drum machine**, when its instrument is one (`bench`)
+ * — TASK-380A: the grid's rows are named by its pads, and its choke
+ * picker writes their Choke controls.
+ */
+drumMachine: EditorDrumMachine | null, 
+/**
+ * ⛔ **The track's Drum Map, as the panel draws it for this pattern** —
+ * TASK-380B; `None` for a track that is not a drum kit.
+ */
+drumMap: EditorDrumMap | null, 
 /**
  * ⛔ **The track's automation**, in target order — TASK-058, FR-021.
  */

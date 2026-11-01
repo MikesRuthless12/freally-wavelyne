@@ -26,4 +26,13 @@ muted: boolean,
  * numbered rather than named: the number is a producer's own label and
  * there is nothing for a name to say that "1" does not.
  */
-chokeGroup: number | null, };
+chokeGroup: number | null, 
+/**
+ * ⛔ **Soloed** — TASK-380A: while any lane of the kit is soloed, only the
+ * soloed lanes play ([`kit_plays`]).
+ *
+ * ⚠ A LANE solo, inside the track — the drum machine's per-pad solo
+ * (Handscore's FR-144), whose one home is here, beside the lane mute.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+ */
+soloed: boolean, };

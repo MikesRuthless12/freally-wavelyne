@@ -29,6 +29,7 @@ import type { ArrangementEdit } from '../../../bindings/ArrangementEdit';
 import type { EditorGainPoint } from '../../../bindings/EditorGainPoint';
 import type { Peaks } from '../../../bindings/Peaks';
 import { THRESHOLD_PX } from '../../../lib/pointerDrag';
+import { useWheel } from '../../../lib/useWheel';
 import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw';
 import { SUBTICKS_PER_TICK, edit as arrangementEdit, peaksFor } from '../../../state/arrangement';
 import {
@@ -199,6 +200,31 @@ export function AudioClipEditor() {
       observer.disconnect();
     };
   }, []);
+
+  // ⛔⛔ **A WHEEL OVER THE WAVEFORM IS THE WAVEFORM'S, AND ONLY ITS** — M3's
+  // closeout (2026-10-31), the timeline's and the piano roll's lesson. ▶
+  // `onWheel` is passive in React, so nothing stopped the native scroll: in an
+  // editor taller than its region every notch also scrolled the region. A native
+  // listener (`useWheel`), bound once the waveform is drawn — and above the
+  // early return, so the hook is always called.
+  useWheel(
+    box,
+    (event) => {
+      event.preventDefault();
+      // ⛔ The arrangement's rule: `Ctrl` zooms, a plain wheel scrolls. A
+      // surface where the wheel did something else would be a second
+      // convention in one product.
+      const rect = box.current?.getBoundingClientRect();
+      if (rect === undefined) return;
+      if (event.ctrlKey || event.metaKey) {
+        zoomAt(event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, event.clientX - rect.left);
+        return;
+      }
+      const across = event.deltaX !== 0 ? event.deltaX : event.deltaY;
+      scrollTicksBy((across / Math.max(1, rect.width)) * layout.shownTicks);
+    },
+    view !== undefined,
+  );
 
   if (view === undefined) return null;
 
@@ -527,18 +553,6 @@ export function AudioClipEditor() {
         role="application"
         aria-label={t('editor.waveform', { name: view.name })}
         data-hint={t('hints.audioEditor')}
-        onWheel={(event) => {
-          // ⛔ The arrangement's rule: `Ctrl` zooms, a plain wheel scrolls. A
-          // surface where the wheel did something else would be a second
-          // convention in one product.
-          const rect = event.currentTarget.getBoundingClientRect();
-          if (event.ctrlKey || event.metaKey) {
-            zoomAt(event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, event.clientX - rect.left);
-            return;
-          }
-          const across = event.deltaX !== 0 ? event.deltaX : event.deltaY;
-          scrollTicksBy((across / Math.max(1, rect.width)) * layout.shownTicks);
-        }}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);

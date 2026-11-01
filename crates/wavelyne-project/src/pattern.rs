@@ -51,10 +51,34 @@
 //! transport model."* ▶ Two features, two types. Merging them later is a decision
 //! somebody makes on purpose rather than one that happens by accident.
 
+//!
+//! # ⛔⛔ EVERY ROW OWNS A PART FROM THE START — TASK-387B
+//!
+//! ▶ Owner, 2026-10-31: *"how can i edit them because when i go to edit a
+//! Guitar or Place a Guitar the button does nothing"*. A row used to hold only
+//! a CLIP, so a track with nothing on the arrangement had nothing to edit and
+//! nothing to place: a producer starting in the rack started at a dead end.
+//!
+//! ⛔ **So a row now has a [`PatternRow::part`]**: a `MidiSource` the pattern
+//! made for it — FL's channel data, which exists before anything is placed. A
+//! `MidiSource` has always been allowed to exist unplaced (nothing collects
+//! one, and removal is refused only while a clip plays it), so the notes needed
+//! no new home; the ROW needed to be able to point at them.
+//!
+//! ⚠ **One answer to "what does this row play"**: [`PatternRow::plays`] — the
+//! part, else the clip (a row from before this, or an audio row), else nothing.
+//! Every gesture that sets one clears the other.
+//!
+//! ⛔ **No migration is written.** A row naming a clip still works exactly as it
+//! did, and gets a part the first time a gesture needs one, inside that
+//! gesture's own operation. ▶ A rewrite on load would be a change outside the
+//! log — and a room whose machines loaded the same file at different builds
+//! would disagree about it for good.
+
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::id::{ClipId, PatternId, TrackId};
+use crate::id::{ClipId, MidiSourceId, PatternId, TrackId};
 
 /// ⛔ **How many rows one pattern may hold.**
 ///
@@ -67,6 +91,30 @@ pub const MAX_ROWS: usize = 512;
 /// ⛔ **How many patterns a project may hold**, for the same reason.
 pub const MAX_PATTERNS: usize = 512;
 
+/// ⛔ **The longest a pattern may be, in bars** — TASK-387B.
+pub const MAX_BARS: u16 = 16;
+
+/// ⛔⛔ **The most steps one row of the rack draws** — TASK-387B.
+///
+/// ⚠ **A bound on the PAGE, said in the model.** Every step is a button, and a
+/// drum row opens out into one step row per sound: sixteen bars of 1/32 is 512
+/// buttons a sound, 8 192 for a kit. ▶ 256 is sixteen bars of sixteenths — the
+/// longest pattern a producer builds a step at a time.
+pub const MAX_STEPS: u32 = 256;
+
+/// ⛔ **The step grids a pattern may have**: a step is one of these divisions
+/// of a whole note (4 is a quarter, 16 a sixteenth).
+pub const GRIDS: [u8; 4] = [4, 8, 16, 32];
+
+/// ⚠ A new pattern's grid, and an old one's: sixteenths — FL's sixteen steps.
+pub const SIXTEENTH: u8 = 16;
+
+/// ⚠ `serde(default)` for [`Pattern::grid`]: a pattern from before it was
+/// stepped in sixteenths, which is what the drum grid drew it at.
+const fn sixteenth() -> u8 {
+    SIXTEENTH
+}
+
 /// One row of a pattern: a track, and what it plays here.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -75,13 +123,84 @@ pub struct PatternRow {
     /// ⛔ **The track this row is.** Its name and its device chain are the row's
     /// — see the module note on why a row has neither of its own.
     pub track: TrackId,
-    /// ⛔ **What it plays in this pattern**, or nothing yet.
+    /// ⛔ **A placed clip it plays** — an audio row's material, and a MIDI row
+    /// from before TASK-387B.
     ///
-    /// ⚠ **A clip, not a source.** A clip carries `transposeSemis` and its own
-    /// gain and fades, so two patterns can play the same notes a fifth apart
-    /// without forking them — which is exactly what
-    /// `transposing_one_placement_never_transposes_the_others` already holds.
+    /// ⚠ **Read through [`Self::plays`], never alone**: a row with a
+    /// [`Self::part`] plays the part.
     pub clip: Option<ClipId>,
+    /// ⛔⛔ **ITS PART: THE NOTES THIS ROW PLAYS, WHETHER OR NOT ANYTHING IS
+    /// PLACED** — TASK-387B.
+    ///
+    /// ▶ Made with the row, so Edit and Place work on a row the moment it
+    /// exists. ⚠ **A source, not a clip**: a placement of the pattern is a clip
+    /// pointing at THIS, so editing the pattern changes every placement — the
+    /// link TASK-037A built the model for. Two patterns may name one part, and
+    /// then one edit changes both.
+    ///
+    /// ⚠ `serde(default)`: a row from before this has none, and plays its clip.
+    #[serde(default)]
+    pub part: Option<MidiSourceId>,
+    /// ⛔ **The note a melodic row's steps sit on** — TASK-387B, changeable.
+    ///
+    /// ⚠ `None` is "the part's own": its most-used pitch, or middle C for an
+    /// empty part — decided where the rack is read, not frozen here, so a part
+    /// written in the piano roll brings its steps with it.
+    #[serde(default)]
+    pub note: Option<u8>,
+}
+
+/// ⛔ **What a row plays** — [`PatternRow::plays`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RowPlays {
+    /// Its part.
+    Part(MidiSourceId),
+    /// A placed clip — an audio row's, or a row from before parts.
+    Clip(ClipId),
+    /// Nothing yet.
+    Nothing,
+}
+
+impl PatternRow {
+    /// ⛔ **A row for `track`, with nothing in it yet.**
+    #[must_use]
+    pub const fn new(track: TrackId) -> Self {
+        Self {
+            track,
+            clip: None,
+            part: None,
+            note: None,
+        }
+    }
+
+    /// ⛔⛔ **THE ONE ANSWER TO "WHAT DOES THIS ROW PLAY"** — TASK-387B.
+    ///
+    /// ⚠ The part, else the clip, else nothing. ▶ A part or a clip the project
+    /// no longer has counts as nothing — the S1 rule (`Project::check`'s pattern
+    /// arm): a row naming what is gone is kept and is inert.
+    #[must_use]
+    pub fn plays(&self, project: &crate::Project) -> RowPlays {
+        if let Some(part) = self.part.filter(|id| project.midi_source(*id).is_some()) {
+            return RowPlays::Part(part);
+        }
+        match self.clip.filter(|id| project.clip(*id).is_some()) {
+            Some(clip) => RowPlays::Clip(clip),
+            None => RowPlays::Nothing,
+        }
+    }
+
+    /// ⛔ **The notes this row plays, if it plays notes** — its part, or the
+    /// source of its MIDI clip.
+    #[must_use]
+    pub fn source(&self, project: &crate::Project) -> Option<MidiSourceId> {
+        match self.plays(project) {
+            RowPlays::Part(part) => Some(part),
+            RowPlays::Clip(clip) => project
+                .clip(clip)
+                .and_then(|found| found.content.midi_source()),
+            RowPlays::Nothing => None,
+        }
+    }
 }
 
 /// ⛔⛔ **A pattern: a named rack of rows.**
@@ -99,16 +218,30 @@ pub struct Pattern {
     /// a pattern is allowed to put the drums at the top and the arrangement is
     /// not obliged to agree.
     pub rows: Vec<PatternRow>,
+    /// ⛔ **How long it is, in bars** — TASK-387B, 1 to [`MAX_BARS`].
+    ///
+    /// ⚠ **0 is "not said"** — a pattern from before this: its length is its
+    /// longest row's, in whole bars (`wavelyne_app::patternrack` reads it).
+    /// ⚠ Bars, not ticks: a bar's ticks come from the metre at the song's
+    /// start, read where the length is used.
+    #[serde(default)]
+    pub bars: u16,
+    /// ⛔ **Its step grid** — TASK-387B: one of [`GRIDS`], a step being that
+    /// division of a whole note.
+    #[serde(default = "sixteenth")]
+    pub grid: u8,
 }
 
 impl Pattern {
-    /// A new, empty pattern.
+    /// A new, empty pattern: one bar of sixteenths, FL's sixteen steps.
     #[must_use]
     pub fn new(name: impl Into<String>) -> Self {
         Self {
             id: PatternId::new(),
             name: name.into(),
             rows: Vec::new(),
+            bars: 1,
+            grid: SIXTEENTH,
         }
     }
 
@@ -119,14 +252,50 @@ impl Pattern {
     }
 }
 
+/// ⛔ **How many ticks one step of `grid` is**, at `ppq`.
+#[must_use]
+pub fn step_ticks(grid: u8, ppq: u32) -> u64 {
+    u64::from(ppq) * 4 / u64::from(grid.max(1))
+}
+
+/// ⛔ **How many steps `bars` bars of `grid` are, in a metre of
+/// `numerator`/`denominator`** — 16 for one bar of 4/4 in sixteenths, 12 for
+/// 3/4, 14 for 7/8.
+#[must_use]
+pub fn steps_in(bars: u16, grid: u8, numerator: u8, denominator: u8) -> u32 {
+    let per_bar = u32::from(numerator) * u32::from(grid) / u32::from(denominator.max(1));
+    u32::from(bars).saturating_mul(per_bar.max(1))
+}
+
 /// ⛔ **Whether a pattern is one this build will accept from a file or a peer.**
 ///
 /// ⚠ **Checked rather than trusted**, because both a `.wavelyne` and a peer's
 /// operation are untrusted input — the rule `project::apply` already applies to
 /// every other whole-object target.
+///
+/// ⚠ **[`MAX_STEPS`] is not asked here, and cannot be** — R5A-6, the M3
+/// closeout's fifth review round (387.2, 2026-10-31). How many steps `bars`
+/// of `grid` are depends on the METRE ([`steps_in`]), which is the song's,
+/// not the pattern's, and moves under it: sixteen bars of sixteenths are 256
+/// steps in 4/4 and 320 once the song goes to 5/4. Refusing it here would
+/// refuse a metre change, or a peer's pattern on one machine and not on
+/// another — so the rule is the drawing's: `wavelyne_app::patternrack::
+/// shape_of` cuts a pattern to the whole bars a row draws, wherever it came
+/// from, and the rack's own gestures refuse to make one longer.
 #[must_use]
 pub fn is_valid(pattern: &Pattern) -> bool {
     if pattern.rows.len() > MAX_ROWS {
+        return false;
+    }
+    // ⛔ TASK-387B: a grid the rack has steps for, a length it can draw, and a
+    // step note MIDI has. ⚠ 0 bars is a pattern from before lengths, and valid.
+    if !GRIDS.contains(&pattern.grid)
+        || pattern.bars > MAX_BARS
+        || pattern
+            .rows
+            .iter()
+            .any(|row| row.note.is_some_and(|note| note > 127))
+    {
         return false;
     }
     // ⛔ **One row per track.** ▶ Two rows for one track would be two answers to
@@ -141,7 +310,58 @@ mod tests {
     use super::*;
 
     fn row(track: TrackId) -> PatternRow {
-        PatternRow { track, clip: None }
+        PatternRow::new(track)
+    }
+
+    #[test]
+    fn a_pattern_and_a_row_from_before_parts_still_read() {
+        // ⛔ TASK-387B, FR-010: a file written before a row had a part, and a
+        // pattern before it had a length and a grid, open as what they were.
+        let track = TrackId::new();
+        let old = format!(
+            r#"{{"id":"{}","name":"Verse","rows":[{{"track":"{track}","clip":null}}]}}"#,
+            PatternId::new()
+        );
+        let read: Pattern = serde_json::from_str(&old).expect("an old pattern reads");
+        assert_eq!(read.bars, 0, "an old pattern's length is not said");
+        assert_eq!(read.grid, SIXTEENTH, "an old pattern is in sixteenths");
+        assert_eq!(read.rows[0], PatternRow::new(track));
+        assert!(is_valid(&read));
+    }
+
+    #[test]
+    fn a_grid_a_length_or_a_note_out_of_range_is_refused() {
+        // ⛔ TASK-387B: a `.wavelyne` and a peer are untrusted input.
+        let mut pattern = Pattern::new("Verse");
+        pattern.grid = 12;
+        assert!(
+            !is_valid(&pattern),
+            "a grid that is not 1/4, 1/8, 1/16 or 1/32"
+        );
+        pattern.grid = 32;
+        pattern.bars = MAX_BARS + 1;
+        assert!(!is_valid(&pattern), "longer than the longest pattern");
+        pattern.bars = MAX_BARS;
+        let mut melodic = row(TrackId::new());
+        melodic.note = Some(128);
+        pattern.rows.push(melodic);
+        assert!(!is_valid(&pattern), "a step note past MIDI's last");
+        pattern.rows[0].note = Some(127);
+        assert!(
+            is_valid(&pattern),
+            "the negative control: the bounds themselves"
+        );
+    }
+
+    #[test]
+    fn steps_are_counted_in_the_metre() {
+        // ⚠ One bar of sixteenths: 16 in 4/4, 12 in 3/4, 14 in 7/8.
+        assert_eq!(steps_in(1, 16, 4, 4), 16);
+        assert_eq!(steps_in(1, 16, 3, 4), 12);
+        assert_eq!(steps_in(1, 16, 7, 8), 14);
+        assert_eq!(steps_in(4, 8, 4, 4), 32);
+        assert_eq!(step_ticks(16, 960), 240);
+        assert_eq!(step_ticks(4, 960), 960);
     }
 
     #[test]

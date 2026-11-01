@@ -47,15 +47,20 @@
 pub mod analysis;
 pub mod audition;
 pub mod complex;
+/// ⛔ Freally Handscore's envelopes — `Crucible`'s four (TASK-378).
+pub mod contour;
 pub mod delay;
 pub mod device;
 pub mod devices;
+/// ⛔ The drum machine's own kits, rendered once — TASK-380.
+pub mod drumkits;
 pub mod envelope;
 /// ⛔ What a device LOOKS like, declared by the device — TASK-101.
 pub mod face;
 pub mod fdn;
 pub mod fft;
 pub mod filter;
+pub mod granular;
 pub mod kits;
 pub mod level;
 pub mod modal;
@@ -71,6 +76,8 @@ pub mod stft;
 /// ⛔ The mixer strip's own seven effects — Flipcopy's knob grid.
 pub mod strip;
 pub mod testing;
+/// ⛔ Freally Handscore's voice layer — `Crucible`'s per-voice path (TASK-378).
+pub mod voicelayer;
 
 /// The crate name, so a workspace-wide test can prove every member is reachable
 /// and not merely listed in `Cargo.toml`.

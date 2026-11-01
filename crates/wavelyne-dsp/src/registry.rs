@@ -1466,8 +1466,13 @@ const EDGE_PARAMS: &[ParamSpec] = &[
 /// worth of duplication and four places for a range to drift. This expands the
 /// one definition into each array, and [`MACRO_PARAMS`] is that same expansion
 /// with no owner controls in front of it.
+///
+/// ⚠ **And a `; then` arm for controls that come AFTER the row** — TASK-378's
+/// envelopes on `Crucible`. ⛔ A saved project stores a control by its index, so
+/// a control added to an instrument that already shipped goes after everything
+/// it had, and the row is part of what it had.
 macro_rules! with_macro_row {
-    ($($own:expr),* $(,)?) => {
+    ($($own:expr),* ; then $($after:expr),* $(,)?) => {
         &[
             $($own,)*
             ParamSpec::new(
@@ -1510,7 +1515,13 @@ macro_rules! with_macro_row {
                 Taper::Linear,
                 0,
             ),
+            $($after,)*
         ]
+    };
+    // ⚠ Nothing after the row: the arm above with an empty tail, so the row
+    // is written once.
+    ($($own:expr),* $(,)?) => {
+        with_macro_row![$($own),* ; then]
     };
 }
 
@@ -1547,6 +1558,134 @@ const ENGINE_NAMES: &[&str] = &[
     "Signature",
 ];
 
+/// ⛔ **What a `Shape` selector offers** — `contour::Starting::NAMES`, the
+/// starting shapes of Handscore's envelope editor, then **Drawn**: the shape
+/// drawn by hand in the editor, kept beside the controls in the device's own
+/// block (`StockDevice::load_state`). ⚠ Its own `const` because a `ParamSpec`
+/// needs a `&'static [&str]`; `devices::instrument`'s tests hold it to the
+/// runtime's list so the two cannot drift.
+const SHAPE_CHOICES: &[&str] = &["Init", "Pluck", "Pad", "Swell", "Gate", "Bounce", "Drawn"];
+
+/// ⛔ **One of `Crucible`'s envelope controls** — TASK-378. `$field` picks
+/// which of the ten; `$key` and `$name` say which envelope.
+///
+/// ⚠ A macro because each of the four envelopes has the same ten controls,
+/// and forty hand-written specs would be forty chances for one range to drift
+/// from its siblings. The ids are `env_<key>_<field>`, stable for ever.
+macro_rules! envelope_param {
+    (on, $key:literal, $name:literal) => {
+        ParamSpec::choice(
+            concat!("env_", $key, "_on"),
+            concat!($name, " Envelope"),
+            &["Off", "On"],
+            0.0,
+        )
+    };
+    (depth, $key:literal, $name:literal) => {
+        ParamSpec::new(
+            concat!("env_", $key, "_depth"),
+            concat!($name, " Depth"),
+            Unit::Percent,
+            -100.0,
+            100.0,
+            100.0,
+            Taper::Linear,
+            0,
+        )
+    };
+    (shape_a, $key:literal, $name:literal) => {
+        ParamSpec::choice(
+            concat!("env_", $key, "_shape_a"),
+            concat!($name, " Shape A"),
+            SHAPE_CHOICES,
+            0.0,
+        )
+    };
+    (shape_b, $key:literal, $name:literal) => {
+        ParamSpec::choice(
+            concat!("env_", $key, "_shape_b"),
+            concat!($name, " Shape B"),
+            SHAPE_CHOICES,
+            0.0,
+        )
+    };
+    (morph, $key:literal, $name:literal) => {
+        ParamSpec::new(
+            concat!("env_", $key, "_morph"),
+            concat!($name, " Morph"),
+            Unit::Percent,
+            0.0,
+            100.0,
+            0.0,
+            Taper::Linear,
+            0,
+        )
+    };
+    (scale, $key:literal, $name:literal) => {
+        ParamSpec::new(
+            concat!("env_", $key, "_scale"),
+            concat!($name, " Time Scale"),
+            Unit::None,
+            0.25,
+            4.0,
+            1.0,
+            Taper::Logarithmic,
+            2,
+        )
+    };
+    (velocity, $key:literal, $name:literal) => {
+        ParamSpec::new(
+            concat!("env_", $key, "_velocity"),
+            concat!($name, " Velocity"),
+            Unit::Percent,
+            0.0,
+            100.0,
+            0.0,
+            Taper::Linear,
+            0,
+        )
+    };
+    (key, $key:literal, $name:literal) => {
+        ParamSpec::new(
+            concat!("env_", $key, "_key"),
+            concat!($name, " Key Tracking"),
+            Unit::Percent,
+            -100.0,
+            100.0,
+            0.0,
+            Taper::Linear,
+            0,
+        )
+    };
+    (sync, $key:literal, $name:literal) => {
+        ParamSpec::choice(
+            concat!("env_", $key, "_sync"),
+            concat!($name, " Tempo Lock"),
+            &["Off", "On"],
+            0.0,
+        )
+    };
+    (trigger, $key:literal, $name:literal) => {
+        ParamSpec::choice(
+            concat!("env_", $key, "_trigger"),
+            concat!($name, " Trigger"),
+            &["Retrigger", "Legato", "Each Bar"],
+            0.0,
+        )
+    };
+}
+
+/// ⛔⛔ **`Crucible`'s controls**: its own three, the macro row, then — since
+/// TASK-378 — Freally Handscore's envelopes: Volume, Filter, Pitch and Pan,
+/// ten controls each, in `devices::instrument::crucible`'s order.
+///
+/// ▶ **The envelopes are what Handscore's voice layer and envelope editor
+/// became** (owner, 2026-10-31: keep the better, measured). Each envelope's
+/// shapes are a choice of the editor's starting shapes; its depth, morph, time
+/// scale, tracking, tempo lock and trigger are knobs a lane can automate.
+///
+/// ⚠ **Every envelope is off by default**, and off is the engine exactly as it
+/// was — the 4,983 factory renders of `the_factory_sounds_the_same` cannot move.
 const CRUCIBLE_PARAMS: &[ParamSpec] = with_macro_row![
     ParamSpec::choice("engine", "Engine", ENGINE_NAMES, 0.0),
     ParamSpec::new(
@@ -1568,7 +1707,48 @@ const CRUCIBLE_PARAMS: &[ParamSpec] = with_macro_row![
         0.0,
         Taper::Linear,
         1,
-    ),
+    );
+    then
+    envelope_param!(on, "amp", "Volume"),
+    envelope_param!(depth, "amp", "Volume"),
+    envelope_param!(shape_a, "amp", "Volume"),
+    envelope_param!(shape_b, "amp", "Volume"),
+    envelope_param!(morph, "amp", "Volume"),
+    envelope_param!(scale, "amp", "Volume"),
+    envelope_param!(velocity, "amp", "Volume"),
+    envelope_param!(key, "amp", "Volume"),
+    envelope_param!(sync, "amp", "Volume"),
+    envelope_param!(trigger, "amp", "Volume"),
+    envelope_param!(on, "filter", "Filter"),
+    envelope_param!(depth, "filter", "Filter"),
+    envelope_param!(shape_a, "filter", "Filter"),
+    envelope_param!(shape_b, "filter", "Filter"),
+    envelope_param!(morph, "filter", "Filter"),
+    envelope_param!(scale, "filter", "Filter"),
+    envelope_param!(velocity, "filter", "Filter"),
+    envelope_param!(key, "filter", "Filter"),
+    envelope_param!(sync, "filter", "Filter"),
+    envelope_param!(trigger, "filter", "Filter"),
+    envelope_param!(on, "pitch", "Pitch"),
+    envelope_param!(depth, "pitch", "Pitch"),
+    envelope_param!(shape_a, "pitch", "Pitch"),
+    envelope_param!(shape_b, "pitch", "Pitch"),
+    envelope_param!(morph, "pitch", "Pitch"),
+    envelope_param!(scale, "pitch", "Pitch"),
+    envelope_param!(velocity, "pitch", "Pitch"),
+    envelope_param!(key, "pitch", "Pitch"),
+    envelope_param!(sync, "pitch", "Pitch"),
+    envelope_param!(trigger, "pitch", "Pitch"),
+    envelope_param!(on, "pan", "Pan"),
+    envelope_param!(depth, "pan", "Pan"),
+    envelope_param!(shape_a, "pan", "Pan"),
+    envelope_param!(shape_b, "pan", "Pan"),
+    envelope_param!(morph, "pan", "Pan"),
+    envelope_param!(scale, "pan", "Pan"),
+    envelope_param!(velocity, "pan", "Pan"),
+    envelope_param!(key, "pan", "Pan"),
+    envelope_param!(sync, "pan", "Pan"),
+    envelope_param!(trigger, "pan", "Pan"),
 ];
 
 /// `Strata`'s controls: three crossovers, then a block of seven per band, then
@@ -2099,6 +2279,28 @@ const SPARKS_PARAMS: &[ParamSpec] = &[
         0,
     ),
 ];
+
+/// `Granular Wash`'s one control — TASK-378.
+///
+/// ⛔ **One knob, because that is what Handscore's Granular IS** (its FR-089:
+/// *"One knob … turning it raises, together, a grain cloud … feedback echoes,
+/// a diffusing wash and stereo width"*). The cloud's size, density, reach and
+/// shimmer move together on one curve by design; splitting them onto knobs of
+/// their own would be `Pitch Delay` again.
+///
+/// ⚠ **50 % by default, where Handscore's was 0.** A knob on every strip has
+/// to start out of the way; a device a producer has just added should already
+/// sound like what they added.
+const GRANULAR_PARAMS: &[ParamSpec] = &[ParamSpec::new(
+    "amount",
+    "Amount",
+    Unit::Percent,
+    0.0,
+    100.0,
+    50.0,
+    Taper::Linear,
+    0,
+)];
 
 /// `Comb`'s controls, in panel order.
 ///
@@ -3401,11 +3603,16 @@ const BENCH_SLOTS: &[SampleSlot] = &[
 /// draws them as a grid rather than as a row. § 3.4 says the Controls column is
 /// the layout; a 4x4 grid is what that means here.
 ///
-/// ⚠ **What is NOT per-pad, and it is a real loss rather than an oversight:**
-/// § 2 also lists Pad Pan, Send A, Send B, Voices per Pad, Mute and Solo per
-/// pad. Sixteen more of each is ninety-six further controls, which makes the
-/// gate suite's every-parameter-at-every-extreme sweep minutes longer for one
-/// device. ⛔ Pan and the sends belong on a pad's own mixer strip once a pad can
+/// ⚠ **What is NOT per-pad as a control**: § 2 also lists Pad Pan, Send A,
+/// Send B, Voices per Pad, Mute and Solo per pad. Sixteen more of each is
+/// ninety-six further controls, which makes the gate suite's
+/// every-parameter-at-every-extreme sweep minutes longer for one device.
+///
+/// ▶ **TASK-380 (the drum machine) answered most of it**: a pad's sound — its
+/// layers, envelope, tune, filter and pan — is the device's own data
+/// (`StockDevice::load_state`, `devices::drums::PadsJson`), which the project
+/// keeps and the rack hands over, and a pad's mute and solo are the drum grid's
+/// lanes. ⛔ The sends still belong on a pad's own mixer strip once a pad can
 /// have one; they are named here rather than quietly dropped.
 const BENCH_PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
@@ -3664,7 +3871,9 @@ const BENCH_PARAMS: &[ParamSpec] = &[
         Unit::Count,
         0.0,
         15.0,
-        0.0,
+        // ⛔ F#1, the closed hat at the default root: the hats choke each other, as the
+        // kits' do (TASK-380).
+        1.0,
         Taper::Stepped,
         0,
     ),
@@ -3684,7 +3893,9 @@ const BENCH_PARAMS: &[ParamSpec] = &[
         Unit::Count,
         0.0,
         15.0,
-        0.0,
+        // ⛔ G#1, the pedal hat at the default root: the hats choke each other, as the
+        // kits' do (TASK-380).
+        1.0,
         Taper::Stepped,
         0,
     ),
@@ -3704,7 +3915,9 @@ const BENCH_PARAMS: &[ParamSpec] = &[
         Unit::Count,
         0.0,
         15.0,
-        0.0,
+        // ⛔ A#1, the open hat at the default root: the hats choke each other, as the
+        // kits' do (TASK-380).
+        1.0,
         Taper::Stepped,
         0,
     ),
@@ -6997,6 +7210,45 @@ const BAFFLE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// `Guitar Amp`'s controls, in panel order — TASK-379.
+///
+/// ⛔ **What Freally Handscore's amp has, and nothing it does not.** Its two
+/// voicings ARE its two settings — the Overdriven Guitar's crunch and the
+/// Distortion Guitar's high gain — so `Model` picks one and does not pretend
+/// to be a gain knob. `Input` and `Output` are trims either side of it: how
+/// hard it is hit, and how loud it leaves. ⚠ Labels the eighteen catalogs
+/// already translate, so the panel reads in every language on day one.
+///
+/// ⛔ **Output reaches +24 dB, as far as Input reaches either way** — TASK-374A,
+/// measured. The amp and its 4×12 leave a factory Electric Guitar 11–13 LU
+/// quieter than it went in at 0 dB trims, and Crunch keeps its touch only with
+/// the Input cut by about 17 dB — 16–17 LU down in all, which a +12 dB Output
+/// could not make up (`wavelyne-app`'s `the_rock_guitars_are_a_ready_chain.rs`). ⚠
+/// The default stays 0 dB, so the amp still sounds as it did until it is turned.
+const AMP_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("model", "Model", &["Crunch", "High Gain"], 0.0),
+    ParamSpec::new(
+        "input",
+        "Input",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "output",
+        "Output",
+        Unit::Decibels,
+        -24.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
+];
+
 /// `Chamber`'s controls, in panel order.
 ///
 /// ⚠ **Size is in metres and Decay is in seconds, and they are not the same
@@ -7772,7 +8024,12 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: FURNACE_PARAMS,
-        face: Face::showing(Visual::TransferCurve, 4),
+        // ⛔ **Its tone stack, not a transfer curve** — TASK-387's review: a
+        // 50 Hz probe under its triodes' 28 Hz high-passes, through three
+        // inverting stages and the stack's phase, drew a FALLING line spanning
+        // 0.09 of an input spanning 2. Its curve is `curve_db_at`, held to the
+        // device heard by `every_curve_a_device_draws_is_the_curve_it_applies`.
+        face: Face::showing(Visual::EqCurve, 4),
         samples: &[],
         audition: None,
     },
@@ -7784,6 +8041,25 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: BAFFLE_PARAMS,
+        face: Face::showing(Visual::EqCurve, 3),
+        samples: &[],
+        audition: None,
+    },
+    // ⛔ **The seventy-sixth, and the first to arrive with the merge** — Freally
+    // Handscore's amp (`wavelyne-amp`), TASK-379. ⚠ Beside `Furnace` and
+    // `Baffle` rather than instead of them: see `devices::amp::GuitarAmp` for
+    // what each is for, measured.
+    DeviceSpec {
+        type_id: "amp",
+        name: "Guitar Amp",
+        what_it_is: "guitar amp and 4x12 cabinet: rock crunch and high gain",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: AMP_PARAMS,
+        // ⛔ **The amp's tone** — TASK-387's review (R2-4): its transfer curve,
+        // measured under its own high-passes, was a flat line. See
+        // `GuitarAmp::curve_db_at`.
         face: Face::showing(Visual::EqCurve, 3),
         samples: &[],
         audition: None,
@@ -7821,6 +8097,22 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SPARKS_PARAMS,
         face: Face::showing(Visual::Scope, 4),
+        samples: &[],
+        audition: None,
+    },
+    // ⛔ **The seventy-seventh, and the second to arrive with the merge** —
+    // Freally Handscore's Granular knob (TASK-378). ⚠ Beside `Pitch Delay` and
+    // the strip's `Pitch Mod` rather than instead of them: see `crate::granular`
+    // for what each is for, measured.
+    DeviceSpec {
+        type_id: "granular",
+        name: "Granular Wash",
+        what_it_is: "one-knob grain cloud with octave shimmer and echo wash",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: GRANULAR_PARAMS,
+        face: Face::showing(Visual::StereoField, 1),
         samples: &[],
         audition: None,
     },
@@ -8324,7 +8616,8 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::Instrument,
         status: Status::Built,
         params: CRUCIBLE_PARAMS,
-        face: Face::wide(Visual::None, 4),
+        // ⛔ TASK-378: its envelopes, as the runtime that plays them runs them.
+        face: Face::wide(Visual::Envelope, 4),
         samples: &[],
         // C3 on the Wavetable engine it opens on. ⚠ Four seconds because a
         // wavetable patch is still moving at two: the demonstration has to
@@ -8361,16 +8654,30 @@ pub const ALL: &[DeviceSpec] = &[
         audition: None,
     },
     DeviceSpec {
+        // ⛔⛔ **THE DRUM MACHINE** — TASK-380: Freally Handscore's drum machine,
+        // merged in place of the Pad Grid under the Pad Grid's `type_id` and
+        // controls, so a project that saved one opens on this. See
+        // `devices::drums`.
         type_id: "bench",
-        name: "Pad Grid",
-        what_it_is: "drum pad grid, one chain per pad",
+        name: "Drum Machine",
+        what_it_is: "sixteen-pad drum machine with its own layered kits",
         domain: Domain::Instrument,
         category: Category::Instrument,
         status: Status::Built,
         params: BENCH_PARAMS,
         face: Face::wide(Visual::None, 4),
         samples: BENCH_SLOTS,
-        audition: None,
+        // ⚠ **It sounds with nothing loaded** — its kits are its own — so it
+        // demonstrates itself, as the samplers cannot: C1 on Sub, the kick,
+        // struck and let ring. ⚠ Two seconds, because Sub's kick is the 808's
+        // character and rings for over one (`no_instrument_is_cut_off_while_it_
+        // is_still_sounding` found 800 ms cut it off).
+        audition: Some(Audition {
+            note: 36,
+            velocity: 112,
+            hold_ms: 40,
+            tail_ms: 1_960,
+        }),
     },
     DeviceSpec {
         type_id: "hammer",
@@ -8537,10 +8844,16 @@ pub const ALL: &[DeviceSpec] = &[
 
 /// The roster size § 1 of `build-stock-plugins-prompts.md` states in public.
 ///
-/// ⛔ Against Live 12.4.3 Suite's comparable 80. The five-device gap is entirely
-/// Live's legacy shelf — see that file's § 1, which is the only place the
-/// comparison is written down.
-pub const ROSTER_SIZE: usize = 75;
+/// ⛔ Against Live 12.4.3 Suite's comparable 80. The gap is entirely Live's
+/// legacy shelf — see that file's § 1, which is the only place the comparison
+/// is written down.
+///
+/// ▶ 75 → 76 on 2026-10-30: the Guitar Amp, Freally Handscore's amp, merged in
+/// Phase M3 (TASK-379).
+///
+/// ▶ 76 → 77 on 2026-10-31: the Granular Wash, Freally Handscore's Granular
+/// knob, merged in Phase M3 (TASK-378).
+pub const ROSTER_SIZE: usize = 77;
 
 /// The device with this `type_id`, or `None`.
 ///
@@ -8905,7 +9218,9 @@ mod tests {
 
     #[test]
     fn the_four_categories_add_up_the_way_the_table_counts_them() {
-        assert_eq!(in_category(Category::CoreEffect).count(), 28);
+        // ▶ 28 → 29 core effects with the Guitar Amp (TASK-379).
+        // ▶ 29 → 30 with the Granular Wash (TASK-378).
+        assert_eq!(in_category(Category::CoreEffect).count(), 30);
         assert_eq!(in_category(Category::Signature).count(), 17);
         assert_eq!(in_category(Category::NoteEffect).count(), 16);
         assert_eq!(in_category(Category::Instrument).count(), 14);

@@ -19,4 +19,8 @@ muted: boolean,
 /**
  * ⛔ Which choke group it is in, or `None`.
  */
-chokeGroup: number | null, };
+chokeGroup: number | null, 
+/**
+ * ⛔ Soloed — TASK-380A. ⚠ While any lane is, only the soloed play.
+ */
+soloed: boolean, };

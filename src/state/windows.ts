@@ -209,8 +209,15 @@ function apply(attention: Attention, region: DetachableId | undefined): void {
   }
   // ⚠ Through the ONE routing rule, with `share: false` so this window does not
   // tell everybody what it was just told.
+  // ⛔ TASK-387B: a Pattern Rack row's part carries its track.
+  const { track } = attention.clip;
   void openEditorFor(
-    { id: attention.clip.id, content: attention.clip.content, drumKit: attention.clip.drumKit },
+    {
+      id: attention.clip.id,
+      content: attention.clip.content,
+      drumKit: attention.clip.drumKit,
+      ...(track === undefined ? {} : { track }),
+    },
     false,
   );
   // ⛔ **And a detached editor raises itself** — but only while it IS detached.

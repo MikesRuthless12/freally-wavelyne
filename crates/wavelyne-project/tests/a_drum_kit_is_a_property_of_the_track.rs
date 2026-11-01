@@ -8,12 +8,14 @@
 use wavelyne_project::op::{Target, Value};
 use wavelyne_project::project::{Project, MAX_DRUM_LANES, MAX_LANE_NAME};
 use wavelyne_project::source::Note;
-use wavelyne_project::track::{choked_ends, kit_plays, lane_for, DrumLane, Track, TrackKind};
+use wavelyne_project::track::{
+    choked_ends, kit_plays, lane_for, DrumLane, DrumMap, DrumMapPreset, DrumMapRow, DrumMapTarget,
+    DrumPiece, Track, TrackKind,
+};
 use wavelyne_project::{ops, AuthorId, NoteId, TrackId};
 
 // ⚠ Workspace dependencies this test does not use.
 use serde as _;
-use serde_json as _;
 use syn as _;
 use thiserror as _;
 use ts_rs as _;
@@ -55,6 +57,7 @@ fn lane(pitch: u8, muted: bool, choke: Option<u8>) -> DrumLane {
         name: String::new(),
         muted,
         choke_group: choke,
+        soloed: false,
     }
 }
 
@@ -147,6 +150,61 @@ fn removing_a_lane_takes_it_out_and_removing_a_missing_one_is_not_an_error() {
         Ok(_) => {}
         Err(error) => panic!("clearing a voice twice should not fail: {error}"),
     }
+}
+
+/// ⛔⛔ **TASK-380B: the Drum Map is the track's, kept whole, undone whole,
+/// and checked** — a row per note, in note order.
+#[test]
+fn a_drum_map_is_kept_undone_and_checked_whole() {
+    let (mut project, id) = session();
+    let mut history = wavelyne_project::history::History::new();
+    let map = DrumMap {
+        preset: DrumMapPreset::Toontrack,
+        rows: vec![
+            DrumMapRow {
+                note: 22,
+                target: DrumMapTarget::Piece(DrumPiece::HatClosed),
+            },
+            DrumMapRow {
+                note: 38,
+                target: DrumMapTarget::NotOnKit,
+            },
+        ],
+    };
+    let set = commit(&mut project, ops::set_drum_map(id, Some(map.clone())), 2);
+    history.observe(&set);
+    assert_eq!(
+        project.track(id).and_then(|track| track.drum_map.clone()),
+        Some(map.clone()),
+        "the map was not kept"
+    );
+    match history.undo(&mut project, AuthorId::nil(), 3) {
+        Ok(Some(_)) => {}
+        other => panic!("undo did not run: {other:?}"),
+    }
+    assert_eq!(
+        project.track(id).and_then(|track| track.drum_map.clone()),
+        None,
+        "undo did not take the map away"
+    );
+
+    let backwards = DrumMap {
+        rows: map.rows.iter().rev().copied().collect(),
+        ..map.clone()
+    };
+    assert!(
+        project
+            .commit(ops::set_drum_map(id, Some(backwards)), 4)
+            .is_err(),
+        "rows out of note order were taken"
+    );
+    // ⚠ The same JSON as `wavelyne_score::drummap::DrumMap`.
+    let json = serde_json::to_value(&map).unwrap_or_default();
+    assert_eq!(json["preset"], "toontrack");
+    assert_eq!(
+        json["rows"][0]["target"],
+        serde_json::json!({ "type": "piece", "piece": "hatClosed" })
+    );
 }
 
 #[test]
@@ -276,6 +334,37 @@ fn a_muted_lane_does_not_play_and_the_rest_of_the_kit_does() {
     assert!(kit_plays(&kit, 36), "the kick is not the hat");
     // ⚠ A pitch with no lane at all is an ordinary voice.
     assert!(kit_plays(&[], 42));
+}
+
+/// ⛔ **TASK-380A: a soloed lane plays alone** — every other voice of the kit,
+/// with a lane or without one, is silent while any lane is soloed; and a lane
+/// both soloed and muted stays silent, as a mixer's channel does.
+#[test]
+fn a_soloed_lane_plays_alone_and_a_muted_one_stays_silent() {
+    let solo = |pitch: u8, muted: bool| DrumLane {
+        soloed: true,
+        ..lane(pitch, muted, None)
+    };
+    let kit = vec![solo(38, false), lane(42, false, None)];
+    assert!(kit_plays(&kit, 38), "the soloed snare is silent");
+    assert!(
+        !kit_plays(&kit, 42),
+        "the hat played through the snare's solo"
+    );
+    assert!(
+        !kit_plays(&kit, 36),
+        "a voice with no lane played through the snare's solo"
+    );
+
+    let both = vec![solo(38, true), solo(42, false)];
+    assert!(
+        !kit_plays(&both, 38),
+        "a muted lane sounded because it was soloed"
+    );
+    assert!(kit_plays(&both, 42));
+
+    // ⚠ The negative control: a solo that is off changes nothing.
+    assert!(kit_plays(&[lane(38, false, None)], 36));
 }
 
 #[test]

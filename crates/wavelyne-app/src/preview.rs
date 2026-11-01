@@ -357,7 +357,9 @@ pub const MIDI_TAIL_SECONDS: f64 = 2.0;
 /// The rendered buffer is longer than both, by the release tail, and nothing on
 /// the page is ever told that number — which makes the second of the two
 /// recorded playhead bugs unreachable rather than merely fixed.
-#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+///
+/// ⚠ `Default` is no notes at all — an audition the page draws as a waveform.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
 #[serde(rename_all = "camelCase")]
 pub struct MidiPreview {
@@ -365,6 +367,15 @@ pub struct MidiPreview {
     pub seconds: f64,
     /// The clip to draw.
     pub shape: wavelyne_explorer::midi_preview::MidiShape,
+}
+
+/// Seconds as whole frames at `sample_rate`, never fewer than none — the one
+/// rounding a `.mid` preview and a phrase are both sequenced by.
+fn frames_in(seconds: f64, sample_rate: f64) -> usize {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    {
+        (seconds.max(0.0) * sample_rate).round() as usize
+    }
 }
 
 /// ⛔⛔ **RENDER A `.mid` THROUGH THE DEFAULT INSTRUMENT.**
@@ -412,12 +423,7 @@ pub fn render_midi(
     } else {
         wavelyne_explorer::midi_preview::shape_from(&midi)
     };
-    let frames_at = |time: f64| -> usize {
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        {
-            (time.max(0.0) * sample_rate).round() as usize
-        }
-    };
+    let frames_at = |time: f64| frames_in(time, sample_rate);
     let music_frames = frames_at(seconds);
 
     let notes: Vec<wavelyne_dsp::audition::SequencedNote> = midi
@@ -451,6 +457,291 @@ pub fn render_midi(
     rendered.match_level(wavelyne_dsp::audition::AUDITION_PEAK);
 
     Some((rendered.samples, sample_rate, seconds, shape))
+}
+
+// ── ⛔⛔ MOVING ONTO AN INSTRUMENT PLAYS THE TRACK'S OWN MIDI — TASK-382 ──────
+//
+// ▶ FR-102 and § 8.13: *"moving onto an instrument plays the track's own MIDI
+// through it"*. A producer choosing a bass for a bassline wants to hear THAT
+// bassline on each candidate, not middle C — so with a MIDI track selected the
+// browser's audition is a stretch of the track's own notes, rendered offline
+// through the row's instrument and handed to the preview voice like any other
+// clip. ⚠ **Off the project's graph and off the audio thread**: nothing is
+// added to the track, the render runs on a command's blocking worker, and the
+// audio thread receives a finished buffer through the preview's hand-off.
+
+/// ⛔ **How much of the track a phrase is.** ⚠ Long enough to hear a bar or two
+/// of a part at any tempo a producer uses, short enough that walking a list of
+/// instruments renders one row in the time it takes to reach the next.
+pub const PHRASE_SECONDS: f64 = 8.0;
+
+/// ⛔ **The release rendered past a phrase's last note**, as a `.mid` preview's.
+pub const PHRASE_TAIL_SECONDS: f32 = 1.5;
+
+/// ⚠ The most notes one phrase carries — a bound on what one render can cost,
+/// whatever a dense clip holds.
+pub const MAX_PHRASE_NOTES: usize = 1_024;
+
+/// ⛔ **A stretch of a track's own notes, in seconds from its first.**
+#[derive(Clone, Debug, PartialEq)]
+pub struct Phrase {
+    /// The notes, in time order. ⚠ `freally-library`'s own shape, so the
+    /// factory path hands them to its renderer as they are.
+    pub notes: Vec<wavelyne_dsp::secretarium::NoteEvent>,
+    /// ⛔ The music's own length — to the end of the last note, at most
+    /// [`PHRASE_SECONDS`]. ⚠ Shorter than the render by its tail, which is the
+    /// number the preview's playhead divides by (see [`MidiPreview`]).
+    pub seconds: f64,
+}
+
+/// ⛔⛔ **THE PHRASE A TRACK PLAYS FROM `from_tick`** — or, when nothing starts
+/// at or after it, from the track's first note.
+///
+/// ⚠ **The rules are the ones a track plays by**: `clipwindow::placed_notes`
+/// (a muted clip plays nothing; a trim hides what it cut; transposed by the
+/// placement), a kit's muted lanes are silent, and each note's chance and
+/// velocity deviation are asked at the coordinate `playback` uses on its first
+/// pass — so the audition is what the producer hears when they press play.
+///
+/// ⚠ It starts at the first note rather than at the playhead itself, so a
+/// playhead parked in the silence before a part does not audition that silence.
+///
+/// `None` for a track that is not a MIDI track, or that has no notes to play.
+#[must_use]
+pub fn track_phrase(
+    project: &wavelyne_project::project::Project,
+    track: wavelyne_project::id::TrackId,
+    from_tick: u64,
+) -> Option<Phrase> {
+    use wavelyne_project::track::TrackKind;
+    const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+
+    let found = project.track(track)?;
+    if found.kind != TrackKind::Midi {
+        return None;
+    }
+    // ⚠ (on, off, pitch, velocity), in project ticks, as the track plays them.
+    let mut placed: Vec<(u64, u64, u8, u8)> = project
+        .clips_on(track)
+        .into_iter()
+        .flat_map(|clip| crate::clipwindow::placed_notes(project, clip))
+        // ⛔ The kit's lanes as playback hears them: a muted one silent, and a
+        // soloed one silencing the rest (TASK-380A, `kit_plays`) — while the
+        // track is a kit (R4-9, `clipwindow::kit_lanes`).
+        .filter(|placed| {
+            wavelyne_project::track::kit_plays(crate::clipwindow::kit_lanes(found), placed.pitch)
+        })
+        .filter(|placed| placed.note.plays_at(placed.on_tick.saturating_mul(PER), 0))
+        .map(|placed| {
+            (
+                placed.on_tick,
+                placed.off_tick,
+                placed.pitch,
+                placed.note.struck_at(placed.on_tick.saturating_mul(PER), 0),
+            )
+        })
+        .collect();
+    placed.sort_unstable();
+    // ⛔ From the first note at or after the playhead; past the last, from the
+    // track's first note — a playhead parked at the end of a song still hears
+    // the part rather than silence.
+    let start = placed
+        .iter()
+        .find(|note| note.0 >= from_tick)
+        .or_else(|| placed.first())?
+        .0;
+    let origin = project.seconds_at(start);
+    let mut notes = Vec::new();
+    let mut seconds = 0.0_f64;
+    for &(on, off, pitch, velocity) in placed.iter().filter(|note| note.0 >= start) {
+        let at = project.seconds_at(on) - origin;
+        if at >= PHRASE_SECONDS || notes.len() >= MAX_PHRASE_NOTES {
+            break;
+        }
+        // ⚠ A note that runs past the phrase is let go at its end, so the
+        // render stops where the phrase does and its tail is the release.
+        let hold = (project.seconds_at(off) - origin).min(PHRASE_SECONDS) - at;
+        let hold = hold.max(0.001);
+        seconds = seconds.max(at + hold);
+        notes.push(wavelyne_dsp::secretarium::NoteEvent {
+            at,
+            hold,
+            pitch,
+            velocity: velocity.clamp(1, 127),
+        });
+    }
+    (!notes.is_empty()).then_some(Phrase { notes, seconds })
+}
+
+/// ⛔ **What the strip draws for a phrase** — its notes as a clip, as a `.mid`
+/// preview draws its own (TASK-093), and the music's length for the playhead.
+#[must_use]
+pub fn phrase_preview(phrase: &Phrase) -> MidiPreview {
+    let midi = wavelyne_explorer::smf::Midi {
+        notes: phrase
+            .notes
+            .iter()
+            .map(|note| wavelyne_explorer::smf::Note {
+                start: note.at,
+                duration: note.hold,
+                key: note.pitch,
+                velocity: note.velocity,
+            })
+            .collect(),
+        seconds: phrase.seconds,
+    };
+    MidiPreview {
+        seconds: phrase.seconds,
+        shape: wavelyne_explorer::midi_preview::shape_from(&midi),
+    }
+}
+
+/// ⛔ **A render, levelled for the browser** — or `None` when it is silent or
+/// not a number. ⚠ The same peak every audition is brought to
+/// (`audition::AUDITION_PEAK`).
+fn levelled(samples: Vec<f32>, sample_rate: f64) -> Option<Vec<f32>> {
+    if !samples.iter().all(|sample| sample.is_finite()) {
+        return None;
+    }
+    let raw_peak = samples
+        .iter()
+        .fold(0.0_f32, |peak, sample| peak.max(sample.abs()));
+    let mut rendered = wavelyne_dsp::audition::Rendered {
+        samples,
+        sample_rate,
+        raw_peak,
+    };
+    if !rendered.is_audible() {
+        return None;
+    }
+    rendered.match_level(wavelyne_dsp::audition::AUDITION_PEAK);
+    Some(rendered.samples)
+}
+
+/// ⛔⛔ **A PHRASE THROUGH AN INSTRUMENT, LEVELLED FOR THE BROWSER.**
+///
+/// ▶ Two roads, one answer:
+/// - **A factory instrument with no settings of its own** — a row of the
+///   browser — goes through `freally-library`'s note renderer
+///   (`wavelyne_dsp::secretarium::render_phrase`): the library's audition, one
+///   warm engine, a patch swap per row.
+/// - **Anything with settings** — a saved sound — is built with them
+///   (`registry::build_with`) and played by `audition::render_sequence`, the
+///   road a `.mid` preview takes, so the producer hears their sound and not
+///   the preset it started from.
+///
+/// ⚠ Brought to the same peak every other audition is, so walking from a
+/// sample to an instrument is not a volume ride. Answers interleaved stereo, or
+/// `None` when nothing audible came out.
+#[must_use]
+pub fn hear_phrase(
+    type_id: &str,
+    settings: Option<&[f64]>,
+    phrase: &Phrase,
+    sample_rate: f64,
+) -> Option<Vec<f32>> {
+    let tail = PHRASE_TAIL_SECONDS;
+    let raw = match settings {
+        None => {
+            wavelyne_dsp::secretarium::render_phrase(type_id, &phrase.notes, tail, sample_rate)?
+        }
+        Some(settings) => {
+            let frames_at = |seconds: f64| frames_in(seconds, sample_rate);
+            let notes: Vec<wavelyne_dsp::audition::SequencedNote> = phrase
+                .notes
+                .iter()
+                .map(|note| wavelyne_dsp::audition::SequencedNote {
+                    frame: frames_at(note.at),
+                    frames: frames_at(note.hold).max(1),
+                    note: note.pitch,
+                    velocity: note.velocity,
+                })
+                .collect();
+            let mut device = built_with(type_id, settings, sample_rate)?;
+            wavelyne_dsp::audition::render_sequence(
+                device.as_mut(),
+                &notes,
+                frames_at(phrase.seconds),
+                frames_at(f64::from(tail)),
+                sample_rate,
+            )
+            .samples
+        }
+    };
+    levelled(raw, sample_rate)
+}
+
+/// ⛔ **An instrument built with saved settings** — `registry::build_with`,
+/// which applies them and settles the smoothing (CRD16), so the render starts
+/// where the producer left every control rather than gliding there.
+fn built_with(
+    type_id: &str,
+    settings: &[f64],
+    sample_rate: f64,
+) -> Option<Box<dyn wavelyne_dsp::device::StockDevice>> {
+    let params: Vec<(usize, f64)> = settings.iter().copied().enumerate().collect();
+    wavelyne_dsp::registry::build_with(type_id, &params, sample_rate, 512)
+}
+
+/// ⛔ **A saved sound on its own** — its instrument's own audition note, held
+/// as `freally-library`'s audition holds one, through the instrument built
+/// with the sound's settings. For a sound auditioned with no MIDI track
+/// selected. Answers interleaved stereo, levelled, or `None`.
+#[must_use]
+pub fn hear_alone(type_id: &str, settings: &[f64], sample_rate: f64) -> Option<Vec<f32>> {
+    // ⚠ The note the instrument sounds most like itself on: the taxonomy's own
+    // for a factory instrument, the spec's declared audition for one of the
+    // roster's. Neither is a sound with nothing to play.
+    let audition = match wavelyne_dsp::secretarium::find(type_id) {
+        Some(row) => wavelyne_dsp::device::Audition {
+            note: row.note,
+            velocity: 100,
+            // ⚠ `freally-library`'s audition lengths (`AUDITION_GATE_SECS`,
+            // `AUDITION_TAIL_SECS`): long enough to hear an organ or a pad.
+            hold_ms: 1_500,
+            tail_ms: 2_500,
+        },
+        None => wavelyne_dsp::registry::find(type_id)?.audition?,
+    };
+    let mut device = built_with(type_id, settings, sample_rate)?;
+    let rendered = wavelyne_dsp::audition::render_device(device.as_mut(), audition, sample_rate);
+    levelled(rendered.samples, sample_rate)
+}
+
+/// ⛔ **The rows of the Starred place** — each star as its instrument's own
+/// browser row, by name. ⚠ A star this build cannot resolve is not drawn; it
+/// is kept in the book (`crate::soundbook`), because a newer Wavelyne may know it.
+#[must_use]
+pub fn starred_rows(stars: &[String]) -> Vec<DeviceRow> {
+    let mut rows: Vec<DeviceRow> = stars
+        .iter()
+        .filter_map(|star| wavelyne_dsp::secretarium::find(star))
+        .map(factory_row)
+        .collect();
+    rows.sort_by_cached_key(|row| row.name.to_lowercase());
+    rows
+}
+
+/// ⛔ **A factory instrument as a browser row** — one function, so a shelf's
+/// row and a starred row are the same row (Add, the drag and the audition
+/// behave the same on both).
+fn factory_row(i: &wavelyne_dsp::secretarium::Instrument) -> DeviceRow {
+    DeviceRow {
+        // ⚠ Every one of the 248 is an instrument — that is what makes it one
+        // of the 248.
+        domain: crate::plugins::domain_name(wavelyne_project::track::Domain::Instrument)
+            .to_owned(),
+        family: i.family.name().to_owned(),
+        roles: crate::tags::roles_of(i.instrument),
+        // ⚠ The one allocation this row actually needs. The instrument itself
+        // is borrowed from the built-once catalogue.
+        type_id: i.id.clone(),
+        name: i.name.to_owned(),
+        what_it_is: i.family.name().to_owned(),
+        can_hear: true,
+        needs_sample: false,
+        pitch_mod: i.pitch_mod,
+    }
 }
 
 /// ⛔⛔ **WHICH DEVICES HAVE ANYTHING TO PREVIEW, AND WHICH KIND OF NOTHING.**
@@ -563,6 +854,27 @@ pub enum Place {
     Expansion3,
     /// Voice, world bodies and the two extreme registers. See [`Self::Expansion`].
     Expansion4,
+    /// ⛔⛔ **THE INSTRUMENTS THIS PRODUCER STARRED** — TASK-382, FR-102.
+    ///
+    /// ▶ § 8.13: *"all 1,648 instruments in categories, folders and chips, in
+    /// virtualised rows, with search and stars"*. ⚠ A place, so a star is one
+    /// click from the home screen whichever shelf the instrument sits on — the
+    /// row stays on its shelf as well; a star marks, it never moves.
+    ///
+    /// ⚠ **Answered by the producer's own book, not by the registry** —
+    /// [`devices_in`] answers nothing here and the command reads
+    /// `crate::soundbook`, exactly as `Plugins` is the scanner's.
+    Starred,
+    /// ⛔⛔ **THE SOUNDS THIS PRODUCER SAVED** — TASK-382, *save a sound*: an
+    /// instrument with its settings, under a name and a folder they picked.
+    /// ⚠ Answered by `crate::soundbook`, like [`Self::Starred`].
+    Sounds,
+    /// ⛔⛔ **THE FACTORY CHAINS** — TASK-374A: a whole rack Wavelyne ships,
+    /// loaded onto the selected MIDI track as one undo step (the Overdriven and
+    /// the Distortion Guitar). ⚠ Answered by `crate::chains`, never by the
+    /// registry: a chain is several devices, not a row of one, so the page
+    /// draws the shelf's own rows as it draws *My Sounds*.
+    Chains,
     /// ⛔⛔ **THE DRUM PACKS** — eleven kits, 407 one-shots.
     ///
     /// ▶ Owner instruction, 2026-09-02: *"don't forget the 'Drum Packs' and
@@ -595,7 +907,14 @@ impl Place {
             | Self::Expansion
             | Self::Expansion2
             | Self::Expansion3
-            | Self::Expansion4 => Some(Domain::Instrument),
+            | Self::Expansion4
+            // ⚠ A star and a saved sound are instruments too: only an
+            // instrument can be starred or saved (`crate::soundbook`).
+            | Self::Starred
+            | Self::Sounds
+            // ⚠ And every factory chain starts with its instrument, so an
+            // audio lane is told it cannot take one, as for any shelf.
+            | Self::Chains => Some(Domain::Instrument),
             Self::MidiEffects => Some(Domain::Note),
             Self::AudioEffects => Some(Domain::Audio),
             // ⚠ **Plugins is a mixture** — it is filtered per row instead, by the
@@ -630,6 +949,11 @@ impl Place {
         Self::Expansion2,
         Self::Expansion3,
         Self::Expansion4,
+        // ⚠ The producer's own two, beside the shelves they are made from.
+        Self::Starred,
+        Self::Sounds,
+        // ⚠ Whole racks, beside the sounds a single instrument makes.
+        Self::Chains,
         Self::DrumPacks,
         Self::AudioEffects,
         Self::MidiEffects,
@@ -646,6 +970,9 @@ impl Place {
             Self::Expansion2 => "places.expansion2",
             Self::Expansion3 => "places.expansion3",
             Self::Expansion4 => "places.expansion4",
+            Self::Starred => "places.starred",
+            Self::Sounds => "places.sounds",
+            Self::Chains => "places.chains",
             Self::AudioEffects => "places.audioEffects",
             Self::MidiEffects => "places.midiEffects",
             Self::Plugins => "places.plugins",
@@ -670,7 +997,13 @@ impl Place {
             Self::Expansion2 => Some(Collection::Expansion2),
             Self::Expansion3 => Some(Collection::Expansion3),
             Self::Expansion4 => Some(Collection::Expansion4),
-            Self::AudioEffects | Self::MidiEffects | Self::Plugins | Self::DrumPacks => None,
+            Self::AudioEffects
+            | Self::MidiEffects
+            | Self::Plugins
+            | Self::DrumPacks
+            | Self::Starred
+            | Self::Sounds
+            | Self::Chains => None,
         }
     }
 
@@ -697,6 +1030,10 @@ impl Place {
             // ⚠ Answered by the kit library on disk, not by the registry — a
             // pack is a folder of samples, not a device.
             Self::DrumPacks => false,
+            // ⚠ Answered by the producer's own book (`crate::soundbook`).
+            Self::Starred | Self::Sounds => false,
+            // ⚠ Answered by the factory chains (`crate::chains`).
+            Self::Chains => false,
         }
     }
 }
@@ -862,12 +1199,14 @@ pub fn home(roots: &[std::path::PathBuf], kits: &std::path::Path) -> Home {
             label_key: place.label_key().to_owned(),
             // ⚠ **The packs count themselves.** `devices_in` answers zero for
             // this place because a pack is not a device, and a place that said
-            // "0" beside eleven kits would read as an empty library.
-            count: if *place == Place::DrumPacks {
-                u32::try_from(kits.len()).unwrap_or(u32::MAX)
-            } else {
-                u32::try_from(device_count(*place)).unwrap_or(u32::MAX)
-            },
+            // "0" beside eleven kits would read as an empty library. ⚠ So do
+            // the factory chains (TASK-374A), for the same reason.
+            count: u32::try_from(match place {
+                Place::DrumPacks => kits.len(),
+                Place::Chains => crate::chains::FACTORY.len(),
+                _ => device_count(*place),
+            })
+            .unwrap_or(u32::MAX),
             needs_notes: place.needs_notes(),
         })
         .collect();
@@ -1033,23 +1372,10 @@ pub fn devices_in(place: Place) -> Vec<DeviceRow> {
         // fifths of them, on every listing. See `secretarium::on_shelf`, and the
         // upstream note it quotes: this is the same defect the `collection`
         // parameter on `presets_for` was added to fix, on this side of the fork.
+        // ⚠ Through `factory_row`, the one function a starred row is made by
+        // too (TASK-382), so the two cannot come to disagree.
         let mut rows: Vec<DeviceRow> = wavelyne_dsp::secretarium::on_shelf(shelf)
-            .map(|i| DeviceRow {
-                // ⚠ Every one of the 248 is an instrument — that is what makes
-                // it one of the 248.
-                domain: crate::plugins::domain_name(wavelyne_project::track::Domain::Instrument)
-                    .to_owned(),
-                family: i.family.name().to_owned(),
-                roles: crate::tags::roles_of(i.instrument),
-                // ⚠ The one allocation this row actually needs. The instrument
-                // itself is borrowed from the built-once catalogue.
-                type_id: i.id.clone(),
-                name: i.name.to_owned(),
-                what_it_is: i.family.name().to_owned(),
-                can_hear: true,
-                needs_sample: false,
-                pitch_mod: i.pitch_mod,
-            })
+            .map(factory_row)
             .collect();
         // ⚠ **Cached**, because `sort_by_key` calls the key function on every
         // comparison — a fresh `String` per comparison, `O(n log n)` allocations
@@ -1906,6 +2232,9 @@ mod tests {
                 spec.status == wavelyne_dsp::device::Status::Built
                     && spec.category == wavelyne_dsp::device::Category::Instrument
                     && !spec.samples.is_empty()
+                    // ⚠ The drum machine takes files and sounds without one
+                    // (TASK-380): a spec that demonstrates itself needs none.
+                    && spec.audition.is_none()
             })
             .map(|spec| spec.type_id)
             .collect();
@@ -2130,7 +2459,15 @@ mod tests {
     #[test]
     fn every_places_count_is_the_length_of_what_it_lists() {
         for row in home(&[], std::path::Path::new("")).places {
-            let listed = devices_in(row.place).len();
+            // ⚠ The factory chains are listed by `chains::rows`, not by
+            // `devices_in` (TASK-374A): a chain is several devices, so its
+            // count is held to the shelf the page draws — the same rule, asked
+            // of the list that place really serves.
+            let listed = if row.place == Place::Chains {
+                crate::chains::rows().len()
+            } else {
+                devices_in(row.place).len()
+            };
             assert_eq!(
                 usize::try_from(row.count).unwrap_or(usize::MAX),
                 listed,
@@ -2206,6 +2543,290 @@ mod tests {
         assert!(
             listed.iter().any(|id| id == "vise"),
             "Audio Effects lost the core effects while gaining the signature ones"
+        );
+    }
+
+    // ── TASK-382: the instrument browser ─────────────────────────────────────
+
+    #[test]
+    fn the_starred_place_lists_each_star_as_its_instrument_s_own_row() {
+        // ⛔ A starred row is the row its shelf draws — the same id, name and
+        // tags — so Add, the drag and the audition behave there exactly as
+        // they do on the shelf. By name; a star nothing resolves is not drawn.
+        let stars = [
+            "factory.flute".to_owned(),
+            "factory.nothing-at-all".to_owned(),
+            "factory.cello".to_owned(),
+        ];
+        let rows = starred_rows(&stars);
+        let names: Vec<&str> = rows.iter().map(|row| row.name.as_str()).collect();
+        assert_eq!(names, ["Cello", "Flute"], "⛔ {names:?}");
+        let shelf = devices_in(Place::Instruments);
+        let on_shelf = shelf
+            .iter()
+            .find(|row| row.type_id == "factory.cello")
+            .expect("the Cello is on its shelf");
+        assert_eq!(
+            &rows[0], on_shelf,
+            "⛔ a starred row is not its shelf's row"
+        );
+    }
+
+    #[test]
+    fn the_producer_s_two_places_hold_instruments_and_say_so() {
+        // ⚠ A star and a saved sound are instruments, so an audio lane is told
+        // it cannot take them, as it is told for every shelf.
+        for (place, key) in [
+            (Place::Starred, "places.starred"),
+            (Place::Sounds, "places.sounds"),
+        ] {
+            assert!(
+                Place::ALL.contains(&place),
+                "⛔ {place:?} is not on the home screen"
+            );
+            assert_eq!(place.label_key(), key);
+            assert_eq!(place.needs_notes(), Place::Instruments.needs_notes());
+            assert!(
+                place.shelf().is_none(),
+                "⛔ {place:?} is not a taxonomy shelf"
+            );
+            assert!(
+                devices_in(place).is_empty(),
+                "⚠ answered by the book, not the registry"
+            );
+        }
+    }
+
+    #[test]
+    fn the_factory_chains_are_a_place_that_counts_its_chains() {
+        // ⛔ TASK-374A: a whole rack starts with its instrument, so an audio
+        // lane is told it cannot take one; and the home screen's number is the
+        // chains', never the registry's zero.
+        let place = Place::Chains;
+        assert!(
+            Place::ALL.contains(&place),
+            "⛔ the chains are not on the home screen"
+        );
+        assert_eq!(place.label_key(), "places.chains");
+        assert_eq!(place.needs_notes(), Place::Instruments.needs_notes());
+        assert!(place.shelf().is_none());
+        assert!(
+            devices_in(place).is_empty(),
+            "⚠ answered by `chains`, not the registry"
+        );
+        let home = home(&[], std::path::Path::new("no-such-kits"));
+        let row = home
+            .places
+            .iter()
+            .find(|row| row.place == place)
+            .expect("⛔ no Chains row on the home screen");
+        assert_eq!(row.count as usize, crate::chains::FACTORY.len());
+        assert!(row.count >= 2, "⛔ the shelf is empty");
+    }
+
+    /// A project with one MIDI track holding `notes` (tick, length, pitch) in
+    /// one clip at `at`, and an audio track — and the two tracks' ids.
+    fn song(
+        at: u64,
+        notes: &[(u64, u64, u8)],
+        muted: bool,
+    ) -> (
+        wavelyne_project::project::Project,
+        wavelyne_project::id::TrackId,
+        wavelyne_project::id::TrackId,
+    ) {
+        use wavelyne_project::ops;
+        use wavelyne_project::source::{MidiSource, Note, FULL_CHANCE};
+        use wavelyne_project::track::{Track, TrackKind};
+        use wavelyne_project::{AuthorId, NoteId};
+
+        let mut project = wavelyne_project::project::Project::new(AuthorId::new(), "Phrase", 0);
+        let keys = Track::new(TrackKind::Midi, "Keys");
+        let keys_id = keys.id;
+        project.commit(ops::add_track(keys), 0).expect("addable");
+        let audio = Track::new(TrackKind::Audio, "Vox");
+        let audio_id = audio.id;
+        project.commit(ops::add_track(audio), 0).expect("addable");
+
+        let mut source = MidiSource::empty("Keys", 960);
+        for &(start_tick, length_ticks, pitch) in notes {
+            let id = NoteId::new();
+            source.notes.insert(
+                id,
+                Note {
+                    id,
+                    start_tick,
+                    length_ticks,
+                    pitch,
+                    velocity: 100,
+                    release_velocity: 64,
+                    channel: 0,
+                    chance: FULL_CHANCE,
+                    velocity_deviation: 0,
+                    author: project.author(),
+                },
+            );
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 0)
+            .expect("addable");
+        let gesture = ops::place_pattern(keys_id, source_id, at, 960 * 64, "Keys");
+        project.commit(gesture, 0).expect("it applies");
+        if muted {
+            let clip = project.clips_on(keys_id)[0].id;
+            project
+                .commit(ops::set_clip_muted(clip, true), 0)
+                .expect("a clip mutes");
+        }
+        (project, keys_id, audio_id)
+    }
+
+    #[test]
+    fn a_track_phrase_is_its_own_notes_from_the_playhead() {
+        // ⛔ Four quarter notes, a beat apart, in a clip that starts at bar 2.
+        // At 120 BPM (the project's default) a 960-tick beat is half a second.
+        let notes = [
+            (0, 480, 60),
+            (960, 480, 62),
+            (1_920, 480, 64),
+            (2_880, 480, 65),
+        ];
+        let (project, keys, _) = song(3_840, &notes, false);
+        let beat = project.seconds_at(960) - project.seconds_at(0);
+
+        // From the clip's start: all four, the first at zero, a beat apart.
+        let phrase = track_phrase(&project, keys, 3_840).expect("⛔ no phrase from the clip");
+        let pitches: Vec<u8> = phrase.notes.iter().map(|n| n.pitch).collect();
+        assert_eq!(pitches, [60, 62, 64, 65], "⛔ not the track's own notes");
+        assert!(phrase.notes[0].at.abs() < 1e-9);
+        assert!(
+            (phrase.notes[1].at - beat).abs() < 1e-6,
+            "⛔ the notes moved in time"
+        );
+        assert!(
+            (phrase.notes[0].hold - beat / 2.0).abs() < 1e-6,
+            "⛔ a note's length changed"
+        );
+        assert!(
+            (phrase.seconds - (3.0 * beat + beat / 2.0)).abs() < 1e-6,
+            "the music's length"
+        );
+
+        // ⛔ From a playhead mid-clip: what starts there, and not the note
+        // already sounding behind it.
+        let later = track_phrase(&project, keys, 3_840 + 1_000).expect("a phrase from mid-clip");
+        let pitches: Vec<u8> = later.notes.iter().map(|n| n.pitch).collect();
+        assert_eq!(pitches, [64, 65]);
+        assert!(
+            later.notes[0].at.abs() < 1e-9,
+            "⚠ it starts on its first note"
+        );
+
+        // ⛔ From a playhead past every note: the track's first note again,
+        // rather than silence.
+        let wrapped = track_phrase(&project, keys, 960 * 400).expect("⛔ past the end is silence");
+        assert_eq!(wrapped.notes.len(), 4);
+    }
+
+    #[test]
+    fn a_phrase_is_only_what_the_track_would_play() {
+        let notes = [(0, 480, 60)];
+        // ⛔ An audio track has no MIDI to play, and a muted clip plays nothing.
+        let (project, _, audio) = song(0, &notes, false);
+        assert!(
+            track_phrase(&project, audio, 0).is_none(),
+            "⛔ an audio track's phrase"
+        );
+        let (muted, keys, _) = song(0, &notes, true);
+        assert!(
+            track_phrase(&muted, keys, 0).is_none(),
+            "⛔ a muted clip was auditioned"
+        );
+
+        // ⚠ Bounded in time: a note past the phrase's length is not in it.
+        let spread = [(0, 480, 60), (960 * 40, 480, 72)];
+        let (long, keys, _) = song(0, &spread, false);
+        let phrase = track_phrase(&long, keys, 0).expect("a phrase");
+        assert_eq!(
+            phrase.notes.len(),
+            1,
+            "⛔ the phrase ran past {PHRASE_SECONDS} s"
+        );
+        assert!(phrase.seconds <= PHRASE_SECONDS);
+    }
+
+    /// ⛔ **R4-9 — AN AUDITION HEARS A KIT'S LANES ONLY WHILE THE TRACK IS A
+    /// KIT**, as playback does: a solo left in a drum view that is off
+    /// silences nothing.
+    #[test]
+    fn a_phrase_hears_a_lane_solo_only_while_the_track_is_a_kit() {
+        use wavelyne_project::ops;
+        let (mut project, keys, _) = song(0, &[(0, 480, 36), (0, 480, 38)], false);
+        let solo = wavelyne_project::track::DrumLane {
+            pitch: 38,
+            name: String::new(),
+            muted: false,
+            choke_group: None,
+            soloed: true,
+        };
+        project
+            .commit(ops::set_drum_lane(keys, solo), 0)
+            .expect("a lane");
+        let pitches = |project: &wavelyne_project::project::Project| {
+            let mut heard: Vec<u8> = track_phrase(project, keys, 0)
+                .expect("a phrase")
+                .notes
+                .iter()
+                .map(|note| note.pitch)
+                .collect();
+            heard.sort_unstable();
+            heard
+        };
+        assert_eq!(
+            pitches(&project),
+            [36, 38],
+            "⛔ a solo in a drum view that is off silenced the kick"
+        );
+        project
+            .commit(ops::set_drum_kit(keys, true), 0)
+            .expect("a kit");
+        assert_eq!(pitches(&project), [38], "the solo, while it is a kit");
+    }
+
+    #[test]
+    fn a_phrase_sounds_through_a_row_and_through_a_saved_sound() {
+        let notes = [(0, 480, 48), (960, 480, 55)];
+        let (project, keys, _) = song(0, &notes, false);
+        let phrase = track_phrase(&project, keys, 0).expect("a phrase");
+        let peak = |samples: &[f32]| samples.iter().fold(0.0_f32, |top, s| top.max(s.abs()));
+
+        // ⛔ A browser row: the library's own renderer.
+        let row = hear_phrase("factory.acousticpiano", None, &phrase, 48_000.0)
+            .expect("⛔ the row played nothing");
+        assert!(row.iter().all(|s| s.is_finite()));
+        assert!(
+            (peak(&row) - wavelyne_dsp::audition::AUDITION_PEAK).abs() < 1e-3,
+            "⛔ not levelled with every other audition"
+        );
+        // ⚠ The music and its tail, stereo.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let least = ((phrase.seconds + 0.5) * 48_000.0) as usize * 2;
+        assert!(row.len() >= least, "⛔ the phrase was cut short");
+
+        // ⛔ A saved sound: built with its settings, and it sounds.
+        let settings = crate::panel::defaults_of("factory.acousticpiano");
+        let sound = hear_phrase("factory.acousticpiano", Some(&settings), &phrase, 48_000.0)
+            .expect("⛔ the saved sound played nothing");
+        assert!(sound.iter().all(|s| s.is_finite()));
+        assert!(peak(&sound) > 0.1);
+
+        let alone = hear_alone("factory.acousticpiano", &settings, 48_000.0)
+            .expect("⛔ a saved sound on its own played nothing");
+        assert!(peak(&alone) > 0.1);
+        assert!(
+            hear_alone("vise", &[], 48_000.0).is_none(),
+            "an effect has no note to play"
         );
     }
 }

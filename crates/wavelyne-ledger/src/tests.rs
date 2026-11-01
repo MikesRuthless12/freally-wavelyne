@@ -25,6 +25,7 @@ fn op(author: AuthorId, lamport: u64, edits: Vec<Edit>) -> Operation {
         edits,
         timestamp: 1_000 + lamport as i64,
         undoes: None,
+        mended: Vec::new(),
     }
 }
 
@@ -39,6 +40,7 @@ fn undo(author: AuthorId, lamport: u64, target: OpId) -> Operation {
         edits: Vec::new(),
         timestamp: 1_000 + lamport as i64,
         undoes: Some(target),
+        mended: Vec::new(),
     }
 }
 
@@ -391,6 +393,7 @@ fn notes_inside_a_whole_pattern_are_counted() {
         length_ticks: 3840,
         notes,
         cc_lanes: Vec::new(),
+        swing: 0,
     };
 
     let log = vec![op(
@@ -447,6 +450,7 @@ fn the_two_records_of_authorship_agree() {
         length_ticks: 3840,
         notes: hers,
         cc_lanes: Vec::new(),
+        swing: 0,
     };
     let kai_source = MidiSource {
         id: MidiSourceId::new(),
@@ -454,6 +458,7 @@ fn the_two_records_of_authorship_agree() {
         length_ticks: 3840,
         notes: his,
         cc_lanes: Vec::new(),
+        swing: 0,
     };
 
     let log = vec![

@@ -1,5 +1,7 @@
 //! `Oxide`, `Furnace` and `Baffle` — the tape machine, the amplifier head and
-//! the cabinet.
+//! the cabinet — and the `Guitar Amp`, Freally Handscore's amp and 4×12 in one
+//! (`wavelyne-amp`, TASK-379), which is not either of the last two and is
+//! measured against both: see [`GuitarAmp`].
 //!
 //! ⛔ **They are meant to be used in that order and they are three devices
 //! anyway.** A producer wants the cabinet without the head as often as with it,
@@ -29,6 +31,18 @@
 //! curve the audio has, and that the power section compresses by the specified
 //! amount past clip.
 //!
+//! ⚠ **`Furnace` driven hard puts −60 dB of energy off the harmonics, and that
+//! is its design's limit, measured** (TASK-379A, `tests/the_amps_measured.rs`).
+//! All of its gain is in front of the first triode, so from about 36 dB of Gain
+//! a loud note drives that stage 30–45 dB past its knee, and the edges it makes
+//! are steeper than 8× and first-order averaging can band-limit: on a 3.1 kHz
+//! tone at full scale, the harmonics near the 8× rate fold to −60 dB in the
+//! band. Class A reads the same, so it is the triodes and not the crossover.
+//! Up to 24 dB of Gain a −12 dBFS tone stays under −100 dB. What would move
+//! the hard-driven figure is a higher factor (at its cost) or a Miller pole in
+//! front of each stage, as the Guitar Amp has — a different voice, so the
+//! owner's ear's to choose, not a fix to slip in.
+//!
 //! ⚠ **`Baffle` is a lumped model, and "no impulse responses" is the part that
 //! is literally true.** There is not a sample of convolution in it: a resonant
 //! high-pass for the driver, a bell for the cone break-up, a fourth-order
@@ -45,6 +59,7 @@ use crate::level;
 use crate::oversample::Oversampler;
 use crate::rng;
 use crate::shaper::{Curve, Shaper};
+use wavelyne_amp::{Amp, Voice};
 
 /// The flat Q every simple section in this module uses.
 const FLAT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
@@ -599,6 +614,101 @@ fn triode_rest() -> f64 {
     probe.process(TRIODE_BIAS)
 }
 
+/// ⛔ **Below this step between two samples, [`Crossover`] answers its
+/// midpoint** — `crate::shaper`'s own threshold, for its reason: the
+/// quotient's divisor underflows and a barely moving signal spikes.
+const BEND_EPSILON: f64 = 1e-6;
+
+/// ⛔⛔ **Class AB's crossover, averaged like every other bend** (TASK-379A).
+///
+/// ▶ Near zero neither output valve fully conducts: across `±notch` the gain
+/// is 0.6 rather than 1, and Bias narrows the band. Three straight lines with
+/// two corners — and **a corner is a nonlinearity**: it makes harmonics that
+/// fall away only as `1/k²`, and the ones near a multiple of the 8× rate fold
+/// into the audio band, where no decimator can reach them.
+///
+/// ⛔ **It used to be applied point by point, the one bend in `Furnace` the
+/// antiderivative did not average.** The Guitar Amp's measurement found it
+/// (`tests/the_amps_measured.rs`): on a 3.1 kHz tone at full scale the head
+/// put −66 dB of energy off the harmonics at its default Gain, where class A —
+/// the same head without the crossover — puts −104. Averaged: −85, and −104 at
+/// −12 dBFS (−77 before). ⚠ What is left at full scale is first-order
+/// averaging's own limit: the triodes hand the crossover edges that cross its
+/// band in a fraction of an 8× sample, and a corner met that fast still folds
+/// a little. From 30 dB of Gain at full scale the triodes' own floor is the
+/// higher one.
+///
+/// ⚠ **The averaging is exact**, because the curve is straight lines: its
+/// antiderivative is `0.3x²` inside the band and `x²/2 − 0.4·notch·|x| +
+/// 0.2·notch²` outside, the two meeting at `±notch`.
+#[derive(Clone, Copy, Debug, Default)]
+struct Crossover {
+    /// The dead band's half-width.
+    notch: f64,
+    /// The last input.
+    last_x: f64,
+    /// The antiderivative at the last input.
+    last_area: f64,
+}
+
+impl Crossover {
+    /// The transfer curve at `x`, for a band of `±notch`.
+    fn curve(notch: f64, x: f64) -> f64 {
+        if x.abs() < notch {
+            x * 0.6
+        } else {
+            x - x.signum() * notch * 0.4
+        }
+    }
+
+    /// Its antiderivative, zero at zero.
+    fn area(notch: f64, x: f64) -> f64 {
+        let size = x.abs();
+        if size < notch {
+            0.3 * x * x
+        } else {
+            0.2f64.mul_add(notch * notch, 0.5 * x * x - 0.4 * notch * size)
+        }
+    }
+
+    /// Move the band. ⚠ The history is re-read under the new curve, as
+    /// `Shaper::set_curve` does: a cached antiderivative of the old one is a
+    /// spike on the very next sample.
+    fn set_notch(&mut self, notch: f64) {
+        if notch.to_bits() != self.notch.to_bits() {
+            self.notch = notch;
+            self.last_area = Self::area(notch, self.last_x);
+        }
+    }
+
+    /// Keep the history while class A is selected, so switching to AB
+    /// mid-note starts from where the signal is rather than from zero.
+    fn follow(&mut self, x: f64) {
+        self.last_x = x;
+        self.last_area = Self::area(self.notch, x);
+    }
+
+    /// One sample through.
+    fn process(&mut self, x: f64) -> f64 {
+        let difference = x - self.last_x;
+        let area = Self::area(self.notch, x);
+        let output = if difference.abs() < BEND_EPSILON {
+            Self::curve(self.notch, 0.5 * (x + self.last_x))
+        } else {
+            (area - self.last_area) / difference
+        };
+        self.last_x = x;
+        self.last_area = area;
+        output
+    }
+
+    /// Forget the history.
+    fn reset(&mut self) {
+        self.last_x = 0.0;
+        self.last_area = 0.0;
+    }
+}
+
 /// How many times `Furnace` oversamples.
 const FURNACE_OVERSAMPLE: usize = 8;
 
@@ -636,6 +746,17 @@ const STACK_HZ: [f64; 3] = [120.0, 500.0, 3_000.0];
 /// controls at noon sound like an amplifier rather than like a wire.
 const STACK_SCOOP_DB: f64 = -7.0;
 
+/// ⛔ **A triode stage primed at the bias point, not at zero.** A `Shaper`
+/// averages across the step between two samples, so its very first sample
+/// after a reset averages the jump from 0 up to the bias — a click on a silent
+/// track, and `silence_in_silence_out` fails on it. See
+/// `crate::shaper::Shaper::prime`, which exists for exactly this.
+fn primed_triode() -> Shaper {
+    let mut stage = Shaper::new(Curve::Tanh);
+    stage.prime(TRIODE_BIAS);
+    stage
+}
+
 /// Everything `Furnace` needs one of per channel.
 struct FurnaceChannel {
     /// The oversampler.
@@ -652,6 +773,8 @@ struct FurnaceChannel {
     presence: Svf,
     /// The power section.
     power: Shaper,
+    /// ⛔ Class AB's dead band, averaged — see [`Crossover`].
+    crossover: Crossover,
     /// The output transformer's own roll-off.
     transformer: Svf,
     /// The supply's envelope.
@@ -669,23 +792,15 @@ struct FurnaceChannel {
 impl FurnaceChannel {
     /// A channel sized for the rate and block.
     fn new(sample_rate: f64, max_block: usize) -> Self {
-        // ⛔ **Primed at the bias point, not at zero.** A `Shaper` averages
-        // across the step between two samples, so its very first sample after
-        // a reset averages the jump from 0 up to the bias — a click on a silent
-        // track, and `silence_in_silence_out` fails on it. See
-        // `crate::shaper::Shaper::prime`, which exists for exactly this.
-        let mut triodes = [Shaper::new(Curve::Tanh); TRIODE_STAGES];
-        for stage in &mut triodes {
-            stage.prime(TRIODE_BIAS);
-        }
         Self {
             oversampler: Oversampler::new(FURNACE_OVERSAMPLE, max_block.max(1)),
-            triodes,
+            triodes: [primed_triode(); TRIODE_STAGES],
             coupling: [Svf::default(); TRIODE_STAGES],
             bright: Svf::default(),
             stack: [Svf::default(); 3],
             presence: Svf::default(),
             power: Shaper::new(Curve::Tanh),
+            crossover: Crossover::default(),
             transformer: Svf::default(),
             // ⛔⛔ **At the rate it RUNS — SD24.** The supply's envelope follows
             // the power stage inside the 8× kernel, one step per oversampled
@@ -703,11 +818,8 @@ impl FurnaceChannel {
     /// Empty everything.
     fn reset(&mut self) {
         self.oversampler.reset();
-        for stage in &mut self.triodes {
-            stage.reset();
-            // ⛔ Back to the bias point, not to zero — see `new`.
-            stage.prime(TRIODE_BIAS);
-        }
+        // ⛔ Back to the bias point, not to zero — see [`primed_triode`].
+        self.triodes = [primed_triode(); TRIODE_STAGES];
         for filter in &mut self.coupling {
             filter.reset();
         }
@@ -717,6 +829,7 @@ impl FurnaceChannel {
         }
         self.presence.reset();
         self.power.reset();
+        self.crossover.reset();
         self.loop_state = 0.0;
         self.transformer.reset();
         self.supply.reset();
@@ -844,6 +957,13 @@ impl StockDevice for Furnace {
     }
 
     fn latency_samples(&self) -> u32 {
+        // ⛔ **The oversampler's round trip, and the same at every Gain**
+        // (TASK-379A). Gain only scales what goes into the triodes; every
+        // filter in the head is the same at any Gain and the bends have no
+        // memory but the averaging's half an 8× sample. Measured at every
+        // whole decibel: −18 dBFS noise lines up 57 samples late, one of
+        // phase past the 56 declared, from 0 dB to 48 —
+        // `the_amp_head_declares_its_latency_at_every_gain`.
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let samples = self
             .channels
@@ -872,7 +992,8 @@ impl StockDevice for Furnace {
         let master = level::from_db(self.params.get(furnace::MASTER));
         let bright = self.params.get(furnace::BRIGHT);
         let sag = self.params.get(furnace::SAG);
-        let bias = self.params.get(furnace::BIAS);
+        // ⚠ The crossover's half-width: Bias at the top closes it.
+        let notch = self.params.get(furnace::BIAS).mul_add(-0.08, 0.08);
         // ⛔ **Pentode is harder and triode is softer**, which is what the
         // switch does on a real head: triode mode takes the screen grid out of
         // the picture and the valve gives way earlier and more gently.
@@ -914,6 +1035,7 @@ impl StockDevice for Furnace {
             channel
                 .power
                 .set_curve(if pentode { Curve::Arctan } else { Curve::Tanh });
+            channel.crossover.set_notch(notch);
         }
 
         let frames = block.frames();
@@ -932,15 +1054,35 @@ impl StockDevice for Furnace {
             // outside, because a filter does not make harmonics to fold.
             let triodes = &mut state.triodes;
             let power = &mut state.power;
+            let crossover = &mut state.crossover;
             let supply = &mut state.supply;
             let rest = state.rest;
             let mut loop_state = state.loop_state;
             if state
                 .oversampler
                 .run(&mut state.scratch[..taken], |run| {
-                    for sample in run.iter_mut() {
-                        let mut signal = *sample;
-                        for stage in triodes.iter_mut() {
+                    // ⛔⛔ **Stage by stage over the block, not sample by
+                    // sample — this loop order is most of what a head costs**
+                    // (TASK-379A).
+                    //
+                    // ▶ The power section below is a chain: its feedback is
+                    // one sample deep, so each sample's `atan`, `ln` and
+                    // division wait for the last sample's. With the three
+                    // triodes inside the same loop, every one of their
+                    // `cosh`, `ln` and divisions queued behind that chain too.
+                    // Run apart, a stage's samples do not wait on each other —
+                    // each keeps only its own input history — so the processor
+                    // overlaps them, and only the power section is a chain.
+                    // Measured back to back, the old loop put back for one
+                    // run: a stereo block went from **464 µs to 370** (fastest
+                    // tenth; `tests/the_amps_measured.rs`).
+                    //
+                    // ⚠ **The same arithmetic in the same order for each
+                    // stage**, so the triodes' output is what it was, bit for
+                    // bit: the stages feed forward and nothing in one reads
+                    // another's state.
+                    for stage in triodes.iter_mut() {
+                        for sample in run.iter_mut() {
                             // ⚠ **Asymmetric, because a triode is.** The grid
                             // conducts on one half of the cycle and not the
                             // other, which is where the even harmonics come
@@ -951,9 +1093,14 @@ impl StockDevice for Furnace {
                             // −0.0006, so subtracting the bias itself leaves a
                             // DC offset on silence — three stages of it — and
                             // `silence_in_silence_out` caught exactly that. See
-                            // `TRIODE_REST`.
-                            signal = stage.process(signal + TRIODE_BIAS) - rest;
+                            // `triode_rest`.
+                            *sample = stage.process(*sample + TRIODE_BIAS) - rest;
                         }
+                    }
+                    // ⚠ The power section is sample by sample: its feedback
+                    // loop and its supply are each one sample deep.
+                    for sample in run.iter_mut() {
+                        let signal = *sample;
                         // ⛔ **The supply sags with what is drawn from it**, and
                         // the sag is what makes a valve amplifier breathe: a
                         // chord pulls the rails down and the next note is
@@ -977,13 +1124,11 @@ impl StockDevice for Furnace {
                         let mut driven = signal * master * rails;
                         if class_ab {
                             // ⚠ The crossover region: near zero neither valve is
-                            // fully conducting, which is a small dead band.
-                            let notch = bias.mul_add(-0.08, 0.08);
-                            driven = if driven.abs() < notch {
-                                driven * 0.6
-                            } else {
-                                driven - driven.signum() * notch * 0.4
-                            };
+                            // fully conducting, which is a small dead band —
+                            // averaged, as every bend here is. See `Crossover`.
+                            driven = crossover.process(driven);
+                        } else {
+                            crossover.follow(driven);
                         }
                         // ⛔ **The feedback loop, one sample deep.** See
                         // `POWER_FEEDBACK`. A full implicit solve would be more
@@ -1355,6 +1500,306 @@ impl StockDevice for Baffle {
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Guitar Amp
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `Guitar Amp`'s control indices, in panel order.
+mod guitar {
+    /// Which of the amp's two voicings: Crunch or High Gain.
+    pub(super) const MODEL: usize = 0;
+    /// How hard the amp is hit.
+    pub(super) const INPUT: usize = 1;
+    /// Output trim.
+    pub(super) const OUTPUT: usize = 2;
+    /// How many controls it has.
+    #[cfg(test)]
+    pub(super) const COUNT: usize = OUTPUT + 1;
+}
+
+/// ⛔ **How long a change of Model crossfades**, in seconds.
+///
+/// ▶ The two voicings are two amps, each with its own filters and its own
+/// oversampler, so jumping from one to the other mid-note is a step in the
+/// waveform. Ten milliseconds is long enough to be a blend rather than a click
+/// and short enough that an automated switch on a downbeat lands on it.
+const MODEL_FADE_S: f64 = 0.01;
+
+/// `Guitar Amp` — Freally Handscore's amp, `wavelyne-amp`, on any track.
+///
+/// ⛔ **A thin host, never a second opinion.** Every sample of tone comes from
+/// `wavelyne_amp::Amp`, the amp the Overdriven and Distortion guitars played
+/// through in Handscore; this adds a trim either side and a way to change
+/// voicing mid-song, and at 0 dB in and out it is that amp bit for bit
+/// (`the_guitar_amp_is_handscores_amp_and_adds_nothing_at_unity`).
+///
+/// ⚠ **Mono, like the amp it is.** It sums the two sides and answers on both:
+/// one speaker cabinet in one room. A wide guitar is two takes through two amps.
+///
+/// ## ⛔ Beside `Furnace` and `Baffle`, not instead of them — measured
+///
+/// ▶ The owner's rule for Phase M3's overlaps (TASK-370, 2026-10-30): *measure,
+/// keep the better, he listens* — both kept where they serve different jobs,
+/// the reason written down. `tests/the_amps_measured.rs` measured the pair on
+/// 2026-10-30 at **matched drive** (the Amp Head's Gain set so head → cabinet
+/// distorts a held note as much as each voicing: 36 dB for Crunch, 47 for High
+/// Gain), and asserts every difference named here:
+///
+/// - **A finished guitar rig, where they are a kit.** Three controls, two
+///   voicings, amp and 4×12 in one, voiced for the rock guitars. `Furnace` and
+///   `Baffle` are twenty-three controls in two devices that come apart — a
+///   cabinet after anything, a head into another cabinet — in stereo, for any
+///   source.
+/// - **Far cleaner.** It puts 15–66 dB less energy off the harmonics of a
+///   3.1 kHz tone: −100 to −127 dB against the Amp Head's −60 to −85. ⚠ It
+///   was 35–60 dB until TASK-379A averaged the Amp Head's crossover, which
+///   took the head's floor at the Crunch match from −65 to −85 at −12 dBFS.
+/// - **A different distortion.** Its stages are biased, so its second harmonic
+///   sits 11–24 dB above the Amp Head's at the same drive; and Crunch stays
+///   touch-sensitive (+5.3 dB out for 12 dB more in, and it cleans up as a chord
+///   dies) where the Amp Head at that drive gives +1.2 dB.
+/// - **A different cabinet.** A closed-back 4×12 that takes the top away
+///   (−14.5 dB at 8 kHz) and the lows under 80 Hz; `Baffle` at its defaults is
+///   full-range (−1.9 dB at 8 kHz), and is a microphone and a room as well.
+/// - **A tenth of the cost.** 59–70 µs a 128-frame block against 620–770 µs
+///   for head → cabinet: one mono amp at 8× on square roots, against a stereo
+///   head at 8× on `tanh` and a cabinet with a room. ⚠ Measured before
+///   TASK-379A, which took a fifth off the head: about seven Guitar Amps for
+///   the head alone now, timed side by side.
+///
+/// ⚠ So: a rock guitar, this; anything else — or a guitar that wants another
+/// cabinet, a microphone or a room — `Furnace` into `Baffle`. ⚠ What the
+/// measurement found against `Furnace` went to TASK-379A: its crossover is
+/// averaged now, its declared latency holds at every Gain, and it costs a
+/// fifth less; driven hard it still sits at −60 dB off the harmonics (the
+/// limit the module header names), and its Gain still needs 47 of its 48 dB
+/// to reach High Gain.
+pub(crate) struct GuitarAmp {
+    /// Its controls.
+    params: Params,
+    /// ⛔ **Both voicings, `[Crunch, High Gain]`, built in `prepare`.**
+    /// `Amp::new` allocates, so a Model change on the audio thread picks one
+    /// rather than building one.
+    amps: Vec<Amp>,
+    /// The voicing heard: an index into [`Self::amps`].
+    current: usize,
+    /// The voicing fading out after a Model change, while one is.
+    leaving: Option<usize>,
+    /// Samples of that fade still to go — the leaving voicing's share is this
+    /// over [`Self::fade_len`].
+    fade_left: usize,
+    /// A whole fade, in samples at the prepared rate.
+    fade_len: usize,
+    /// The leaving voicing's piece of the block, both sides — sized in
+    /// `prepare`.
+    scratch: [Vec<f64>; CHANNELS],
+    /// Input trim, smoothed.
+    input: Smoothed,
+    /// Output trim, smoothed.
+    output: Smoothed,
+    /// The rate it was prepared at — what its card's curve is read at.
+    sample_rate: f64,
+}
+
+impl GuitarAmp {
+    /// A new one at its defaults.
+    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
+        Self {
+            params: Params::new(spec),
+            amps: Vec::new(),
+            current: 0,
+            leaving: None,
+            fade_left: 0,
+            fade_len: 1,
+            scratch: [Vec::new(), Vec::new()],
+            input: Smoothed::glide(1.0),
+            output: Smoothed::glide(1.0),
+            sample_rate: 48_000.0,
+        }
+    }
+
+    /// The voicing the Model control asks for.
+    fn wanted(&self) -> usize {
+        self.params.index_at(guitar::MODEL).min(1)
+    }
+
+    /// ⚠ **Straight onto the voicing asked for, no fade** — a recall: nothing
+    /// was heard before it to fade from.
+    fn land(&mut self) {
+        self.current = self.wanted();
+        self.leaving = None;
+        self.fade_left = 0;
+    }
+
+    /// ⛔ **Follow the Model control**, at the top of a block: a change starts
+    /// a crossfade from the voicing that was heard. The one coming in starts
+    /// from rest — it was last heard somewhere else in the song.
+    ///
+    /// ⚠ **A change back while a fade is running turns that fade round**
+    /// rather than resetting anything: the voicing on its way out is still
+    /// warm, and starting it from silence would be the click the fade is for.
+    fn follow_model(&mut self) {
+        let wanted = self.wanted();
+        if wanted == self.current {
+            return;
+        }
+        if self.leaving == Some(wanted) {
+            self.fade_left = self.fade_len - self.fade_left;
+        } else {
+            self.fade_left = self.fade_len;
+            if let Some(amp) = self.amps.get_mut(wanted) {
+                amp.reset();
+            }
+        }
+        self.leaving = Some(self.current);
+        self.current = wanted;
+    }
+}
+
+impl StockDevice for GuitarAmp {
+    fn spec(&self) -> &'static DeviceSpec {
+        self.params.spec()
+    }
+
+    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
+        let block = max_block.max(1);
+        self.sample_rate = sample_rate;
+        #[allow(clippy::cast_possible_truncation)]
+        let rate = sample_rate as f32;
+        self.amps = vec![
+            Amp::new(Voice::Crunch, rate, block),
+            Amp::new(Voice::HighGain, rate, block),
+        ];
+        self.scratch = [vec![0.0; block], vec![0.0; block]];
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let fade = (MODEL_FADE_S * sample_rate).round().max(1.0) as usize;
+        self.fade_len = fade;
+        self.input.prepare(sample_rate);
+        self.output.prepare(sample_rate);
+        self.settle();
+    }
+
+    fn settle(&mut self) {
+        // ⛔ CRD16: a recalled Model is where the amp starts, not a fade to it.
+        self.land();
+        self.input
+            .jump(level::from_db(self.params.get(guitar::INPUT)));
+        self.output
+            .jump(level::from_db(self.params.get(guitar::OUTPUT)));
+    }
+
+    fn set_param(&mut self, index: usize, value: f64) {
+        self.params.set(index, value);
+    }
+
+    fn param(&self, index: usize) -> f64 {
+        self.params.get(index)
+    }
+
+    fn latency_samples(&self) -> u32 {
+        // ⛔ The oversampler's round trip, the same for both voicings — so a
+        // Model change never moves the track. The cabinet's filters after it
+        // are phase, not latency, as `Furnace`'s transformer is.
+        wavelyne_amp::LATENCY
+    }
+
+    fn reset(&mut self) {
+        for amp in &mut self.amps {
+            amp.reset();
+        }
+        // ⚠ A reset is a recall, so no fade is owed to anybody. (The scratch
+        // needs no emptying: a fade copies into it before reading it.)
+        self.land();
+    }
+
+    /// ⛔⛔ **ITS CARD IS THE AMP'S TONE** — TASK-387 (its review's R2-4):
+    /// `wavelyne_amp::response_db_at`, every filter the voicing the Model
+    /// control asks for runs, at the prepared rate.
+    ///
+    /// ▶ It drew a transfer curve, measured with a 50 Hz sine under the amp's
+    /// 90/150 Hz high-pass and its cabinet's 80 Hz one, and through filters
+    /// whose phase made the "curve" a loop: a flat line a twentieth of the
+    /// height of what went in. ⚠ The gain staging is not in the curve — see
+    /// `wavelyne_amp::response_db_at` — and `every_curve_a_device_draws_is_
+    /// the_curve_it_applies` holds the shape to the device heard.
+    fn curve_db_at(&self, freq_hz: f64) -> Option<f64> {
+        let voice = if self.wanted() == 0 {
+            Voice::Crunch
+        } else {
+            Voice::HighGain
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        let rate = self.sample_rate as f32;
+        Some(wavelyne_amp::response_db_at(voice, rate, freq_hz))
+    }
+
+    fn process(&mut self, block: &mut Block<'_>) {
+        if self.amps.len() < 2 {
+            return;
+        }
+        self.follow_model();
+        self.input
+            .set(level::from_db(self.params.get(guitar::INPUT)));
+        self.output
+            .set(level::from_db(self.params.get(guitar::OUTPUT)));
+
+        let frames = block.frames();
+        let room = self.scratch[0].len().max(1);
+        let [left, right] = &mut block.lanes;
+        let mut start = 0;
+        // ⚠ In pieces no longer than the scratch, so a fade survives a block
+        // longer than the one prepared for. The amp is the same bits however it
+        // is split, and every glide here moves per sample.
+        while start < frames {
+            let end = (start + room).min(frames);
+            let n = end - start;
+            let (l, r) = (&mut left[start..end], &mut right[start..end]);
+            for (a, b) in l.iter_mut().zip(r.iter_mut()) {
+                let trim = self.input.advance();
+                *a *= trim;
+                *b *= trim;
+            }
+            if let Some(leaving) = self.leaving {
+                let [sl, sr] = &mut self.scratch;
+                sl[..n].copy_from_slice(l);
+                sr[..n].copy_from_slice(r);
+                self.amps[leaving].process_f64(&mut sl[..n], &mut sr[..n]);
+            }
+            self.amps[self.current].process_f64(l, r);
+            if self.leaving.is_some() {
+                #[allow(clippy::cast_precision_loss)]
+                let whole = self.fade_len as f64;
+                let [sl, sr] = &self.scratch;
+                for ((a, b), (from_l, from_r)) in l
+                    .iter_mut()
+                    .zip(r.iter_mut())
+                    .zip(sl[..n].iter().zip(&sr[..n]))
+                {
+                    if self.fade_left == 0 {
+                        break;
+                    }
+                    // ⛔ The leaving voicing's share, from all of it on the
+                    // first sample after the change down to nothing.
+                    #[allow(clippy::cast_precision_loss)]
+                    let share = self.fade_left as f64 / whole;
+                    *a = share.mul_add(from_l - *a, *a);
+                    *b = share.mul_add(from_r - *b, *b);
+                    self.fade_left -= 1;
+                }
+                if self.fade_left == 0 {
+                    self.leaving = None;
+                }
+            }
+            for (a, b) in l.iter_mut().zip(r.iter_mut()) {
+                let trim = self.output.advance();
+                *a *= trim;
+                *b *= trim;
+            }
+            start = end;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1382,6 +1827,13 @@ mod tests {
         assert_eq!(it.params.len(), baffle::COUNT);
         assert_eq!(it.params[baffle::MIC_AXIS].id, "mic_axis");
         assert_eq!(it.params[baffle::ENCLOSURE].id, "enclosure");
+
+        let it = registry::find("amp").expect("in the roster");
+        assert_eq!(it.params.len(), guitar::COUNT);
+        assert_eq!(it.params[guitar::MODEL].id, "model");
+        assert_eq!(it.params[guitar::MODEL].choices, ["Crunch", "High Gain"]);
+        assert_eq!(it.params[guitar::INPUT].id, "input");
+        assert_eq!(it.params[guitar::OUTPUT].id, "output");
     }
 
     #[test]
@@ -1572,6 +2024,52 @@ mod tests {
     }
 
     #[test]
+    fn the_crossover_averages_its_own_curve() {
+        // ⛔ TASK-379A: the antiderivative is the curve's — it differentiates
+        // back to it and has no step at the band's edges — so the average is
+        // of the crossover a panel's Bias describes, not of something near it.
+        for notch in [0.0, 0.04, 0.08] {
+            let mut x = -0.3_f64;
+            while x < 0.3 {
+                let near_corner = (x.abs() - notch).abs() < 1e-4;
+                if !near_corner {
+                    let h = 1e-7;
+                    let slope =
+                        (Crossover::area(notch, x + h) - Crossover::area(notch, x - h)) / (2.0 * h);
+                    assert!(
+                        (slope - Crossover::curve(notch, x)).abs() < 1e-6,
+                        "notch {notch} at {x}: the area's slope is {slope}"
+                    );
+                }
+                x += 0.001_3;
+            }
+            for edge in [-notch, notch] {
+                let below = Crossover::area(notch, edge - 1e-12);
+                let above = Crossover::area(notch, edge + 1e-12);
+                assert!((below - above).abs() < 1e-12, "a step at {edge}");
+            }
+        }
+        // ⚠ A slow ramp through it is the curve itself, the average of a
+        // segment that barely moves.
+        let mut crossover = Crossover::default();
+        crossover.set_notch(0.04);
+        let mut x = -0.2_f64;
+        crossover.follow(x);
+        while x < 0.2 {
+            let out = crossover.process(x);
+            assert!(
+                (out - Crossover::curve(0.04, x)).abs() < 1e-4,
+                "at {x} the crossover answered {out}"
+            );
+            x += 0.000_1;
+        }
+        // ⛔ Moving the band re-reads the history: no spike on the next sample.
+        crossover.set_notch(0.0);
+        let next = crossover.process(x + 0.000_1);
+        assert!((next - x).abs() < 1e-3, "a band moved and answered {next}");
+    }
+
+    #[test]
     fn the_supply_recovers_over_fifty_milliseconds_at_the_rate_it_runs() {
         // ⛔ **SD24 — the supply's pole was designed for 50 ms at 48 kHz and
         // then stepped at 384 kHz**, eight times a base sample: the rails came
@@ -1689,31 +2187,214 @@ mod tests {
 
     #[test]
     fn none_of_them_makes_a_sound_out_of_silence() {
-        for type_id in ["oxide", "furnace", "baffle"] {
+        for type_id in ["oxide", "furnace", "baffle", "amp"] {
             assert!(silence_in_silence_out(type_id), "{type_id}");
         }
     }
 
     #[test]
     fn the_oversampled_ones_declare_the_latency_they_have() {
-        for type_id in ["oxide", "furnace"] {
+        // ⚠ The Guitar Amp's allowance is the gate suite's own `DELAY_SLACK`:
+        // after its oversampler comes a whole 4×12 — a fourth-order low-pass at
+        // 5.5 kHz and two presence resonances, at 2.2 and 3.6 kHz — and its
+        // impulse peaks **54**, twelve samples (0.25 ms) after the 42 of pure
+        // delay it declares. Declaring 54 would pull the track twelve samples
+        // early, onset and all.
+        for (type_id, phase) in [("oxide", 8), ("furnace", 8), ("amp", 16)] {
             let mut device = device(type_id);
             let declared = device.latency_samples() as usize;
             assert!(declared > 0, "{type_id} declared no latency");
             let measured = measure_latency(device.as_mut(), 8_192).expect("an impulse came out");
             // ⛔ **The declaration is the PURE DELAY and the tolerance is the
-            // phase.** ▶ Both of these run a chain of minimum-phase filters
-            // after their oversampler — a transformer roll-off, a tone stack, a
-            // head bump — and every one of those moves an impulse's peak by a
-            // sample or two without delaying anything. That is phase, and
+            // phase.** ▶ Each of these runs a chain of minimum-phase filters
+            // after its oversampler — a transformer roll-off, a tone stack, a
+            // head bump, a cabinet — and every one of those moves an impulse's
+            // peak a few samples without delaying anything. That is phase, and
             // compensating it would be as wrong as compensating an equaliser.
-            // `Furnace` declares 56 and peaks at 61 for exactly that reason.
+            // `Furnace` declares 56 and peaks at 61 for exactly that reason —
+            // at its default Gain. ⚠ At every Gain, and why a full-scale
+            // impulse is the wrong ruler for a head driven hard, see
+            // `the_amp_head_declares_its_latency_at_every_gain` in
+            // `tests/effects_hold_their_shape.rs` (TASK-379A).
             assert!(
-                measured >= declared && measured - declared <= 8,
+                measured >= declared && measured - declared <= phase,
                 "{type_id} declared {declared} and measured {measured}"
             );
         }
         // ⛔ A microphone's distance is not latency — see `Baffle`.
         assert_eq!(device("baffle").latency_samples(), 0);
+    }
+
+    // ── Guitar Amp — TASK-379 ───────────────────────────────────────────────
+
+    /// The Guitar Amp in `model` (0 Crunch, 1 High Gain), settled there as a
+    /// recalled project would be.
+    fn guitar_amp(model: f64) -> Box<dyn StockDevice> {
+        let mut amp = device("amp");
+        amp.set_param(guitar::MODEL, model);
+        amp.settle();
+        amp
+    }
+
+    /// `input` through `wavelyne-amp`'s own `voice` in one go: the reference
+    /// every Guitar Amp test is held to.
+    fn handscores(voice: Voice, input: &[f64]) -> Vec<f64> {
+        #[allow(clippy::cast_possible_truncation)]
+        let mut amp = Amp::new(voice, GATE_RATE as f32, 512);
+        let (mut left, mut right) = (input.to_vec(), input.to_vec());
+        amp.process_f64(&mut left, &mut right);
+        left
+    }
+
+    /// A held note with something on top: 110 Hz and its octave.
+    fn note(frames: usize) -> Vec<f64> {
+        let low = crate::testing::sine(110.0, 0.18, frames, GATE_RATE);
+        let high = crate::testing::sine(220.0, 0.07, frames, GATE_RATE);
+        low.iter().zip(&high).map(|(a, b)| a + b).collect()
+    }
+
+    /// Bit for bit the same.
+    fn same_bits(a: &[f64], b: &[f64]) -> bool {
+        a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits())
+    }
+
+    #[test]
+    fn the_guitar_amp_is_handscores_amp_and_adds_nothing_at_unity() {
+        // ⛔⛔ **A thin host, never a second opinion.** At 0 dB in and out, what
+        // comes out is `wavelyne-amp`'s own output bit for bit — the amp the
+        // rock guitars played through in Freally Handscore — in 441-frame host
+        // blocks against the reference's one long one.
+        let input = note(24_000);
+        for (model, voice) in [(0.0, Voice::Crunch), (1.0, Voice::HighGain)] {
+            let heard = crate::testing::render(guitar_amp(model).as_mut(), &input, 441);
+            assert!(
+                same_bits(&heard, &handscores(voice, &input)),
+                "{voice:?}: the device is not Handscore's amp"
+            );
+        }
+    }
+
+    #[test]
+    fn a_model_change_crossfades_from_the_voicing_heard_to_the_one_asked_for() {
+        // ⛔ **Two amps, so a hard switch is a step in the waveform.** The change
+        // is a 10 ms blend: its first sample all the voicing that was heard, its
+        // middle half of each, and after it the new voicing alone — started
+        // from rest, exactly. See `MODEL_FADE_S`.
+        let input = note(9_600);
+        let switch = 4_800;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let fade = (MODEL_FADE_S * GATE_RATE).round() as usize;
+        let mut amp = guitar_amp(0.0);
+        let mut heard = crate::testing::render(amp.as_mut(), &input[..switch], 480);
+        amp.set_param(guitar::MODEL, 1.0);
+        heard.extend(crate::testing::render(amp.as_mut(), &input[switch..], 480));
+
+        let crunch = handscores(Voice::Crunch, &input);
+        let high = handscores(Voice::HighGain, &input[switch..]);
+        assert!(
+            same_bits(&heard[..switch], &crunch[..switch]),
+            "before the change it was not the Crunch"
+        );
+        assert!(
+            (heard[switch] - crunch[switch]).abs() < 1e-12,
+            "the first sample after the change is not the voicing that was heard"
+        );
+        let mid = fade / 2;
+        #[allow(clippy::cast_precision_loss)]
+        let leaving = (fade - mid) as f64 / fade as f64;
+        let blend = leaving.mul_add(crunch[switch + mid] - high[mid], high[mid]);
+        assert!(
+            (heard[switch + mid] - blend).abs() < 1e-12,
+            "midway it was {} and the blend is {blend}",
+            heard[switch + mid]
+        );
+        assert!(
+            same_bits(&heard[switch + fade..], &high[fade..]),
+            "after the fade it is not the High Gain, from rest"
+        );
+        // ⚠ The presence half: the two voicings really differ across the fade,
+        // or every assertion above holds of a switch that changed nothing.
+        let apart = (0..fade).fold(0.0_f64, |most, i| {
+            most.max((crunch[switch + i] - high[i]).abs())
+        });
+        assert!(apart > 0.01, "the voicings differ by only {apart}");
+    }
+
+    #[test]
+    fn a_change_back_mid_fade_turns_the_fade_round_rather_than_starting_over() {
+        // ⚠ **The voicing on its way out is still warm**, and starting it again
+        // from silence would be the click the fade exists to remove. Crunch, then
+        // High Gain, then Crunch again 120 samples into the fade: the fade turns
+        // round with 120 samples to go, and from there it is the Crunch that never
+        // stopped, exactly.
+        let input = note(9_600);
+        let mut amp = guitar_amp(0.0);
+        let mut heard = crate::testing::render(amp.as_mut(), &input[..4_800], 120);
+        amp.set_param(guitar::MODEL, 1.0);
+        heard.extend(crate::testing::render(
+            amp.as_mut(),
+            &input[4_800..4_920],
+            120,
+        ));
+        amp.set_param(guitar::MODEL, 0.0);
+        heard.extend(crate::testing::render(amp.as_mut(), &input[4_920..], 120));
+
+        let crunch = handscores(Voice::Crunch, &input);
+        assert!(
+            same_bits(&heard[5_040..], &crunch[5_040..]),
+            "after the fade turned round it is not the Crunch that never stopped"
+        );
+        assert!(
+            heard[4_800..5_040]
+                .iter()
+                .zip(&crunch[4_800..5_040])
+                .any(|(a, b)| (a - b).abs() > 1e-6),
+            "the High Gain was never in the blend, so nothing turned round"
+        );
+    }
+
+    #[test]
+    fn output_trims_after_the_amp_and_input_drives_it_harder() {
+        let input = note(24_000);
+        let base = crate::testing::render(guitar_amp(0.0).as_mut(), &input, 480);
+
+        // ⛔ **Output is a trim after the amp**: −6 dB is half the voltage, sample
+        // for sample, and nothing else.
+        let mut quieter = guitar_amp(0.0);
+        quieter.set_param(guitar::OUTPUT, -6.0);
+        quieter.settle();
+        let quiet = crate::testing::render(quieter.as_mut(), &input, 480);
+        let trim = level::from_db(-6.0);
+        for (a, b) in quiet.iter().zip(&base) {
+            assert!((a - b * trim).abs() < 1e-12, "{a} is not {b} at -6 dB");
+        }
+
+        // ⛔ **Input is how hard the amp is hit, not a volume knob**: the same
+        // note 12 dB hotter comes out far less than 12 dB louder — measured, a
+        // quarter of a decibel, because a held note at this level already has
+        // the Crunch at its ceiling — and it comes out a different wave.
+        let mut hotter = guitar_amp(0.0);
+        hotter.set_param(guitar::INPUT, 12.0);
+        hotter.settle();
+        let hot = crate::testing::render(hotter.as_mut(), &input, 480);
+        let rms = |x: &[f64]| {
+            #[allow(clippy::cast_precision_loss)]
+            let n = x.len() as f64;
+            (x.iter().map(|v| v * v).sum::<f64>() / n).sqrt()
+        };
+        let rise = 20.0 * (rms(&hot) / rms(&base)).log10();
+        assert!(
+            rise.abs() < 6.0,
+            "12 dB more in gave {rise:.2} dB more out, which is a volume knob"
+        );
+        // ⚠ The presence half: a trim that did nothing passes the line above.
+        let changed = hot
+            .iter()
+            .zip(&base)
+            .fold(0.0_f64, |most, (a, b)| most.max((a - b).abs()));
+        assert!(
+            changed > 0.01,
+            "12 dB more in changed the wave by {changed}"
+        );
     }
 }

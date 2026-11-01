@@ -23,8 +23,10 @@
 .wavelyne-knob {
   /* ⛔ The cap, its shadow and its pointer are the Freally playbook's Blender
    * renders (`--hw-art-knob_*` in `tokens.css`), the same knob in every
-   * Freally app. One light, from above, baked into the render: the atlas
-   * carries the knurl's turn and the light never turns with it. */
+   * Freally app: dark matte graphite with a soft rim light and one thin
+   * Freally-green pointer, the same dark knob in both themes (owner,
+   * 2026-10-31, TASK-387D). The light is baked into the render and never
+   * turns; the body is smooth, so only the pointer moves with the value. */
   position: relative;
   display: block;
   /* ⛔ 28 px is the floor `product-vision.md` names: below it a knob cannot be
@@ -80,18 +82,24 @@
   stroke-width: 1.6;
 }
 
+/* ⛔ **A thin arc, quiet** (owner, 2026-10-31, TASK-387D: *"Keep a thin arc,
+ * in the pointer's colour, quiet, so the value reads at a glance"*): 2 of the
+ * drawing's 48 units, so the rendered knob, not its ring, is what the eye
+ * lands on. */
 .wavelyne-knob-track {
   fill: none;
   stroke: var(--color-border);
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
-/* ⛔ The fill is a line, so it is green ink — the kit's rule: lime is never ink. */
+/* ⛔ The fill is a line, so it is green ink — the kit's rule: lime is never ink.
+ * In the dark theme that is the pointer's own green; in the light one, the
+ * deeper ink green the light ground needs. */
 .wavelyne-knob-fill {
   fill: none;
   stroke: var(--color-primary-ink);
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
@@ -587,6 +595,17 @@
   translate: 0 calc(var(--hard-key-u) * -4);
 }
 
+/* ⛔ **A key's glyph sits on its label's line** — TASK-387B (owner, 2026-10-31:
+ * *New pattern*'s glyph sat above its words). ▶ Tailwind's preflight makes every
+ * `svg` a block, which broke the label's one line in two. ⚠ The label stays a
+ * block, for its ellipsis; the glyph goes back on the line, centred on the
+ * capitals (`hardkey.glyph.test.ts`). */
+.wavelyne-hard-button-label > svg {
+  display: inline-block;
+  vertical-align: -0.125em;
+  margin-inline-end: var(--space-1);
+}
+
 .wavelyne-hard-button[data-held='true'] .wavelyne-hard-button-label {
   translate: 0 calc(var(--hard-key-u) * 2);
 }
@@ -608,6 +627,11 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
  * on, and each pressed. ⛔ § F-35: never under `--hit-target-min`. */
 .wavelyne-hard-toggle {
   position: relative;
+  /* ⛔ The legend in the middle of the key, a glyph as a letter (the owner,
+   * 2026-10-31: the Lyric Lane's glyph sat against the key's left edge). */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
   inline-size: max(var(--hit-target-min), calc(var(--hard-toggle-size) * var(--ui-scale)));
   block-size: max(var(--hit-target-min), calc(var(--hard-toggle-size) * var(--ui-scale)));
@@ -640,6 +664,11 @@ html[data-motion='reduce'] .wavelyne-hard-button[data-held='true'] .wavelyne-har
 
 .wavelyne-hard-toggle-label {
   position: relative;
+}
+
+/* ⚠ Against the preflight's block svg, as `.wavelyne-hard-button-label > svg`. */
+.wavelyne-hard-toggle-label > svg {
+  display: inline-block;
 }
 
 /* ⛔ Never colour alone: the LED is lit AND the letter changes tone, and solo,

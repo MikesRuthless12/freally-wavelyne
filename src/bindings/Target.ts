@@ -117,6 +117,22 @@ track: TrackId,
 /**
  * Which device in it.
  */
+device: DeviceId, } | { "at": "deviceState", 
+/**
+ * Which track's chain.
+ */
+track: TrackId, 
+/**
+ * Which device in it.
+ */
+device: DeviceId, } | { "at": "deviceSamples", 
+/**
+ * Which track's chain.
+ */
+track: TrackId, 
+/**
+ * Which device in it.
+ */
 device: DeviceId, } | { "at": "branch", 
 /**
  * Which branch.

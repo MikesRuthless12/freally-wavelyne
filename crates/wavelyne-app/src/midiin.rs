@@ -36,13 +36,33 @@
 //! - ⛔ **The lift itself is passed on too**, after the releases it made
 //!   ([`Keys::pedal`]): a piano that rings a released note out is damped by a
 //!   pedal change (`NoteMessage::ChangePedal`), not by a note-off.
-//! - ⛔ **Dropped, and said so rather than faked:** pitch bend, the mod wheel
-//!   (CC 1) and every other controller, channel pressure, polyphonic
-//!   aftertouch and program change. The instruments DO take per-note bend and
-//!   pressure (`NoteMessage::Bend`, `::Pressure`), but the graph's live drain
-//!   maps anything that is not a note to nothing (`graph.rs`, `note_message`),
-//!   so carrying them here would reach no instrument. Clock, sysex and active
+//! - ⛔⛔ **The track's wheels — TASK-381, and a known gap until it:** pitch
+//!   bend, the mod wheel (CC 1) and channel pressure. They were dropped here
+//!   because the graph's live drain mapped anything that was not a note to
+//!   nothing; now they ride the same queue as the notes they bend and reach
+//!   every instrument as `NoteMessage::Channel` (see
+//!   `wavelyne_dsp::device::Expression` for why channel-wide rather than per
+//!   note) and every hosted plugin as MIDI. ⚠ They go to the ARMED track, like
+//!   a key: a track armed while the wheel is held is brought to where the
+//!   wheel is before its first note, and the track left behind is put back at
+//!   rest, so no instrument is left bent by a wheel that has moved on
+//!   ([`Keys::express`]).
+//! - ⛔ **Dropped, and said so rather than faked:** every other controller,
+//!   polyphonic aftertouch and program change. Clock, sysex and active
 //!   sensing are refused in the driver (`midi::connect`).
+//!
+//! # ⛔⛔ The door's own settings — TASK-381
+//!
+//! Settings ▸ MIDI's **transpose**, **bend range** and **velocity curve**
+//! ([`MidiPlaying`]) shape what the HARDWARE keyboard plays, here, before a
+//! note reaches the track: a key transposed off the keyboard is dropped, not
+//! clamped (`midi::Filter::notes_for`'s rule), the 14-bit wheel is turned into
+//! semitones by the range once (`midi::decode`), and the curve bends velocity.
+//! ⚠ The on-screen keyboard is not transposed or curved: it draws the notes it
+//! plays, and a key that sounded another pitch than the one drawn would be a
+//! lie. **Chords** — each key a chord in the project's scale ([`chord_of`],
+//! Freally Handscore's toggle) — is both doors', because it is what a key
+//! DOES, whichever keyboard it is on.
 //!
 //! # ⛔ Unplugged mid-note
 //!
@@ -63,17 +83,22 @@
 //! The audio device choice is `audio.json`, written by Rust alone; the MIDI
 //! input is the same kind of per-machine fact, so it is `midi.json`, written by
 //! Rust alone. Rust reads it at startup and opens the port before the page
-//! exists, and there is no second writer to race the preferences merge.
+//! exists, and there is no second writer to race the preferences merge. ⚠ The
+//! door's settings ([`MidiPlaying`]) live in the same document, for the same
+//! reason: they are how THIS machine's keyboard plays.
 
 use std::io;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI8, AtomicU32, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use wavelyne_audio::live::{Door, LiveNotes, Target};
+use wavelyne_audio::live::{Door, LiveNotes, Target, MOD_WHEEL};
 use wavelyne_audio::midi::{self, Filter, Message, PortInfo};
 use wavelyne_audio::mixer::{ChannelId, Mixer};
+use wavelyne_project::project::{Scale, ScaleKind};
 use wavelyne_project::Project;
+use wavelyne_score::model::PadFingers;
+use wavelyne_score::padmap::{device_pad, Layout, PADS};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -95,6 +120,500 @@ const NOTES: usize = 128;
 /// A remembered channel, as stored: the channel plus one, so zero is "none".
 const fn stored(channel: u32) -> u32 {
     channel.saturating_add(1)
+}
+
+/// ⛔ **The most notes one key plays with Chords on** — a ninth: the pressed
+/// note and four thirds stacked on it.
+pub const CHORD: usize = 5;
+
+/// The furthest the door transposes, either way — four octaves.
+pub const MAX_TRANSPOSE: i8 = 48;
+
+/// The widest bend range the door offers — the MPE standard's 48.
+pub const MAX_BEND_RANGE: u8 = 48;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// How the keyboard plays — TASK-381
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// ⛔ **How hard a key strikes, reshaped** — Settings ▸ MIDI's velocity curve.
+///
+/// ⚠ A few named curves rather than a free gamma: a producer matches a curve
+/// to their hands by feel, and three is a choice they can hear the difference
+/// between.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum VelocityCurve {
+    /// As played.
+    #[default]
+    Linear,
+    /// ⚠ **For a light touch**: a soft key plays louder than it was struck.
+    Soft,
+    /// ⚠ **For a heavy hand**: it takes a hard strike to play loud.
+    Hard,
+}
+
+impl VelocityCurve {
+    /// ⛔ **A velocity, through the curve** — 1–127 in, 1–127 out. A power on
+    /// the unit range, so 127 stays 127 and the softest note is never zero
+    /// (which is a note-OFF to MIDI). ⚠ Allocates nothing: `midir`'s thread.
+    #[must_use]
+    pub fn shape(self, velocity: u8) -> u8 {
+        let gamma: f32 = match self {
+            Self::Linear => return velocity.clamp(1, 127),
+            Self::Soft => 0.6,
+            Self::Hard => 1.7,
+        };
+        let unit = f32::from(velocity.clamp(1, 127)) / 127.0;
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let shaped = (unit.powf(gamma) * 127.0).round().clamp(1.0, 127.0) as u8;
+        shaped
+    }
+
+    /// Its place, for an atomic.
+    const fn index(self) -> u8 {
+        match self {
+            Self::Linear => 0,
+            Self::Soft => 1,
+            Self::Hard => 2,
+        }
+    }
+
+    /// The inverse of [`Self::index`].
+    const fn at(index: u8) -> Self {
+        match index {
+            1 => Self::Soft,
+            2 => Self::Hard,
+            _ => Self::Linear,
+        }
+    }
+}
+
+/// ⛔⛔ **HOW THE HARDWARE KEYBOARD PLAYS** — Settings ▸ MIDI, TASK-381. Kept
+/// in `midi.json` beside the chosen port; see the module header for what each
+/// does and which door it reaches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MidiPlaying {
+    /// Semitones every key is moved, `-48 ..= 48`. ⚠ The hardware door's.
+    pub transpose: i8,
+    /// ⛔ How far the pitch wheel bends, in whole semitones, `0 ..= 48`. Two
+    /// is what every synth ships with.
+    pub bend_range: u8,
+    /// How velocity is reshaped. ⚠ The hardware door's.
+    pub velocity_curve: VelocityCurve,
+    /// ⛔ **Chords** — each key plays a chord in the project's scale.
+    pub chords: bool,
+    /// How many notes a chord is, `3 ..= 5`: a triad, a seventh, a ninth.
+    pub chord_size: u8,
+}
+
+impl Default for MidiPlaying {
+    fn default() -> Self {
+        Self {
+            transpose: 0,
+            bend_range: 2,
+            velocity_curve: VelocityCurve::Linear,
+            chords: false,
+            chord_size: 3,
+        }
+    }
+}
+
+impl MidiPlaying {
+    /// ⚠ **Every number inside its range** — a hand-edited `midi.json` or a
+    /// page from another build must not transpose by 120 or build a chord of
+    /// none.
+    #[must_use]
+    pub fn sanitised(self) -> Self {
+        Self {
+            transpose: self.transpose.clamp(-MAX_TRANSPOSE, MAX_TRANSPOSE),
+            bend_range: self.bend_range.min(MAX_BEND_RANGE),
+            velocity_curve: self.velocity_curve,
+            chords: self.chords,
+            chord_size: self.chord_size.clamp(3, 5),
+        }
+    }
+}
+
+/// ⛔⛔ **THE PAD CONTROLLER** — TASK-380C (Freally Handscore's FR-138 and
+/// the finger planner's inputs), in `midi.json` beside the port.
+///
+/// ⛔ **While the armed track's instrument is a drum machine** (`bench`), a
+/// controller's note is its PAD — by the map **Learned** in Settings ▸ MIDI,
+/// else the common default, 36 the bottom-left pad up to 51
+/// (`padmap::device_pad`) — and it plays the note the **layout** gives that
+/// pad. The **fingers** are what the stage plans a pad part with (TASK-376
+/// reads them, with the layout, through [`MidiIn::pads`]).
+///
+/// ⚠ `serde(default)` throughout, so a `midi.json` written before it reads
+/// as the defaults; and a learned map that is not sixteen distinct notes is
+/// dropped on the way in, never half-used ([`Self::sanitised`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MidiPads {
+    /// ⛔ The note each of the controller's pads sends, from the bottom-left
+    /// — Learned. `None`: the common default.
+    #[serde(deserialize_with = "learned_or_none")]
+    #[ts(type = "Array<number> | null")]
+    pub learned: Option<[u8; PADS]>,
+    /// Which General MIDI note each pad plays.
+    #[ts(type = "\"default\" | \"performance\"")]
+    pub layout: Layout,
+    /// The fingers a pad part is planned with.
+    #[ts(type = "\"one-index\" | \"index\" | \"thumbs\" | \"index-middle\" | \"full\"")]
+    pub fingers: PadFingers,
+}
+
+impl MidiPads {
+    /// ⚠ **A learned map is sixteen DISTINCT notes, each a MIDI note**, or it
+    /// is the default: two pads on one note would be one pad.
+    #[must_use]
+    pub fn sanitised(self) -> Self {
+        let learned = self.learned.filter(|map| {
+            map.iter().all(|note| *note <= 127)
+                && map
+                    .iter()
+                    .enumerate()
+                    .all(|(at, note)| !map[..at].contains(note))
+        });
+        Self { learned, ..self }
+    }
+}
+
+/// ⛔ **A learned map read whole, or none** — a list that is not sixteen notes
+/// is the default, never a refusal of the whole `midi.json` (which would lose
+/// the chosen port with it).
+fn learned_or_none<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<[u8; PADS]>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(deserializer)?;
+    Ok(value.and_then(|value| serde_json::from_value::<[u8; PADS]>(value).ok()))
+}
+
+/// ⛔ **What a controller last struck** — TASK-380C, Learn's counter: how many
+/// notes it has struck, ever (wrapping), and the last of them. ⚠ Every strike
+/// counts once however short, and whatever track is armed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MidiStruck {
+    /// How many, ever.
+    pub count: u32,
+    /// The last.
+    pub note: u8,
+}
+
+/// A learned slot not yet given.
+const UNSET: u8 = u8::MAX;
+
+/// ⛔ **The counter, one strike on**: the count in the high 24 bits, the
+/// note in the low 8 (Handscore's `PadsShared::struck`).
+fn stamp(last: u32, note: u8) -> u32 {
+    ((last >> 8).wrapping_add(1) << 8) | u32::from(note)
+}
+
+/// ⛔⛔ **WHETHER THE ARMED TRACK PLAYS A DRUM MACHINE** — TASK-380C: the pad
+/// controller's map applies then, and only then. ⚠ The instrument the track
+/// sounds through (`clipconvert::instrument_of`), so a machine switched off
+/// is not one.
+#[must_use]
+pub fn plays_pads(project: &Project) -> bool {
+    crate::mixer::armed_track(project)
+        .and_then(|track| project.track(track))
+        .and_then(crate::clipconvert::instrument_of)
+        .is_some_and(|device| crate::drumpads::pads_of(device).is_some())
+}
+
+/// ⛔ **Every scale a project can be in**, in the order an atomic stores them.
+/// ⚠ Read through [`kind_index`], whose `match` stops compiling the day
+/// `ScaleKind` gains a variant this list does not have.
+const KINDS: [ScaleKind; 13] = [
+    ScaleKind::Major,
+    ScaleKind::Minor,
+    ScaleKind::HarmonicMinor,
+    ScaleKind::MelodicMinor,
+    ScaleKind::Dorian,
+    ScaleKind::Phrygian,
+    ScaleKind::Lydian,
+    ScaleKind::Mixolydian,
+    ScaleKind::Locrian,
+    ScaleKind::PentatonicMajor,
+    ScaleKind::PentatonicMinor,
+    ScaleKind::Blues,
+    ScaleKind::Chromatic,
+];
+
+/// A scale's place in [`KINDS`].
+const fn kind_index(kind: ScaleKind) -> u8 {
+    match kind {
+        ScaleKind::Major => 0,
+        ScaleKind::Minor => 1,
+        ScaleKind::HarmonicMinor => 2,
+        ScaleKind::MelodicMinor => 3,
+        ScaleKind::Dorian => 4,
+        ScaleKind::Phrygian => 5,
+        ScaleKind::Lydian => 6,
+        ScaleKind::Mixolydian => 7,
+        ScaleKind::Locrian => 8,
+        ScaleKind::PentatonicMajor => 9,
+        ScaleKind::PentatonicMinor => 10,
+        ScaleKind::Blues => 11,
+        ScaleKind::Chromatic => 12,
+    }
+}
+
+/// ⛔⛔ **THE DOOR'S SETTINGS, AS BOTH DOORS READ THEM** — atomics, because
+/// the port's door reads them on `midir`'s real-time thread for every key, and
+/// that thread must never wait on a lock Settings ▸ MIDI holds. ⚠ One writer at
+/// a time (a choice, a restore, a scale followed), so `Relaxed` is enough.
+#[derive(Debug)]
+pub struct Playing {
+    /// Semitones.
+    transpose: AtomicI8,
+    /// Whole semitones.
+    bend_range: AtomicU8,
+    /// [`VelocityCurve::index`].
+    curve: AtomicU8,
+    /// Whether each key is a chord.
+    chords: AtomicBool,
+    /// 3–5.
+    chord_size: AtomicU8,
+    /// ⛔ **The project's scale** — its root, as a pitch class.
+    root: AtomicU8,
+    /// And its kind, as [`kind_index`].
+    kind: AtomicU8,
+    /// ⛔ TASK-380C: the armed track plays a drum machine, so the pads apply.
+    pads_on: AtomicBool,
+    /// ⛔ The note each pad plays, by the layout.
+    pad_notes: [AtomicU8; PADS],
+    /// ⛔ The note each controller pad sends — [`UNSET`] for the default.
+    learned: [AtomicU8; PADS],
+    /// The layout, `0` default, `1` performance.
+    layout: AtomicU8,
+    /// The fingers, by [`FINGERS`]' order.
+    fingers: AtomicU8,
+}
+
+/// The finger sets, in the order an atomic stores them.
+const FINGERS: [PadFingers; 5] = [
+    PadFingers::OneIndex,
+    PadFingers::Index,
+    PadFingers::Thumbs,
+    PadFingers::IndexMiddle,
+    PadFingers::Full,
+];
+
+/// A finger set's place in [`FINGERS`] — a `match`, so a set added to the
+/// score crate stops this compiling until it is placed.
+const fn fingers_index(fingers: PadFingers) -> u8 {
+    match fingers {
+        PadFingers::OneIndex => 0,
+        PadFingers::Index => 1,
+        PadFingers::Thumbs => 2,
+        PadFingers::IndexMiddle => 3,
+        PadFingers::Full => 4,
+    }
+}
+
+impl Default for Playing {
+    fn default() -> Self {
+        let playing = Self {
+            transpose: AtomicI8::new(0),
+            bend_range: AtomicU8::new(0),
+            curve: AtomicU8::new(0),
+            chords: AtomicBool::new(false),
+            chord_size: AtomicU8::new(3),
+            root: AtomicU8::new(0),
+            kind: AtomicU8::new(kind_index(ScaleKind::Major)),
+            pads_on: AtomicBool::new(false),
+            pad_notes: [const { AtomicU8::new(0) }; PADS],
+            learned: [const { AtomicU8::new(UNSET) }; PADS],
+            layout: AtomicU8::new(0),
+            fingers: AtomicU8::new(fingers_index(PadFingers::Full)),
+        };
+        playing.set(MidiPlaying::default());
+        playing.set_pads(MidiPads::default());
+        playing
+    }
+}
+
+impl Playing {
+    /// ⛔ **New settings**, inside their ranges.
+    pub fn set(&self, settings: MidiPlaying) {
+        let settings = settings.sanitised();
+        self.transpose.store(settings.transpose, Ordering::Relaxed);
+        self.bend_range
+            .store(settings.bend_range, Ordering::Relaxed);
+        self.curve
+            .store(settings.velocity_curve.index(), Ordering::Relaxed);
+        self.chord_size
+            .store(settings.chord_size, Ordering::Relaxed);
+        self.chords.store(settings.chords, Ordering::Relaxed);
+    }
+
+    /// What they are.
+    #[must_use]
+    pub fn get(&self) -> MidiPlaying {
+        MidiPlaying {
+            transpose: self.transpose.load(Ordering::Relaxed),
+            bend_range: self.bend_range.load(Ordering::Relaxed),
+            velocity_curve: VelocityCurve::at(self.curve.load(Ordering::Relaxed)),
+            chords: self.chords.load(Ordering::Relaxed),
+            chord_size: self.chord_size.load(Ordering::Relaxed),
+        }
+    }
+
+    /// ⛔ **The scale a chord is built in** — the project's, followed after
+    /// every rebuild ([`MidiIn::follow_scale`]).
+    pub fn follow(&self, scale: Scale) {
+        self.root.store(scale.root % 12, Ordering::Relaxed);
+        self.kind.store(kind_index(scale.kind), Ordering::Relaxed);
+    }
+
+    /// ⛔ **The pad controller's settings** — TASK-380C, inside their ranges.
+    pub fn set_pads(&self, pads: MidiPads) {
+        let pads = pads.sanitised();
+        for (slot, note) in self.pad_notes.iter().zip(pads.layout.notes()) {
+            slot.store(note, Ordering::Relaxed);
+        }
+        for (slot, note) in self
+            .learned
+            .iter()
+            .zip(pads.learned.unwrap_or([UNSET; PADS]))
+        {
+            slot.store(note, Ordering::Relaxed);
+        }
+        let layout = u8::from(pads.layout == Layout::Performance);
+        self.layout.store(layout, Ordering::Relaxed);
+        self.fingers
+            .store(fingers_index(pads.fingers), Ordering::Relaxed);
+    }
+
+    /// ⛔ **The learned map, or `None` until all sixteen are given.** ⚠ Atomics
+    /// read into an array on the stack: the port's door asks it on `midir`'s
+    /// thread ([`Self::pad_note`]), where nothing is allocated.
+    fn learned_map(&self) -> Option<[u8; PADS]> {
+        let map: [u8; PADS] = std::array::from_fn(|pad| self.learned[pad].load(Ordering::Relaxed));
+        (!map.contains(&UNSET)).then_some(map)
+    }
+
+    /// What they are.
+    #[must_use]
+    pub fn pads(&self) -> MidiPads {
+        MidiPads {
+            learned: self.learned_map(),
+            layout: if self.layout.load(Ordering::Relaxed) == 1 {
+                Layout::Performance
+            } else {
+                Layout::Default
+            },
+            fingers: FINGERS
+                .get(usize::from(self.fingers.load(Ordering::Relaxed)))
+                .copied()
+                .unwrap_or_default(),
+        }
+    }
+
+    /// ⛔ Whether the armed track plays a drum machine — followed after every
+    /// rebuild ([`MidiIn::follow_pads`]).
+    pub fn follow_pads(&self, on: bool) {
+        self.pads_on.store(on, Ordering::Relaxed);
+    }
+
+    /// ⛔⛔ **A CONTROLLER'S NOTE AS A PAD'S** — TASK-380C, on `midir`'s
+    /// thread: atomics read, nothing allocated. `None` while the pads do not
+    /// apply, or for a note that is no pad (it plays as it is).
+    fn pad_note(&self, key: u8) -> Option<u8> {
+        if !self.pads_on.load(Ordering::Relaxed) {
+            return None;
+        }
+        let pad = device_pad(self.learned_map().as_ref(), key)?;
+        Some(self.pad_notes[pad].load(Ordering::Relaxed))
+    }
+
+    /// The scale chords are built in.
+    fn scale(&self) -> (u8, ScaleKind) {
+        let kind = KINDS
+            .get(usize::from(self.kind.load(Ordering::Relaxed)))
+            .copied()
+            .unwrap_or(ScaleKind::Major);
+        (self.root.load(Ordering::Relaxed), kind)
+    }
+}
+
+/// ⛔ **A scale degree's semitones above the root**, counting from 1 — degree
+/// 8 of a seven-note scale is degree 1 an octave up, which is what makes
+/// stacking thirds a matter of adding 2. (`engine::theory::degree_semitone`.)
+fn degree_semitone(degrees: &[u8], degree: i32) -> i32 {
+    let Ok(count) = i32::try_from(degrees.len()) else {
+        return 0;
+    };
+    if count == 0 {
+        return 0;
+    }
+    let index = usize::try_from((degree - 1).rem_euclid(count)).unwrap_or(0);
+    let octave = (degree - 1).div_euclid(count);
+    degrees
+        .get(index)
+        .map_or(0, |semitone| i32::from(*semitone))
+        + octave * 12
+}
+
+/// ⛔⛔ **THE CHORD ONE KEY MAKES** — the Chords toggle, Freally Handscore's
+/// (its `live::ChordKeys`), on MIDI Master's rule: **the pressed note, then
+/// scale thirds stacked on its degree**, so adjacent keys are adjacent
+/// degrees, each with its own quality (in D minor the second is diminished).
+/// `size` is 3 (a triad), 4 (a seventh) or 5 (a ninth). Writes into `out` and
+/// answers how many; allocates nothing.
+///
+/// ⚠ **A port, not a call.** MIDI Master's `chord_from_key_into` lives in
+/// `engine::generators`, which this workspace links nothing from (the root
+/// `Cargo.toml`: *"never as a generator"*), and it reads the engine's own
+/// `Scale` where a project has Wavelyne's [`ScaleKind`]. So the rule is
+/// written again over the project's own table and held to MIDI Master's
+/// answers by `the_chords_are_midi_masters` — the same way Handscore's page
+/// held its mock to the engine's goldens.
+///
+/// - ⚠ **The pressed note anchors the chord** and stays its bottom; a key
+///   between two degrees takes the chord of the degree below it, built on the
+///   key itself — never moving the note under the finger.
+/// - ⛔ **A note pushed off the keyboard is dropped, not folded**: folding a
+///   ninth down an octave would put it under the third.
+/// - ⚠ **A chromatic project plays single notes**: it has no thirds to
+///   stack, and stacking every other semitone is a cluster, not a chord.
+#[must_use]
+pub fn chord_of(note: u8, root: u8, kind: ScaleKind, size: u8, out: &mut [u8; CHORD]) -> usize {
+    let degrees = kind.intervals();
+    out[0] = note;
+    if kind == ScaleKind::Chromatic || degrees.is_empty() {
+        return 1;
+    }
+    let pitch_class = (i32::from(note) - i32::from(root)).rem_euclid(12);
+    let found = degrees
+        .iter()
+        .rposition(|semitone| i32::from(*semitone) <= pitch_class)
+        .unwrap_or(0);
+    let degree = i32::try_from(found).unwrap_or(0) + 1;
+    let from = degree_semitone(degrees, degree);
+    let mut count = 0;
+    for step in 0..i32::from(size.clamp(3, 5)) {
+        let pitch = i32::from(note) + degree_semitone(degrees, degree + step * 2) - from;
+        if let Ok(pitch) = u8::try_from(pitch) {
+            if pitch <= 127 && count < CHORD {
+                out[count] = pitch;
+                count += 1;
+            }
+        }
+    }
+    if count == 0 {
+        out[0] = note;
+        count = 1;
+    }
+    count
 }
 
 /// ⛔⛔ **POINTS BOTH KEYBOARDS AT THE ARMED TRACK** — `sync_arm`'s routing
@@ -154,6 +673,13 @@ enum Sent {
 /// and the lane is the channel's POSITION: remove a track while a key is held
 /// and the release went to whichever track slid into that place, while the
 /// instrument, carried across the rebuild, held the note for ever.
+///
+/// ⛔⛔ **A KEY AND A NOTE ARE TWO THINGS** — TASK-381. Transposed, or a chord,
+/// a key sounds other pitches than its own, so what each KEY struck is kept
+/// ([`Self::struck`]), and its release lets go exactly those — never what the
+/// settings would make of it now (the CRD4 lesson the chord builder `Stack`
+/// learned first). Per NOTE, how many keys are holding it ([`Self::holders`]):
+/// two chords that share a tone let it go only with the last.
 #[derive(Debug)]
 pub struct Keys {
     /// Which lane of the queue this door writes.
@@ -162,31 +688,78 @@ pub struct Keys {
     live: Arc<LiveNotes>,
     /// ⛔ Which channel is armed — the SAME one for both doors.
     target: Arc<Target>,
-    /// ⛔ The channel each note is SOUNDING on — its ID, stored plus one.
+    /// ⛔ How the keyboard plays — the SAME settings for both doors.
+    playing: Arc<Playing>,
+    /// ⛔ The channel each NOTE is sounding on — its ID, stored plus one.
     sounding: [AtomicU32; NOTES],
-    /// ⛔ The channel each note was last sent to since the last all-off — its
+    /// ⛔ How many keys hold each NOTE on the channel it sounds on.
+    holders: [AtomicU8; NOTES],
+    /// ⛔ The channel each NOTE was last sent to since the last all-off — its
     /// ID, stored plus one — what an all-off releases. ⚠ Wider than [`Self::sounding`] on
     /// purpose: a release that was queued and then lost is still covered.
     touched: [AtomicU32; NOTES],
-    /// Whether each key is physically down.
+    /// Whether each KEY is physically down.
     down: [AtomicBool; NOTES],
+    /// ⛔ **The notes each KEY struck**, the first [`Self::width`] of them.
+    struck: [[AtomicU8; CHORD]; NOTES],
+    /// How many of each key's [`Self::struck`] are real.
+    width: [AtomicU8; NOTES],
+    /// ⛔ The channel each KEY struck them on, stored plus one.
+    struck_on: [AtomicU32; NOTES],
     /// Whether the sustain pedal is down.
     pedal: AtomicBool,
+    /// ⛔ **Where the pitch wheel is**, in semitones, as `f32` bits.
+    bend: AtomicU32,
+    /// The range it was scaled by.
+    bend_range: AtomicU8,
+    /// ⛔ Where the mod wheel is, 0–127.
+    modulation: AtomicU8,
+    /// ⛔ How hard the keyboard is pressed, 0–127.
+    pressure: AtomicU8,
+    /// ⛔⛔ **The one channel that has heard the wheels**, stored plus one, or
+    /// zero for none — every other is at rest. See [`Self::express`].
+    expressed: AtomicU32,
+    /// ⛔ **A channel put back at rest whose rest may not have arrived** — R3-3:
+    /// queued when the wheels left it with nothing armed, and a panic's clear
+    /// of the queue can still drop it. The next all-off rests it again
+    /// ([`Self::wheels_rest`]).
+    parked: AtomicU32,
 }
 
 impl Keys {
-    /// A door with nothing held.
+    /// A door with nothing held, playing as `playing` says.
     #[must_use]
-    pub fn new(door: Door, live: Arc<LiveNotes>, target: Arc<Target>) -> Self {
+    pub fn new(
+        door: Door,
+        live: Arc<LiveNotes>,
+        target: Arc<Target>,
+        playing: Arc<Playing>,
+    ) -> Self {
         Self {
             door,
             live,
             target,
+            playing,
             sounding: [const { AtomicU32::new(0) }; NOTES],
+            holders: [const { AtomicU8::new(0) }; NOTES],
             touched: [const { AtomicU32::new(0) }; NOTES],
             down: [const { AtomicBool::new(false) }; NOTES],
+            struck: [const { [const { AtomicU8::new(0) }; CHORD] }; NOTES],
+            width: [const { AtomicU8::new(0) }; NOTES],
+            struck_on: [const { AtomicU32::new(0) }; NOTES],
             pedal: AtomicBool::new(false),
+            bend: AtomicU32::new(0),
+            bend_range: AtomicU8::new(2),
+            modulation: AtomicU8::new(0),
+            pressure: AtomicU8::new(0),
+            expressed: AtomicU32::new(0),
+            parked: AtomicU32::new(0),
         }
+    }
+
+    /// The armed channel, as a remembered one is stored (plus one), or `None`.
+    fn armed(&self) -> Option<u32> {
+        self.target.armed().map(|channel| stored(channel.0))
     }
 
     /// ⛔ **Sends one message to a remembered channel**, on the lane that
@@ -206,8 +779,9 @@ impl Keys {
     }
 
     /// ⛔ **A key goes down.** Answers `false` when nothing is armed, when no
-    /// instrument drains the armed track, or the queue had no room — ⚠ and the
-    /// on-screen keyboard draws itself as having nowhere to play on that answer.
+    /// instrument drains the armed track, the queue had no room, or the key was
+    /// transposed off the keyboard — ⚠ and the on-screen keyboard draws itself
+    /// as having nowhere to play on that answer.
     ///
     /// ⛔ **Refused, not queued, for a track no instrument drains** — a group,
     /// say (H2 item 6). Queued, the notes waited in a lane nothing read, up to
@@ -216,64 +790,171 @@ impl Keys {
     /// ⚠ **Velocity is 1–127.** A note-on at velocity zero is a note-*off* in
     /// MIDI; letting one in here would make a key that could hang a note by
     /// being pressed very gently.
-    pub fn press(&self, note: u8, velocity: u8) -> bool {
-        let note = note.min(127);
-        let index = usize::from(note);
+    ///
+    /// ⛔ TASK-381: the hardware door's transpose and velocity curve, then
+    /// Chords, both doors' ([`chord_of`]); and the wheels brought to this
+    /// track before the note, so a note struck while the wheel is held starts
+    /// bent wherever it is played.
+    pub fn press(&self, key: u8, velocity: u8) -> bool {
+        let key = key.min(127);
+        let index = usize::from(key);
         self.down[index].store(true, Ordering::Relaxed);
-        let Some(channel) = self.target.armed().map(|channel| stored(channel.0)) else {
+        let Some(channel) = self.armed() else {
             return false;
         };
         // ⚠ **Struck again while it still sounds** — held by the pedal, or on a
         // track since disarmed. Released first, where it is sounding, so the
         // new strike is a new note rather than a second voice nobody lets go.
-        let before = self.sounding[index].load(Ordering::Relaxed);
-        if before != 0 && self.send(before, Message::NoteOff { note, velocity: 0 }) != Sent::Full {
-            self.sounding[index].store(0, Ordering::Relaxed);
+        if self.width[index].load(Ordering::Relaxed) > 0 {
+            self.let_go(index);
         }
-        let sent = self.send(
-            channel,
-            Message::NoteOn {
-                note,
+        let Some((note, velocity)) = self.shape(key, velocity) else {
+            return false;
+        };
+        self.wheels_follow(channel);
+        let mut notes = [note; CHORD];
+        // ⛔ R4-8, M3's closeout (decided 2026-10-31): **no Chords while the
+        // pads apply** — with a drum machine armed, one pad hit stacked thirds
+        // into three to five kit pieces, and a chord of kit pieces is never
+        // what a pad means. Either door: the screen's keys there are kit
+        // pieces too.
+        let chords = self.playing.chords.load(Ordering::Relaxed)
+            && !self.playing.pads_on.load(Ordering::Relaxed);
+        let count = if chords {
+            let (root, kind) = self.playing.scale();
+            let size = self.playing.chord_size.load(Ordering::Relaxed);
+            chord_of(note, root, kind, size, &mut notes)
+        } else {
+            1
+        };
+        let mut width = 0;
+        for &out in &notes[..count] {
+            let at = usize::from(out & 0x7F);
+            // ⚠ **A note already sounding is struck anew**, released first
+            // where it sounds — another key's chord tone, or a pedalled note.
+            // ⚠ On another track, its holders there have lost it.
+            let before = self.sounding[at].load(Ordering::Relaxed);
+            if before != 0 {
+                let _ = self.send(
+                    before,
+                    Message::NoteOff {
+                        note: out,
+                        velocity: 0,
+                    },
+                );
+                if before != channel {
+                    self.holders[at].store(0, Ordering::Relaxed);
+                }
+            }
+            let message = Message::NoteOn {
+                note: out,
                 velocity: velocity.clamp(1, 127),
-            },
-        ) == Sent::Queued;
-        if sent {
-            self.sounding[index].store(channel, Ordering::Relaxed);
-            self.touched[index].store(channel, Ordering::Relaxed);
+            };
+            if self.send(channel, message) != Sent::Queued {
+                continue;
+            }
+            self.sounding[at].store(channel, Ordering::Relaxed);
+            let holding = if before == channel {
+                self.holders[at].load(Ordering::Relaxed).saturating_add(1)
+            } else {
+                1
+            };
+            self.holders[at].store(holding, Ordering::Relaxed);
+            self.touched[at].store(channel, Ordering::Relaxed);
+            self.struck[index][width].store(out, Ordering::Relaxed);
+            width += 1;
         }
-        sent
+        self.struck_on[index].store(channel, Ordering::Relaxed);
+        self.width[index].store(u8::try_from(width).unwrap_or(0), Ordering::Relaxed);
+        width > 0
+    }
+
+    /// ⛔ **What a key plays**, after the hardware door's transpose and
+    /// velocity curve, or `None` for a key transposed off the keyboard —
+    /// dropped, not clamped, so a high chord never piles onto note 127.
+    fn shape(&self, key: u8, velocity: u8) -> Option<(u8, u8)> {
+        let velocity = velocity.clamp(1, 127);
+        if self.door != Door::Port {
+            return Some((key, velocity));
+        }
+        let curve = VelocityCurve::at(self.playing.curve.load(Ordering::Relaxed));
+        // ⛔ TASK-380C: a pad of the controller plays its pad's note — a place,
+        // not a pitch, so the transpose does not move it.
+        if let Some(note) = self.playing.pad_note(key) {
+            return Some((note, curve.shape(velocity)));
+        }
+        let transpose = self.playing.transpose.load(Ordering::Relaxed);
+        let note = u8::try_from(i16::from(key) + i16::from(transpose))
+            .ok()
+            .filter(|note| *note <= 127)?;
+        Some((note, curve.shape(velocity)))
     }
 
     /// ⛔ **A key comes up.** It is released on the track it was played on —
     /// see the module header — or held, while the pedal is down.
-    pub fn release(&self, note: u8) -> bool {
-        let note = note.min(127);
-        let index = usize::from(note);
+    pub fn release(&self, key: u8) -> bool {
+        let index = usize::from(key.min(127));
         self.down[index].store(false, Ordering::Relaxed);
         if self.pedal.load(Ordering::Relaxed) {
             // ⚠ Held by the pedal: it sounds until the pedal lifts.
             return true;
         }
-        let sounding = self.sounding[index].load(Ordering::Relaxed);
-        if sounding == 0 {
+        self.let_go(index)
+    }
+
+    /// ⛔⛔ **EVERY NOTE ONE KEY STRUCK, LET GO** — on the track it struck
+    /// them on, and each only when no other key still holds it. Answers
+    /// whether all of them went out.
+    ///
+    /// ⚠ A release the queue had no room for stays SOUNDING, and the key keeps
+    /// it, so the next all-off still reaches it. ⛔ One whose track has gone is
+    /// forgotten: its instrument went with it, so nothing of the note can be
+    /// sounding.
+    ///
+    /// ⚠ KNOWN LIMIT — final review of 2026-09-25 (item 7), unverified: that
+    /// "went with it" is assumed, not checked. A key held while the SAME
+    /// project is reopened may find its channel gone (`Sent::Gone`) while an
+    /// instrument carried across the rebuild still holds the voice — the
+    /// release is forgotten here and the note may stick until the transport
+    /// stops or the track is rebuilt. The fix, if it is seen: send every
+    /// instrument an all-off when a project is replaced.
+    fn let_go(&self, index: usize) -> bool {
+        let width = usize::from(self.width[index].load(Ordering::Relaxed)).min(CHORD);
+        if width == 0 {
             return false;
         }
-        // ⚠ A release the queue had no room for stays SOUNDING, so the next
-        // all-off still reaches it. ⛔ One whose track has gone is forgotten:
-        // its instrument went with it, so nothing of the note can be sounding.
-        //
-        // ⚠ KNOWN LIMIT — final review of 2026-09-25 (item 7), unverified: that
-        // "went with it" is assumed, not checked. A key held while the SAME
-        // project is reopened may find its channel gone (`Sent::Gone`) while
-        // an instrument carried across the rebuild still holds the voice — the
-        // release is forgotten here and the note may stick until the transport
-        // stops or the track is rebuilt. The fix, if it is seen: send every
-        // instrument an all-off when a project is replaced.
-        let released = self.send(sounding, Message::NoteOff { note, velocity: 0 }) != Sent::Full;
-        if released {
-            self.sounding[index].store(0, Ordering::Relaxed);
+        let channel = self.struck_on[index].load(Ordering::Relaxed);
+        let mut kept = 0;
+        for which in 0..width {
+            let out = self.struck[index][which].load(Ordering::Relaxed);
+            let at = usize::from(out & 0x7F);
+            // ⚠ Struck anew on another track since: let go there already.
+            if self.sounding[at].load(Ordering::Relaxed) != channel {
+                continue;
+            }
+            let holders = self.holders[at].load(Ordering::Relaxed);
+            if holders > 1 {
+                // ⛔ Another key still holds it.
+                self.holders[at].store(holders - 1, Ordering::Relaxed);
+                continue;
+            }
+            if self.send(
+                channel,
+                Message::NoteOff {
+                    note: out,
+                    velocity: 0,
+                },
+            ) == Sent::Full
+            {
+                self.struck[index][kept].store(out, Ordering::Relaxed);
+                kept += 1;
+            } else {
+                self.sounding[at].store(0, Ordering::Relaxed);
+                self.holders[at].store(0, Ordering::Relaxed);
+            }
         }
-        released
+        self.width[index].store(u8::try_from(kept).unwrap_or(0), Ordering::Relaxed);
+        kept == 0
     }
 
     /// ⛔ **The sustain pedal.** Lifting it releases every note it was holding
@@ -289,16 +970,11 @@ impl Keys {
         if down {
             return;
         }
-        for (index, sounding) in self.sounding.iter().enumerate() {
-            let channel = sounding.load(Ordering::Relaxed);
-            if channel == 0 || self.down[index].load(Ordering::Relaxed) {
-                continue;
-            }
-            let Ok(note) = u8::try_from(index) else {
-                continue;
-            };
-            if self.send(channel, Message::NoteOff { note, velocity: 0 }) != Sent::Full {
-                sounding.store(0, Ordering::Relaxed);
+        for index in 0..NOTES {
+            if !self.down[index].load(Ordering::Relaxed)
+                && self.width[index].load(Ordering::Relaxed) > 0
+            {
+                self.let_go(index);
             }
         }
         let lifted = Message::Control {
@@ -327,10 +1003,17 @@ impl Keys {
     /// panel closed. ⚠ The releases are queued BEHIND anything still waiting,
     /// so a note-on still in the queue is let go straight after it sounds rather
     /// than after the all-off, which is what made the old clear necessary.
+    ///
+    /// ⛔ TASK-381: **and the wheels are put back at rest** on the track that
+    /// heard them — a keyboard unplugged with its wheel held must not leave
+    /// the instrument bent for ever.
     pub fn all_off(&self) {
         self.pedal.store(false, Ordering::Relaxed);
-        for (index, touched) in self.touched.iter().enumerate() {
+        for index in 0..NOTES {
             self.down[index].store(false, Ordering::Relaxed);
+            self.width[index].store(0, Ordering::Relaxed);
+        }
+        for (index, touched) in self.touched.iter().enumerate() {
             let channel = touched.swap(0, Ordering::Relaxed);
             if channel == 0 {
                 continue;
@@ -343,7 +1026,227 @@ impl Keys {
                 touched.store(channel, Ordering::Relaxed);
             } else {
                 self.sounding[index].store(0, Ordering::Relaxed);
+                self.holders[index].store(0, Ordering::Relaxed);
             }
+        }
+        self.wheels_rest();
+    }
+
+    // ── The wheels — TASK-381 ───────────────────────────────────────────────
+
+    /// ⛔⛔ **THE PITCH WHEEL, THE MOD WHEEL OR CHANNEL PRESSURE MOVED** — sent
+    /// to the armed track, on the queue the notes go on, so a bend and the
+    /// note it bends arrive in the order they were played.
+    ///
+    /// ⛔ **Kept here, too**, because an instrument holds the wheels per track
+    /// and a producer can arm another track with the wheel still held: the
+    /// first message to a new track brings it every wheel where it is
+    /// ([`Self::wheels_to`]) and puts the one left behind back at rest. So no
+    /// track is left bent by a wheel that has moved on, and a note struck on
+    /// the new track starts bent.
+    ///
+    /// ⛔ **With nothing armed it is remembered, and the track that had the
+    /// wheels is put back at rest** (R3-3, M3's closeout). ▶ It used to be
+    /// remembered alone: a wheel returned to rest after the track was disarmed
+    /// told nobody, every later panic, unplug and all-off found the wheels "at
+    /// rest" and sent nothing, and the instrument kept the bend for ever — and
+    /// re-armed, the track was taken to hold the wheels already, so a note
+    /// struck there started where the wheel had been, not where it was.
+    pub fn express(&self, message: Message) {
+        match message {
+            Message::PitchBend { semitones, range } => {
+                let semitones = if semitones.is_finite() {
+                    semitones
+                } else {
+                    0.0
+                };
+                self.bend.store(semitones.to_bits(), Ordering::Relaxed);
+                self.bend_range.store(range, Ordering::Relaxed);
+            }
+            Message::Control {
+                controller: MOD_WHEEL,
+                value,
+            } => self.modulation.store(value, Ordering::Relaxed),
+            Message::ChannelPressure { value } => self.pressure.store(value, Ordering::Relaxed),
+            Message::NoteOn { .. }
+            | Message::NoteOff { .. }
+            | Message::Control { .. }
+            | Message::AllNotesOff => return,
+        }
+        let Some(channel) = self.armed() else {
+            self.wheels_leave();
+            return;
+        };
+        if self.expressed.load(Ordering::Relaxed) == channel {
+            let _ = self.send(channel, message);
+        } else {
+            self.wheels_to(channel);
+        }
+    }
+
+    /// ⛔ **Nothing is armed: the track that had the wheels is put back at
+    /// rest**, and holds them no longer — so the next track armed, that one
+    /// again included, is brought to where the wheels are before its first
+    /// note ([`Self::wheels_follow`]). ⚠ Remembered as [`Self::parked`] too,
+    /// for a panic that clears the queue before its rest is drained.
+    fn wheels_leave(&self) {
+        let before = self.expressed.swap(0, Ordering::Relaxed);
+        if before == 0 {
+            return;
+        }
+        self.parked.store(before, Ordering::Relaxed);
+        let _ = self.rest_on(before);
+    }
+
+    /// The three wheels at rest, sent to `channel`. Answers whether every one
+    /// found room.
+    fn rest_on(&self, channel: u32) -> bool {
+        // ⚠ Every one is sent, whatever the one before found: no short circuit.
+        let mut room = true;
+        for message in self.rest() {
+            room &= self.send(channel, message) != Sent::Full;
+        }
+        room
+    }
+
+    /// The three wheels where they are, as messages.
+    fn wheels(&self) -> [Message; 3] {
+        [
+            Message::PitchBend {
+                semitones: f32::from_bits(self.bend.load(Ordering::Relaxed)),
+                range: self.bend_range.load(Ordering::Relaxed),
+            },
+            Message::Control {
+                controller: MOD_WHEEL,
+                value: self.modulation.load(Ordering::Relaxed),
+            },
+            Message::ChannelPressure {
+                value: self.pressure.load(Ordering::Relaxed),
+            },
+        ]
+    }
+
+    /// The three wheels at rest, as messages.
+    fn rest(&self) -> [Message; 3] {
+        [
+            Message::PitchBend {
+                semitones: 0.0,
+                range: self.bend_range.load(Ordering::Relaxed),
+            },
+            Message::Control {
+                controller: MOD_WHEEL,
+                value: 0,
+            },
+            Message::ChannelPressure { value: 0 },
+        ]
+    }
+
+    /// Whether every wheel is at rest.
+    fn at_rest(&self) -> bool {
+        f32::from_bits(self.bend.load(Ordering::Relaxed)) == 0.0
+            && self.modulation.load(Ordering::Relaxed) == 0
+            && self.pressure.load(Ordering::Relaxed) == 0
+    }
+
+    /// ⛔ **The wheels move to `channel`**: the track that had them is put
+    /// back at rest, and `channel` hears every wheel that is not. ⚠ Only those:
+    /// every track but the one that had them is already at rest.
+    fn wheels_to(&self, channel: u32) {
+        let before = self.expressed.swap(channel, Ordering::Relaxed);
+        if before != 0 && before != channel {
+            for message in self.rest() {
+                let _ = self.send(before, message);
+            }
+        }
+        for message in self.wheels() {
+            let resting = match message {
+                Message::PitchBend { semitones, .. } => semitones == 0.0,
+                Message::Control { value, .. } | Message::ChannelPressure { value } => value == 0,
+                Message::NoteOn { .. } | Message::NoteOff { .. } | Message::AllNotesOff => true,
+            };
+            if !resting {
+                let _ = self.send(channel, message);
+            }
+        }
+    }
+
+    /// ⛔ **Before a note on `channel`**: the wheels follow it there, unless
+    /// they are at rest — and then every track already is.
+    fn wheels_follow(&self, channel: u32) {
+        if self.expressed.load(Ordering::Relaxed) != channel && !self.at_rest() {
+            self.wheels_to(channel);
+        }
+    }
+
+    /// ⛔ **The wheels back at rest**, and the track that heard them told.
+    ///
+    /// ⛔ **Told whatever the stored wheels say** (R3-3, M3's closeout). They
+    /// say where the WHEEL is, not what the track last heard: a rest lost to a
+    /// full queue, or queued and then cleared by a panic, leaves the track bent
+    /// with the wheel at rest — and this trusted the wheel and sent nothing.
+    /// So the track that had them, and one put back at rest whose rest may not
+    /// have arrived ([`Self::parked`]), are each sent the rest; one with no
+    /// room is kept, so the next all-off tries again, as a note-off is.
+    fn wheels_rest(&self) {
+        let before = self.expressed.swap(0, Ordering::Relaxed);
+        let parked = self.parked.swap(0, Ordering::Relaxed);
+        self.bend.store(0.0_f32.to_bits(), Ordering::Relaxed);
+        self.modulation.store(0, Ordering::Relaxed);
+        self.pressure.store(0, Ordering::Relaxed);
+        if before != 0 && !self.rest_on(before) {
+            self.parked.store(before, Ordering::Relaxed);
+        }
+        if parked != 0 && parked != before && !self.rest_on(parked) {
+            self.parked.store(parked, Ordering::Relaxed);
+        }
+    }
+
+    /// ⛔⛔ **WHAT THIS DOOR'S KEYS HOLD DOWN ON THE ARMED TRACK** — for the
+    /// stage, which lays them on its keys (TASK-381's stage half): every note
+    /// each key that is down struck there, sorted, each once.
+    ///
+    /// - ⛔ **The notes as they SOUND** ([`Self::struck`]): transposed, a
+    ///   Chords key's whole chord — what the instrument on stage is playing.
+    /// - ⚠ **A key let go is up, whatever the pedal holds of its sound** — a
+    ///   piano's key rises under the pedal too, and the stage draws keys.
+    /// - ⚠ **Only the armed track's**: a key held from before a re-arm sounds
+    ///   on the track it struck ([`Self::struck_on`]), and a note struck anew
+    ///   on another track since is not this key's any more.
+    ///
+    /// ⚠ Allocates: the command's thread asks it, never the port's callback.
+    #[must_use]
+    pub fn held(&self) -> Vec<u8> {
+        let Some(channel) = self.armed() else {
+            return Vec::new();
+        };
+        let mut notes = Vec::new();
+        for index in 0..NOTES {
+            if !self.down[index].load(Ordering::Relaxed)
+                || self.struck_on[index].load(Ordering::Relaxed) != channel
+            {
+                continue;
+            }
+            let width = usize::from(self.width[index].load(Ordering::Relaxed)).min(CHORD);
+            for which in 0..width {
+                let note = self.struck[index][which].load(Ordering::Relaxed);
+                if self.sounding[usize::from(note & 0x7F)].load(Ordering::Relaxed) == channel {
+                    notes.push(note);
+                }
+            }
+        }
+        notes.sort_unstable();
+        notes.dedup();
+        notes
+    }
+
+    /// ⛔ **Where this door's wheels are** — for the stage, which draws them
+    /// (TASK-381's other half). See [`MidiWheels`].
+    #[must_use]
+    pub fn wheels_now(&self) -> MidiWheels {
+        MidiWheels {
+            bend: f32::from_bits(self.bend.load(Ordering::Relaxed)),
+            modulation: f32::from(self.modulation.load(Ordering::Relaxed)) / 127.0,
+            pressure: f32::from(self.pressure.load(Ordering::Relaxed)) / 127.0,
         }
     }
 }
@@ -372,30 +1275,47 @@ pub struct Hearing {
     /// ⛔ **How many notes have arrived, ever** — the activity dot watches it
     /// change. Wraps rather than saturating, because only a change is read.
     notes: AtomicU32,
+    /// ⛔ **The last note struck, and how many** — TASK-380C, Learn's counter
+    /// ([`stamp`]).
+    struck: AtomicU32,
 }
 
 impl Hearing {
-    /// A port's door onto `live`, playing whatever `target` says is armed.
+    /// A port's door onto `live`, playing whatever `target` says is armed, as
+    /// `playing` says.
     #[must_use]
-    pub fn new(live: Arc<LiveNotes>, target: Arc<Target>) -> Self {
+    pub fn new(live: Arc<LiveNotes>, target: Arc<Target>, playing: Arc<Playing>) -> Self {
         Self {
-            keys: Keys::new(Door::Port, live, target),
+            keys: Keys::new(Door::Port, live, target, playing),
             filter: Filter::default(),
             notes: AtomicU32::new(0),
+            struck: AtomicU32::new(0),
         }
     }
 
     /// ⛔ **One raw message from the port.** See the module header for what is
     /// carried and what is dropped.
     pub fn hear(&self, data: &[u8]) {
-        let Ok(message) = midi::decode(data, &self.filter) else {
-            // ⚠ Clock, sysex, aftertouch, a truncated message: ordinary
+        // ⛔ The pitch wheel's 14 bits become semitones HERE, once, by the
+        // door's own bend range (TASK-381). ⚠ `Filter` is `Copy`: no lock, no
+        // allocation on `midir`'s thread.
+        let filter = Filter {
+            bend_range: self.keys.playing.bend_range.load(Ordering::Relaxed),
+            ..self.filter
+        };
+        let Ok(message) = midi::decode(data, &filter) else {
+            // ⚠ Clock, sysex, polyphonic aftertouch, a truncated message: ordinary
             // traffic, not a fault — `midi::Rejected` says so.
             return;
         };
         match message {
             Message::NoteOn { note, velocity } => {
                 self.notes.fetch_add(1, Ordering::Relaxed);
+                // ⛔ TASK-380C: counted as struck, before anything shapes it.
+                self.struck.store(
+                    stamp(self.struck.load(Ordering::Relaxed), note),
+                    Ordering::Relaxed,
+                );
                 self.keys.press(note, velocity);
             }
             Message::NoteOff { note, .. } => {
@@ -408,9 +1328,15 @@ impl Hearing {
             } => self.keys.pedal(value >= 64),
             // ⛔ The keyboard's own panic button.
             Message::AllNotesOff => self.silence(),
-            // ⛔ Dropped — nothing on the live path carries them yet. See the
-            // module header.
-            Message::Control { .. } | Message::PitchBend { .. } => {}
+            // ⛔⛔ **The track's wheels** — TASK-381. See `Keys::express`.
+            Message::PitchBend { .. }
+            | Message::ChannelPressure { .. }
+            | Message::Control {
+                controller: MOD_WHEEL,
+                ..
+            } => self.keys.express(message),
+            // ⛔ Dropped — every other controller. See the module header.
+            Message::Control { .. } => {}
         }
     }
 
@@ -536,6 +1462,26 @@ pub struct MidiStatus {
     /// ⛔ The choice could not be written to disk, so it lasts until Wavelyne
     /// closes. ⚠ Said, not swallowed — see `store::write_document`.
     pub unsaved: bool,
+    /// ⛔ **How the keyboard plays** — TASK-381, what the panel's controls
+    /// show. ⚠ What the backend holds, never what was asked for.
+    pub playing: MidiPlaying,
+    /// ⛔ **The pad controller** — TASK-380C, as the backend holds it.
+    pub pads: MidiPads,
+}
+
+/// ⛔⛔ **WHERE THE HARDWARE KEYBOARD'S WHEELS ARE** — TASK-381, for the stage,
+/// which draws them (its half of the task). ⚠ What the door last heard, which
+/// is what the armed track's instrument is playing with.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct MidiWheels {
+    /// The pitch wheel, in semitones — already scaled by the bend range.
+    pub bend: f32,
+    /// The mod wheel, `0.0 ..= 1.0`.
+    pub modulation: f32,
+    /// Channel pressure, `0.0 ..= 1.0`.
+    pub pressure: f32,
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -548,14 +1494,22 @@ pub struct MidiStatus {
 pub struct MidiSettings {
     /// The input port by NAME, or `None` for none.
     pub input: Option<String>,
+    /// ⛔ How the keyboard plays — TASK-381. ⚠ `serde(default)`, so a
+    /// `midi.json` written before it reads as the defaults.
+    pub playing: MidiPlaying,
+    /// ⛔ The pad controller — TASK-380C. ⚠ The same `serde(default)`.
+    pub pads: MidiPads,
 }
 
 impl MidiSettings {
-    /// ⚠ A blank name is no port — it is what a "None" option carries.
+    /// ⚠ A blank name is no port — it is what a "None" option carries — and
+    /// every setting inside its range.
     #[must_use]
     pub fn sanitised(&self) -> Self {
         Self {
             input: chosen(self.input.clone()),
+            playing: self.playing.sanitised(),
+            pads: self.pads.sanitised(),
         }
     }
 }
@@ -567,14 +1521,81 @@ fn chosen(name: Option<String>) -> Option<String> {
 
 /// ⛔ **What is on disk**, or nothing chosen.
 ///
-/// ⚠ A corrupt document is discarded, not repaired: a producer whose settings
-/// file broke must still get an application that opens.
+/// ⚠ A document that is not JSON at all is discarded, not repaired: a producer
+/// whose settings file broke must still get an application that opens.
 #[must_use]
 pub fn read() -> MidiSettings {
     store::read_document(SETTINGS_FILE)
-        .and_then(|text| serde_json::from_str::<MidiSettings>(&text).ok())
+        .map(|text| parse(&text))
         .unwrap_or_default()
-        .sanitised()
+}
+
+/// ⛔⛔ **`midi.json`'s text, read FIELD BY FIELD** — R4-7, M3's closeout
+/// (2026-10-31).
+///
+/// ▶ One value this build does not know — a velocity curve a newer Wavelyne
+/// added, a hand edit's typo — failed the whole document, and the chosen
+/// keyboard went with it. Each field is now kept if this build reads it and is
+/// its default if not, so one bad value costs that value alone; then every
+/// number is put inside its range ([`MidiSettings::sanitised`]), as before.
+#[must_use]
+pub fn parse(text: &str) -> MidiSettings {
+    let Ok(given) = serde_json::from_str::<serde_json::Value>(text) else {
+        return MidiSettings::default();
+    };
+    lenient::<MidiSettings>(&given).sanitised()
+}
+
+/// ⛔ **`given` read as a `T`, a field at a time** — `T`'s defaults, with every
+/// field of `given` this build reads the same way laid over them; one it
+/// cannot read keeps its default. ⚠ Objects are followed into, so a bad field
+/// inside `playing` costs that field and not the rest of `playing`; a field
+/// `T` does not have is ignored.
+fn lenient<T>(given: &serde_json::Value) -> T
+where
+    T: Default + Serialize + serde::de::DeserializeOwned,
+{
+    let Ok(mut kept) = serde_json::to_value(T::default()) else {
+        return T::default();
+    };
+    absorb::<T>(&mut kept, &mut String::new(), given);
+    serde_json::from_value(kept).unwrap_or_default()
+}
+
+/// [`lenient`]'s walk: `given`'s fields laid into `kept` at `at` (a JSON
+/// pointer), each kept only if the whole still reads as a `T`.
+fn absorb<T: serde::de::DeserializeOwned>(
+    kept: &mut serde_json::Value,
+    at: &mut String,
+    given: &serde_json::Value,
+) {
+    let serde_json::Value::Object(fields) = given else {
+        return;
+    };
+    for (key, value) in fields {
+        let before = at.len();
+        // ⚠ Escaped, so a key from the file cannot name a path of its own.
+        at.push('/');
+        at.push_str(&key.replace('~', "~0").replace('/', "~1"));
+        match kept.pointer(at) {
+            None => {}
+            Some(current) if current.is_object() && value.is_object() => {
+                absorb::<T>(kept, at, value);
+            }
+            Some(current) => {
+                let was = current.clone();
+                if let Some(slot) = kept.pointer_mut(at) {
+                    *slot = value.clone();
+                }
+                if serde_json::from_value::<T>(kept.clone()).is_err() {
+                    if let Some(slot) = kept.pointer_mut(at) {
+                        *slot = was;
+                    }
+                }
+            }
+        }
+        at.truncate(before);
+    }
 }
 
 /// ⛔ **Write the choice back.**
@@ -591,9 +1612,10 @@ pub fn write(settings: &MidiSettings) -> io::Result<()> {
 // The chosen port, kept open
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// How a choice is remembered. ⚠ Injected so a test does not write this
-/// machine's settings; the product's is [`write`].
-pub type Remember = Box<dyn Fn(Option<&str>) -> io::Result<()> + Send + Sync>;
+/// How a choice is remembered — the port and how the keyboard plays, whole.
+/// ⚠ Injected so a test does not write this machine's settings; the product's
+/// is [`write`].
+pub type Remember = Box<dyn Fn(&MidiSettings) -> io::Result<()> + Send + Sync>;
 
 /// ⛔ **The chosen port and what became of it.**
 #[derive(Default)]
@@ -620,6 +1642,8 @@ pub struct MidiIn {
     /// opening, closing — so two of them never interleave and a port is always
     /// closed before another is opened.
     turn: Mutex<()>,
+    /// ⛔ How the keyboard plays — both doors read it.
+    playing: Arc<Playing>,
     /// The choice, and what became of it. ⚠ Never taken by the port's
     /// callback, so closing a port cannot deadlock with a message arriving.
     ///
@@ -652,9 +1676,11 @@ impl MidiIn {
         target: Arc<Target>,
         remember: Remember,
     ) -> Self {
+        let playing = Arc::new(Playing::default());
         Self {
             ports,
-            hearing: Arc::new(Hearing::new(live, target)),
+            hearing: Arc::new(Hearing::new(live, target, Arc::clone(&playing))),
+            playing,
             turn: Mutex::new(()),
             link: Mutex::new(Link::default()),
             remember,
@@ -668,12 +1694,18 @@ impl MidiIn {
             Box::new(Midir::default()),
             live,
             target,
-            Box::new(|input: Option<&str>| {
-                write(&MidiSettings {
-                    input: input.map(str::to_owned),
-                })
-            }),
+            Box::new(|settings: &MidiSettings| write(settings)),
         )
+    }
+
+    /// ⛔ **The whole document as it should be on disk** — the port, and how
+    /// the keyboard plays.
+    fn settings_with(&self, input: Option<String>) -> MidiSettings {
+        MidiSettings {
+            input,
+            playing: self.playing.get(),
+            pads: self.playing.pads(),
+        }
     }
 
     /// ⛔ **The on-screen keyboard's door**, onto the SAME queue and the SAME
@@ -686,6 +1718,7 @@ impl MidiIn {
             Door::Screen,
             Arc::clone(&self.hearing.keys.live),
             Arc::clone(&self.hearing.keys.target),
+            Arc::clone(&self.playing),
         )
     }
 
@@ -724,7 +1757,7 @@ impl MidiIn {
         self.close();
         let chosen = chosen(choice);
         // ⚠ Written to disk with the choice's lock NOT held — see `link`.
-        let unsaved = (self.remember)(chosen.as_deref()).is_err();
+        let unsaved = (self.remember)(&self.settings_with(chosen.clone())).is_err();
         {
             let mut link = self.link();
             link.chosen = chosen;
@@ -746,6 +1779,93 @@ impl MidiIn {
         } else {
             MidiLink::Off
         };
+    }
+
+    /// ⛔⛔ **HOW THE KEYBOARD PLAYS, CHANGED** — Settings ▸ MIDI's transpose,
+    /// bend range, velocity curve and Chords (TASK-381). Applied at once, for
+    /// the next key, and remembered with the port.
+    ///
+    /// ⚠ Under [`Self::turn`], so a choice of port being written at the same
+    /// moment cannot write the old settings back over these.
+    pub fn play_as(&self, playing: MidiPlaying) -> MidiStatus {
+        let _turn = self.turn();
+        self.playing.set(playing);
+        self.remembered()
+    }
+
+    /// ⛔ **The whole document written down as it now is**, for a change of
+    /// how the keyboard plays — the chosen port kept — and the status that
+    /// says whether it reached the disk. ⚠ The caller holds [`Self::turn`].
+    fn remembered(&self) -> MidiStatus {
+        let input = self.link().chosen.clone();
+        let unsaved = (self.remember)(&self.settings_with(input)).is_err();
+        self.link().unsaved = unsaved;
+        self.status()
+    }
+
+    /// ⛔ **How the keyboard played last time**, read from disk at startup —
+    /// applied, not written back.
+    pub fn restore_playing(&self, playing: MidiPlaying) {
+        self.playing.set(playing);
+    }
+
+    /// ⛔⛔ **THE PAD CONTROLLER, CHANGED** — TASK-380C: the learned map, the
+    /// layout and the fingers. Applied at once and remembered with the port,
+    /// as [`Self::play_as`] is.
+    pub fn set_pads(&self, pads: MidiPads) -> MidiStatus {
+        let _turn = self.turn();
+        self.playing.set_pads(pads);
+        self.remembered()
+    }
+
+    /// ⛔ **The pad controller as it was last time**, read from disk at
+    /// startup — applied, not written back.
+    pub fn restore_pads(&self, pads: MidiPads) {
+        self.playing.set_pads(pads);
+    }
+
+    /// ⛔⛔ **THE PAD CONTROLLER'S SETTINGS, FOR THE STAGE** — TASK-380C: the
+    /// learned map, the layout and the fingers the stage's pads (TASK-376)
+    /// draw and plan by. ⚠ Atomics read: never waits on a port being opened.
+    #[must_use]
+    pub fn pads(&self) -> MidiPads {
+        self.playing.pads()
+    }
+
+    /// ⛔ **Whether the armed track plays a drum machine** ([`plays_pads`]) —
+    /// followed after every rebuild, beside [`aim`].
+    pub fn follow_pads(&self, on: bool) {
+        self.playing.follow_pads(on);
+    }
+
+    /// ⛔ **What a controller last struck** — Learn's counter, TASK-380C.
+    #[must_use]
+    pub fn last_struck(&self) -> MidiStruck {
+        let last = self.hearing.struck.load(Ordering::Relaxed);
+        MidiStruck {
+            count: last >> 8,
+            note: u8::try_from(last & 0xFF).unwrap_or(0),
+        }
+    }
+
+    /// ⛔ **The project's scale, for Chords** — followed after every rebuild,
+    /// beside [`aim`], so a key changed in the project is the key a chord is
+    /// built in on the next strike.
+    pub fn follow_scale(&self, scale: Scale) {
+        self.playing.follow(scale);
+    }
+
+    /// ⛔ **Where the hardware keyboard's wheels are** — for the stage.
+    #[must_use]
+    pub fn wheels(&self) -> MidiWheels {
+        self.hearing.keys.wheels_now()
+    }
+
+    /// ⛔ **What the hardware keyboard holds down on the armed track** — for
+    /// the stage. See [`Keys::held`].
+    #[must_use]
+    pub fn held(&self) -> Vec<u8> {
+        self.hearing.keys.held()
     }
 
     /// ⛔ **One hot-plug pass**: is the chosen port still there, or back?
@@ -772,6 +1892,8 @@ impl MidiIn {
             notes: self.hearing.notes(),
             armed: self.hearing.keys.target.armed().is_some(),
             unsaved: link.unsaved,
+            playing: self.playing.get(),
+            pads: self.playing.pads(),
         }
     }
 
@@ -840,7 +1962,8 @@ impl MidiIn {
                 // ⚠ **Back at a new address** (Linux): the new name is the one
                 // to remember, or the next launch looks for the old one.
                 if port.id != wanted {
-                    let unsaved = (self.remember)(Some(&port.id)).is_err();
+                    let unsaved =
+                        (self.remember)(&self.settings_with(Some(port.id.clone()))).is_err();
                     let mut link = self.link();
                     link.chosen = Some(port.id.clone());
                     link.unsaved = unsaved;
@@ -1058,11 +2181,11 @@ mod tests {
             Box::new(Fake(Arc::clone(&bench))),
             Arc::clone(&live),
             Arc::clone(&target),
-            Box::new(move |input: Option<&str>| {
+            Box::new(move |settings: &MidiSettings| {
                 writes
                     .lock()
                     .unwrap_or_else(PoisonError::into_inner)
-                    .push(input.map(str::to_owned));
+                    .push(settings.input.clone());
                 Ok(())
             }),
         );
@@ -1209,18 +2332,18 @@ mod tests {
         assert_eq!(rig.midi.status().notes, 3);
     }
 
-    /// ⛔ **What the live path cannot carry is dropped, not misread.** Pitch
-    /// bend, the mod wheel, channel pressure, aftertouch, program change and
-    /// clock put nothing in the queue and do not light the dot.
+    /// ⛔ **What the live path cannot carry is dropped, not misread.** Any
+    /// controller but the pedal and the mod wheel, polyphonic aftertouch,
+    /// program change and clock put nothing in the queue and do not light the
+    /// dot. ⚠ The pitch wheel, the mod wheel and channel pressure ARE carried
+    /// now — TASK-381, `the_wheels_reach_the_armed_track_in_order`.
     #[test]
     fn what_the_live_path_cannot_carry_is_dropped_rather_than_misread() {
         let rig = rig();
         rig.bench.plug("Keys");
         rig.midi.select(Some("Keys".to_owned()));
         for message in [
-            &[0xE0_u8, 0x00, 0x60][..],
-            &[0xB0, 1, 127],
-            &[0xD0, 90],
+            &[0xB0_u8, 74, 127][..],
             &[0xA0, 60, 90],
             &[0xC0, 5],
             &[0xF8],
@@ -1231,6 +2354,646 @@ mod tests {
         }
         assert!(drained(&rig.live, 2).is_empty());
         assert_eq!(rig.midi.status().notes, 0);
+    }
+
+    // ── The wheels and the door's settings — TASK-381 ──────────────────────
+
+    const fn bent(semitones: f32, range: u8) -> Message {
+        Message::PitchBend { semitones, range }
+    }
+
+    const fn wheel(value: u8) -> Message {
+        Message::Control {
+            controller: MOD_WHEEL,
+            value,
+        }
+    }
+
+    const fn pressed(value: u8) -> Message {
+        Message::ChannelPressure { value }
+    }
+
+    /// The three wheels at rest, as the door puts a track back.
+    const fn at_rest(range: u8) -> [Message; 3] {
+        [bent(0.0, range), wheel(0), pressed(0)]
+    }
+
+    /// A rig whose keyboard is chosen and plugged in.
+    fn playing() -> Rig {
+        let rig = rig();
+        rig.bench.plug("Keys");
+        rig.midi.select(Some("Keys".to_owned()));
+        rig
+    }
+
+    /// The hardware door set to play as `settings`.
+    fn played_as(rig: &Rig, settings: MidiPlaying) {
+        let status = rig.midi.play_as(settings);
+        assert_eq!(status.playing, settings.sanitised());
+    }
+
+    /// ⛔⛔ **THE PITCH WHEEL, THE MOD WHEEL AND CHANNEL PRESSURE REACH THE
+    /// ARMED TRACK, IN ORDER WITH THE NOTES** — the door's half of TASK-381.
+    /// ⚠ And they do not light the activity dot, which counts notes.
+    #[test]
+    fn the_wheels_reach_the_armed_track_in_order() {
+        let rig = playing();
+        rig.bench.play(&[0xE0, 0x7F, 0x7F]);
+        rig.bench.play(&[0x90, 60, 100]);
+        rig.bench.play(&[0xB0, 1, 127]);
+        rig.bench.play(&[0xD0, 64]);
+        rig.bench.play(&[0xE0, 0x00, 0x40]);
+        let full_up = 8_191.0 / 8_192.0 * 2.0;
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![
+                bent(full_up, 2),
+                on(60, 100),
+                wheel(127),
+                pressed(64),
+                bent(0.0, 2)
+            ],
+            "⛔ the wheels did not reach the armed track as they were played"
+        );
+        assert_eq!(rig.midi.status().notes, 1, "a wheel lit the activity dot");
+        assert_eq!(
+            rig.midi.wheels(),
+            MidiWheels {
+                bend: 0.0,
+                modulation: 1.0,
+                pressure: 64.0 / 127.0,
+            },
+            "the stage would draw the wheels somewhere they are not"
+        );
+    }
+
+    /// ⛔⛔ **THE BEND RANGE IS THE DOOR'S, APPLIED ONCE** — full up at ±12 is
+    /// twelve semitones on the queue, and the range travels with it for a
+    /// plugin.
+    #[test]
+    fn the_bend_range_scales_the_wheel_once_at_the_door() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                bend_range: 12,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0xE0, 0x00, 0x00]);
+        assert_eq!(drained(&rig.live, 2), vec![bent(-12.0, 12)]);
+    }
+
+    /// ⛔⛔ **A TRACK ARMED WITH THE WHEEL HELD IS BROUGHT TO IT, AND THE ONE
+    /// LEFT BEHIND IS PUT BACK AT REST.** ▶ Otherwise the first track stays
+    /// bent for ever — its instrument holds the wheel per track — and a note
+    /// struck on the new one starts in tune under a held wheel.
+    #[test]
+    fn rearming_with_the_wheel_held_moves_the_wheels_and_rests_the_old_track() {
+        let rig = playing();
+        rig.bench.play(&[0xE0, 0x00, 0x00]);
+        rig.bench.play(&[0xB0, 1, 90]);
+        drained(&rig.live, 2);
+        rig.target.arm(Some(rig.at(3)));
+        rig.bench.play(&[0x90, 62, 100]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            at_rest(2).to_vec(),
+            "⛔ the track left behind was left bent"
+        );
+        assert_eq!(
+            drained(&rig.live, 3),
+            vec![bent(-2.0, 2), wheel(90), on(62, 100)],
+            "⛔ a note struck on the newly armed track did not start where the wheel is"
+        );
+    }
+
+    /// The notes put on `channel`'s queue as note-ons, sorted — what it sounds.
+    fn struck(live: &LiveNotes, channel: usize) -> Vec<u8> {
+        let mut notes: Vec<u8> = drained(live, channel)
+            .into_iter()
+            .filter_map(|message| match message {
+                Message::NoteOn { note, .. } => Some(note),
+                _ => None,
+            })
+            .collect();
+        notes.sort_unstable();
+        notes
+    }
+
+    /// ⛔⛔ **THE STAGE IS TOLD WHAT THE KEYS HOLD DOWN ON THE ARMED TRACK** —
+    /// TASK-381's stage half (TASK-373). ⚠ The notes as they SOUND — moved by
+    /// the transpose — for the instrument on stage is playing those; a key is
+    /// up when it is let go, whatever the pedal holds of its sound (a piano's
+    /// key rises under the pedal too); and a key held from before a re-arm
+    /// sounds on the track it struck, which is not the armed one.
+    #[test]
+    fn the_stage_is_told_the_notes_the_keys_hold_on_the_armed_track() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                transpose: 12,
+                ..MidiPlaying::default()
+            },
+        );
+        assert_eq!(rig.midi.held(), Vec::<u8>::new(), "nothing is down");
+        rig.bench.play(&[0x90, 60, 100]);
+        rig.bench.play(&[0x90, 64, 100]);
+        assert_eq!(rig.midi.held(), vec![72, 76], "⛔ not the notes it sounds");
+        rig.bench.play(&[0xB0, 64, 127]);
+        rig.bench.play(&[0x80, 60, 0]);
+        assert_eq!(rig.midi.held(), vec![76], "⛔ a key let go under the pedal");
+        rig.target.arm(Some(rig.at(3)));
+        assert_eq!(
+            rig.midi.held(),
+            Vec::<u8>::new(),
+            "⛔ a key held from before the re-arm sounds on another track"
+        );
+        rig.bench.play(&[0x90, 67, 100]);
+        assert_eq!(rig.midi.held(), vec![79]);
+        rig.target.arm(None);
+        assert_eq!(rig.midi.held(), Vec::<u8>::new(), "nothing is armed");
+    }
+
+    /// ⛔ **A Chords key holds its whole chord, and each door its own keys** —
+    /// the screen's door (the mouse on the stage's keys, the roll's board and
+    /// its typing bed) is asked as the port's is.
+    #[test]
+    fn a_chords_key_holds_its_whole_chord_and_each_door_its_own_keys() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                chords: true,
+                chord_size: 4,
+                ..MidiPlaying::default()
+            },
+        );
+        let screen = rig.midi.screen();
+        assert!(screen.press(60, 100));
+        let chord = struck(&rig.live, 2);
+        assert_eq!(chord.len(), 4, "a seventh: {chord:?}");
+        assert_eq!(screen.held(), chord, "⛔ not the chord the key plays");
+        assert_eq!(
+            rig.midi.held(),
+            Vec::<u8>::new(),
+            "the port's door holds nothing"
+        );
+        assert!(screen.release(60));
+        assert_eq!(screen.held(), Vec::<u8>::new());
+    }
+
+    /// ⛔⛔ **UNPLUGGED WITH THE WHEEL HELD: THE TRACK IS PUT BACK AT REST.** A
+    /// keyboard that is gone sends no centred wheel.
+    #[test]
+    fn a_keyboard_unplugged_with_its_wheel_held_does_not_leave_the_track_bent() {
+        let rig = playing();
+        rig.bench.play(&[0xE0, 0x7F, 0x7F]);
+        rig.bench.play(&[0xD0, 100]);
+        drained(&rig.live, 2);
+        rig.bench.unplug("Keys");
+        rig.midi.tick();
+        assert_eq!(drained(&rig.live, 2), at_rest(2).to_vec());
+        assert_eq!(rig.midi.wheels(), MidiWheels::default());
+    }
+
+    /// ⛔⛔ **R3-3 — A WHEEL RETURNED WITH NOTHING ARMED STILL RESTS THE TRACK
+    /// THAT HEARD IT.** ▶ `express` kept the rest and told nobody, so every
+    /// later panic, unplug and all-off found the wheels "at rest" and sent
+    /// nothing: the instrument kept the modulation for ever.
+    #[test]
+    fn a_wheel_returned_with_nothing_armed_still_rests_the_track_that_heard_it() {
+        let rig = playing();
+        rig.bench.play(&[0xB0, 1, 90]);
+        assert_eq!(drained(&rig.live, 2), vec![wheel(90)]);
+        rig.target.arm(None);
+        rig.bench.play(&[0xB0, 1, 0]);
+        rig.midi.hearing.silence();
+        assert_eq!(
+            drained(&rig.live, 2),
+            at_rest(2).to_vec(),
+            "⛔ the track that heard the wheel was left modulated"
+        );
+    }
+
+    /// ⛔ **R3-3 — RE-ARMED AFTER THE WHEEL MOVED, A TRACK STARTS WHERE THE
+    /// WHEEL IS NOW**, not where it was when the track was disarmed.
+    #[test]
+    fn a_track_rearmed_after_the_wheel_moved_starts_where_it_is_now() {
+        let rig = playing();
+        rig.bench.play(&[0xB0, 1, 90]);
+        drained(&rig.live, 2);
+        let armed = rig.at(2);
+        rig.target.arm(None);
+        rig.bench.play(&[0xB0, 1, 40]);
+        drained(&rig.live, 2);
+        rig.target.arm(Some(armed));
+        rig.bench.play(&[0x90, 60, 100]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![wheel(40), on(60, 100)],
+            "⛔ a note on the re-armed track did not start where the wheel is"
+        );
+    }
+
+    /// ⛔ **R3-3 — A REST LOST TO A FULL QUEUE IS SENT AGAIN BY THE NEXT
+    /// ALL-OFF.** ▶ The stored wheels read "at rest", so the all-off trusted
+    /// them and the instrument kept the wheel the queue had no room to undo.
+    #[test]
+    fn a_rest_lost_to_a_full_queue_is_sent_again_by_the_next_all_off() {
+        let rig = playing();
+        rig.bench.play(&[0xB0, 1, 90]);
+        drained(&rig.live, 2);
+        while rig.live.push_from(Door::Port, 2, on(60, 100)) {}
+        rig.bench.play(&[0xB0, 1, 0]);
+        // ⚠ The audio thread catches up, as it does every block: the rest the
+        // full queue refused is not in what it drains.
+        while !drained(&rig.live, 2).is_empty() {}
+        rig.midi.hearing.silence();
+        assert_eq!(
+            drained(&rig.live, 2),
+            at_rest(2).to_vec(),
+            "⛔ the rest the full queue dropped was never sent again"
+        );
+    }
+
+    /// ⛔⛔ **R4-8 — CHORDS DOES NOT APPLY WHILE THE PADS DO** (decided
+    /// 2026-10-31). ▶ With a drum machine armed, one pad hit stacked thirds in
+    /// the scale — three to five kit pieces for one pad; a chord of kit pieces
+    /// is never what a pad means. ⚠ Either door: the screen's keys on a drum
+    /// machine are kit pieces too.
+    #[test]
+    fn chords_do_not_stack_on_a_drum_machines_pads() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                chords: true,
+                chord_size: 4,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x90, 60, 100]);
+        assert_eq!(
+            struck(&rig.live, 2).len(),
+            4,
+            "Chords plays a chord on a keyboard"
+        );
+        rig.bench.play(&[0x80, 60, 0]);
+        drained(&rig.live, 2);
+        rig.midi.follow_pads(true);
+        rig.bench.play(&[0x90, 36, 100]);
+        assert_eq!(
+            struck(&rig.live, 2),
+            vec![36],
+            "⛔ one pad hit played a chord of kit pieces"
+        );
+        assert!(rig.midi.screen().press(38, 100));
+        assert_eq!(
+            struck(&rig.live, 2),
+            vec![38],
+            "⛔ a key on screen played a chord of kit pieces"
+        );
+    }
+
+    /// ⛔⛔ **R4-7 — ONE BAD FIELD IN `midi.json` COSTS THAT FIELD, NOT THE
+    /// DOCUMENT.** ▶ A velocity curve this build does not know threw the whole
+    /// document away, the chosen keyboard with it.
+    #[test]
+    fn one_bad_field_in_midi_json_keeps_the_rest() {
+        let read = parse(
+            r#"{
+                "input": "Keys",
+                "playing": { "transpose": 5, "velocityCurve": "Featherlight", "chords": true },
+                "pads": { "layout": "performance", "fingers": "a dozen" }
+            }"#,
+        );
+        assert_eq!(
+            read.input.as_deref(),
+            Some("Keys"),
+            "⛔ one bad field lost the chosen keyboard"
+        );
+        assert_eq!(
+            read.playing.transpose, 5,
+            "⛔ a good field beside a bad one"
+        );
+        assert!(read.playing.chords);
+        assert_eq!(read.playing.velocity_curve, VelocityCurve::Linear);
+        assert_eq!(read.pads.layout, Layout::Performance);
+        assert_eq!(read.pads.fingers, PadFingers::default());
+        assert_eq!(parse("{ not json"), MidiSettings::default());
+        assert_eq!(
+            parse(r#"{ "playing": { "transpose": 120 } }"#)
+                .playing
+                .transpose,
+            MAX_TRANSPOSE,
+            "a number past its range is clamped, as before"
+        );
+    }
+
+    /// ⛔⛔ **TRANSPOSE AND THE VELOCITY CURVE SHAPE THE HARDWARE KEYBOARD,
+    /// AND NOT THE ONE ON SCREEN** — which draws the notes it plays.
+    #[test]
+    fn transpose_and_the_velocity_curve_shape_the_hardware_door_only() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                transpose: -12,
+                velocity_curve: VelocityCurve::Hard,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x90, 60, 64]);
+        rig.bench.play(&[0x80, 60, 0]);
+        let hard = VelocityCurve::Hard.shape(64);
+        assert!(
+            hard < 64,
+            "a hard curve played a middling key louder: {hard}"
+        );
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![on(48, hard), off(48)],
+            "⛔ the keyboard was not transposed, or not curved, or its release went \
+             to the note it would make now"
+        );
+        let screen = rig.midi.screen();
+        assert!(screen.press(60, 64));
+        assert!(screen.release(60));
+        assert_eq!(drained(&rig.live, 2), vec![on(60, 64), off(60)]);
+    }
+
+    /// ⛔ **A key transposed off the keyboard is dropped, not clamped** —
+    /// `Filter::notes_for`'s rule — and its release lets nothing up.
+    #[test]
+    fn a_key_transposed_off_the_keyboard_is_dropped() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                transpose: 48,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x90, 100, 100]);
+        rig.bench.play(&[0x80, 100, 0]);
+        assert!(drained(&rig.live, 2).is_empty());
+    }
+
+    /// ⛔ **A transpose moved while a key is down: its release lets go the
+    /// note it STRUCK**, never the one the setting makes now (CRD4).
+    #[test]
+    fn a_transpose_moved_while_a_key_is_down_releases_what_it_struck() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                transpose: 2,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x90, 60, 100]);
+        played_as(
+            &rig,
+            MidiPlaying {
+                transpose: 5,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x80, 60, 0]);
+        assert_eq!(drained(&rig.live, 2), vec![on(62, 100), off(62)]);
+    }
+
+    /// ⛔ **The curves**: linear is as played, soft lifts a soft key, hard
+    /// lowers it, every curve keeps 127 and never reaches zero.
+    #[test]
+    fn the_velocity_curves_keep_their_ends_and_bend_the_middle() {
+        assert_eq!(VelocityCurve::Linear.shape(64), 64);
+        assert!(VelocityCurve::Soft.shape(64) > 64);
+        assert!(VelocityCurve::Hard.shape(64) < 64);
+        for curve in [
+            VelocityCurve::Linear,
+            VelocityCurve::Soft,
+            VelocityCurve::Hard,
+        ] {
+            assert_eq!(curve.shape(127), 127, "{curve:?} lost the top");
+            assert!(curve.shape(1) >= 1, "{curve:?} made a note-off");
+            assert!(curve.shape(0) >= 1, "{curve:?} made a note-off");
+        }
+    }
+
+    /// ⛔⛔ **CHORDS: EACH KEY A CHORD IN THE PROJECT'S SCALE, AND ITS RELEASE
+    /// LETS GO EXACTLY WHAT IT STRUCK** — on both doors.
+    #[test]
+    fn with_chords_on_each_key_plays_its_chord_and_lets_it_go() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                chords: true,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x90, 60, 100]);
+        rig.bench.play(&[0x80, 60, 0]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![
+                on(60, 100),
+                on(64, 100),
+                on(67, 100),
+                off(60),
+                off(64),
+                off(67)
+            ],
+            "⛔ C in C major is not C–E–G"
+        );
+        let screen = rig.midi.screen();
+        assert!(screen.press(62, 90));
+        assert!(screen.release(62));
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![
+                on(62, 90),
+                on(65, 90),
+                on(69, 90),
+                off(62),
+                off(65),
+                off(69)
+            ],
+            "⛔ the on-screen keyboard's D is not D–F–A"
+        );
+    }
+
+    /// ⛔⛔ **TWO CHORDS THAT SHARE A TONE LET IT GO WITH THE LAST.** C–E–G and
+    /// E–G–B share E and G: letting C up must leave them sounding for the E.
+    #[test]
+    fn two_chords_sharing_a_tone_let_it_go_only_with_the_last() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                chords: true,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x90, 60, 100]);
+        rig.bench.play(&[0x90, 64, 100]);
+        drained(&rig.live, 2);
+        rig.bench.play(&[0x80, 60, 0]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![off(60)],
+            "⛔ letting C up cut the E chord's own tones"
+        );
+        rig.bench.play(&[0x80, 64, 0]);
+        let mut rest = drained(&rig.live, 2);
+        rest.sort_by_key(|message| match message {
+            Message::NoteOff { note, .. } => *note,
+            _ => 0,
+        });
+        assert_eq!(rest, vec![off(64), off(67), off(71)]);
+    }
+
+    /// ⛔ **The chord follows the project's scale**, followed after a rebuild
+    /// — D minor's second degree is E–G–B♭ (diminished), and the size is a
+    /// seventh when asked.
+    #[test]
+    fn a_chord_is_built_in_the_project_scale_at_its_size() {
+        let rig = playing();
+        rig.midi.follow_scale(Scale {
+            root: 2,
+            kind: ScaleKind::Minor,
+        });
+        played_as(
+            &rig,
+            MidiPlaying {
+                chords: true,
+                chord_size: 4,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.bench.play(&[0x90, 64, 100]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![on(64, 100), on(67, 100), on(70, 100), on(74, 100)],
+            "⛔ E in D minor is not E–G–B♭–D"
+        );
+    }
+
+    /// ⛔⛔ **MIDI MASTER'S ANSWERS** — `chord_of` is a port of its
+    /// `chord_from_key_into`, so it is held to what that function gives (its
+    /// own documented cases, and Handscore's golden chords).
+    #[test]
+    fn the_chords_are_midi_masters() {
+        let chord = |note, root, kind, size| {
+            let mut out = [0_u8; CHORD];
+            let count = chord_of(note, root, kind, size, &mut out);
+            out[..count].to_vec()
+        };
+        // D minor, the second degree: E G B♭ — ii°, never E G♯ B.
+        assert_eq!(chord(64, 2, ScaleKind::Minor, 3), vec![64, 67, 70]);
+        // D major, the second degree: Em — E G B.
+        assert_eq!(chord(64, 2, ScaleKind::Major, 3), vec![64, 67, 71]);
+        // C major, a ninth on C.
+        assert_eq!(chord(60, 0, ScaleKind::Major, 5), vec![60, 64, 67, 71, 74]);
+        // ⚠ A black key takes the degree below it, built on the key itself:
+        // C♯ in C major is a C-shaped chord a semitone up.
+        assert_eq!(chord(61, 0, ScaleKind::Major, 3), vec![61, 65, 68]);
+        // A pentatonic scale stacks its own "thirds": C, E, A in C major
+        // pentatonic.
+        assert_eq!(
+            chord(60, 0, ScaleKind::PentatonicMajor, 3),
+            vec![60, 64, 69]
+        );
+        // ⛔ Off the top is dropped, never folded under the third.
+        assert_eq!(chord(124, 0, ScaleKind::Major, 5), vec![124, 127]);
+        // ⚠ A chromatic project plays the note alone.
+        assert_eq!(chord(60, 0, ScaleKind::Chromatic, 5), vec![60]);
+    }
+
+    /// ⛔⛔ **THE DOOR'S SETTINGS ARE REMEMBERED WITH THE PORT, WHOLE** — a
+    /// choice of port must never write them back to the defaults, and a
+    /// setting out of range is brought inside it.
+    #[test]
+    fn the_doors_settings_are_remembered_with_the_port_and_kept_in_range() {
+        let bench = Arc::new(Bench::default());
+        bench.plug("Keys");
+        let live = Arc::new(LiveNotes::new(4));
+        let target = Arc::new(Target::for_notes(&live));
+        let written: Arc<Mutex<Vec<MidiSettings>>> = Arc::default();
+        let writes = Arc::clone(&written);
+        let midi = MidiIn::new(
+            Box::new(Fake(Arc::clone(&bench))),
+            live,
+            target,
+            Box::new(move |settings: &MidiSettings| {
+                writes
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(settings.clone());
+                Ok(())
+            }),
+        );
+        let wild = MidiPlaying {
+            transpose: 100,
+            bend_range: 200,
+            velocity_curve: VelocityCurve::Soft,
+            chords: true,
+            chord_size: 9,
+        };
+        let status = midi.play_as(wild);
+        let kept = MidiPlaying {
+            transpose: MAX_TRANSPOSE,
+            bend_range: MAX_BEND_RANGE,
+            velocity_curve: VelocityCurve::Soft,
+            chords: true,
+            chord_size: 5,
+        };
+        assert_eq!(status.playing, kept);
+        midi.select(Some("Keys".to_owned()));
+        let last = written
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .last()
+            .cloned();
+        assert_eq!(
+            last,
+            Some(MidiSettings {
+                input: Some("Keys".to_owned()),
+                playing: kept,
+                pads: MidiPads::default(),
+            }),
+            "⛔ choosing a port wrote the keyboard's settings back to the defaults"
+        );
+        let old: MidiSettings = serde_json::from_str(r#"{"input":"Keys"}"#).unwrap_or_default();
+        assert_eq!(
+            old.playing,
+            MidiPlaying::default(),
+            "a midi.json from before TASK-381 did not read as the defaults"
+        );
+    }
+
+    /// ⛔ **The door's settings, restored at startup, play without being
+    /// written back.**
+    #[test]
+    fn restored_settings_play_and_are_not_written_back() {
+        let rig = rig();
+        rig.midi.restore_playing(MidiPlaying {
+            transpose: 7,
+            ..MidiPlaying::default()
+        });
+        rig.bench.plug("Keys");
+        rig.midi.restore(Some("Keys".to_owned()));
+        rig.midi.tick();
+        rig.bench.play(&[0x90, 60, 100]);
+        assert_eq!(drained(&rig.live, 2), vec![on(67, 100)]);
+        assert!(rig
+            .remembered
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_empty());
     }
 
     // ── The pedal ───────────────────────────────────────────────────────────
@@ -1476,7 +3239,7 @@ mod tests {
             Box::new(Fake(Arc::clone(&bench))),
             live,
             target,
-            Box::new(|_: Option<&str>| Ok(())),
+            Box::new(|_: &MidiSettings| Ok(())),
         ));
         midi.restore(Some("Keys".to_owned()));
         assert!(MidiIn::watch(&midi).is_ok(), "the watcher did not start");
@@ -1598,7 +3361,7 @@ mod tests {
             }),
             live,
             target,
-            Box::new(|_: Option<&str>| Ok(())),
+            Box::new(|_: &MidiSettings| Ok(())),
         ));
         midi.restore(Some("Keys".to_owned()));
         let ticking = std::thread::spawn({
@@ -1650,7 +3413,7 @@ mod tests {
             Box::new(Fake(Arc::clone(&bench))),
             Arc::clone(&live),
             target,
-            Box::new(|_: Option<&str>| Err(io::Error::other("read-only"))),
+            Box::new(|_: &MidiSettings| Err(io::Error::other("read-only"))),
         );
         let status = midi.select(Some("Keys".to_owned()));
         assert!(status.unsaved);
@@ -1663,6 +3426,7 @@ mod tests {
     fn a_blank_or_corrupt_choice_on_disk_is_no_choice() {
         let blank = MidiSettings {
             input: Some("  ".to_owned()),
+            ..MidiSettings::default()
         };
         assert_eq!(blank.sanitised().input, None);
         let kept: MidiSettings =
@@ -1704,6 +3468,8 @@ mod tests {
                     StockSlot {
                         type_id: "skin".to_owned(),
                         params: Vec::new(),
+                        state: Vec::new(),
+                        samples: Vec::new(),
                         key: None,
                     }
                     .into(),
@@ -1770,7 +3536,7 @@ mod tests {
             Box::new(Fake(Arc::clone(&bench))),
             Arc::clone(&port_live),
             Arc::clone(&port_target),
-            Box::new(|_: Option<&str>| Ok(())),
+            Box::new(|_: &MidiSettings| Ok(())),
         );
         midi.select(Some("Keys".to_owned()));
         let from_port = record(&port_live, &port_target, |block| match block {
@@ -1785,7 +3551,7 @@ mod tests {
             Box::new(Fake(Arc::new(Bench::default()))),
             Arc::clone(&screen_live),
             Arc::clone(&screen_target),
-            Box::new(|_: Option<&str>| Ok(())),
+            Box::new(|_: &MidiSettings| Ok(())),
         );
         let screen = screen_midi.screen();
         let from_screen = record(&screen_live, &screen_target, |block| match block {
@@ -2045,7 +3811,7 @@ mod tests {
             Box::new(Fake(Arc::clone(&bench))),
             Arc::clone(&studio.live),
             Arc::clone(&studio.target),
-            Box::new(|_: Option<&str>| Ok(())),
+            Box::new(|_: &MidiSettings| Ok(())),
         );
         assert_eq!(
             midi.select(Some("Keys".to_owned())).link,
@@ -2267,6 +4033,353 @@ mod tests {
             peak(&heard) < 1e-6,
             "⛔ notes refused for a group played later: {}",
             peak(&heard)
+        );
+    }
+
+    // ── The track's wheels — TASK-381 ───────────────────────────────────────
+    //
+    // ⛔⛔ Rendered through the application's own wiring (`Studio`), on a stock
+    // `Crucible`, from the bytes a keyboard sends: the pitch wheel, the mod
+    // wheel and channel pressure were dropped at this door until TASK-381, and
+    // every one of these was red against that.
+
+    /// ⛔ **The period of `signal`, in frames**, by autocorrelation over lags
+    /// `shortest ..= longest`, refined between frames by a parabola. ⚠ The
+    /// range is kept inside one octave of the note so a harmonic or a
+    /// sub-harmonic can never win.
+    fn period(signal: &[f32], shortest: usize, longest: usize) -> f64 {
+        let span = signal.len() - longest;
+        let score = |lag: usize| -> f64 {
+            signal[..span]
+                .iter()
+                .zip(&signal[lag..lag + span])
+                .map(|(a, b)| f64::from(*a) * f64::from(*b))
+                .sum()
+        };
+        let mut best = shortest;
+        let mut most = f64::MIN;
+        for lag in shortest..=longest {
+            let at = score(lag);
+            if at > most {
+                most = at;
+                best = lag;
+            }
+        }
+        if best == shortest || best == longest {
+            #[allow(clippy::cast_precision_loss)]
+            return best as f64;
+        }
+        let (before, after) = (score(best - 1), score(best + 1));
+        let bend = before - 2.0 * most + after;
+        let shift = if bend.abs() < f64::EPSILON {
+            0.0
+        } else {
+            0.5 * (before - after) / bend
+        };
+        #[allow(clippy::cast_precision_loss)]
+        let lag = best as f64;
+        lag + shift
+    }
+
+    /// ⛔ **The pitch of A4's neighbourhood**, in Hz — a period between 70 and
+    /// 140 frames at 48 kHz, which is E4 to D5.
+    fn pitch_of(signal: &[f32]) -> f64 {
+        48_000.0 / period(signal, 70, 140)
+    }
+
+    /// One `Crucible` track, armed, and a keyboard plugged into it.
+    fn crucible_studio() -> (Studio, Arc<Bench>, MidiIn) {
+        let (project, ids) = project_of(vec![midi_track("Lead", true)]);
+        let mut studio = Studio::new(project);
+        studio.arm(ids[0]);
+        let (bench, midi) = hardware(&studio);
+        (studio, bench, midi)
+    }
+
+    /// The span of `heard` from block `from` to block `to`.
+    fn blocks(heard: &[f32], from: usize, to: usize) -> &[f32] {
+        &heard[from * BLOCK..to * BLOCK]
+    }
+
+    /// How far apart two pitches are, in semitones.
+    fn semitones(from: f64, to: f64) -> f64 {
+        12.0 * (to / from).log2()
+    }
+
+    /// ⛔⛔ **THE PITCH WHEEL BENDS A HELD NOTE ON A STOCK INSTRUMENT** — from
+    /// the bytes a keyboard sends, at the door's default range of ±2.
+    #[test]
+    fn the_pitch_wheel_from_a_keyboard_bends_a_held_note() {
+        let (mut studio, bench, _midi) = crucible_studio();
+        let heard = studio.render(44, false, |block| match block {
+            0 => bench.play(&[0x90, 69, 100]),
+            // ⚠ Full up: +2 semitones, less one step of the wheel.
+            22 => bench.play(&[0xE0, 0x7F, 0x7F]),
+            _ => {}
+        });
+        let straight = pitch_of(blocks(&heard, 10, 20));
+        let bent = pitch_of(blocks(&heard, 32, 42));
+        let moved = semitones(straight, bent);
+        assert!(
+            (moved - 2.0).abs() < 0.1,
+            "⛔ the wheel moved the held note {moved:.3} semitones, not 2 \
+             ({straight:.1} Hz → {bent:.1} Hz)"
+        );
+    }
+
+    /// ⛔⛔ **A NOTE STRUCK WHILE THE WHEEL IS HELD STARTS BENT.**
+    #[test]
+    fn a_note_struck_while_the_wheel_is_held_starts_bent() {
+        let (mut reference, bench, _midi) = crucible_studio();
+        let straight = reference.render(22, false, |block| {
+            if block == 0 {
+                bench.play(&[0x90, 69, 100]);
+            }
+        });
+        let (mut studio, bench, _midi) = crucible_studio();
+        let heard = studio.render(22, false, |block| match block {
+            // ⚠ Full down — −2 — BEFORE the key.
+            0 => bench.play(&[0xE0, 0x00, 0x00]),
+            1 => bench.play(&[0x90, 69, 100]),
+            _ => {}
+        });
+        let moved = semitones(
+            pitch_of(blocks(&straight, 10, 20)),
+            pitch_of(blocks(&heard, 11, 21)),
+        );
+        assert!(
+            (moved + 2.0).abs() < 0.1,
+            "⛔ a note struck under a held wheel sounded {moved:.3} semitones from \
+             unbent, not −2"
+        );
+    }
+
+    /// How far a held note's pitch wanders across `heard`'s eight windows, in
+    /// semitones, high to low.
+    fn wander(heard: &[f32]) -> f64 {
+        let pitches: Vec<f64> = heard.chunks_exact(1_024).take(8).map(pitch_of).collect();
+        let high = pitches.iter().copied().fold(f64::MIN, f64::max);
+        let low = pitches.iter().copied().fold(f64::MAX, f64::min);
+        semitones(low, high)
+    }
+
+    /// Renders A4 held on `Crucible`, after `before` is sent, and answers the
+    /// stretch where it has settled.
+    fn held_after(before: &[u8]) -> Vec<f32> {
+        let (mut studio, bench, _midi) = crucible_studio();
+        let heard = studio.render(48, false, |block| match block {
+            0 => bench.play(before),
+            1 => bench.play(&[0x90, 69, 100]),
+            _ => {}
+        });
+        blocks(&heard, 12, 44).to_vec()
+    }
+
+    /// ⛔⛔ **THE MOD WHEEL REACHES A STOCK INSTRUMENT** — as `Crucible`'s
+    /// vibrato (its Pitch macro's meaning), so a held note's pitch moves.
+    #[test]
+    fn the_mod_wheel_from_a_keyboard_reaches_a_stock_instrument() {
+        let still = wander(&held_after(&[0xB0, 1, 0]));
+        let swung = wander(&held_after(&[0xB0, 1, 127]));
+        // ⚠ The estimator's own noise on a held note is under a tenth of a
+        // semitone; the vibrato at full is several.
+        assert!(
+            still < 0.15,
+            "the note wandered {still:.3} with the wheel down"
+        );
+        assert!(
+            swung > 0.5,
+            "⛔ the mod wheel at full moved nothing: the note wandered {swung:.3} \
+             semitones"
+        );
+    }
+
+    /// ⛔⛔ **CHANNEL PRESSURE REACHES A STOCK INSTRUMENT** — the same vibrato,
+    /// the deeper of the two.
+    #[test]
+    fn channel_pressure_from_a_keyboard_reaches_a_stock_instrument() {
+        let swung = wander(&held_after(&[0xD0, 127]));
+        assert!(
+            swung > 0.5,
+            "⛔ full channel pressure moved nothing: the note wandered {swung:.3} \
+             semitones"
+        );
+    }
+
+    // ── The pad controller — TASK-380C ──────────────────────────────────────
+
+    /// The common default's sixteen notes moved up to 60–75, as a learned map.
+    fn learned_from(first: u8) -> [u8; PADS] {
+        std::array::from_fn(|pad| first + u8::try_from(pad).unwrap_or(0))
+    }
+
+    /// ⛔⛔ **A CONTROLLER'S PAD PLAYS ITS PAD — WHILE, AND ONLY WHILE, THE
+    /// ARMED TRACK PLAYS A DRUM MACHINE.** By the common default (37 is the
+    /// bottom row's second pad, the performance layout's kick), then by the
+    /// learned map; a pad is a place, so the transpose does not move it.
+    #[test]
+    fn a_controllers_pad_plays_its_pad_while_the_armed_track_plays_a_drum_machine() {
+        let rig = playing();
+        played_as(
+            &rig,
+            MidiPlaying {
+                transpose: 12,
+                ..MidiPlaying::default()
+            },
+        );
+        rig.midi.set_pads(MidiPads {
+            layout: Layout::Performance,
+            ..MidiPads::default()
+        });
+        rig.bench.play(&[0x90, 37, 100]);
+        rig.bench.play(&[0x80, 37, 0]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![on(49, 100), off(49)],
+            "with no drum machine armed a pad is a key, transposed"
+        );
+
+        rig.midi.follow_pads(true);
+        rig.bench.play(&[0x90, 37, 100]);
+        rig.bench.play(&[0x80, 37, 0]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![on(36, 100), off(36)],
+            "⛔ the controller's second pad did not play the performance layout's kick"
+        );
+
+        rig.midi.set_pads(MidiPads {
+            learned: Some(learned_from(60)),
+            layout: Layout::Default,
+            ..MidiPads::default()
+        });
+        rig.bench.play(&[0x90, 61, 90]);
+        rig.bench.play(&[0x80, 61, 0]);
+        assert_eq!(
+            drained(&rig.live, 2),
+            vec![on(37, 90), off(37)],
+            "⛔ the learned map was not read"
+        );
+        // ⚠ A note no learned pad sends plays as a key does.
+        rig.bench.play(&[0x90, 37, 90]);
+        assert_eq!(drained(&rig.live, 2), vec![on(49, 90)]);
+    }
+
+    /// ⛔⛔ **LEARN'S COUNTER: EVERY STRIKE ONCE, AND THE LAST NOTE** — however
+    /// short, and a release is not a strike.
+    #[test]
+    fn the_last_struck_counter_counts_every_strike_once() {
+        let rig = playing();
+        assert_eq!(rig.midi.last_struck(), MidiStruck::default());
+        for note in [40_u8, 41, 40] {
+            rig.bench.play(&[0x90, note, 100]);
+            rig.bench.play(&[0x80, note, 0]);
+        }
+        assert_eq!(
+            rig.midi.last_struck(),
+            MidiStruck { count: 3, note: 40 },
+            "⛔ the counter missed a strike, or counted a release"
+        );
+    }
+
+    /// ⛔⛔ **THE MAP, THE LAYOUT AND THE FINGERS LIVE IN `midi.json`** — kept
+    /// with the port, an old file read as the defaults, and a map that is not
+    /// sixteen distinct notes dropped without losing the port.
+    #[test]
+    fn the_pads_are_kept_in_midi_json_and_an_old_one_reads_as_the_defaults() {
+        let rig = playing();
+        let pads = MidiPads {
+            learned: Some(learned_from(60)),
+            layout: Layout::Performance,
+            fingers: PadFingers::Thumbs,
+        };
+        assert_eq!(rig.midi.set_pads(pads).pads, pads);
+        assert_eq!(
+            rig.midi.pads(),
+            pads,
+            "the stage's seam read something else"
+        );
+        assert_eq!(
+            rig.midi.settings_with(None).pads,
+            pads,
+            "not written with the port"
+        );
+
+        let old: MidiSettings =
+            serde_json::from_str(r#"{"input":"Keys","playing":{"transpose":2}}"#)
+                .unwrap_or_default();
+        assert_eq!(
+            old.pads,
+            MidiPads::default(),
+            "a midi.json from before did not read"
+        );
+        let short: MidiSettings = serde_json::from_str(
+            r#"{"input":"Keys","pads":{"learned":[36,37],"fingers":"thumbs"}}"#,
+        )
+        .unwrap_or_default();
+        assert_eq!(
+            short.input.as_deref(),
+            Some("Keys"),
+            "a short map lost the port"
+        );
+        assert_eq!(short.pads.learned, None);
+        assert_eq!(short.pads.fingers, PadFingers::Thumbs);
+        let mut twice = learned_from(60);
+        twice[5] = 60;
+        let doubled = MidiPads {
+            learned: Some(twice),
+            ..MidiPads::default()
+        };
+        assert_eq!(
+            doubled.sanitised().learned,
+            None,
+            "two pads on one note were kept"
+        );
+    }
+
+    /// ⛔ **The pads apply when the ARMED track's instrument is a drum
+    /// machine** — and not for another instrument, or nothing armed.
+    #[test]
+    fn the_pads_apply_only_to_an_armed_drum_machine() {
+        use wavelyne_project::track::{DeviceChain, Track, TrackKind};
+        let mut project = Project::new(wavelyne_project::AuthorId::nil(), "Pads", 0);
+        let mut track = Track::new(TrackKind::Midi, "Drums");
+        track.chain = DeviceChain {
+            devices: vec![crate::plugins::device_from(
+                crate::plugins::stock_descriptor(crate::drumpads::TYPE_ID)
+                    .unwrap_or_else(|| panic!("the drum machine")),
+            )],
+        };
+        let id = track.id;
+        assert!(project
+            .commit(wavelyne_project::ops::add_track(track), 1)
+            .is_ok());
+        assert!(!plays_pads(&project), "nothing is armed");
+        let arm = wavelyne_project::ops::set_track_flag(
+            id,
+            wavelyne_project::op::TrackField::Armed,
+            true,
+        );
+        assert!(project.commit(arm, 2).is_ok());
+        assert!(
+            plays_pads(&project),
+            "⛔ an armed drum machine did not take the pads"
+        );
+        let keys = Track::new(TrackKind::Midi, "Keys");
+        let mut other = Project::new(wavelyne_project::AuthorId::nil(), "Keys", 0);
+        let keys_id = keys.id;
+        assert!(other
+            .commit(wavelyne_project::ops::add_track(keys), 1)
+            .is_ok());
+        let arm = wavelyne_project::ops::set_track_flag(
+            keys_id,
+            wavelyne_project::op::TrackField::Armed,
+            true,
+        );
+        assert!(other.commit(arm, 2).is_ok());
+        assert!(
+            !plays_pads(&other),
+            "a track with no drum machine took the pads"
         );
     }
 }

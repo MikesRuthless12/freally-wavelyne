@@ -29,6 +29,8 @@
 // ⚠ The workspace denies `unused_crate_dependencies` and a test binary links
 // every dev-dependency. Same stanza as `the_gate_suite.rs`.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;

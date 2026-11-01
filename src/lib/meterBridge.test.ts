@@ -31,7 +31,7 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x09,
+  0x0a,
   0x00,
   0x00,
   0x00, // version
@@ -131,6 +131,10 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x00, // export state — starting plugins, layout 9 (TASK-368B)
+  0x0d,
+  0x00,
+  0x00,
+  0x00, // Pattern / Song serial — 13, layout 10 (R5C-2)
   0x00,
   0x00,
   0x00,
@@ -198,6 +202,9 @@ describe('the meter snapshot layout', () => {
       // its first file. ⚠ Not the off state, so a reader that dropped it is
       // caught rather than decoding a plausible zero.
       exportState: 1,
+      // ⛔ **Layout 10, R5C-2.** The Pattern / Song switch, thrown in any
+      // window: every other reads it again. ⚠ Not a plausible zero.
+      listen: 13,
     });
   });
 

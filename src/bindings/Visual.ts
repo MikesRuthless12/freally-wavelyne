@@ -9,4 +9,4 @@
  * measurement behind it would be an animation, which is the thing this rule
  * exists to forbid.
  */
-export type Visual = "none" | "eqCurve" | "gainReduction" | "transferCurve" | "spectrum" | "scope" | "stereoField";
+export type Visual = "none" | "eqCurve" | "gainReduction" | "transferCurve" | "spectrum" | "scope" | "stereoField" | "envelope";

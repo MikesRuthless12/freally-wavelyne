@@ -59,7 +59,26 @@ export const HISTORY_LIMIT = 50;
  * mapped back into one — a second identity for a folder that already has one.
  */
 export type Destination =
-  { kind: 'categories' } | { kind: 'folder'; path: string } | { kind: 'place'; place: Place };
+  | { kind: 'categories' }
+  | { kind: 'folder'; path: string }
+  | {
+      kind: 'place';
+      place: Place;
+      /**
+       * ⛔⛔ **A FOLDER INSIDE A PLACE** — TASK-382, § 8.13's *"categories,
+       * folders and chips"*: a family inside an instrument shelf (*Keys* inside
+       * *Factory Expansion 2*), a producer's own folder inside *My Sounds*.
+       *
+       * ⚠ **A destination, not a filter**, which is this module's first rule:
+       * opening one changes what the pane is ABOUT and Back returns to the
+       * shelf. The family chips beside the list stay what they are — a
+       * narrowing of wherever you are, several at once.
+       *
+       * ⚠ Absent at a place's root. Optional rather than `null`, so every
+       * destination written before folders existed is still one.
+       */
+      folder?: string;
+    };
 
 export interface History {
   readonly entries: readonly Destination[];
@@ -74,7 +93,10 @@ export interface History {
 export const sameDestination = (a: Destination, b: Destination): boolean => {
   if (a.kind !== b.kind) return false;
   if (a.kind === 'folder' && b.kind === 'folder') return a.path === b.path;
-  if (a.kind === 'place' && b.kind === 'place') return a.place === b.place;
+  // ⚠ The folder too: *Keys* and *Pads* inside one shelf are two places to be.
+  if (a.kind === 'place' && b.kind === 'place') {
+    return a.place === b.place && (a.folder ?? null) === (b.folder ?? null);
+  }
   return true;
 };
 
@@ -139,3 +161,22 @@ export const goBack = (h: History): History =>
 
 export const forward = (h: History): History =>
   canGoForward(h) ? { entries: h.entries, cursor: h.cursor + 1 } : h;
+
+/**
+ * ⛔ **A place's folders, each with how many it holds** — TASK-382: a shelf's
+ * families, *My Sounds*' own folders. One per distinct name (an empty one is
+ * no folder), sorted by the producer's own language.
+ *
+ * ⚠ Counted on whatever the caller hands in — the place's whole roster, never
+ * what the chips leave — so a folder's number says what is in it.
+ */
+export function foldersOf(names: readonly string[], language: string): [string, number][] {
+  const counted = new Map<string, number>();
+  for (const name of names) {
+    if (name === '') continue;
+    counted.set(name, (counted.get(name) ?? 0) + 1);
+  }
+  return [...counted.entries()].sort(([a], [b]) =>
+    a.localeCompare(b, language, { sensitivity: 'base' }),
+  );
+}

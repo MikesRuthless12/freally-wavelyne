@@ -33,7 +33,7 @@ use wavelyne_project::log::LogMark;
 use wavelyne_project::op::{Edit, OpKind, Operation, Value};
 use wavelyne_project::peer::PeerId;
 use wavelyne_project::project::{ApplyError, Committed};
-use wavelyne_project::sync::{Permissions, Sync, SyncError, Verdict};
+use wavelyne_project::sync::{Permissions, Sync, SyncError, Verdict, MAX_EDITS};
 use wavelyne_project::takeover::{Grant, Grants};
 use wavelyne_project::template::Template;
 use wavelyne_project::Project;
@@ -262,6 +262,24 @@ pub enum SessionError {
     /// words.
     #[error("{0}")]
     Battle(String),
+    /// ⛔⛔ **MORE IN ONE STEP THAN A ROOM CARRIES** — R6A-5, M3's closeout
+    /// round six.
+    ///
+    /// ▶ `Sync::publish` refuses an operation of more than `MAX_EDITS` edits
+    /// (a peer's `admit` counts one a strike), and `share` cannot say so: in a
+    /// room, 1,100 selected notes transposed at once applied here, reached
+    /// nobody, and the room split with no word. ⚠ Refused before anything
+    /// commits, and in a room only — alone, a step of any size applies.
+    #[error(
+        "that is {edits} changes in one step, and a room carries at most {limit} at a time — \
+         while the room is open, do it in smaller parts"
+    )]
+    TooManyEdits {
+        /// How many the step makes.
+        edits: usize,
+        /// What a room carries.
+        limit: usize,
+    },
 }
 
 /// ⛔⛔ **WHY A TAKE FROM A PEER WAS NOT WRITTEN** — TASK-106D.
@@ -584,7 +602,8 @@ impl SessionError {
             | Self::HandedOver { .. }
             | Self::NotYourBars
             | Self::Unplaceable
-            | Self::Battle(_) => false,
+            | Self::Battle(_)
+            | Self::TooManyEdits { .. } => false,
         }
     }
 }
@@ -953,6 +972,19 @@ impl Session {
         if self.sharing && wavelyne_project::sync::writes_a_place_twice(&gesture.1) {
             return Err(SessionError::Sync(SyncError::DuplicateTarget));
         }
+        // ⛔ R6A-5: and one of more edits than `Sync::publish` sends.
+        //
+        // ⛔ R7-3, the closeout's seventh review round: **unless it changes
+        // nothing**, which `commit_sending` records nowhere and sends to
+        // nobody — 1,100 notes set to the velocity they had were refused with
+        // "do it in smaller parts". ⚠ Asked by the project's own rule for that
+        // `Ok(None)` (`Project::would_change_nothing`), so the two cannot
+        // disagree, and answered by `commit_sending` itself. ⚠ Only past the
+        // bound in a room: it reads every value the step names.
+        let too_big = self.sharing && gesture.1.len() > MAX_EDITS;
+        if !(too_big && self.project.would_change_nothing(&gesture.1)) {
+            self.refuse_if_too_big_for_the_room(gesture.1.len())?;
+        }
         // ⛔⛔ F1, final review of 2026-09-25: the history and the journal take
         // what the log recorded — for a drag, the whole drag — and the room
         // only what this frame changed. See `wavelyne_project::project::Committed`.
@@ -1022,18 +1054,22 @@ impl Session {
     /// read-only project is never written, and a track a peer is editing still
     /// runs THIS machine's plugins.
     ///
+    /// ⛔ F3-3: each state names the plugin it was captured from, and lands
+    /// only on a device of that plugin (`Project::keep_device_state`).
+    ///
     /// Answers how many states changed.
     pub fn keep_plugin_states(
         &mut self,
         captured: Vec<(
             wavelyne_project::TrackId,
             wavelyne_project::id::DeviceId,
+            wavelyne_project::track::DeviceKind,
             Vec<u8>,
         )>,
     ) -> usize {
         let mut kept = 0;
-        for (track, device, state) in captured {
-            match self.project.keep_device_state(track, device, state) {
+        for (track, device, from, state) in captured {
+            match self.project.keep_device_state(track, device, &from, state) {
                 Ok(true) => kept += 1,
                 Ok(false) => {}
                 Err(error) => eprintln!("[host] {device}: its state was not kept: {error}"),
@@ -1113,6 +1149,21 @@ impl Session {
             TurnVerdict::NotYourBars => Err(SessionError::NotYourBars),
             TurnVerdict::Unplaceable => Err(SessionError::Unplaceable),
         }
+    }
+
+    /// ⛔⛔ **REFUSES, IN A ROOM, A STEP OF MORE EDITS THAN THE ROOM IS SENT** —
+    /// R6A-5, M3's closeout round six. See [`SessionError::TooManyEdits`]. ⚠
+    /// Asked before anything commits — a gesture, or what an undo or a redo
+    /// would publish — so the log, the journal, the history and the outbox are
+    /// left as they were.
+    fn refuse_if_too_big_for_the_room(&self, edits: usize) -> Result<(), SessionError> {
+        if self.sharing && edits > MAX_EDITS {
+            return Err(SessionError::TooManyEdits {
+                edits,
+                limit: MAX_EDITS,
+            });
+        }
+        Ok(())
     }
 
     /// ⛔ **Hand a track to a peer.** ⚠ Only this machine's own grants bind it —
@@ -1385,6 +1436,9 @@ impl Session {
         // ⚠ **A gesture too large to publish is still applied locally.** The
         // alternative — refusing a producer's own edit because a peer could not
         // be told about it — is worse than a room that has to re-sync.
+        // ⛔ R6A-5: except one of more edits than a room carries, which is
+        // refused before it commits (`refuse_if_too_big_for_the_room`); what
+        // is left here is a step past the byte bound alone.
         if let Ok(text) = Sync::publish(operation) {
             // ⚠ **Bounded.** A room whose channel has stalled must not turn
             // into a growing buffer of a producer's whole session; the oldest
@@ -1632,6 +1686,10 @@ impl Session {
             // ⛔ An undo writes the clip back where it was, which may be in
             // somebody else's bars now — CRB5.
             self.refuse_if_not_my_bars(&next.edits)?;
+            // ⛔ R6A-5: and its inverse, edit for edit, is what the room would
+            // be sent — a step made alone, past the bound, before the room
+            // opened.
+            self.refuse_if_too_big_for_the_room(next.target_count())?;
         }
         let step = self.history.undo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {
@@ -1656,6 +1714,7 @@ impl Session {
         if let Some(next) = self.history.peek_redo(self.author) {
             self.refuse_if_handed_over(&next.edits)?;
             self.refuse_if_not_my_bars(&next.edits)?;
+            self.refuse_if_too_big_for_the_room(next.target_count())?;
         }
         let step = self.history.redo(&mut self.project, self.author, now)?;
         if let Some(step) = &step {
@@ -3233,20 +3292,25 @@ mod tests {
         assert_eq!(session.summary().path.as_deref(), path.to_str());
     }
 
+    /// The hosted plugin [`a_track_with_a_plugin`] carries.
+    fn the_reverb() -> wavelyne_project::track::DeviceKind {
+        wavelyne_project::track::DeviceKind::Clap {
+            identity: wavelyne_project::track::PluginIdentity {
+                uid: "com.example.reverb".to_owned(),
+                name: "Reverb".to_owned(),
+                vendor: "Example".to_owned(),
+                version: "1".to_owned(),
+            },
+        }
+    }
+
     /// A track carrying one hosted plugin, and that plugin's id.
     fn a_track_with_a_plugin() -> (Track, wavelyne_project::id::DeviceId) {
-        use wavelyne_project::track::{Device, DeviceKind, Domain, PluginIdentity};
+        use wavelyne_project::track::{Device, Domain};
         let mut track = Track::new(TrackKind::Audio, "Vocal");
         let device = Device {
             id: wavelyne_project::id::DeviceId::new(),
-            kind: DeviceKind::Clap {
-                identity: PluginIdentity {
-                    uid: "com.example.reverb".to_owned(),
-                    name: "Reverb".to_owned(),
-                    vendor: "Example".to_owned(),
-                    version: "1".to_owned(),
-                },
-            },
+            kind: the_reverb(),
             domain: Domain::Audio,
             enabled: true,
             state: b"as it was saved".to_vec(),
@@ -3288,6 +3352,7 @@ mod tests {
         let kept = session.keep_plugin_states(vec![(
             track_id,
             device,
+            the_reverb(),
             b"what the plugin holds now".to_vec(),
         )]);
 
@@ -3333,6 +3398,7 @@ mod tests {
         session.keep_plugin_states(vec![(
             track_id,
             device,
+            the_reverb(),
             b"turned a knob in the plugin's window".to_vec(),
         )]);
         assert!(session.save(4).unwrap());
@@ -3361,7 +3427,7 @@ mod tests {
         device: wavelyne_project::id::DeviceId,
         state: Vec<u8>,
     ) {
-        session.keep_plugin_states(vec![(track, device, state)]);
+        session.keep_plugin_states(vec![(track, device, the_reverb(), state)]);
     }
 
     /// ⛔⛔ **A PLUGIN'S STATE, SAVED AGAIN AND AGAIN, DOES NOT GROW THE FILE** —
@@ -4617,6 +4683,193 @@ mod tests {
                 .unwrap();
         }
         assert_eq!(session.drain_outbox().len(), MAX_OUTBOX);
+    }
+
+    /// ⛔⛔ **R7-3 — A STEP PAST THE EDIT BOUND THAT CHANGES NOTHING IS NOT
+    /// REFUSED IN A ROOM.**
+    ///
+    /// ▶ R6A-5 refused a step of more than `MAX_EDITS` edits in a room before
+    /// it committed — and a step that changes nothing commits nothing:
+    /// `commit_sending` answers `Ok(None)`, records it nowhere and sends it to
+    /// nobody. ⚠ So 1,100 notes already at velocity 100, set to velocity 100,
+    /// were refused with *"do it in smaller parts"* — for a step that did
+    /// nothing. ⛔ Answered as `commit_sending` answers it; one that changes
+    /// even one of them is still refused, as before.
+    #[test]
+    fn a_step_past_the_edit_bound_that_changes_nothing_is_not_refused_in_a_room() {
+        let dir = scratch("too-many-no-ops");
+        let mut session = fresh_session(&dir);
+        let mut source = wavelyne_project::source::MidiSource::empty("Part", 7_680);
+        let mut ids = Vec::new();
+        for at in 0..(MAX_EDITS + 76) {
+            let note = ops::note(AuthorId::nil(), (at as u64 % 1_920) * 4, 4, 60, 100);
+            ids.push(note.id);
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        session.commit(ops::add_midi_source(source), 1).unwrap();
+        session.set_sharing(true);
+        let _ = session.drain_outbox();
+        let logged = session.project().log().len();
+
+        // ⚠ Every note set to the velocity it already has.
+        let same: Vec<_> = ids.iter().map(|id| (*id, 100_u8)).collect();
+        let answer = session.commit(ops::set_velocities(source_id, &same), 2);
+        assert!(
+            matches!(answer, Ok(None)),
+            "⛔⛔ a step of {} edits that changes nothing — never recorded, never sent — was \
+             refused in a room: {:?}",
+            same.len(),
+            answer.as_ref().err().map(ToString::to_string)
+        );
+        assert_eq!(
+            session.project().log().len(),
+            logged,
+            "⛔ it reached the log"
+        );
+        assert!(
+            session.drain_outbox().is_empty(),
+            "⛔ it reached the outbox"
+        );
+
+        // ⛔ One of them changed, and it is a step past the bound again.
+        let mut one = same.clone();
+        one[0].1 = 99;
+        let refused = session.commit(ops::set_velocities(source_id, &one), 3);
+        assert!(
+            matches!(refused, Err(SessionError::TooManyEdits { edits, .. }) if edits == one.len()),
+            "⛔⛔ a step of {} edits that changes one note was not refused in a room: {:?}",
+            one.len(),
+            refused
+                .as_ref()
+                .map(|landed| landed.as_ref().map(|op| op.edits.len()))
+        );
+        assert_eq!(
+            session.project().log().len(),
+            logged,
+            "⛔ the refused step reached the log"
+        );
+    }
+
+    /// `count` new notes in `source`, one gesture — an edit each.
+    fn notes_gesture(source: wavelyne_project::MidiSourceId, count: usize) -> (OpKind, Vec<Edit>) {
+        ops::add_notes(
+            source,
+            (0..count)
+                .map(|at| ops::note(AuthorId::nil(), at as u64 * 4, 4, 60, 100))
+                .collect(),
+        )
+    }
+
+    /// ⛔⛔ **R6A-5 — A GESTURE PAST THE EDIT BOUND IS REFUSED IN A ROOM BEFORE
+    /// ANYTHING LANDS, IN SO MANY WORDS.**
+    ///
+    /// ▶ Round five made `Sync::publish` refuse more than `MAX_EDITS` edits —
+    /// a peer's `admit` counts one a strike — and `share` swallows the
+    /// refusal: 1,100 selected notes transposed in a room applied here,
+    /// reached nobody, and the room split with no word. ⚠ Refused before
+    /// anything commits, as a gesture writing one place twice is; and an undo
+    /// or a redo of one (made alone, the room opened since) is peeked at first.
+    #[test]
+    fn a_gesture_past_the_edit_bound_is_refused_in_a_room_with_nothing_landed() {
+        let dir = scratch("too-many-edits");
+        let mut session = fresh_session(&dir);
+        let source = wavelyne_project::source::MidiSource::empty("Part", 7_680);
+        let source_id = source.id;
+        session.commit(ops::add_midi_source(source), 1).unwrap();
+        // ⚠ Alone, it lands: nobody else needs to hear it.
+        session
+            .commit(notes_gesture(source_id, MAX_EDITS + 1), 2)
+            .unwrap();
+        session.set_sharing(true);
+        let _ = session.drain_outbox();
+
+        let logged = session.project().log().len();
+        let undoable = session.history.undo_depth(session.author);
+        let refused = session.commit(notes_gesture(source_id, MAX_EDITS + 1), 3);
+        assert!(
+            matches!(refused, Err(SessionError::TooManyEdits { edits, limit })
+                if edits == MAX_EDITS + 1 && limit == MAX_EDITS),
+            "⛔⛔ a gesture of {} edits in a room was not refused as too many — `publish` refuses \
+             to send it, so it reached nobody: {:?}",
+            MAX_EDITS + 1,
+            refused
+                .as_ref()
+                .map(|landed| landed.as_ref().map(|op| op.edits.len()))
+        );
+        let said = refused
+            .err()
+            .map(|error| error.to_string())
+            .unwrap_or_default();
+        assert!(
+            said.contains("smaller parts"),
+            "⛔ the refusal does not say the way forward: {said}"
+        );
+        assert_eq!(
+            session.project().log().len(),
+            logged,
+            "⛔ it reached the log"
+        );
+        assert!(
+            session.drain_outbox().is_empty(),
+            "⛔ it reached the outbox"
+        );
+
+        // ⛔ The undo of the one made alone: refused, its stack as it was.
+        let undone = session.undo(4);
+        assert!(
+            matches!(undone, Err(SessionError::TooManyEdits { .. })),
+            "⛔⛔ an undo of {} edits in a room was not refused as too many — it reached nobody: \
+             {:?}",
+            MAX_EDITS + 1,
+            undone
+                .as_ref()
+                .map(|step| step.as_ref().map(|step| step.operation.edits.len()))
+        );
+        assert_eq!(
+            session.history.undo_depth(session.author),
+            undoable,
+            "⛔ the refused undo moved the undo stack"
+        );
+        assert_eq!(
+            session.project().log().len(),
+            logged,
+            "⛔ the undo reached the log"
+        );
+        assert!(
+            session.drain_outbox().is_empty(),
+            "⛔ the undo reached the outbox"
+        );
+
+        // ⛔ And its redo, undone alone and redone in a room.
+        session.set_sharing(false);
+        session.undo(5).unwrap();
+        session.set_sharing(true);
+        let _ = session.drain_outbox();
+        let logged = session.project().log().len();
+        let redone = session.redo(6);
+        assert!(
+            matches!(redone, Err(SessionError::TooManyEdits { .. })),
+            "⛔⛔ a redo of {} edits in a room was not refused as too many — it reached nobody: \
+             {:?}",
+            MAX_EDITS + 1,
+            redone
+                .as_ref()
+                .map(|step| step.as_ref().map(|step| step.operation.edits.len()))
+        );
+        assert_eq!(
+            session.project().log().len(),
+            logged,
+            "⛔ the redo reached the log"
+        );
+        assert_eq!(session.history.redo_depth(session.author), 1);
+        // ⚠ An ordinary step, the room hears.
+        session.commit(notes_gesture(source_id, 8), 7).unwrap();
+        assert_eq!(
+            session.drain_outbox().len(),
+            1,
+            "⛔ an ordinary step was not sent"
+        );
     }
 
     /// ⛔⛔ **#17 — FILE ▸ NEW DOES NOT OFFER BACK THE SESSION IT JUST LEFT.**

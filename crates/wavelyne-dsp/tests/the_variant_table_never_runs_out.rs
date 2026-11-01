@@ -16,6 +16,8 @@
 // ⚠ The crate's own dependencies are not this test binary's. Same stanza as
 // `the_gate_suite.rs`.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;

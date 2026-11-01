@@ -376,7 +376,9 @@ impl NoteRing {
                 self.silence();
                 return;
             }
-            Message::Control { .. } | Message::PitchBend { .. } => return,
+            Message::Control { .. }
+            | Message::PitchBend { .. }
+            | Message::ChannelPressure { .. } => return,
         };
         let pitch = usize::from(note.min(MAX_PITCH));
         let (word, bit) = (pitch / 32, 1_u32 << (pitch % 32));

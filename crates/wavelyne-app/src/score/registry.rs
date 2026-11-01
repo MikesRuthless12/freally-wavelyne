@@ -112,6 +112,9 @@ const ANSWERED: &[Handler] = &[
     Handler::read("arrangement_get", stage::answer),
     // ⛔ The hit-readiness grade (TASK-364): an analysis, so a read.
     Handler::read("song_craft", grade::answer),
+    // ⛔ The one MIDI track the stage follows (TASK-372): Wavelyne's own, not
+    // Handscore's — its row says so (`"handscore": false`).
+    Handler::read("stage_get", stage::follow),
 ];
 
 /// What one request came to: the answer, and whether it changed the project.

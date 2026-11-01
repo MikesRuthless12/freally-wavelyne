@@ -39,6 +39,7 @@ use std::sync::Arc;
 // ⚠ An integration test binary links the whole crate's dependency list — see
 // the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_dsp as _;
@@ -93,6 +94,8 @@ fn session() -> (Mixer, usize) {
                 StockSlot {
                     type_id: "crucible".to_owned(),
                     params: Vec::new(),
+                    state: Vec::new(),
+                    samples: Vec::new(),
                     key: None,
                 }
                 .into(),

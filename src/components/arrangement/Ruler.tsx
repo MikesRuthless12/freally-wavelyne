@@ -16,9 +16,14 @@
  * ⚠ Canvas rather than DOM for the same reason the timeline is: at the smallest
  * zoom a two-hour project has thousands of bar lines in view, and each one as an
  * element is a layout pass.
+ *
+ * ⛔ **Hovering it — or dragging it — shows the stage at the tick under the
+ * pointer** (Phase M3, TASK-372: Handscore's transport preview), while the
+ * stage panel is open. ⚠ Not before: the ruler tracks the pointer only while a
+ * stage stands (`stage/live.ts`), and never loads three to find out.
  */
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
@@ -33,6 +38,9 @@ import {
 } from '../../state/arrangement';
 import { playheadNow, useSnapshotAttr } from '../../state/meters';
 import { useArrangement } from '../../state/seam';
+
+import { StagePreview, type StagePreviewProps } from '../../stage/Preview';
+import { useLiveStage } from '../../stage/live';
 
 import { prepareCanvas, readPalette, type Palette } from './draw';
 import { hexOf, tickToX, xToTick } from './layout';
@@ -196,6 +204,11 @@ export function Ruler() {
   const view = useArrangement((state) => state.view);
   const scrollTicks = useArrangement((state) => state.scrollTicks);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
+  // ⛔ The tick under the pointer, for the stage's preview (TASK-372) — kept only
+  // while a stage stands to draw it, so a ruler with the stage closed re-renders
+  // on no pointer move at all.
+  const staged = useLiveStage((state) => state.stage !== null);
+  const [hover, setHover] = useState<StagePreviewProps | null>(null);
   // ⛔ **The playhead is never subscribed to here.** The canvas reads it inside
   // the frame (`playheadNow`), and the slider's `aria-valuenow` is written
   // straight from each snapshot. ⚠ A subscription re-rendered the whole ruler
@@ -434,6 +447,15 @@ export function Ruler() {
   // frame to draw the drag where it is (IB5).
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
     const g = gesture.current;
+    // ⛔ Hovered or dragged, the stage's preview follows the pointer (TASK-372).
+    if (staged && view !== undefined) {
+      const { left, right, bottom } = event.currentTarget.getBoundingClientRect();
+      setHover({
+        tick: Math.max(0, xToTick(at(event), scrollTicks, pixelsPerTick)),
+        clientX: event.clientX,
+        box: { left, right, bottom },
+      });
+    }
     if (view === undefined || g.kind === 'none') return;
     const tick = xToTick(at(event), scrollTicks, pixelsPerTick);
     if (g.kind === 'scrub') {
@@ -560,9 +582,13 @@ export function Ruler() {
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
+      onPointerLeave={() => {
+        setHover(null);
+      }}
       onKeyDown={onKeyDown}
     >
       <canvas ref={canvas} className="wavelyne-arr-surface" />
+      {staged && hover !== null && <StagePreview {...hover} />}
     </div>
   );
 }

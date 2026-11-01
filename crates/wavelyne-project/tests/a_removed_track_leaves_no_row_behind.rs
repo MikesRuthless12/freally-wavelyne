@@ -94,10 +94,14 @@ fn a_rack() -> Rack {
         PatternRow {
             track: kick,
             clip: Some(kick_clip),
+            part: None,
+            note: None,
         },
         PatternRow {
             track: bass,
             clip: Some(bass_clip),
+            part: None,
+            note: None,
         },
     ];
     let id = pattern.id;
@@ -137,6 +141,8 @@ fn removing_a_track_removes_its_row_and_one_undo_restores_both() {
         vec![PatternRow {
             track: rack.bass,
             clip: Some(rack.bass_clip),
+            part: None,
+            note: None,
         }],
         "⛔⛔ the pattern still names a track that is gone"
     );
@@ -203,6 +209,8 @@ fn a_rack_gesture_still_lands_on_a_pattern_with_an_old_dangling_row() {
     widened.rows.push(PatternRow {
         track: nowhere,
         clip: None,
+        part: None,
+        note: None,
     });
     let landed = rack.project.commit(ops::set_pattern(widened), 12);
     assert!(
@@ -236,10 +244,14 @@ fn removing_a_clip_clears_its_row_and_one_undo_restores_it() {
             PatternRow {
                 track: rack.kick,
                 clip: None,
+                part: None,
+                note: None,
             },
             PatternRow {
                 track: rack.bass,
                 clip: Some(rack.bass_clip),
+                part: None,
+                note: None,
             },
         ],
         "⛔⛔ the pattern still plays a clip that is gone"

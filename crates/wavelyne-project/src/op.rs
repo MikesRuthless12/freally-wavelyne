@@ -270,6 +270,11 @@ pub enum TrackField {
     Frozen,
     /// ⛔ Its notes are a drum kit — TASK-057.
     DrumKit,
+    /// ⛔ **Its Drum Map** — TASK-380B: which kit piece each row of an
+    /// imported part plays. ⚠ The whole map is ONE field: choosing a preset
+    /// rewrites how every row reads, so a target per row would let a peer win
+    /// half of one decision.
+    DrumMap,
     /// ⛔ **Its comp** — which take lane plays where — TASK-059.
     ///
     /// ⛔ **The whole comp is ONE field.** A swipe is one gesture and one press
@@ -327,6 +332,7 @@ impl TrackField {
             | Self::Monitor
             | Self::Frozen
             | Self::DrumKit
+            | Self::DrumMap
             | Self::Comp
             | Self::CompCrossfade
             | Self::AutomationMode => None,
@@ -406,6 +412,8 @@ pub enum MidiSourceField {
     Name,
     /// How long the pattern is.
     LengthTicks,
+    /// ⛔ The drum grid's swing, 0 to `source::MAX_SWING` — TASK-380A.
+    Swing,
 }
 
 /// ⛔ **A place in the project that an [`Edit`] addresses.**
@@ -569,6 +577,39 @@ pub enum Target {
         /// Which device in it.
         device: DeviceId,
     },
+    /// ⛔⛔ **ONE STOCK DEVICE'S OWN DATA — WHAT ITS CONTROLS CANNOT HOLD** —
+    /// TASK-378. `Device::state`: for `Crucible`, the envelope shapes drawn by
+    /// hand (`wavelyne_dsp::contour`'s block).
+    ///
+    /// ▶ A control is a number and a drawn shape is a list of points; the
+    /// device keeps the list beside its controls, and an edit to it is its own
+    /// grain, the device's, like [`Self::DeviceParams`] — never a whole-track
+    /// write, so a peer's concurrent knob or rename on the same track is not
+    /// overwritten in a room.
+    ///
+    /// ⚠ A [`Value::State`]; anything else lands nowhere. Not continuous: the
+    /// editor sends one at the end of each gesture, so each is one undo step.
+    DeviceState {
+        /// Which track's chain.
+        track: TrackId,
+        /// Which device in it.
+        device: DeviceId,
+    },
+    /// ⛔⛔ **THE FILES ONE STOCK DEVICE PLAYS** — TASK-380D: `Device::samples`,
+    /// by slot, each an [`AudioSourceId`] in the project (or none).
+    ///
+    /// ▶ Until this target, nothing set them — Flint, Armory, Hammer, Filings
+    /// and the drum machine's pads were counted as built and never sounded a
+    /// file in the app. ⚠ The device's grain, like [`Self::DeviceState`]: a
+    /// peer's knob or rename on the same track is never overwritten. A
+    /// [`Value::Samples`]; anything else lands nowhere. Every source named must
+    /// be in the project (the same op adds it first).
+    DeviceSamples {
+        /// Which track's chain.
+        track: TrackId,
+        /// Which device in it.
+        device: DeviceId,
+    },
     /// ⛔ **One branch of the session** — TASK-063, FR-024.
     ///
     /// ⛔ **A branch DISCARDS NOTHING.** § F-10: *"Never silently discard the
@@ -668,6 +709,8 @@ impl Target {
             // the track — so a completion covers the knobs of ONE device.
             Self::DeviceParam { track, device, .. } => Some(Self::DeviceParams { track, device }),
             Self::DeviceParams { track, .. }
+            | Self::DeviceState { track, .. }
+            | Self::DeviceSamples { track, .. }
             | Self::Automation { track, .. }
             | Self::DrumLane { track, .. } => Some(Self::Track { id: track }),
             Self::ClipField { id, .. } => Some(Self::Clip { id }),
@@ -769,6 +812,8 @@ pub enum Value {
     DrumLane(Box<crate::track::DrumLane>),
     /// A whole comp. ⚠ See [`TrackField::Comp`] for why it is whole.
     Comp(Vec<crate::takes::CompRegion>),
+    /// ⛔ A whole Drum Map, or none — TASK-380B. See [`TrackField::DrumMap`].
+    DrumMap(Option<Box<crate::track::DrumMap>>),
     /// One saved automation shape. ⚠ See [`Target::Kata`].
     Kata(Box<crate::kata::Kata>),
     /// A whole pattern — see [`Target::Pattern`].
@@ -797,6 +842,13 @@ pub enum Value {
     Chain(Box<DeviceChain>),
     /// ⛔ **Every control of one device** — see [`Target::DeviceParams`].
     Params(Vec<f64>),
+    /// ⛔ **The files one stock device plays, by slot** — see
+    /// [`Target::DeviceSamples`]. ⚠ References, never the audio: a room sends
+    /// which source, never its bytes or its path.
+    Samples(Vec<Option<AudioSourceId>>),
+    /// ⛔ **One stock device's own data** — see [`Target::DeviceState`].
+    /// ⚠ Bounded by `chain::MAX_DEVICE_STATE` in `Project::check`.
+    State(#[ts(type = "number[]")] Vec<u8>),
     /// ⛔ The room's battle — see [`Target::Battle`].
     Battle(Box<crate::kumite::Arena>),
 }
@@ -935,6 +987,8 @@ impl Value {
             | Self::CcLane(_)
             | Self::DrumLane(_)
             | Self::Comp(_)
+            // ⚠ TASK-380B: notes and kit pieces — nothing on a disk.
+            | Self::DrumMap(_)
             | Self::Kata(_)
             | Self::Lyrics(_)
             | Self::Branch(_)
@@ -946,7 +1000,38 @@ impl Value {
             | Self::Markers(_)
             // ⚠ R3: numbers a producer set on a knob — nothing on a disk.
             | Self::Params(_)
+            // ⚠ TASK-378: shapes a producer drew — nothing on a disk either.
+            | Self::State(_)
+            // ⚠ TASK-380D: which sources, by id — a source's path is stripped
+            // with the source itself, and its bytes never cross.
+            | Self::Samples(_)
             | Self::Settings(_) => self.clone(),
+        }
+    }
+
+    /// ⚠ [`Self::shared`] with every device's own data left out — the
+    /// `before` half [`Operation::published`] sends (F2-5). A plugin's blob
+    /// goes as it always has; a stock device's block goes too. Nothing else
+    /// a device holds is touched, which is all `Device::shared` changes.
+    fn without_device_data(&self) -> Self {
+        let lean = |chain: &mut DeviceChain| {
+            for device in &mut chain.devices {
+                device.state = Vec::new();
+            }
+        };
+        match self {
+            Self::Track(track) => {
+                let mut track = (**track).clone();
+                lean(&mut track.chain);
+                Self::Track(Box::new(track))
+            }
+            Self::Chain(chain) => {
+                let mut chain = (**chain).clone();
+                lean(&mut chain);
+                Self::Chain(Box::new(chain))
+            }
+            Self::State(_) => Self::State(Vec::new()),
+            other => other.shared(),
         }
     }
 }
@@ -983,6 +1068,53 @@ impl Operation {
         )
     }
 
+    /// ⛔⛔ **THIS OPERATION AS [`crate::sync::Sync::publish`] PUTS IT ON THE
+    /// WIRE** — [`Self::shared`], and every `before` without a stock device's
+    /// own data. F2-5, the M3 review's second round (2026-10-31).
+    ///
+    /// ▶ A stock device's block crosses a room (R3-2) as a JSON number array,
+    /// three to four characters a byte, and an edit carried it twice — so a
+    /// 40 KiB pads block put every whole-track gesture on its track (a device
+    /// added, removed, bypassed) and every drawing over a drawing past the
+    /// 256 KiB a peer reads. `Session::share` applies a gesture it cannot send
+    /// anyway, and the room diverged without a word.
+    ///
+    /// ⚠ **Why the `before` can go without it.** A receiver never applies a
+    /// `before` — `Project::apply` records what each edit really displaced —
+    /// and reads one only to tell an add or a removal from a change (absent or
+    /// not: unchanged here) and a no-op from a gesture (`is_empty`): so a
+    /// `before` that would come out EQUAL to its `after` without the data is
+    /// sent whole, and the gesture is never mistaken for nothing. ⚠ The
+    /// `after` keeps every byte — it is what lands, and what last-writer-wins
+    /// orders.
+    ///
+    /// ⚠ And without [`Self::mended`]: which edits a mend added is this
+    /// machine's word, and a peer's admit clears it anyway (R5A-3).
+    #[must_use]
+    pub fn published(&self) -> Self {
+        let mut sent = self.with_edits(
+            self.edits
+                .iter()
+                .map(|edit| {
+                    let after = edit.after.shared();
+                    let lean = edit.before.without_device_data();
+                    let before = if lean == after {
+                        edit.before.shared()
+                    } else {
+                        lean
+                    };
+                    Edit {
+                        target: edit.target,
+                        before,
+                        after,
+                    }
+                })
+                .collect(),
+        );
+        sent.mended.clear();
+        sent
+    }
+
     /// ⚠ **This operation with other edits** — every other field copied, the
     /// edits not.
     ///
@@ -1001,6 +1133,9 @@ impl Operation {
             edits,
             timestamp: self.timestamp,
             undoes: self.undoes,
+            // ⚠ Every caller keeps the edits in their order, so the indices
+            // still name the same ones — and a snapshot's log keeps them.
+            mended: self.mended.clone(),
         }
     }
 }
@@ -1066,6 +1201,25 @@ pub struct Operation {
     /// need it to be a record of what *happened*, not of what currently stands.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub undoes: Option<OpId>,
+    /// ⛔⛔ **WHICH OF [`Self::edits`] THIS MACHINE'S MEND ADDED** — R5A-3,
+    /// the M3 closeout's fifth review round (387.2, 2026-10-31). Indices, in
+    /// order.
+    ///
+    /// ▶ A peer's removal of a sample a pad plays is mended by an edit of this
+    /// machine's own that empties the pad (`Project::mend_slots`). ⚠ It was
+    /// recorded for last-writer-wins at the REMOVAL's stamp — on the machines
+    /// where a pad played the sample when the removal arrived, and nowhere
+    /// else — so a newer assignment to that pad was dropped there and kept
+    /// everywhere else. ⛔ What decides last-writer-wins is what the sender
+    /// wrote: `Sync` skips these. ⚠ Kept in the log, so a table relearned from
+    /// it (`Sync::rebuilt` — a newcomer's, a room reopened) skips them too.
+    ///
+    /// ⚠ **This machine's word, never a peer's**: `Sync::admit` clears it on
+    /// arrival and [`Self::published`] never sends it. Not in the page's type
+    /// either: nothing there reads it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(skip)]
+    pub mended: Vec<u32>,
 }
 
 impl Operation {
@@ -1087,6 +1241,7 @@ impl Operation {
             edits,
             timestamp,
             undoes: None,
+            mended: Vec::new(),
         }
     }
 
@@ -1115,6 +1270,8 @@ impl Operation {
             edits: self.edits.iter().rev().map(Edit::reversed).collect(),
             timestamp,
             undoes: None,
+            // ⚠ An undo is its author's own write, every edit of it.
+            mended: Vec::new(),
         }
     }
 

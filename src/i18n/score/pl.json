@@ -1063,6 +1063,8 @@
     "learnAgain": "Ta nuta jest już na innym padzie. Uderz pad {{n}} jeszcze raz.",
     "learnAsk": "Uderz pad {{n}} z 16 na swoim kontrolerze, licząc od lewego dolnego rogu. Esc anuluje.",
     "learnCancel": "Anuluj",
+    "learnDouble": "Twój kontroler wysyła dwie nuty na pad, więc pad {{was}} dostał ostatnią, nutę {{note}}. Uderz pad {{n}}.",
+    "learnTwice": "Dwie nuty przyszły naraz. Uderz pad {{n}} jeszcze raz, sam.",
     "noDrums": "Ta pętla nie ma jeszcze perkusji: zagraj ją przez Nagraj.",
     "offPads_few": "Uderzenia bez pada: {{count}}. Nadal brzmią.",
     "offPads_many": "Uderzenia bez pada: {{count}}. Nadal brzmią.",

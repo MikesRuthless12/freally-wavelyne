@@ -198,6 +198,16 @@ describe('detachable panels', () => {
     expect(screen.queryByTestId('detach-mixer')).toBeNull();
   });
 
+  it("⛔ a detached window's region is the window's, named for the stylesheet to fill it", () => {
+    // ▶ M3's closeout probe, run 10: the arrangement no longer grows with its
+    // tracks, so a region as tall as its content left a detached window's foot
+    // empty. ⚠ `layout.holds.test.ts` holds the rule this class carries.
+    render(<PanelWindow region="mixer" />);
+    const window = screen.getByTestId('panel-window');
+    expect(window).toHaveClass('wavelyne-panel-window');
+    expect(screen.getByTestId('region-mixer').parentElement).toBe(window);
+  });
+
   it('⛔ the detached window PUTS THE REGION BACK rather than destroying it', () => {
     // ⛔ Owner's rule, 2026-08-26: closing a detached panel hides its window,
     // so geometry, scroll position and every store in that webview survive.
@@ -345,5 +355,45 @@ describe('detachable panels', () => {
     });
     // ⛔ And the centre is not empty, which is the rule the fallback protects.
     expect(screen.getByTestId('region-arrangement')).toBeInTheDocument();
+  });
+});
+
+describe('⛔⛔ the stage’s region (TASK-372)', () => {
+  beforeEach(() => {
+    asked.length = 0;
+    resetPanelsForTest();
+    resetPreferencesForTest();
+    resetMixerForTest();
+    resetArrangementForTest();
+  });
+
+  it('opens hidden, and once shown is drawn under the arrangement with its CONTENT', () => {
+    frameAtFullWidth();
+    // ⛔ Hidden by default: three and the models load the first time it opens.
+    expect(screen.queryByTestId('region-stage')).toBeNull();
+    act(() => {
+      usePreferences.getState().update({
+        panels: { ...usePreferences.getState().panels, stage: true },
+      });
+    });
+    const region = screen.getByTestId('region-stage');
+    expect(region).toHaveAccessibleName('Stage');
+    // ⛔ Not a title and a button: the panel itself — here asking for a MIDI track, which a
+    // project with none has not got.
+    expect(screen.getByTestId('stage-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('stage-empty')).toBeInTheDocument();
+    // Under the arrangement, its splitter between them.
+    expect(screen.getByTestId('region-arrangement').compareDocumentPosition(region)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('⛔ has no way out to a window of its own: its clock and its track are this window’s', () => {
+    everythingOpen();
+    frameAtFullWidth();
+    expect(screen.getByTestId('region-stage')).toBeInTheDocument();
+    expect(screen.queryByTestId('detach-stage')).toBeNull();
+    expect((DETACHABLE_IDS as readonly string[]).includes('stage')).toBe(false);
+    expect((PANEL_IDS as readonly string[]).includes('stage')).toBe(true);
   });
 });

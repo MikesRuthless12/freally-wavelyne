@@ -415,3 +415,80 @@ fn an_honest_file_opens_exactly_and_quietly() {
         opened.repairs
     );
 }
+
+/// ⛔⛔ **A FILE WHOSE PLUGIN HOLDS SAMPLE SLOTS OPENS WITH THEM EMPTIED, AND
+/// SAYS SO** — F3-4, the M3 review's third round (2026-10-31).
+///
+/// ▶ A hosted plugin never holds a sample slot — no edit writes one (R3-1),
+/// and a whole track carrying one is refused now — but a file, or a peer's
+/// snapshot, is somebody else's bytes. ⚠ Repaired rather than refused, as
+/// every slot is (R3-6): a pinned sample nothing can play or remove is worth
+/// emptying, not worth losing the project over.
+#[test]
+fn a_file_whose_plugin_holds_sample_slots_opens_with_them_emptied() {
+    use wavelyne_project::track::{Device, DeviceKind, Domain, PluginIdentity};
+    let mut project = Project::new(AuthorId::new(), "Checked", 0);
+    let source = wavelyne_project::AudioSource {
+        id: wavelyne_project::id::AudioSourceId::new(),
+        name: "Kick".to_owned(),
+        path: None,
+        embedded: false,
+        channels: 1,
+        sample_rate: 48_000,
+        frames: 4_800,
+        peaks_chunk: None,
+        sha256: [5; 32],
+        need: None,
+        recorded: false,
+    };
+    let source_id = source.id;
+    commit(&mut project, ops::add_audio_source(source));
+    let mut track = Track::new(TrackKind::Midi, "Keys");
+    track.chain.devices.push(Device {
+        id: wavelyne_project::id::DeviceId::new(),
+        kind: DeviceKind::Vst3 {
+            identity: PluginIdentity {
+                uid: "com.example.sampler".to_owned(),
+                name: "Sampler".to_owned(),
+                vendor: "Example".to_owned(),
+                version: "1".to_owned(),
+            },
+        },
+        domain: Domain::Instrument,
+        enabled: true,
+        state: Vec::new(),
+        params: Vec::new(),
+        samples: Vec::new(),
+        group: None,
+        preset_name: None,
+        latency_samples: 0,
+    });
+    let id = track.id;
+    commit(&mut project, ops::add_track(track));
+
+    let mut value = manifest_of(&project);
+    let Ok(slots) = serde_json::to_value(vec![Some(source_id)]) else {
+        panic!("slots serialise");
+    };
+    // ⚠ A chain is written as its list of devices.
+    value["tracks"][id.to_string()]["chain"][0]["samples"] = slots;
+    let opened = match file::manifest::read(&bytes_of(&value)) {
+        Ok(opened) => opened,
+        Err(error) => panic!("⚠ a pinned slot must not lose the project: {error}"),
+    };
+    let held = opened
+        .project
+        .track(id)
+        .and_then(|track| track.chain.devices.first())
+        .map(|device| device.samples.clone());
+    assert_eq!(
+        held,
+        Some(Vec::new()),
+        "⛔⛔ a file pinned a sample on a hosted plugin"
+    );
+    assert!(
+        !opened.repairs.is_empty(),
+        "⚠ a slot emptied on the way in is said"
+    );
+    assert!(opened.project.validate().is_ok());
+}

@@ -119,10 +119,14 @@ fn a_producer_can_add_as_many_rows_as_they_want() {
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     pattern.rows.push(PatternRow {
         track: bass,
         clip: None,
+        part: None,
+        note: None,
     });
     committed(&mut project, ops::set_pattern(pattern), 11);
 
@@ -145,6 +149,8 @@ fn renaming_a_row_renames_the_track_it_is() {
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     let id = pattern.id;
     committed(&mut project, ops::add_pattern(pattern), 10);
@@ -178,10 +184,14 @@ fn every_row_carries_its_own_device_chain() {
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     pattern.rows.push(PatternRow {
         track: bass,
         clip: None,
+        part: None,
+        note: None,
     });
     committed(&mut project, ops::add_pattern(pattern), 10);
 
@@ -220,6 +230,8 @@ fn one_piece_of_material_can_be_a_row_in_two_patterns_at_once() {
     verse.rows.push(PatternRow {
         track: drums,
         clip: Some(clip),
+        part: None,
+        note: None,
     });
     let verse_id = verse.id;
     committed(&mut project, ops::add_pattern(verse), 20);
@@ -228,6 +240,8 @@ fn one_piece_of_material_can_be_a_row_in_two_patterns_at_once() {
     chorus.rows.push(PatternRow {
         track: drums,
         clip: Some(clip),
+        part: None,
+        note: None,
     });
     let chorus_id = chorus.id;
     committed(&mut project, ops::add_pattern(chorus), 21);
@@ -292,10 +306,14 @@ fn every_pattern_gesture_is_one_undo_press() {
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     pattern.rows.push(PatternRow {
         track: bass,
         clip: None,
+        part: None,
+        note: None,
     });
     let added = committed(&mut project, ops::set_pattern(pattern), 11);
     assert_eq!(project.pattern(id).map(|found| found.rows.len()), Some(2));
@@ -343,6 +361,8 @@ fn a_row_naming_a_track_that_is_not_there_is_accepted_and_inert() {
     pattern.rows.push(PatternRow {
         track: nowhere,
         clip: None,
+        part: None,
+        note: None,
     });
     let landed = project.commit(ops::add_pattern(pattern), 10);
     assert!(
@@ -364,10 +384,14 @@ fn two_rows_for_one_track_are_refused() {
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     assert!(
         project.commit(ops::add_pattern(pattern), 10).is_err(),
@@ -386,10 +410,14 @@ fn a_rack_survives_a_save_and_a_reload() {
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     pattern.rows.push(PatternRow {
         track: bass,
         clip: None,
+        part: None,
+        note: None,
     });
     let id = pattern.id;
     let name = pattern.name.clone();
@@ -448,6 +476,8 @@ fn a_hostile_file_carrying_a_dangling_row_does_not_panic_anything() {
     pattern.rows.push(PatternRow {
         track: drums,
         clip: None,
+        part: None,
+        note: None,
     });
     committed(&mut project, ops::add_pattern(pattern.clone()), 10);
 
@@ -501,6 +531,8 @@ fn a_hostile_file_carrying_a_dangling_row_does_not_panic_anything() {
     widened.rows.push(PatternRow {
         track: TrackId::new(),
         clip: None,
+        part: None,
+        note: None,
     });
     assert!(
         matches!(writing.commit(ops::set_pattern(widened), 21), Ok(Some(_))),

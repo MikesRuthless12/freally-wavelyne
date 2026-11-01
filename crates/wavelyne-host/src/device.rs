@@ -547,6 +547,17 @@ pub enum Event {
         /// `-1.0..=1.0`.
         value: f64,
     },
+    /// ⛔ **Channel pressure** — aftertouch over the whole keyboard
+    /// (TASK-381). ⚠ Carried as MIDI, like [`Self::Controller`]: what a plugin
+    /// does with it is the plugin's business.
+    ChannelPressure {
+        /// Frames from the start of the block.
+        sample_offset: u32,
+        /// MIDI channel, `0..16`.
+        channel: u8,
+        /// `0.0..=1.0`.
+        value: f64,
+    },
 }
 
 impl Event {
@@ -559,10 +570,134 @@ impl Event {
             | Self::NoteChoke { sample_offset, .. }
             | Self::ParamValue { sample_offset, .. }
             | Self::Controller { sample_offset, .. }
-            | Self::PitchBend { sample_offset, .. } => sample_offset,
+            | Self::PitchBend { sample_offset, .. }
+            | Self::ChannelPressure { sample_offset, .. } => sample_offset,
+        }
+    }
+
+    /// ⛔⛔ **A CONTROLLER, A BEND OR CHANNEL PRESSURE AS MIDI'S OWN BYTES** —
+    /// what a CLAP's note port is handed (TASK-381), or `None` for an event
+    /// that is not one of the three.
+    ///
+    /// ⚠ One translation, here rather than in `clap.rs`, so it is tested on
+    /// every build and not only the one that links a plugin loader. Values are
+    /// clamped first (`unit`, `wheel_raw`): a 2.0 from upstream is a
+    /// full-scale byte and a NaN is at rest, never a wrapped byte. Channel
+    /// pressure is two bytes; the third is zero.
+    #[must_use]
+    pub fn midi_bytes(&self) -> Option<[u8; 3]> {
+        /// `0.0..=1.0` as a seven-bit byte.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        fn seven(value: f64) -> u8 {
+            (unit(value) * 127.0).round() as u8
+        }
+        match *self {
+            Self::Controller {
+                channel,
+                controller,
+                value,
+                ..
+            } => Some([0xB0 | (channel & 0x0F), controller & 0x7F, seven(value)]),
+            Self::PitchBend { channel, value, .. } => {
+                let raw = wheel_raw(value);
+                let [low, high] =
+                    [raw & 0x7F, (raw >> 7) & 0x7F].map(|half| u8::try_from(half).unwrap_or(0));
+                Some([0xE0 | (channel & 0x0F), low, high])
+            }
+            Self::ChannelPressure { channel, value, .. } => {
+                Some([0xD0 | (channel & 0x0F), seven(value), 0])
+            }
+            Self::NoteOn { .. }
+            | Self::NoteOff { .. }
+            | Self::NoteChoke { .. }
+            | Self::ParamValue { .. } => None,
+        }
+    }
+
+    /// ⛔⛔ **WHICH OF VST 3'S MIDI CONTROLLER NUMBERS THIS IS, AND ITS VALUE
+    /// NORMALISED** — TASK-381, for a plugin's `IMidiMapping`.
+    ///
+    /// ▶ A VST 3 takes no MIDI controllers as events: it maps each to one of
+    /// its own parameters, and the host asks which. So a controller is its own
+    /// number (0–127), channel pressure is `kAfterTouch` (128) and the pitch
+    /// wheel `kPitchBend` (129) — the SDK's own numbering. `None` for anything
+    /// else.
+    ///
+    /// ⛔ **The wheel is its fourteen bits over 16,383** — R3-7, the M3 review
+    /// of 2026-10-31: what a VST 3 host hands a plugin for MIDI's pitch-bend,
+    /// and what a plugin built on a framework turns back into the wheel
+    /// (`round(value × 16,383)`). ▶ It was `(v + 1) / 2`, so full up reached a
+    /// plugin as 0.99994 — one step short — and the centre, 8,192, is
+    /// 8,192 / 16,383 here, a hair over a half, exactly as MIDI has it.
+    #[must_use]
+    pub fn vst3_controller(&self) -> Option<(u16, f64)> {
+        match *self {
+            Self::Controller {
+                controller, value, ..
+            } => Some((u16::from(controller & 0x7F), unit(value))),
+            Self::ChannelPressure { value, .. } => Some((VST3_AFTERTOUCH, unit(value))),
+            Self::PitchBend { value, .. } => Some((
+                VST3_PITCH_BEND,
+                f64::from(wheel_raw(value)) / f64::from(WHEEL_TOP),
+            )),
+            Self::NoteOn { .. }
+            | Self::NoteOff { .. }
+            | Self::NoteChoke { .. }
+            | Self::ParamValue { .. } => None,
         }
     }
 }
+
+/// ⚠ A controller's or the pressure's `0.0..=1.0`, clamped — a NaN is
+/// nothing, never a wrapped byte. Both of [`Event::midi_bytes`] and
+/// [`Event::vst3_controller`] read it.
+fn unit(value: f64) -> f64 {
+    if value.is_nan() {
+        0.0
+    } else {
+        value.clamp(0.0, 1.0)
+    }
+}
+
+/// Where the pitch wheel rests — the middle of its fourteen bits.
+const WHEEL_CENTRE: u16 = 8_192;
+
+/// The wheel's highest step.
+const WHEEL_TOP: u16 = 16_383;
+
+/// ⛔⛔ **A BEND'S `-1.0..=1.0` AS THE WHEEL'S FOURTEEN BITS** — R3-7, the M3
+/// review of 2026-10-31. Both of [`Event::midi_bytes`] and
+/// [`Event::vst3_controller`] read it.
+///
+/// ▶ **The exact inverse of the door** (`wavelyne_audio::midi`), which reads
+/// a wheel as `(raw − 8192) / 8192` — so this is `8192 + round(v × 8192)`, and
+/// every step a keyboard sends reaches a plugin as itself. ⚠ It was
+/// `round((v + 1) / 2 × 16383)`, a second scale: full up (8191/8192 from the
+/// door) became 16,382, and steps all along the wheel landed one off. ⚠ The
+/// door never makes +1.0 — its top is 8,191/8,192 — but automation can, and
+/// it is the top step, as −1.0 is the bottom; a NaN bends nothing.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn wheel_raw(value: f64) -> u16 {
+    if value.is_nan() {
+        return WHEEL_CENTRE;
+    }
+    let centre = f64::from(WHEEL_CENTRE);
+    value
+        .clamp(-1.0, 1.0)
+        .mul_add(centre, centre)
+        .round()
+        .clamp(0.0, f64::from(WHEEL_TOP)) as u16
+}
+
+/// VST 3's controller number for channel pressure — `kAfterTouch`.
+pub const VST3_AFTERTOUCH: u16 = 128;
+
+/// VST 3's controller number for the pitch wheel — `kPitchBend`.
+pub const VST3_PITCH_BEND: u16 = 129;
+
+/// How many controller numbers VST 3's `IMidiMapping` is asked about: every
+/// CC, aftertouch and the pitch wheel.
+pub const VST3_CONTROLLERS: usize = VST3_PITCH_BEND as usize + 1;
 
 /// ⛔ **A bounded list of events, allocated once.**
 ///
@@ -1628,6 +1763,113 @@ mod tests {
         assert_eq!(PluginFormat::Clap.badge(), "CLAP");
         assert_eq!(PluginFormat::Clap.extension(), Some("clap"));
         assert_eq!(PluginFormat::Stock.extension(), None);
+    }
+    /// ⛔⛔ **THE TRACK'S WHEELS AS A PLUGIN TAKES THEM** — TASK-381: as MIDI's
+    /// own bytes for a CLAP, and as `IMidiMapping`'s controller numbers for a
+    /// VST 3.
+    #[test]
+    fn the_wheels_translate_to_midi_bytes_and_vst3_controller_numbers() {
+        let bend = |value| Event::PitchBend {
+            sample_offset: 0,
+            channel: 0,
+            value,
+        };
+        assert_eq!(bend(0.0).midi_bytes(), Some([0xE0, 0x00, 0x40]), "centre");
+        assert_eq!(bend(1.0).midi_bytes(), Some([0xE0, 0x7F, 0x7F]), "full up");
+        assert_eq!(
+            bend(-1.0).midi_bytes(),
+            Some([0xE0, 0x00, 0x00]),
+            "full down"
+        );
+        assert_eq!(
+            bend(f64::NAN).midi_bytes(),
+            Some([0xE0, 0x00, 0x40]),
+            "a NaN bends nothing"
+        );
+        let wheel = Event::Controller {
+            sample_offset: 0,
+            channel: 2,
+            controller: 1,
+            value: 1.0,
+        };
+        assert_eq!(wheel.midi_bytes(), Some([0xB2, 1, 127]));
+        let pressure = Event::ChannelPressure {
+            sample_offset: 0,
+            channel: 0,
+            value: 0.5,
+        };
+        assert_eq!(pressure.midi_bytes(), Some([0xD0, 64, 0]));
+
+        assert_eq!(wheel.vst3_controller(), Some((1, 1.0)));
+        assert_eq!(pressure.vst3_controller(), Some((VST3_AFTERTOUCH, 0.5)));
+        // ⛔ R3-7: the wheel's fourteen bits over 16,383 — the centre, 8,192,
+        // is a hair over a half, as MIDI has it (this read 0.5 when the
+        // wheel was a second scale; see
+        // `every_wheel_position_reaches_a_plugin_as_the_wheel_it_was`).
+        assert_eq!(
+            bend(0.0).vst3_controller(),
+            Some((VST3_PITCH_BEND, 8_192.0 / 16_383.0))
+        );
+        assert_eq!(bend(-1.0).vst3_controller(), Some((VST3_PITCH_BEND, 0.0)));
+        assert_eq!(bend(1.0).vst3_controller(), Some((VST3_PITCH_BEND, 1.0)));
+        let note = Event::NoteOn {
+            sample_offset: 0,
+            channel: 0,
+            key: 60,
+            velocity: 1.0,
+        };
+        assert_eq!(note.midi_bytes(), None);
+        assert_eq!(note.vst3_controller(), None);
+    }
+
+    /// ⛔⛔ **EVERY WHEEL POSITION REACHES A PLUGIN AS THE WHEEL IT WAS** —
+    /// R3-7, the M3 review of 2026-10-31.
+    ///
+    /// ▶ The door reads a bend as `(raw − 8192) / 8192` and this wrote it back
+    /// as `round((v + 1) / 2 × 16383)` — two scales — so a wheel pushed full up
+    /// reached a CLAP as `0x7E 0x7F` and a VST 3 as 0.99994, and positions all
+    /// along the wheel landed a step off. ⛔ All 16,384 positions, at three
+    /// ranges, through the door's own arithmetic (`wavelyne_audio::midi`'s
+    /// `bend` and `graph::note_message`, held to it by
+    /// `every_wheel_position_reaches_a_device_on_the_wheels_own_scale`), and
+    /// the `f64` `src-tauri`'s `hosting::as_event` makes of it: MIDI's bytes
+    /// for a CLAP, and `kPitchBend` at `raw / 16,383` for a VST 3.
+    #[test]
+    fn every_wheel_position_reaches_a_plugin_as_the_wheel_it_was() {
+        let mut parted = Vec::new();
+        for range in [2_u8, 12, 48] {
+            for raw in 0..16_384_u16 {
+                let bytes = [
+                    0xE0,
+                    u8::try_from(raw & 0x7F).unwrap_or(0),
+                    u8::try_from(raw >> 7).unwrap_or(0),
+                ];
+                // ⚠ The door: the wheel in semitones, then where it is.
+                let normalised = (f32::from(raw) - 8_192.0) / 8_192.0;
+                let semitones = normalised * f32::from(range);
+                let position = (semitones / f32::from(range)).clamp(-1.0, 1.0);
+                let event = Event::PitchBend {
+                    sample_offset: 0,
+                    channel: 0,
+                    value: f64::from(position),
+                };
+                let vst3 = event.vst3_controller();
+                if event.midi_bytes() != Some(bytes)
+                    || vst3 != Some((VST3_PITCH_BEND, f64::from(raw) / 16_383.0))
+                {
+                    parted.push(format!(
+                        "±{range} at {raw}: {:?} and {vst3:?}",
+                        event.midi_bytes()
+                    ));
+                }
+            }
+        }
+        assert!(
+            parted.is_empty(),
+            "⛔ {} wheel positions reached a plugin somewhere else, first {:?}",
+            parted.len(),
+            parted.iter().take(4).collect::<Vec<_>>()
+        );
     }
 }
 

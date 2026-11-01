@@ -72,6 +72,7 @@ use wavelyne_audio::transport::{LoopRegion, Timing, Transport};
 // not an `#[allow]`: keeping the lint on means a dependency that becomes
 // genuinely unused *by the library* is still a build failure.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use rusty_mp3 as _;
@@ -561,6 +562,8 @@ fn a_swap_that_carries_the_running_devices_allocates_nothing_and_frees_nothing()
         StockSlot {
             type_id: type_id.to_owned(),
             params,
+            state: Vec::new(),
+            samples: Vec::new(),
             key: Some([key; 16]),
         }
         .into()
@@ -659,6 +662,248 @@ fn a_swap_that_carries_the_running_devices_allocates_nothing_and_frees_nothing()
     assert!(
         scheduler.latency_moved(),
         "nothing was carried, so this measured an ordinary swap"
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ TASK-384A — the pool: the audio thread AND every worker
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// What the pool's workers allocated and freed while rendering a lane, and how
+/// many lanes they rendered, since the gate last read them.
+static WORKER_ALLOCATIONS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static WORKER_DEALLOCATIONS: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+static WORKER_LANES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// ⛔ A worker arms its own thread's counter for one lane — see `PoolHooks`.
+fn worker_arms() {
+    ALLOCATIONS.with(|cell| cell.set(0));
+    DEALLOCATIONS.with(|cell| cell.set(0));
+    ARMED.with(|flag| flag.set(true));
+}
+
+/// ⛔ And disarms it, adding what it saw to the gate's totals.
+fn worker_disarms() {
+    use std::sync::atomic::Ordering;
+    ARMED.with(|flag| flag.set(false));
+    WORKER_ALLOCATIONS.fetch_add(ALLOCATIONS.with(Cell::get), Ordering::SeqCst);
+    WORKER_DEALLOCATIONS.fetch_add(DEALLOCATIONS.with(Cell::get), Ordering::SeqCst);
+    WORKER_LANES.fetch_add(1, Ordering::SeqCst);
+}
+
+#[test]
+fn rendering_lanes_on_the_pool_allocates_nothing_on_the_audio_thread_or_a_worker() {
+    // ⛔⛔ TASK-384A: **the hand-off is the only new thing the audio thread
+    // does, and it is under the counter** — the lanes lent their devices and
+    // lines, sent, helped with, waited for, imported and traded back; a plan
+    // that carries the running devices swapped in mid-stream. ⛔ **And the
+    // workers are under it too**, through the pool's hooks around every lane:
+    // a worker allocating is the audio thread waiting on an allocator.
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, Send, StockSlot};
+    use wavelyne_audio::pool::{PoolHooks, PoolOptions, RenderPool};
+    use std::sync::atomic::Ordering;
+    use std::sync::Arc;
+
+    let slot = |type_id: &str, params: Vec<f64>, key: u8| -> ChainSlot {
+        StockSlot {
+            type_id: type_id.to_owned(),
+            params,
+            state: Vec::new(),
+            samples: Vec::new(),
+            key: Some([key; 16]),
+        }
+        .into()
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let room = mixer.add(ChannelKind::Group, "Room");
+    let tracks: Vec<_> = ["sideband", "skin", "bronze", "sideband"]
+        .iter()
+        .enumerate()
+        .map(|(at, instrument)| {
+            let id = mixer.add(ChannelKind::Track, format!("{instrument} {at}"));
+            let key = u8::try_from(at * 8).unwrap_or(0);
+            if let Some(strip) = mixer.get_mut(id) {
+                strip.notes = Some(u32::try_from(at).unwrap_or(0));
+                strip.instrument = Some(slot(instrument, Vec::new(), key + 1));
+                strip.notes_chain = vec![slot("runner", Vec::new(), key + 2)];
+                strip.chain = vec![
+                    slot("weld", Vec::new(), key + 3),
+                    slot("quench", Vec::new(), key + 4),
+                ];
+                strip.sends = vec![Send {
+                    to: room,
+                    gain_db: -9.0,
+                    pre_fader: false,
+                }];
+            }
+            id
+        })
+        .collect();
+    if let Some(bus) = mixer.get_mut(room) {
+        bus.chain = vec![slot("chamber", Vec::new(), 200)];
+    }
+    let notes = Arc::new(wavelyne_audio::notes::NoteBank::new(tracks.len()));
+    for at in 0..tracks.len() {
+        if let Some(ring) = notes.ring(at) {
+            let mut events = Vec::new();
+            for beat in 0..64_u64 {
+                let root = 40 + u8::try_from(at * 5).unwrap_or(0);
+                for note in [root, root + 4, root + 7] {
+                    events.push(wavelyne_audio::notes::NoteEvent::on(
+                        beat * 6_000,
+                        note,
+                        100,
+                    ));
+                }
+                for note in [root, root + 4, root + 7] {
+                    events.push(wavelyne_audio::notes::NoteEvent::off(
+                        beat * 6_000 + 4_000,
+                        note,
+                    ));
+                }
+            }
+            assert_eq!(ring.push(&events), events.len());
+        }
+    }
+
+    // ⚠ Every block engaged: the gate would keep these light lanes here.
+    let pool = Arc::new(RenderPool::with(PoolOptions {
+        workers: 3,
+        engage: 0.0,
+        hooks: PoolHooks {
+            before: worker_arms,
+            after: worker_disarms,
+        },
+        ..PoolOptions::default()
+    }));
+    let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+    let publish = |mixer: &Mixer| {
+        scheduler.collect();
+        match mixer.to_graph_carrying(256, &mut NoVoices, scheduler.carry()) {
+            Ok(mut plan) => {
+                assert!(
+                    plan.lane_count() >= 4,
+                    "⛔ the tracks are not lanes: {}",
+                    plan.lane_count()
+                );
+                plan.set_notes(Arc::clone(&notes));
+                plan.set_pool(Some(Arc::clone(&pool)));
+                plan.set_rolling(true);
+                scheduler.publish(Box::new(plan));
+            }
+            Err(error) => panic!("the plan did not build: {error:?}"),
+        }
+    };
+    publish(&mixer);
+    audio.take_pending();
+    let input = vec![0.0_f32; 256];
+    let mut output = vec![0.0_f32; 256 * 2];
+    let meters = Meters::new(16);
+    let mut at = 0_u64;
+    let mut block = |audio: &mut AudioSide<RenderPlan>, frames: usize| {
+        if let Some(plan) = audio.current() {
+            plan.set_span(at, at + 100);
+        }
+        at += 100;
+        audio.render(
+            &input,
+            1,
+            &mut output,
+            2,
+            frames,
+            &meters,
+            &wavelyne_audio::taps::Taps::none(),
+        );
+    };
+    // ⚠ Warmed: a device may allocate on its first block, and a worker's
+    // scratch is paged in on its first lane.
+    for frames in [256_usize, 17, 256, 1, 200, 256, 256, 256] {
+        block(&mut audio, frames);
+    }
+
+    // ⛔⛔ **EVERY LANE A WORKER RENDERED, TALLIED BEFORE IT IS READ** — M3's
+    // closeout, round two. ▶ This gate went red once under load ("no worker
+    // rendered a lane") and green on the re-run: `ci:local` runs the test
+    // binaries side by side. ⚠ Two races, both closed here rather than waited
+    // out. The pool counts a lane (`lanes_on_workers`) BEFORE it hands it
+    // back, and the worker's `after` hook tallies it AFTER — so a block can
+    // end with a worker's tally still to come, and a warm-up lane's tally can
+    // land after the counters were zeroed. So the hooks are let catch up to
+    // the pool's own count before the counters are zeroed and again before
+    // they are read; bounded, and a hook that never catches up is a red.
+    let settle = |since: u64| {
+        let started = std::time::Instant::now();
+        loop {
+            let tallied = u64::try_from(WORKER_LANES.load(Ordering::SeqCst)).unwrap_or(u64::MAX);
+            if tallied >= pool.lanes_on_workers().saturating_sub(since) {
+                return;
+            }
+            assert!(
+                started.elapsed() < std::time::Duration::from_secs(30),
+                "⛔ a worker's `after` hook never tallied the lane it rendered"
+            );
+            std::thread::yield_now();
+        }
+    };
+
+    // ⚠ Every strip's pan moved: a new plan whose devices are all carried,
+    // so the swap moves every lane's devices out of the plan it replaces.
+    for &id in &tracks {
+        if let Some(strip) = mixer.get_mut(id) {
+            strip.pan = 0.25;
+        }
+    }
+    publish(&mixer);
+    settle(0);
+    WORKER_ALLOCATIONS.store(0, Ordering::SeqCst);
+    WORKER_DEALLOCATIONS.store(0, Ordering::SeqCst);
+    WORKER_LANES.store(0, Ordering::SeqCst);
+    let before = pool.lanes_on_workers();
+
+    // ⛔ **Until a worker has rendered a lane, never fewer blocks than these
+    // eight.** ▶ Under load the calling thread can drain a block's lanes
+    // before a woken worker is scheduled, so a fixed eight blocks sometimes
+    // reached no worker at all and measured nothing. ⚠ More blocks, inside
+    // the SAME armed window — every one of them under the counter, so the
+    // gate only grows — and a pool that never dispatches is still a red,
+    // after `MORE` blocks rather than eight.
+    const MORE: usize = 4_096;
+    let ((swapped, extra), counted) = armed(|| {
+        let swapped = audio.take_pending();
+        for frames in [256_usize, 64, 3, 256, 128, 256, 255, 256] {
+            block(&mut audio, frames);
+        }
+        let mut extra = 0_usize;
+        while pool.lanes_on_workers() == before && extra < MORE {
+            block(&mut audio, 256);
+            extra += 1;
+        }
+        (swapped, extra)
+    });
+    settle(before);
+    assert!(swapped, "the plan was not picked up");
+    assert!(
+        counted.is_clean(),
+        "⛔ the audio thread allocated {} and freed {} handing lanes to the pool",
+        counted.allocations,
+        counted.deallocations
+    );
+    let (allocated, freed, lanes) = (
+        WORKER_ALLOCATIONS.load(Ordering::SeqCst),
+        WORKER_DEALLOCATIONS.load(Ordering::SeqCst),
+        WORKER_LANES.load(Ordering::SeqCst),
+    );
+    // ⛔ The presence half: an absence is green over a pool that never woke.
+    assert!(
+        lanes > 0,
+        "⛔ no worker rendered a lane in {} measured blocks, so it measured nothing",
+        8 + extra
+    );
+    assert!(
+        allocated == 0 && freed == 0,
+        "⛔ the workers allocated {allocated} and freed {freed} rendering {lanes} lanes"
     );
 }
 
@@ -1183,7 +1428,7 @@ fn no_stock_device_allocates_while_it_is_processing() {
     // ⚠ Aliased: this file already has an `engine::Block`, and two things
     // called Block in one function is a reader tripping over a name.
     use wavelyne_dsp::device::{
-        Block as DeviceBlock, Context, Domain, NoteMessage, Status, TimedNote, CHANNELS,
+        Block as DeviceBlock, Context, Domain, Expression, NoteMessage, Status, TimedNote, CHANNELS,
     };
     use wavelyne_dsp::registry;
     use wavelyne_dsp::sample::SampleData;
@@ -1221,6 +1466,38 @@ fn no_stock_device_allocates_while_it_is_processing() {
                 velocity: 0.8,
             },
         })
+        .collect();
+    // ⛔⛔ **AND THE TRACK'S WHEELS, MOVED ONLY WHILE THE COUNTER IS ARMED** —
+    // TASK-381. The pitch wheel, the mod wheel and channel pressure, at their
+    // own frames inside the measured block and never in the warm-up: the first
+    // move is the one that re-tunes a read head, rebuilds a drum's modes and —
+    // on `Crucible` — makes the vibrato route into the room `route_pitch`
+    // reserved. Warmed past, that push would be measured by nothing.
+    let wheels = |frame: u32, expression: Expression| TimedNote {
+        frame,
+        message: NoteMessage::Channel(expression),
+    };
+    let played: Vec<TimedNote> = chord
+        .iter()
+        .copied()
+        .chain([
+            wheels(
+                64,
+                Expression::Bend {
+                    semitones: 1.5,
+                    position: 0.75,
+                },
+            ),
+            wheels(128, Expression::Modulation { amount: 0.9 }),
+            wheels(256, Expression::Pressure { amount: 0.6 }),
+            wheels(
+                384,
+                Expression::Bend {
+                    semitones: -2.0,
+                    position: -1.0,
+                },
+            ),
+        ])
         .collect();
     let context = Context {
         sample_rate: 48_000.0,
@@ -1316,8 +1593,9 @@ fn no_stock_device_allocates_while_it_is_processing() {
                     lanes: [head, rest],
                     // ⛔ **And struck again while the counter is armed**, so
                     // claiming a voice — and stealing one, with eight already
-                    // ringing — is measured rather than warmed past.
-                    notes: &chord,
+                    // ringing — is measured rather than warmed past; and the
+                    // wheels moved, see `played`.
+                    notes: &played,
                     context,
                 };
                 device.process(&mut block);
@@ -1347,6 +1625,101 @@ fn no_stock_device_allocates_while_it_is_processing() {
     assert!(
         checked > 500,
         "only {checked} device settings were measured, which is not the roster"
+    );
+}
+
+#[test]
+fn the_drum_machine_with_every_pad_layered_allocates_nothing() {
+    // ⛔⛔ **TASK-380: sixteen pads of four layers each, all sounding** —
+    // Handscore's own gate for its drum machine (FR-085), here. The roster
+    // sweep above loads a file on every pad and so never plays the machine's
+    // own kits, a pad's layers, its shaping or a note off the grid: this does,
+    // with the counter armed while every pad is struck again over the first
+    // hits' tails (so voices are stolen and choked, not only claimed).
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, NoteMessage, TimedNote, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 512;
+    let kits = ["sub", "floor", "neon", "wire"];
+    let sounds = ["kick", "snare", "hat_closed", "clap"];
+    let mut pads = Vec::new();
+    for pad in 0..16 {
+        let layers: Vec<String> = (0..4)
+            .map(|layer| {
+                format!(
+                    r#"{{"sample":{{"kind":"own","kit":"{}","sound":"{}"}},"tune":{},"edits":{{"reverse":{},"fadeInMs":2,"fadeOutMs":30,"normalise":true,"trimStart":0.01,"trimEnd":0.9}}}}"#,
+                    kits[(pad + layer) % 4],
+                    sounds[(pad + layer) % 4],
+                    pad % 5,
+                    layer == 3
+                )
+            })
+            .collect();
+        pads.push(format!(
+            r#"{{"pad":{pad},"roundRobin":{},"tune":-3,"pitchAmount":7,"pitchDecayMs":80,"pan":0.3,"amp":{{"attackMs":1,"holdMs":20,"decayMs":200,"sustain":0.4,"releaseMs":300}},"filter":{{"kind":"lowPass","cutoffHz":900,"resonance":0.4,"envAmount":3,"envDecayMs":150}},"layers":[{}]}}"#,
+            pad % 2 == 1,
+            layers.join(",")
+        ));
+    }
+    let block = format!(
+        r#"{{"version":1,"kit":"neon","pads":[{}]}}"#,
+        pads.join(",")
+    );
+    let mut device = registry::build("bench", 48_000.0, BLOCK).expect("the drum machine");
+    assert!(
+        device.load_state(block.as_bytes()),
+        "the layered block was refused"
+    );
+
+    // ⚠ Every pad, and three notes off the grid that the kit has.
+    let notes: Vec<TimedNote> = (36_u8..52)
+        .chain([27, 56, 75])
+        .enumerate()
+        .map(|(at, note)| TimedNote {
+            frame: u32::try_from(at * 3).unwrap_or(0),
+            message: NoteMessage::On {
+                note,
+                velocity: 0.4 + 0.03 * f32::from(note % 16),
+            },
+        })
+        .collect();
+    let context = Context {
+        sample_rate: 48_000.0,
+        tempo_bpm: 120.0,
+        rolling: true,
+        ..Context::default()
+    };
+    let mut lanes = vec![0.0_f64; BLOCK * CHANNELS];
+    {
+        let (head, rest) = lanes.split_at_mut(BLOCK);
+        let mut warm = DeviceBlock {
+            lanes: [head, rest],
+            notes: &notes,
+            context,
+        };
+        device.process(&mut warm);
+    }
+    let (_, counted) = armed(|| {
+        for _ in 0..4 {
+            let (head, rest) = lanes.split_at_mut(BLOCK);
+            let mut again = DeviceBlock {
+                lanes: [head, rest],
+                notes: &notes,
+                context,
+            };
+            device.process(&mut again);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "⛔ the drum machine allocated {} and freed {} on the audio thread",
+        counted.allocations,
+        counted.deallocations
+    );
+    // ⚠ The presence half: it sounded.
+    assert!(
+        lanes.iter().any(|sample| sample.abs() > 1e-3),
+        "it played nothing"
     );
 }
 
@@ -1993,6 +2366,21 @@ fn every_note_device_plays_its_notes_without_allocating() {
                 amount: 0.5,
             },
         },
+        // ⛔ And the track's wheels, which every note device passes on
+        // (TASK-381).
+        TimedNote {
+            frame: 420,
+            message: NoteMessage::Channel(wavelyne_dsp::device::Expression::Bend {
+                semitones: 1.0,
+                position: 0.5,
+            }),
+        },
+        TimedNote {
+            frame: 440,
+            message: NoteMessage::Channel(wavelyne_dsp::device::Expression::Modulation {
+                amount: 0.5,
+            }),
+        },
     ];
     let context = |block: usize| Context {
         sample_rate: 48_000.0,
@@ -2163,11 +2551,20 @@ fn a_live_note_from_either_door_allocates_nothing() {
 
     let live = LiveNotes::new(4);
     let filter = Filter::default();
-    let wire: [[u8; 3]; 3] = [[0x90, 60, 100], [0xB0, 64, 127], [0x80, 60, 0]];
+    // ⛔ And the track's wheels — a bend, the mod wheel and channel pressure,
+    // decoded and queued on `midir`'s thread (TASK-381).
+    let wire: [&[u8]; 6] = [
+        &[0x90, 60, 100],
+        &[0xB0, 64, 127],
+        &[0xE0, 0x00, 0x60],
+        &[0xB0, 1, 100],
+        &[0xD0, 90],
+        &[0x80, 60, 0],
+    ];
     let mut out = [Message::AllNotesOff; 16];
 
     let (taken, counted) = armed(|| {
-        for data in &wire {
+        for data in wire {
             if let Ok(message) = decode(data, &filter) {
                 live.push_from(Door::Port, 1, message);
             }
@@ -2192,10 +2589,10 @@ fn a_live_note_from_either_door_allocates_nothing() {
         live.drain(1, &mut out)
     });
     assert!(counted.is_clean(), "a live note allocated: {counted:?}");
-    // ⚠ The port's on and off (the pedal going down is refused by the note
-    // queue — only its lift is carried), and the screen's release — the
-    // screen's note-on was cleared.
-    assert_eq!(taken, 3);
+    // ⚠ The port's on and off and its three wheels (the pedal going down is
+    // refused by the note queue — only its lift is carried), and the screen's
+    // release — the screen's note-on was cleared.
+    assert_eq!(taken, 6);
 }
 
 /// ⛔⛔ **R1 (review item 4) — A SWAP THAT CARRIES THE COMPENSATION LINES
@@ -2222,6 +2619,8 @@ fn a_swap_that_carries_the_compensation_lines_allocates_nothing() {
             strip.chain = vec![StockSlot {
                 type_id: "vise".to_owned(),
                 params: vec![-18.0, 4.0, 10.0, 100.0, 6.0, 0.0, 0.0, 0.0, 20.0, 4.0],
+                state: Vec::new(),
+                samples: Vec::new(),
                 key: Some([2; 16]),
             }
             .into()];
@@ -2235,6 +2634,8 @@ fn a_swap_that_carries_the_compensation_lines_allocates_nothing() {
                 StockSlot {
                     type_id: "crucible".to_owned(),
                     params: Vec::new(),
+                    state: Vec::new(),
+                    samples: Vec::new(),
                     key: Some([4; 16]),
                 }
                 .into(),
@@ -2509,4 +2910,72 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         counted.deallocations
     );
     assert!(output.iter().all(|sample| sample.is_finite()));
+}
+
+#[test]
+fn the_guitar_amp_changes_voicing_without_allocating() {
+    // ⛔ **TASK-379: the path the sweep above cannot reach.** That sweep sets a
+    // control and RESETS before it measures, so the Guitar Amp's Model
+    // crossfade — both voicings running at once, the incoming one reset
+    // mid-song, a fade turned round half-way — never ran under its counter.
+    // Here it runs armed: four changes over 64 blocks of 128 frames, the
+    // second one back before the first fade (480 frames) has finished.
+    use wavelyne_dsp::device::{Block as DeviceBlock, Context, CHANNELS};
+    use wavelyne_dsp::registry;
+
+    const BLOCK: usize = 128;
+    let Some(mut device) = registry::build("amp", 48_000.0, BLOCK) else {
+        panic!("the Guitar Amp did not build");
+    };
+    let Some(model) = device.spec().index_of("model") else {
+        panic!("the Guitar Amp has no Model control");
+    };
+    let context = Context {
+        sample_rate: 48_000.0,
+        ..Context::default()
+    };
+    let source: Vec<f64> = (0..BLOCK * CHANNELS)
+        .map(|n| {
+            #[allow(clippy::cast_precision_loss)]
+            let at = (n % BLOCK) as f64 / 48_000.0;
+            0.4 * (core::f64::consts::TAU * 110.0 * at).sin()
+        })
+        .collect();
+    let mut lanes = source.clone();
+    // ⚠ Warmed outside the window: a device may allocate on its first block.
+    {
+        let (head, rest) = lanes.split_at_mut(BLOCK);
+        let mut frame = DeviceBlock {
+            lanes: [head, rest],
+            notes: &[],
+            context,
+        };
+        device.process(&mut frame);
+    }
+    let ((), counted) = armed(|| {
+        for block in 0..64 {
+            match block {
+                5 | 20 => device.set_param(model, 1.0),
+                7 | 40 => device.set_param(model, 0.0),
+                _ => {}
+            }
+            lanes.copy_from_slice(&source);
+            let (head, rest) = lanes.split_at_mut(BLOCK);
+            let mut frame = DeviceBlock {
+                lanes: [head, rest],
+                notes: &[],
+                context,
+            };
+            device.process(&mut frame);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "a Model change allocated {} and freed {} on the audio thread",
+        counted.allocations,
+        counted.deallocations
+    );
+    // ⚠ The presence half: an amp that went silent allocates nothing too.
+    assert!(lanes.iter().all(|sample| sample.is_finite()));
+    assert!(lanes.iter().any(|sample| sample.abs() > 1e-3));
 }

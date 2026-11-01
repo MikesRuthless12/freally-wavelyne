@@ -26,7 +26,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.8.0"
+version = "0.9.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
@@ -154,6 +154,7 @@ wavelyne-explorer = { path = "crates/wavelyne-explorer" }
 wavelyne-link = { path = "crates/wavelyne-link" }
 wavelyne-ledger = { path = "crates/wavelyne-ledger" }
 wavelyne-score = { path = "crates/wavelyne-score" }
+wavelyne-amp = { path = "crates/wavelyne-amp" }
 
 # ── Lints ──────────────────────────────────────────────────────────────────
 # Set once here and inherited by every member with `[lints] workspace = true`,

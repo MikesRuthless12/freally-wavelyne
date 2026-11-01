@@ -23,8 +23,10 @@
  *   and the arrangement's id (one clock: TASK-366);
  * - the song ([`followSong`]), asked again whenever that id moves.
  *
- * ⚠ M3 starts them from the stage's own mount, reference-counted the way
- * `watchMeters` is, so a stage that is not on screen asks nothing.
+ * ⛔ **TASK-372 starts the transport's from the stage's own mount**
+ * (`stage/follow.ts`' `watchStage`), counted the way `watchMeters` is, so a
+ * stage that is not on screen asks nothing. ⚠ The song's still waits: the
+ * stage follows ONE track, through `stage_get`, not `arrangement_get`'s four.
  *
  * ⛔ **Started once, by the application window** (`main.tsx`): a detached
  * panel's window draws no score view, and a second feed would ask the bridge

@@ -22,7 +22,11 @@
 
 pub mod arrangement;
 pub mod audio;
+/// ⛔ Which audition owns the preview voice — TASK-382, R4-3.
+pub mod auditions;
 pub mod bounce;
+/// ⛔ The factory chains — a whole rack, ready, on the browser's shelf — TASK-374A.
+pub mod chains;
 /// ⛔ Turning a clip into the other kind, on real samples — TASK-099A.
 pub mod clipconvert;
 /// ⛔ Where a clip's window over its source begins — one answer, two readers.
@@ -35,6 +39,13 @@ pub mod crash;
 pub mod dragout;
 /// ⛔ What a file dragged onto the arrangement becomes — TASK-049.
 pub mod drop;
+/// ⛔ The drum grid's step sequencer: swing, the machine's pads, its choke —
+/// TASK-380A.
+pub mod drumgrid;
+/// ⛔ The Drum Map, as the app plays and edits it — TASK-380B.
+pub mod drummap;
+/// ⛔ The drum machine's pads, as its face sees and edits them — TASK-380.
+pub mod drumpads;
 pub mod editor;
 pub mod exporting;
 pub mod external;
@@ -51,7 +62,13 @@ pub mod masking;
 pub mod midiin;
 pub mod mixer;
 pub mod notecapture;
+/// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,
+/// swapped and exported — TASK-382, FR-102A.
+pub mod pack;
 pub mod panel;
+/// ⛔ Pattern mode — the open pattern looped without placing it, FL Studio's
+/// PAT/SONG switch — TASK-387C.
+pub mod patternplay;
 pub mod patternrack;
 pub mod playback;
 pub mod plugins;
@@ -59,6 +76,9 @@ pub mod prefs;
 pub mod preview;
 pub mod recipe;
 pub mod relink;
+/// ⛔ The samplers' files: put on a slot, decoded once, handed to the device —
+/// TASK-380D.
+pub mod samples;
 /// ⛔ Freally Handscore's bridge, behind one Tauri command — TASK-351.
 pub mod score;
 pub mod session;
@@ -66,6 +86,8 @@ pub mod session;
 pub mod sessioncard;
 /// ⛔ A whole song dropped onto the arrangement, and each part's sound — TASK-361C/D.
 pub mod smf_import;
+/// ⛔ The producer's stars and saved sounds, for the instrument browser — TASK-382.
+pub mod soundbook;
 pub mod store;
 pub mod tags;
 pub mod takewire;
@@ -211,6 +233,48 @@ pub struct AudioStatus {
     /// metronome clicks and the recorder does not — and the button has to say
     /// so.
     pub transport: String,
+    /// ⛔⛔ **How long the audio thread takes a block, against the block** —
+    /// G-1, for TASK-384's Verify: the last second of blocks, measured by the
+    /// callback itself (`wavelyne_audio::engine::BlockLoad`). ⚠ Absent while
+    /// no device is rendering, and until the first second has been — never a
+    /// zero that reads as an idle thread.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub load: Option<AudioLoad>,
+}
+
+/// ⛔ **One window of the audio thread's time per block** — G-1, see
+/// [`AudioStatus::load`]. Every figure in microseconds.
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS,
+)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct AudioLoad {
+    /// The mean time a block took.
+    pub mean_us: u32,
+    /// The longest a block took.
+    pub peak_us: u32,
+    /// ⛔ What a block may take — its own length in time. `meanUs / budgetUs`
+    /// is the audio thread's load.
+    pub budget_us: u32,
+    /// How many blocks the window holds.
+    pub blocks: u32,
+    /// How many took longer than their own length — each a block the device
+    /// was handed late.
+    pub late: u32,
+}
+
+impl From<wavelyne_audio::engine::LoadReading> for AudioLoad {
+    fn from(reading: wavelyne_audio::engine::LoadReading) -> Self {
+        Self {
+            mean_us: reading.mean_us,
+            peak_us: reading.peak_us,
+            budget_us: reading.budget_us,
+            blocks: reading.blocks,
+            late: reading.late,
+        }
+    }
 }
 
 /// One mixer strip, as the UI draws it.

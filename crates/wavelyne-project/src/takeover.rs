@@ -329,6 +329,32 @@ impl Grants {
     fn any_live_at(&self, stamp: u64) -> bool {
         self.by_track.values().any(|grant| grant.live_at(stamp))
     }
+
+    /// ⛔⛔ **THE TRACKS A WRITE FROM `from`, STAMPED `stamp`, MAY NOT TOUCH** —
+    /// R7-1, the M3 closeout's seventh review round (387.2, 2026-10-31).
+    ///
+    /// ▶ Every track [`Self::verdict`] answers `Outside` for, for a sender
+    /// who holds none at that stamp: one held by somebody else, and one taken
+    /// back from this sender. `Sync::admit` hands them to
+    /// [`TrackLookup::mend`], which refuses — before it walks the project — a
+    /// removal whose mend would write one of them.
+    ///
+    /// ⚠ **A sender who holds a track is confined**, so every other track is
+    /// barred to them as well; those are not listed, because nothing such a
+    /// sender sends removes a sample — a sample belongs to no track, and
+    /// `verdict` refuses it as it arrives. ⛔ A track left out here is never a
+    /// wrong answer, only a slower one: `Sync::admit` still asks the grants of
+    /// what the mend made.
+    #[must_use]
+    pub fn barred(&self, from: &PeerId, stamp: u64) -> BTreeSet<TrackId> {
+        self.by_track
+            .values()
+            // ⚠ Live and somebody else's, or taken back from this sender —
+            // never one this sender holds now.
+            .filter(|grant| grant.live_at(stamp) != (&grant.holder == from))
+            .map(|grant| grant.track)
+            .collect()
+    }
 }
 
 /// ⛔ **How a target relates to a track.**
@@ -403,6 +429,20 @@ pub trait TrackLookup {
         None
     }
 
+    /// ⛔⛔ **Whether something stands at a target on this machine now** —
+    /// R5A-4, the M3 closeout's fifth review round (387.2, 2026-10-31).
+    ///
+    /// ▶ `Sync::lands` asks it of every edit: whether an entity the edit sits
+    /// inside has been removed here, and whether an entity's own edit finds it.
+    /// ⚠ It asked [`Self::current`], which hands the value over — so every note
+    /// edit copied its whole part, and every knob, field or slots edit its
+    /// whole track, plugin blobs and all, once per edit. ⛔ A question of
+    /// existence copies nothing. ▶ A lookup that knows no project answers
+    /// `None`, which every caller reads as [`Self::current`]'s `None`.
+    fn holds(&self, _target: &Target) -> Option<bool> {
+        None
+    }
+
     /// ⛔⛔ **Whether this machine's project would take the operation** — S1,
     /// review of 2026-09-25 (items 1 and 8).
     ///
@@ -417,6 +457,80 @@ pub trait TrackLookup {
     fn admissible(&self, _operation: &Operation) -> Result<(), crate::project::ApplyError> {
         Ok(())
     }
+
+    /// ⛔⛔ **A PEER'S OPERATION, MENDED TO WHAT THIS MACHINE CAN HOLD** —
+    /// F2-6, the M3 review's second round (2026-10-31; decided: repair, don't
+    /// refuse).
+    ///
+    /// ▶ `Sync::admit` calls this — the one door only a peer's edit comes
+    /// through — after the rebase and before [`Self::admissible`]. ⚠ A
+    /// provided method for the reason [`Self::current`] is one; a lookup that
+    /// knows no project mends nothing. See `Project::mend_slots` for what is
+    /// mended and why a producer's own gesture never is.
+    ///
+    /// ⛔⛔ **And never refused for its size** — R5A-2, the M3 closeout's
+    /// fifth review round (387.2, 2026-10-31). ▶ S-1 stopped the mend at
+    /// `MAX_EDITS`, and what a mend adds is a function of what THIS machine
+    /// holds: the same removal landed where the drum machines playing it had
+    /// not arrived yet, and was refused where they had — two songs, for good.
+    /// ⚠ It adds at most one edit per stock device here and costs one walk of
+    /// the project (`Project::mend_slots`), so it always finishes; the edits it
+    /// added are named in [`Operation::mended`], which last-writer-wins skips
+    /// (R5A-3).
+    ///
+    /// ⛔⛔ **And asked of the project BEFORE that walk** — R6A-1, the M3
+    /// closeout's sixth review round. ▶ A removal refused by any other edit
+    /// was mended in full first, and then refused — which is no strike, so a
+    /// peer could send it again and again at the cost of a walk of the
+    /// project. ⚠ An operation the project would refuse for anything the walk
+    /// does not mend is refused here, with the refusal `Self::admissible` would
+    /// give, and nothing walked. Answers what the mend could not mend.
+    ///
+    /// ⛔⛔ **And a write to a track the sender may not touch is found before
+    /// it too** — R7-1, the closeout's seventh review round. ▶ A removal is
+    /// about no track, so a grant let it in; the mend then wrote a device
+    /// playing it on a track this machine had handed to somebody else, and
+    /// `Sync::admit` refused the mended operation as outside the sender's
+    /// scope — after the walk, and no strike. `barred` is
+    /// [`Grants::barred`]: when a stock device on one of those tracks plays a
+    /// sample the operation removes, this answers [`Mend::Barred`] and walks
+    /// nothing.
+    ///
+    /// # Errors
+    /// The refusal `Project::apply` would give, for something no mend changes.
+    fn mend(
+        &self,
+        _operation: &mut Operation,
+        _barred: &BTreeSet<TrackId>,
+    ) -> Result<Mend, crate::project::ApplyError> {
+        Ok(Mend::Whole)
+    }
+}
+
+/// ⛔⛔ **WHAT [`TrackLookup::mend`] LEFT AS IT WAS SENT** — R6A-1, the M3
+/// closeout's sixth review round (387.2, 2026-10-31).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mend {
+    /// Nothing: every slot the operation leaves playing a sample it removes is
+    /// emptied.
+    Whole,
+    /// ⚠ **A device — or the master chain — playing a sample the operation
+    /// removes is written by the sender again AFTER the removal.** Mended, it
+    /// would be written twice in one operation, so it is left, and the project
+    /// refuses the removal. ⛔ No gesture of this build sends that shape: an
+    /// assignment's undo writes the slots back BEFORE the sample goes — so
+    /// `Sync::admit` counts the refusal a strike, not a no that is free to
+    /// send again after a walk of the project.
+    LeftForALaterWrite,
+    /// ⛔ **Nothing mended: a stock device on a track the sender may not write
+    /// plays a sample the operation removes** — R7-1, the closeout's seventh
+    /// review round. Mended, that device's slots would be written for the
+    /// sender, and `Sync::admit` would refuse the mended operation as outside
+    /// their scope — after a walk of the project, and no strike, so free to
+    /// send again. ⚠ Answered after the project's own check and before the
+    /// walk, so the operation is refused exactly as it was: by the project
+    /// first, then by the grant.
+    Barred,
 }
 
 /// ⛔⛔ **EVERY TRACK ONE EDIT TOUCHES** — CRPA7, RC review of 2026-09-24.
@@ -450,7 +564,9 @@ fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
         Target::DrumLane { track, .. }
         | Target::Automation { track, .. }
         | Target::DeviceParam { track, .. }
-        | Target::DeviceParams { track, .. } => Scope::On(*track),
+        | Target::DeviceParams { track, .. }
+        | Target::DeviceState { track, .. }
+        | Target::DeviceSamples { track, .. } => Scope::On(*track),
 
         // ⚠ **A clip DOES resolve** — `Clip::track_id` is on the clip itself, so
         // this is a map lookup rather than a scan. ▶ An unknown clip is
@@ -485,5 +601,86 @@ fn track_of(target: &Target, tracks: &dyn TrackLookup) -> Scope {
         // holder cannot open or close one: running the room is not inside the
         // track they were handed.
         | Target::Battle => Scope::NotATrack,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::id::{AuthorId, DeviceId};
+    use crate::op::OpKind;
+
+    /// A machine that has never seen a clip — a mend writes no clip.
+    struct NoClips;
+
+    impl TrackLookup for NoClips {
+        fn track_of_clip(&self, _clip: ClipId) -> Option<TrackId> {
+            None
+        }
+    }
+
+    /// One device's slots on `track`, emptied — the write a mend makes —
+    /// stamped `stamp`.
+    fn a_mends_write(track: TrackId, stamp: u64) -> Operation {
+        let emptied = Edit::new(
+            Target::DeviceSamples {
+                track,
+                device: DeviceId::new(),
+            },
+            Value::Absent,
+            Value::Samples(Vec::new()),
+        );
+        Operation::new(AuthorId::new(), stamp, OpKind::EditTrack, vec![emptied], 0)
+    }
+
+    /// ⛔⛔ **R7-1 — THE TRACKS `barred` NAMES ARE THE ONES `verdict` REFUSES A
+    /// MEND'S WRITE TO.**
+    ///
+    /// ▶ `Sync::admit` hands them to the mend, which refuses — before its
+    /// walk — a removal that would write one of them. ⚠ A track named that
+    /// `verdict` lets through would refuse a removal that lands; one `verdict`
+    /// refuses and `barred` leaves out costs a walk. ⛔ For a sender who holds
+    /// nothing they are the same tracks; for one who holds a track, a subset.
+    #[test]
+    fn the_barred_tracks_are_the_ones_the_verdict_refuses() {
+        let (theirs, taken_back, revoked, free) = (
+            TrackId::new(),
+            TrackId::new(),
+            TrackId::new(),
+            TrackId::new(),
+        );
+        let (me, them) = (PeerId::new("me"), PeerId::new("them"));
+        let mut grants = Grants::default();
+        grants.give(theirs, them.clone());
+        grants.give(taken_back, me.clone());
+        grants.revoke(taken_back, 5);
+        grants.give(revoked, them);
+        grants.revoke(revoked, 5);
+
+        // ⚠ After both revokes: `me` holds nothing.
+        let barred = grants.barred(&me, 9);
+        for track in [theirs, taken_back, revoked, free] {
+            let refused = grants.verdict(&a_mends_write(track, 9), &me, 9, &NoClips);
+            assert_eq!(
+                barred.contains(&track),
+                refused == Verdict::Outside,
+                "⛔⛔ `barred` and `verdict` disagree about a track for a sender who holds \
+                 nothing (verdict {refused:?})"
+            );
+        }
+
+        // ⚠ Before them: `me` holds `taken_back`, and is confined to it.
+        let barred = grants.barred(&me, 5);
+        assert!(
+            !barred.is_empty()
+                && barred.iter().all(|track| {
+                    grants.verdict(&a_mends_write(*track, 5), &me, 5, &NoClips) == Verdict::Outside
+                }),
+            "⛔⛔ `barred` names a track a confined sender may write: {barred:?}"
+        );
+        assert!(
+            !barred.contains(&taken_back),
+            "⛔⛔ `barred` names the track the sender holds"
+        );
     }
 }

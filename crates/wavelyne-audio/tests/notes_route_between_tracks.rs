@@ -40,6 +40,7 @@ use std::sync::{Arc, Mutex};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use rusty_mp3 as _;
@@ -421,6 +422,8 @@ fn what_leaves_the_note_chain_is_published_too() {
             strip.notes_chain = vec![StockSlot {
                 type_id: "hilt".to_owned(),
                 params: Vec::new(),
+                state: Vec::new(),
+                samples: Vec::new(),
                 key: None,
             }
             .into()];

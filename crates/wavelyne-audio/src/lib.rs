@@ -31,6 +31,8 @@ pub mod mixer;
 pub mod notes;
 pub mod pdc;
 pub mod player;
+/// ⛔ The threads a block's lanes render on — TASK-384A.
+pub mod pool;
 pub mod preview;
 pub mod rack;
 pub mod record;

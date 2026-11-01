@@ -503,6 +503,34 @@ const OWNER_ASSETS = [
     url: 'images/freally-logo-gif-2.gif',
     note: 'Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.',
   },
+  // ⛔ Phase M3 (TASK-371): Freally Handscore's stage came with its own art, in
+  // no lockfile — so named here, where § F-30 says it must be.
+  {
+    kind: 'asset',
+    name: 'The stage’s instrument and hand models',
+    version: '1',
+    licence: 'LicenseRef-AllRightsReserved',
+    authors: ['Mike Weaver'],
+    url: 'public/models/manifest.json',
+    note:
+      'Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the ' +
+      'pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender ' +
+      'scripts (its art/blender/), every shape and texture computed there: no scan, photo, model ' +
+      'or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ' +
+      'ATTRIBUTION.md.',
+  },
+  {
+    kind: 'asset',
+    name: 'The stage’s studio light',
+    version: '1',
+    licence: 'LicenseRef-AllRightsReserved',
+    authors: ['Mike Weaver'],
+    url: 'public/env/manifest.json',
+    note:
+      'Two environment maps, one a theme (public/env/studio_dark.hdr, studio_light.hdr): a room ' +
+      'and its softboxes rendered by Freally Handscore’s own Blender script (art/blender/studio.py). ' +
+      'No borrowed HDRI. See ATTRIBUTION.md.',
+  },
   {
     kind: 'asset',
     name: 'Freally Wavelyne panel glyphs and wordmark',

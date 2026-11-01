@@ -11,6 +11,8 @@ use wavelyne_dsp::registry;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -87,11 +89,27 @@ fn the_tail_is_where_the_sound_actually_is_for_a_struck_voice() {
 
 #[test]
 fn a_sampler_with_nothing_loaded_declares_no_audition() {
-    // ⛔ **The honest half.** Five instruments cannot sound without a file, and
+    // ⛔ **The honest half.** Four instruments cannot sound without a file, and
     // the product says so rather than offering a button that plays nothing.
+    //
+    // ⚠ **The drum machine (`bench`, TASK-380) takes a file on a pad and needs
+    // none**: its kits are its own. So it is held to the other half — it
+    // demonstrates itself, audibly, with nothing loaded.
+    let own_sounds = ["bench"];
     let mut samplers = 0;
     for spec in registry::ALL.iter().filter(|s| s.status == Status::Built) {
         if spec.category != Category::Instrument || spec.samples.is_empty() {
+            continue;
+        }
+        if own_sounds.contains(&spec.type_id) {
+            let rendered = audition::render(spec.type_id, RATE).unwrap_or_else(|| {
+                panic!("{} has its own sounds and no demonstration", spec.type_id)
+            });
+            assert!(
+                rendered.is_audible(),
+                "{} demonstrated silence",
+                spec.type_id
+            );
             continue;
         }
         assert!(
@@ -106,7 +124,7 @@ fn a_sampler_with_nothing_loaded_declares_no_audition() {
         );
         samplers += 1;
     }
-    assert!(samplers >= 5, "only {samplers} samplers found");
+    assert!(samplers >= 4, "only {samplers} samplers found");
 }
 
 #[test]

@@ -30,6 +30,7 @@ import type { PluginsState } from '../bindings/PluginsState';
 import type { ParamChanged } from '../bindings/ParamChanged';
 import type { RackView } from '../bindings/RackView';
 import type { SeamState } from '../bindings/SeamState';
+import type { ShapeView } from '../bindings/ShapeView';
 import { callBackend, callBackendResult } from '../lib/backend';
 import { sendLatest } from '../lib/sendLatest';
 
@@ -300,9 +301,11 @@ async function addDeviceOnce(track: string, uid: string, at: number): Promise<vo
 
 /**
  * ⚠ **Where every rack gesture shows a refusal — one function, not an arrow per
- * call**, because `commitSeam` keeps its ordering per `refuse`.
+ * call**, because `commitSeam` keeps its ordering per `refuse`. ⚠ Exported for
+ * the browser's own rack gestures (a saved sound, a factory chain), which land
+ * on the same rack and so in the same line.
  */
-function refuseRack(refusal: string | undefined): void {
+export function refuseRack(refusal: string | undefined): void {
   useRack.setState({ refusal });
 }
 
@@ -529,6 +532,63 @@ export function setDeviceParam(
     // the producer has since closed must not put it back.
     if (useRack.getState().panelFor === device) {
       useRack.setState({ panel: answer.panel ?? undefined });
+    }
+  });
+}
+
+/**
+ * ⚠ The sentence a refused drawing last put on the rack, so the next drawing
+ * that lands takes away its own refusal and never somebody else's.
+ */
+let drawRefusal: string | undefined;
+
+/**
+ * ⛔⛔ **DRAW ONE SIDE OF AN INSTRUMENT'S ENVELOPE BY HAND** — TASK-378, stage 2.
+ *
+ * ▶ `device_draw_envelope` writes the device's drawn block (`envelope` 0
+ * Volume … 3 Pan, `side` 0 A, 1 B) AND turns that side's `Shape` control to
+ * *Drawn*, in one undoable operation — so a drawing is one undo step, never a
+ * block and a control that could be undone apart. `null` takes the drawing away
+ * and puts the control back at `Init`.
+ *
+ * ⚠ **The same answer as a knob** (`ParamChanged`), landed the same way: the
+ * seam, then the panel — and the panel only while it is that device's on
+ * screen. ⚠ **Sent at a gesture's end only**, and through `sendLatest` keyed
+ * per side, so keys held down and repeating land in the order they were
+ * pressed rather than the order their tasks won the lock in.
+ *
+ * ⛔ **A refusal is the backend's sentence**, on the rack — *"that shape is out
+ * of bounds"* — rather than a curve that silently snaps back.
+ */
+export function drawDeviceEnvelope(
+  track: string,
+  device: string,
+  envelope: number,
+  side: number,
+  shape: ShapeView | null,
+): Promise<void> {
+  return sendLatest(`draw:${device}:${envelope}:${side}`, async () => {
+    const answer = await callBackendResult<ParamChanged>('device_draw_envelope', {
+      track,
+      device,
+      envelope,
+      side,
+      shape,
+    });
+    if (answer.error !== undefined) {
+      drawRefusal = answer.error;
+      useRack.setState({ refusal: answer.error });
+      return;
+    }
+    if (answer.value === undefined) return;
+    absorb(answer.value.seam);
+    const rack = useRack.getState();
+    if (drawRefusal !== undefined && rack.refusal === drawRefusal) {
+      useRack.setState({ refusal: undefined });
+    }
+    drawRefusal = undefined;
+    if (rack.panelFor === device) {
+      useRack.setState({ panel: answer.value.panel ?? undefined });
     }
   });
 }

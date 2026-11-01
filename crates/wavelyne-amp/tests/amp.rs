@@ -184,6 +184,44 @@ fn the_same_input_gives_the_same_bits_and_after_a_reset_too() {
 }
 
 #[test]
+fn the_f64_path_is_the_f32_path_without_the_rounding() {
+    // ⛔ TASK-379: Wavelyne's render graph carries `f64`, and the amp computes
+    // in `f64` inside, so the device hands it `f64` rather than narrowing every
+    // sample to `f32` and back. ⚠ The two paths are one amp: the `f64` output,
+    // rounded, is the `f32` output bit for bit — and here in blocks of 333
+    // against the `f32` path's 512, which the amp promises makes no difference.
+    let mut input = pluck(48_000.0);
+    input.extend(noise(24_000).iter().map(|x| x * 0.3));
+    for voice in VOICES {
+        let narrow = render(voice, 48_000.0, &input);
+        let mut amp = Amp::new(voice, 48_000.0, BLOCK);
+        let mut wide = Vec::with_capacity(input.len());
+        let (mut left, mut right) = (vec![0.0_f64; 333], vec![0.0_f64; 333]);
+        for piece in input.chunks(333) {
+            let n = piece.len();
+            for (slot, &x) in left.iter_mut().zip(piece) {
+                *slot = f64::from(x);
+            }
+            right[..n].copy_from_slice(&left[..n]);
+            amp.process_f64(&mut left[..n], &mut right[..n]);
+            assert!(
+                left[..n]
+                    .iter()
+                    .zip(&right[..n])
+                    .all(|(a, b)| a.to_bits() == b.to_bits()),
+                "{voice:?}: the amp's mono output on both sides"
+            );
+            wide.extend_from_slice(&left[..n]);
+        }
+        let rounded: Vec<f32> = wide.iter().map(|&y| y as f32).collect();
+        assert!(
+            same_bits(&narrow, &rounded),
+            "{voice:?}: the f64 path, rounded, is not the f32 path"
+        );
+    }
+}
+
+#[test]
 fn silence_stays_exact_silence_and_nothing_is_ever_subnormal() {
     for voice in VOICES {
         let out = render(voice, 48_000.0, &vec![0.0; 48_000]);

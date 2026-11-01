@@ -50,8 +50,8 @@ use std::collections::BTreeSet;
 
 use super::{
     check_chain, check_gain, check_identity, check_name, check_pan, check_tempo_map,
-    check_time_sig_map, check_track, normalised_order, ApplyError, Project, Staged, MAX_TEMPO,
-    MIN_TEMPO,
+    check_time_sig_map, check_track, normalised_order, slots_of, ApplyError, Project, Staged,
+    MAX_TEMPO, MIN_TEMPO,
 };
 use crate::clip::ClipContent;
 use crate::id::TrackId;
@@ -130,6 +130,15 @@ impl Project {
         }
 
         let view = Staged::new(self);
+        // ⛔⛔ R3-6: every slot names a source in the file — the rule an
+        // operation keeps (`Staged::check_sources`). `Self::repaired` clears a
+        // dangling one first: until R3-5, removing a source a pad played left
+        // exactly that behind.
+        for chain in std::iter::once(&self.master_chain)
+            .chain(self.tracks.values().map(|track| &track.chain))
+        {
+            view.check_sources(slots_of(chain))?;
+        }
         for (id, clip) in &self.clips {
             view.check_clip(*id, clip, false)?;
         }
@@ -220,6 +229,7 @@ impl Project {
         self.repair_header(&mut said);
         self.repair_tracks(&mut said);
         let clips_changed = self.repair_clips(&mut said);
+        self.repair_slots(&mut said);
         self.repair_sources(&mut said);
         if self.battle.as_ref().is_some_and(|arena| !arena.is_valid()) {
             self.battle = None;
@@ -360,6 +370,49 @@ impl Project {
             }
         }
         sources_changed
+    }
+
+    /// ⛔ **A device's slot naming a source that is not in the file** — R3-6,
+    /// repaired and reported because THIS product wrote it: until R3-5 a
+    /// source only a pad played could be removed, and the slot kept its id.
+    /// It is emptied — which is what it already sounded like.
+    ///
+    /// ⛔ **And a hosted plugin's slots, whatever they name** — F3-4, the M3
+    /// review's third round (2026-10-31). No edit writes one (R3-1) and a whole
+    /// track carrying one is refused (`check_chain`), so only somebody else's
+    /// bytes hold one: a sample pinned where nothing plays it or can take it
+    /// off. Emptied, and said, rather than the file refused.
+    fn repair_slots(&mut self, said: &mut Repairs) {
+        let sources = &self.audio_sources;
+        let mut empty = |chain: &mut crate::track::DeviceChain, whose: &str| {
+            for device in &mut chain.devices {
+                if !device.kind.is_stock() && !device.samples.is_empty() {
+                    device.samples.clear();
+                    said.note(format!(
+                        "a plugin on {whose} held sample slots, which a plugin never does; they \
+                         are now empty"
+                    ));
+                    continue;
+                }
+                let mut emptied = false;
+                for slot in &mut device.samples {
+                    if slot.is_some_and(|id| !sources.contains_key(&id)) {
+                        *slot = None;
+                        emptied = true;
+                    }
+                }
+                if emptied {
+                    said.note(format!(
+                        "a device on {whose} played audio that is not in the file; its slot is now empty"
+                    ));
+                }
+            }
+        };
+        empty(&mut self.master_chain, "the master");
+        for track in self.tracks.values_mut() {
+            let name = track.name.clone();
+            empty(&mut track.chain, &name);
+        }
     }
 
     fn repair_sources(&mut self, said: &mut Repairs) {

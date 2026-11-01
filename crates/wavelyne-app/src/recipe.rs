@@ -257,6 +257,20 @@ pub fn values_for(text: &str, device: &Device) -> Result<Vec<f64>, String> {
     }
 }
 
+/// ⛔ **A recipe line read on its own** — the device it names and its values —
+/// for the producer's saved sounds (TASK-382, `crate::soundbook`).
+///
+/// ⚠ The same reader [`values_for`] uses, with every rule it enforces; the one
+/// check it leaves out is *"for this device"*, because a saved sound is not on
+/// a device yet — it names the one it will build.
+///
+/// # Errors
+/// A sentence a producer can act on.
+pub fn read(text: &str) -> Result<(String, Vec<f64>), String> {
+    let (named, parsed) = read_line(text).map_err(|error| error.to_string())?;
+    Ok((named, parsed.values))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

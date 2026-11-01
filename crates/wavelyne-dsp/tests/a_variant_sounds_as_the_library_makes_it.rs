@@ -34,6 +34,8 @@ use synth::modulation::{ModDest, ModSource};
 use synth::patch::Patch;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use thiserror as _;
 use ts_rs as _;

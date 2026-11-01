@@ -14,7 +14,7 @@
  * WebView2 `Shift`+wheel `deltaX`, and the `Shift`+`deltaY` fallback.
  */
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -343,5 +343,50 @@ describe('clicking the timeline', () => {
     expect(
       callBackend.mock.calls.filter(([command]) => command === 'transport_locate'),
     ).toHaveLength(0);
+  });
+});
+
+/**
+ * ⛔⛔ **A WHEEL OVER THE TIMELINE IS THE TIMELINE'S** — M3's closeout probe
+ * (2026-10-31), on the owner's layout.
+ *
+ * ▶ The handler moved the tracks and never stopped the native scroll, so one
+ * notch moved the rows 240 px AND scrolled the region under them: the ruler
+ * and the toolbar left the region, and rows below the canvas showed a header
+ * beside a blank timeline. ⚠ React's `onWheel` is passive, so nothing it does
+ * can stop the page — the same lesson as the knobs' (`gesture.tsx`).
+ */
+describe('⛔ the wheel over the timeline', () => {
+  /** A cancelable wheel on the canvas, and whether the page's own scroll was stopped. */
+  function wheel(init: WheelEventInit): boolean {
+    const canvas = screen.getByTestId('arrangement-canvas');
+    const event = createEvent.wheel(canvas, { ...init, cancelable: true });
+    fireEvent(canvas, event);
+    return event.defaultPrevented;
+  }
+
+  it('⛔ stops the native scroll of the tracks, so nothing around the timeline moves', () => {
+    seed();
+    render(<Timeline />);
+    expect(wheel({ deltaY: 120 }), 'the region scrolled the ruler away with the tracks').toBe(true);
+  });
+
+  it('⛔ and sideways, and on a zoom', () => {
+    seed();
+    render(<Timeline />);
+    expect(wheel({ deltaX: 240, deltaY: 0 }), 'a sideways scroll leaked to the page').toBe(true);
+    expect(wheel({ deltaY: -120, ctrlKey: true }), 'a zoom leaked to the page').toBe(true);
+  });
+
+  it('⚠ still scrolls the tracks it was always for', () => {
+    seed();
+    render(<Timeline />);
+    const before = useArrangement.getState().scrollY;
+    wheel({ deltaY: 120 });
+    // ⚠ The fixture's tracks may all fit, which clamps to 0 — the call went
+    // through either way; the sideways case is the one with room to move.
+    expect(useArrangement.getState().scrollY).toBeGreaterThanOrEqual(before);
+    wheel({ deltaX: 240, deltaY: 0 });
+    expect(useArrangement.getState().scrollTicks).toBeGreaterThan(0);
   });
 });

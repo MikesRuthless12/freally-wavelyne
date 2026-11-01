@@ -66,6 +66,19 @@ pub enum Message {
     PitchBend {
         /// Semitones, positive is up.
         semitones: f32,
+        /// ⛔ **The range it was scaled by, in whole semitones** — TASK-381.
+        /// ⚠ Carried for a hosted plugin alone, which bends by its OWN range
+        /// and so has to be told where the wheel IS (`semitones / range`), as
+        /// MIDI's pitch-bend tells every plugin. A stock instrument reads
+        /// `semitones` and never this.
+        range: u8,
+    },
+    /// ⛔ **Channel pressure** — aftertouch over the whole keyboard, 0–127
+    /// (TASK-381). ⚠ Not polyphonic aftertouch, which is one key's and is
+    /// still refused at [`decode`].
+    ChannelPressure {
+        /// 0–127.
+        value: u8,
     },
     /// ⛔ **Everything sounding stops, now.**
     ///
@@ -174,23 +187,76 @@ pub fn decode(data: &[u8], filter: &Filter) -> Result<Message, Rejected> {
                 value: value & 0x7F,
             })
         }
+        0xD0 => {
+            let Some(&value) = data.get(1) else {
+                return Err(Rejected::Truncated);
+            };
+            Ok(Message::ChannelPressure {
+                value: value & 0x7F,
+            })
+        }
         0xE0 => {
             let (Some(&low), Some(&high)) = (data.get(1), data.get(2)) else {
                 return Err(Rejected::Truncated);
             };
             // ⚠ Fourteen bits, little end first, centred at 8192.
-            let raw = i32::from(u16::from(high & 0x7F) << 7 | u16::from(low & 0x7F));
-            #[allow(clippy::cast_precision_loss)]
-            let normalised = (raw - 8_192) as f32 / 8_192.0;
-            Ok(Message::PitchBend {
-                // ⛔ **Scaled by the track's range here, once.** A synth that
-                // scaled it again would bend twice as far, and a UI that showed
-                // the raw value would disagree with what is heard (§5).
-                semitones: normalised * filter.bend_range,
-            })
+            let raw = u16::from(high & 0x7F) << 7 | u16::from(low & 0x7F);
+            // ⛔ **Scaled by the track's range here, once.** A synth that
+            // scaled it again would bend twice as far, and a UI that showed
+            // the raw value would disagree with what is heard (§5).
+            Ok(bend(raw, filter.bend_range))
         }
         _ => Err(Rejected::NotHandled),
     }
+}
+
+/// ⛔ **Where the pitch wheel rests** — the middle of its fourteen bits.
+const BEND_CENTRE: u16 = 8_192;
+
+/// ⛔⛔ **A WHEEL'S FOURTEEN BITS AT A RANGE, AS A BEND** — the one place the
+/// word becomes semitones, for [`decode`] and for both queues' unpacking, so
+/// a bend that crossed a queue is bit-for-bit the one that was decoded.
+fn bend(raw: u16, range: u8) -> Message {
+    #[allow(clippy::cast_precision_loss)]
+    let normalised = (f32::from(raw) - f32::from(BEND_CENTRE)) / f32::from(BEND_CENTRE);
+    Message::PitchBend {
+        // ⚠ A range of zero bends nothing — and is `+0.0`, never the `-0.0`
+        // a wheel below centre times zero would be.
+        semitones: if range == 0 {
+            0.0
+        } else {
+            normalised * f32::from(range)
+        },
+        range,
+    }
+}
+
+/// ⛔⛔ **A BEND AS TWENTY-TWO BITS** — the wheel's own fourteen and its range's
+/// eight, which is what both queues carry (TASK-381).
+///
+/// ▶ **Not the semitones as an `f32`**: the live queue's word is 32 bits with
+/// a tag in it, and the range has to cross as well. ⚠ The wheel's word is
+/// recovered from the semitones by rounding, so a bend [`decode`] made comes
+/// back exactly; one made by hand is put on the wheel's own 16,384 steps. A
+/// range of zero is a wheel that bends nothing, and crosses as the centre.
+#[must_use]
+pub(crate) fn bend_bits(semitones: f32, range: u8) -> u32 {
+    let raw = if range == 0 || !semitones.is_finite() {
+        f32::from(BEND_CENTRE)
+    } else {
+        (semitones / f32::from(range)).mul_add(f32::from(BEND_CENTRE), f32::from(BEND_CENTRE))
+    };
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let raw = raw.round().clamp(0.0, 16_383.0) as u32;
+    raw | u32::from(range) << 14
+}
+
+/// The inverse of [`bend_bits`].
+#[must_use]
+pub(crate) fn bend_from_bits(bits: u32) -> Message {
+    let raw = u16::try_from(bits & 0x3FFF).unwrap_or(BEND_CENTRE);
+    let range = u8::try_from((bits >> 14) & 0xFF).unwrap_or(0);
+    bend(raw, range)
 }
 
 /// What a track does with the MIDI it receives.
@@ -206,8 +272,10 @@ pub struct Filter {
     /// this field is named `octave_stack`.
     pub octave_stack: i8,
     /// How far the bend wheel bends, in semitones. ⚠ Two is the default every
-    /// synth ships with.
-    pub bend_range: f32,
+    /// synth ships with. ⚠ Whole semitones, as MIDI's own bend-range message
+    /// sets it and every keyboard's menu offers it — and so a bend crosses a
+    /// queue in a few bits (`bend_bits`).
+    pub bend_range: u8,
 }
 
 impl Default for Filter {
@@ -216,7 +284,7 @@ impl Default for Filter {
             channels: 0xFFFF,
             transpose: 0,
             octave_stack: 0,
-            bend_range: 2.0,
+            bend_range: 2,
         }
     }
 }
@@ -296,8 +364,9 @@ pub struct EventQueue {
 /// read half-updated by the audio thread — a note-on with the previous event's
 /// velocity, which is a note at the wrong volume that nobody can reproduce.
 ///
-/// Layout: `[frame:32][kind:8][a:8][b:8][spare:8]`, with pitch bend carrying its
-/// semitones as an `f32` in the low 32 bits instead of `a`/`b`.
+/// Layout: `[frame:24][kind:8][payload:32]`, the payload `a << 8 | b` for a
+/// note or a controller, and a pitch bend's [`bend_bits`] — its wheel and its
+/// range — instead.
 ///
 /// ⚠ **`pub(crate)` because the SCHEDULER packs the same messages.**
 /// [`crate::notes`] carries a clip's notes to the callback and they are the same
@@ -311,8 +380,9 @@ pub(crate) fn pack(event: Event) -> u64 {
         Message::Control { controller, value } => {
             (2, u64::from(controller) << 8 | u64::from(value))
         }
-        Message::PitchBend { semitones } => (3, u64::from(semitones.to_bits())),
+        Message::PitchBend { semitones, range } => (3, u64::from(bend_bits(semitones, range))),
         Message::AllNotesOff => (4, 0),
+        Message::ChannelPressure { value } => (5, u64::from(value)),
     };
     u64::from(event.frame) << 40 | kind << 32 | payload
 }
@@ -334,10 +404,9 @@ pub(crate) fn unpack(word: u64) -> Event {
             controller: a,
             value: b,
         },
-        3 => Message::PitchBend {
-            semitones: f32::from_bits(u32::try_from(payload).unwrap_or(0)),
-        },
+        3 => bend_from_bits(u32::try_from(payload).unwrap_or(0)),
         4 => Message::AllNotesOff,
+        5 => Message::ChannelPressure { value: b },
         _ => Message::NoteOff {
             note: a,
             velocity: b,
@@ -811,21 +880,26 @@ mod tests {
     #[test]
     fn pitch_bend_is_centred_and_scaled_by_the_tracks_range() {
         let filter = Filter {
-            bend_range: 12.0,
+            bend_range: 12,
             ..Filter::default()
         };
         // Centre.
         assert_eq!(
             decode(&[0xE0, 0x00, 0x40], &filter),
-            Ok(Message::PitchBend { semitones: 0.0 })
+            Ok(Message::PitchBend {
+                semitones: 0.0,
+                range: 12
+            })
         );
         // Full up is +12 semitones at this range.
-        let Ok(Message::PitchBend { semitones }) = decode(&[0xE0, 0x7F, 0x7F], &filter) else {
+        let Ok(Message::PitchBend { semitones, range }) = decode(&[0xE0, 0x7F, 0x7F], &filter)
+        else {
             panic!("not a bend");
         };
         assert!((semitones - 12.0).abs() < 0.01, "{semitones}");
+        assert_eq!(range, 12, "the range did not travel with the bend");
         // Full down is −12.
-        let Ok(Message::PitchBend { semitones }) = decode(&[0xE0, 0x00, 0x00], &filter) else {
+        let Ok(Message::PitchBend { semitones, .. }) = decode(&[0xE0, 0x00, 0x00], &filter) else {
             panic!("not a bend");
         };
         assert!((semitones + 12.0).abs() < 0.01, "{semitones}");
@@ -835,7 +909,53 @@ mod tests {
     fn the_default_bend_range_is_two_semitones() {
         // ⚠ What every synth ships with. A default of 12 would make every
         // keyboard sound broken until somebody found the setting.
-        assert!((Filter::default().bend_range - 2.0).abs() < f32::EPSILON);
+        assert_eq!(Filter::default().bend_range, 2);
+    }
+
+    /// ⛔⛔ **EVERY BEND A WHEEL CAN SEND CROSSES A QUEUE EXACTLY** — TASK-381.
+    /// The queues carry the wheel's word and the range rather than the `f32`,
+    /// so this walks all 16,384 positions at three ranges and wants each back
+    /// bit for bit.
+    #[test]
+    fn every_bend_a_wheel_can_send_crosses_the_queues_exactly() {
+        for range in [0_u8, 2, 12, 48] {
+            let filter = Filter {
+                bend_range: range,
+                ..Filter::default()
+            };
+            for raw in 0..16_384_u16 {
+                let data = [0xE0, (raw & 0x7F) as u8, (raw >> 7) as u8];
+                let Ok(Message::PitchBend { semitones, range }) = decode(&data, &filter) else {
+                    panic!("not a bend");
+                };
+                let back = bend_from_bits(bend_bits(semitones, range));
+                let Message::PitchBend {
+                    semitones: crossed,
+                    range: kept,
+                } = back
+                else {
+                    panic!("not a bend");
+                };
+                assert_eq!(
+                    (crossed.to_bits(), kept),
+                    (semitones.to_bits(), range),
+                    "the wheel at {raw} and ±{range} came back as {crossed}"
+                );
+            }
+        }
+    }
+
+    /// ⛔ **Channel pressure is decoded — TASK-381 — and polyphonic aftertouch
+    /// is still refused**, rather than misread as the whole keyboard's.
+    #[test]
+    fn channel_pressure_is_decoded_and_poly_aftertouch_is_not() {
+        let filter = Filter::default();
+        assert_eq!(
+            decode(&[0xD0, 64], &filter),
+            Ok(Message::ChannelPressure { value: 64 })
+        );
+        assert_eq!(decode(&[0xD0], &filter), Err(Rejected::Truncated));
+        assert_eq!(decode(&[0xA0, 60, 64], &filter), Err(Rejected::NotHandled));
     }
 
     #[test]
@@ -843,8 +963,8 @@ mod tests {
         let filter = Filter::default();
         // Clock.
         assert_eq!(decode(&[0xF8], &filter), Err(Rejected::NotHandled));
-        // Channel aftertouch.
-        assert_eq!(decode(&[0xD0, 64], &filter), Err(Rejected::NotHandled));
+        // Polyphonic aftertouch.
+        assert_eq!(decode(&[0xA0, 60, 64], &filter), Err(Rejected::NotHandled));
     }
 
     #[test]
@@ -954,7 +1074,14 @@ mod tests {
             },
             Event {
                 frame: 511,
-                message: Message::PitchBend { semitones: -1.5 },
+                message: Message::PitchBend {
+                    semitones: -1.5,
+                    range: 2,
+                },
+            },
+            Event {
+                frame: 512,
+                message: Message::ChannelPressure { value: 99 },
             },
         ];
         for event in events {
@@ -968,11 +1095,13 @@ mod tests {
                 velocity: 0,
             },
         }; 8];
-        assert_eq!(queue.drain(&mut out), 3);
+        assert_eq!(queue.drain(&mut out), 4);
         assert_eq!(out[0], events[0]);
         assert_eq!(out[1], events[1]);
-        // ⚠ The bend is an `f32` through a `u64`; it must come back exactly.
+        // ⚠ The bend crosses as its wheel and its range; it must come back
+        // exactly.
         assert_eq!(out[2], events[2]);
+        assert_eq!(out[3], events[3]);
     }
 
     #[test]

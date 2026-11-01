@@ -48,6 +48,23 @@ function classStrings(): Array<{ file: string; value: string }> {
   return out;
 }
 
+/**
+ * ⛔ **Every class a script puts on an element itself** — `classList.add('…')`, `.toggle('…', …)`,
+ * `.remove('…')` with its name written out. ⚠ Used, so never dead CSS: the stage's canvas wears
+ * `wavelyne-stage-canvas--pressable` while the mouse is over a key (TASK-373A) — a class, because
+ * the fleet's cursor kit reads the cursor again only when a class or a style changes.
+ */
+function scriptedClasses(): string[] {
+  const out: string[] = [];
+  for (const file of files.filter((f) => /\.tsx?$/.test(f) && !isTestFile(f))) {
+    const source = readFileSync(file, 'utf8');
+    for (const match of source.matchAll(/\.classList\.(?:add|toggle|remove)\(\s*'([^']+)'/g)) {
+      if (match[1] !== undefined) out.push(match[1]);
+    }
+  }
+  return out;
+}
+
 /** Splits a class attribute into individual class names. */
 function classNames(value: string): string[] {
   return value.split(/\s+/).filter((c) => c !== '');
@@ -144,6 +161,7 @@ describe('classes.defined', () => {
         if (name.startsWith('wavelyne-')) used.add(name);
       }
     }
+    for (const name of scriptedClasses()) if (name.startsWith('wavelyne-')) used.add(name);
     const unused = [...declaredClasses()].filter((c) => c.startsWith('wavelyne-') && !used.has(c));
     expect(unused, `declared but unused: ${unused.join(', ')}`).toEqual([]);
   });

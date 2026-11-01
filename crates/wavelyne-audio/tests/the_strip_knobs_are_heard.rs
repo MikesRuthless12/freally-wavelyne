@@ -19,6 +19,7 @@
 // ⚠ An integration test binary links the whole crate's dependency list —
 // see the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use rusty_mp3 as _;
@@ -471,6 +472,8 @@ fn a_device_named_like_a_strip_cannot_take_its_place() {
         vec![StockSlot {
             type_id: "hilt".to_owned(),
             params: vec![20.0],
+            state: Vec::new(),
+            samples: Vec::new(),
             key: Some(bytes),
         }
         .into()]

@@ -214,3 +214,21 @@ describe('⛔⛔ an Edit command acts on the surface that was focused when the b
     expect(runEditorCommand).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('⛔ View ▸ Stage (TASK-372)', () => {
+  it('shows the stage, which opens hidden, and hides it again', async () => {
+    const { usePreferences, resetPreferencesForTest } = await import('../../state/preferences');
+    resetPreferencesForTest();
+    render(<MenuBar />);
+    // ⛔ Hidden until asked for: three and its models load the first time it opens.
+    expect(usePreferences.getState().panels.stage).toBe(false);
+    const view = () => {
+      fireEvent.click(screen.getByTestId('view-menu-button'));
+      fireEvent.click(screen.getByTestId('menu-view-stage'));
+    };
+    view();
+    expect(usePreferences.getState().panels.stage).toBe(true);
+    view();
+    expect(usePreferences.getState().panels.stage).toBe(false);
+  });
+});

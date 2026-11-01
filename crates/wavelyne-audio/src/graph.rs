@@ -57,8 +57,44 @@
 //! its buffer immediately, so a bus of any width costs two. It changes the
 //! scheduler rather than the allocation pass, so it is a real piece of work and
 //! it needs a measurement asking for it first.
+//!
+//! ## ⛔⛔ Lanes: tracks rendered across cores (TASK-384A)
+//!
+//! ▶ **One thread rendered every track.** Twenty-four instrument tracks took
+//! 137 % of the block on a quiet machine and over 300 % on a busy one
+//! (`tests/the_busiest_project.rs`), and 99 % of that is inside the
+//! instruments, which do not read one another.
+//!
+//! ⛔ **A LANE is one channel's nodes, rendered on another thread for one
+//! block.** [`GraphBuilder::set_lane`] tags what `Mixer::to_graph` builds for
+//! each channel; [`GraphBuilder::build`] keeps a channel as a lane only when it
+//! is CLOSED (every input of every node is inside it) and holds a stock device
+//! — see [`GraphBuilder::lanes`] for what keeps one on the calling thread.
+//! Everything else is the TRUNK: the one-pass order, where each node a lane
+//! hands outward becomes an import.
+//!
+//! ```text
+//!  per block   lend     the plan's devices and delay lines move INTO each lane (swaps)
+//!              send     every lane onto the pool's queue; wake the workers —
+//!                       only for a heavy block (`PoolOptions::engage`)
+//!              help     the calling thread takes lanes off the same queue too
+//!              trunk    in order; an import waits for ITS lane only, then copies
+//!              home     every lane back; the devices and lines move back out
+//! ```
+//!
+//! ⚠ **Lent for one block, never owned by a worker.** Between two blocks the
+//! plan is whole, so the swap that hands a new plan the running devices (ST1,
+//! `crate::rack`) and the compensation lines (R1, [`RenderPlan::take_over`]) is
+//! exactly what it was. ⛔ **And the output is the one-pass output, bit for
+//! bit**: a lane is the same step code over the same data, the trunk sums the
+//! imports in the same input order, and a worker renders in its dispatcher's
+//! float mode (`crate::denormal`). `tests/tracks_render_across_cores.rs` holds
+//! it at every block length. With no pool the lanes render inline — the
+//! one-thread path is the same code, not a second implementation.
 
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 /// Which node, within one plan.
 ///
@@ -120,6 +156,15 @@ const _: () = assert!(
 /// [`RenderPlan::process`] says so — growing here would be an allocation on the
 /// audio thread, which is the one thing this module exists to prevent.
 pub const MAX_BLOCK_FRAMES: usize = 8_192;
+
+/// ⛔ **The most buffers a lane may use inside itself** — TASK-384A.
+///
+/// ⚠ A worker's scratch is sized for this, once, when the pool starts: a lane
+/// cannot grow it, because growing is an allocation on the thread the audio
+/// thread is waiting for. A track needs three or four (its inputs, its sum,
+/// its chain); one that needs more stays on the trunk, where the plan's own
+/// scratch was sized for it.
+pub const LANE_BUFFERS: usize = 8;
 
 /// What one node does with its inputs.
 ///
@@ -497,6 +542,11 @@ pub struct GraphBuilder {
     /// ⚠ Keys already placed in this plan. A second device with the same key is
     /// a corrupt file, and it is built fresh and never carried.
     claimed: std::collections::HashSet<crate::rack::DeviceKey>,
+    /// ⛔ **Which channel each node was built for**, one per node — TASK-384A.
+    /// See [`Self::set_lane`].
+    lane_of: Vec<Option<u32>>,
+    /// The channel the next node belongs to.
+    lane: Option<u32>,
 }
 
 /// ⛔⛔ **HOW THIS BLOCK MAPS ONTO THE TIMELINE, IN ONE PLACE.**
@@ -583,12 +633,14 @@ fn velocity_of(wire: u8) -> f32 {
 /// ⚠ Velocity is 0–127 on the wire and 0.0..=1.0 in every engine in
 /// `wavelyne-dsp` — see [`velocity_of`].
 ///
-/// ⚠ **Controllers and pitch bend do not reach a device yet, and they are
-/// DROPPED rather than mapped onto something** — except the sustain pedal's
-/// lift, which is [`wavelyne_dsp::device::NoteMessage::ChangePedal`]. `NoteMessage` has no variant for
-/// them because nothing downstream could act on one — `Crucible` has no Bend
-/// Range control for exactly the same reason. They arrive together, with the
-/// message that gives them somewhere to go.
+/// ⛔⛔ **THE TRACK'S WHEELS REACH EVERY DEVICE** — TASK-381, and until it a
+/// known gap: pitch bend, the mod wheel (CC 1) and channel pressure were
+/// dropped here, so nothing a keyboard's wheels did was ever heard. They are
+/// [`wavelyne_dsp::device::NoteMessage::Channel`] now — see
+/// [`wavelyne_dsp::device::Expression`] for why channel-wide rather than per
+/// note. ⚠ The sustain pedal's lift is
+/// [`wavelyne_dsp::device::NoteMessage::ChangePedal`], and every other
+/// controller is still DROPPED rather than mapped onto something.
 fn note_message(message: crate::midi::Message) -> Option<wavelyne_dsp::device::NoteMessage> {
     match message {
         crate::midi::Message::NoteOn { note, velocity } => {
@@ -608,7 +660,35 @@ fn note_message(message: crate::midi::Message) -> Option<wavelyne_dsp::device::N
             controller: 64,
             value: 0..=63,
         } => Some(wavelyne_dsp::device::NoteMessage::ChangePedal),
-        crate::midi::Message::Control { .. } | crate::midi::Message::PitchBend { .. } => None,
+        // ⛔ **The pitch wheel, in the semitones the door scaled it to** —
+        // and where the wheel IS, for a hosted plugin, which bends by its own
+        // range (`Expression::Bend::position`).
+        crate::midi::Message::PitchBend { semitones, range } => Some(
+            wavelyne_dsp::device::NoteMessage::Channel(wavelyne_dsp::device::Expression::Bend {
+                semitones,
+                position: if range == 0 {
+                    0.0
+                } else {
+                    (semitones / f32::from(range)).clamp(-1.0, 1.0)
+                },
+            }),
+        ),
+        crate::midi::Message::Control {
+            controller: crate::live::MOD_WHEEL,
+            value,
+        } => Some(wavelyne_dsp::device::NoteMessage::Channel(
+            wavelyne_dsp::device::Expression::Modulation {
+                amount: velocity_of(value),
+            },
+        )),
+        crate::midi::Message::ChannelPressure { value } => {
+            Some(wavelyne_dsp::device::NoteMessage::Channel(
+                wavelyne_dsp::device::Expression::Pressure {
+                    amount: velocity_of(value),
+                },
+            ))
+        }
+        crate::midi::Message::Control { .. } => None,
     }
 }
 
@@ -641,6 +721,11 @@ pub enum Built<'a> {
         type_id: &'a str,
         /// Its controls, in `DeviceSpec::params` order.
         params: &'a [f64],
+        /// ⛔ Its own data (TASK-378) — see `StockDevice::load_state`.
+        state: &'a [u8],
+        /// ⛔ The files it plays, by slot, decoded off the audio thread
+        /// (TASK-380D) — see `StockDevice::load_sample`.
+        samples: &'a [Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>],
         /// ⛔ Which device it is across plans — ST1. `None` is built fresh.
         key: Option<crate::rack::DeviceKey>,
     },
@@ -828,12 +913,15 @@ impl GraphBuilder {
         input: NodeId,
         type_id: &str,
         params: &[f64],
+        state: &[u8],
+        samples: &[Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>],
         sample_rate: f64,
         max_block: usize,
         channel: u32,
         key: Option<crate::rack::DeviceKey>,
     ) -> Option<(NodeId, u32)> {
-        let (slot, latency) = self.rack_device(type_id, params, sample_rate, max_block, key)?;
+        let (slot, latency) =
+            self.rack_device(type_id, params, state, samples, sample_rate, max_block, key)?;
         Some((
             self.add(NodeKind::Device { slot, channel }, &[input]),
             latency,
@@ -891,8 +979,10 @@ impl GraphBuilder {
             Built::Stock {
                 type_id,
                 params,
+                state,
+                samples,
                 key,
-            } => self.rack_device(type_id, params, sample_rate, max_block, key),
+            } => self.rack_device(type_id, params, state, samples, sample_rate, max_block, key),
             Built::Foreign(device) => {
                 let latency = device.latency_samples();
                 Some((self.rack.push_foreign(device), latency))
@@ -918,17 +1008,28 @@ impl GraphBuilder {
     /// keyed device the running plan has is now a slot that takes the running
     /// one over at the swap, with the latency it last declared; see
     /// `crate::rack`. ⚠ The door still reports that latency in the same breath.
+    #[allow(clippy::too_many_arguments)]
     fn rack_device(
         &mut self,
         type_id: &str,
         params: &[f64],
+        state: &[u8],
+        samples: &[Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>],
         sample_rate: f64,
         max_block: usize,
         key: Option<crate::rack::DeviceKey>,
     ) -> Option<(u32, u32)> {
-        self.rack_keyed(type_id, params, sample_rate, max_block, key, true, || {
-            wavelyne_dsp::registry::build(type_id, sample_rate, max_block)
-        })
+        self.rack_keyed(
+            type_id,
+            params,
+            state,
+            samples,
+            sample_rate,
+            max_block,
+            key,
+            true,
+            || wavelyne_dsp::registry::build(type_id, sample_rate, max_block),
+        )
     }
 
     /// ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS, BETWEEN ITS DEVICES AND ITS FADER**
@@ -969,6 +1070,8 @@ impl GraphBuilder {
         let (slot, latency) = self.rack_keyed(
             wavelyne_dsp::strip::TYPE_ID,
             knobs,
+            &[],
+            &[],
             sample_rate,
             max_block,
             Some(key),
@@ -996,10 +1099,13 @@ impl GraphBuilder {
     /// the settling and the latency report are written once for both.
     /// ⚠ `settle` is `false` only for a strip that glides in — see
     /// [`Self::add_strip`].
+    #[allow(clippy::too_many_arguments)]
     fn rack_keyed(
         &mut self,
         type_id: &str,
         params: &[f64],
+        state: &[u8],
+        samples: &[Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>],
         sample_rate: f64,
         max_block: usize,
         key: Option<crate::rack::DeviceKey>,
@@ -1009,10 +1115,13 @@ impl GraphBuilder {
         // ⚠ A key this plan has already placed is a corrupt file's duplicate:
         // built fresh, and never carried, so two slots cannot claim one device.
         let key = key.filter(|key| self.claimed.insert(*key));
+        // ⛔ TASK-380D: the files it plays are part of what it was handed, so a
+        // file changed is built fresh, as a drawn shape changed is.
+        let state_print = crate::rack::state_print(state) ^ crate::rack::samples_print(samples);
         if let Some(key) = key {
-            if let Some(carried) = self
-                .carry
-                .carries(key, type_id, params, sample_rate, max_block)
+            if let Some(carried) =
+                self.carry
+                    .carries(key, type_id, params, state_print, sample_rate, max_block)
             {
                 return Some(self.rack.push_wanted(key, carried, params));
             }
@@ -1020,6 +1129,20 @@ impl GraphBuilder {
         let mut device = build()?;
         for (index, value) in params.iter().enumerate() {
             device.set_param(index, *value);
+        }
+        // ⛔ TASK-378: its own data, here, off the audio thread — a block it
+        // cannot read is refused by the device, which keeps its starting
+        // shapes, and the plan still places it.
+        if !state.is_empty() {
+            let _ = device.load_state(state);
+        }
+        // ⛔⛔ TASK-380D: **the files it plays, here, off the audio thread** —
+        // decoded once by the app and shared by `Arc`, so handing one over is a
+        // count, never a copy; a carried device keeps the ones it was handed.
+        for (slot, sample) in samples.iter().enumerate() {
+            if sample.is_some() {
+                device.load_sample(slot, sample.clone());
+            }
         }
         // ⛔ CRD16: a device built here has never been heard, so its smoothed
         // controls START where its saved controls are — a +12 dB makeup is
@@ -1037,6 +1160,7 @@ impl GraphBuilder {
                 device,
                 key,
                 params,
+                state_print,
                 sample_rate,
                 max_block,
                 latency,
@@ -1212,7 +1336,18 @@ impl GraphBuilder {
             inputs: inputs.to_vec(),
             meter,
         });
+        self.lane_of.push(self.lane);
         id
+    }
+
+    /// ⛔⛔ **THE NODES ADDED FROM HERE ON ARE CHANNEL `lane`'S** — TASK-384A.
+    ///
+    /// ▶ `Mixer::to_graph` says so before each channel and `None` after the
+    /// last. ⚠ A tag is an offer, not a promise: [`Self::build`] keeps a
+    /// channel as a lane only when it can render apart — see [`Self::lanes`].
+    /// A builder nobody tags renders in one pass, exactly as before.
+    pub fn set_lane(&mut self, lane: Option<u32>) {
+        self.lane = lane;
     }
 
     /// How many nodes have been added.
@@ -1265,74 +1400,20 @@ impl GraphBuilder {
         let order = self.topological_order()?;
 
         // ── Buffer allocation ────────────────────────────────────────────
-        // ⚠ Linear scan over the topological order. `remaining[n]` is how many
-        // consumers of node `n` have not run yet; when it reaches zero the
-        // buffer goes back on the free list. That is what keeps a hundred
-        // tracks into one bus down to a handful of buffers.
-        let mut remaining = vec![0_u32; count];
-        for node in &self.nodes {
-            for input in &node.inputs {
-                remaining[input.0 as usize] += 1;
-            }
-        }
+        // ⚠ Linear scan over the topological order — see [`scan`]. ⚠ This is
+        // the ONE-PASS numbering, the one [`RenderPlan::steps`] describes; the
+        // trunk and each lane number their own below, by the same rule.
+        let everything = vec![true; count];
+        let (assigned, _) = scan(&self.nodes, &order, &everything, &[]);
+        let steps: Vec<Step> = order
+            .iter()
+            .map(|&node| self.step(node, &assigned))
+            .collect();
 
-        let mut free: Vec<BufferId> = Vec::new();
-        let mut assigned = vec![BufferId(u32::MAX); count];
-        let mut next_buffer = 0_u32;
-        let mut steps = Vec::with_capacity(count);
-
-        for &node_id in &order {
-            let index = node_id.0 as usize;
-            let spec = &self.nodes[index];
-
-            let inputs: Vec<BufferId> = spec
-                .inputs
-                .iter()
-                .map(|input| assigned[input.0 as usize])
-                .collect();
-
-            // ⛔ **The output buffer is taken BEFORE the inputs are released.**
-            // Releasing first would let a node be handed one of its own live
-            // input buffers as its output — and `process` reads every input
-            // before writing, so it would read what it had just written. It is
-            // a one-line ordering choice and it is the difference between a
-            // mixer and a feedback howl.
-            let output = free.pop().unwrap_or_else(|| {
-                let id = BufferId(next_buffer);
-                next_buffer += 1;
-                id
-            });
-            assigned[index] = output;
-
-            for input in &spec.inputs {
-                let slot = &mut remaining[input.0 as usize];
-                *slot -= 1;
-                if *slot == 0 {
-                    let buffer = assigned[input.0 as usize];
-                    // ⚠ Never return the buffer we have just taken as the
-                    // output. A node whose only consumer is itself cannot
-                    // happen — that is a cycle — but a node reading the same
-                    // input twice can, and it would push the buffer twice.
-                    if buffer != output && !free.contains(&buffer) {
-                        free.push(buffer);
-                    }
-                }
-            }
-
-            steps.push(Step {
-                node: node_id,
-                kind: spec.kind,
-                inputs: inputs.into_boxed_slice(),
-                output,
-                meter: spec.meter,
-            });
-        }
-
-        let buffer_count = next_buffer as usize;
-        // ⚠  is safe here and clippy is right to ask: the bounds are
+        // ⚠ `clamp` is safe here and clippy is right to ask: the bounds are
         // two constants, so the max < min case it warns about cannot arise.
         let frames = max_frames.clamp(1, MAX_BLOCK_FRAMES);
-        // ⚠ The two node shapes `context_for` is called for. Anything else
+        // ⚠ The two node shapes a device `Context` is built for. Anything else
         // renders without ever being told what is sounding.
         let reads_ahead = steps.iter().any(|step: &Step| {
             matches!(
@@ -1345,35 +1426,83 @@ impl GraphBuilder {
             matches!(step.kind, NodeKind::Device { .. }) && step.inputs.len() > 1
         });
 
+        // ── Lanes and the trunk ── TASK-384A ─────────────────────────────
+        // ⛔ Which channels render apart, and what each hands outward — see
+        // [`Self::lanes`]. ⚠ `(lane, export)` per node: `None` for a node of no
+        // lane, `Some((lane, None))` for one only its lane reads.
+        let laned = self.lanes(&order);
+        let mut in_lane: Vec<Option<(u32, Option<u32>)>> = vec![None; count];
+        for (at, lane) in laned.iter().enumerate() {
+            let at = u32::try_from(at).unwrap_or(u32::MAX);
+            for node in &lane.members {
+                in_lane[node.0 as usize] = Some((at, None));
+            }
+            for (export, node) in lane.exports.iter().enumerate() {
+                let export = u32::try_from(export).unwrap_or(u32::MAX);
+                in_lane[node.0 as usize] = Some((at, Some(export)));
+            }
+        }
+        // ⛔ **The trunk is the one-pass order with each lane folded into its
+        // imports**, numbered by the same scan: an import is a node with no
+        // inputs here, because its inputs are its lane's.
+        let on_trunk: Vec<bool> = in_lane
+            .iter()
+            .map(|at| at.is_none_or(|(_, export)| export.is_some()))
+            .collect();
+        let trunk_order: Vec<NodeId> = order
+            .iter()
+            .copied()
+            .filter(|node| on_trunk[node.0 as usize])
+            .collect();
+        let (on_trunk_buffer, buffer_count) = scan(&self.nodes, &trunk_order, &on_trunk, &[]);
+        let trunk: Vec<Work> = trunk_order
+            .iter()
+            .map(|&node| match in_lane[node.0 as usize] {
+                Some((lane, Some(export))) => Work::Import {
+                    lane,
+                    export,
+                    output: on_trunk_buffer[node.0 as usize],
+                    meter: self.nodes[node.0 as usize].meter,
+                },
+                _ => Work::Run(self.step(node, &on_trunk_buffer)),
+            })
+            .collect();
+        // ⚠ Shared with every lane rather than copied into each: read-only,
+        // and a kilobyte a curve.
+        let curves: Arc<[crate::automation::Curve]> = Arc::from(self.curves.as_slice());
+        let widest = laned.iter().map(|laned| laned.buffers).max().unwrap_or(0);
+        let lanes: Vec<Option<Box<Lane>>> = laned
+            .iter()
+            .enumerate()
+            .map(|(at, laned)| Some(Box::new(self.lane(at, laned, &curves, frames))))
+            .collect();
+
         Ok(RenderPlan {
             steps: steps.into_boxed_slice(),
+            trunk: trunk.into_boxed_slice(),
+            lanes: lanes.into_boxed_slice(),
             buffer_count,
             max_frames: frames,
             // ⚠ Given to the plan after it is built, by whoever owns the
             // streams — see `RenderPlan::set_players`. A plan with none renders
             // its players as silence, which is what a session whose worker has
             // not started actually sounds like.
-            players: None,
-            notes: None,
-            live: None,
-            // ⚠ One block's worth. A chord larger than this waits for the next
-            // block rather than being lost — `LiveNotes::drain` says so.
-            live_scratch: vec![
-                crate::midi::Message::NoteOff {
-                    note: 0,
-                    velocity: 0
-                };
-                MAX_BLOCK_NOTES
-            ],
-            arrangement: None,
+            banks: Banks::default(),
+            // ⛔ TASK-384A: none until whoever publishes the plan attaches one —
+            // see `RenderPlan::set_pool`. A plan with none renders its lanes on
+            // the calling thread.
+            pool: None,
+            lane_ns_per_frame: 0.0,
             // ⚠ Empty until an arrangement is published, which is what a
             // device should read when there is no project: nothing sounding.
-            span_ahead: SpanAhead::default(),
+            span_ahead: Arc::new(SpanAhead::default()),
             reads_ahead,
-            // ⚠ One block of a busy pattern is a handful of events; this is
-            // what a drain can take at once, and the rest waits for the next
-            // span rather than being dropped.
-            note_scratch: vec![crate::notes::NoteEvent::all_off(0); MAX_BLOCK_NOTES],
+            // ⛔ **The working memory, sized here**, on the thread that is
+            // allowed to allocate — see `Kit`.
+            kit: Kit::new(frames, keyed),
+            // ⛔ Where a lane renders when it renders here: as many buffers as
+            // the widest lane uses.
+            lane_scratch: vec![0.0_f32; widest * CHANNELS * frames].into_boxed_slice(),
             // ⛔ **Both sized here**, on the thread that is allowed to allocate.
             note_bus: vec![
                 wavelyne_dsp::device::TimedNote {
@@ -1384,54 +1513,9 @@ impl GraphBuilder {
             ],
             note_bus_len: vec![0; self.note_buses],
             note_bus_late: vec![BusLate::default(); self.note_buses],
-            // ⚠ One block, and only when a device has a key to read — see
-            // `RenderPlan::key_scratch`.
-            key_scratch: if keyed {
-                vec![0.0; frames * CHANNELS].into_boxed_slice()
-            } else {
-                Box::default()
-            },
-            // ⚠ Attached by `publish_plan`, which is the one door every plan
-            // goes through — see `set_capture`.
-            capture: None,
             writing: false,
-            emitted: Vec::with_capacity(wavelyne_dsp::device::MAX_BLOCK_NOTES),
             note_chain: core::mem::take(&mut self.note_chain).into_boxed_slice(),
-            note_pair: vec![
-                wavelyne_dsp::device::TimedNote {
-                    frame: 0,
-                    message: wavelyne_dsp::device::NoteMessage::AllOff,
-                };
-                wavelyne_dsp::device::MAX_BLOCK_NOTES * 2
-            ],
-            note_overflows: std::sync::atomic::AtomicU64::new(0),
-            // ⛔⛔ **`wavelyne_dsp`'s 256, NOT this module's 64 — AND THE WRONG
-            // ONE PANICKED THE AUDIO THREAD.**
-            //
-            // ▶ **A note chain can emit more notes than it was given.** That is
-            // what an arpeggiator IS. `NoteStream` bounds emission by the
-            // buffer it writes into — `note_pair`'s half, which is
-            // `wavelyne_dsp::device::MAX_BLOCK_NOTES` = 256 — so `note_count` can
-            // be 256. The copy back out of the chain then ran
-            // `self.timed_scratch[..256]` against a **64**-element `Vec`:
-            // `range end index 256 out of range`, inside the cpal callback.
-            //
-            // ⚠ **Two constants share a name and the wrong one was picked.**
-            // This module's `MAX_BLOCK_NOTES` is how many events a block drains
-            // *from the ring*; `wavelyne_dsp`'s is how many a **device** can be
-            // handed or can produce. `note_pair` already used the right one,
-            // three fields up, which is what made the mismatch invisible.
-            //
-            // ⛔ **Pre-existing, and reachable with no plugin at all**: a stock
-            // arpeggiator fed a full block and doubling it gets there. Found by
-            // `/code-review`.
-            timed_scratch: vec![
-                wavelyne_dsp::device::TimedNote {
-                    frame: 0,
-                    message: wavelyne_dsp::device::NoteMessage::AllOff,
-                };
-                wavelyne_dsp::device::MAX_BLOCK_NOTES
-            ],
+            note_overflows: AtomicU64::new(0),
             // ⛔ Moved into the plan, not cloned: a device is not `Clone` and
             // must not be — two copies of a reverb are two different tails.
             rack: core::mem::take(&mut self.rack),
@@ -1439,7 +1523,6 @@ impl GraphBuilder {
             // it on the first block — see `set_sample_rate` and `set_tempo`.
             sample_rate: 48_000.0,
             tempo_bpm: 120.0,
-            device_scratch: vec![0.0; frames * CHANNELS].into_boxed_slice(),
             // ⚠ Stopped until the callback says otherwise, which is the safe
             // direction — see `RenderPlan::set_rolling`.
             rolling: false,
@@ -1455,8 +1538,7 @@ impl GraphBuilder {
             seconds: 0.0,
             span_from: 0,
             span_to: 0,
-            // ⚠ Cloned once, here, off the audio thread — see `add_curve`.
-            curves: self.curves.clone().into_boxed_slice(),
+            curves,
             // ⛔ **Allocated here, on the thread that is allowed to.** Ten
             // seconds at 192 kHz is the ceiling `pdc` clamps to, so a hostile
             // reported latency costs a bounded amount and not a crash.
@@ -1485,14 +1567,257 @@ impl GraphBuilder {
             // neither.
             // ⛔ `CHANNELS` lanes per buffer, planar — see `CHANNELS`.
             scratch: vec![0.0_f32; buffer_count * CHANNELS * frames].into_boxed_slice(),
-            // ⛔ One block, for the delay nodes to read through. See the
-            // `NodeKind::Delay` arm in `process` for why the copy exists.
-            delay_scratch: vec![0.0_f32; frames].into_boxed_slice(),
-            player_scratch: vec![0.0_f32; frames * CHANNELS].into_boxed_slice(),
             // ⚠ Told by the mixer, which is where the levelling happens — see
             // `RenderPlan::output_latency`.
             output_latency: 0,
         })
+    }
+
+    /// ⛔ **One node as a step**, numbered by `assigned`.
+    fn step(&self, node: NodeId, assigned: &[BufferId]) -> Step {
+        let spec = &self.nodes[node.0 as usize];
+        Step {
+            node,
+            kind: spec.kind,
+            inputs: spec
+                .inputs
+                .iter()
+                .map(|input| assigned[input.0 as usize])
+                .collect(),
+            output: assigned[node.0 as usize],
+            meter: spec.meter,
+        }
+    }
+
+    /// ⛔⛔ **WHICH CHANNELS RENDER APART** — TASK-384A.
+    ///
+    /// A channel [`Self::set_lane`] tagged is a lane when all of these hold, and
+    /// renders on the trunk, in the one pass, when any does not:
+    ///
+    /// - **It is closed**: every input of every one of its nodes is its own. A
+    ///   bus reads its children, a keyed device reads another track's strip.
+    /// - **It holds a stock device** — an instrument with a device, or an
+    ///   effect. A hand-off is not free, and a track of a player and a fader
+    ///   costs less than one.
+    /// - **Nothing in it reaches outside the plan's own state**: no `Capture`
+    ///   (it reads the callback's input block), no `Emit`, no note bus
+    ///   (`emits_to`, `notes_from` — the source and the reader share the
+    ///   plan's buffer), and no hosted device (`crate::rack::ForeignDevice`:
+    ///   its pipe to the sandbox is the audio thread's).
+    /// - **Its buffers fit a worker's scratch** — [`LANE_BUFFERS`].
+    ///
+    /// ⚠ What it hands outward — a node read outside it, or metered — is an
+    /// EXPORT: the trunk imports it where the node stood in the one pass, and
+    /// meters it there.
+    fn lanes(&self, order: &[NodeId]) -> Vec<Laned> {
+        let count = self.nodes.len();
+        // ⚠ Grouped in the order each channel's first node runs.
+        let mut groups: Vec<Vec<NodeId>> = Vec::new();
+        let mut group_of: std::collections::HashMap<u32, usize> = std::collections::HashMap::new();
+        for &node in order {
+            if let Some(Some(tag)) = self.lane_of.get(node.0 as usize) {
+                let at = *group_of.entry(*tag).or_insert_with(|| {
+                    groups.push(Vec::new());
+                    groups.len() - 1
+                });
+                groups[at].push(node);
+            }
+        }
+        let mut consumers: Vec<Vec<u32>> = vec![Vec::new(); count];
+        for (index, node) in self.nodes.iter().enumerate() {
+            for input in &node.inputs {
+                consumers[input.0 as usize].push(u32::try_from(index).unwrap_or(u32::MAX));
+            }
+        }
+        let mut member = vec![false; count];
+        let mut lanes = Vec::new();
+        for members in groups {
+            for node in &members {
+                member[node.0 as usize] = true;
+            }
+            if self.renders_apart(&members, &member) {
+                let exports: Vec<NodeId> = members
+                    .iter()
+                    .copied()
+                    .filter(|node| {
+                        let at = node.0 as usize;
+                        self.nodes[at].meter.is_some()
+                            || consumers[at].iter().any(|&reader| !member[reader as usize])
+                    })
+                    .collect();
+                let mut kept = vec![false; count];
+                for node in &exports {
+                    kept[node.0 as usize] = true;
+                }
+                let (assigned, buffers) = scan(&self.nodes, &members, &member, &kept);
+                if buffers <= LANE_BUFFERS {
+                    lanes.push(Laned {
+                        members: members.clone(),
+                        exports,
+                        assigned,
+                        buffers,
+                    });
+                }
+            }
+            for node in &members {
+                member[node.0 as usize] = false;
+            }
+        }
+        lanes
+    }
+
+    /// ⚠ The rules [`Self::lanes`] lists, over one channel's nodes.
+    fn renders_apart(&self, members: &[NodeId], member: &[bool]) -> bool {
+        let foreign = |slot: u32| self.rack.is_foreign(slot as usize);
+        let mut heavy = false;
+        for node in members {
+            let spec = &self.nodes[node.0 as usize];
+            if spec.inputs.iter().any(|input| !member[input.0 as usize]) {
+                return false;
+            }
+            match spec.kind {
+                NodeKind::Capture { .. } | NodeKind::Emit { .. } => return false,
+                NodeKind::Device { slot, .. } => {
+                    if spec.inputs.len() != 1 || foreign(slot) {
+                        return false;
+                    }
+                    heavy = true;
+                }
+                NodeKind::Instrument {
+                    device,
+                    note_chain: (start, length),
+                    emits_to,
+                    notes_from,
+                    ..
+                } => {
+                    let hosted_note_device = (start..start.saturating_add(length)).any(|at| {
+                        self.note_chain
+                            .get(at as usize)
+                            .is_some_and(|&slot| foreign(slot))
+                    });
+                    if emits_to.is_some()
+                        || notes_from.is_some()
+                        || device.is_some_and(foreign)
+                        || hosted_note_device
+                    {
+                        return false;
+                    }
+                    heavy |= device.is_some();
+                }
+                NodeKind::Silence
+                | NodeKind::Player { .. }
+                | NodeKind::Sum
+                | NodeKind::Gain { .. }
+                | NodeKind::Delay { .. } => {}
+            }
+        }
+        heavy
+    }
+
+    /// ⛔ **One lane, built** — its steps renumbered into its own buffers, its
+    /// devices, note devices and delay lines into its own slots, which stay
+    /// vacant until a block lends it the plan's. Off the audio thread.
+    fn lane(
+        &self,
+        index: usize,
+        laned: &Laned,
+        curves: &Arc<[crate::automation::Curve]>,
+        frames: usize,
+    ) -> Lane {
+        let Laned {
+            members,
+            exports,
+            assigned,
+            buffers,
+        } = laned;
+        // ⚠ Each rack slot once, however many nodes name it.
+        let mut lent: Vec<u32> = Vec::new();
+        let mut local_of: std::collections::HashMap<u32, u32> = std::collections::HashMap::new();
+        let mut local = |global: u32, lent: &mut Vec<u32>| -> u32 {
+            *local_of.entry(global).or_insert_with(|| {
+                lent.push(global);
+                u32::try_from(lent.len() - 1).unwrap_or(u32::MAX)
+            })
+        };
+        let mut lent_lines: Vec<u32> = Vec::new();
+        let mut note_chain: Vec<u32> = Vec::new();
+        let mut steps = Vec::with_capacity(members.len());
+        for &node in members {
+            let mut step = self.step(node, assigned);
+            // ⚠ A lane meters nothing: the trunk meters its exports.
+            step.meter = None;
+            step.kind = match step.kind {
+                NodeKind::Device { slot, channel } => NodeKind::Device {
+                    slot: local(slot, &mut lent),
+                    channel,
+                },
+                NodeKind::Instrument {
+                    slot,
+                    device,
+                    note_chain: (start, length),
+                    channel,
+                    emits_to,
+                    notes_from,
+                    capture,
+                } => {
+                    let first = note_chain.len();
+                    for at in start..start.saturating_add(length) {
+                        if let Some(&global) = self.note_chain.get(at as usize) {
+                            note_chain.push(local(global, &mut lent));
+                        }
+                    }
+                    NodeKind::Instrument {
+                        slot,
+                        device: device.map(|device| local(device, &mut lent)),
+                        note_chain: (
+                            u32::try_from(first).unwrap_or(u32::MAX),
+                            u32::try_from(note_chain.len() - first).unwrap_or(0),
+                        ),
+                        channel,
+                        emits_to,
+                        notes_from,
+                        capture,
+                    }
+                }
+                NodeKind::Delay { line } => {
+                    lent_lines.push(line);
+                    NodeKind::Delay {
+                        line: u32::try_from(lent_lines.len() - 1).unwrap_or(u32::MAX),
+                    }
+                }
+                other => other,
+            };
+            steps.push(step);
+        }
+        let exports: Box<[BufferId]> = exports
+            .iter()
+            .map(|node| assigned[node.0 as usize])
+            .collect();
+        Lane {
+            index: u32::try_from(index).unwrap_or(u32::MAX),
+            steps: steps.into_boxed_slice(),
+            buffers: *buffers,
+            rack: crate::rack::DeviceRack::vacant(lent.len()),
+            lent: lent.into_boxed_slice(),
+            delays: (0..lent_lines.len() * CHANNELS)
+                .map(|_| crate::pdc::DelayLine::new(0))
+                .collect(),
+            lent_lines: lent_lines.into_boxed_slice(),
+            note_chain: note_chain.into_boxed_slice(),
+            curves: Arc::clone(curves),
+            banks: Banks::default(),
+            storage: vec![0.0_f32; exports.len() * CHANNELS * frames].into_boxed_slice(),
+            exports,
+            max_frames: frames,
+            moment: Moment::default(),
+            frames: 0,
+            span: None,
+            flush: false,
+            overflows: AtomicU64::new(0),
+            panic: None,
+            rendered: true,
+            cost: 0,
+        }
     }
 
     /// Kahn's algorithm, and it names the nodes in a cycle rather than shrugging.
@@ -1555,6 +1880,348 @@ pub struct Step {
     pub output: BufferId,
     /// Which meter slot its output feeds, if any.
     pub meter: Option<u32>,
+}
+
+/// ⛔ **The linear scan** — which buffer each node in `order` writes.
+///
+/// ⚠ A buffer returns to the free list after its last consumer in `order`;
+/// only inputs inside `world` are counted, so a scan over the trunk ignores
+/// what an import's lane read, and a scan over a lane ignores nothing (a lane
+/// is closed). ⚠ A node in `kept` is never released — a lane's export, which
+/// the trunk reads after the lane has finished. Answers the numbering, indexed
+/// by node, and how many buffers it took.
+///
+/// ⛔ **The output buffer is taken BEFORE the inputs are released.** Releasing
+/// first would let a node be handed one of its own live input buffers as its
+/// output — and a step reads every input before writing, so it would read what
+/// it had just written. It is a one-line ordering choice and it is the
+/// difference between a mixer and a feedback howl.
+fn scan(
+    nodes: &[NodeSpec],
+    order: &[NodeId],
+    world: &[bool],
+    kept: &[bool],
+) -> (Vec<BufferId>, usize) {
+    let count = nodes.len();
+    let inside = |at: usize| world.get(at).copied().unwrap_or(false);
+    let mut remaining = vec![0_u32; count];
+    for &node in order {
+        for input in &nodes[node.0 as usize].inputs {
+            if inside(input.0 as usize) {
+                remaining[input.0 as usize] += 1;
+            }
+        }
+    }
+    let mut free: Vec<BufferId> = Vec::new();
+    let mut assigned = vec![BufferId(u32::MAX); count];
+    let mut next_buffer = 0_u32;
+    for &node in order {
+        let index = node.0 as usize;
+        let output = free.pop().unwrap_or_else(|| {
+            let id = BufferId(next_buffer);
+            next_buffer += 1;
+            id
+        });
+        assigned[index] = output;
+        for input in &nodes[index].inputs {
+            let at = input.0 as usize;
+            if !inside(at) {
+                continue;
+            }
+            let slot = &mut remaining[at];
+            *slot -= 1;
+            if *slot == 0 && !kept.get(at).copied().unwrap_or(false) {
+                let buffer = assigned[at];
+                // ⚠ Never return the buffer we have just taken as the
+                // output. A node whose only consumer is itself cannot
+                // happen — that is a cycle — but a node reading the same
+                // input twice can, and it would push the buffer twice.
+                if buffer != output && !free.contains(&buffer) {
+                    free.push(buffer);
+                }
+            }
+        }
+    }
+    (assigned, next_buffer as usize)
+}
+
+/// ⚠ One channel's nodes as [`GraphBuilder::lanes`] found them, in order, the
+/// ones it hands outward, and the [`scan`] that numbered them into its own
+/// buffers — once, for both the [`LANE_BUFFERS`] check and the lane's steps.
+struct Laned {
+    members: Vec<NodeId>,
+    exports: Vec<NodeId>,
+    assigned: Vec<BufferId>,
+    buffers: usize,
+}
+
+/// ⛔ **One thing the trunk does** — TASK-384A.
+#[derive(Debug)]
+enum Work {
+    /// Run a node here, as the one pass would.
+    Run(Step),
+    /// ⛔ Copy one of a lane's exports into [`Self::Import::output`], waiting
+    /// for that lane — and only that lane — if it is still on a worker.
+    Import {
+        /// Which lane.
+        lane: u32,
+        /// Which of its exports.
+        export: u32,
+        /// The trunk buffer it lands in.
+        output: BufferId,
+        /// The meter slot it feeds, which the lane itself never writes.
+        meter: Option<u32>,
+    },
+}
+
+/// ⛔⛔ **WHERE ONE BLOCK IS, AS EVERY STEP READS IT** — TASK-384A.
+///
+/// ▶ The plan's per-block fields, copied once per block into a value a lane
+/// can carry to another thread. ⚠ Copied, never shared: a worker reads its
+/// lane's own copy, so nothing the calling thread sets for the next block can
+/// reach a lane still rendering this one.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Moment {
+    span_from: u64,
+    span_to: u64,
+    span_wraps: bool,
+    lap: u64,
+    rolling: bool,
+    writing: bool,
+    stop_notes: bool,
+    release_notes: bool,
+    loop_span: Option<(u64, u64)>,
+    loop_seconds: Option<(f64, f64)>,
+    time_sig: (u16, u16),
+    seconds: f64,
+    sample_rate: f64,
+    tempo_bpm: f64,
+}
+
+/// ⛔ **The plan's note buses, as one step borrows them** — TASK-088C. A lane's
+/// are empty: a channel that routes notes is never a lane.
+struct NoteBuses<'a> {
+    notes: &'a mut [wavelyne_dsp::device::TimedNote],
+    len: &'a mut [usize],
+    late: &'a mut [BusLate],
+}
+
+/// ⛔⛔ **EVERYTHING ONE STEP MAY TOUCH**, borrowed for a run of steps —
+/// TASK-384A.
+///
+/// ▶ **One step runner for the trunk and every lane.** The trunk borrows the
+/// plan's own scratch, kit, rack and lines; a lane borrows its worker's kit and
+/// scratch and its own lent devices and lines. ⚠ Two runners would be two
+/// renders that agree until somebody edits one of them — and the identity test
+/// exists because "the same code" is the only honest way to promise the same
+/// bits.
+struct Stage<'a> {
+    /// Every buffer this run numbers, `CHANNELS` planar lanes of `cap` each.
+    buffers: &'a mut [f32],
+    /// The lane stride of [`Self::buffers`].
+    cap: usize,
+    kit: &'a mut Kit,
+    rack: &'a mut crate::rack::DeviceRack,
+    delays: &'a mut [crate::pdc::DelayLine],
+    curves: &'a [crate::automation::Curve],
+    note_chain: &'a [u32],
+    moment: &'a Moment,
+    banks: &'a Banks,
+    span: &'a SpanAhead,
+    buses: NoteBuses<'a>,
+    overflows: &'a AtomicU64,
+    /// The callback's interleaved input — empty in a lane, which has no
+    /// `Capture`.
+    input: &'a [f32],
+    input_channels: u16,
+    /// The callback's interleaved output — empty in a lane, which has no
+    /// `Emit`.
+    output: &'a mut [f32],
+    output_channels: u16,
+}
+
+/// ⛔⛔ **ONE CHANNEL, RENDERED ON WHICHEVER THREAD TAKES IT** — TASK-384A.
+///
+/// ⚠ **Built with the plan, off the audio thread, and owned by it.** For one
+/// block at a time it holds the plan's devices and delay lines for its nodes
+/// (lent by [`Self::trade`]) and a copy of the block's [`Moment`]; it renders
+/// into a borrowed [`Kit`] and scratch and copies what it hands outward into
+/// its own storage, which the trunk imports. Between blocks it is home and
+/// holds nothing of the plan's.
+pub(crate) struct Lane {
+    /// Its place in [`RenderPlan::lanes`].
+    index: u32,
+    /// Its nodes, in the one-pass order, numbered into its own buffers.
+    steps: Box<[Step]>,
+    /// How many buffers it numbers.
+    buffers: usize,
+    /// ⛔ Vacant slots between blocks; the plan's devices during one.
+    rack: crate::rack::DeviceRack,
+    /// The plan's rack slot behind each of [`Self::rack`]'s.
+    lent: Box<[u32]>,
+    /// ⛔ Placeholders between blocks; the plan's delay lines during one,
+    /// `CHANNELS` per line exactly as the plan lays them out.
+    delays: Box<[crate::pdc::DelayLine]>,
+    /// The plan's line behind each of [`Self::delays`]'s.
+    lent_lines: Box<[u32]>,
+    /// Its instruments' note devices, as slots of [`Self::rack`].
+    note_chain: Box<[u32]>,
+    curves: Arc<[crate::automation::Curve]>,
+    banks: Banks,
+    /// Which of its buffers each export is.
+    exports: Box<[BufferId]>,
+    /// ⛔ Each export's block, `CHANNELS` planar lanes of `max_frames`.
+    storage: Box<[f32]>,
+    max_frames: usize,
+    /// ⚠ This block's, stamped by the plan before it is sent.
+    moment: Moment,
+    frames: usize,
+    span: Option<Arc<SpanAhead>>,
+    /// ⛔ Whether the thread that sent it flushes denormals, so the thread
+    /// that renders it does too — see `crate::denormal`.
+    flush: bool,
+    /// Note-chain overflows, handed to the plan's count when it comes home.
+    overflows: AtomicU64,
+    /// ⚠ A panic caught on a worker, raised again on the thread that sent it.
+    panic: Option<Box<dyn std::any::Any + Send>>,
+    /// Whether it has rendered the block it was stamped for.
+    rendered: bool,
+    /// ⛔ What its last block cost, in nanoseconds, wherever it rendered —
+    /// what the plan weighs before waking the pool (`PoolOptions::engage`).
+    cost: u64,
+}
+
+impl core::fmt::Debug for Lane {
+    fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        formatter
+            .debug_struct("Lane")
+            .field("index", &self.index)
+            .field("steps", &self.steps.len())
+            .field("buffers", &self.buffers)
+            .field("rack", &self.rack)
+            .field("exports", &self.exports.len())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Lane {
+    /// ⛔⛔ **THE PLAN'S DEVICES AND LINES CHANGE PLACES WITH THE LANE'S** —
+    /// out at the top of a block, back at its end; the same call both ways.
+    /// ⚠ The calling thread, between steps: moves, no allocation, no free.
+    fn trade(&mut self, rack: &mut crate::rack::DeviceRack, delays: &mut [crate::pdc::DelayLine]) {
+        for (local, &global) in self.lent.iter().enumerate() {
+            rack.swap_slot(global as usize, &mut self.rack, local);
+        }
+        for (local, &global) in self.lent_lines.iter().enumerate() {
+            for lane in 0..CHANNELS {
+                if let (Some(plan), Some(own)) = (
+                    delays.get_mut(global as usize * CHANNELS + lane),
+                    self.delays.get_mut(local * CHANNELS + lane),
+                ) {
+                    core::mem::swap(plan, own);
+                }
+            }
+        }
+    }
+
+    /// Whether the thread that sent it flushes denormals — see
+    /// [`Self::flush`].
+    pub(crate) fn flushes(&self) -> bool {
+        self.flush
+    }
+
+    /// ⛔ **Keeps a panic caught while rendering it**, for the thread that
+    /// sent it to raise.
+    pub(crate) fn keep_panic(&mut self, payload: Box<dyn std::any::Any + Send>) {
+        self.panic = Some(payload);
+        self.rendered = true;
+    }
+
+    /// ⛔⛔ **RENDERS THE BLOCK IT WAS STAMPED FOR** into `kit` and `scratch`
+    /// (`CHANNELS` planar lanes of `cap` per buffer), then copies its exports
+    /// out. ⚠ Any thread: the audio thread or a pool worker. Allocates nothing.
+    pub(crate) fn render(&mut self, kit: &mut Kit, scratch: &mut [f32], cap: usize) {
+        static NOTHING_SOUNDING: SpanAhead = SpanAhead {
+            sounding: Vec::new(),
+            soon: Vec::new(),
+            ahead: Vec::new(),
+            pulse: Vec::new(),
+        };
+        let started = std::time::Instant::now();
+        let frames = self.frames;
+        let Self {
+            steps,
+            rack,
+            delays,
+            note_chain,
+            curves,
+            banks,
+            moment,
+            span,
+            overflows,
+            exports,
+            storage,
+            max_frames,
+            rendered,
+            cost,
+            ..
+        } = self;
+        let mut stage = Stage {
+            buffers: scratch,
+            cap,
+            kit,
+            rack,
+            delays: &mut delays[..],
+            curves: &curves[..],
+            note_chain: &note_chain[..],
+            moment: &*moment,
+            banks: &*banks,
+            span: span.as_deref().unwrap_or(&NOTHING_SOUNDING),
+            buses: NoteBuses {
+                notes: &mut [],
+                len: &mut [],
+                late: &mut [],
+            },
+            overflows: &*overflows,
+            input: &[],
+            input_channels: 0,
+            output: &mut [],
+            output_channels: 0,
+        };
+        for step in steps.iter() {
+            stage.run(step.kind, &step.inputs, step.output, frames);
+        }
+        // ⛔ What it hands outward, out of the scratch it borrowed and into its
+        // own, so the scratch can go back to whoever lent it.
+        for (at, buffer) in exports.iter().enumerate() {
+            for lane in 0..CHANNELS {
+                let from = buffer.0 as usize * cap * CHANNELS + lane * cap;
+                let to = (at * CHANNELS + lane) * *max_frames;
+                storage[to..to + frames].copy_from_slice(&stage.buffers[from..from + frames]);
+            }
+        }
+        *rendered = true;
+        *cost = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
+    }
+
+    /// ⚠ Export `export` into the trunk's `buffers` at `output` — the import.
+    fn export_into(
+        &self,
+        export: usize,
+        buffers: &mut [f32],
+        output: BufferId,
+        cap: usize,
+        frames: usize,
+    ) {
+        for lane in 0..CHANNELS {
+            let to = output.0 as usize * cap * CHANNELS + lane * cap;
+            let from = (export * CHANNELS + lane) * self.max_frames;
+            match self.storage.get(from..from + frames) {
+                Some(block) => buffers[to..to + frames].copy_from_slice(block),
+                None => buffers[to..to + frames].fill(0.0),
+            }
+        }
+    }
 }
 
 /// ⛔⛔ **HOW LATE THE NOTES ON ONE BUS ARE, THIS BLOCK** — TASK-361.
@@ -1635,6 +2302,179 @@ struct SpanAhead {
     pulse: Vec<wavelyne_dsp::device::TrackPulse>,
 }
 
+/// ⛔⛔ **THE WORKING MEMORY A STEP BORROWS** — every scratch buffer and note
+/// list the render needs that is not a node's own output. TASK-384A.
+///
+/// ▶ **One per thread that renders**, which is why it is a type: the plan has
+/// one for its trunk and its inline lanes, and each pool worker has its own,
+/// sized once for [`MAX_BLOCK_FRAMES`] when the pool starts. ⚠ Nothing in it
+/// carries from one step to the next — every step fills what it reads — so
+/// which kit a lane borrows changes nothing it renders.
+#[derive(Debug)]
+pub(crate) struct Kit {
+    /// ⛔ **One block widened to `f64`, for the devices.**
+    ///
+    /// ⚠ Allocated at build. The graph's buffers are `f32` and every device in
+    /// `wavelyne-dsp` runs in `f64` — see `crate::rack` for why — so a block is
+    /// widened on the way in and narrowed on the way out through this.
+    device: Box<[f64]>,
+    /// ⛔ **One block of a sidechain, widened for a keyed device** — TASK-361H.
+    ///
+    /// ⚠ Allocated at build, and only for a plan that has a keyed device: the
+    /// audio thread allocates nothing, and nearly every plan keys nothing.
+    key: Box<[f64]>,
+    /// ⛔ One block of scratch the player nodes de-interleave through.
+    ///
+    /// ⚠ `CHANNELS` lanes wide, because a ring is interleaved and the graph is
+    /// planar — see [`crate::player`]. Allocated here, once, at build: the
+    /// audio thread does not allocate.
+    player: Box<[f32]>,
+    /// One block of scratch the delay nodes read through — see the
+    /// `NodeKind::Delay` arm of `Stage::run`.
+    ///
+    /// ⚠ One LANE wide, because a delay node processes one lane at a time.
+    delay: Box<[f32]>,
+    /// ⛔ **Where the drained events go.** ⚠ Allocated when the plan is built,
+    /// because the audio thread allocates nothing (Build Philosophy §3).
+    notes: Vec<crate::notes::NoteEvent>,
+    /// ⛔ **The same events, converted for the instrument.** Allocated here for
+    /// the same reason, and separate because the two types are deliberately not
+    /// shared — see `wavelyne_dsp::device::NoteMessage`.
+    ///
+    /// ⛔⛔ **`wavelyne_dsp`'s 256, NOT this module's 64 — AND THE WRONG ONE
+    /// PANICKED THE AUDIO THREAD.** ▶ A note chain can emit more notes than it
+    /// was given — that is what an arpeggiator IS — and `NoteStream` bounds
+    /// emission by `pair`'s half, which is `wavelyne_dsp`'s 256. The copy back
+    /// out of the chain ran `[..256]` against a **64**-element `Vec`, inside the
+    /// cpal callback. ⛔ Reachable with no plugin at all: a stock arpeggiator
+    /// fed a full block and doubling it gets there. Found by `/code-review`.
+    timed: Vec<wavelyne_dsp::device::TimedNote>,
+    /// ⛔ **Where a note device writes what it wants heard**, and the buffer the
+    /// next one in the chain reads — TWO buffers, in one allocation.
+    ///
+    /// ▶ **Why they are one field split in half rather than two fields.** A
+    /// chain of three devices needs the second to read what the first wrote
+    /// while writing somewhere else, so two buffers swapped between stages is
+    /// the shape. Two *fields* would then have to be borrowed one immutably and
+    /// one mutably through an index the borrow checker cannot follow — the first
+    /// version copied the read half into a `Vec` every stage to get round it,
+    /// which is **an allocation on the audio thread** and the one thing Build
+    /// Philosophy § 3 forbids outright. `split_at_mut` on one field gives two
+    /// disjoint slices and the compiler can see it.
+    ///
+    /// ⚠ `2 · MAX_BLOCK_NOTES`, allocated once, at build.
+    pair: Vec<wavelyne_dsp::device::TimedNote>,
+    /// ⛔ **Where an instrument's own emitted notes land**, before they are
+    /// published to a bus.
+    ///
+    /// ⛔⛔ **Reserved to `wavelyne_dsp::device::MAX_BLOCK_NOTES`, which is 256 —
+    /// NOT this module's `MAX_BLOCK_NOTES`, which is 64.**
+    ///
+    /// ▶ **Two constants with one name, and the wrong one was used.** This
+    /// module's is how many events a block drains *from the ring* — what the
+    /// arrangement holds. `wavelyne_dsp`'s is how many a **device** can be handed
+    /// or can produce. A buffer sized by the first and filled by the second
+    /// reallocates on the audio thread, and the note under [`MAX_BLOCK_NOTES`]
+    /// already spells the distinction out.
+    ///
+    /// ⚠ Found by `/simplify`. The gate could not have caught it: the stub in
+    /// `rack.rs` emits exactly `MAX_BLOCK_NOTES` and never 512.
+    emitted: Vec<wavelyne_dsp::device::TimedNote>,
+    /// ⛔ **Where the drained live notes go.** Allocated with the plan, because
+    /// the audio thread allocates nothing.
+    live: Vec<crate::midi::Message>,
+}
+
+impl Kit {
+    /// A kit for blocks of up to `frames`. ⚠ `keyed`: whether a device will be
+    /// handed a sidechain, which only a trunk can do. Off the audio thread.
+    pub(crate) fn new(frames: usize, keyed: bool) -> Self {
+        let timed = wavelyne_dsp::device::TimedNote {
+            frame: 0,
+            message: wavelyne_dsp::device::NoteMessage::AllOff,
+        };
+        Self {
+            device: vec![0.0; frames * CHANNELS].into_boxed_slice(),
+            // ⚠ One block, and only when a device has a key to read — see
+            // `Kit::key`.
+            key: if keyed {
+                vec![0.0; frames * CHANNELS].into_boxed_slice()
+            } else {
+                Box::default()
+            },
+            player: vec![0.0_f32; frames * CHANNELS].into_boxed_slice(),
+            delay: vec![0.0_f32; frames].into_boxed_slice(),
+            // ⚠ One block of a busy pattern is a handful of events; this is
+            // what a drain can take at once, and the rest waits for the next
+            // span rather than being dropped.
+            notes: vec![crate::notes::NoteEvent::all_off(0); MAX_BLOCK_NOTES],
+            // ⛔⛔ **`wavelyne_dsp`'s 256, NOT this module's 64 — AND THE WRONG
+            // ONE PANICKED THE AUDIO THREAD.** See `Kit::timed`.
+            timed: vec![timed; wavelyne_dsp::device::MAX_BLOCK_NOTES],
+            pair: vec![timed; wavelyne_dsp::device::MAX_BLOCK_NOTES * 2],
+            emitted: Vec::with_capacity(wavelyne_dsp::device::MAX_BLOCK_NOTES),
+            // ⚠ One block's worth. A chord larger than this waits for the next
+            // block rather than being lost — `LiveNotes::drain` says so.
+            live: vec![
+                crate::midi::Message::NoteOff {
+                    note: 0,
+                    velocity: 0
+                };
+                MAX_BLOCK_NOTES
+            ],
+        }
+    }
+}
+
+/// ⛔ **The streams a plan shares with the threads that fill them**, and with
+/// its lanes — TASK-384A gathered them into one place, so a lane is handed the
+/// same five `Arc`s as the plan, once, when they are attached.
+#[derive(Debug, Default, Clone)]
+pub(crate) struct Banks {
+    /// The clip streams [`NodeKind::Player`] drains.
+    ///
+    /// ⛔ **Held by `Arc` because it OUTLIVES the plan.** A fader move rebuilds
+    /// the plan, and throwing the read-ahead away with it would make every
+    /// gesture in the mixer a dropout. ⚠ The audio thread never drops a plan —
+    /// `schedule` hands the old one back to the scheduler — so the `Arc`'s
+    /// release never happens in the callback.
+    players: Option<std::sync::Arc<crate::player::PlayerBank>>,
+    /// ⛔ The note streams [`NodeKind::Instrument`] drains — TASK-053A's other
+    /// half. ⚠ A plan with none drains nothing, which is what a session whose
+    /// worker has not started should do.
+    notes: Option<std::sync::Arc<crate::notes::NoteBank>>,
+    /// ⛔⛔ **NOTES PLAYED BY HAND**, or `None` before anything can send one.
+    ///
+    /// ▶ **This is what lets Wavelyne sound a note at all.** The virtual keyboard
+    /// and a hardware MIDI port both push into it — see [`crate::live`] for why
+    /// it is one queue rather than two. ⚠ Drained **whether or not the transport
+    /// is rolling**, which is the whole difference between it and
+    /// [`Self::notes`]: pressing a key is how a producer auditions a sound
+    /// before they record anything.
+    live: Option<std::sync::Arc<crate::live::LiveNotes>>,
+    /// ⛔⛔ **WHERE AN ARMED TRACK'S NOTES GO ON THEIR WAY TO A CLIP** —
+    /// TASK-089.
+    ///
+    /// ⚠ **`None` for every plan built by a bounce, a test, or an application
+    /// with nothing armed.** ⛔ Held by `Arc` because it OUTLIVES the plan: a
+    /// fader moved mid-take rebuilds the plan, and a capture thrown away with it
+    /// would lose the take up to that point.
+    capture: Option<std::sync::Arc<crate::capture::NoteCapture>>,
+    /// ⛔⛔ **WHAT IS AHEAD OF THE PLAYHEAD**, or `None` before the worker has
+    /// built one.
+    ///
+    /// ▶ **Phase 7's headline advantage, finally connected.** `Context` was
+    /// built with `..Context::default()` here, so every device that reads
+    /// `Lookahead` read all-`None` for ever and the three that exist to read it
+    /// were an ordinary compressor, gate and delay. See
+    /// [`crate::arrangement`].
+    ///
+    /// ⚠ **`Arc`, like [`Self::players`] and [`Self::notes`]**, and for the
+    /// same reason: it outlives the plan, so a fader move does not throw the
+    /// arrangement away — and the audio thread never drops one.
+    arrangement: Option<crate::arrangement::SharedArrangement>,
+}
+
 /// An immutable plan, plus the scratch it needs. ⛔ Owned by one thread at a time.
 ///
 /// ⚠ `process` takes `&mut self` and that is not a smell: the audio thread
@@ -1648,6 +2488,38 @@ pub struct RenderPlan {
     buffer_count: usize,
     max_frames: usize,
     scratch: Box<[f32]>,
+    /// ⛔⛔ **WHAT THE CALLING THREAD RUNS, IN ORDER** — TASK-384A: every node
+    /// of no lane, and an import where each node a lane hands outward stood.
+    /// ⚠ Numbered into [`Self::scratch`] by its own scan.
+    trunk: Box<[Work]>,
+    /// ⛔⛔ **THE LANES** — TASK-384A, see the module header. ⚠ `None` only
+    /// while a lane is on a worker, inside [`Self::process`]: between blocks
+    /// every one is home.
+    lanes: Box<[Option<Box<Lane>>]>,
+    /// ⛔ **Where a lane renders when it renders here** — the one-thread path,
+    /// and the calling thread helping the pool. As many buffers as the widest
+    /// lane uses.
+    lane_scratch: Box<[f32]>,
+    /// ⛔ **The working memory every step borrows** — see [`Kit`]. The trunk's
+    /// and, one at a time, an inline lane's.
+    kit: Kit,
+    /// ⛔ **The shared streams** — see [`Banks`].
+    banks: Banks,
+    /// ⛔⛔ **THE THREADS THIS PLAN'S LANES RENDER ON**, or `None` to render them
+    /// here — TASK-384A, see [`Self::set_pool`].
+    pool: Option<Arc<crate::pool::RenderPool>>,
+    /// ⛔ **What the lanes cost last block, PER FRAME**, in nanoseconds,
+    /// together — the weight `PoolOptions::engage` is held against. ⚠ Handed
+    /// on at a swap, so a heavy session's rebuilt plan does not render its
+    /// first block here.
+    ///
+    /// ⛔⛔ **Per frame, not per block** — R3-4, the M3 review of 2026-10-31.
+    /// ▶ It was the last block's total, held against a share of THIS block;
+    /// a loop wrap splits a callback into two spans anywhere, so a one-frame
+    /// span's lanes cost next to nothing and the long span after it read as
+    /// light — one thread, late, in a session that needs the pool, at about a
+    /// third of a loop's wraps. A span is weighed by what its frames cost.
+    lane_ns_per_frame: f64,
     /// ⛔ **Is the transport rolling?** A player renders silence when it is not.
     ///
     /// ⛔ **Without this the clips played with the transport STOPPED.** The node
@@ -1689,7 +2561,9 @@ pub struct RenderPlan {
     /// released by the wrap.
     span_wraps: bool,
     /// ⛔ The automation curves, indexed by `NodeKind::Gain::automation`.
-    curves: Box<[crate::automation::Curve]>,
+    ///
+    /// ⚠ Shared with every lane — read-only, and a kilobyte a curve.
+    curves: Arc<[crate::automation::Curve]>,
     /// ⛔ The delay lines, indexed by `NodeKind::Delay::line` — TASK-072.
     ///
     /// ⚠ Allocated here, once, at build. A plan that had to make one on the
@@ -1703,17 +2577,6 @@ pub struct RenderPlan {
     /// [`GraphBuilder::add_standin`]. ⚠ Read by the two gates' accessors and
     /// nothing on the audio thread: a stand-in delays exactly as a line does.
     standins: Box<[bool]>,
-    /// One block of scratch the delay nodes read through — see the
-    /// `NodeKind::Delay` arm of [`RenderPlan::process`].
-    ///
-    /// ⚠ One LANE wide, because a delay node processes one lane at a time.
-    delay_scratch: Box<[f32]>,
-    /// ⛔ One block of scratch the player nodes de-interleave through.
-    ///
-    /// ⚠ `CHANNELS` lanes wide, because a ring is interleaved and the graph is
-    /// planar — see [`crate::player`]. Allocated here, once, at build: the
-    /// audio thread does not allocate.
-    player_scratch: Box<[f32]>,
     /// ⛔⛔ **HOW LATE THIS PLAN'S OUTPUT IS**, in frames — the latency that
     /// reaches the master after every sum has been levelled (TASK-072).
     ///
@@ -1726,38 +2589,8 @@ pub struct RenderPlan {
     span_from: u64,
     /// Where it ends. ⚠ Equal to `span_from` when the transport is stopped.
     span_to: u64,
-    /// The clip streams [`NodeKind::Player`] drains.
-    ///
-    /// ⛔ **Held by `Arc` because it OUTLIVES the plan.** A fader move rebuilds
-    /// the plan, and throwing the read-ahead away with it would make every
-    /// gesture in the mixer a dropout. ⚠ The audio thread never drops a plan —
-    /// `schedule` hands the old one back to the scheduler — so the `Arc`'s
-    /// release never happens in the callback.
-    players: Option<std::sync::Arc<crate::player::PlayerBank>>,
-    /// ⛔ The note streams [`NodeKind::Instrument`] drains — TASK-053A's other
-    /// half. ⚠ A plan with none drains nothing, which is what a session whose
-    /// worker has not started should do.
-    notes: Option<std::sync::Arc<crate::notes::NoteBank>>,
-    /// ⛔ **Where the drained events go.** ⚠ Allocated when the plan is built,
-    /// because the audio thread allocates nothing (Build Philosophy §3).
-    note_scratch: Vec<crate::notes::NoteEvent>,
     /// ⛔ **The note devices, flat.** See `NodeKind::Instrument::note_chain`.
     note_chain: Box<[u32]>,
-    /// ⛔ **Where a note device writes what it wants heard**, and the buffer the
-    /// next one in the chain reads — TWO buffers, in one allocation.
-    ///
-    /// ▶ **Why they are one field split in half rather than two fields.** A
-    /// chain of three devices needs the second to read what the first wrote
-    /// while writing somewhere else, so two buffers swapped between stages is
-    /// the shape. Two *fields* would then have to be borrowed one immutably and
-    /// one mutably through an index the borrow checker cannot follow — the first
-    /// version copied the read half into a `Vec` every stage to get round it,
-    /// which is **an allocation on the audio thread** and the one thing Build
-    /// Philosophy § 3 forbids outright. `split_at_mut` on one field gives two
-    /// disjoint slices and the compiler can see it.
-    ///
-    /// ⚠ `2 · MAX_BLOCK_NOTES`, allocated once, at build.
-    note_pair: Vec<wavelyne_dsp::device::TimedNote>,
     /// ⛔ How many notes a note chain has had to drop for want of room, ever.
     ///
     /// ⚠ Counted rather than hidden, exactly as an underrun is: an arpeggiator
@@ -1782,19 +2615,6 @@ pub struct RenderPlan {
     /// ⛔⛔ **HOW LATE THIS BLOCK'S NOTES ON EACH BUS ARE** — TASK-361, one per
     /// bus, written by the source beside its notes. See [`BusLate`].
     note_bus_late: Vec<BusLate>,
-    /// ⛔ **One block of a sidechain, widened for a keyed device** — TASK-361H.
-    ///
-    /// ⚠ Allocated at build, and only for a plan that has a keyed device: the
-    /// audio thread allocates nothing, and nearly every plan keys nothing.
-    key_scratch: Box<[f64]>,
-    /// ⛔⛔ **WHERE AN ARMED TRACK'S NOTES GO ON THEIR WAY TO A CLIP** —
-    /// TASK-089.
-    ///
-    /// ⚠ **`None` for every plan built by a bounce, a test, or an application
-    /// with nothing armed.** ⛔ Held by `Arc` because it OUTLIVES the plan: a
-    /// fader moved mid-take rebuilds the plan, and a capture thrown away with it
-    /// would lose the take up to that point.
-    capture: Option<std::sync::Arc<crate::capture::NoteCapture>>,
     /// ⛔ **The loop region in ticks**, or `None` when looping is off.
     loop_span: Option<(u64, u64)>,
     /// ⛔ **The meter at the playhead**, numerator over denominator.
@@ -1809,53 +2629,13 @@ pub struct RenderPlan {
     /// transport rolling far more often than they record. Capturing while merely
     /// rolling would fill the ring with notes belonging to no take.
     writing: bool,
-    /// ⛔ **Where an instrument's own emitted notes land**, before they are
-    /// published to a bus.
-    ///
-    /// ⛔⛔ **Reserved to `wavelyne_dsp::device::MAX_BLOCK_NOTES`, which is 256 —
-    /// NOT this module's `MAX_BLOCK_NOTES`, which is 64.**
-    ///
-    /// ▶ **Two constants with one name, and the wrong one was used.** This
-    /// module's is how many events a block drains *from the ring* — what the
-    /// arrangement holds. `wavelyne_dsp`'s is how many a **device** can be handed
-    /// or can produce. A buffer sized by the first and filled by the second
-    /// reallocates on the audio thread, and `graph.rs:345` already spells the
-    /// distinction out three lines under the constant.
-    ///
-    /// ⚠ Found by `/simplify`. The gate could not have caught it: the stub in
-    /// `rack.rs` emits exactly `MAX_BLOCK_NOTES` and never 512.
-    emitted: Vec<wavelyne_dsp::device::TimedNote>,
-    /// ⛔ **The same events, converted for the instrument.** Allocated here for
-    /// the same reason, and separate because the two types are deliberately not
-    /// shared — see `wavelyne_dsp::device::NoteMessage`.
-    timed_scratch: Vec<wavelyne_dsp::device::TimedNote>,
-    /// ⛔⛔ **NOTES PLAYED BY HAND**, or `None` before anything can send one.
-    ///
-    /// ▶ **This is what lets Wavelyne sound a note at all.** The virtual keyboard
-    /// and a hardware MIDI port both push into it — see [`crate::live`] for why
-    /// it is one queue rather than two. ⚠ Drained **whether or not the transport
-    /// is rolling**, which is the whole difference between it and
-    /// [`Self::notes`]: pressing a key is how a producer auditions a sound
-    /// before they record anything.
-    live: Option<std::sync::Arc<crate::live::LiveNotes>>,
-    /// ⛔ **Where the drained live notes go.** Allocated with the plan, because
-    /// the audio thread allocates nothing.
-    live_scratch: Vec<crate::midi::Message>,
-    /// ⛔⛔ **WHAT IS AHEAD OF THE PLAYHEAD**, or `None` before the worker has
-    /// built one.
-    ///
-    /// ▶ **Phase 7's headline advantage, finally connected.** `Context` was
-    /// built with `..Context::default()` here, so every device that reads
-    /// `Lookahead` read all-`None` for ever and the three that exist to read it
-    /// were an ordinary compressor, gate and delay. See
-    /// [`crate::arrangement`].
-    ///
-    /// ⚠ **`Arc`, like [`Self::players`] and [`Self::notes`]**, and for the
-    /// same reason: it outlives the plan, so a fader move does not throw the
-    /// arrangement away — and the audio thread never drops one.
-    arrangement: Option<crate::arrangement::SharedArrangement>,
     /// ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, THIS SPAN** — see [`SpanAhead`].
-    span_ahead: SpanAhead,
+    ///
+    /// ⛔ TASK-384A: **an `Arc` so a lane can read it on another thread.** Each
+    /// lane is handed a clone for the block and gives it back with itself, so
+    /// when the next span fills it the plan holds the only one again —
+    /// `Arc::get_mut`, no lock and no copy.
+    span_ahead: Arc<SpanAhead>,
     /// ⛔ **Whether any node in this plan is handed a device `Context`** — a
     /// [`NodeKind::Device`] or a [`NodeKind::Instrument`]. Fixed at build,
     /// because the steps are.
@@ -1877,12 +2657,6 @@ pub struct RenderPlan {
     sample_rate: f64,
     /// The session tempo at the start of this block.
     tempo_bpm: f64,
-    /// ⛔ **One block widened to `f64`, for the devices.**
-    ///
-    /// ⚠ Allocated at build. The graph's buffers are `f32` and every device in
-    /// `wavelyne-dsp` runs in `f64` — see `crate::rack` for why — so a block is
-    /// widened on the way in and narrowed on the way out through this.
-    device_scratch: Box<[f64]>,
 }
 
 impl RenderPlan {
@@ -1910,7 +2684,8 @@ impl RenderPlan {
     /// bank renders its players as silence, which is the honest answer for a
     /// session whose worker has not started.
     pub fn set_players(&mut self, players: std::sync::Arc<crate::player::PlayerBank>) {
-        self.players = Some(players);
+        self.banks.players = Some(players);
+        self.share_banks();
     }
 
     /// ⛔ **Gives the plan the note streams its [`NodeKind::Instrument`] nodes
@@ -1920,74 +2695,16 @@ impl RenderPlan {
     /// move rebuilds the plan, and a note that is sounding must not be
     /// forgotten by the rebuild.
     pub fn set_notes(&mut self, notes: std::sync::Arc<crate::notes::NoteBank>) {
-        self.notes = Some(notes);
+        self.banks.notes = Some(notes);
+        self.share_banks();
     }
 
-    /// ⛔⛔ **WHAT A DEVICE ON `channel` IS TOLD ABOUT THE SESSION.**
-    ///
-    /// ▶ **One place, and it was two.** The instrument arm and the device arm
-    /// each built a `Context` with `..Context::default()` — so both filled
-    /// `lookahead` with all-`None` and both passed **subticks** into a field
-    /// documented as ticks. Two copies of a thing that is wrong is two places
-    /// to fix it and one to forget.
-    ///
-    /// ⚠ Allocation-free: three binary searches over sorted slices.
-    ///
-    /// ⚠ **`span` is an argument rather than read from `self`**, and it has to
-    /// be: a `Context` that borrowed `self` would be alive across every
-    /// `&mut self.rack` in the render loop. Passing `&self.span_ahead` ties the
-    /// returned context to that one field, which the rack is not.
-    fn context_for<'a>(
-        &self,
-        channel: u32,
-        span: &'a SpanAhead,
-    ) -> wavelyne_dsp::device::Context<'a> {
-        wavelyne_dsp::device::Context {
-            sounding: &span.sounding,
-            sounding_soon: &span.soon,
-            sounding_ahead: &span.ahead,
-            pulse: &span.pulse,
-            sample_rate: self.sample_rate,
-            tempo_bpm: self.tempo_bpm,
-            // ⛔ **TICKS, and `span_from` is in SUBTICKS.** The field is
-            // documented as *"where the playhead is, in the project's ticks"*
-            // and was handed the raw span, which is 65 536 times too large.
-            // ⚠ Nothing read it yet, which is exactly why it survived: a unit
-            // error in a field with no consumers is invisible until the first
-            // device indexes a bar by it.
-            playhead_ticks: self.span_from / crate::transport::SUBTICKS_PER_TICK,
-            // ⛔⛔ **THE REST OF THE TIMELINE, WHICH A HOSTED PLUGIN NEEDS.** A
-            // VST 3 or CLAP is handed a transport every block; before these
-            // three it was handed a hardcoded `4/4`, no loop and
-            // `recording: false` — while both formats **declared those fields
-            // valid**. A plugin that bar-syncs was wrong in 3/4 and a plugin
-            // that read the cycle got a zero-length loop marked good.
-            loop_span: self.loop_span,
-            time_sig: self.time_sig,
-            recording: self.writing,
-            position_seconds: self.seconds,
-            loop_seconds: self.loop_seconds,
-            // ⚠ The project's, so a device that syncs does not carry a second
-            // constant — see `Context::ppq`.
-            ppq: crate::transport::PPQ,
-            rolling: self.rolling,
-            // ⛔ **The project's seed, from the same `Arc` as the lookahead.**
-            // Zero when no index has been published, which is what a seeded
-            // device saw for the whole of Phase 7.
-            seed: self.arrangement.as_ref().map_or(0, |index| index.seed),
-            // ⛔ **The arrangement, or nothing at all.** A plan whose worker has
-            // not built an index yet answers `Lookahead::default()`, which is
-            // what a device should see when the future is genuinely unknown —
-            // and is exactly what EVERY plan answered before this existed.
-            lookahead: self.arrangement.as_ref().map_or_else(
-                wavelyne_dsp::device::Lookahead::default,
-                |index| {
-                    index.lookahead_at(
-                        channel as usize,
-                        self.span_from / crate::transport::SUBTICKS_PER_TICK,
-                    )
-                },
-            ),
+    /// ⛔ **Every lane gets the plan's streams** — TASK-384A. Off the audio
+    /// thread, from each setter: five `Arc` clones a lane, once, rather than a
+    /// count moved up and down every block.
+    fn share_banks(&mut self) {
+        for lane in self.lanes.iter_mut().flatten() {
+            lane.banks = self.banks.clone();
         }
     }
 
@@ -2001,7 +2718,8 @@ impl RenderPlan {
     /// the arrangement are: a fader move rebuilds the plan, and a key that is
     /// down must not be forgotten by the rebuild.
     pub fn set_live(&mut self, live: std::sync::Arc<crate::live::LiveNotes>) {
-        self.live = Some(live);
+        self.banks.live = Some(live);
+        self.share_banks();
     }
 
     /// ⛔⛔ **GIVES THE PLAN WHAT IS AHEAD OF THE PLAYHEAD** — the other half of
@@ -2021,13 +2739,23 @@ impl RenderPlan {
         // the audio thread, which is the rule this crate breaks first.
         let tracks = arrangement.tracks_len();
         let empty = wavelyne_dsp::device::PitchSet::new();
-        self.span_ahead.sounding.resize(tracks, empty);
-        self.span_ahead.soon.resize(tracks, empty);
-        self.span_ahead.ahead.resize(tracks, empty);
-        self.span_ahead
-            .pulse
-            .resize(tracks, wavelyne_dsp::device::TrackPulse::default());
-        self.arrangement = Some(arrangement);
+        // ⚠ Every lane is home off the audio thread, so the plan holds the
+        // only `Arc` — see `RenderPlan::span_ahead`. ⛔ S3-2: loud in a debug
+        // build if one is still out (see `home`).
+        let span = Arc::get_mut(&mut self.span_ahead);
+        debug_assert!(
+            span.is_some(),
+            "the span table is still shared off the audio thread — a lane never came home"
+        );
+        if let Some(span) = span {
+            span.sounding.resize(tracks, empty);
+            span.soon.resize(tracks, empty);
+            span.ahead.resize(tracks, empty);
+            span.pulse
+                .resize(tracks, wavelyne_dsp::device::TrackPulse::default());
+        }
+        self.banks.arrangement = Some(arrangement);
+        self.share_banks();
     }
 
     /// ⛔ **Tell the devices what rate they are running at.**
@@ -2175,7 +2903,8 @@ impl RenderPlan {
     /// ⛔⛔ **HAND THE PLAN SOMEWHERE TO KEEP AN ARMED TRACK'S NOTES** —
     /// TASK-089. Off the audio thread.
     pub fn set_capture(&mut self, capture: std::sync::Arc<crate::capture::NoteCapture>) {
-        self.capture = Some(capture);
+        self.banks.capture = Some(capture);
+        self.share_banks();
     }
 
     /// ⛔ **Which pass of the loop the span about to render is in** — R1
@@ -2366,7 +3095,7 @@ impl RenderPlan {
 
         // ⛔⛔ **WHAT EVERY TRACK IS SOUNDING, ONCE PER SPAN.**
         //
-        // ▶ **Here rather than in `context_for`**, because `context_for` runs
+        // ▶ **Here rather than in `Stage::context`**, because that runs
         // once per device per channel and the answer is the same for all of
         // them — seventy-five binary searches for one result. ⚠ And here rather
         // than in `render`, because this is where the playhead is decided; a
@@ -2381,12 +3110,24 @@ impl RenderPlan {
         if !self.reads_ahead {
             return;
         }
-        if let Some(index) = &self.arrangement {
+        let Some(index) = &self.banks.arrangement else {
+            return;
+        };
+        // ⚠ `get_mut` answers only while the plan holds the one `Arc`, which
+        // it does between blocks: every lane gave its clone back with itself.
+        // ⛔ S3-2: and a lane that could not has given it back before it was
+        // lost (`home`) — so a clone still out here is a bug, loud in a debug
+        // build rather than a sounding table that silently stops moving.
+        let span = Arc::get_mut(&mut self.span_ahead);
+        debug_assert!(
+            span.is_some(),
+            "the span table is still shared between blocks — a lane never came home"
+        );
+        if let Some(span) = span {
             let playhead = self.span_from / crate::transport::SUBTICKS_PER_TICK;
             // ⚠ A beat is `PPQ` ticks by definition — the same constant
             // `Context::ppq` hands the devices, so nothing derives it twice.
             let beat = u64::from(crate::transport::PPQ);
-            let span = &mut self.span_ahead;
             index.fill_span(
                 playhead,
                 beat,
@@ -2422,6 +3163,12 @@ impl RenderPlan {
     /// routes through `Taps::new()` and allocates the whole 1 MiB bank; this
     /// sentence said `default()` until `/simplify` caught it, and every real
     /// call site had correctly ignored the advice.
+    ///
+    /// ⛔⛔ **AND IT RENDERS THE LANES ACROSS CORES** — TASK-384A, see the
+    /// module header: lent, sent, helped with, imported, home again before it
+    /// returns. With no pool ([`Self::set_pool`]) every lane renders here, in
+    /// order — the one-thread path. ⚠ The only waiting it adds is for a lane
+    /// still on a worker, and only where the trunk imports it.
     pub fn process(
         &mut self,
         input: &[f32],
@@ -2450,832 +3197,231 @@ impl RenderPlan {
         // this is a memset of one `usize` per bus and usually of nothing.
         self.note_bus_len.fill(0);
 
-        // ⛔ **One buffer is `CHANNELS` lanes of `max_frames`**, planar. The
-        // base of buffer `b`'s lane `c` is `b * stride + c * self.max_frames`.
-        let stride = self.max_frames * CHANNELS;
-        let lane_stride = self.max_frames;
+        let moment = self.moment();
+        let Self {
+            trunk,
+            lanes,
+            scratch,
+            lane_scratch,
+            kit,
+            rack,
+            delays,
+            curves,
+            note_chain,
+            banks,
+            span_ahead,
+            note_bus,
+            note_bus_len,
+            note_bus_late,
+            note_overflows,
+            pool,
+            max_frames,
+            lane_ns_per_frame,
+            ..
+        } = self;
+        let cap = *max_frames;
+        // ⛔⛔ TASK-384A: **the pool, if this plan has one, the block is heavy
+        // enough to wake it, and nobody else is dispatching to it.** ⚠ Light —
+        // this block's frames, at what the lanes cost a frame last time, come
+        // to less than `PoolOptions::engage` of it — and they render here and
+        // nobody wakes: a stopped transport keeps no worker spinning. A second
+        // renderer on the same pool (a bounce beside the live stream) renders
+        // its lanes here too. Slower or not, the same bits. ⛔ R3-4: per
+        // frame, so a loop wrap's short span cannot make the next one light.
+        #[allow(clippy::cast_precision_loss)]
+        let block_ns = frames as f64 / moment.sample_rate.max(1.0) * 1e9;
+        let pool = pool.as_deref().filter(|pool| {
+            if lanes.is_empty() {
+                return false;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let heavy = *lane_ns_per_frame * frames as f64 >= pool.engage() * block_ns;
+            if !heavy {
+                pool.note_here();
+            }
+            heavy && pool.claim()
+        });
 
-        for index in 0..self.steps.len() {
-            // ⚠ Indexed rather than iterated: the loop body needs `&mut
-            // self.scratch` and the step's own fields at the same time, and a
-            // borrow of `self.steps` would hold `self`. Copying the small
-            // `kind` and the buffer ids out first is what keeps this safe with
-            // no `unsafe` and no `RefCell`.
-            let kind = self.steps[index].kind;
-            let out_base = self.steps[index].output.0 as usize * stride;
-
-            // ⛔ **Metered from the buffer this step just produced**, which is the
-            // only place a per-channel level exists. §5: the number drawn is the
-            // number produced.
-            let meter_slot = self.steps[index].meter;
-
-            match kind {
-                NodeKind::Silence => {
-                    for lane in 0..CHANNELS {
-                        let base = out_base + lane * lane_stride;
-                        self.scratch[base..base + frames].fill(0.0);
-                    }
-                }
-                NodeKind::Capture { channel } => {
-                    let channels = input_channels as usize;
-                    let source_lane = channel as usize;
-                    // ⛔ **One input lane, written to BOTH of this buffer's.**
-                    // A track captures one channel of the interface — that is
-                    // what `Channel::input` is — so it is a mono source, and a
-                    // mono source is centred. Where it ends up in the image is
-                    // the strip's pan, which `NodeKind::Gain` applies.
-                    for frame in 0..frames {
-                        // ⚠ A channel the open stream does not have is silence,
-                        // not a panic and not a wrap. An interface that comes
-                        // back with fewer inputs than it left with is ordinary.
-                        let source = frame * channels + source_lane;
-                        let value = if source_lane < channels && source < input.len() {
-                            input[source]
-                        } else {
-                            0.0
-                        };
-                        for lane in 0..CHANNELS {
-                            self.scratch[out_base + lane * lane_stride + frame] = value;
-                        }
-                    }
-                }
-                NodeKind::Player { slot } => {
-                    // ⛔ **Zeroed first, then filled with whatever the ring
-                    // had.** `pop` leaves the tail alone, so an underrun renders
-                    // silence rather than the previous block again — which is
-                    // the difference between a gap and a stutter.
-                    for lane in 0..CHANNELS {
-                        let base = out_base + lane * lane_stride;
-                        self.scratch[base..base + frames].fill(0.0);
-                    }
-                    // ⛔ **Only while the transport is rolling.** See
-                    // `RenderPlan::rolling`: without this the arrangement played
-                    // itself with the playhead standing still.
-                    if self.rolling {
-                        if let Some(bank) = self.players.as_deref() {
-                            if let Some(ring) = bank.ring(slot as usize) {
-                                // ⛔ **A ring is INTERLEAVED and this buffer is
-                                // PLANAR** — see `crate::player` for why each is
-                                // the shape it is. This is the one place in the
-                                // product that converts between them.
-                                //
-                                // ⚠ **The tail of the scratch is zeroed first,
-                                // not just the part `pop` fills.** `pop` leaves
-                                // what it could not supply alone, so an underrun
-                                // that read stale scratch would play the
-                                // previous block again — a stutter where the
-                                // producer should hear a gap.
-                                let wanted = frames * CHANNELS;
-                                self.player_scratch[..wanted].fill(0.0);
-                                ring.pop(&mut self.player_scratch[..wanted]);
-                                for lane in 0..CHANNELS {
-                                    let base = out_base + lane * lane_stride;
-                                    for frame in 0..frames {
-                                        self.scratch[base + frame] =
-                                            self.player_scratch[frame * CHANNELS + lane];
-                                    }
-                                }
-                            }
+        // ── The lanes go out ─────────────────────────────────────────────
+        // ⛔ Each borrows its devices and lines from the plan and is stamped
+        // with this block — then onto the pool's queue, or rendered here.
+        let flush = crate::denormal::flushing();
+        for lane in lanes.iter_mut().flatten() {
+            lane.trade(rack, delays);
+            lane.moment = moment;
+            lane.frames = frames;
+            lane.flush = flush;
+            lane.span = Some(Arc::clone(span_ahead));
+            lane.rendered = false;
+        }
+        let mut away = 0_usize;
+        // ⛔⛔ **EVERYTHING BETWEEN THE CLAIM AND THE LANES COMING HOME RUNS
+        // CAUGHT** — S3-1, the M3 review of 2026-10-31.
+        //
+        // ▶ A panic on this thread — a lane it rendered, or the trunk — unwound
+        // straight out of here with the pool still claimed, the lanes on the
+        // workers' done queue and the plan's rack slots vacant. The pool is
+        // shared by every plan the stream publishes, so every later block
+        // failed its claim and rendered on one thread with no lanes at all:
+        // their tracks silent for good. ⚠ Caught, the block still brings every
+        // lane home and frees the pool below, and only then is the panic
+        // raised again — the same promise a worker's panic gets. A lane this
+        // thread renders keeps its own panic as a worker's does
+        // ([`render_here`]). `catch_unwind` costs nothing on the way through
+        // and allocates nothing (`tests/audio_thread.rs`).
+        let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if let Some(pool) = pool {
+                for slot in lanes.iter_mut() {
+                    if let Some(lane) = slot.take() {
+                        match pool.send(lane) {
+                            Ok(()) => away += 1,
+                            // ⚠ The queue is full: this one renders here.
+                            Err(lane) => *slot = Some(lane),
                         }
                     }
                 }
-                NodeKind::Instrument {
-                    slot,
-                    device,
-                    note_chain,
-                    channel,
-                    emits_to,
-                    notes_from,
-                    capture,
-                } => {
-                    // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
-                    // and the half of TASK-053A that was carried.
-                    for lane in 0..CHANNELS {
-                        let base = out_base + lane * lane_stride;
-                        self.scratch[base..base + frames].fill(0.0);
-                    }
-                    // ⛔⛔ **HOW THIS BLOCK MAPS ONTO THE TIMELINE**, built once
-                    // and used in both directions — the arrangement's notes come
-                    // in through `frame_of` and a take goes out through
-                    // `subtick_of`. ⚠ See `Span`: the two used to be separate
-                    // arithmetic 145 lines apart.
-                    let span = Span::new(self.span_from, self.span_to, frames);
-
-                    // ⛔ **Only while the transport is rolling**, exactly as a
-                    // player is: a stopped transport that drained its notes
-                    // would play a pattern the playhead is not moving through.
-                    // ⚠ The all-off Stop sends takes the merge's first slot —
-                    // see below — so the drain is bounded to what is left.
-                    let lead = usize::from(self.stop_notes);
-                    let mut taken = 0;
-                    if self.rolling {
-                        if let Some(bank) = self.notes.as_deref() {
-                            if let Some(ring) = bank.ring(slot as usize) {
-                                // ⛔ R1 (review item 8): a wrap or a rolling
-                                // locate lets go of what the ARRANGEMENT has
-                                // down, by pitch — the drain below writes the
-                                // offs first, at frame 0.
-                                if self.release_notes {
-                                    ring.release();
-                                }
-                                // ⚠ **Up to the END of this span**, which is
-                                // what puts a note on its beat rather than at
-                                // the top of whatever block it fell in. The
-                                // events are dropped into a fixed scratch — an
-                                // allocation here is the one thing the audio
-                                // thread may never do.
-                                // ⛔ CRPA4: a span that wraps a loop stops just
-                                // short of the loop's end — see `span_wraps`.
-                                let until = if self.span_wraps {
-                                    self.span_to.saturating_sub(1)
-                                } else {
-                                    self.span_to
-                                };
-                                // ⛔ R1 (review item 16): never more than the
-                                // merge below has room for. An event drained is
-                                // consumed; one the merge then had no slot for
-                                // was lost for good.
-                                let room = self
-                                    .note_scratch
-                                    .len()
-                                    .min(self.timed_scratch.len().saturating_sub(lead));
-                                // ⛔ R1 (review item 1): only this pass's
-                                // events — see `NoteRing::drain_lap`.
-                                taken =
-                                    ring.drain_lap(until, self.lap, &mut self.note_scratch[..room]);
-                            }
-                        }
-                    }
-
-                    // ⛔⛔ **AND THE NOTES A PRODUCER IS PLAYING BY HAND**,
-                    // whether or not the transport is rolling.
-                    //
-                    // ▶ **That condition is the whole difference.** A stopped
-                    // transport must not drain its CLIPS — it would play a
-                    // pattern the playhead is not moving through — but it must
-                    // sound a key, because pressing one is how a producer
-                    // auditions a sound before recording anything.
-                    //
-                    // ⚠ **At frame zero**, because a live note has no scheduled
-                    // position: it happened *now*. That is up to one block of
-                    // latency, which is what every DAW's soft-thru costs.
-                    let mut live_taken = 0;
-                    if let Some(live) = self.live.as_deref() {
-                        let room = self.live_scratch.len();
-                        live_taken = live.drain(channel as usize, &mut self.live_scratch[..room]);
-                    }
-
-                    // ⛔ **A subtick becomes a frame HERE, once.** The span the
-                    // block covers is known and the block's length is known, so
-                    // the conversion is one line — and doing it in the device
-                    // would make every instrument re-derive it, with the eighth
-                    // one getting it wrong.
-                    //
-                    // ⚠ Built above, where the block's own span is first
-                    // needed — see `Span`.
-                    //
-                    // ⛔⛔ **AND AN ALL-OFF LEADS, when the transport stopped**
-                    // — CRPA4, see `stop_notes`. At frame 0 and FIRST, so a
-                    // note the new position starts at frame 0 is not cut by it.
-                    // ⚠ A jump or a wrap releases by pitch instead — R1; the
-                    // offs are already at the head of the drain above.
-                    let mut merged = 0;
-                    if self.stop_notes {
-                        self.timed_scratch[0] = wavelyne_dsp::device::TimedNote {
-                            frame: 0,
-                            message: wavelyne_dsp::device::NoteMessage::AllOff,
-                        };
-                        merged = 1;
-                    }
-                    // ⚠ **Compacted**: an event no device can act on is skipped
-                    // without leaving a hole. The index used to be the drain's
-                    // own, so a skipped one left last block's note in the slot
-                    // to be played again.
-                    for index in 0..taken {
-                        if merged >= self.timed_scratch.len() {
-                            break;
-                        }
-                        let event = self.note_scratch[index];
-                        let Some(message) = note_message(event.message) else {
-                            continue;
-                        };
-                        self.timed_scratch[merged] = wavelyne_dsp::device::TimedNote {
-                            frame: span.frame_of(event.at_subtick),
-                            message,
-                        };
-                        merged += 1;
-                    }
-
-                    // ⛔⛔ **THE LIVE NOTES JOIN THE SCHEDULED ONES HERE**, at
-                    // frame zero, after them.
-                    //
-                    // ⚠ **Appended rather than merged in time order**, and that
-                    // is correct: a live note happened *now*, so frame zero is
-                    // the earliest this block can put it, and everything
-                    // scheduled is at or after that. ⛔ A note device may still
-                    // re-order what it emits — `NoteStream::sort` is what the
-                    // trait asks of one — so nothing downstream depends on the
-                    // order this loop wrote.
-                    // ⛔⛔ **WHERE THIS TRACK'S OWN PLAYBACK ENDS AND ITS INPUT
-                    // BEGINS** — and recording must start here, not at zero.
-                    //
-                    // ▶ **Capturing from zero made every overdub double the
-                    // part.** `[0, from_input)` is what this track's CLIPS are
-                    // playing; everything after it is what is arriving — the
-                    // producer's keyboard and the routed bus. An armed track
-                    // with an existing eight-bar clip recorded that clip again
-                    // alongside the new performance, so the take came back with
-                    // everything twice. ⚠ Found by `/code-review`.
-                    let from_input = merged;
-                    for index in 0..live_taken {
-                        if merged >= self.timed_scratch.len() {
-                            break;
-                        }
-                        // ⚠ The same one conversion the scheduled notes make
-                        // above. `LiveNotes` refuses anything that is not a note
-                        // at `push`, so only an on, an off or the pedal's lift
-                        // can arrive here.
-                        let Some(message) = note_message(self.live_scratch[index]) else {
-                            continue;
-                        };
-                        self.timed_scratch[merged] =
-                            wavelyne_dsp::device::TimedNote { frame: 0, message };
-                        merged += 1;
-                    }
-
-                    // ⛔⛔ **AND ANOTHER TRACK'S PLUGIN OUTPUT** — TASK-088C,
-                    // and what Live calls *"MIDI From → track → Plug-in
-                    // Output"*.
-                    //
-                    // ▶ **This is the line that gives a hosted note plugin
-                    // somewhere to send its notes.** Before it, they were
-                    // drained from the plugin, encoded, sent across the pipe,
-                    // decoded, pushed into `events_out` — and dropped, because
-                    // nothing in the engine read them.
-                    //
-                    // ⛔ **The source has ALREADY RENDERED**, because
-                    // `Mixer::build_order` makes a note route an ordering edge
-                    // — so this bus holds THIS block's notes rather than the
-                    // previous block's. ⚠ Without that edge the whole feature
-                    // would still work and be one block late for ever, which is
-                    // the kind of wrong nobody can hear and everybody can feel.
-                    //
-                    // ⚠ **Appended, not substituted.** The track still plays
-                    // its own clips: a producer layering an arpeggio over a
-                    // written part is the ordinary case, and a routing choice
-                    // that silently muted a part would be a bug report nobody
-                    // could describe.
-                    // ⛔ TASK-361: where the routed notes start in the merge,
-                    // and how late each is — see `BusLate`.
-                    let from_bus = merged;
-                    let mut bus_late = BusLate::default();
-                    if let Some(bus) = notes_from {
-                        let bus = bus as usize;
-                        let filled = self.note_bus_len.get(bus).copied().unwrap_or(0);
-                        bus_late = self.note_bus_late.get(bus).copied().unwrap_or_default();
-                        let base = bus * MAX_BLOCK_NOTES;
-                        for index in 0..filled {
-                            if merged >= self.timed_scratch.len() {
-                                // ⛔ Counted, never hidden — the same rule a
-                                // note chain's overflow follows.
-                                self.note_overflows
-                                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                                break;
-                            }
-                            self.timed_scratch[merged] = self.note_bus[base + index];
-                            merged += 1;
-                        }
-                    }
-
-                    // ⛔⛔ **AND THE ARMED TRACK KEEPS WHAT IT HEARD** —
-                    // TASK-089, the last stage of a pipeline that had none.
-                    //
-                    // ▶ **Here, and the position in the block is the whole
-                    // design.** This is AFTER the routed notes have joined and
-                    // BEFORE the track's own note chain runs, which is what
-                    // every DAW records: the input, not the post-effect result.
-                    // ⚠ Capturing after the chain would BAKE THE ARPEGGIATOR
-                    // IN — and then playing the clip back through the still-
-                    // present arpeggiator would arpeggiate the arpeggio.
-                    //
-                    // ⛔ **`writing`, not `rolling`.** A producer auditions with
-                    // the transport rolling far more often than they record, and
-                    // capturing then would fill the ring with notes belonging to
-                    // no take.
-                    if capture && self.writing {
-                        if let Some(keep) = self.capture.as_deref() {
-                            // ⚠ **Frame back to subtick**, the inverse of the
-                            // conversion below — done here rather than in the
-                            // seam because only this block knows the span it
-                            // covers.
-                            // ⛔ **From `from_input`, not from zero** — see the
-                            // note where it is computed. A DAW records what
-                            // arrives, and this track's own clips are not
-                            // arriving, they are already in the arrangement.
-                            for index in from_input..merged {
-                                let note = self.timed_scratch[index];
-                                let message = match note.message {
-                                    wavelyne_dsp::device::NoteMessage::On { note, velocity } => {
-                                        crate::midi::Message::NoteOn {
-                                            note,
-                                            // ⚠ Back to 0–127, which is what a
-                                            // clip stores — see `wire_velocity`.
-                                            velocity: wire_velocity(velocity),
-                                        }
-                                    }
-                                    wavelyne_dsp::device::NoteMessage::Off { note } => {
-                                        crate::midi::Message::NoteOff { note, velocity: 0 }
-                                    }
-                                    // ⚠ Everything else is not a note and
-                                    // `NoteCapture::push` would refuse it
-                                    // anyway. Skipped here so the refusal is
-                                    // not counted as a DROP, which would make
-                                    // the take report a loss that never
-                                    // happened.
-                                    _ => continue,
-                                };
-                                // ⛔⛔ TASK-361: **a routed note is put back on
-                                // the block it was MADE for.** A hosted plugin
-                                // answers a block behind, so its frame counts
-                                // from that earlier block's start — and a take
-                                // that read it against this one recorded the
-                                // whole part a block late. ⚠ Zero for every
-                                // note that is not the bus's.
-                                let late = if index >= from_bus {
-                                    bus_late.of(index - from_bus)
-                                } else {
-                                    0
-                                };
-                                keep.push(crate::capture::CapturedNote {
-                                    // ⚠ The inverse of the conversion the
-                                    // arrangement's notes made on the way in —
-                                    // one identity, one place. See `Span`.
-                                    at_subtick: span
-                                        .subtick_of(note.frame)
-                                        .saturating_sub(span.subticks_in(late)),
-                                    message,
-                                });
-                            }
-                        }
-                    }
-
-                    taken = merged;
-
-                    // ⚠ Borrowed from the scratch field directly, so the
-                    // context does not hold a borrow of the whole plan — see
-                    // `context_for`.
-                    let context = self.context_for(channel, &self.span_ahead);
-
-                    // ⛔⛔ **THE NOTE CHAIN RUNS HERE** — Phase 7, and the seam
-                    // sixteen devices on the roster were waiting for.
-                    //
-                    // ▶ Before it, `Domain::Note` devices were dropped when a
-                    // strip was built: the arpeggiators, the chord builders and
-                    // the humanisers had nowhere to run. They run between the
-                    // arrangement's notes and the instrument that voices them.
-                    //
-                    // ⚠ **Ping-pong between two pre-allocated buffers**, so a
-                    // device reads what the one before it wrote without either
-                    // owning a buffer and without an allocation on this thread.
-                    let mut note_count = taken.min(self.timed_scratch.len());
-                    let (start, length) = (note_chain.0 as usize, note_chain.1 as usize);
-                    // ⛔ TASK-361: how late what leaves the chain is — each
-                    // hosted device in it answers a block behind the one
-                    // before, so their figures add, exactly as the chain's
-                    // latencies do in `add_instrument_routed`.
-                    let mut chain_late = 0_u32;
-                    if length > 0 {
-                        // ⛔ Two disjoint halves of one allocation — see
-                        // `RenderPlan::note_pair`.
-                        let (mut carried, mut writing) = self
-                            .note_pair
-                            .split_at_mut(wavelyne_dsp::device::MAX_BLOCK_NOTES);
-                        carried[..note_count].copy_from_slice(&self.timed_scratch[..note_count]);
-                        for step in 0..length {
-                            let Some(which) = self.note_chain.get(start + step).copied() else {
-                                continue;
-                            };
-                            // ⛔ B-2: each device is handed its notes inside
-                            // its block — a stock one plays a block's notes
-                            // inside it and drops the rest. ⚠ The take has
-                            // already read its copy, so a routed note keeps
-                            // the frame it was made at there.
-                            for note in &mut carried[..note_count] {
-                                *note = crate::rack::inside(*note, frames);
-                            }
-                            let mut stream = wavelyne_dsp::device::NoteStream::new(
-                                &carried[..note_count],
-                                writing,
-                                frames,
-                                context,
-                            );
-                            // ⚠ `device_scratch` is free until the instrument
-                            // below runs — the silence a hosted note device is
-                            // run on, for the block's own length.
-                            self.rack.process_note_chain(
-                                which as usize,
-                                &mut stream,
-                                &mut self.device_scratch,
-                            );
-                            chain_late =
-                                chain_late.saturating_add(self.rack.notes_late_by(which as usize));
-                            note_count = stream.len();
-                            if stream.overflowed() {
-                                // ⛔ Counted, never hidden. See
-                                // `RenderPlan::note_overflows`.
-                                self.note_overflows
-                                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                            }
-                            // ⚠ What was just written is what the next stage
-                            // reads. Swapping the two references costs nothing
-                            // and moves no notes.
-                            core::mem::swap(&mut carried, &mut writing);
-                        }
-                        // ⚠ After the swap, `carried` is what the last stage
-                        // wrote — which is what the instrument hears.
-                        //
-                        // ⛔ **Clamped, as well as sized correctly.** The buffer
-                        // is now `wavelyne_dsp::device::MAX_BLOCK_NOTES` long and
-                        // `NoteStream` cannot exceed that — but this line ran
-                        // unguarded against a buffer four times too small and
-                        // panicked the audio thread, so it says the bound out
-                        // loud rather than relying on two constants agreeing.
-                        note_count = note_count.min(self.timed_scratch.len());
-                        self.timed_scratch[..note_count].copy_from_slice(&carried[..note_count]);
-                    }
-
-                    // ⛔⛔ **PUBLISH WHAT LEFT THE NOTE CHAIN** — TASK-088C,
-                    // the first half of this track's plugin output.
-                    //
-                    // ▶ **Written BEFORE the instrument runs**, so an
-                    // arpeggiator's notes reach the other track even when this
-                    // one has no instrument on it at all — which is exactly how
-                    // a producer uses a MIDI-effect track in Live: a chord
-                    // device with nothing to voice it, pointed at three tracks
-                    // that do the voicing.
-                    //
-                    // ⚠ The instrument's own emissions are appended below.
-                    if let Some(bus) = emits_to {
-                        let bus = bus as usize;
-                        if bus < self.note_bus_len.len() {
-                            let base = bus * MAX_BLOCK_NOTES;
-                            let room = note_count.min(MAX_BLOCK_NOTES);
-                            self.note_bus[base..base + room]
-                                .copy_from_slice(&self.timed_scratch[..room]);
-                            self.note_bus_len[bus] = room;
-                            // ⛔ TASK-361: and how late they are — see
-                            // `BusLate`. ⚠ One figure for all of them: a part
-                            // routed in from a third track and passed straight
-                            // through is counted as this chain's, the one case
-                            // a figure per bus cannot tell apart.
-                            if let Some(late) = self.note_bus_late.get_mut(bus) {
-                                *late = BusLate {
-                                    split: room,
-                                    chain: chain_late,
-                                    emitted: 0,
-                                };
-                            }
-                        }
-                    }
-
-                    if let Some(device) = device {
-                        // ⚠ **Planar and both lanes**, because an instrument
-                        // generates a stereo pair — see `devices::instrument`.
-                        // Only the frames this block holds are handed over, so
-                        // a short final block is short rather than padded with
-                        // whatever the last one left behind.
-                        let wanted = frames * CHANNELS;
-                        self.device_scratch[..wanted].fill(0.0);
-                        // ⛔⛔ **AND WHAT THE INSTRUMENT ITSELF EMITTED.**
-                        //
-                        // ▶ **`process_notes_out`, not `process_notes`.** A
-                        // hosted plugin that generates notes — Freally MIDI
-                        // Master is the one this product ships, but any of them
-                        // works — writes them during `process`, and until this
-                        // call took a buffer they went straight into a
-                        // discarded `Vec`.
-                        //
-                        // ⚠ `self.emitted` is reserved at build; the audio
-                        // thread does not allocate.
-                        // ⛔ B-2: the instrument's own copy, moved inside
-                        // the block by the rack — the bus above already has
-                        // what left the chain, at the frames it was made at.
-                        self.rack.process_notes_out(
-                            device as usize,
-                            &mut self.device_scratch[..wanted],
-                            &mut self.timed_scratch[..note_count],
-                            &mut self.emitted,
-                            context,
-                        );
-                        // ⛔ Appended to the bus AFTER the chain's own output —
-                        // see `emits_to`. ⚠ A device that emitted more than a
-                        // block can hold is truncated and counted, never
-                        // silently dropped.
-                        if let Some(bus) = emits_to {
-                            let bus = bus as usize;
-                            if bus < self.note_bus_len.len() {
-                                let base = bus * MAX_BLOCK_NOTES;
-                                let mut at = self.note_bus_len[bus];
-                                for note in &self.emitted {
-                                    if at >= MAX_BLOCK_NOTES {
-                                        self.note_overflows
-                                            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                                        break;
-                                    }
-                                    self.note_bus[base + at] = *note;
-                                    at += 1;
-                                }
-                                self.note_bus_len[bus] = at;
-                                // ⛔ TASK-361: what the instrument emitted is as
-                                // late as the instrument said.
-                                let emitted = self.rack.notes_late_by(device as usize);
-                                if let Some(late) = self.note_bus_late.get_mut(bus) {
-                                    late.emitted = emitted;
-                                }
-                            }
-                        }
-                        for lane in 0..CHANNELS {
-                            for frame in 0..frames {
-                                #[allow(clippy::cast_possible_truncation)]
-                                let narrowed = self.device_scratch[lane * frames + frame] as f32;
-                                self.scratch[out_base + lane * lane_stride + frame] = narrowed;
-                            }
-                        }
-                    }
+                pool.wake(away);
+                // ⛔⛔ **THE CALLING THREAD IS A WORKER TOO**, until the queue
+                // is empty — so a worker that is late to wake, or descheduled,
+                // only ever holds the one lane it is rendering.
+                while let Some(mut lane) = pool.take_job() {
+                    render_here(&mut lane, kit, lane_scratch, cap);
+                    away -= 1;
+                    home(lanes, lane);
                 }
-                NodeKind::Delay { line } => {
-                    // ⛔ **Plugin-delay compensation, applied.** One input, one
-                    // line, no allocation.
-                    //
-                    // ⚠ The input is copied into the plan's own one-block
-                    // scratch first. A delay line reads its input and writes
-                    // its output, and the two live in the same flat `scratch`
-                    // array — so handing it two ranges of that array would be a
-                    // borrow of the same field twice. The copy is one block of
-                    // memcpy and it removes the only reason this node would
-                    // have needed `unsafe`.
-                    let in_base = self.steps[index]
-                        .inputs
-                        .first()
-                        .map(|buffer| buffer.0 as usize * stride);
-                    match in_base {
-                        Some(in_base) => {
-                            // ⛔ **One line PER LANE.** A delay line is memory,
-                            // and one line shared by two channels would put each
-                            // channel's history into the other's output —
-                            // which is a mono sum with extra steps. The lines
-                            // are allocated `CHANNELS` at a time in `build`.
-                            for lane in 0..CHANNELS {
-                                let from = in_base + lane * lane_stride;
-                                let to = out_base + lane * lane_stride;
-                                self.delay_scratch[..frames]
-                                    .copy_from_slice(&self.scratch[from..from + frames]);
-                                let which = line as usize * CHANNELS + lane;
-                                match self.delays.get_mut(which) {
-                                    Some(delay) => delay.process(
-                                        &self.delay_scratch,
-                                        &mut self.scratch[to..to + frames],
-                                        frames,
-                                    ),
-                                    // ⚠ A line the plan does not have passes its
-                                    // input through — the same rule every other
-                                    // slot-holding node follows.
-                                    None => self.scratch[to..to + frames]
-                                        .copy_from_slice(&self.delay_scratch[..frames]),
-                                }
-                            }
-                        }
-                        None => {
-                            for lane in 0..CHANNELS {
-                                let to = out_base + lane * lane_stride;
-                                self.scratch[to..to + frames].fill(0.0);
-                            }
-                        }
-                    }
-                }
-                NodeKind::Device { slot, channel } => {
-                    // ⛔⛔ **THIS IS WHERE A STOCK DEVICE MAKES A SOUND.**
-                    //
-                    // ⚠ The input is copied into the plan's own scratch first,
-                    // for the reason `NodeKind::Delay` gives at length: input
-                    // and output live in the same flat array, and handing a
-                    // device two ranges of it would be borrowing one field
-                    // twice. Here the copy also does the `f32` to `f64`
-                    // widening the devices need, so it costs nothing extra.
-                    let context = self.context_for(channel, &self.span_ahead);
-                    let in_base = self.steps[index]
-                        .inputs
-                        .first()
-                        .map(|buffer| buffer.0 as usize * stride);
-                    match in_base {
-                        Some(in_base) => {
-                            widen(
-                                &self.scratch,
-                                in_base,
-                                lane_stride,
-                                frames,
-                                &mut self.device_scratch,
-                            );
-                            // ⛔⛔ TASK-361H: **a second input is the side
-                            // chain**, widened beside the signal into its own
-                            // scratch — `Mixer::to_graph` levelled the two, so
-                            // the key is the same moment as the block.
-                            let key_base = self.steps[index]
-                                .inputs
-                                .get(1)
-                                .map(|buffer| buffer.0 as usize * stride);
-                            match key_base {
-                                Some(key_base) if self.key_scratch.len() >= frames * CHANNELS => {
-                                    widen(
-                                        &self.scratch,
-                                        key_base,
-                                        lane_stride,
-                                        frames,
-                                        &mut self.key_scratch,
-                                    );
-                                    self.rack.process_keyed(
-                                        slot as usize,
-                                        &mut self.device_scratch[..frames * CHANNELS],
-                                        &self.key_scratch[..frames * CHANNELS],
-                                        context,
-                                    );
-                                }
-                                _ => self.rack.process(
-                                    slot as usize,
-                                    &mut self.device_scratch[..frames * CHANNELS],
-                                    context,
-                                ),
-                            }
-                            for lane in 0..CHANNELS {
-                                for frame in 0..frames {
-                                    #[allow(clippy::cast_possible_truncation)]
-                                    let narrowed =
-                                        self.device_scratch[lane * frames + frame] as f32;
-                                    self.scratch[out_base + lane * lane_stride + frame] = narrowed;
-                                }
-                            }
-                        }
-                        None => {
-                            for lane in 0..CHANNELS {
-                                let to = out_base + lane * lane_stride;
-                                self.scratch[to..to + frames].fill(0.0);
-                            }
-                        }
-                    }
-                }
-                NodeKind::Sum | NodeKind::Gain { .. } => {
-                    for lane in 0..CHANNELS {
-                        let to = out_base + lane * lane_stride;
-                        self.scratch[to..to + frames].fill(0.0);
-                        for slot in 0..self.steps[index].inputs.len() {
-                            let from = self.steps[index].inputs[slot].0 as usize * stride
-                                + lane * lane_stride;
-                            for frame in 0..frames {
-                                let value = self.scratch[from + frame];
-                                self.scratch[to + frame] += value;
-                            }
-                        }
-                    }
-                    if let NodeKind::Gain {
-                        gain,
-                        pan,
-                        pan_law,
-                        automation,
-                    } = kind
-                    {
-                        // ⛔ **PER-CHANNEL PAN, and it did not exist until the
-                        // graph had two lanes.** `mixer.rs` applied the pan law
-                        // once, at the master, under a comment saying
-                        // per-channel panning "arrives with the stereo graph in
-                        // Phase 4". It did not, so until now a strip's pan
-                        // control moved nothing.
-                        //
-                        // ⚠ One pan law in the product — `mixer::pan_gains` —
-                        // and this is the only place it is applied.
-                        let (left, right) = match pan_law {
-                            PanLaw::Position => crate::mixer::pan_gains(pan),
-                            PanLaw::Balance => crate::mixer::balance_gains(pan),
-                        };
-                        let sides = [f64::from(left), f64::from(right)];
-                        // ⚠ The fader and the pan, per lane — the part of the
-                        // multiplier that does not move within a block.
-                        let mut held = [0.0_f32; CHANNELS];
-                        for (lane, slot) in held.iter_mut().enumerate() {
-                            #[allow(clippy::cast_possible_truncation)]
-                            let side = sides[lane.min(sides.len() - 1)] as f32;
-                            *slot = gain * side;
-                        }
-                        match automation.and_then(|at| self.curves.get(at as usize)) {
-                            // ⚠ The ordinary path: one multiply per sample by a
-                            // number that is not moving.
-                            None => {
-                                for (lane, held) in held.iter().enumerate() {
-                                    let to = out_base + lane * lane_stride;
-                                    for sample in &mut self.scratch[to..to + frames] {
-                                        *sample *= held;
-                                    }
-                                }
-                            }
-                            Some(curve) if curve.is_flat() => {
-                                let value = curve.at(0);
-                                for (lane, held) in held.iter().enumerate() {
-                                    let to = out_base + lane * lane_stride;
-                                    let held = held * value;
-                                    for sample in &mut self.scratch[to..to + frames] {
-                                        *sample *= held;
-                                    }
-                                }
-                            }
-                            // ⛔ **Per SAMPLE**, which is what "sample-accurate"
-                            // means and the whole reason the curve crosses the
-                            // seam as breakpoints rather than as one number.
-                            //
-                            // ⚠ The sample's position is interpolated across the
-                            // block's own span. That is exact: the tempo cannot
-                            // change inside one block, so subticks advance
-                            // linearly through it.
-                            //
-                            // ⚠ **Read once per FRAME and applied to every
-                            // lane**, walking on from where the last frame's
-                            // read stopped — see `Curve::at_from`. Reading it per
-                            // lane from the first breakpoint was the same answer
-                            // twice, with a division and a walk each time.
-                            Some(curve) => {
-                                let span = self.span_to.saturating_sub(self.span_from);
-                                let mut cursor = 0;
-                                for frame in 0..frames {
-                                    let at = self.span_from
-                                        + span.saturating_mul(frame as u64)
-                                            / (frames.max(1) as u64);
-                                    let value = curve.at_from(at, &mut cursor);
-                                    for (lane, held) in held.iter().enumerate() {
-                                        self.scratch[out_base + lane * lane_stride + frame] *=
-                                            held * value;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                NodeKind::Emit { channel } => {
-                    // ⛔ **An emit takes ITS OWN lane of each input**, which is
-                    // what makes the graph stereo rather than two mono graphs:
-                    // `Emit { channel: 1 }` sums the right lanes of everything
-                    // that reaches it. Before there were lanes it summed the one
-                    // buffer and the pan law separated the two afterwards.
-                    let lane = (channel as usize).min(CHANNELS - 1);
-                    let to = out_base + lane * lane_stride;
-                    self.scratch[to..to + frames].fill(0.0);
-                    for slot in 0..self.steps[index].inputs.len() {
-                        let from =
-                            self.steps[index].inputs[slot].0 as usize * stride + lane * lane_stride;
-                        for frame in 0..frames {
-                            let value = self.scratch[from + frame];
-                            self.scratch[to + frame] += value;
-                        }
-                    }
-                    let channels = output_channels as usize;
-                    let out_lane = channel as usize;
-                    if out_lane < channels {
-                        for frame in 0..frames {
-                            let value = self.scratch[to + frame];
-                            let destination = frame * channels + out_lane;
-                            if destination < output.len() {
-                                output[destination] = value;
-                            }
-                        }
-                    }
+            }
+            // ⛔ **The one-thread path**: whatever is still here renders here,
+            // in order — every lane when there is no pool.
+            for lane in lanes.iter_mut().flatten() {
+                if !lane.rendered {
+                    render_here(lane, kit, lane_scratch, cap);
                 }
             }
 
-            if let Some(slot) = meter_slot {
-                // ⚠ Contiguous runs of this step's scratch, so no stride and no
-                // temporary — the buffer is already de-interleaved here, which is
-                // the other reason metering belongs in the plan rather than in
-                // the device callback.
-                //
-                // ⛔⛔ **BOTH LANES** — IPA3. ▶ Only lane 0 was metered and
-                // tapped, so a track panned hard right read −∞, the master
-                // meter was a left-channel meter, and the radar and the
-                // loudness meter never heard the right side of anything.
-                let left = out_base;
-                let right = out_base + (CHANNELS - 1) * lane_stride;
-                meters.write_stereo(
-                    slot as usize,
-                    &self.scratch[left..left + frames],
-                    &self.scratch[right..right + frames],
-                );
-                // ⛔ **The radar's samples, TASK-123.** The same runs of scratch
-                // the meter just reduced to two numbers — a peak and an RMS —
-                // handed over whole, because a third-octave FFT needs the audio
-                // and not a summary of it. ⚠ Costs one relaxed atomic load while
-                // the radar is off, which is the default.
-                taps.push_stereo(
-                    slot as usize,
-                    &self.scratch[left..left + frames],
-                    &self.scratch[right..right + frames],
-                );
+            // ── The trunk ────────────────────────────────────────────────
+            let mut stage = Stage {
+                buffers: scratch,
+                cap,
+                kit,
+                rack,
+                delays: &mut delays[..],
+                curves: &curves[..],
+                note_chain: &note_chain[..],
+                moment: &moment,
+                banks: &*banks,
+                span: span_ahead,
+                buses: NoteBuses {
+                    notes: &mut note_bus[..],
+                    len: &mut note_bus_len[..],
+                    late: &mut note_bus_late[..],
+                },
+                overflows: &*note_overflows,
+                input,
+                input_channels,
+                output,
+                output_channels,
+            };
+            for work in trunk.iter() {
+                let (written, meter_slot) = match work {
+                    Work::Run(step) => {
+                        stage.run(step.kind, &step.inputs, step.output, frames);
+                        (step.output, step.meter)
+                    }
+                    Work::Import {
+                        lane,
+                        export,
+                        output,
+                        meter,
+                    } => {
+                        let at = *lane as usize;
+                        // ⛔ **A bus waits for its own inputs, never for the
+                        // rest**: this lane, and only while it is away.
+                        if let Some(pool) = pool {
+                            wait(lanes, pool, &mut away, Some(at));
+                        }
+                        match lanes.get(at).and_then(Option::as_ref) {
+                            Some(lane) => lane.export_into(
+                                *export as usize,
+                                stage.buffers,
+                                *output,
+                                cap,
+                                frames,
+                            ),
+                            None => stage.silence(*output, frames),
+                        }
+                        (*output, *meter)
+                    }
+                };
+
+                // ⛔ **Metered from the buffer this step just produced**, which
+                // is the only place a per-channel level exists. §5: the number
+                // drawn is the number produced. ⚠ A lane's export is metered
+                // here, where it stood in the one pass — a lane meters nothing.
+                if let Some(slot) = meter_slot {
+                    // ⚠ Contiguous runs of this step's scratch, so no stride and
+                    // no temporary — the buffer is already de-interleaved here,
+                    // which is the other reason metering belongs in the plan
+                    // rather than in the device callback.
+                    //
+                    // ⛔⛔ **BOTH LANES** — IPA3. ▶ Only lane 0 was metered and
+                    // tapped, so a track panned hard right read −∞, the master
+                    // meter was a left-channel meter, and the radar and the
+                    // loudness meter never heard the right side of anything.
+                    let left = written.0 as usize * cap * CHANNELS;
+                    let right = left + (CHANNELS - 1) * cap;
+                    meters.write_stereo(
+                        slot as usize,
+                        &stage.buffers[left..left + frames],
+                        &stage.buffers[right..right + frames],
+                    );
+                    // ⛔ **The radar's samples, TASK-123.** The same runs of
+                    // scratch the meter just reduced to two numbers — a peak and
+                    // an RMS — handed over whole, because a third-octave FFT
+                    // needs the audio and not a summary of it. ⚠ Costs one
+                    // relaxed atomic load while the radar is off, which is the
+                    // default.
+                    taps.push_stereo(
+                        slot as usize,
+                        &stage.buffers[left..left + frames],
+                        &stage.buffers[right..right + frames],
+                    );
+                }
             }
+        }));
+
+        // ── The lanes come home ──────────────────────────────────────────
+        // ⛔ Every one, before the plan can be swapped or read — then the
+        // devices and lines go back where the plan keeps them. ⚠ After a panic
+        // too (S3-1): a lane still on the queue comes back as it went, and the
+        // wait collects every lane a worker holds.
+        if let Some(pool) = pool {
+            if ran.is_err() {
+                while let Some(lane) = pool.take_job() {
+                    away = away.saturating_sub(1);
+                    home(lanes, lane);
+                }
+            }
+            wait(lanes, pool, &mut away, None);
+        }
+        let mut panicked = None;
+        let mut lane_ns = 0_u64;
+        for lane in lanes.iter_mut().flatten() {
+            lane_ns = lane_ns.saturating_add(lane.cost);
+            lane.trade(rack, delays);
+            // ⚠ Not the last `Arc`: the plan holds one. A count, not a free.
+            lane.span = None;
+            note_overflows.fetch_add(lane.overflows.swap(0, Ordering::Relaxed), Ordering::Relaxed);
+            if let Some(payload) = lane.panic.take() {
+                panicked.get_or_insert(payload);
+            }
+        }
+        // ⛔ R3-4: per frame — `frames` is at least one here.
+        #[allow(clippy::cast_precision_loss)]
+        {
+            *lane_ns_per_frame = lane_ns as f64 / frames as f64;
+        }
+        if let Some(pool) = pool {
+            pool.release();
         }
 
         // ⛔ CRPA4: every instrument in this span has heard the all-off, and
@@ -3283,7 +3429,970 @@ impl RenderPlan {
         self.stop_notes = false;
         self.release_notes = false;
 
+        // ⚠ A panic on this thread (S3-1), or a lane's on a worker, is raised
+        // here, on the thread that sent it, exactly as it would have rendering
+        // here — with the plan whole again and the pool free first.
+        if let Err(payload) = ran {
+            std::panic::resume_unwind(payload);
+        }
+        if let Some(payload) = panicked {
+            std::panic::resume_unwind(payload);
+        }
         frames
+    }
+
+    /// ⛔ **This block, as every step reads it** — see [`Moment`].
+    fn moment(&self) -> Moment {
+        Moment {
+            span_from: self.span_from,
+            span_to: self.span_to,
+            span_wraps: self.span_wraps,
+            lap: self.lap,
+            rolling: self.rolling,
+            writing: self.writing,
+            stop_notes: self.stop_notes,
+            release_notes: self.release_notes,
+            loop_span: self.loop_span,
+            loop_seconds: self.loop_seconds,
+            time_sig: self.time_sig,
+            seconds: self.seconds,
+            sample_rate: self.sample_rate,
+            tempo_bpm: self.tempo_bpm,
+        }
+    }
+
+    /// ⛔⛔ **THE THREADS THIS PLAN'S LANES RENDER ON** — TASK-384A. Off the
+    /// audio thread, before the plan is published, beside the streams.
+    ///
+    /// ⚠ `None` — every plan a bounce, a freeze or a test builds — renders the
+    /// lanes on the calling thread: the one-thread path, the same bits.
+    pub fn set_pool(&mut self, pool: Option<Arc<crate::pool::RenderPool>>) {
+        self.pool = pool;
+    }
+
+    /// ⛔ **How many lanes this plan renders apart** — TASK-384A. ⚠ For a gate:
+    /// a session whose tracks all stayed on the trunk would pass every
+    /// identity test with no lane in it.
+    #[must_use]
+    pub fn lane_count(&self) -> usize {
+        self.lanes.len()
+    }
+}
+
+/// ⚠ A lane back from wherever it rendered, into its own place. ⛔ Never over
+/// another lane — dropping one would be a free on the audio thread — and a
+/// place that is somehow taken keeps what it has: the lane is lost to this
+/// plan rather than freed here.
+///
+/// ⛔⛔ **A LOST LANE GIVES ITS SPAN BACK FIRST** — S3-2, the M3 review of
+/// 2026-10-31. ▶ A lane forgotten here kept its clone of
+/// `RenderPlan::span_ahead`, after which `Arc::get_mut` failed in `set_span`
+/// and `set_arrangement` for ever, silently: the sounding table froze and no
+/// device was told what was ahead again. ⚠ Made impossible — the clone is
+/// dropped before the lane is forgotten (a count, not a free: the plan holds
+/// another) — and loud in a debug build, where a lane with no place to go is
+/// a bug in this file and stops the test that found it.
+fn home(lanes: &mut [Option<Box<Lane>>], mut lane: Box<Lane>) {
+    let at = lane.index as usize;
+    debug_assert!(
+        lanes.get(at).is_some_and(Option::is_none),
+        "lane {at} came home to a place that is taken or not there"
+    );
+    if let Some(slot @ None) = lanes.get_mut(at) {
+        *slot = Some(lane);
+    } else {
+        lane.span = None;
+        core::mem::forget(lane);
+    }
+}
+
+/// ⛔ **A lane rendered on the calling thread, its panic kept as a worker
+/// keeps one** — S3-1: raised again by `RenderPlan::process` once every lane
+/// is home and the pool is free, never on the way through.
+fn render_here(lane: &mut Lane, kit: &mut Kit, scratch: &mut [f32], cap: usize) {
+    let rendered = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        lane.render(kit, scratch, cap);
+    }));
+    if let Err(payload) = rendered {
+        lane.keep_panic(payload);
+    }
+}
+
+/// ⛔⛔ **WAIT FOR LANE `want`, OR FOR EVERY LANE** — TASK-384A.
+///
+/// ▶ **A bounded spin, then a yield, never a sleep.** A lane comes back in
+/// microseconds; parking the audio thread would put a wake-up's latency on the
+/// end of every block. ⚠ A worker descheduled while it holds a lane makes this
+/// a yield loop until it comes back: the block finishes late, as one thread
+/// over its budget does, and never short — a block that left a lane out would
+/// play its track a block behind for ever after. Counted, see
+/// [`crate::pool::RenderPool::late_waits`].
+fn wait(
+    lanes: &mut [Option<Box<Lane>>],
+    pool: &crate::pool::RenderPool,
+    away: &mut usize,
+    want: Option<usize>,
+) {
+    /// About 20–50 µs of `spin_loop` before the first yield.
+    const SPINS: u32 = 1 << 11;
+    let mut spins = 0_u32;
+    let mut late = false;
+    loop {
+        // ⚠ Nothing away is everything home; a lane this plan has no place
+        // for is never coming.
+        if *away == 0 || want.is_some_and(|at| lanes.get(at).is_none_or(Option::is_some)) {
+            break;
+        }
+        if let Some(lane) = pool.take_done() {
+            *away -= 1;
+            home(lanes, lane);
+            continue;
+        }
+        if spins < SPINS {
+            spins += 1;
+            core::hint::spin_loop();
+        } else {
+            late = true;
+            std::thread::yield_now();
+        }
+    }
+    if late {
+        pool.note_late();
+    }
+}
+
+impl<'a> Stage<'a> {
+    /// ⛔⛔ **WHAT A DEVICE ON `channel` IS TOLD ABOUT THE SESSION.**
+    ///
+    /// ▶ **One place, and it was two.** The instrument arm and the device arm
+    /// each built a `Context` with `..Context::default()` — so both filled
+    /// `lookahead` with all-`None` and both passed **subticks** into a field
+    /// documented as ticks. Two copies of a thing that is wrong is two places
+    /// to fix it and one to forget.
+    ///
+    /// ⚠ Allocation-free: three binary searches over sorted slices.
+    ///
+    /// ⚠ **The context borrows the span table for `'a`, never the stage**, so
+    /// it can live across every `&mut self.rack` in the step.
+    fn context(&self, channel: u32) -> wavelyne_dsp::device::Context<'a> {
+        let span: &'a SpanAhead = self.span;
+        let moment: &'a Moment = self.moment;
+        let banks: &'a Banks = self.banks;
+        wavelyne_dsp::device::Context {
+            sounding: &span.sounding,
+            sounding_soon: &span.soon,
+            sounding_ahead: &span.ahead,
+            pulse: &span.pulse,
+            sample_rate: moment.sample_rate,
+            tempo_bpm: moment.tempo_bpm,
+            // ⛔ **TICKS, and `span_from` is in SUBTICKS.** The field is
+            // documented as *"where the playhead is, in the project's ticks"*
+            // and was handed the raw span, which is 65 536 times too large.
+            // ⚠ Nothing read it yet, which is exactly why it survived: a unit
+            // error in a field with no consumers is invisible until the first
+            // device indexes a bar by it.
+            playhead_ticks: moment.span_from / crate::transport::SUBTICKS_PER_TICK,
+            // ⛔⛔ **THE REST OF THE TIMELINE, WHICH A HOSTED PLUGIN NEEDS.** A
+            // VST 3 or CLAP is handed a transport every block; before these
+            // three it was handed a hardcoded `4/4`, no loop and
+            // `recording: false` — while both formats **declared those fields
+            // valid**. A plugin that bar-syncs was wrong in 3/4 and a plugin
+            // that read the cycle got a zero-length loop marked good.
+            loop_span: moment.loop_span,
+            time_sig: moment.time_sig,
+            recording: moment.writing,
+            position_seconds: moment.seconds,
+            loop_seconds: moment.loop_seconds,
+            // ⚠ The project's, so a device that syncs does not carry a second
+            // constant — see `Context::ppq`.
+            ppq: crate::transport::PPQ,
+            rolling: moment.rolling,
+            // ⛔ **The project's seed, from the same `Arc` as the lookahead.**
+            // Zero when no index has been published, which is what a seeded
+            // device saw for the whole of Phase 7.
+            seed: banks.arrangement.as_ref().map_or(0, |index| index.seed),
+            // ⛔ **The arrangement, or nothing at all.** A plan whose worker has
+            // not built an index yet answers `Lookahead::default()`, which is
+            // what a device should see when the future is genuinely unknown —
+            // and is exactly what EVERY plan answered before this existed.
+            lookahead: banks.arrangement.as_ref().map_or_else(
+                wavelyne_dsp::device::Lookahead::default,
+                |index| {
+                    index.lookahead_at(
+                        channel as usize,
+                        moment.span_from / crate::transport::SUBTICKS_PER_TICK,
+                    )
+                },
+            ),
+        }
+    }
+
+    /// ⚠ The first `frames` of every lane of buffer `output`, zeroed.
+    fn silence(&mut self, output: BufferId, frames: usize) {
+        let base = output.0 as usize * self.cap * CHANNELS;
+        for lane in 0..CHANNELS {
+            let at = base + lane * self.cap;
+            self.buffers[at..at + frames].fill(0.0);
+        }
+    }
+
+    /// ⚠ The block a device just rendered in [`Kit::device`], narrowed back
+    /// into buffer `output` — the other half of [`widen`].
+    fn narrow_device(&mut self, output: BufferId, frames: usize) {
+        let base = output.0 as usize * self.cap * CHANNELS;
+        for lane in 0..CHANNELS {
+            for frame in 0..frames {
+                #[allow(clippy::cast_possible_truncation)]
+                let narrowed = self.kit.device[lane * frames + frame] as f32;
+                self.buffers[base + lane * self.cap + frame] = narrowed;
+            }
+        }
+    }
+
+    /// ⛔⛔ **ONE STEP** — the trunk's and every lane's. ⛔ **Allocates nothing.**
+    ///
+    /// ⚠ Reads every input before it writes `output`, which the scan never
+    /// makes one of its inputs.
+    #[allow(clippy::too_many_lines)]
+    fn run(&mut self, kind: NodeKind, inputs: &[BufferId], output: BufferId, frames: usize) {
+        // ⛔ **One buffer is `CHANNELS` lanes of `cap`**, planar. The base of
+        // buffer `b`'s lane `c` is `b * stride + c * cap`.
+        let lane_stride = self.cap;
+        let stride = lane_stride * CHANNELS;
+        let out_base = output.0 as usize * stride;
+        match kind {
+            NodeKind::Silence => self.silence(output, frames),
+            NodeKind::Capture { channel } => {
+                let channels = self.input_channels as usize;
+                let source_lane = channel as usize;
+                // ⛔ **One input lane, written to BOTH of this buffer's.**
+                // A track captures one channel of the interface — that is
+                // what `Channel::input` is — so it is a mono source, and a
+                // mono source is centred. Where it ends up in the image is
+                // the strip's pan, which `NodeKind::Gain` applies.
+                for frame in 0..frames {
+                    // ⚠ A channel the open stream does not have is silence,
+                    // not a panic and not a wrap. An interface that comes
+                    // back with fewer inputs than it left with is ordinary.
+                    let source = frame * channels + source_lane;
+                    let value = if source_lane < channels && source < self.input.len() {
+                        self.input[source]
+                    } else {
+                        0.0
+                    };
+                    for lane in 0..CHANNELS {
+                        self.buffers[out_base + lane * lane_stride + frame] = value;
+                    }
+                }
+            }
+            NodeKind::Player { slot } => {
+                // ⛔ **Zeroed first, then filled with whatever the ring
+                // had.** `pop` leaves the tail alone, so an underrun renders
+                // silence rather than the previous block again — which is
+                // the difference between a gap and a stutter.
+                self.silence(output, frames);
+                // ⛔ **Only while the transport is rolling.** See
+                // `RenderPlan::rolling`: without this the arrangement played
+                // itself with the playhead standing still.
+                if self.moment.rolling {
+                    if let Some(bank) = self.banks.players.as_deref() {
+                        if let Some(ring) = bank.ring(slot as usize) {
+                            // ⛔ **A ring is INTERLEAVED and this buffer is
+                            // PLANAR** — see `crate::player` for why each is
+                            // the shape it is. This is the one place in the
+                            // product that converts between them.
+                            //
+                            // ⚠ **The tail of the scratch is zeroed first,
+                            // not just the part `pop` fills.** `pop` leaves
+                            // what it could not supply alone, so an underrun
+                            // that read stale scratch would play the
+                            // previous block again — a stutter where the
+                            // producer should hear a gap.
+                            let wanted = frames * CHANNELS;
+                            self.kit.player[..wanted].fill(0.0);
+                            ring.pop(&mut self.kit.player[..wanted]);
+                            for lane in 0..CHANNELS {
+                                let base = out_base + lane * lane_stride;
+                                for frame in 0..frames {
+                                    self.buffers[base + frame] =
+                                        self.kit.player[frame * CHANNELS + lane];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            NodeKind::Instrument {
+                slot,
+                device,
+                note_chain,
+                channel,
+                emits_to,
+                notes_from,
+                capture,
+            } => {
+                // ⛔⛔ **THIS IS WHERE A MIDI CLIP MAKES A SOUND** — Phase 7,
+                // and the half of TASK-053A that was carried.
+                self.silence(output, frames);
+                // ⛔⛔ **HOW THIS BLOCK MAPS ONTO THE TIMELINE**, built once
+                // and used in both directions — the arrangement's notes come
+                // in through `frame_of` and a take goes out through
+                // `subtick_of`. ⚠ See `Span`: the two used to be separate
+                // arithmetic 145 lines apart.
+                let span = Span::new(self.moment.span_from, self.moment.span_to, frames);
+
+                // ⛔ **Only while the transport is rolling**, exactly as a
+                // player is: a stopped transport that drained its notes
+                // would play a pattern the playhead is not moving through.
+                // ⚠ The all-off Stop sends takes the merge's first slot —
+                // see below — so the drain is bounded to what is left.
+                let lead = usize::from(self.moment.stop_notes);
+                let mut taken = 0;
+                if self.moment.rolling {
+                    if let Some(bank) = self.banks.notes.as_deref() {
+                        if let Some(ring) = bank.ring(slot as usize) {
+                            // ⛔ R1 (review item 8): a wrap or a rolling
+                            // locate lets go of what the ARRANGEMENT has
+                            // down, by pitch — the drain below writes the
+                            // offs first, at frame 0.
+                            if self.moment.release_notes {
+                                ring.release();
+                            }
+                            // ⚠ **Up to the END of this span**, which is
+                            // what puts a note on its beat rather than at
+                            // the top of whatever block it fell in. The
+                            // events are dropped into a fixed scratch — an
+                            // allocation here is the one thing the audio
+                            // thread may never do.
+                            // ⛔ CRPA4: a span that wraps a loop stops just
+                            // short of the loop's end — see `span_wraps`.
+                            let until = if self.moment.span_wraps {
+                                self.moment.span_to.saturating_sub(1)
+                            } else {
+                                self.moment.span_to
+                            };
+                            // ⛔ R1 (review item 16): never more than the
+                            // merge below has room for. An event drained is
+                            // consumed; one the merge then had no slot for
+                            // was lost for good.
+                            let room = self
+                                .kit
+                                .notes
+                                .len()
+                                .min(self.kit.timed.len().saturating_sub(lead));
+                            // ⛔ R1 (review item 1): only this pass's
+                            // events — see `NoteRing::drain_lap`.
+                            taken =
+                                ring.drain_lap(until, self.moment.lap, &mut self.kit.notes[..room]);
+                        }
+                    }
+                }
+
+                // ⛔⛔ **AND THE NOTES A PRODUCER IS PLAYING BY HAND**,
+                // whether or not the transport is rolling.
+                //
+                // ▶ **That condition is the whole difference.** A stopped
+                // transport must not drain its CLIPS — it would play a
+                // pattern the playhead is not moving through — but it must
+                // sound a key, because pressing one is how a producer
+                // auditions a sound before recording anything.
+                //
+                // ⚠ **At frame zero**, because a live note has no scheduled
+                // position: it happened *now*. That is up to one block of
+                // latency, which is what every DAW's soft-thru costs.
+                let mut live_taken = 0;
+                if let Some(live) = self.banks.live.as_deref() {
+                    let room = self.kit.live.len();
+                    live_taken = live.drain(channel as usize, &mut self.kit.live[..room]);
+                }
+
+                // ⛔ **A subtick becomes a frame HERE, once.** The span the
+                // block covers is known and the block's length is known, so
+                // the conversion is one line — and doing it in the device
+                // would make every instrument re-derive it, with the eighth
+                // one getting it wrong.
+                //
+                // ⚠ Built above, where the block's own span is first
+                // needed — see `Span`.
+                //
+                // ⛔⛔ **AND AN ALL-OFF LEADS, when the transport stopped**
+                // — CRPA4, see `stop_notes`. At frame 0 and FIRST, so a
+                // note the new position starts at frame 0 is not cut by it.
+                // ⚠ A jump or a wrap releases by pitch instead — R1; the
+                // offs are already at the head of the drain above.
+                let mut merged = 0;
+                if self.moment.stop_notes {
+                    self.kit.timed[0] = wavelyne_dsp::device::TimedNote {
+                        frame: 0,
+                        message: wavelyne_dsp::device::NoteMessage::AllOff,
+                    };
+                    merged = 1;
+                }
+                // ⚠ **Compacted**: an event no device can act on is skipped
+                // without leaving a hole. The index used to be the drain's
+                // own, so a skipped one left last block's note in the slot
+                // to be played again.
+                for index in 0..taken {
+                    if merged >= self.kit.timed.len() {
+                        break;
+                    }
+                    let event = self.kit.notes[index];
+                    let Some(message) = note_message(event.message) else {
+                        continue;
+                    };
+                    self.kit.timed[merged] = wavelyne_dsp::device::TimedNote {
+                        frame: span.frame_of(event.at_subtick),
+                        message,
+                    };
+                    merged += 1;
+                }
+
+                // ⛔⛔ **THE LIVE NOTES JOIN THE SCHEDULED ONES HERE**, at
+                // frame zero, after them.
+                //
+                // ⚠ **Appended rather than merged in time order**, and that
+                // is correct: a live note happened *now*, so frame zero is
+                // the earliest this block can put it, and everything
+                // scheduled is at or after that. ⛔ A note device may still
+                // re-order what it emits — `NoteStream::sort` is what the
+                // trait asks of one — so nothing downstream depends on the
+                // order this loop wrote.
+                // ⛔⛔ **WHERE THIS TRACK'S OWN PLAYBACK ENDS AND ITS INPUT
+                // BEGINS** — and recording must start here, not at zero.
+                //
+                // ▶ **Capturing from zero made every overdub double the
+                // part.** `[0, from_input)` is what this track's CLIPS are
+                // playing; everything after it is what is arriving — the
+                // producer's keyboard and the routed bus. An armed track
+                // with an existing eight-bar clip recorded that clip again
+                // alongside the new performance, so the take came back with
+                // everything twice. ⚠ Found by `/code-review`.
+                let from_input = merged;
+                for index in 0..live_taken {
+                    if merged >= self.kit.timed.len() {
+                        break;
+                    }
+                    // ⚠ The same one conversion the scheduled notes make
+                    // above. `LiveNotes` refuses anything else at `push`,
+                    // so only an on, an off, the pedal's lift or one of
+                    // the track's wheels (TASK-381) can arrive here.
+                    let Some(message) = note_message(self.kit.live[index]) else {
+                        continue;
+                    };
+                    self.kit.timed[merged] = wavelyne_dsp::device::TimedNote { frame: 0, message };
+                    merged += 1;
+                }
+
+                // ⛔⛔ **AND ANOTHER TRACK'S PLUGIN OUTPUT** — TASK-088C,
+                // and what Live calls *"MIDI From → track → Plug-in
+                // Output"*.
+                //
+                // ▶ **This is the line that gives a hosted note plugin
+                // somewhere to send its notes.** Before it, they were
+                // drained from the plugin, encoded, sent across the pipe,
+                // decoded, pushed into `events_out` — and dropped, because
+                // nothing in the engine read them.
+                //
+                // ⛔ **The source has ALREADY RENDERED**, because
+                // `Mixer::build_order` makes a note route an ordering edge
+                // — so this bus holds THIS block's notes rather than the
+                // previous block's. ⚠ Without that edge the whole feature
+                // would still work and be one block late for ever, which is
+                // the kind of wrong nobody can hear and everybody can feel.
+                //
+                // ⚠ **Appended, not substituted.** The track still plays
+                // its own clips: a producer layering an arpeggio over a
+                // written part is the ordinary case, and a routing choice
+                // that silently muted a part would be a bug report nobody
+                // could describe.
+                // ⛔ TASK-361: where the routed notes start in the merge,
+                // and how late each is — see `BusLate`.
+                let from_bus = merged;
+                let mut bus_late = BusLate::default();
+                if let Some(bus) = notes_from {
+                    let bus = bus as usize;
+                    let filled = self.buses.len.get(bus).copied().unwrap_or(0);
+                    bus_late = self.buses.late.get(bus).copied().unwrap_or_default();
+                    let base = bus * MAX_BLOCK_NOTES;
+                    for index in 0..filled {
+                        if merged >= self.kit.timed.len() {
+                            // ⛔ Counted, never hidden — the same rule a
+                            // note chain's overflow follows.
+                            self.overflows
+                                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            break;
+                        }
+                        self.kit.timed[merged] = self.buses.notes[base + index];
+                        merged += 1;
+                    }
+                }
+
+                // ⛔⛔ **AND THE ARMED TRACK KEEPS WHAT IT HEARD** —
+                // TASK-089, the last stage of a pipeline that had none.
+                //
+                // ▶ **Here, and the position in the block is the whole
+                // design.** This is AFTER the routed notes have joined and
+                // BEFORE the track's own note chain runs, which is what
+                // every DAW records: the input, not the post-effect result.
+                // ⚠ Capturing after the chain would BAKE THE ARPEGGIATOR
+                // IN — and then playing the clip back through the still-
+                // present arpeggiator would arpeggiate the arpeggio.
+                //
+                // ⛔ **`writing`, not `rolling`.** A producer auditions with
+                // the transport rolling far more often than they record, and
+                // capturing then would fill the ring with notes belonging to
+                // no take.
+                if capture && self.moment.writing {
+                    if let Some(keep) = self.banks.capture.as_deref() {
+                        // ⚠ **Frame back to subtick**, the inverse of the
+                        // conversion below — done here rather than in the
+                        // seam because only this block knows the span it
+                        // covers.
+                        // ⛔ **From `from_input`, not from zero** — see the
+                        // note where it is computed. A DAW records what
+                        // arrives, and this track's own clips are not
+                        // arriving, they are already in the arrangement.
+                        for index in from_input..merged {
+                            let note = self.kit.timed[index];
+                            let message = match note.message {
+                                wavelyne_dsp::device::NoteMessage::On { note, velocity } => {
+                                    crate::midi::Message::NoteOn {
+                                        note,
+                                        // ⚠ Back to 0–127, which is what a
+                                        // clip stores — see `wire_velocity`.
+                                        velocity: wire_velocity(velocity),
+                                    }
+                                }
+                                wavelyne_dsp::device::NoteMessage::Off { note } => {
+                                    crate::midi::Message::NoteOff { note, velocity: 0 }
+                                }
+                                // ⚠ Everything else is not a note and
+                                // `NoteCapture::push` would refuse it
+                                // anyway. Skipped here so the refusal is
+                                // not counted as a DROP, which would make
+                                // the take report a loss that never
+                                // happened.
+                                _ => continue,
+                            };
+                            // ⛔⛔ TASK-361: **a routed note is put back on
+                            // the block it was MADE for.** A hosted plugin
+                            // answers a block behind, so its frame counts
+                            // from that earlier block's start — and a take
+                            // that read it against this one recorded the
+                            // whole part a block late. ⚠ Zero for every
+                            // note that is not the bus's.
+                            let late = if index >= from_bus {
+                                bus_late.of(index - from_bus)
+                            } else {
+                                0
+                            };
+                            keep.push(crate::capture::CapturedNote {
+                                // ⚠ The inverse of the conversion the
+                                // arrangement's notes made on the way in —
+                                // one identity, one place. See `Span`.
+                                at_subtick: span
+                                    .subtick_of(note.frame)
+                                    .saturating_sub(span.subticks_in(late)),
+                                message,
+                            });
+                        }
+                    }
+                }
+
+                taken = merged;
+
+                // ⚠ The context borrows the span table, never the stage, so
+                // it lives across the rack calls below — see
+                // `Stage::context`.
+                let context = self.context(channel);
+
+                // ⛔⛔ **THE NOTE CHAIN RUNS HERE** — Phase 7, and the seam
+                // sixteen devices on the roster were waiting for.
+                //
+                // ▶ Before it, `Domain::Note` devices were dropped when a
+                // strip was built: the arpeggiators, the chord builders and
+                // the humanisers had nowhere to run. They run between the
+                // arrangement's notes and the instrument that voices them.
+                //
+                // ⚠ **Ping-pong between two pre-allocated buffers**, so a
+                // device reads what the one before it wrote without either
+                // owning a buffer and without an allocation on this thread.
+                let mut note_count = taken.min(self.kit.timed.len());
+                let (start, length) = (note_chain.0 as usize, note_chain.1 as usize);
+                // ⛔ TASK-361: how late what leaves the chain is — each
+                // hosted device in it answers a block behind the one
+                // before, so their figures add, exactly as the chain's
+                // latencies do in `add_instrument_routed`.
+                let mut chain_late = 0_u32;
+                if length > 0 {
+                    // ⛔ Two disjoint halves of one allocation — see
+                    // `Kit::pair`.
+                    let (mut carried, mut writing) = self
+                        .kit
+                        .pair
+                        .split_at_mut(wavelyne_dsp::device::MAX_BLOCK_NOTES);
+                    carried[..note_count].copy_from_slice(&self.kit.timed[..note_count]);
+                    for step in 0..length {
+                        let Some(which) = self.note_chain.get(start + step).copied() else {
+                            continue;
+                        };
+                        // ⛔ B-2: each device is handed its notes inside
+                        // its block — a stock one plays a block's notes
+                        // inside it and drops the rest. ⚠ The take has
+                        // already read its copy, so a routed note keeps
+                        // the frame it was made at there.
+                        for note in &mut carried[..note_count] {
+                            *note = crate::rack::inside(*note, frames);
+                        }
+                        let mut stream = wavelyne_dsp::device::NoteStream::new(
+                            &carried[..note_count],
+                            writing,
+                            frames,
+                            context,
+                        );
+                        // ⚠ `device_scratch` is free until the instrument
+                        // below runs — the silence a hosted note device is
+                        // run on, for the block's own length.
+                        self.rack.process_note_chain(
+                            which as usize,
+                            &mut stream,
+                            &mut self.kit.device,
+                        );
+                        chain_late =
+                            chain_late.saturating_add(self.rack.notes_late_by(which as usize));
+                        note_count = stream.len();
+                        if stream.overflowed() {
+                            // ⛔ Counted, never hidden. See
+                            // `RenderPlan::note_overflows`.
+                            self.overflows
+                                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        }
+                        // ⚠ What was just written is what the next stage
+                        // reads. Swapping the two references costs nothing
+                        // and moves no notes.
+                        core::mem::swap(&mut carried, &mut writing);
+                    }
+                    // ⚠ After the swap, `carried` is what the last stage
+                    // wrote — which is what the instrument hears.
+                    //
+                    // ⛔ **Clamped, as well as sized correctly.** The buffer
+                    // is now `wavelyne_dsp::device::MAX_BLOCK_NOTES` long and
+                    // `NoteStream` cannot exceed that — but this line ran
+                    // unguarded against a buffer four times too small and
+                    // panicked the audio thread, so it says the bound out
+                    // loud rather than relying on two constants agreeing.
+                    note_count = note_count.min(self.kit.timed.len());
+                    self.kit.timed[..note_count].copy_from_slice(&carried[..note_count]);
+                }
+
+                // ⛔⛔ **PUBLISH WHAT LEFT THE NOTE CHAIN** — TASK-088C,
+                // the first half of this track's plugin output.
+                //
+                // ▶ **Written BEFORE the instrument runs**, so an
+                // arpeggiator's notes reach the other track even when this
+                // one has no instrument on it at all — which is exactly how
+                // a producer uses a MIDI-effect track in Live: a chord
+                // device with nothing to voice it, pointed at three tracks
+                // that do the voicing.
+                //
+                // ⚠ The instrument's own emissions are appended below.
+                if let Some(bus) = emits_to {
+                    let bus = bus as usize;
+                    if bus < self.buses.len.len() {
+                        let base = bus * MAX_BLOCK_NOTES;
+                        let room = note_count.min(MAX_BLOCK_NOTES);
+                        self.buses.notes[base..base + room]
+                            .copy_from_slice(&self.kit.timed[..room]);
+                        self.buses.len[bus] = room;
+                        // ⛔ TASK-361: and how late they are — see
+                        // `BusLate`. ⚠ One figure for all of them: a part
+                        // routed in from a third track and passed straight
+                        // through is counted as this chain's, the one case
+                        // a figure per bus cannot tell apart.
+                        if let Some(late) = self.buses.late.get_mut(bus) {
+                            *late = BusLate {
+                                split: room,
+                                chain: chain_late,
+                                emitted: 0,
+                            };
+                        }
+                    }
+                }
+
+                if let Some(device) = device {
+                    // ⚠ **Planar and both lanes**, because an instrument
+                    // generates a stereo pair — see `devices::instrument`.
+                    // Only the frames this block holds are handed over, so
+                    // a short final block is short rather than padded with
+                    // whatever the last one left behind.
+                    let wanted = frames * CHANNELS;
+                    self.kit.device[..wanted].fill(0.0);
+                    // ⛔⛔ **AND WHAT THE INSTRUMENT ITSELF EMITTED.**
+                    //
+                    // ▶ **`process_notes_out`, not `process_notes`.** A
+                    // hosted plugin that generates notes — Freally MIDI
+                    // Master is the one this product ships, but any of them
+                    // works — writes them during `process`, and until this
+                    // call took a buffer they went straight into a
+                    // discarded `Vec`.
+                    //
+                    // ⚠ `self.kit.emitted` is reserved at build; the audio
+                    // thread does not allocate.
+                    // ⛔ B-2: the instrument's own copy, moved inside
+                    // the block by the rack — the bus above already has
+                    // what left the chain, at the frames it was made at.
+                    self.rack.process_notes_out(
+                        device as usize,
+                        &mut self.kit.device[..wanted],
+                        &mut self.kit.timed[..note_count],
+                        &mut self.kit.emitted,
+                        context,
+                    );
+                    // ⛔ Appended to the bus AFTER the chain's own output —
+                    // see `emits_to`. ⚠ A device that emitted more than a
+                    // block can hold is truncated and counted, never
+                    // silently dropped.
+                    if let Some(bus) = emits_to {
+                        let bus = bus as usize;
+                        if bus < self.buses.len.len() {
+                            let base = bus * MAX_BLOCK_NOTES;
+                            let mut at = self.buses.len[bus];
+                            for note in &self.kit.emitted {
+                                if at >= MAX_BLOCK_NOTES {
+                                    self.overflows
+                                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                                    break;
+                                }
+                                self.buses.notes[base + at] = *note;
+                                at += 1;
+                            }
+                            self.buses.len[bus] = at;
+                            // ⛔ TASK-361: what the instrument emitted is as
+                            // late as the instrument said.
+                            let emitted = self.rack.notes_late_by(device as usize);
+                            if let Some(late) = self.buses.late.get_mut(bus) {
+                                late.emitted = emitted;
+                            }
+                        }
+                    }
+                    self.narrow_device(output, frames);
+                }
+            }
+            NodeKind::Delay { line } => {
+                // ⛔ **Plugin-delay compensation, applied.** One input, one
+                // line, no allocation.
+                //
+                // ⚠ The input is copied into the plan's own one-block
+                // scratch first. A delay line reads its input and writes
+                // its output, and the two live in the same flat `scratch`
+                // array — so handing it two ranges of that array would be a
+                // borrow of the same field twice. The copy is one block of
+                // memcpy and it removes the only reason this node would
+                // have needed `unsafe`.
+                let in_base = inputs.first().map(|buffer| buffer.0 as usize * stride);
+                match in_base {
+                    Some(in_base) => {
+                        // ⛔ **One line PER LANE.** A delay line is memory,
+                        // and one line shared by two channels would put each
+                        // channel's history into the other's output —
+                        // which is a mono sum with extra steps. The lines
+                        // are allocated `CHANNELS` at a time in `build`.
+                        for lane in 0..CHANNELS {
+                            let from = in_base + lane * lane_stride;
+                            let to = out_base + lane * lane_stride;
+                            self.kit.delay[..frames]
+                                .copy_from_slice(&self.buffers[from..from + frames]);
+                            let which = line as usize * CHANNELS + lane;
+                            match self.delays.get_mut(which) {
+                                Some(delay) => delay.process(
+                                    &self.kit.delay,
+                                    &mut self.buffers[to..to + frames],
+                                    frames,
+                                ),
+                                // ⚠ A line the plan does not have passes its
+                                // input through — the same rule every other
+                                // slot-holding node follows.
+                                None => self.buffers[to..to + frames]
+                                    .copy_from_slice(&self.kit.delay[..frames]),
+                            }
+                        }
+                    }
+                    None => self.silence(output, frames),
+                }
+            }
+            NodeKind::Device { slot, channel } => {
+                // ⛔⛔ **THIS IS WHERE A STOCK DEVICE MAKES A SOUND.**
+                //
+                // ⚠ The input is copied into the plan's own scratch first,
+                // for the reason `NodeKind::Delay` gives at length: input
+                // and output live in the same flat array, and handing a
+                // device two ranges of it would be borrowing one field
+                // twice. Here the copy also does the `f32` to `f64`
+                // widening the devices need, so it costs nothing extra.
+                let context = self.context(channel);
+                let in_base = inputs.first().map(|buffer| buffer.0 as usize * stride);
+                match in_base {
+                    Some(in_base) => {
+                        widen(
+                            self.buffers,
+                            in_base,
+                            lane_stride,
+                            frames,
+                            &mut self.kit.device,
+                        );
+                        // ⛔⛔ TASK-361H: **a second input is the side
+                        // chain**, widened beside the signal into its own
+                        // scratch — `Mixer::to_graph` levelled the two, so
+                        // the key is the same moment as the block.
+                        let key_base = inputs.get(1).map(|buffer| buffer.0 as usize * stride);
+                        match key_base {
+                            Some(key_base) if self.kit.key.len() >= frames * CHANNELS => {
+                                widen(
+                                    self.buffers,
+                                    key_base,
+                                    lane_stride,
+                                    frames,
+                                    &mut self.kit.key,
+                                );
+                                self.rack.process_keyed(
+                                    slot as usize,
+                                    &mut self.kit.device[..frames * CHANNELS],
+                                    &self.kit.key[..frames * CHANNELS],
+                                    context,
+                                );
+                            }
+                            _ => self.rack.process(
+                                slot as usize,
+                                &mut self.kit.device[..frames * CHANNELS],
+                                context,
+                            ),
+                        }
+                        self.narrow_device(output, frames);
+                    }
+                    None => self.silence(output, frames),
+                }
+            }
+            NodeKind::Sum | NodeKind::Gain { .. } => {
+                for lane in 0..CHANNELS {
+                    let to = out_base + lane * lane_stride;
+                    self.buffers[to..to + frames].fill(0.0);
+                    for input in inputs {
+                        let from = input.0 as usize * stride + lane * lane_stride;
+                        for frame in 0..frames {
+                            let value = self.buffers[from + frame];
+                            self.buffers[to + frame] += value;
+                        }
+                    }
+                }
+                if let NodeKind::Gain {
+                    gain,
+                    pan,
+                    pan_law,
+                    automation,
+                } = kind
+                {
+                    // ⛔ **PER-CHANNEL PAN, and it did not exist until the
+                    // graph had two lanes.** `mixer.rs` applied the pan law
+                    // once, at the master, under a comment saying
+                    // per-channel panning "arrives with the stereo graph in
+                    // Phase 4". It did not, so until now a strip's pan
+                    // control moved nothing.
+                    //
+                    // ⚠ One pan law in the product — `mixer::pan_gains` —
+                    // and this is the only place it is applied.
+                    let (left, right) = match pan_law {
+                        PanLaw::Position => crate::mixer::pan_gains(pan),
+                        PanLaw::Balance => crate::mixer::balance_gains(pan),
+                    };
+                    let sides = [f64::from(left), f64::from(right)];
+                    // ⚠ The fader and the pan, per lane — the part of the
+                    // multiplier that does not move within a block.
+                    let mut held = [0.0_f32; CHANNELS];
+                    for (lane, slot) in held.iter_mut().enumerate() {
+                        #[allow(clippy::cast_possible_truncation)]
+                        let side = sides[lane.min(sides.len() - 1)] as f32;
+                        *slot = gain * side;
+                    }
+                    match automation.and_then(|at| self.curves.get(at as usize)) {
+                        // ⚠ The ordinary path: one multiply per sample by a
+                        // number that is not moving.
+                        None => {
+                            for (lane, held) in held.iter().enumerate() {
+                                let to = out_base + lane * lane_stride;
+                                for sample in &mut self.buffers[to..to + frames] {
+                                    *sample *= held;
+                                }
+                            }
+                        }
+                        Some(curve) if curve.is_flat() => {
+                            let value = curve.at(0);
+                            for (lane, held) in held.iter().enumerate() {
+                                let to = out_base + lane * lane_stride;
+                                let held = held * value;
+                                for sample in &mut self.buffers[to..to + frames] {
+                                    *sample *= held;
+                                }
+                            }
+                        }
+                        // ⛔ **Per SAMPLE**, which is what "sample-accurate"
+                        // means and the whole reason the curve crosses the
+                        // seam as breakpoints rather than as one number.
+                        //
+                        // ⚠ The sample's position is interpolated across the
+                        // block's own span. That is exact: the tempo cannot
+                        // change inside one block, so subticks advance
+                        // linearly through it.
+                        //
+                        // ⚠ **Read once per FRAME and applied to every
+                        // lane**, walking on from where the last frame's
+                        // read stopped — see `Curve::at_from`. Reading it per
+                        // lane from the first breakpoint was the same answer
+                        // twice, with a division and a walk each time.
+                        Some(curve) => {
+                            let span = self.moment.span_to.saturating_sub(self.moment.span_from);
+                            let mut cursor = 0;
+                            for frame in 0..frames {
+                                let at = self.moment.span_from
+                                    + span.saturating_mul(frame as u64) / (frames.max(1) as u64);
+                                let value = curve.at_from(at, &mut cursor);
+                                for (lane, held) in held.iter().enumerate() {
+                                    self.buffers[out_base + lane * lane_stride + frame] *=
+                                        held * value;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            NodeKind::Emit { channel } => {
+                // ⛔ **An emit takes ITS OWN lane of each input**, which is
+                // what makes the graph stereo rather than two mono graphs:
+                // `Emit { channel: 1 }` sums the right lanes of everything
+                // that reaches it. Before there were lanes it summed the one
+                // buffer and the pan law separated the two afterwards.
+                let lane = (channel as usize).min(CHANNELS - 1);
+                let to = out_base + lane * lane_stride;
+                self.buffers[to..to + frames].fill(0.0);
+                for input in inputs {
+                    let from = input.0 as usize * stride + lane * lane_stride;
+                    for frame in 0..frames {
+                        let value = self.buffers[from + frame];
+                        self.buffers[to + frame] += value;
+                    }
+                }
+                let channels = self.output_channels as usize;
+                let out_lane = channel as usize;
+                if out_lane < channels {
+                    for frame in 0..frames {
+                        let value = self.buffers[to + frame];
+                        let destination = frame * channels + out_lane;
+                        if destination < self.output.len() {
+                            self.output[destination] = value;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -3313,6 +4422,10 @@ impl crate::schedule::Handover for RenderPlan {
         self.release_notes = old.release_notes;
         self.span_wraps = old.span_wraps;
         self.lap = old.lap;
+        // ⛔ TASK-384A: how heavy the lanes were, so the first block of a
+        // rebuilt plan is weighed like the last block of the one it replaces —
+        // per frame (R3-4), so it holds whatever length that block was.
+        self.lane_ns_per_frame = old.lane_ns_per_frame;
         // ⛔⛔ **AND THE COMPENSATION LINES TAKE OVER WHAT THEY WERE HOLDING**
         // — R1 (review item 4). ▶ ST1 carried the devices and not the `Delay`
         // lines levelled against them, so every swap started the lines empty:
@@ -3353,13 +4466,14 @@ impl crate::schedule::Handover for RenderPlan {
 mod tests {
     use super::*;
 
-    /// ⛔ **The pedal's lift is a pedal change, and nothing else a controller
-    /// says reaches a device.** A piano that rings a released note out is
-    /// damped by it (`NoteMessage::ChangePedal`); the pedal going down is held
-    /// at the door (`midiin`), and every other controller is still dropped.
+    /// ⛔ **The pedal's lift is a pedal change, the mod wheel is the track's
+    /// modulation, and nothing else a controller says reaches a device.** A
+    /// piano that rings a released note out is damped by the lift
+    /// (`NoteMessage::ChangePedal`); the pedal going down is held at the door
+    /// (`midiin`), and every other controller is still dropped.
     #[test]
     fn the_pedal_lifted_is_a_pedal_change_and_no_other_controller_reaches_a_device() {
-        use wavelyne_dsp::device::NoteMessage;
+        use wavelyne_dsp::device::{Expression, NoteMessage};
         let control = |controller, value| crate::midi::Message::Control { controller, value };
         assert_eq!(note_message(control(64, 0)), Some(NoteMessage::ChangePedal));
         assert_eq!(
@@ -3369,7 +4483,91 @@ mod tests {
         assert_eq!(note_message(control(64, 64)), None);
         assert_eq!(note_message(control(64, 127)), None);
         assert_eq!(note_message(control(74, 0)), None);
-        assert_eq!(note_message(control(1, 0)), None);
+        assert_eq!(
+            note_message(control(1, 127)),
+            Some(NoteMessage::Channel(Expression::Modulation { amount: 1.0 }))
+        );
+    }
+
+    /// ⛔⛔ **THE TRACK'S WHEELS BECOME A DEVICE'S EXPRESSION, ONCE** —
+    /// TASK-381. A bend arrives in the door's semitones and with the wheel's
+    /// place for a plugin; pressure and the mod wheel in `0.0 ..= 1.0`.
+    #[test]
+    fn the_wheels_become_a_devices_expression() {
+        use wavelyne_dsp::device::{Expression, NoteMessage};
+        assert_eq!(
+            note_message(crate::midi::Message::PitchBend {
+                semitones: -6.0,
+                range: 12
+            }),
+            Some(NoteMessage::Channel(Expression::Bend {
+                semitones: -6.0,
+                position: -0.5
+            }))
+        );
+        assert_eq!(
+            note_message(crate::midi::Message::PitchBend {
+                semitones: 0.0,
+                range: 0
+            }),
+            Some(NoteMessage::Channel(Expression::Bend {
+                semitones: 0.0,
+                position: 0.0
+            })),
+            "a range of zero bends nothing, and is not a division by it"
+        );
+        assert_eq!(
+            note_message(crate::midi::Message::ChannelPressure { value: 127 }),
+            Some(NoteMessage::Channel(Expression::Pressure { amount: 1.0 }))
+        );
+    }
+
+    /// ⛔⛔ **THE DOOR'S HALF OF A WHEEL'S ROAD TO A PLUGIN** — R3-7, the M3
+    /// review of 2026-10-31.
+    ///
+    /// ▶ The door reads a bend as `(raw − 8192) / 8192` and the host wrote it
+    /// back on another scale, so a wheel pushed full up reached a CLAP as
+    /// `0x7E 0x7F`. ⛔ The contract between the two crates, which cannot see
+    /// each other: the position a device is handed is `(raw − 8192) / 8192`
+    /// to well inside half a step, at every range — so the host's inverse,
+    /// `8192 + round(position × 8192)` (`wavelyne_host::device::Event::
+    /// midi_bytes`, whose own test walks the same 16,384 positions through
+    /// this arithmetic), gives back the wheel that was played.
+    #[test]
+    fn every_wheel_position_reaches_a_device_on_the_wheels_own_scale() {
+        use wavelyne_dsp::device::{Expression, NoteMessage};
+        let mut parted = Vec::new();
+        for range in [2_u8, 12, 48] {
+            let filter = crate::midi::Filter {
+                bend_range: range,
+                ..crate::midi::Filter::default()
+            };
+            for raw in 0..16_384_u16 {
+                let bytes = [
+                    0xE0,
+                    u8::try_from(raw & 0x7F).unwrap_or(0),
+                    u8::try_from(raw >> 7).unwrap_or(0),
+                ];
+                let Ok(message) = crate::midi::decode(&bytes, &filter) else {
+                    panic!("the door refused a bend");
+                };
+                let Some(NoteMessage::Channel(Expression::Bend { position, .. })) =
+                    note_message(message)
+                else {
+                    panic!("a bend is not a device's bend");
+                };
+                let step = (f64::from(position) * 8_192.0 + 8_192.0) - f64::from(raw);
+                if step.abs() > 1e-3 {
+                    parted.push(format!("±{range} at {raw}: {position}"));
+                }
+            }
+        }
+        assert!(
+            parted.is_empty(),
+            "⛔ {} wheel positions reached a device off the wheel's own scale, first {:?}",
+            parted.len(),
+            parted.iter().take(4).collect::<Vec<_>>()
+        );
     }
 
     /// ⛔⛔ **A SUBTICK SURVIVES THE ROUND TRIP TO A FRAME AND BACK.**

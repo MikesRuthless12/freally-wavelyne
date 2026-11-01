@@ -502,6 +502,22 @@ pub enum ArrangementEdit {
         #[serde(default)]
         source: Option<String>,
     },
+    /// ⛔⛔ **PLACE PATTERN: A PATTERN RACK PATTERN, EVERY ROW ON ITS OWN TRACK
+    /// AT ONCE** — TASK-387B (owner, 2026-10-31: *"Place pattern puts every
+    /// row's part on its own track at the playhead as one undo step, linked so
+    /// editing the pattern changes every placement"*).
+    ///
+    /// ⚠ **Through this door, not the rack's**: putting material on the
+    /// timeline is an arrangement edit, the rule the rack's per-row Place
+    /// already keeps (OWNER-B3). What a pattern is made of is the rack's to say
+    /// — `patternrack::place`, from `patternrack::parts_of`'s rows.
+    PlaceRackPattern {
+        /// Which pattern.
+        pattern: String,
+        /// Where on the timeline.
+        #[ts(type = "number")]
+        start_tick: u64,
+    },
     /// Drags a track's bottom edge.
     SetTrackHeight {
         /// Which track.
@@ -761,6 +777,10 @@ pub fn gesture(
 
         ArrangementEdit::MakeClipUnique { clip } => ops::make_clip_unique(project, clip_id(clip)?)
             .ok_or_else(|| "only a MIDI clip can be made unique".to_owned()),
+        ArrangementEdit::PlaceRackPattern {
+            pattern,
+            start_tick,
+        } => crate::patternrack::place(project, pattern, *start_tick),
         ArrangementEdit::PlacePattern {
             track,
             start_tick,
@@ -1136,6 +1156,10 @@ const fn redraws_a_clip(target: &Target) -> bool {
         | Target::Automation { .. }
         | Target::DeviceParam { .. }
         | Target::DeviceParams { .. }
+        // ⚠ TASK-378: a device's drawn shapes name no clip either.
+        | Target::DeviceState { .. }
+        // ⚠ TASK-380D: nor do the files a sampler plays.
+        | Target::DeviceSamples { .. }
         // ⚠ The header (tempo, metre, loop, markers, length, master) is in the
         // view too; the rack, the lyric sheets, the shapes, the branches and the
         // battle name clips without changing one.
@@ -1400,6 +1424,8 @@ mod tests {
         pattern.rows = vec![wavelyne_project::pattern::PatternRow {
             track,
             clip: Some(clip),
+            part: None,
+            note: None,
         }];
         let pattern_id = pattern.id;
         project

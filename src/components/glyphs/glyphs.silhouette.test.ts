@@ -225,6 +225,8 @@ describe('the panel glyphs', () => {
       'automation',
       'timelapse',
       'settings',
+      // ⛔ The stage's region (TASK-372): a panel glyph after the twelve.
+      'stage',
       'pencil',
     ]);
   });

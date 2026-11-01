@@ -28,6 +28,7 @@ use crate::device::{DeviceSpec, StockDevice};
 mod amp;
 mod character;
 mod drive;
+pub mod drums;
 mod dynamics;
 mod echo;
 mod eq;
@@ -43,6 +44,7 @@ mod spectral;
 mod stereo;
 mod time;
 mod timeline;
+mod wash;
 
 /// ⛔ **The factory.** See [`crate::registry::build`], which is the only caller.
 pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice>> {
@@ -70,11 +72,13 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "coil" => Box::new(reverb::Coil::new(spec)),
         "spool" => Box::new(echo::Spool::new(spec)),
         "sparks" => Box::new(echo::Sparks::new(spec)),
+        "granular" => Box::new(wash::GranularWash::new(spec)),
         "comb" => Box::new(echo::Comb::new(spec)),
         "shoal" => Box::new(echo::Shoal::new(spec)),
         "oxide" => Box::new(amp::Oxide::new(spec)),
         "furnace" => Box::new(amp::Furnace::new(spec)),
         "baffle" => Box::new(amp::Baffle::new(spec)),
+        "amp" => Box::new(amp::GuitarAmp::new(spec)),
         "runner" => Box::new(note::Runner::new(spec)),
         "weight" => Box::new(note::Weight::new(spec)),
         "hold" => Box::new(note::Hold::new(spec)),
@@ -106,7 +110,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "crucible" => Box::new(instrument::Crucible::new(spec)),
         "flint" => Box::new(instrument::Flint::new(spec)),
         "hammer" => Box::new(instrument::Hammer::new(spec)),
-        "bench" => Box::new(instrument::Bench::new(spec)),
+        "bench" => Box::new(drums::DrumMachine::new(spec)),
         "filings" => Box::new(instrument::Filings::new(spec)),
         "armory" => Box::new(instrument::Armory::new(spec)),
         "sift" => Box::new(spectral::Sift::new(spec)),
@@ -155,6 +159,99 @@ pub(crate) fn bound_feedback(sample: f64) -> f64 {
     } else {
         ROOM.mul_add(((magnitude - KNEE) / ROOM).tanh(), KNEE)
             .copysign(sample)
+    }
+}
+
+/// ⛔ **The furthest a wheel may bend**, in semitones either way — eight
+/// octaves, past any bend range a controller offers. ⚠ A bound, so a bend from
+/// a corrupt source cannot ask a read head for a rate of `2^1000`.
+const MAX_BEND_SEMITONES: f32 = 96.0;
+
+/// ⛔⛔ **HOW NEAR CENTRE A BEND IS THE WHEEL AT REST — R2-1 (TASK-387).**
+///
+/// ▶ **One step of a fourteen-bit wheel took every sampler voice off the
+/// native road.** A wheel resting a step off centre — 2/8,192 of a semitone at
+/// the default ±2 — is a rate of 1.000 014, and any rate that is not exactly
+/// one stretches the read head's kernel (`crate::sample`): measured, a busy
+/// kit went from 84 µs a 128-frame block to 3,087, 703 blocks of 1,125 over
+/// the budget, for a bend nobody can hear.
+///
+/// ⚠ **A sixty-fourth of a semitone, 1.6 cents**: a third of the smallest
+/// pitch step an ear tells apart, so snapping under it to exactly nothing is
+/// silent, and stepping out of it is a 1.6-cent move nobody hears either. It
+/// covers a step of the wheel at every range up to [`MAX_BEND_SEMITONES`]
+/// (96/8,192 is 0.012), and at the default ±2 it is 64 steps of 8,192 — less
+/// than one percent of the wheel's travel either way.
+const BEND_DEAD_ZONE: f32 = 1.0 / 64.0;
+
+/// ⛔⛔ **WHERE THE TRACK'S WHEELS ARE, AS ONE INSTRUMENT HOLDS THEM** —
+/// TASK-381.
+///
+/// ▶ Channel-wide expression ([`crate::device::Expression`]) arrives once per
+/// move and holds until the next, so an instrument keeps the last of each —
+/// which is what makes a note struck while the wheel is held start bent.
+///
+/// ⚠ **Kept across [`crate::device::StockDevice::reset`]**: a reset empties
+/// buffers, and the wheel under the producer's thumb has not moved. ⚠ A value
+/// that is not finite is refused, not stored: one bad number would bend every
+/// later note to NaN.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Wheels {
+    /// The pitch wheel, in semitones.
+    pub(crate) bend: f32,
+    /// The mod wheel, `0.0 ..= 1.0`.
+    pub(crate) modulation: f32,
+    /// Channel pressure, `0.0 ..= 1.0`.
+    pub(crate) pressure: f32,
+}
+
+impl Wheels {
+    /// ⛔ **One expression, taken in.** Answers whether the BEND moved, which
+    /// is the one a pitched device has to re-tune for.
+    ///
+    /// ⛔ A bend inside [`BEND_DEAD_ZONE`] is the wheel at rest, exactly: a
+    /// `+0.0`, whose ratio is exactly one.
+    pub(crate) fn hear(&mut self, expression: crate::device::Expression) -> bool {
+        use crate::device::Expression;
+        match expression {
+            Expression::Bend { semitones, .. } if semitones.is_finite() => {
+                let bend = if semitones.abs() < BEND_DEAD_ZONE {
+                    0.0
+                } else {
+                    semitones.clamp(-MAX_BEND_SEMITONES, MAX_BEND_SEMITONES)
+                };
+                let moved = (bend - self.bend).abs() > f32::EPSILON;
+                self.bend = bend;
+                return moved;
+            }
+            Expression::Modulation { amount } if amount.is_finite() => {
+                self.modulation = amount.clamp(0.0, 1.0);
+            }
+            Expression::Pressure { amount } if amount.is_finite() => {
+                self.pressure = amount.clamp(0.0, 1.0);
+            }
+            Expression::Bend { .. }
+            | Expression::Modulation { .. }
+            | Expression::Pressure { .. } => {}
+        }
+        false
+    }
+
+    /// ⛔ **Every channel-wide message of a block, taken in** — for a device
+    /// whose engines each walked the block's moves themselves, so the next
+    /// block starts where this one left the wheels.
+    pub(crate) fn hear_all(&mut self, notes: &[crate::device::TimedNote]) {
+        for note in notes {
+            if let crate::device::NoteMessage::Channel(expression) = note.message {
+                self.hear(expression);
+            }
+        }
+    }
+
+    /// ⛔ **The bend as a ratio of rates** — what a read head or an oscillator
+    /// multiplies its own by. `1.0` at rest.
+    pub(crate) fn ratio(self) -> f64 {
+        (f64::from(self.bend) / 12.0).exp2()
     }
 }
 
@@ -501,6 +598,48 @@ mod tests {
         let mut params = Params::new(spec);
         params.set(9_999, 1.0);
         assert_eq!(params.get(9_999), 0.0);
+    }
+
+    #[test]
+    fn a_wheel_a_step_off_centre_is_at_rest() {
+        // ⛔⛔ **R2-1 (TASK-387): one step of a fourteen-bit wheel took every
+        // sampler voice off its native road.** A wheel resting a step off
+        // centre — 2/8,192 of a semitone at the default ±2 — is a rate of
+        // 1.000 014, and a rate that is not exactly one stretches the read
+        // head's kernel: a busy kit went from 84 µs a 128-frame block to
+        // 3,087 µs, 703 blocks of 1,125 over. ⚠ So a bend under the dead zone
+        // is the wheel at rest, to the bit, at every range up to the 96-st
+        // bound; and a bend just past it still bends.
+        use crate::device::Expression;
+        for range in [2.0_f32, 12.0, 48.0, 96.0] {
+            for step in [-1.0_f32, 1.0] {
+                let mut wheels = Wheels::default();
+                let semitones = step * range / 8_192.0;
+                wheels.hear(Expression::Bend {
+                    semitones,
+                    position: 0.0,
+                });
+                assert_eq!(
+                    wheels.ratio().to_bits(),
+                    1.0_f64.to_bits(),
+                    "{semitones} st (one step at ±{range}) bent the rate to {}",
+                    wheels.ratio()
+                );
+            }
+        }
+        // ⚠ Two cents is a bend, and a bend is heard.
+        let mut wheels = Wheels::default();
+        assert!(wheels.hear(Expression::Bend {
+            semitones: 0.02,
+            position: 0.0,
+        }));
+        assert!(wheels.ratio() > 1.0, "a two-cent bend was swallowed");
+        // ⚠ And coming back inside it is the wheel coming home: moved.
+        assert!(wheels.hear(Expression::Bend {
+            semitones: 0.001,
+            position: 0.0,
+        }));
+        assert_eq!(wheels.ratio().to_bits(), 1.0_f64.to_bits());
     }
 
     #[test]

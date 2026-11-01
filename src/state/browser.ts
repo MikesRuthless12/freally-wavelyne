@@ -86,6 +86,13 @@ export const useBrowser = create<BrowserStore>(() => ({
  */
 export const viewOf = (store: { readonly history: History }): View => current(store.history);
 
+/**
+ * ⛔ **Whether a row is one of the 1,648** — the rows a star and PACK apply to
+ * (TASK-382). ⚠ A factory instrument's id is `factory.<instrument>` and nothing
+ * else's is.
+ */
+export const isFactory = (typeId: string): boolean => typeId.startsWith('factory.');
+
 /** Read the home screen. ⚠ Also after adding or forgetting a folder. */
 export async function refreshHome(): Promise<void> {
   const home = await callBackend<Home>('browser_home', {});

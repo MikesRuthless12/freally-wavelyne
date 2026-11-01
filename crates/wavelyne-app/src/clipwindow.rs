@@ -44,6 +44,7 @@
 
 use wavelyne_project::clip::{Clip, ClipContent, StretchMode};
 use wavelyne_project::source::Note;
+use wavelyne_project::track::{DrumLane, DrumMap, Track};
 use wavelyne_project::Project;
 
 /// The frames between two ticks, at a given sample rate.
@@ -240,6 +241,33 @@ pub fn repitch_rate(project: &Project, clip: &Clip, session_rate: u32) -> f64 {
     rate.clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end())
 }
 
+/// ⛔⛔ **A KIT'S OWN CONTROLS SPEAK ONLY WHILE THE TRACK IS A KIT** — R4-9,
+/// M3's closeout (2026-10-31; the owner's call: *what you see is what you
+/// hear*).
+///
+/// ▶ The Drum Map, and each lane's mute, solo and choke, are drawn only in the
+/// drum view (`drummap::map_view`, the drum grid). With the view turned off the
+/// roll draws every note at its own pitch and no lane at all — and a soloed
+/// lane kept every other pitch silent, a map kept moving notes, with nothing on
+/// screen to say why. So every reader that plays — playback, the export,
+/// clip conversion, the browser's audition and, through [`placed_notes`], the
+/// stage — asks here, and hears what the roll draws. ⚠ Kept, never cleared:
+/// the view turned back on brings them back as they were.
+#[must_use]
+pub fn kit_lanes(track: &Track) -> &[DrumLane] {
+    if track.drum_kit {
+        &track.drum_lanes
+    } else {
+        &[]
+    }
+}
+
+/// ⛔ **The track's Drum Map, while it is a kit** — see [`kit_lanes`].
+#[must_use]
+pub fn drum_map(track: &Track) -> Option<&DrumMap> {
+    track.drum_map.as_ref().filter(|_| track.drum_kit)
+}
+
 /// ⛔⛔ **ONE NOTE OF A MIDI CLIP, WHERE IT ACTUALLY SOUNDS ON THE TIMELINE.**
 #[derive(Clone, Copy, Debug)]
 pub struct PlacedNote<'a> {
@@ -276,6 +304,12 @@ pub struct PlacedNote<'a> {
 /// - **Transposed by the PLACEMENT** — `ClipContent::Midi::transpose_semis` —
 ///   and a note pushed off the keyboard is dropped, never wrapped: a wrapped
 ///   130 is a bass note where a cymbal was.
+/// - ⛔⛔ **Through the track's Drum Map** (TASK-380B), before the
+///   transposition: an imported row sounds as the kit piece the map says it
+///   plays — Toontrack's 22 as the closed hat — so playback, the export, the
+///   preview and the stage hear and see the same piece, and the pattern keeps
+///   its notes as they came. ⚠ The map's table is built once per clip placed,
+///   never per note.
 ///
 /// ⚠ **What is NOT decided here** is each caller's own policy: a note's chance
 /// and deviation (`Note::plays_at` is per pass), and a kit's muted lanes. Those
@@ -313,13 +347,20 @@ pub fn notes_in_window<'a>(
         _ => (None, 0),
     };
     let clip_end = clip.end_tick();
+    let map = project
+        .track(clip.track_id)
+        .and_then(drum_map)
+        .map(crate::drummap::table);
     notes.into_iter().flatten().filter_map(move |note| {
         let into_clip = note.start_tick.checked_sub(clip.content_offset_ticks)?;
         let on_tick = clip.start_tick.saturating_add(into_clip);
         if on_tick >= clip_end {
             return None;
         }
-        let pitch = u8::try_from(i32::from(note.pitch).saturating_add(i32::from(transpose)))
+        let row = map
+            .and_then(|plays| plays.get(usize::from(note.pitch)).copied())
+            .unwrap_or(note.pitch);
+        let pitch = u8::try_from(i32::from(row).saturating_add(i32::from(transpose)))
             .ok()
             .filter(|pitch| *pitch <= wavelyne_audio::notes::MAX_PITCH)?;
         Some(PlacedNote {
@@ -423,6 +464,35 @@ mod tests {
         assert!(
             placed(&project, clip).is_empty(),
             "a muted clip still sounds"
+        );
+    }
+
+    /// ⛔⛔ **R4-9 — THE DRUM MAP SPEAKS ONLY WHILE THE TRACK IS A KIT.** ▶ It
+    /// kept moving notes after the drum view was turned off, where the roll
+    /// draws a note at its own pitch and no map at all: the roll showed one
+    /// pitch and the track played another. What you see is what you hear.
+    #[test]
+    fn the_drum_map_plays_only_while_the_track_is_a_kit() {
+        let (mut project, clip) = midi(&[(0, 240, 22)], 0, 3_840);
+        let Some(track) = project.clip(clip).map(|found| found.track_id) else {
+            panic!("the clip is gone");
+        };
+        commit(&mut project, ops::set_drum_kit(track, true));
+        let map = wavelyne_project::track::DrumMap {
+            preset: wavelyne_project::track::DrumMapPreset::Toontrack,
+            rows: Vec::new(),
+        };
+        commit(&mut project, ops::set_drum_map(track, Some(map)));
+        assert_ne!(
+            placed(&project, clip),
+            vec![(0, 240, 22)],
+            "the map moved nothing — the fixture proves nothing"
+        );
+        commit(&mut project, ops::set_drum_kit(track, false));
+        assert_eq!(
+            placed(&project, clip),
+            vec![(0, 240, 22)],
+            "⛔ the map still moves a note on a track that is no longer a kit"
         );
     }
 

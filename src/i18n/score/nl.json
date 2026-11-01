@@ -1045,6 +1045,8 @@
     "learnAgain": "Die noot zit al op een ander pad. Sla pad {{n}} nog eens aan.",
     "learnAsk": "Sla pad {{n}} van 16 aan op je controller, geteld vanaf linksonder. Esc annuleert.",
     "learnCancel": "Annuleren",
+    "learnDouble": "Je controller stuurt twee noten per pad, dus pad {{was}} kreeg de laatste, noot {{note}}. Sla pad {{n}} aan.",
+    "learnTwice": "Er kwamen twee noten tegelijk binnen. Sla pad {{n}} nog eens aan, alleen.",
     "noDrums": "Deze loop heeft nog geen drums: speel ze in met Opnemen.",
     "offPads_one": "Slagen zonder pad: {{count}}. Ze klinken nog steeds.",
     "offPads_other": "Slagen zonder pad: {{count}}. Ze klinken nog steeds.",

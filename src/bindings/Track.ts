@@ -5,6 +5,7 @@ import type { CompRegion } from "./CompRegion";
 import type { DeviceChain } from "./DeviceChain";
 import type { DeviceGroup } from "./DeviceGroup";
 import type { DrumLane } from "./DrumLane";
+import type { DrumMap } from "./DrumMap";
 import type { InputRouting } from "./InputRouting";
 import type { OutputRouting } from "./OutputRouting";
 import type { Send } from "./Send";
@@ -137,6 +138,18 @@ drumKit: boolean,
  * ⚠ In pitch order, and one entry per pitch — checked on apply.
  */
 drumLanes: Array<DrumLane>, 
+/**
+ * ⛔⛔ **The Drum Map** — TASK-380B (Freally Handscore's FR-152): which
+ * kit piece each row of an imported drum part plays, **non-destructively**.
+ *
+ * ⛔ The notes stay as they came; `clipwindow::placed_notes` — the one
+ * placement rule — sounds each through this map, so playback, the export
+ * and the stage hear and see the same piece. `None` is no map: every note
+ * plays its own pitch, as it always has.
+ *
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+ */
+drumMap: DrumMap | null, 
 /**
  * ⛔ **Its automation** — TASK-058, FR-021.
  *

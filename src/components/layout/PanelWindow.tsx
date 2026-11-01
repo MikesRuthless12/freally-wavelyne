@@ -72,7 +72,11 @@ export function PanelWindow({ region }: { region: DetachableId }) {
   const title = t(panel.labelKey);
 
   return (
-    <div className="flex h-full flex-col" data-testid="panel-window" data-panel={region}>
+    <div
+      className="wavelyne-panel-window flex h-full flex-col"
+      data-testid="panel-window"
+      data-panel={region}
+    >
       <header
         data-testid="panel-titlebar"
         data-hint={t('panels.attachHint')}

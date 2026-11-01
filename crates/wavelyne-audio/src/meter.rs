@@ -242,6 +242,16 @@ pub struct Signals {
     /// being written yet, and [`Self::export_file`] at `0` is the off state on
     /// the wire — the distinction that courier is one-based to keep.
     pub export_state: u32,
+    /// ⛔⛔ **BUMPED WHENEVER ANY WINDOW THROWS THE PATTERN / SONG SWITCH** —
+    /// R5C-2, layout 10 (M3's closeout round five, 2026-10-31).
+    ///
+    /// ▶ The switch is the session's, held by the app (TASK-387C), and only the
+    /// window that threw it heard the answer: a Pattern Rack in a window of its
+    /// own drew no playhead and looped nothing new when another pattern was
+    /// opened in it. ⚠ A window whose copy of this differs reads the switch
+    /// again. It rides here for the reason every other counter does: a Tauri
+    /// event needs a capability this product does not grant.
+    pub listen: u32,
 }
 
 /// ⛔ **What a companion export is doing before its first file**, as it crosses
@@ -589,9 +599,10 @@ impl Meters {
     /// layout 5, which added the drag-and-drop courier — TASK-049; 84 since
     /// layout 6's conversion progress — TASK-099A; 96 since layout 7's export
     /// courier — TASK-097A; 100 since layout 8's preferences counter — CRS4;
-    /// 104 since layout 9's export state — TASK-368B.
+    /// 104 since layout 9's export state — TASK-368B; 108 since layout 10's
+    /// Pattern / Song counter — R5C-2.
     /// ⚠ Every header field before it kept its offset; only the channels moved.
-    pub const HEADER_BYTES: usize = 104;
+    pub const HEADER_BYTES: usize = 108;
 
     /// Bytes per channel in the snapshot.
     pub const CHANNEL_BYTES: usize = 16;
@@ -601,7 +612,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 9;
+    pub const LAYOUT_VERSION: u32 = 10;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -728,6 +739,9 @@ impl Meters {
         // ⛔ **What an export is doing before its first file** — TASK-368B,
         // layout 9. See `Signals::export_state`.
         out[100..104].copy_from_slice(&signals.export_state.to_le_bytes());
+        // ⛔ **The Pattern / Song counter** — R5C-2, layout 10. See
+        // `Signals::listen`.
+        out[104..108].copy_from_slice(&signals.listen.to_le_bytes());
         Some(needed)
     }
 
@@ -1296,17 +1310,19 @@ mod tests {
                     // ⛔ Layout 9, TASK-368B. ⚠ Not the off state, so a reader
                     // that dropped it is caught rather than reading a zero.
                     export_state: export_state::STARTING_PLUGINS,
+                    // ⛔ Layout 10, R5C-2. ⚠ Not a plausible zero.
+                    listen: 13,
                 },
             )
             .expect("fits");
         assert_eq!(
-            written, 120,
-            "one channel is a 104-byte header plus 16 bytes"
+            written, 124,
+            "one channel is a 108-byte header plus 16 bytes"
         );
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &9_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &10_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
         // ⛔ The transport, which is what makes a 60 fps playhead possible
@@ -1350,19 +1366,22 @@ mod tests {
         // ⛔ Layout 9: what an export is doing before its first file —
         // TASK-368B. Starting the plugins of its own can take seconds.
         assert_eq!(&buffer[100..104], &1_u32.to_le_bytes(), "export state");
+        // ⛔ Layout 10: the Pattern / Song counter — R5C-2. A window whose
+        // copy differs reads the switch another window threw.
+        assert_eq!(&buffer[104..108], &13_u32.to_le_bytes(), "listen serial");
 
         // Channel 0: peak 0.5, rms 0.5, 4 frames, not clipped.
-        assert_eq!(&buffer[104..108], &0.5_f32.to_le_bytes(), "peak");
-        assert_eq!(&buffer[108..112], &0.5_f32.to_le_bytes(), "rms");
-        assert_eq!(&buffer[112..116], &4_u32.to_le_bytes(), "frames");
-        assert_eq!(&buffer[116..120], &0_u32.to_le_bytes(), "clip flag");
+        assert_eq!(&buffer[108..112], &0.5_f32.to_le_bytes(), "peak");
+        assert_eq!(&buffer[112..116], &0.5_f32.to_le_bytes(), "rms");
+        assert_eq!(&buffer[116..120], &4_u32.to_le_bytes(), "frames");
+        assert_eq!(&buffer[120..124], &0_u32.to_le_bytes(), "clip flag");
 
         // ⚠ The exact bytes, so the TypeScript test can hold a copy of them.
         assert_eq!(
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x09, 0x00, 0x00, 0x00, // version
+                0x0a, 0x00, 0x00, 0x00, // version
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
                 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position
@@ -1384,6 +1403,7 @@ mod tests {
                 0x4d, 0x01, 0x00, 0x00, // export permille — 333
                 0x29, 0x00, 0x00, 0x00, // preferences serial — 41 (layout 8)
                 0x01, 0x00, 0x00, 0x00, // export state — starting plugins (layout 9)
+                0x0d, 0x00, 0x00, 0x00, // Pattern / Song serial — 13 (layout 10)
                 0x00, 0x00, 0x00, 0x3f, // peak 0.5
                 0x00, 0x00, 0x00, 0x3f, // rms 0.5
                 0x04, 0x00, 0x00, 0x00, // frames

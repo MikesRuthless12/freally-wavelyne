@@ -1036,6 +1036,8 @@
     "learnAgain": "Not itu sudah ada di pad lain. Pukul pad {{n}} lagi.",
     "learnAsk": "Pukul pad {{n}} dari 16 di kontroler Anda, dihitung dari kiri bawah. Esc membatalkan.",
     "learnCancel": "Batal",
+    "learnDouble": "Kontroler Anda mengirim dua not per pad, jadi pad {{was}} mengambil yang terakhir, not {{note}}. Pukul pad {{n}}.",
+    "learnTwice": "Dua not masuk bersamaan. Pukul pad {{n}} lagi, sendiri.",
     "noDrums": "Loop ini belum punya drum: mainkan dengan Rekam.",
     "offPads_other": "Pukulan tanpa pad: {{count}}. Tetap berbunyi.",
     "onStage": "Kontroler pad di panggung",

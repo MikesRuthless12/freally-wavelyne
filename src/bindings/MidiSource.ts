@@ -39,4 +39,18 @@ notes: { [key in NoteId]?: Note },
 /**
  * Controller lanes.
  */
-ccLanes: Array<CcLane>, };
+ccLanes: Array<CcLane>, 
+/**
+ * ⛔ **The drum grid's swing** — TASK-380A (Handscore's FR-147), how far
+ * past straight the off-beat sixteenths sit: 0 straight (50 %) to
+ * [`MAX_SWING`] (75 %), in whole percent.
+ *
+ * ⚠ **The pattern's, not the track's**: the swing is how this phrase is
+ * laid on the grid, and it moved this pattern's notes when it was turned
+ * (`wavelyne_score::drums::edit`'s rule: a hit exactly on an off-beat
+ * step moves with it, one played off the grid stays). Kept so the grid
+ * knows where its off-beat steps are; nothing PLAYS it — the notes already
+ * sit where they sound. ⚠ `serde(default)`: a pattern from before it is
+ * straight.
+ */
+swing: number, };

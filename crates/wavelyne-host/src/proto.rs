@@ -777,6 +777,11 @@ fn encode_event(event: &Event, out: &mut Vec<u8>) {
             channel,
             value,
         } => (6, channel, 0, sample_offset, value, 0),
+        Event::ChannelPressure {
+            sample_offset,
+            channel,
+            value,
+        } => (7, channel, 0, sample_offset, value, 0),
     };
     out.push(tag);
     out.push(channel);
@@ -830,6 +835,11 @@ fn decode_event(bytes: &[u8]) -> Option<Event> {
             value,
         }),
         6 => Some(Event::PitchBend {
+            sample_offset,
+            channel,
+            value,
+        }),
+        7 => Some(Event::ChannelPressure {
             sample_offset,
             channel,
             value,
@@ -991,6 +1001,12 @@ mod tests {
                 sample_offset: 6,
                 channel: 0,
                 value: -1.0,
+            },
+            // ⛔ TASK-381.
+            Event::ChannelPressure {
+                sample_offset: 7,
+                channel: 0,
+                value: 0.75,
             },
         ];
         let original = AudioMessage {

@@ -31,6 +31,7 @@
 // ⚠ An integration test binary links the whole crate's dependency list —
 // see the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use rusty_mp3 as _;
@@ -126,6 +127,8 @@ fn a_device_on_a_track_changes_the_audio() {
         // low shelf gain, low shelf frequency — see `wavelyne_dsp` `Hilt`'s panel
         // order, which its own test pins to the registry.
         params: vec![16.0, -18.0, 600.0],
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()]);
@@ -167,12 +170,16 @@ fn the_plan_reports_what_is_in_its_rack() {
         StockSlot {
             type_id: "hilt".to_owned(),
             params: Vec::new(),
+            state: Vec::new(),
+            samples: Vec::new(),
             key: None,
         }
         .into(),
         StockSlot {
             type_id: "vise".to_owned(),
             params: Vec::new(),
+            state: Vec::new(),
+            samples: Vec::new(),
             key: None,
         }
         .into(),
@@ -204,6 +211,8 @@ fn a_declared_device_leaves_the_audio_path_alone_rather_than_silencing_it() {
     let mixer = session(vec![StockSlot {
         type_id: type_id.to_owned(),
         params: Vec::new(),
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()]);
@@ -222,6 +231,8 @@ fn a_device_name_this_build_does_not_have_is_not_a_broken_plan() {
     let mixer = session(vec![StockSlot {
         type_id: "a-device-from-2027".to_owned(),
         params: Vec::new(),
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()]);
@@ -242,6 +253,8 @@ fn a_devices_declared_latency_reaches_the_compensation() {
     mixer.get_mut(driven).expect("a track").chain = vec![StockSlot {
         type_id: "shear".to_owned(),
         params: Vec::new(),
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()];
@@ -339,6 +352,8 @@ fn a_device_processes_both_lanes_and_not_only_the_left() {
             type_id: "hilt".to_owned(),
             // A 600 Hz high-pass, so a constant input comes out at nothing.
             params: vec![600.0],
+            state: Vec::new(),
+            samples: Vec::new(),
             key: None,
         }
         .into()],

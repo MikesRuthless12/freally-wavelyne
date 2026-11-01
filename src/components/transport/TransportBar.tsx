@@ -54,6 +54,7 @@ import { Glyph } from '../glyphs/Glyph';
 
 import { Beat } from './Beat';
 import { CountIn } from './CountIn';
+import { ListenSwitch } from './ListenSwitch';
 import {
   abandonPending,
   openTakesFolder,
@@ -322,6 +323,10 @@ export function TransportBar() {
             as the owner drew it. See `Beat`. */}
         <Beat />
       </div>
+
+      {/* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch: what Play
+          plays. Beside the buttons it changes the meaning of. */}
+      <ListenSwitch />
 
       {/* ⛔ **How long before the vocal starts.** Owner's requirement — see
           `CountIn`. */}

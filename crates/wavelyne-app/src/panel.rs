@@ -101,6 +101,251 @@ pub struct TransferPoint {
     pub output: f64,
 }
 
+/// ⛔⛔ **ONE OF `Crucible`'S ENVELOPES, AS A VOICE RUNS IT** — TASK-378, what
+/// the `envelope` face draws.
+///
+/// ▶ **Run, not drawn**: `wavelyne_dsp::contour::trace` steps the very
+/// runtime that plays a note through a held one and lets it go, so loops,
+/// morphs and steps show as they sound. The envelopes come from the saved
+/// controls through `crucible_envelopes`, the one door the device itself reads
+/// them through — so the picture cannot read a control differently.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EnvelopeTrace {
+    /// Which envelope: `amp`, `filter`, `pitch` or `pan` — the
+    /// `score:envelope.kind` key its name is translated under.
+    pub kind: String,
+    /// Whether it is switched on.
+    pub on: bool,
+    /// How long the trace runs, in seconds.
+    pub seconds: f64,
+    /// When the key was let go, in seconds.
+    pub released: f64,
+    /// Its level, 0 to 1, at even moments from 0 to `seconds`.
+    pub levels: Vec<f64>,
+    /// ⛔ **Its A shape as it plays** — a starting shape, or the one drawn by
+    /// hand — for the editor to draw and edit (stage 2).
+    pub a: ShapeView,
+    /// Its B shape, the same.
+    pub b: ShapeView,
+}
+
+/// ⛔ **One point of a shape, as the editor draws it** — Freally Handscore's
+/// `EnvPoint`, field for field, so the editor that came with it reads it
+/// unchanged. ⚠ `time` in milliseconds always (a tempo-locked envelope reads
+/// them at 120 BPM — `wavelyne_dsp::contour`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ShapePoint {
+    /// The segment's length to it, in milliseconds.
+    pub time: f64,
+    /// 0 to 1.
+    pub level: f64,
+    /// −1 to 1.
+    pub tension: f64,
+    /// How the segment to it bends.
+    #[ts(type = "\"tension\" | \"sCurve\" | \"step\"")]
+    pub bend: String,
+}
+
+/// ⛔ **One shape, as the editor draws it** — Handscore's `EnvShape`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct ShapeView {
+    /// Where it starts, 0 to 1.
+    pub start: f64,
+    /// Its points, in order.
+    pub points: Vec<ShapePoint>,
+    /// The point held while the key is down.
+    pub sustain: Option<u8>,
+    /// The point the held loop goes back to.
+    pub loop_start: Option<u8>,
+    /// How it loops.
+    #[ts(type = "\"off\" | \"forward\" | \"pingPong\"")]
+    pub loop_mode: String,
+}
+
+impl ShapeView {
+    /// A runtime shape, as the editor draws it.
+    #[must_use]
+    pub fn of(shape: &wavelyne_dsp::contour::Shape) -> Self {
+        use wavelyne_dsp::contour::{Bend, LoopMode};
+        Self {
+            start: f64::from(shape.start),
+            points: shape
+                .points()
+                .iter()
+                .map(|point| ShapePoint {
+                    time: f64::from(point.time),
+                    level: f64::from(point.level),
+                    tension: f64::from(point.tension),
+                    bend: match point.bend {
+                        Bend::Tension => "tension",
+                        Bend::SCurve => "sCurve",
+                        Bend::Step => "step",
+                    }
+                    .to_owned(),
+                })
+                .collect(),
+            sustain: shape.sustain,
+            loop_start: shape.loop_start,
+            loop_mode: match shape.loop_mode {
+                LoopMode::Off => "off",
+                LoopMode::Forward => "forward",
+                LoopMode::PingPong => "pingPong",
+            }
+            .to_owned(),
+        }
+    }
+
+    /// ⛔ **The runtime shape this view describes, or `None`** — a bend or a
+    /// loop it does not know, or numbers out of bounds
+    /// (`wavelyne_dsp::contour::Shape::from_points`). It arrives from the
+    /// page, so it is checked here before it is ever written.
+    #[must_use]
+    pub fn shape(&self) -> Option<wavelyne_dsp::contour::Shape> {
+        use wavelyne_dsp::contour::{Bend, LoopMode, Point, Shape, MAX_POINTS};
+        if self.points.is_empty() || self.points.len() > MAX_POINTS {
+            return None;
+        }
+        let mut points = [Point::new(0.0, 0.0); MAX_POINTS];
+        for (slot, point) in points.iter_mut().zip(&self.points) {
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                *slot = Point {
+                    time: point.time as f32,
+                    level: point.level as f32,
+                    tension: point.tension as f32,
+                    bend: match point.bend.as_str() {
+                        "tension" => Bend::Tension,
+                        "sCurve" => Bend::SCurve,
+                        "step" => Bend::Step,
+                        _ => return None,
+                    },
+                };
+            }
+        }
+        let loop_mode = match self.loop_mode.as_str() {
+            "off" => LoopMode::Off,
+            "forward" => LoopMode::Forward,
+            "pingPong" => LoopMode::PingPong,
+            _ => return None,
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        Shape::from_points(
+            self.start as f32,
+            &points[..self.points.len()],
+            self.sustain,
+            self.loop_start,
+            loop_mode,
+        )
+    }
+}
+
+/// How many moments a trace is read at.
+const TRACE_POINTS: usize = 160;
+
+/// The kinds, in `Crucible`'s order.
+const ENVELOPE_KINDS: [&str; wavelyne_dsp::voicelayer::ENVELOPES] =
+    ["amp", "filter", "pitch", "pan"];
+
+/// ⛔ **The traces for a device that draws them**, from its saved controls and
+/// its drawn block.
+fn envelope_traces(params: &[f64], state: &[u8]) -> Vec<EnvelopeTrace> {
+    wavelyne_dsp::devices::instrument::crucible_envelopes(params, state)
+        .iter()
+        .zip(ENVELOPE_KINDS)
+        .map(|(envelope, kind)| {
+            let trace = wavelyne_dsp::contour::trace(envelope, TRACE_POINTS);
+            EnvelopeTrace {
+                kind: kind.to_owned(),
+                on: envelope.on,
+                seconds: trace.seconds,
+                released: trace.released,
+                levels: trace.levels,
+                a: ShapeView::of(&envelope.a),
+                b: ShapeView::of(&envelope.b),
+            }
+        })
+        .collect()
+}
+
+/// ⛔⛔ **DRAW ONE OF AN INSTRUMENT'S ENVELOPE SHAPES BY HAND — one gesture,
+/// one undo step** (TASK-378, stage 2).
+///
+/// ▶ Two things change together, so they are one operation: the device's
+/// drawn block (`Target::DeviceState`) takes the shape on `side` (0 for A, 1
+/// for B) of `envelope` (Volume, Filter, Pitch, Pan), and that side's `Shape`
+/// control turns to *Drawn* so it plays. `None` takes the drawing away and
+/// turns the control back to `Init`.
+///
+/// ⛔ **Checked before anything is written**: a shape out of bounds, an
+/// envelope or side that is not there, a device that draws no envelopes —
+/// each refused in words. ⚠ A block the device holds that cannot be read
+/// (a damaged file) is replaced rather than merged into.
+///
+/// ⚠ A drawn shape travels in the project, in a chain preset and in the rack,
+/// never in a recipe line — see [`DevicePanelView::recipe_leaves_out`].
+///
+/// # Errors
+/// A sentence the editor can show.
+pub fn draw_envelope(
+    track: &Track,
+    device: DeviceId,
+    envelope: usize,
+    side: usize,
+    shape: Option<&ShapeView>,
+) -> Result<wavelyne_project::ops::Gesture, String> {
+    use wavelyne_dsp::contour::{decode_drawn, encode_drawn, DRAWN, ENVELOPES};
+    if envelope >= ENVELOPES || side > 1 {
+        return Err("that envelope is not there".to_owned());
+    }
+    let held = track
+        .chain
+        .devices
+        .iter()
+        .find(|each| each.id == device)
+        .ok_or_else(|| "that device is not on this track".to_owned())?;
+    let DeviceKind::Stock { type_id } = &held.kind else {
+        return Err("that device draws no envelopes".to_owned());
+    };
+    let spec = spec_of(type_id)
+        .filter(|spec| spec.face.visual == wavelyne_dsp::face::Visual::Envelope)
+        .ok_or_else(|| "that device draws no envelopes".to_owned())?;
+    let drawn_shape = shape
+        .map(|view| {
+            view.shape()
+                .ok_or_else(|| "that shape is out of bounds".to_owned())
+        })
+        .transpose()?;
+    let mut drawn = decode_drawn(&held.state).unwrap_or([[None; 2]; ENVELOPES]);
+    drawn[envelope][side] = drawn_shape;
+    let state_edit =
+        wavelyne_project::chain::set_device_state(track, device, encode_drawn(&drawn))
+            .ok_or_else(|| "that drawing is too large".to_owned())?;
+    let id = format!(
+        "env_{}_shape_{}",
+        ENVELOPE_KINDS[envelope],
+        if side == 0 { "a" } else { "b" }
+    );
+    let index = spec
+        .index_of(&id)
+        .ok_or_else(|| "that device draws no envelopes".to_owned())?;
+    #[allow(clippy::cast_precision_loss)]
+    let choice = if drawn_shape.is_some() {
+        DRAWN as f64
+    } else {
+        0.0
+    };
+    let (kind, mut edits) = set_param(track, device, index, choice)
+        .ok_or_else(|| "that device does not have that control".to_owned())?;
+    edits.insert(0, state_edit);
+    Ok((kind, edits))
+}
+
 /// One control, as its knob needs it.
 ///
 /// ⚠ **`Deserialize` as well as `Serialize`, because [`crate::plugins::DeviceCard`]
@@ -225,6 +470,21 @@ pub struct DevicePanelView {
     /// `wavelyne_dsp::device::StockDevice::voice_overflow`.
     #[ts(type = "number | null")]
     pub voice_overflow: Option<u32>,
+    /// ⛔ **Its envelopes, each as a voice runs it** — TASK-378, for a device
+    /// whose face is `envelope` (`Crucible` and every factory instrument).
+    ///
+    /// ⚠ Optional across the seam rather than an empty list on every other
+    /// device's panel: seventy-six faces have nothing to say here.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub envelopes: Option<Vec<EnvelopeTrace>>,
+    /// ⛔ **What this device's recipe line would leave out, as a key** —
+    /// `devices.recipeLeavesOut.<key>` — or nothing. TASK-378: a hand-drawn
+    /// envelope travels in the project and the rack, never in a line, and the
+    /// recipe button says so rather than dropping it in silence.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recipe_leaves_out: Option<String>,
 }
 
 /// The name a taper goes by across the seam.
@@ -496,8 +756,14 @@ pub fn set_param(
 /// in the roster and asserts that where this says *no*, a build would have
 /// added nothing.
 fn needs_a_build(spec: &DeviceSpec) -> bool {
+    // ⚠ An envelope face is drawn from the controls through the runtime, with
+    // no device built (`envelope_traces`) — building a `Crucible` to draw one
+    // would be SP4's second of synthesis for nothing.
     spec.domain != wavelyne_dsp::device::Domain::Instrument
-        || spec.face.visual != wavelyne_dsp::face::Visual::None
+        || !matches!(
+            spec.face.visual,
+            wavelyne_dsp::face::Visual::None | wavelyne_dsp::face::Visual::Envelope
+        )
 }
 
 /// ⛔ **The panel for one device in a chain**, or `None`.
@@ -609,6 +875,9 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         moved_notes = built.moved_notes();
         voice_overflow = built.voice_overflow();
     }
+    // ⛔ TASK-378: an envelope face draws its envelopes, and says what a recipe
+    // line would leave out of them.
+    let draws_envelopes = spec.face.visual == wavelyne_dsp::face::Visual::Envelope;
 
     Some(DevicePanelView {
         id: device.id,
@@ -636,6 +905,16 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         moved_notes,
         voice_overflow,
         correlation,
+        envelopes: draws_envelopes.then(|| envelope_traces(&device.params, &device.state)),
+        recipe_leaves_out: draws_envelopes
+            .then(|| {
+                wavelyne_dsp::devices::instrument::crucible_recipe_leaves_out(
+                    &device.params,
+                    &device.state,
+                )
+            })
+            .flatten()
+            .map(str::to_owned),
     })
 }
 
@@ -675,9 +954,11 @@ mod tests {
     /// recorded eighteen times. This is the call.
     #[test]
     fn a_saturators_panel_carries_the_transfer_curve_it_was_measured_to_apply() {
-        for id in [
-            "shear", "triode", "oxide", "rasp", "fold", "furnace", "wear", "gild",
-        ] {
+        // ⚠ R2-4, M3's closeout (2026-10-31): the Guitar Amp (`amp`) and the
+        // Amp Head (`furnace`) left this list. Measured with a 50 Hz tone under
+        // their own high-passes and cabinet, both drew a nearly flat line, so
+        // they declare `Visual::EqCurve` now and carry their EQ — held below.
+        for id in ["shear", "triode", "oxide", "rasp", "fold", "wear", "gild"] {
             let Some(view) = device_panel_at(&stock(id)) else {
                 panic!("{id} built no panel")
             };
@@ -700,6 +981,21 @@ mod tests {
             assert!(
                 departed,
                 "{id}'s transfer curve is the input unchanged, so it is not a                  measurement of anything"
+            );
+        }
+        // ⛔ R2-4: the two amps draw their EQ, and their panels carry it.
+        for id in ["furnace", "amp"] {
+            let Some(view) = device_panel_at(&stock(id)) else {
+                panic!("{id} built no panel")
+            };
+            assert_eq!(
+                view.face.visual,
+                wavelyne_dsp::face::Visual::EqCurve,
+                "{id} does not declare its EQ curve"
+            );
+            assert!(
+                !view.curve.is_empty(),
+                "⛔ {id} declares an EQ curve and its panel carried none — the card would draw nothing"
             );
         }
     }
@@ -1035,6 +1331,115 @@ mod tests {
         );
         let panel = device_panel_at(&stock("factory.cello")).expect("⛔ no panel for a factory id");
         assert_eq!(panel.params.len(), spec.params.len());
+    }
+
+    /// ⛔⛔ **TASK-378 — AN INSTRUMENT'S PANEL CARRIES ITS ENVELOPES AS THE
+    /// RUNTIME RUNS THEM**, from its saved controls, for a factory id too; and
+    /// a device whose face is not `envelope` carries none.
+    #[test]
+    fn a_crucibles_panel_carries_its_envelopes_as_the_runtime_runs_them() {
+        let spec = spec_of("crucible").expect("in the roster");
+        let at = |id: &str| spec.index_of(id).expect("a control");
+        let mut device = stock("factory.cello");
+        device.params = spec.defaults();
+        device.params[at("env_amp_on")] = 1.0;
+        device.params[at("env_amp_shape_a")] = 1.0; // Pluck
+        let panel = device_panel_at(&device).expect("a panel");
+        let envelopes = panel.envelopes.expect("⛔ the envelope face got no traces");
+        let kinds: Vec<&str> = envelopes.iter().map(|trace| trace.kind.as_str()).collect();
+        assert_eq!(kinds, ["amp", "filter", "pitch", "pan"]);
+        let amp = &envelopes[0];
+        assert!(amp.on && !envelopes[1].on);
+        assert_eq!(amp.levels.len(), TRACE_POINTS);
+        let peak = amp.levels.iter().copied().fold(0.0, f64::max);
+        assert!(peak > 0.9, "a pluck reaches the top: {peak}");
+        assert!(
+            amp.levels[TRACE_POINTS / 2] < 0.05,
+            "and is gone well before the end"
+        );
+        // ⚠ Untouched controls read as the defaults: every envelope off.
+        let fresh = device_panel_at(&stock("crucible")).expect("a panel");
+        assert!(fresh
+            .envelopes
+            .is_some_and(|traces| traces.iter().all(|trace| !trace.on)));
+        let eq = device_panel_at(&stock("whetstone")).expect("a panel");
+        assert!(eq.envelopes.is_none(), "an EQ drew envelopes");
+    }
+
+    /// ⛔⛔ **TASK-378 STAGE 2 — DRAWING A SHAPE IS ONE GESTURE**: the device's
+    /// drawn block and its `Shape` control turned to *Drawn*, together; the
+    /// panel then shows the drawn shape and says the recipe line leaves it out.
+    /// Out of bounds, a side that is not there or a device that draws no
+    /// envelopes is refused in words.
+    #[test]
+    fn drawing_an_envelope_is_one_gesture_and_the_panel_shows_what_was_drawn() {
+        use wavelyne_project::op::{Target, Value};
+        let mut track =
+            wavelyne_project::track::Track::new(wavelyne_project::TrackKind::Midi, "Keys");
+        let synth = stock("crucible");
+        let eq = stock("whetstone");
+        let (synth_id, eq_id) = (synth.id, eq.id);
+        track.chain.devices.push(synth);
+        track.chain.devices.push(eq);
+        // A shape held at a quarter.
+        let quarter = ShapeView::of(&wavelyne_dsp::contour::Shape::dahdsr(
+            0.0, 1.0, 0.0, 1.0, 0.25, 50.0,
+        ));
+
+        let (_, edits) = draw_envelope(&track, synth_id, 1, 1, Some(&quarter))
+            .expect("⛔ the drawing was refused");
+        let Some(Value::State(state)) = edits.first().map(|edit| edit.after.clone()) else {
+            panic!("⛔ the gesture does not begin with the device's drawn block: {edits:?}");
+        };
+        assert!(
+            matches!(edits[0].target, Target::DeviceState { device, .. } if device == synth_id)
+        );
+        let shape_b = spec_of("crucible")
+            .and_then(|spec| spec.index_of("env_filter_shape_b"))
+            .expect("the control");
+        let last = edits.last().expect("an edit");
+        assert!(
+            matches!(last.target, Target::DeviceParam { index, .. } if index as usize == shape_b)
+                && last.after == Value::Real(wavelyne_dsp::contour::DRAWN as f64),
+            "⛔ the filter's Shape B was not turned to Drawn: {last:?}"
+        );
+
+        // ⚠ The device as the gesture leaves it, drawn on the panel.
+        let mut drawn = stock("crucible");
+        drawn.params = spec_of("crucible").expect("in the roster").defaults();
+        drawn.params[shape_b] = wavelyne_dsp::contour::DRAWN as f64;
+        drawn.state = state;
+        let panel = device_panel_at(&drawn).expect("a panel");
+        let traces = panel.envelopes.expect("traces");
+        assert_eq!(
+            traces[1].b, quarter,
+            "⛔ the panel does not show the drawn shape"
+        );
+        assert_eq!(panel.recipe_leaves_out.as_deref(), Some("drawnEnvelope"));
+        assert!(device_panel_at(&stock("crucible"))
+            .and_then(|p| p.recipe_leaves_out)
+            .is_none());
+
+        // ⚠ Taken away: the block empties and the control goes back to Init.
+        drawn.id = synth_id;
+        track.chain.devices[0] = drawn;
+        let (_, cleared) = draw_envelope(&track, synth_id, 1, 1, None).expect("cleared");
+        assert_eq!(cleared[0].after, Value::State(Vec::new()));
+        assert_eq!(
+            cleared.last().map(|edit| edit.after.clone()),
+            Some(Value::Real(0.0))
+        );
+
+        // ⛔ Refused in words.
+        let mut loud = quarter.clone();
+        loud.points[1].level = 3.0;
+        assert!(draw_envelope(&track, synth_id, 0, 0, Some(&loud)).is_err());
+        let mut bent = quarter.clone();
+        bent.points[0].bend = "wobble".to_owned();
+        assert!(draw_envelope(&track, synth_id, 0, 0, Some(&bent)).is_err());
+        assert!(draw_envelope(&track, synth_id, 4, 0, Some(&quarter)).is_err());
+        assert!(draw_envelope(&track, synth_id, 0, 2, Some(&quarter)).is_err());
+        assert!(draw_envelope(&track, eq_id, 0, 0, Some(&quarter)).is_err());
     }
 
     #[test]

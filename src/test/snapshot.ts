@@ -39,6 +39,8 @@ export function idleSignals(over: Partial<Signals> = {}): Signals {
     prefs: 0,
     // ⛔ Layout 9, TASK-368B — an export starting its plugins. `0` is none.
     exportState: 0,
+    // ⛔ Layout 10, R5C-2 — the Pattern / Song switch's counter.
+    listen: 0,
     ...over,
   };
 }

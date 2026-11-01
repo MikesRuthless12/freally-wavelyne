@@ -26,6 +26,24 @@ pub(crate) const FACTOR: usize = 1 << STAGES;
 /// non-zero but the centre) and its Kaiser `β`, from the host's rate up.
 const DESIGNS: [(usize, f64); STAGES] = [(17, 10.0), (7, 10.0), (6, 10.0)];
 
+/// ⛔ **The round trip's delay, in samples at the top rate** (TASK-379).
+///
+/// ▶ Each half-band filter is linear-phase, so it delays everything by its
+/// centre: `2K − 1` samples at its higher rate, once on the way up and once on
+/// the way down. A stage at `2^(i+1)` times the host's rate is `2^(STAGES−1−i)`
+/// top-rate samples per sample of its own, so the trip is
+/// `Σ 2·(2K − 1)·2^(STAGES−1−i)` — 264 + 52 + 22 = **338**, which is 42.25
+/// samples at the host's rate whatever that rate is.
+pub(crate) const DELAY_AT_TOP: usize = {
+    let mut total = 0;
+    let mut i = 0;
+    while i < STAGES {
+        total += (2 * (2 * DESIGNS[i].0 - 1)) << (STAGES - 1 - i);
+        i += 1;
+    }
+    total
+};
+
 /// The modified Bessel function of the first kind, order zero, by its series.
 fn bessel_i0(x: f64) -> f64 {
     let quarter = x * x / 4.0;
@@ -222,6 +240,26 @@ mod tests {
             .enumerate()
             .map(|(m, t)| t * (2.0 * std::f64::consts::PI * f * (2.0 * m as f64 - centre)).cos())
             .sum::<f64>()
+    }
+
+    /// ⛔ The latency the amp declares ([`crate::LATENCY`]) is the round
+    /// trip's: an impulse taken up to the top rate and straight back down
+    /// peaks exactly there (TASK-379).
+    #[test]
+    fn the_round_trip_peaks_at_the_declared_latency() {
+        let n = 256;
+        let mut over = Oversampler::new(n);
+        let mut input = vec![0.0; n];
+        input[0] = 1.0;
+        over.up(&input);
+        let mut out = vec![0.0; n];
+        over.down(&mut out);
+        let peak = out
+            .iter()
+            .enumerate()
+            .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+            .map(|(at, _)| at);
+        assert_eq!(peak, Some(crate::LATENCY as usize), "{out:?}");
     }
 
     /// The fold in [`dot`] stands on it: each tap the same bits as its mirror.

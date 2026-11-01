@@ -13,9 +13,10 @@
  * ## ⚠ What was left behind, and why
  *
  * FMM's `typedNote` takes a `chordRow` — its chord mode replaces the home row
- * with scale degrees (its TASK-173). ⛔ Wavelyne has no chord mode, and porting the
- * parameter would be a branch nothing can ever take. It arrives with the
- * feature, if the feature arrives.
+ * with scale degrees (its TASK-173). ⛔ Wavelyne's Chords (Phase M3, TASK-381)
+ * is built at the door instead (`midiin.rs`): every key that reaches it — typed,
+ * clicked or played on a MIDI keyboard — becomes its chord there, so the bed
+ * keeps sending one note a key and needs no `chordRow`.
  */
 
 /** Semitones of the white keys within one octave: C D E F G A B. */

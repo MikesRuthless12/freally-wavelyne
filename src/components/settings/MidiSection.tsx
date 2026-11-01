@@ -12,7 +12,11 @@
  *   itself when it is plugged back in, matched by name;
  * - the choice is remembered on this machine and reopened at startup, and a
  *   keyboard missing at startup is said here, not in a dialog;
- * - notes go to the ARMED track, exactly as the on-screen keyboard's do.
+ * - notes go to the ARMED track, exactly as the on-screen keyboard's do;
+ * - ⛔ TASK-381: **how the keyboard plays** — transpose, the pitch wheel's
+ *   range and the velocity curve shape the HARDWARE keyboard (the on-screen
+ *   one plays the notes it draws), and Chords turns each key of either into a
+ *   chord in the project's scale. Every value shown is the backend's answer.
  *
  * ⚠ **A radio group, because it is one choice out of a list** — a native one,
  * so the arrow keys move between ports and the group has a name, which is what
@@ -23,9 +27,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { MidiPlaying } from '../../bindings/MidiPlaying';
 import type { MidiStatus } from '../../bindings/MidiStatus';
-import { chooseMidiInput, refreshMidiPorts, useMidi, watchMidi } from '../../state/midi';
+import type { VelocityCurve } from '../../bindings/VelocityCurve';
+import {
+  chooseMidiInput,
+  DEFAULT_PADS,
+  DEFAULT_PLAYING,
+  MAX_BEND_RANGE,
+  MAX_TRANSPOSE,
+  playMidiAs,
+  refreshMidiPorts,
+  useMidi,
+  watchMidi,
+} from '../../state/midi';
+import { NumberField } from '../controls/NumberField';
+import { Selector } from '../controls/Selector';
+import { Toggle } from '../controls/Toggle';
 import { HardButton } from '../hardware/HardButton';
+import { PadController } from './PadController';
 
 /**
  * ⛔ **What the panel draws when there is nothing to ask** — no backend, or
@@ -42,7 +62,36 @@ const EMPTY: MidiStatus = {
   // panel has not heard from would be a claim with nothing behind it.
   armed: true,
   unsaved: false,
+  playing: DEFAULT_PLAYING,
+  pads: DEFAULT_PADS,
 };
+
+/** The velocity curves, in the order the picker lists them. */
+const CURVES: readonly VelocityCurve[] = ['linear', 'soft', 'hard'];
+
+/** Each curve's label key. */
+const CURVE_LABEL: Record<VelocityCurve, string> = {
+  linear: 'midi.curveLinear',
+  soft: 'midi.curveSoft',
+  hard: 'midi.curveHard',
+};
+
+/** A chord's size, as the picker carries it. */
+type ChordSize = '3' | '4' | '5';
+
+/** Each size's label key. */
+const SIZE_LABEL: Record<ChordSize, string> = {
+  '3': 'midi.chordTriad',
+  '4': 'midi.chordSeventh',
+  '5': 'midi.chordNinth',
+};
+
+/** A size from the backend, as the picker's value — 3 when it is anything else. */
+function sizeOf(size: number): ChordSize {
+  if (size === 4) return '4';
+  if (size === 5) return '5';
+  return '3';
+}
 
 /** How long the dot stays lit after a note. */
 const LIT_MS = 250;
@@ -76,8 +125,17 @@ export function MidiSection() {
   const status = useMidi((state) => state.status) ?? EMPTY;
   const busy = useMidi((state) => state.busy);
   const lit = useActivity(status.notes);
+  const playing = status.playing;
 
   useEffect(() => watchMidi(), []);
+
+  /**
+   * ⛔ **One setting changed, the rest as the backend holds them** — the
+   * whole sent, and the promise returned so a field puts the backend's answer
+   * back on screen when it settles.
+   */
+  const play = (change: Partial<MidiPlaying>): Promise<void> =>
+    playMidiAs({ ...playing, ...change });
 
   const names = (ports ?? []).map((port) => port.name);
   const chosen = status.chosen;
@@ -196,6 +254,73 @@ export function MidiSection() {
           {t('midi.unsaved')}
         </p>
       )}
+
+      {/* ⛔⛔ **HOW THE KEYBOARD PLAYS** — TASK-381. ⚠ Drawn whether or not a
+          port is chosen: a producer sets these before plugging in as often as
+          after, and the backend keeps them either way. */}
+      <fieldset className="wavelyne-settings-section" data-testid="midi-playing">
+        <legend className="wavelyne-field-label">{t('midi.playing')}</legend>
+        <p className="wavelyne-field-description">{t('midi.playingDescription')}</p>
+        <NumberField
+          label={t('midi.transpose')}
+          description={t('midi.transposeDescription')}
+          value={playing.transpose}
+          min={-MAX_TRANSPOSE}
+          max={MAX_TRANSPOSE}
+          unit={t('midi.semitones')}
+          onChange={(transpose) => play({ transpose })}
+          testId="midi-transpose"
+        />
+        <NumberField
+          label={t('midi.bendRange')}
+          description={t('midi.bendRangeDescription')}
+          value={playing.bendRange}
+          min={0}
+          max={MAX_BEND_RANGE}
+          unit={t('midi.semitones')}
+          onChange={(bendRange) => play({ bendRange })}
+          testId="midi-bend-range"
+        />
+        <Selector
+          label={t('midi.velocityCurve')}
+          description={t('midi.velocityCurveDescription')}
+          value={playing.velocityCurve}
+          options={CURVES.map((curve) => ({ value: curve, label: t(CURVE_LABEL[curve]) }))}
+          onChange={(velocityCurve) => {
+            void play({ velocityCurve });
+          }}
+          testId="midi-velocity-curve"
+        />
+        <Toggle
+          label={t('midi.chords')}
+          description={t('midi.chordsDescription')}
+          checked={playing.chords}
+          onChange={(chords) => {
+            void play({ chords });
+          }}
+          testId="midi-chords"
+        />
+        {/* ⚠ Dimmed, not hidden, with Chords off: the size is still what a key
+            will play the moment they are turned on. */}
+        <Selector
+          label={t('midi.chordSize')}
+          value={sizeOf(playing.chordSize)}
+          options={(['3', '4', '5'] as const).map((size) => ({
+            value: size,
+            label: t(SIZE_LABEL[size]),
+          }))}
+          disabled={!playing.chords}
+          onChange={(size) => {
+            void play({ chordSize: Number(size) });
+          }}
+          testId="midi-chord-size"
+        />
+      </fieldset>
+
+      {/* ⛔⛔ **THE PAD CONTROLLER** — TASK-380C: Learn, the layout and the
+          fingers. ⚠ Drawn whatever is armed: they apply while the armed track
+          plays a drum machine, and are set before as often as during. */}
+      <PadController pads={status.pads} />
 
       <div>
         <HardButton

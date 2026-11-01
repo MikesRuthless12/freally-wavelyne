@@ -1054,6 +1054,8 @@
     "learnAgain": "Cette note est déjà sur un autre pad. Frappez à nouveau le pad {{n}}.",
     "learnAsk": "Frappez le pad {{n}} sur 16 de votre contrôleur, en comptant depuis le coin inférieur gauche. Échap annule.",
     "learnCancel": "Annuler",
+    "learnDouble": "Votre contrôleur envoie deux notes par pad : le pad {{was}} a pris la dernière, la note {{note}}. Frappez le pad {{n}}.",
+    "learnTwice": "Deux notes sont arrivées en même temps. Frappez à nouveau le pad {{n}}, seul.",
     "noDrums": "Cette boucle n’a pas encore de batterie : jouez-en une avec Enregistrer.",
     "offPads_many": "Frappes sans pad : {{count}}. Elles sonnent quand même.",
     "offPads_one": "Frappes sans pad : {{count}}. Elles sonnent quand même.",

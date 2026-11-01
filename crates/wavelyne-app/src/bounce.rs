@@ -694,6 +694,14 @@ pub fn render_hosted(
     // 48 — an octave off in every tuned device. ⚠ The worker below opens its
     // files at this rate too, through the resampler playback already uses.
     mixer.set_sample_rate(f64::from(sample_rate));
+    // ⛔⛔ **EVERY SAMPLER'S FILE, DECODED BEFORE THE FIRST BLOCK** — R4-1's
+    // second round, M3's closeout. ▶ The session's mixer holds a file the
+    // sample worker has not reached yet as nothing, and this copy was taken
+    // from it: an export or a drag made in the seconds after a project opened,
+    // an undo brought a file back or a peer's snapshot landed wrote that
+    // sampler as silence. ⚠ Here, on the render's own thread, with no lock of
+    // the session's held — see `mixer::hear_every_file`.
+    crate::mixer::hear_every_file(project, projection, &mut mixer);
     if let Some(track) = solo {
         mixer.clear_solos();
         // ⚠ **The projection is the one thing that knows which channel a track

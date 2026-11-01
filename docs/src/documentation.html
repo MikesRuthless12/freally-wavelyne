@@ -45,9 +45,9 @@
   
   <section>
     <h2 id="window" data-i18n-html="docs.365101815fb2">The window and its panels</h2>
-    <p data-i18n-html="docs.d5e9c2dcb12a">
+    <p data-i18n-html="docs.072f50f899e4">
       The window is borderless and Wavelyne draws its own minimise, maximise and close. The
-      four panels are toggled from the titlebar or with a key:
+      panels are toggled from the titlebar or with a key:
     </p>
     <div class="table-wrap"><table>
       <thead>
@@ -65,18 +65,28 @@
         </tr>
         <tr>
           <td><kbd>Ctrl</kbd>+<kbd>2</kbd></td>
+          <td data-i18n-html="docs.30330bf56a43">Pattern Rack</td>
+          <td data-i18n-html="docs.55a326583c8e">Patterns you build row by row. It takes the arrangement's place in the middle of the window, and the same key brings the arrangement back.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>3</kbd></td>
           <td data-i18n-html="docs.936a161c3931">Editor</td>
           <td data-i18n-html="docs.05db484cdeb8">The piano roll, the drum grid, automation and the waveform editor.</td>
         </tr>
         <tr>
-          <td><kbd>Ctrl</kbd>+<kbd>3</kbd></td>
+          <td><kbd>Ctrl</kbd>+<kbd>4</kbd></td>
           <td data-i18n-html="docs.8ae012d51747">Mixer</td>
           <td data-i18n-html="docs.f1972360c8eb">Faders, meters, the Masking Radar and the loudness panel.</td>
         </tr>
         <tr>
-          <td><kbd>Ctrl</kbd>+<kbd>4</kbd></td>
+          <td><kbd>Ctrl</kbd>+<kbd>5</kbd></td>
           <td data-i18n-html="docs.911ea89c43d9">Room</td>
           <td data-i18n-html="docs.42546267e696">Room codes, the roster, chat, voice, cameras and screen share.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>6</kbd></td>
+          <td data-i18n-html="docs.de838855e4a6">Stage</td>
+          <td data-i18n-html="docs.20f9135bc84c">Hands that play a MIDI track on a 3D instrument, in time with the transport.</td>
         </tr>
       </tbody>
     </table></div>
@@ -204,11 +214,115 @@
   
   <section>
     <h2 id="drum-grid" data-i18n-html="docs.a232ac37bd92">The drum grid</h2>
-    <p data-i18n-html="docs.27e0332d2463">
-      The same clip seen as one row per drum instead of one row per pitch. Click a cell to
-      place a hit, drag across cells to fill them, and drag a hit up or down within its row
-      to change its velocity. Everything in the piano roll's table above works here too — it
-      is the same notes underneath.
+    <p data-i18n-html="docs.e7b1751c9fce">
+      The same clip seen as one row per drum instead of one row per pitch, laid out as a step
+      sequencer. With <strong>Used voices only</strong> on, only the drums the clip plays get
+      a row. Everything in the piano roll's table above works here too — it is the same notes
+      underneath — and <strong>As a piano roll</strong> takes you back to the roll.
+    </p>
+    <h3 data-i18n-html="docs.1de3df70ddf4">Steps</h3>
+    <p data-i18n-html="docs.b94b8809bf80">
+      Click a step to set or clear a hit. Drag along a row to fill the steps, or to clear them
+      if the first one you pressed was set. Right-drag a box to take the hits inside it away,
+      and drag back to put them back; a right-click on its own takes away the hit under it.
+      Each drag is one press of undo.
+    </p>
+    <p data-i18n-html="docs.0203ffa34c13">
+      Each hit is drawn as a bar as tall as its velocity, and a hit played early or late of
+      its step is marked so. Click a row's name and its velocities appear in a lane under the
+      grid: drag across the bars to redraw them.
+    </p>
+    <p data-i18n-html="docs.5e9d430d1cc7">
+      <strong>Swing</strong>, from 50 to 75 %, pushes the off-beat sixteenths later. A hit
+      played off the grid stays where it was played.
+    </p>
+    <p data-i18n-html="docs.c4f07fe24936">
+      Each row has <strong>M</strong> to mute it and <strong>S</strong> to solo it while the
+      rest of the kit plays on, and a <strong>Choke group</strong>: a drum silences every other
+      drum in its group, the way a closed hi-hat cuts an open one. On a Drum Machine track the
+      rows are named by its pads, and a row's choke group is the pad's own.
+    </p>
+    <h3 data-i18n-html="docs.e890f4ead6fc">The Drum Map</h3>
+    <p data-i18n-html="docs.041ee2a55b4c">
+      Drums written for another kit's layout can play the right pieces of yours. Press
+      <strong>Drum Map</strong> and choose what the part is <strong>Read as</strong>: General
+      MIDI, Ableton Drum Rack, FL Studio FPC, Logic Drummer, EZdrummer / Superior Drummer or
+      Addictive Drums. Every note the part holds gets a row with its hits and what it
+      <strong>Plays</strong>: a piece of your kit, the 808 / bassline, or
+      <em>Not on the kit</em>. A row you change is marked, and <strong>Reset</strong> puts it
+      back.
+    </p>
+    <p data-i18n-html="docs.82482887ca62">
+      The notes themselves never change. Switch the map off and the part plays exactly as it
+      came; while it is on, playback, export, a clip dragged out and the stage all follow it.
+    </p>
+    <h3 data-i18n-html="docs.2b9c9a02b3e1">Your pad controller</h3>
+    <p data-i18n-html="docs.706ed9a82528">
+      In <strong>Settings ▸ MIDI ▸ Pad controller</strong>, press <strong>Learn</strong> and
+      hit each of the 16 pads when asked, counting from the bottom-left; <kbd>Esc</kbd>
+      cancels. From then on, while the armed track plays a Drum Machine, your controller's
+      pads play its pads. Until you teach it, the common layout is used: notes 36–51 from the
+      bottom-left, which <strong>Forget</strong> goes back to.
+    </p>
+    <p data-i18n-html="docs.ad0418c17aab">
+      <strong>Layout</strong> chooses which drum each pad plays, the default or a mirrored
+      <em>Performance</em> layout, and <strong>Fingers</strong> chooses the fingers the stage
+      plays a pad part with, from one index finger to every finger.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="pattern-rack" data-i18n-html="docs.a40e410cd4b9">The Pattern Rack</h2>
+    <p data-i18n-html="docs.b51d4a170038">
+      <kbd>Ctrl</kbd>+<kbd>2</kbd>, or the Pattern Rack button beside the arrangement's in the
+      titlebar, puts the rack in the middle of the window. It works the way FL Studio's does:
+      build a part here, hear it on its own, and place it in the song when it is ready.
+    </p>
+    <h3 data-i18n-html="docs.d6b550dc23cd">Patterns and rows</h3>
+    <p data-i18n-html="docs.a15ee8f03221">
+      Press <strong>New pattern</strong> to make one, and choose tracks from
+      <strong>Add a row</strong>. A row is a track: its name and its <strong>Devices</strong>
+      are the track's, so it plays through that track's instrument and effects, and renaming
+      the row renames the track. Every MIDI row has a part of its own from the start; the list
+      beside its name links it to another part instead, or starts a
+      <strong>New empty part</strong>.
+    </p>
+    <p data-i18n-html="docs.34700af9e0c1">
+      <strong>Edit</strong> opens a row's part in the piano roll, or in the drum grid for a
+      drum track. <strong>Place</strong> puts it on its track at the playhead.
+      <strong>Place pattern</strong> puts every row on its own track at the playhead in one
+      undo step, and every placement stays linked to its part: edit the pattern and each
+      placement changes with it.
+    </p>
+    <h3 data-i18n-html="docs.770d88831365">Steps in the rack</h3>
+    <p data-i18n-html="docs.38be395f5b37">
+      A row's steps are right there in the rack. A melodic row is one line of steps on a note
+      you choose beside it. A drum row opens out into a line of steps for each of its sounds,
+      and <strong>Sounds</strong> folds it shut. Click a step to set it, drag to paint a run,
+      and right-drag to erase one; each drag is one undo step. A step you switch on plays its
+      sound while the transport is stopped. Click a sound's name to draw its velocities in a
+      lane under it.
+    </p>
+    <h3 data-i18n-html="docs.3a6bb00d5a4c">Length, step and swing</h3>
+    <p data-i18n-html="docs.037d8fb8ba6f">
+      Each pattern has its own length of up to 16 <strong>Bars</strong>, its own
+      <strong>Step</strong> from 1/4 to 1/32, and its own <strong>Swing</strong>. Changing the
+      length or the step changes every part in the pattern with it, and a choice that would
+      need more than 256 steps in a row is greyed out.
+    </p>
+    <h3 data-i18n-html="docs.af43070008b9">Pattern and Song</h3>
+    <p data-i18n-html="docs.2bbc3c96888d">
+      Beside the transport is a switch: <strong>Pattern</strong> or <strong>Song</strong>. In
+      <em>Pattern</em>, Play loops the open pattern on its tracks' own instruments, effects
+      and mixer settings, at the song's tempo, without touching the arrangement. A step you
+      switch on while it plays is heard on the next pass, and the rack shows the step that is
+      playing. Open another pattern and that one loops instead. <em>Song</em> puts the
+      playhead back where it was in the song.
+    </p>
+    <p data-i18n-html="docs.9bb80d88f81b">
+      Pattern mode is a way of listening, not an edit: undo, the room and export never see
+      it. Tracks that are not in the pattern are silent, the song's automation does not play,
+      and you can record again once you switch back to <em>Song</em>.
     </p>
   </section>
   
@@ -242,11 +356,50 @@
       A count-in is set in <strong>Settings ▸ Recording</strong>. It is off by default.
     </p>
   </section>
+
+  <section>
+    <h2 id="live" data-i18n-html="docs.2f4a9c0d9ce6">Playing live</h2>
+    <p data-i18n-html="docs.17b03b206557">
+      Plug in a MIDI keyboard and choose it under <strong>MIDI input</strong> in
+      <strong>Settings ▸ MIDI</strong>. It plays the armed track, as the piano roll's
+      on-screen keyboard does, and if it is unplugged it reconnects by itself when it comes
+      back. <strong>Note activity</strong> lights as notes arrive, and with no track armed the
+      section tells you so.
+    </p>
+    <h3 data-i18n-html="docs.6d35ffc10fcb">How it plays</h3>
+    <p data-i18n-html="docs.3a26213a86f3">
+      <strong>Transpose</strong> moves every key on the hardware keyboard, up to four octaves
+      either way. <strong>Pitch bend range</strong> is how far the pitch wheel bends: two
+      semitones each way unless you change it, up to four octaves; a plugin bends by its own
+      range. <strong>Velocity curve</strong> is <em>Linear</em>, <em>Soft</em>, where a light
+      touch plays louder, or <em>Hard</em>, where it takes a firm strike to play loud.
+    </p>
+    <p data-i18n-html="docs.b0013f90aea7">
+      <strong>Chords</strong> turns each key into a chord in the project's scale: a triad, a
+      seventh or a ninth, as <strong>Chord size</strong> says. It applies to every key that
+      reaches the armed track — the hardware keyboard, the on-screen one, and the computer
+      keys you type into it.
+    </p>
+    <h3 data-i18n-html="docs.b308d15ed7fd">The wheels</h3>
+    <p data-i18n-html="docs.c7e25b23a89c">
+      The pitch wheel bends the notes you are holding, and a note struck while the wheel is
+      off its rest starts bent. The mod wheel and channel pressure bring in vibrato on the
+      library's instruments. Hosted VST3 and CLAP plugins receive all three, as they would in
+      any other DAW.
+    </p>
+    <h3 data-i18n-html="docs.81cdc8394f11">On the stage, and on the pads</h3>
+    <p data-i18n-html="docs.0d942d8f36fb">
+      While the stage follows the armed track, what you play on a MIDI keyboard or type into
+      the piano roll's keyboard shows on its instrument; see <a href="#stage">The Stage</a>. A
+      pad controller can play the Drum Machine's pads once it has learned them; see
+      <a href="#drum-grid">The drum grid</a>.
+    </p>
+  </section>
   
   <section>
     <h2 id="mixer" data-i18n-html="docs.bdb597b1232d">The mixer</h2>
-    <p data-i18n-html="docs.6904fda84081">
-      <kbd>Ctrl</kbd>+<kbd>3</kbd>. A strip per track with a fader, a pan, mute, solo, the
+    <p data-i18n-html="docs.fceb67e7d5a2">
+      <kbd>Ctrl</kbd>+<kbd>4</kbd>. A strip per track with a fader, a pan, mute, solo, the
       device rack and a meter that is drawn from the audio the engine actually produced —
       never from a prediction.
     </p>
@@ -273,6 +426,110 @@
       complete measurement.
     </p>
   </section>
+
+  <section>
+    <h2 id="stage" data-i18n-html="docs.529d3ce4c95e">The Stage</h2>
+    <p data-i18n-html="docs.ab1dee22b401">
+      <kbd>Ctrl</kbd>+<kbd>6</kbd>, or <strong>View ▸ Stage</strong>, opens the stage: a 3D
+      instrument and the hands that play a MIDI track on it, in time with the transport —
+      through tempo changes, round the loop and wherever you scrub. It loads the first time
+      you open it, so Wavelyne starts no slower for having it.
+    </p>
+    <p data-i18n-html="docs.5551268b0b7d">
+      <strong>Follow</strong> chooses the track. Left on <em>The selected track</em>, the
+      stage plays whichever MIDI track you select in the arrangement or the mixer. While the
+      stage is open, resting the pointer on the ruler shows a small picture of the stage at
+      that moment.
+    </p>
+    <h3 data-i18n-html="docs.b854e3db884e">What stands</h3>
+    <p data-i18n-html="docs.fc50699f9956">
+      Pianos, guitars, basses and drums are each played by hands of their own. The factory
+      Grand, Acoustic, Upright and Honky-Tonk Pianos, the Guitar, Nylon, Electric and Muted
+      Guitars, and the Pluck, Slap and Upright Basses each stand as themselves, and an
+      Electric Guitar into the Guitar Amp stands as a rock guitar. Any other instrument plays
+      on the grand piano.
+    </p>
+    <p data-i18n-html="docs.b13f8d00411c">
+      A Drum Machine track stands as a 16-pad controller played by finger-drumming hands, its
+      pads lighting as they are hit. Any other drum track stands as a studio kit played with
+      sticks and feet.
+    </p>
+    <p data-i18n-html="docs.501f27b7d77e">
+      <strong>Instrument</strong> stands another piano, guitar or bass for a track, or the pad
+      controller or the drum kit for a drum track. It changes the look and the hands only: the
+      sound is still the track's own instrument.
+    </p>
+    <h3 data-i18n-html="docs.81c02d3967f8">Each instrument's controls</h3>
+    <ul>
+      <li data-i18n-html="docs.727825c6add3">
+        <strong>A piano:</strong> <strong>Key labels</strong> on all keys, the white keys or
+        none, and <strong>Finger numbers</strong>, 1 to 5.
+      </li>
+      <li data-i18n-html="docs.772ca78133a2">
+        <strong>A guitar:</strong> what it <strong>Plays</strong> — the chords, the melody or a
+        counter-melody — with strumming and picking hands, slides, hammer-ons and pull-offs.
+      </li>
+      <li data-i18n-html="docs.8f7c1096c8f0">
+        <strong>A bass:</strong> four or five <strong>Strings</strong> on the Pluck and Slap
+        Basses. On four, notes below the low E are played an octave up.
+      </li>
+      <li data-i18n-html="docs.72dd5a83030f">
+        <strong>A guitar or a bass:</strong> <strong>Backing</strong> — off, the track is
+        soloed and heard alone; on, the other tracks play along — a <strong>Left-handed</strong>
+        player, <strong>Finger numbers</strong> on the fretting hand and, on the electric and
+        rock guitars and the Pluck Bass, the <strong>Fret wire</strong>'s profile and metal,
+        which change how it looks and not how it sounds.
+      </li>
+      <li data-i18n-html="docs.f7034c6b7a2d">
+        <strong>The drum kit:</strong> a <strong>Left-handed</strong> drummer.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.a9b675db7c20">Cameras</h3>
+    <p data-i18n-html="docs.4c038fd542ad">
+      <strong>View</strong> looks from the <em>Front</em>, the <em>Top</em> or the
+      <em>Side</em>, or closes in on a hand: the left or right hand on a piano, the fretting
+      or picking hand on a guitar, the hands on the pads, the hands or the feet at the kit.
+      Click the stage to give it the focus, and <kbd>V</kbd> glides to the next view and
+      <kbd>Shift</kbd>+<kbd>V</kbd> back. Everywhere else those keys keep their usual jobs.
+    </p>
+    <h3 data-i18n-html="docs.2dfb06bbe520">Quality and skin tone</h3>
+    <p data-i18n-html="docs.b0424be8922c">
+      <strong>Quality</strong> is <em>Auto</em>, which lowers the detail to keep the picture
+      smooth and says so when it does, or a fixed <em>High</em>, <em>Medium</em> or
+      <em>Low</em>. <strong>Skin tone</strong> gives the hands one of six tones. Both are kept
+      on this computer.
+    </p>
+    <h3 data-i18n-html="docs.944860301e3b">Playing the stage</h3>
+    <p data-i18n-html="docs.e84f7ce0faa7">
+      When the stage follows the armed track you can play it: click the piano's keys, a
+      guitar's strings or the pads, and what you play on a MIDI keyboard or type into the
+      piano roll's keyboard shows on the instrument. While a MIDI keyboard's pitch wheel, mod
+      wheel or pressure is off its rest, a small readout shows it. Following any other track,
+      the header tells you to arm it.
+    </p>
+    <h3 data-i18n-html="docs.3df54afb81cf">For everyone</h3>
+    <p data-i18n-html="docs.78c6a91c0856">
+      Every control on the stage can be reached from the keyboard and is named for a screen
+      reader, and the stage itself is named for what stands and the track it follows —
+      <em>Stage: Grand Piano, following Keys</em>. With reduced motion on, in
+      <strong>Settings ▸ Appearance</strong> or by your system's setting, the camera cuts from
+      one view to the next instead of gliding, and the hands keep playing.
+    </p>
+    <h3 data-i18n-html="docs.e4c4c4cc66eb">On macOS and Linux</h3>
+    <p data-i18n-html="docs.0d9c4d4c6a23">
+      macOS and Linux draw Wavelyne's window with WebKit, which may be drawing 3D on the
+      processor without saying so. There the stage stands still to keep the app smooth, and
+      says so: it moves to each new place when you stop, move the playhead or change the
+      view, rather than playing along, and the camera cuts instead of gliding. On Windows it
+      plays along.
+    </p>
+    <h3 data-i18n-html="docs.05ec58676b0b">When it cannot</h3>
+    <p data-i18n-html="docs.7652f24d0166">
+      A window that cannot draw WebGL 2 shows <em>3D view unavailable</em> and why, never a
+      blank stage. A track with more notes than the stage plays is named, with how many it
+      has and how many the stage can take: split it into shorter tracks, or follow another.
+    </p>
+  </section>
   
   <section>
     <h2 id="plugins" data-i18n-html="docs.9514b7ff4860">Plugins</h2>
@@ -296,8 +553,8 @@
   
   <section>
     <h2 id="devices" data-i18n-html="docs.c80fbc216c04">The stock devices</h2>
-    <p data-i18n-html="docs.fe9d907d6c9f">
-      Sixty-nine instruments and effects ship inside Wavelyne, including
+    <p data-i18n-html="docs.39a9d7f4cf96">
+      Seventy-one instruments and effects ship inside Wavelyne, including
       <strong>Freally Secretarium</strong>. Every panel is drawn from the device's own
       description, so the readout on a knob is the number the DSP is using rather than a
       second one that agrees most of the time.
@@ -328,6 +585,61 @@
       and everybody pays for it; reading the structure costs nothing, and all of them
       declare zero.
     </p>
+    <h3 data-i18n-html="docs.70640caedc3c">The Drum Machine</h3>
+    <p data-i18n-html="docs.eb1ebac609ad">
+      Sixteen pads, laid out like a pad controller with pad 1 at the bottom left, playing one
+      of four built-in kits: <em>Sub</em>, <em>Floor</em>, <em>Neon</em> and <em>Wire</em>.
+      Each hit is chosen from three layers by how hard you play and alternates between two
+      takes, so a roll never repeats itself exactly. Projects that used the Pad Grid open on
+      the Drum Machine with their levels and chokes kept.
+    </p>
+    <p data-i18n-html="docs.a713154a6b75">
+      Select a pad to shape its sound: its tune, a pitch sweep, an envelope, its pan, a
+      filter and a choke group, and up to four <strong>Layers</strong>, each of which you can
+      <strong>Reverse</strong> or <strong>Normalise</strong>. The layers take turns
+      <em>By velocity</em> or <em>In turn</em>, a round robin. <strong>Reset to the kit's
+      sound</strong> puts the pad back.
+    </p>
+    <p data-i18n-html="docs.2d67d5bec326">
+      Beside the pads, <strong>One-shots</strong> lists the kit's own sounds and the eleven
+      <strong>Drum Packs</strong>, by kind. Click one to hear it, then put it on the selected
+      pad or add it there as a layer. <strong>Add samples…</strong> puts your own files on
+      the pads.
+    </p>
+    <h3 data-i18n-html="docs.b36ebe696a5d">The Guitar Amp and the rock guitars</h3>
+    <p data-i18n-html="docs.a86f689c0403">
+      <strong>Guitar Amp</strong> is an amp and a 4×12 cabinet with two voicings,
+      <em>Crunch</em> and <em>High Gain</em>, and <strong>Input</strong> and
+      <strong>Output</strong> trims of up to 24 dB either way. It goes on any track.
+    </p>
+    <p data-i18n-html="docs.187394fb7629">
+      The <strong>Chains</strong> shelf in the File Explorer holds two rock guitars ready to
+      play, <em>Overdriven Guitar</em> and <em>Distortion Guitar</em>: the Electric Guitar
+      into the Guitar Amp, then an echo and a small room, levelled to sit where the dry guitar
+      did. <strong>Load</strong> puts one on the selected MIDI track in place of its devices,
+      in one undo step.
+    </p>
+    <h3 data-i18n-html="docs.d9cbf26377f3">Granular Wash</h3>
+    <p data-i18n-html="docs.6f3189efd73f">
+      One knob, <strong>Amount</strong>, turns a sound into a cloud of grains that keeps the
+      note and adds the octaves above and below it, with an echo that carries it on for
+      seconds. It starts at 50 %; at 100 % you hear the wash alone.
+    </p>
+    <h3 data-i18n-html="docs.4af1f7550444">Envelopes on every instrument</h3>
+    <p data-i18n-html="docs.c6f6907e5d27">
+      Every instrument in the library has four envelopes you can switch on:
+      <strong>Volume</strong>, <strong>Filter</strong>, <strong>Pitch</strong> and
+      <strong>Pan</strong>. Each starts from a shape — <em>Init</em>, <em>Pluck</em>,
+      <em>Pad</em>, <em>Swell</em>, <em>Gate</em> or <em>Bounce</em> — or you draw your own on
+      its curve: drag a point, or double-click to add a point or take one away, up to 16 of
+      your own.
+    </p>
+    <p data-i18n-html="docs.8acbbdd5d1ca">
+      An envelope can hold at a point while the key is down and loop back from it, lock to
+      the tempo, follow velocity and the key, restart each bar, and morph between its A and B
+      shapes. A drawn shape is saved in the project and in rack files, but not in a pasted
+      settings line. With every envelope off, an instrument sounds exactly as it did.
+    </p>
   </section>
   
   <section>
@@ -338,18 +650,41 @@
       <em>Plugins</em> — that you click into, a <strong>Choose folder</strong> button, and
       the folders you have added listed by name.
     </p>
-    <p data-i18n-html="docs.efab24503279">
+    <p data-i18n-html="docs.0f220b622119">
       The filter searches what a device <em>is</em> as well as what it is called, so typing
-      <code>compressor</code> finds <code>Vise</code>.
+      <code>valve</code> finds <code>Tube Saturator</code> and <code>Amp Head</code>.
     </p>
     <h3 data-i18n-html="docs.00254cbab0ed">The preview</h3>
-    <p data-i18n-html="docs.3475ee704644">
+    <p data-i18n-html="docs.5449342763f5">
       Click a device and you hear its own demonstration — a note chosen and a length
       measured per instrument — with a waveform, a playhead, a loop, and
       <kbd>←</kbd>/<kbd>→</kbd> to run it backwards or forwards. Point it at a folder of
-      your own and it previews your samples the same way. Five of the instruments are
-      samplers and say so rather than playing silence: they cannot sound until you load a
-      file.
+      your own and it previews your samples the same way. Four of the instruments are
+      samplers and say so rather than playing silence: they cannot sound until you give them
+      a file with <strong>Add samples…</strong> on the device.
+    </p>
+    <h3 data-i18n-html="docs.008365bb240d">The instruments</h3>
+    <p data-i18n-html="docs.3e31f02db58e">
+      All 1,648 instruments are on the <em>Instruments</em> and <em>Factory Expansion</em>
+      shelves, in folders by family, and the list scrolls smoothly however long it is. Click
+      a row, or move through the list with the arrow keys, to hear it; resting the pointer on
+      a row plays it too. With a MIDI track selected, what you hear is that track's own notes
+      from the playhead, played through the instrument you are on. <strong>Add</strong> puts
+      the instrument on the selected track.
+    </p>
+    <p data-i18n-html="docs.c45ed4856c9f">
+      The star on a row puts the instrument in <strong>Starred</strong>. In
+      <strong>My Sounds</strong>, <strong>Save sound</strong> keeps the instrument on the
+      selected MIDI track, with its settings as they are now, under a name and a folder of
+      your own, ready to <strong>Add</strong> to any track.
+    </p>
+    <h3 data-i18n-html="docs.0a1f4adb6f56">PACK</h3>
+    <p data-i18n-html="docs.c6b2b316b1be">
+      Every instrument row has a PACK key, which adds a one-shot of it to the
+      <strong>One-shot pack</strong> under the browser, up to 25. Play each one, swap it for
+      another take of the same instrument, or take it out. <strong>Export</strong> writes
+      every one-shot in the pack as a WAV file into a folder you choose, and never writes
+      over a file that is already there.
     </p>
     <h3 data-i18n-html="docs.5a8b10fcbead">Dragging a file in</h3>
     <p data-i18n-html="docs.b40583c5f830">
@@ -367,8 +702,8 @@
   
   <section>
     <h2 id="room" data-i18n-html="docs.542aa51c9ff9">The room</h2>
-    <p data-i18n-html="docs.f735a1d5bc49">
-      <kbd>Ctrl</kbd>+<kbd>4</kbd>. Press <strong>Create a room code</strong>, wait for the
+    <p data-i18n-html="docs.b24ba56ae294">
+      <kbd>Ctrl</kbd>+<kbd>5</kbd>. Press <strong>Create a room code</strong>, wait for the
       code, and send it to whoever you are working with. They paste it, send you theirs
       back, you paste that into <strong>Let them in</strong>, and you are in the same
       session.
@@ -556,6 +891,8 @@
         <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td data-i18n-html="docs.e91f3b2dc496">Show or hide the File Explorer</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td data-i18n-html="docs.3f21190f1ed3">Switch the centre between the Arrangement and the Pattern Rack</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>3</kbd>…<kbd>5</kbd></td><td data-i18n-html="docs.56f9e52baa67">Show or hide a panel — Editor, Mixer, Room</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>6</kbd></td><td data-i18n-html="docs.83e175e68d99">Show or hide the Stage</td></tr>
+        <tr><td><kbd>V</kbd> / <kbd>Shift</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.ef86faf16227">Step the stage's view, forwards or back, while the stage has the focus</td></tr>
         <tr><td><kbd>B</kbd> / <kbd>V</kbd></td><td data-i18n-html="docs.0bb673ee3069">The blade / the pointer</td></tr>
         <tr><td><kbd>P</kbd></td><td data-i18n-html="docs.998aaff2fcf7">Draw mode (the pencil)</td></tr>
         <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td data-i18n-html="docs.63195e7ab017">Bar 1 / the end of the arrangement</td></tr>
@@ -638,9 +975,10 @@
         written reason rather than a shrug. The analyser and the gain-reduction trace are
         not live.
       </li>
-      <li data-i18n-html="docs.1c94409d901d">
-        <strong>A sampler cannot be rendered to audio yet.</strong> Converting a pattern on
-        a sampler track is refused by name rather than handed back as silence.
+      <li data-i18n-html="docs.822c3066dfa6">
+        <strong>A sampler with no file cannot be rendered to audio.</strong> Converting a
+        pattern on a track whose sampler is empty is refused by name rather than handed back
+        as silence.
       </li>
       <li data-i18n-html="docs.9596113825be">
         <strong>Screen share is Windows and Linux.</strong> macOS has no display-capture

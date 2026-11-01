@@ -27,6 +27,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PatternRackPattern } from '../bindings/PatternRackPattern';
 import type { PatternRackView } from '../bindings/PatternRackView';
 
+/** ⚠ A pattern's length, grid and swing (TASK-387B) — one bar of sixteenths. */
+const SHAPE = {
+  bars: 1,
+  grid: 16,
+  lengthTicks: 3840,
+  stepTicks: 240,
+  steps: 16,
+  swing: 0,
+} as const;
+
 const { asks, reply } = vi.hoisted(() => ({
   asks: [] as { name: string; args: Record<string, unknown> | undefined }[],
   reply: { view: null as PatternRackView | null, error: undefined as string | undefined },
@@ -57,12 +67,12 @@ const { addPattern, openPattern, refreshPatternRack, resetPatternRackForTest, us
 
 /** A pattern with nothing in it, which is all these cases need. */
 function aPattern(id: string, name: string): PatternRackPattern {
-  return { id, name, rows: [] };
+  return { id, name, rows: [], ...SHAPE };
 }
 
 /** A view over `names`, ids numbered to match. */
 function aRack(...patterns: PatternRackPattern[]): PatternRackView {
-  return { patterns, tracks: [], maxRows: 512, maxPatterns: 512 };
+  return { patterns, tracks: [], maxRows: 512, maxPatterns: 512, ppq: 960 };
 }
 
 describe('⛔ New pattern', () => {

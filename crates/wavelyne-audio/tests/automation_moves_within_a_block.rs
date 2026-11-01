@@ -11,6 +11,7 @@ use wavelyne_audio::meter::Meters;
 
 // ⚠ Workspace dependencies this test does not use.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_dsp as _;

@@ -1036,6 +1036,8 @@
     "learnAgain": "Nốt đó đã nằm trên một pad khác. Gõ lại pad {{n}}.",
     "learnAsk": "Gõ pad {{n}} trên 16 của bộ điều khiển, đếm từ góc dưới bên trái. Esc để hủy.",
     "learnCancel": "Hủy",
+    "learnDouble": "Bộ điều khiển của bạn gửi hai nốt cho mỗi pad, nên pad {{was}} lấy nốt cuối, nốt {{note}}. Gõ pad {{n}}.",
+    "learnTwice": "Hai nốt đến cùng lúc. Gõ lại riêng pad {{n}}.",
     "noDrums": "Vòng lặp này chưa có trống: hãy chơi vào bằng Ghi.",
     "offPads_other": "Nhịp không có pad: {{count}}. Chúng vẫn phát ra tiếng.",
     "onStage": "Bộ điều khiển pad trên sân khấu",

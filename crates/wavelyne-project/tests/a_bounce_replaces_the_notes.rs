@@ -243,6 +243,8 @@ fn two_clips_one_pattern_plays_are_bounced_in_one_write_to_it() {
         pattern.rows.push(PatternRow {
             track: track_id,
             clip: Some(clip),
+            part: None,
+            note: None,
         });
         clips.push(clip);
     }

@@ -19,6 +19,8 @@ use wavelyne_dsp::secretarium;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -69,10 +71,31 @@ fn render(type_id: &str, note: u8, hold_ms: u32, tail_ms: u32) -> audition::Rend
 #[test]
 fn every_one_of_them_builds_and_makes_a_sound() {
     let all = secretarium::all();
-    assert!(
-        all.len() >= 190,
-        "only {} instruments in the catalogue",
-        all.len()
+    // ⛔⛔ **ALL 1,648, COUNTED SHELF BY SHELF** — TASK-382, FR-102: *"every
+    // instrument loads and sounds"*. ▶ This gate was written for 197 and said
+    // `>= 190`, so it went on passing whatever the browser lost above that.
+    // The browser now shows every one of the 1,648 — the 248 and the four
+    // Factory Expansions' 350 each — and this is the render under each row.
+    // ⚠ Per shelf, because four shelves summing to 1,400 is also one pack of
+    // 1,400 and three empty ones.
+    let on = |shelf: secretarium::Collection| all.iter().filter(|i| i.collection == shelf).count();
+    assert_eq!(
+        on(secretarium::Collection::Factory),
+        248,
+        "⛔ the Factory shelf"
+    );
+    for shelf in [
+        secretarium::Collection::Expansion,
+        secretarium::Collection::Expansion2,
+        secretarium::Collection::Expansion3,
+        secretarium::Collection::Expansion4,
+    ] {
+        assert_eq!(on(shelf), 350, "⛔ the {shelf:?} shelf");
+    }
+    assert_eq!(
+        all.len(),
+        1_648,
+        "⛔ the catalogue is not the 1,648 the browser lists"
     );
 
     // ⛔ **Rendered across every core**, in chunks, and the findings gathered
@@ -90,7 +113,16 @@ fn every_one_of_them_builds_and_makes_a_sound() {
                         // everything in its tail, and a bowed one needs the bow
                         // to have started.
                         let rendered = render(&instrument.id, instrument.note, 100, 150);
-                        if rendered.raw_peak <= 1e-4 {
+                        // ⛔ **Finite as well as audible** (TASK-382). A `NaN`
+                        // is not silence — `raw_peak` folds it away with
+                        // `f32::max` — and it is what crashes a host later, at
+                        // a meter or a WAV writer.
+                        if !rendered.samples.iter().all(|s| s.is_finite()) {
+                            found.push(format!(
+                                "{} ({}) — NOT A NUMBER",
+                                instrument.name, instrument.id
+                            ));
+                        } else if rendered.raw_peak <= 1e-4 {
                             found.push(format!("{} ({})", instrument.name, instrument.id));
                         }
                     }
@@ -110,7 +142,7 @@ fn every_one_of_them_builds_and_makes_a_sound() {
 
     assert!(
         silent.is_empty(),
-        "⛔ {} of {} Secretarium instruments render SILENCE on a track:\n  {}",
+        "⛔ {} of {} factory instruments render SILENCE (or not a number) on a track:\n  {}",
         silent.len(),
         all.len(),
         silent.join("\n  ")

@@ -22,6 +22,8 @@
 // ⚠ The crate's own dependencies are not this test binary's. Same stanza as
 // `the_gate_suite.rs`.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -201,7 +203,7 @@ fn every_latent_effect_declares_its_latency_at_the_hosts_own_period() {
     // one at the period the product actually runs.
     for type_id in [
         "ceiling", "vise", "parry", "shear", "triode", "rasp", "fold", "gild", "edge", "oxide",
-        "furnace", "cleave", "strand", "sift",
+        "furnace", "cleave", "strand", "sift", "amp",
     ] {
         let mut device = registry::build(type_id, GATE_RATE, 512).expect("built");
         if type_id == "edge" {
@@ -246,9 +248,17 @@ fn every_latent_effect_declares_its_latency_at_the_hosts_own_period() {
         // impulse's peak a few samples without delaying anything. Their own
         // gate, `the_oversampled_ones_declare_the_latency_they_have`, holds
         // them to the same rule: never early, and no more than eight late.
-        if matches!(type_id, "oxide" | "furnace") {
+        // ⚠ Here at `Furnace`'s default Gain; at every Gain, and with a ruler
+        // that means something for a head driven hard, see
+        // `the_amp_head_declares_its_latency_at_every_gain` below.
+        // ⚠ The Guitar Amp is the same shape — the oversampler's round trip,
+        // then a whole 4×12 of minimum-phase filters — and its cabinet puts the
+        // peak twelve samples late, so its allowance is the gate suite's
+        // `DELAY_SLACK` of 16. See the same test in `devices::amp`.
+        if matches!(type_id, "oxide" | "furnace" | "amp") {
+            let phase = if type_id == "amp" { 16 } else { 8 };
             assert!(
-                measured >= declared && measured - declared <= 8,
+                measured >= declared && measured - declared <= phase,
                 "{type_id} declared {declared} and measured {measured} at 441-frame blocks"
             );
             continue;
@@ -258,4 +268,132 @@ fn every_latent_effect_declares_its_latency_at_the_hosts_own_period() {
             "{type_id} declared {declared} and measured {measured} at 441-frame blocks"
         );
     }
+}
+
+/// `furnace` with its Gain at `gain_db` and everything else at its default,
+/// prepared as the engine prepares one.
+fn amp_head(gain_db: f64) -> Box<dyn wavelyne_dsp::device::StockDevice> {
+    let Some(spec) = registry::find("furnace") else {
+        panic!("furnace is not in the roster");
+    };
+    let Some(gain) = spec.index_of("gain") else {
+        panic!("furnace has no Gain");
+    };
+    let Some(device) = registry::build_with("furnace", &[(gain, gain_db)], GATE_RATE, 512) else {
+        panic!("furnace did not build");
+    };
+    device
+}
+
+/// Where an impulse of `height` comes out of `device` at the host's period:
+/// first past 1 % of its loudest, and its loudest — samples after it went in.
+fn impulse_at(device: &mut dyn wavelyne_dsp::device::StockDevice, height: f64) -> (usize, usize) {
+    let position = 2_000;
+    let mut input = vec![0.0_f64; 16_384];
+    input[position] = height;
+    let output = render(device, &input, HOST_BLOCKS[1]);
+    let loudest = output
+        .iter()
+        .skip(position)
+        .fold(0.0_f64, |most, sample| most.max(sample.abs()));
+    let onset = output
+        .iter()
+        .skip(position)
+        .position(|sample| sample.abs() > loudest * 0.01)
+        .unwrap_or(0);
+    let peak = output
+        .iter()
+        .skip(position)
+        .enumerate()
+        .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
+        .map_or(0, |(index, _)| index);
+    (onset, peak)
+}
+
+/// ⛔ **The lag at which `device`'s output lines up best with `input`** —
+/// the delay a track needs taking off, whatever the device does to the
+/// signal's shape on the way.
+fn best_lag(
+    device: &mut dyn wavelyne_dsp::device::StockDevice,
+    input: &[f64],
+    longest: usize,
+) -> usize {
+    let output = render(device, input, HOST_BLOCKS[1]);
+    // ⚠ From a tenth of a second in, so every filter has settled.
+    let settled = 4_800..input.len() - longest;
+    (0..=longest)
+        .map(|lag| {
+            let together: f64 = settled.clone().map(|n| output[n + lag] * input[n]).sum();
+            (lag, together.abs())
+        })
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .map_or(0, |(lag, _)| lag)
+}
+
+#[test]
+fn the_amp_head_declares_its_latency_at_every_gain() {
+    // ⛔⛔ **TASK-379A — THE GATE ABOVE CHECKED `Furnace` AT ITS DEFAULT GAIN
+    // ONLY**, and the Guitar Amp's measurement found its impulse peaking 16
+    // samples after the 56 it declares at 47 dB. Run at every whole decibel of
+    // Gain, the gate's own instrument — a full-scale impulse — goes red from
+    // 41 dB to 48: a peak at 72.
+    //
+    // ▶ **And that instrument is the wrong one for a head driven that hard.**
+    // A full-scale impulse into 47 dB of gain is 47 dB past the first triode's
+    // knee. The oversampler's half-band filters are linear-phase: an impulse
+    // comes out of the interpolator as a main lobe with side lobes either side
+    // of it, falling away to 100 dB down — and at 47 dB of gain the triode
+    // clips every one within 47 dB of the top up to full scale. What leaves the head is a burst spread around the
+    // true delay, BOTH ways: its onset 13 samples EARLY (43) and its peak 16
+    // late (72), the peak hopping from one lobe to the next as the Gain rises
+    // (within eight of 56 up to 40 dB, 72 from 41). That is a clipped
+    // filter's ringing, not a delay.
+    //
+    // ▶ **Nothing in the path is late by an amount that moves with Gain.**
+    // Gain scales the signal into the triodes; every filter (the oversampler,
+    // the bright cap, the coupling, the stack, the presence, the transformer)
+    // is the same at every Gain, and the bends are memoryless but for the
+    // averaging's half an oversampled sample, which is the same at every Gain.
+    // Measured two ways a delay IS defined for, the head is 57 samples late at
+    // every Gain from 0 to 48 dB — one of phase past the 56 declared:
+    //
+    // - **a small impulse** (−80 dBFS), which no stage clips: what the linear
+    //   path does, and the graph's compensation is a linear thing;
+    // - **noise at −18 dBFS RMS, cross-correlated** with what comes out: for
+    //   Gaussian noise through a bend that has no memory, the correlation IS
+    //   the linear part's impulse response, scaled (Bussgang's theorem) — so
+    //   its peak is the delay at working level, through a head driven as hard
+    //   as it goes.
+    //
+    // ⚠ The full-scale impulse is kept for what it can prove: its burst
+    // straddles the declared figure at every Gain — it starts no later and
+    // peaks no earlier — so a delay that DID move with Gain, which would move
+    // the whole burst, still fails here.
+    const PHASE: usize = 8;
+    let mut stream = wavelyne_dsp::rng::stream(379, "test/amp-head-latency");
+    let noise: Vec<f64> = (0..48_000).map(|_| 0.125 * stream.gaussian()).collect();
+    let results: Vec<String> = in_parallel(&(0..=48_u32).collect::<Vec<_>>(), |step| {
+        let gain_db = f64::from(*step);
+        let declared = amp_head(gain_db).latency_samples() as usize;
+        let (_, small) = impulse_at(amp_head(gain_db).as_mut(), 1e-4);
+        let lag = best_lag(amp_head(gain_db).as_mut(), &noise, declared + 64);
+        let (onset, peak) = impulse_at(amp_head(gain_db).as_mut(), 1.0);
+        let mut wrong = Vec::new();
+        if !(declared..=declared + PHASE).contains(&small) {
+            wrong.push(format!("a small impulse peaks at {small}"));
+        }
+        if !(declared..=declared + PHASE).contains(&lag) {
+            wrong.push(format!("noise lines up at {lag}"));
+        }
+        if onset > declared || peak < declared {
+            wrong.push(format!("a full-scale impulse spans {onset} to {peak}"));
+        }
+        (!wrong.is_empty()).then(|| {
+            format!(
+                "furnace at {step} dB declares {declared}: {}",
+                wrong.join(", ")
+            )
+        })
+    });
+    assert!(results.is_empty(), "{}", results.join("\n"));
 }

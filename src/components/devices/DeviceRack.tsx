@@ -25,6 +25,7 @@ import {
   applyDeviceRecipe,
   closeDevicePanel,
   deviceRecipe,
+  drawDeviceEnvelope,
   gapRefusal,
   locateDevice,
   moveDevice,
@@ -55,6 +56,9 @@ import { ChainDropTarget } from './ChainDropTarget';
 import { ChainPresetMenu } from './ChainPresetMenu';
 import { DeviceCardView } from './DeviceCard';
 import { DevicePanel } from './DevicePanel';
+import { DrumMachineFace } from './drums/DrumMachineFace';
+import { SampleSlots } from './SampleSlots';
+import { SAMPLERS } from './samplers';
 import { HardButton, HardToggle } from '../hardware/HardButton';
 import { useOtherTracks } from '../mixer/trackSources';
 
@@ -65,6 +69,21 @@ export function DeviceRack() {
   // is the owner's own reason the mixer and the arrangement share theirs.
   const track = useMixer((state) => state.selected);
   const view = useRack((state) => state.view);
+  /**
+   * ⛔⛔ **THE TRACK THE CARDS ON SCREEN ARE ON** — M3's closeout probe
+   * (2026-10-31): `device_samples` refused twice, *"that device is not on
+   * this track"*.
+   *
+   * ▶ The selection above moves the moment a producer picks another track; the
+   * cards stay the last track's until `device_rack` answers. Every card was
+   * bound to the SELECTION, so for that render the open drum machine's face
+   * (and a sampler's slots) read the new track with the old device — one
+   * refusal per selection change — and a press in that window would have been
+   * refused the same way. ⚠ So everything that names a card, a group or the
+   * open panel names the rack's own track (`RackView.track`, Rust's answer
+   * with the cards); only the read that FETCHES a rack follows the selection.
+   */
+  const rackTrack = view.track ?? track;
   const collapsed = useRack((state) => state.collapsed);
   const refusal = useRack((state) => state.refusal);
   const picked = useRack((state) => state.picked);
@@ -87,17 +106,17 @@ export function DeviceRack() {
     (): Promise<string | undefined> =>
       // ⚠ No panel, or no track selected, is an ordinary state rather than an
       // error — there is nothing to make a line out of.
-      panel === undefined || panelFor === undefined || track === null
+      panel === undefined || panelFor === undefined || rackTrack === null
         ? Promise.resolve(undefined)
-        : deviceRecipe(track, panelFor),
-    [track, panelFor, panel],
+        : deviceRecipe(rackTrack, panelFor),
+    [rackTrack, panelFor, panel],
   );
   const openEditors = useRack((store) => store.openEditors);
   // ⛔ TASK-361H — the tracks a side chain can come from: every other track.
   // ⛔⛔ Their ids and names, never the strips (M2's `/simplify`): the strips
   // change on every fader frame, and the rack re-drew every card and knob with
   // them. See `mixer/trackSources.ts`.
-  const keySources = useOtherTracks(track);
+  const keySources = useOtherTracks(rackTrack);
   const [dragging, setDragging] = useState<string | null>(null);
   // ⚠ Which group's header is being renamed, or `null`. One at a time: two
   // open fields would be two places a producer could be typing a name.
@@ -137,6 +156,8 @@ export function DeviceRack() {
     );
   }
 
+  /** ⚠ `rackTrack`, narrowed: past the `track === null` return there is one. */
+  const on = rackTrack ?? track;
   const order = view.cards.map((card) => card.id);
 
   const commitReorder = (from: string, to: string | null): void => {
@@ -151,7 +172,7 @@ export function DeviceRack() {
     // version and it is wrong in one direction — dragging the first card onto
     // the second takes it out and puts it back, so the drag appears to do
     // nothing. The mixer's reorder carries the same note for the same reason.
-    void moveDevice(track, from, fromAt < toAt ? toAt + 1 : toAt);
+    void moveDevice(on, from, fromAt < toAt ? toAt + 1 : toAt);
   };
 
   const reorder: PointerDrag = {
@@ -185,8 +206,8 @@ export function DeviceRack() {
         {track !== null && (
           <ChainPresetMenu
             hasDevices={view.cards.length > 0}
-            onSave={(name) => saveChainPreset(track, name)}
-            onRecall={() => recallChainPreset(track)}
+            onSave={(name) => saveChainPreset(on, name)}
+            onRecall={() => recallChainPreset(on)}
           />
         )}
         {/* ⛔⛔ **MAKE A GROUP OF WHAT IS TICKED** — TASK-102.
@@ -199,7 +220,7 @@ export function DeviceRack() {
             className="wavelyne-device-rack-button"
             data-testid="rack-group"
             onClick={() => {
-              void groupDevices(track, picking, t('devices.newGroup'));
+              void groupDevices(on, picking, t('devices.newGroup'));
               setPicking([]);
             }}
           >
@@ -292,7 +313,7 @@ export function DeviceRack() {
                         data-testid={`group-power-${group.id}`}
                         data-on={group.enabled ? 'true' : 'false'}
                         title={group.enabled ? t('devices.switchOff') : t('devices.switchOn')}
-                        onClick={() => void setGroupEnabled(track, group.id, !group.enabled)}
+                        onClick={() => void setGroupEnabled(on, group.id, !group.enabled)}
                       />
                       <button
                         type="button"
@@ -301,7 +322,7 @@ export function DeviceRack() {
                         aria-expanded={!group.collapsed}
                         aria-label={t('devices.groupCollapse')}
                         title={t('devices.groupCollapse')}
-                        onClick={() => void setGroupCollapsed(track, group.id, !group.collapsed)}
+                        onClick={() => void setGroupCollapsed(on, group.id, !group.collapsed)}
                       >
                         {group.collapsed ? '\u203a' : '\u2039'}
                       </button>
@@ -335,7 +356,7 @@ export function DeviceRack() {
                             setRenamingGroup(null);
                             const wanted = event.target.value.trim();
                             if (wanted !== '' && wanted !== group.name) {
-                              void renameGroup(track, group.id, wanted);
+                              void renameGroup(on, group.id, wanted);
                             }
                           }}
                           onKeyDown={(event) => {
@@ -379,7 +400,7 @@ export function DeviceRack() {
                             setPicking([]);
                             void (async () => {
                               for (const device of joining) {
-                                await addToGroup(track, device, group.id);
+                                await addToGroup(on, device, group.id);
                               }
                             })();
                           }}
@@ -389,7 +410,7 @@ export function DeviceRack() {
                       ) : null}
                       <HardButton
                         data-testid={`group-ungroup-${group.id}`}
-                        onClick={() => void ungroupDevices(track, group.id)}
+                        onClick={() => void ungroupDevices(on, group.id)}
                       >
                         {t('devices.ungroup')}
                       </HardButton>
@@ -434,8 +455,8 @@ export function DeviceRack() {
                   index={index}
                   reorder={reorder}
                   dragging={dragging === card.id || over === card.id}
-                  onBypass={(id, enabled) => void setDeviceEnabled(track, id, enabled)}
-                  onRemove={(id) => void removeDevice(track, id)}
+                  onBypass={(id, enabled) => void setDeviceEnabled(on, id, enabled)}
+                  onRemove={(id) => void removeDevice(on, id)}
                   // ⛔ **`Open` means two different things and the device decides
                   //     which.** One of Wavelyne's own opens its panel in the rack;
                   //     a hosted plugin opens its OWN window, because that window
@@ -446,7 +467,7 @@ export function DeviceRack() {
                       if (panelFor === id) {
                         closeDevicePanel();
                       } else {
-                        void openDevicePanel(track, id);
+                        void openDevicePanel(on, id);
                       }
                     } else if (openEditors.includes(id)) {
                       // ⛔⛔ **AND IT CLOSES AGAIN**, which it could not.
@@ -459,22 +480,22 @@ export function DeviceRack() {
                       // know.
                       void closeDeviceEditor(id);
                     } else {
-                      void openDeviceEditor(track, id);
+                      void openDeviceEditor(on, id);
                     }
                   }}
-                  onReload={(id) => void reloadDevice(track, id)}
-                  onLocate={(id) => void locateDevice(track, id)}
+                  onReload={(id) => void reloadDevice(on, id)}
+                  onLocate={(id) => void locateDevice(on, id)}
                   // ⚠ **The same call the open panel makes.** A knob on the card and
                   // the same knob on the panel move one value through one door —
                   // `setDeviceParam` — rather than two paths that could clamp or
                   // undo differently.
-                  onParam={(id, at, value) => void setDeviceParam(track, id, at, value)}
+                  onParam={(id, at, value) => void setDeviceParam(on, id, at, value)}
                   // ⛔ TASK-361H — the track's key, on every card that can hear
                   // one; the card decides whether to draw it.
                   sidechain={{
                     from: view.keyFrom ?? null,
                     sources: keySources,
-                    onChange: (source) => void setKeyFrom(track, source),
+                    onChange: (source) => void setKeyFrom(on, source),
                   }}
                 />
               </>
@@ -482,17 +503,36 @@ export function DeviceRack() {
             {/* ⛔ **The panel, under the card it belongs to.** One at a time —
                 see `RackStore.panel` for why. */}
             {panel !== undefined && panelFor === card.id ? (
-              <DevicePanel
-                panel={panel}
-                enabled={card.enabled}
-                onBypass={(enabled) => void setDeviceEnabled(track, card.id, enabled)}
-                onParam={(at, value) => void setDeviceParam(track, card.id, at, value)}
-                recipe={{
-                  load: loadRecipe,
-                  onPreview: (text) => previewDeviceRecipe(track, card.id, text),
-                  onApply: (text) => applyDeviceRecipe(track, card.id, text),
-                }}
-              />
+              <>
+                <DevicePanel
+                  panel={panel}
+                  enabled={card.enabled}
+                  onBypass={(enabled) => void setDeviceEnabled(on, card.id, enabled)}
+                  onParam={(at, value) => void setDeviceParam(on, card.id, at, value)}
+                  recipe={{
+                    load: loadRecipe,
+                    onPreview: (text) => previewDeviceRecipe(on, card.id, text),
+                    onApply: (text) => applyDeviceRecipe(on, card.id, text),
+                  }}
+                  // ⛔ TASK-378, stage 2 — an instrument's envelope drawn by hand:
+                  // the block and its `Shape` control, one undo step.
+                  onDraw={(envelope, side, shape) =>
+                    drawDeviceEnvelope(on, card.id, envelope, side, shape)
+                  }
+                />
+                {/* ⛔ TASK-380 — the drum machine's pads, kit and one-shots, under
+                    its panel (`bench`'s controls are the panel's knobs). */}
+                {panel.typeId === 'bench' ? (
+                  <DrumMachineFace
+                    track={on}
+                    device={card.id}
+                    root={Math.round(panel.params[0]?.value ?? 36)}
+                  />
+                ) : null}
+                {/* ⛔ TASK-380D — a sampler's files: *Add samples…* and each
+                    slot's file, under its panel. */}
+                {SAMPLERS.has(panel.typeId) ? <SampleSlots track={on} device={card.id} /> : null}
+              </>
             ) : null}
             <ChainDropTarget
               index={index + 1}

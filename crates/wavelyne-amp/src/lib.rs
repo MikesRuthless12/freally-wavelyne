@@ -6,6 +6,14 @@
 //! **Handscore's** roadmap's, not this one's: here TASK-374 is the guitars, and the amp they
 //! play through is TASK-379.
 //!
+//! ⚠ **TASK-379 added three things and changed no sound:** [`Amp::process_f64`], because
+//! Wavelyne's render graph carries `f64` (its output rounded is [`Amp::process`]'s, bit for
+//! bit); [`LATENCY`], the oversampler's round trip, so a host can declare it; and
+//! [`cabinet_db_at`], the built-in 4×12's curve read from the filters that run. Every number
+//! the imported tests print is what it was. ⚠ **TASK-387 added [`response_db_at`]**, the whole
+//! amp's curve read the same way, and changed no sound: [`Amp::new`] builds its filters from the
+//! very functions that curve reads.
+//!
 //! Handscore's own guitar amp (owner instructions 46, 126 and 127; roadmap
 //! TASK-374): the sound of the two screaming guitars. MIDI Master has only a
 //! designed synth fuzz, so — by instruction 46, Handscore's own voice where
@@ -63,10 +71,145 @@ mod dsp;
 mod oversample;
 
 use dsp::{cascade, Biquad, OnePole, Shaper, TINY};
-use oversample::{Oversampler, FACTOR};
+use oversample::{Oversampler, DELAY_AT_TOP, FACTOR};
 
 /// How many times the host's rate the preamp and power amp run at.
 pub const OVERSAMPLING: usize = FACTOR;
+
+/// ⛔ **The amp's latency, in samples at the host's rate** (TASK-379): the
+/// oversampler's round trip, linear-phase half-band filters up and back down —
+/// the same at every rate and for both voicings. Exactly 42.25 samples
+/// (`DELAY_AT_TOP` over [`OVERSAMPLING`]), declared as the 42 an impulse peaks
+/// at: 0.9 ms at 48 kHz.
+///
+/// ⚠ **Phase is not latency.** Each clip's antiderivative mean (half an
+/// oversampled sample), the Miller and coupling poles and the cabinet's filters
+/// all move an impulse's peak a little later without delaying anything, and are
+/// not declared — as `Furnace`'s transformer roll-off is not.
+pub const LATENCY: u32 = ((DELAY_AT_TOP + FACTOR / 2) / FACTOR) as u32;
+
+/// ⛔ **What the built-in 4×12 does to `hz`**, in decibels, at `sample_rate`
+/// (TASK-379): the same seven filters [`Amp`] runs ([`cabinet`]), read as a
+/// curve rather than heard, so the cabinet can be compared with another one.
+///
+/// ⚠ **The cabinet alone.** The preamp's filters, the tone stack and the gain
+/// staging are in the amp's sound and not in this curve.
+#[must_use]
+pub fn cabinet_db_at(sample_rate: f32, hz: f64) -> f64 {
+    let rate = f64::from(sample_rate);
+    cabinet(rate)
+        .iter()
+        .map(|filter| filter.magnitude_db(rate, hz))
+        .sum()
+}
+
+/// ⛔⛔ **WHAT THE WHOLE AMP `voice` DOES TO `hz`**, in decibels, at
+/// `sample_rate` — Wavelyne's TASK-387 (its review's R2-4): every filter the
+/// amp runs, read as a curve rather than heard, from the same designs
+/// [`Amp::new`] builds them from.
+///
+/// ▶ **The Guitar Amp's card needed a picture that is the amp.** It drew a
+/// transfer curve, measured with a 50 Hz sine — under the 90/150 Hz high-pass
+/// that tightens the lows before the drive and the cabinet's 80 Hz one — so
+/// the card was a flat line a twentieth of the height of what went in. ⚠ An
+/// amp's tone IS its filters: the tightening high-pass and the treble
+/// pre-emphasis, each stage's Miller low-pass and coupling high-pass, the
+/// clips' antiderivative means, the tone stack, and the cabinet.
+///
+/// ⚠ **The SHAPE, not the level.** The stages' gains, their clips' slopes, the
+/// power amp's drive and the output trim move the whole curve up and down —
+/// and, driven, compress it — without bending it; a level here would be the
+/// clip modelled a second time in a place nothing holds to the first. The
+/// curve is the amp at a whisper, where it is these filters and nothing else
+/// (`the_amps_curve_is_the_amp_heard_at_a_whisper`).
+#[must_use]
+pub fn response_db_at(voice: Voice, sample_rate: f32, hz: f64) -> f64 {
+    let rate = f64::from(sample_rate);
+    #[allow(clippy::cast_precision_loss)]
+    let over = rate * FACTOR as f64;
+    let design = design(voice);
+    let biquads = |filters: &[Biquad], at: f64| -> f64 {
+        filters
+            .iter()
+            .map(|filter| filter.magnitude_db(at, hz))
+            .sum()
+    };
+    let mut total = biquads(&pre(rate, design), rate)
+        + biquads(&tone(over, design), over)
+        + biquads(&cabinet(rate), rate);
+    for stage in design.stages {
+        total += OnePole::new(over, stage.miller_hz).lowpass_db(over, hz)
+            + OnePole::new(over, stage.coupling_hz).highpass_db(over, hz)
+            + dsp::mean_db(over, hz);
+    }
+    // ⚠ The power amp's clip: its antiderivative mean too.
+    total + dsp::mean_db(over, hz)
+}
+
+/// Which design plays `voice`.
+const fn design(voice: Voice) -> &'static Design {
+    match voice {
+        Voice::Crunch => &CRUNCH,
+        Voice::HighGain => &HIGH_GAIN,
+    }
+}
+
+/// ⛔ The tightening high-pass and the treble pre-emphasis at `rate`. ⚠ One
+/// design, two readers — [`Amp::new`] and [`response_db_at`].
+fn pre(rate: f64, design: &Design) -> [Biquad; 2] {
+    [
+        Biquad::highpass(rate, design.tight_hz, 0.6),
+        Biquad::high_shelf(rate, design.bleed.0, design.bleed.1),
+    ]
+}
+
+/// ⛔ The tone stack at the oversampled rate `over` — bass, mid, treble and
+/// presence. ⚠ One design, two readers, as [`pre`].
+fn tone(over: f64, design: &Design) -> [Biquad; 4] {
+    [
+        Biquad::low_shelf(over, design.bass.0, design.bass.1),
+        Biquad::peak(over, design.mid.0, design.mid.1, design.mid.2),
+        Biquad::high_shelf(over, design.treble.0, design.treble.1),
+        Biquad::peak(
+            over,
+            design.presence.0,
+            design.presence.1,
+            design.presence.2,
+        ),
+    ]
+}
+
+/// A sample the amp takes in and gives back: a host's `f32`, or `f64` for a
+/// host that carries it (TASK-379: Wavelyne's render graph). The amp is `f64`
+/// inside either way.
+trait Sample: Copy {
+    fn widen(self) -> f64;
+    fn narrow(value: f64) -> Self;
+}
+
+impl Sample for f32 {
+    #[inline]
+    fn widen(self) -> f64 {
+        f64::from(self)
+    }
+
+    #[inline]
+    fn narrow(value: f64) -> Self {
+        value as f32
+    }
+}
+
+impl Sample for f64 {
+    #[inline]
+    fn widen(self) -> f64 {
+        self
+    }
+
+    #[inline]
+    fn narrow(value: f64) -> Self {
+        value
+    }
+}
 
 /// The states are flushed (under 1e-20 is zero) every 256 samples at the
 /// host's rate, counted from the last reset — whatever the blocks, so any
@@ -291,6 +434,23 @@ impl Power {
     }
 }
 
+/// The closed-back 4×12 at `rate`, the same for both voices: the cone's
+/// high-pass and resonance, the box's dip, two presence peaks and the
+/// fourth-order low-pass. ⛔ One design with two readers — [`Amp::new`] and
+/// [`cabinet_db_at`] — so the curve said is the curve heard.
+fn cabinet(rate: f64) -> [Biquad; 7] {
+    [
+        Biquad::highpass(rate, 80.0, 0.8),
+        Biquad::peak(rate, 110.0, 1.4, 4.0),
+        Biquad::peak(rate, 400.0, 1.2, -5.0),
+        Biquad::peak(rate, 2200.0, 1.5, 3.0),
+        Biquad::peak(rate, 3600.0, 2.0, 4.0),
+        // Fourth-order Butterworth: two sections, Q 0.541 and 1.307.
+        Biquad::lowpass(rate, 5500.0, 0.541_196_100_146_197),
+        Biquad::lowpass(rate, 5500.0, 1.306_562_964_876_376_5),
+    ]
+}
+
 /// The soft ceiling, and anything under [`TINY`] as exact zero.
 fn ceiling(x: f64) -> f64 {
     let size = x.abs();
@@ -334,42 +494,17 @@ impl Amp {
         let rate = f64::from(sample_rate);
         let over = rate * FACTOR as f64;
         let chunk = max_block.clamp(1, FLUSH_EVERY);
-        let design = match voice {
-            Voice::Crunch => &CRUNCH,
-            Voice::HighGain => &HIGH_GAIN,
-        };
+        let design = design(voice);
         Self {
             chunk,
             since_flush: 0,
             mono: vec![0.0; chunk],
-            pre: [
-                Biquad::highpass(rate, design.tight_hz, 0.6),
-                Biquad::high_shelf(rate, design.bleed.0, design.bleed.1),
-            ],
+            pre: pre(rate, design),
             over: Oversampler::new(chunk),
             tubes: design.stages.iter().map(|s| Tube::new(over, s)).collect(),
-            tone: [
-                Biquad::low_shelf(over, design.bass.0, design.bass.1),
-                Biquad::peak(over, design.mid.0, design.mid.1, design.mid.2),
-                Biquad::high_shelf(over, design.treble.0, design.treble.1),
-                Biquad::peak(
-                    over,
-                    design.presence.0,
-                    design.presence.1,
-                    design.presence.2,
-                ),
-            ],
+            tone: tone(over, design),
             power: Power::new(over, design),
-            cab: [
-                Biquad::highpass(rate, 80.0, 0.8),
-                Biquad::peak(rate, 110.0, 1.4, 4.0),
-                Biquad::peak(rate, 400.0, 1.2, -5.0),
-                Biquad::peak(rate, 2200.0, 1.5, 3.0),
-                Biquad::peak(rate, 3600.0, 2.0, 4.0),
-                // Fourth-order Butterworth: two sections, Q 0.541 and 1.307.
-                Biquad::lowpass(rate, 5500.0, 0.541_196_100_146_197),
-                Biquad::lowpass(rate, 5500.0, 1.306_562_964_876_376_5),
-            ],
+            cab: cabinet(rate),
             trim: db(design.trim_db),
         }
     }
@@ -396,6 +531,19 @@ impl Amp {
     /// In place: the stereo input's mono sum through the amp, its output on
     /// both sides. Any length (the two sides' shorter one); never allocates.
     pub fn process(&mut self, left: &mut [f32], right: &mut [f32]) {
+        self.process_with(left, right);
+    }
+
+    /// ⛔ **The same, for a host whose samples are `f64`** (TASK-379:
+    /// Wavelyne's render graph). The amp is `f64` inside, so this is the same
+    /// amp without the rounding at either end: its output, rounded to `f32`,
+    /// is [`Self::process`]'s bit for bit. Any length; never allocates.
+    pub fn process_f64(&mut self, left: &mut [f64], right: &mut [f64]) {
+        self.process_with(left, right);
+    }
+
+    /// Both public paths: in chunks, flushing every [`FLUSH_EVERY`] samples.
+    fn process_with<S: Sample>(&mut self, left: &mut [S], right: &mut [S]) {
         debug_assert_eq!(left.len(), right.len());
         let n = left.len().min(right.len());
         let mut start = 0;
@@ -413,11 +561,11 @@ impl Amp {
     }
 
     /// One chunk (at most `self.chunk` samples).
-    fn run(&mut self, left: &mut [f32], right: &mut [f32]) {
+    fn run<S: Sample>(&mut self, left: &mut [S], right: &mut [S]) {
         let n = left.len();
         let mono = &mut self.mono[..n];
         for ((m, l), r) in mono.iter_mut().zip(left.iter()).zip(right.iter()) {
-            *m = 0.5 * (f64::from(*l) + f64::from(*r));
+            *m = 0.5 * (l.widen() + r.widen());
         }
         cascade(&mut self.pre, mono);
 
@@ -432,7 +580,7 @@ impl Amp {
         let mono = &mut self.mono[..n];
         cascade(&mut self.cab, mono);
         for ((m, l), r) in mono.iter().zip(left.iter_mut()).zip(right.iter_mut()) {
-            let y = ceiling(m * self.trim) as f32;
+            let y = S::narrow(ceiling(m * self.trim));
             *l = y;
             *r = y;
         }
@@ -452,5 +600,113 @@ impl Amp {
             filter.flush();
         }
         self.power.flush();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::f64::consts::TAU;
+
+    /// The level `hz` comes out of the cabinet at, dB, heard rather than said:
+    /// 1.5 s of a unit sine through [`cabinet`], the last half-second
+    /// correlated against the probe. Every probe is an even number of hertz,
+    /// so half a second is a whole number of its cycles and the fit is exact.
+    fn heard_db(rate: f64, hz: f64) -> f64 {
+        let mut cab = cabinet(rate);
+        let n = (rate * 1.5) as usize;
+        let mut buf: Vec<f64> = (0..n).map(|i| (TAU * hz * i as f64 / rate).sin()).collect();
+        cascade(&mut cab, &mut buf);
+        let start = n - (rate * 0.5) as usize;
+        let (mut sin, mut cos) = (0.0, 0.0);
+        for (i, y) in buf.iter().enumerate().skip(start) {
+            let phase = TAU * hz * i as f64 / rate;
+            sin += y * phase.sin();
+            cos += y * phase.cos();
+        }
+        let len = (n - start) as f64;
+        20.0 * (2.0 * sin / len).hypot(2.0 * cos / len).log10()
+    }
+
+    /// The level `hz` comes out of the whole amp `voice` at, dB, heard: 1.5 s
+    /// of a sine `level` high through a fresh [`Amp`], the last half-second
+    /// correlated against the probe (as [`heard_db`]).
+    fn amp_heard_db(voice: Voice, rate: f32, hz: f64, level: f64) -> f64 {
+        let rate_f64 = f64::from(rate);
+        let mut amp = Amp::new(voice, rate, 512);
+        let n = (rate_f64 * 1.5) as usize;
+        let input: Vec<f64> = (0..n)
+            .map(|i| level * (TAU * hz * i as f64 / rate_f64).sin())
+            .collect();
+        let mut left = input.clone();
+        let mut right = input;
+        for (l, r) in left.chunks_mut(441).zip(right.chunks_mut(441)) {
+            amp.process_f64(l, r);
+        }
+        let start = n - (rate_f64 * 0.5) as usize;
+        let (mut sin, mut cos) = (0.0, 0.0);
+        for (i, y) in left.iter().enumerate().skip(start) {
+            let phase = TAU * hz * i as f64 / rate_f64;
+            sin += y * phase.sin();
+            cos += y * phase.cos();
+        }
+        let len = (n - start) as f64;
+        20.0 * ((2.0 * sin / len).hypot(2.0 * cos / len) / level).log10()
+    }
+
+    /// ⛔⛔ **The curve [`response_db_at`] says is the shape the whole amp
+    /// gives a whisper** — Wavelyne's TASK-387: both voicings, at the three
+    /// rates the host runs, to a tenth of a decibel once each side's own mean
+    /// is taken away (the level is the gain staging, which the curve leaves
+    /// out). ⚠ At −120 dBFS, where three stages of High Gain are still
+    /// straight lines.
+    #[test]
+    fn the_amps_curve_is_the_amp_heard_at_a_whisper() {
+        let probes = [80.0, 150.0, 400.0, 1000.0, 2500.0, 4000.0, 8000.0];
+        let mean = |values: &[f64]| values.iter().sum::<f64>() / values.len() as f64;
+        for voice in [Voice::Crunch, Voice::HighGain] {
+            for rate in [44_100.0_f32, 48_000.0, 96_000.0] {
+                let said: Vec<f64> = probes
+                    .iter()
+                    .map(|hz| response_db_at(voice, rate, *hz))
+                    .collect();
+                let heard: Vec<f64> = probes
+                    .iter()
+                    .map(|hz| amp_heard_db(voice, rate, *hz, 1e-6))
+                    .collect();
+                let (said_mean, heard_mean) = (mean(&said), mean(&heard));
+                for (index, hz) in probes.iter().enumerate() {
+                    let (a, b) = (said[index] - said_mean, heard[index] - heard_mean);
+                    assert!(
+                        (a - b).abs() < 0.1,
+                        "{voice:?} at {rate} Hz, {hz} Hz: said {a:.3} dB, heard {b:.3} dB"
+                    );
+                }
+                // ⚠ And it is a curve: the amp's lows and its top are both
+                // well under its middle.
+                assert!(
+                    said[0] < said[3] - 6.0 && said[6] < said[3] - 6.0,
+                    "{said:?}"
+                );
+            }
+        }
+    }
+
+    /// ⛔ The curve [`cabinet_db_at`] says is the one the cabinet does, to a
+    /// twentieth of a decibel, at the three rates the host runs.
+    #[test]
+    fn the_cabinet_curve_is_the_cabinet_heard() {
+        for rate in [44_100.0_f32, 48_000.0, 96_000.0] {
+            for hz in [
+                60.0, 110.0, 400.0, 1000.0, 2200.0, 3600.0, 5500.0, 8000.0, 12_000.0,
+            ] {
+                let said = cabinet_db_at(rate, hz);
+                let heard = heard_db(f64::from(rate), hz);
+                assert!(
+                    (said - heard).abs() < 0.05,
+                    "at {rate} Hz, {hz} Hz: said {said:.3} dB, heard {heard:.3} dB"
+                );
+            }
+        }
     }
 }

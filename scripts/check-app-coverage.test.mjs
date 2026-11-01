@@ -104,11 +104,22 @@ describe('check-app-coverage', () => {
       'Shell.Window',
       'shell',
       'shell.big window',
-      'shell.window.top',
       'shel.window',
+      // ⚠ A further part is a word like the feature's, never empty or spaced (TASK-373).
+      'shell.window.',
+      'shell..window',
+      'shell.window.Top',
+      'shell.window.big top',
+      'shell.window.-top',
     ]) {
       const problems = problemsOf(tree(with_((f) => ({ ...f, id })))).problems.join('\n');
-      expect(problems, id).toMatch(new RegExp(`${id.replace('.', '\\.')}: `));
+      expect(problems, id).toMatch(new RegExp(`${id.replace(/\./g, '\\.')}: `));
+    }
+  });
+
+  it('passes an id with further .<part>s, as the roadmap names them (TASK-373: @stage.piano.grand)', () => {
+    for (const id of ['shell.window.top', 'stage.piano.honky-tonk', 'stage.view.left-hand.close']) {
+      expect(problemsOf(tree(with_((f) => ({ ...f, id })))).problems, id).toEqual([]);
     }
   });
 

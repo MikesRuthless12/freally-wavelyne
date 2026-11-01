@@ -26,4 +26,10 @@ maxRows: number,
 /**
  * And how many patterns.
  */
-maxPatterns: number, };
+maxPatterns: number, 
+/**
+ * ⛔ **Ticks per quarter note** — TASK-387B: the steps' swing is a share of
+ * a sixteenth, and the page lays it out with the drum grid's own rule,
+ * which asks for it.
+ */
+ppq: number, };

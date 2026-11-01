@@ -16,7 +16,7 @@
  */
 
 import { readAttention, shareAttention } from '../../state/across';
-import { closeEditor, openClip } from '../../state/editor';
+import { closeEditor, openClip, openPart } from '../../state/editor';
 import { closeAudioEditor, openAudioClip } from '../../state/audioEditor';
 
 /** Which editor a clip opens. ⚠ `none` is a real answer — see [`editorFor`]. */
@@ -24,12 +24,17 @@ export type EditorKind = 'roll' | 'drums' | 'audio' | 'none';
 
 /** What the routing rule needs to know about a clip. ⚠ A subset of `ArrangementClip`. */
 export interface Routable {
-  /** Its identity. */
+  /** Its identity — ⚠ a part's source id when `content` is `part`. */
   readonly id: string;
-  /** `audio` or `midi`. */
+  /**
+   * `audio` or `midi` — ⛔ or `part`: a Pattern Rack row's notes, which have no
+   * clip because nothing is placed yet (TASK-387B).
+   */
   readonly content: string;
   /** ⛔ Whether the track it sits on is a drum kit — TASK-057. */
   readonly drumKit?: boolean;
+  /** ⛔ The track a `part` plays on — TASK-387B. A clip's track is its own. */
+  readonly track?: string;
 }
 
 /**
@@ -73,7 +78,13 @@ export async function openEditorFor(clip: Routable, share = true): Promise<boole
     void readAttention().then((held) => {
       void shareAttention({
         selected: held?.selected ?? null,
-        clip: { id: clip.id, content: clip.content, drumKit: clip.drumKit === true },
+        clip: {
+          id: clip.id,
+          content: clip.content,
+          drumKit: clip.drumKit === true,
+          // ⚠ A part's track rides with it, so the other window opens the same notes.
+          ...(clip.track === undefined ? {} : { track: clip.track }),
+        },
       });
     });
   }
@@ -91,5 +102,12 @@ export async function openEditorFor(clip: Routable, share = true): Promise<boole
   // by construction rather than by discipline. The `Editor` region picks the
   // panel from the kit flag the view carries.
   closeAudioEditor();
+  // ⛔⛔ **A Pattern Rack row's part opens HERE too** — TASK-387B (owner,
+  // 2026-10-31: *"when i go to edit a Guitar … the button does nothing"*). The
+  // same two editors, on the notes rather than on a clip; a part with no track
+  // named is a caller's bug, refused rather than guessed.
+  if (clip.content === 'part') {
+    return clip.track === undefined ? false : openPart(clip.id, clip.track);
+  }
   return openClip(clip.id);
 }

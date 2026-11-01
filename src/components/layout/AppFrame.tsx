@@ -35,13 +35,14 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { observeScale } from '../../lib/uiScale';
-import { regionMeta, useCentreView, useShownPanels, useViewport } from '../../state/layout';
 import {
-  SPLIT_IDS,
-  usePreferences,
-  type DetachableId,
-  type SplitId,
-} from '../../state/preferences';
+  regionMeta,
+  useCentreView,
+  useShownPanels,
+  useViewport,
+  type RegionId,
+} from '../../state/layout';
+import { SPLIT_IDS, isDetachable, usePreferences, type SplitId } from '../../state/preferences';
 
 import { FloatingPrompter } from '../lyrics/PrompterView';
 import { TransportBar } from '../transport/TransportBar';
@@ -66,8 +67,8 @@ function FrameRegion({
   id,
   ...placement
 }: {
-  readonly id: DetachableId;
-  readonly size?: 'room' | 'editor' | 'mixer';
+  readonly id: RegionId;
+  readonly size?: 'room' | 'editor' | 'mixer' | 'stage';
   readonly show?: boolean;
 }) {
   const { t } = useTranslation();
@@ -78,7 +79,8 @@ function FrameRegion({
       title={t(meta.labelKey)}
       hint={t(meta.hintKey)}
       testId={`region-${id}`}
-      detach={id}
+      // ⚠ Every region but the stage can be a window of its own (`DETACHABLE_IDS`).
+      detach={isDetachable(id) ? id : undefined}
       {...placement}
     >
       {contentFor(id)}
@@ -92,6 +94,7 @@ const SIZE_PROPERTIES: Readonly<Record<SplitId, string>> = {
   room: '--room-width',
   editor: '--editor-height',
   mixer: '--mixer-height',
+  stage: '--stage-height',
 };
 
 function publishSizes(element: HTMLElement, sizes: Readonly<Record<SplitId, number>>): void {
@@ -110,7 +113,7 @@ export function AppFrame() {
   /** A region's translated name, for the splitter that resizes it. */
   const nameOf = (id: SplitId): string => t(regionMeta(id).labelKey);
 
-  // ⚠ The four stored sizes reach CSS as custom properties on this element
+  // ⚠ The five stored sizes reach CSS as custom properties on this element
   // rather than as inline `width`/`height` on each region. One place publishes
   // them, the stylesheet decides what they mean, and a region's sizing rule
   // stays in the stylesheet with every other sizing rule.
@@ -216,6 +219,16 @@ export function AppFrame() {
               Neither press can leave a producer with nowhere to put a clip,
               which is the thing that rule protects. */}
           <FrameRegion id={centreView} />
+          {/* ⛔⛔ **THE STAGE, UNDER THE ARRANGEMENT** — Phase M3, TASK-372 (PRD
+              § 8.10: *"a view, beside the arrangement and the mixer"*). ⚠ A band
+              between the timeline and the editor rather than a column: a grand
+              seen from the front is wide, and the timeline stays in view above
+              it, so its ruler's hover preview shows the stage at the tick under
+              the pointer. Hidden until it is asked for — see `DEFAULTS.panels`. */}
+          {shown.stage && (
+            <Splitter id="stage" orientation="horizontal" grows="end" label={nameOf('stage')} />
+          )}
+          <FrameRegion id="stage" size="stage" show={shown.stage} />
           {/* ⚠ The splitter unmounts at once while the region wipes out. A
               6 px line fading is not a gesture anybody reads, and animating it
               would leave a hairline floating over the space its panel used to

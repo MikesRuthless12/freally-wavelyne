@@ -89,6 +89,18 @@ export function rowsIn(rows: readonly Row[], scrollY: number, height: number): R
   return rows.filter((row) => row.top + row.height > scrollY && row.top < scrollY + height);
 }
 
+/**
+ * ⛔ **Where the track list has to be for `row` to be on screen** — the least
+ * move that shows it whole, or its top when it is taller than the viewport;
+ * `scrollY` itself when it already shows. M3's closeout: a header control
+ * reached from the keyboard.
+ */
+export function revealing(row: Row, scrollY: number, viewport: number): number {
+  if (row.top < scrollY || row.height >= viewport) return row.top;
+  const bottom = row.top + row.height;
+  return bottom > scrollY + viewport ? bottom - viewport : scrollY;
+}
+
 /** The row a canvas `y` falls in, or `null` above and below the list. */
 export function rowAt(rows: readonly Row[], y: number, scrollY: number): Row | null {
   const at = y + scrollY;

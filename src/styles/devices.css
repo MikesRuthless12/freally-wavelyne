@@ -975,6 +975,50 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* ⛔ TASK-378: an instrument's envelopes, each as a voice runs it. ⚠ Every
+   line is named beside the picture, so no colour carries meaning alone. */
+.wavelyne-face-envelope {
+  inline-size: 100%;
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+}
+
+.wavelyne-face-envelope-plot {
+  inline-size: 100%;
+  block-size: 6rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-face-envelope-path {
+  fill: none;
+  stroke: var(--color-primary-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-face-envelope-path[data-kind='filter'],
+.wavelyne-face-envelope-path[data-kind='pan'] {
+  stroke-dasharray: 4 3;
+}
+
+.wavelyne-face-envelope-path[data-kind='pitch'],
+.wavelyne-face-envelope-path[data-kind='pan'] {
+  stroke: var(--color-text-2);
+}
+
+.wavelyne-face-envelope-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* ⛔ **The width a device asked for** — `Face::width`. ⚠ A device that named
    its own width in pixels would break the rack the first time a token moved. */
 .wavelyne-device[data-width='compact'] {
@@ -1209,4 +1253,188 @@
    under the rack's own header, which already has one. */
 .wavelyne-chain-slot:first-of-type .wavelyne-device-group {
   margin-top: 0;
+}
+
+/* ⛔⛔ **AN INSTRUMENT'S ENVELOPES, DRAWN BY HAND** — TASK-378, stage 2.
+ *
+ * ▶ Freally Handscore's editor, merged under the face's trace: the envelope
+ * and its side, the starting shapes, Reset, Snap and the zoom, the curve on the
+ * face's own dark field in the green ink, and the chosen point's numbers. */
+.wavelyne-envelope-editor {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  min-width: 0;
+}
+
+.wavelyne-envelope-bar,
+.wavelyne-envelope-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.wavelyne-envelope-tabs,
+.wavelyne-envelope-sides,
+.wavelyne-envelope-tab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ⛔ Which envelope, and which side: segments, so toggles — gray off, white
+ * under the pointer, Freally green on with the pointer over it or not
+ * (owner, 2026-10-23). The `:hover` selector is the on rule's own, so it
+ * outranks the white one (`toggles.test.ts`). */
+.wavelyne-envelope-pick {
+  min-height: var(--hit-target-min);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.wavelyne-envelope-pick:hover:not(:disabled) {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.wavelyne-envelope-pick[aria-pressed='true'],
+.wavelyne-envelope-pick[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--color-surface-2);
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-envelope-pick:focus-visible,
+.wavelyne-envelope-curve:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ⚠ The drawing keeps its proportions as the panel widens, and a touch drag
+ * moves a point rather than scrolling the rack. */
+.wavelyne-envelope-curve {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 800 / 220;
+  touch-action: none;
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-envelope-field {
+  fill: var(--color-bg);
+  stroke: var(--color-border);
+}
+
+.wavelyne-envelope-grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.wavelyne-envelope-loop {
+  fill: var(--color-primary);
+  fill-opacity: 0.1;
+}
+
+.wavelyne-envelope-sustain {
+  stroke: var(--color-text-3);
+  stroke-dasharray: 4 4;
+}
+
+/* ⚠ The other side of the morph, faint and dashed: a shape, never a colour
+ * alone, says which is which. */
+.wavelyne-envelope-other {
+  fill: none;
+  stroke: var(--color-text-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.wavelyne-envelope-fill {
+  fill: var(--color-primary);
+  fill-opacity: 0.14;
+}
+
+.wavelyne-envelope-line {
+  fill: none;
+  stroke: var(--color-primary-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+/* ⛔ A point is grabbed and a diamond bends up and down: each says so with the
+ * system's own cursor, which the fleet's ring leaves alone. */
+.wavelyne-envelope-point {
+  fill: var(--color-bg);
+  stroke: var(--color-primary-ink);
+  stroke-width: 2.5;
+  cursor: grab;
+}
+
+.wavelyne-envelope-point[data-sustain='true'] {
+  fill: var(--color-primary-ink);
+}
+
+.wavelyne-envelope-point[data-selected='true'] {
+  stroke: var(--color-text);
+}
+
+.wavelyne-envelope-bend {
+  fill: var(--color-primary-ink);
+  fill-opacity: 0.55;
+  cursor: ns-resize;
+}
+
+/* ⚠ And what a recipe line leaves out (TASK-378), said beside it in the same
+ * quiet line. */
+.wavelyne-envelope-hint,
+.wavelyne-envelope-which,
+.wavelyne-device-recipe-note {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-2);
+}
+
+/* ⛔ TASK-380D: a sampler's files, under its panel. */
+.wavelyne-sample-slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+}
+
+.wavelyne-sample-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.wavelyne-sample-slot {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+.wavelyne-sample-slot-number {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-sample-slot-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

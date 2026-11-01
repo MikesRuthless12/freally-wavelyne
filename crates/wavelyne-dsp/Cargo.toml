@@ -43,5 +43,20 @@ synth.workspace = true
 # too (the library is built on both); nothing in this crate calls either.
 freally-library.workspace = true
 
+# ⛔ **The Guitar Amp's DSP: Freally Handscore's amp, `wavelyne-amp`** (Phase
+# M1's TASK-316 brought it in; TASK-379 made it a device). `devices::amp`'s
+# `GuitarAmp` is a thin host over it and authors no DSP, so the amp the rock
+# guitars played through in Handscore is the amp here. ⚠ It has no
+# dependencies of its own and forbids `unsafe`.
+wavelyne-amp.workspace = true
+
+# ⛔ **The drum machine's own kits: Freally Handscore's drum synthesizer,
+# `wavelyne-drumsynth`** (Phase M1's TASK-318 brought it in; TASK-380 made its
+# four electronic kits the drum machine's). `drumkits` renders a kit from its
+# written recipe the first time a machine needs it, off the audio thread — no
+# sample pack, no recording. ⚠ Its dependencies are serde, toml, libm and sha2,
+# all already in the graph, and it forbids `unsafe`.
+wavelyne-drumsynth = { path = "../../tools/drumsynth" }
+
 [lints]
 workspace = true

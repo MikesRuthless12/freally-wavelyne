@@ -2,16 +2,20 @@
  * Handscore's transport tests (its TASK-026 and TASK-041), carried — and the
  * feed that puts the clock on Wavelyne's one transport (TASK-366, TASK-352).
  *
- * ⚠ **One of Handscore's tests waits for the stage**: *draws each key down on
- * the frame its note is due* times a hand plan through the stage's note index
- * (`scene/noteIndex`), which comes with the stage in Phase M3 (TASK-372), and
- * comes back there.
+ * ⛔ **And the one that waited for the stage**: *draws each key down on the
+ * frame its note is due* times a hand plan through the stage's note index
+ * (`stage/noteIndex`) on the song's own clock (`stage/time`) — back with
+ * TASK-372, which put the stage on this clock.
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { Arrangement, HandPlan } from '../../bindings/score';
 import type { MeterSnapshot } from '../../lib/meterBridge';
+import { songIndex } from '../../stage/noteIndex';
+import { msAt } from '../../stage/time';
 import type { TransportState } from '../lib/bridge-types';
+import GENERATIONS from '../test/ipc-generations.json';
 import {
   PPQ,
   TEMPO_ASK_MS,
@@ -102,6 +106,38 @@ describe('the visual clock (TASK-041)', () => {
     expect(Math.abs(mean)).toBeLessThan(2);
   });
 
+  it('draws each key down on the frame its note is due, within one frame (TASK-372)', () => {
+    // ▶ Handscore's, carried: a generated song's plan, as the page receives it, timed on the
+    // song's own clock — where the stage times every note (`stage/time.ts`).
+    const song = GENERATIONS.records[0]!.playable as unknown as {
+      arrangement: Arrangement;
+      handPlan: HandPlan;
+    };
+    const plan = song.handPlan;
+    const bpm = song.arrangement.bpm;
+    const loop = song.arrangement.loopTicks;
+    const index = songIndex(plan, bpm);
+    const latency = 40;
+    const { frames } = simulate(bpm, loop, latency);
+    const frameMs = 1000 / 60;
+    // ⚠ The notes due inside the six simulated seconds: this song runs longer than
+    // Handscore's scale did.
+    const due = (tick: number) => 1000 + tick * msPerTick(bpm) + latency;
+    const heard = plan.events.filter((e) => e.startTick > 0 && due(e.startTick) < 6900);
+    expect(heard.length).toBeGreaterThan(40);
+    for (const event of heard) {
+      // The frame it is due: its tick in the music, plus the visual latency.
+      const down = frames.find(
+        ({ drawn }) =>
+          index.press(event.pitch, msAt(song, drawn)) > 0 &&
+          drawn >= event.startTick &&
+          drawn < event.startTick + event.lenTicks,
+      );
+      expect(down, `pitch ${event.pitch} at ${event.startTick}`).toBeDefined();
+      expect(Math.abs(down!.now - due(event.startTick))).toBeLessThanOrEqual(frameMs + 1);
+    }
+  });
+
   it('snaps on a jump, wraps at the loop, and holds the start for the latency', () => {
     const clock = new VisualClock();
     clock.latencyMs = 50;
@@ -140,6 +176,23 @@ describe('⛔ Wavelyne’s loop, which starts anywhere (TASK-366)', () => {
     expect(clock.tick(2000)).toBeCloseTo(BAR, 3);
     // Four and a half bars in: past the brace's end, round to bar 3½.
     expect(clock.tick(9000)).toBeCloseTo(2 * BAR + BAR / 2, 3);
+  });
+
+  it('plays straight on from past the brace’s end, as the transport does (TASK-372)', () => {
+    // ⛔ `Transport::loop_boundary`: the wrap applies only to a playhead inside the brace (or
+    // before it, on its way in). Located past bar 5 with a brace over bars 3–4, it plays on.
+    const clock = new VisualClock();
+    clock.report(
+      { playing: true, tick: 5 * BAR, bpm: 120, loopTicks: 2 * BAR, loopStart: 2 * BAR },
+      0,
+    );
+    expect(clock.tick(2000)).toBeCloseTo(6 * BAR, 3);
+    // Located back inside it, it goes round again.
+    clock.report(
+      { playing: true, tick: 3 * BAR, bpm: 120, loopTicks: 2 * BAR, loopStart: 2 * BAR },
+      2000,
+    );
+    expect(clock.tick(2000 + 4000)).toBeCloseTo(3 * BAR, 3);
   });
 
   it('takes a report inside the loop as the place it is, not a jump', () => {

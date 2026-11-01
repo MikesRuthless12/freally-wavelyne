@@ -43,6 +43,7 @@ use wavelyne_audio::rack::ForeignDevice;
 // ⚠ An integration test binary links the whole crate's dependency list — see
 // the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_dsp as _;
@@ -241,6 +242,8 @@ fn the_two_kinds_render_in_the_order_they_were_given() {
         StockSlot {
             type_id: "hilt".to_owned(),
             params: Vec::new(),
+            state: Vec::new(),
+            samples: Vec::new(),
             key: None,
         }
         .into()
@@ -370,6 +373,8 @@ fn the_plan_holds_a_foreign_slot() {
     let stock = match session(vec![StockSlot {
         type_id: "hilt".to_owned(),
         params: Vec::new(),
+        state: Vec::new(),
+        samples: Vec::new(),
         key: None,
     }
     .into()])

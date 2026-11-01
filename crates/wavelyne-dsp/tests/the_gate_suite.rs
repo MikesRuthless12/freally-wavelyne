@@ -36,6 +36,8 @@
 // unused-crate-dependencies` is on workspace-wide and is worth keeping, so the
 // ones a gate suite has no use for are named rather than the lint weakened.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -428,7 +430,9 @@ fn the_seeded_devices_move_with_the_seed_and_not_with_each_other() {
     // would.
     let input = signal(LONGEST);
     // ⚠ The devices that actually draw: each names its own domain.
-    for type_id in ["feint", "wear", "skywave", "spool"] {
+    // ⚠ `granular` since TASK-378: Handscore's Granular scatters from the
+    // project's seed through its own domain.
+    for type_id in ["feint", "wear", "skywave", "spool", "granular"] {
         let Some(spec) = registry::find(type_id) else {
             continue;
         };
@@ -600,7 +604,8 @@ fn no_note_device_leaves_a_note_sounding_after_an_all_off() {
                 // not leaving anything sounding by doing so.
                 NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
-                | NoteMessage::Bend { .. } => {}
+                | NoteMessage::Bend { .. }
+                | NoteMessage::Channel(_) => {}
             }
         }
         let stuck: Vec<(u8, i32)> = sounding.into_iter().filter(|(_, n)| *n > 0).collect();
@@ -923,7 +928,9 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // mechanism nothing calls. Every test above iterates `registry::ALL`; this
     // asserts the roster is the size it claims and that the suite is therefore
     // covering all of it.
-    assert_eq!(registry::ALL.len(), 75, "the roster is not seventy-five");
+    // ▶ 75 → 76 on 2026-10-30: the Guitar Amp (TASK-379), Freally Handscore's amp.
+    // ▶ 76 → 77 on 2026-10-31: the Granular Wash (TASK-378), Handscore's Granular.
+    assert_eq!(registry::ALL.len(), 77, "the roster is not seventy-seven");
     let built = built();
     assert!(
         built.len() >= 69,

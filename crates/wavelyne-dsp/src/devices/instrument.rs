@@ -25,8 +25,9 @@
 
 use std::sync::Arc;
 
-use crate::device::{Block, DeviceSpec, NoteMessage, StockDevice};
-use crate::devices::{sampler, Params, Smoothed};
+use crate::contour::{decode_drawn, Drawn, Envelope, Starting, Trigger};
+use crate::device::{Block, Context, DeviceSpec, NoteMessage, StockDevice};
+use crate::devices::{sampler, Params, Smoothed, Wheels};
 use crate::envelope::AdsrSettings;
 use crate::filter::Band;
 use crate::filter::Svf;
@@ -41,6 +42,8 @@ use synth::engine_kind::EngineKind;
 use synth::modulation::{ModDest, ModRoute, ModSource};
 use synth::patch::Patch;
 
+use crate::voicelayer::{VoiceLayer, ENVELOPES};
+
 /// ⛔ **How many synthesis engines the imported crate has.**
 ///
 /// ⚠ **Read from the crate rather than written down**, so it widens by itself
@@ -52,12 +55,122 @@ pub fn engine_count() -> usize {
     EngineKind::ALL.len()
 }
 
+/// ⛔⛔ **ONE OF THE SHARED SYNTH'S ENGINES, NEW — AND, WITH
+/// [`fresh_engines`], THE ONLY PLACE A DEVICE HERE BUILDS ONE** (TASK-384B).
+///
+/// ▶ **Half a second each, and a section of four paid for sixteen.**
+/// `SynthEngine::new` measured 0.49 s on a quiet core and 1.1 s on a busy one
+/// (test profile, opt-level 3, a shared i9-13900HX), and all but a few
+/// milliseconds of it is the shared synth's `WavetableSet::factory()`: ten
+/// wavetables summed from ~1,024 harmonics over 2,048 samples for 62 frames
+/// (~115 million `sin()` calls) and ~740 FFTs for their mips — the same tables
+/// in every engine, built again by each, 5.76 MB apiece. `Muster::new` built
+/// twelve that its `prepare` threw away, `Quiver::new` eight and
+/// `Crucible::new` one, so eight sections took 153 s to build and a new section
+/// track played nothing for nineteen seconds.
+///
+/// ⚠ **So a device builds an engine only where one will sound** — in `prepare`
+/// and in the `set_param` that makes it audible, never in `new` — and counts
+/// it here (`a_device_builds_only_the_engines_that_sound`). ⛔ What ONE engine
+/// costs is the shared synth's: its table could be built once and shared, and
+/// that is MIDI Master's change to make (TASK-384B's ask), never this file's.
+fn fresh_engine(rate: f32) -> SynthEngine {
+    #[cfg(test)]
+    tally::add(1);
+    SynthEngine::new(rate)
+}
+
+/// ⛔⛔ **A SECTION'S PLAYERS, BUILT SIDE BY SIDE** — TASK-384B.
+///
+/// `count` engines at `rate`, each on `kind` with its voices primed
+/// (`SynthEngine::prime`). ▶ One after another a section of four waited four
+/// engines' time and a section of twelve twelve; side by side it waits about
+/// one, which is the floor while one engine costs what [`fresh_engine`] says.
+/// ⚠ Once the shared synth shares its tables, an engine is milliseconds and
+/// these threads are no longer worth having.
+///
+/// ⚠ **The same sound from any thread.** Every engine is built from the same
+/// two inputs by the same code, nothing in that code reads shared state, and
+/// these threads run in the float mode a new thread starts in — which is the
+/// mode the graph is built in, since `wavelyne-audio`'s flush-to-zero is held
+/// only while a block renders. Which thread built which player cannot change a
+/// sample (`the_factory_sounds_the_same` holds each engine's section to the
+/// bit).
+///
+/// ⚠ **Off the audio thread only** — `prepare` and `set_param`. The calling
+/// thread builds one itself, so one engine costs no thread at all; a thread
+/// the system will not give is built here instead; and a panic in one is the
+/// caller's panic, as it was when they were built inline.
+fn fresh_engines(rate: f32, kind: EngineKind, count: usize) -> Vec<SynthEngine> {
+    #[cfg(test)]
+    tally::add(count);
+    let ready = move || {
+        let mut engine = SynthEngine::new(rate);
+        engine.patch_mut().engine = kind;
+        engine.prime();
+        engine
+    };
+    std::thread::scope(|scope| {
+        let helpers: Vec<_> = (1..count)
+            .map(|_| {
+                std::thread::Builder::new()
+                    .name("wavelyne-engine".to_owned())
+                    .spawn_scoped(scope, ready)
+            })
+            .collect();
+        let mut engines = Vec::with_capacity(count);
+        if count > 0 {
+            engines.push(ready());
+        }
+        for helper in helpers {
+            engines.push(match helper {
+                Ok(handle) => match handle.join() {
+                    Ok(engine) => engine,
+                    Err(panic) => std::panic::resume_unwind(panic),
+                },
+                Err(_) => ready(),
+            });
+        }
+        engines
+    })
+}
+
+/// ⛔ **How many engines this thread has asked [`fresh_engine`] and
+/// [`fresh_engines`] for** — what `a_device_builds_only_the_engines_that_sound`
+/// counts. ⚠ Per thread, because the tests run side by side; and counted by
+/// the thread that ASKS, because a section's are built on others.
+#[cfg(test)]
+mod tally {
+    use std::cell::Cell;
+
+    thread_local! {
+        static ASKED: Cell<usize> = const { Cell::new(0) };
+    }
+
+    /// `count` more.
+    pub(super) fn add(count: usize) {
+        ASKED.with(|asked| asked.set(asked.get() + count));
+    }
+
+    /// How many since the last call — and zero again.
+    pub(super) fn take() -> usize {
+        ASKED.with(|asked| asked.replace(0))
+    }
+}
+
 /// `Crucible` — the panel for the modelled engines.
 pub struct Crucible {
     /// Its controls.
     params: Params,
     /// ⛔ The imported crate. Every sound is its.
-    engine: SynthEngine,
+    ///
+    /// ⚠ **`None` until `prepare`** — TASK-384B. An engine is half a second to
+    /// build ([`fresh_engine`]), and the one `new` used to build was thrown
+    /// away by the `prepare` that always follows it, so every `Crucible` and
+    /// every factory instrument paid for two. Nothing before `prepare` can
+    /// sound, so nothing before it needs one: a control set earlier is applied
+    /// to the engine `prepare` builds.
+    engine: Option<SynthEngine>,
     /// Left and right, before they are summed.
     left: Vec<f32>,
     /// The right side of the same block.
@@ -100,11 +213,56 @@ pub struct Crucible {
     /// ⚠ So at zero the patch sounds **exactly as it was authored**, and the
     /// knob adds from there.
     authored: Authored,
+    /// ⛔ **The track's wheels** — TASK-381. See [`wheel_engine`] and the
+    /// Pitch macro in `apply_macros`.
+    wheels: Wheels,
     /// The rate it was prepared at.
     sample_rate: f64,
+    /// ⛔⛔ **FREALLY HANDSCORE'S ENVELOPES** — TASK-378: Volume, Filter,
+    /// Pitch and Pan, resolved from their controls in `set_param`, off the
+    /// audio thread. ⚠ `Copy` values with their shapes inside, so the
+    /// callback reads them and nothing allocates. See [`crucible_envelopes`].
+    envelopes: [Envelope; ENVELOPES],
+    /// ⛔⛔ **HANDSCORE'S VOICE LAYER — THIS DEVICE'S PER-VOICE PATH.**
+    ///
+    /// ▶ The engine sums its voices before anything can shape one, so while
+    /// any envelope is on a new note plays here instead: the same voices on
+    /// the same patch, each shaped by its envelopes (`crate::voicelayer`).
+    /// With every envelope off it is not used at all, and the engine sounds
+    /// exactly as it did.
+    ///
+    /// ⚠ **Built the first time an envelope is switched on, off the audio
+    /// thread** (`set_param`, `prepare`), and never before — it is a second
+    /// pool of 32 primed voices, and 1,648 factory instruments that nobody has
+    /// shaped have no use for one.
+    layer: Option<Box<VoiceLayer>>,
+    /// The layer's share of a block, before it joins the engine's.
+    layer_left: Vec<f32>,
+    /// The right side of the same.
+    layer_right: Vec<f32>,
+    /// ⛔⛔ **THE SHAPES DRAWN BY HAND** — stage 2: per envelope, A and B, what
+    /// a `Shape` control set to *Drawn* plays. Handed over in `load_state`,
+    /// off the audio thread, from the device's own block in the project.
+    drawn: Drawn,
+    /// ⛔ The bar line a per-bar envelope last restarted on — R2-7, see
+    /// [`BarClock`].
+    bars: BarClock,
 }
 
-/// ⛔ **A patch's own effect settings**, as it was loaded.
+/// ⛔⛔ **THE TRACK'S WHEELS, INTO ONE OF THE SHARED SYNTH'S ENGINES** —
+/// TASK-381.
+///
+/// ▶ `SynthEngine::set_pitch_bend` and `set_mod_wheel` are channel-wide, and
+/// the engine builds a note struck while the wheel is held *bent*
+/// (`Voice::bend_at_strike`), so a held note bends and a new one starts where
+/// the wheel is. ⚠ The mod wheel reaches whatever a patch routes from
+/// `ModSource::ModWheel`; channel pressure has no source in the engine's
+/// matrix, so it reaches the engine only where a device gives it one (the
+/// vibrato of `Crucible`'s Pitch macro).
+fn wheel_engine(engine: &mut SynthEngine, wheels: Wheels) {
+    engine.set_pitch_bend(wheels.bend);
+    engine.set_mod_wheel(wheels.modulation);
+}
 ///
 /// ⚠ Captured rather than read live, because `apply_macros` writes into the
 /// same fields every block — reading them back would be reading its own output
@@ -133,12 +291,11 @@ mod crucible {
     pub(super) const ENGINE: usize = 0;
     /// Portamento.
     ///
-    /// ⚠ **There is no Bend Range control and that is on purpose.** Per-note
-    /// bend does reach a device now — `NoteMessage::Bend`, in semitones — but
-    /// `Crucible` ignores it: the imported engine has no per-note expression
-    /// input (see the expression arm in `process`), so a bend range knob would
-    /// turn and do nothing. That is the control-less feature Phase Gate 4
-    /// found four of, and it arrives when the engine can be bent.
+    /// ⚠ **There is no Bend Range control and that is on purpose.** The
+    /// range is the MIDI door's (Settings ▸ MIDI, TASK-381): a bend reaches a
+    /// device already in semitones (`Expression::Bend`), so a second range
+    /// here would scale it twice. ⚠ Per-note bend (`NoteMessage::Bend`) is
+    /// still ignored: the imported engine has no per-note input.
     pub(super) const GLIDE: usize = 1;
     /// Output.
     pub(super) const OUTPUT: usize = 2;
@@ -152,9 +309,210 @@ mod crucible {
     pub(super) const DRIVE: usize = MACRO + 2;
     /// How wide the vibrato is.
     pub(super) const PITCH: usize = MACRO + 3;
+    /// ⛔ **Where the envelopes start** — after the macro row (TASK-378),
+    /// because a saved project stores a control by its index.
+    pub(super) const ENVELOPE_BASE: usize = MACRO + crate::registry::MACRO_COUNT;
+    /// How many controls each envelope has, in the order below.
+    pub(super) const STRIDE: usize = 10;
+    /// An envelope switched on or off.
+    pub(super) const ON: usize = 0;
+    /// How far it moves its target, −100 to 100 %.
+    pub(super) const DEPTH: usize = 1;
+    /// The A shape: a starting shape.
+    pub(super) const SHAPE_A: usize = 2;
+    /// The B shape.
+    pub(super) const SHAPE_B: usize = 3;
+    /// A to B, 0 to 100 %.
+    pub(super) const MORPH: usize = 4;
+    /// Every time stretched, ×0.25 to ×4.
+    pub(super) const SCALE: usize = 5;
+    /// How much a softer note is a lower envelope, 0 to 100 %.
+    pub(super) const VELOCITY: usize = 6;
+    /// How much a higher note is a faster envelope, −100 to 100 %.
+    pub(super) const KEY: usize = 7;
+    /// Times locked to the tempo.
+    pub(super) const SYNC: usize = 8;
+    /// Retrigger, legato or each bar.
+    pub(super) const TRIGGER: usize = 9;
+    /// ⛔ **A `Shape` control's last choice: the shape drawn by hand.**
+    pub(super) const DRAWN: usize = crate::contour::DRAWN;
     /// How many controls it has.
     #[cfg(test)]
-    pub(super) const COUNT: usize = MACRO + crate::registry::MACRO_COUNT;
+    pub(super) const COUNT: usize = ENVELOPE_BASE + super::ENVELOPES * STRIDE;
+}
+
+/// ⛔⛔ **`Crucible`'s four envelopes, from its controls** — TASK-378. The one
+/// door from a list of control values to what the voices run: the device
+/// reads its own through it, and the panel reads a saved device's through it
+/// to draw the face (`contour::trace`), so the picture and the sound cannot
+/// read one control two ways.
+///
+/// ⚠ A list shorter than the controls — a project saved before the envelopes
+/// existed — reads each missing one at its default, which is off. `state` is
+/// the device's drawn block; one that cannot be read is no drawing, as it is
+/// to the device.
+#[must_use]
+pub fn crucible_envelopes(params: &[f64], state: &[u8]) -> [Envelope; ENVELOPES] {
+    let drawn = decode_drawn(state).unwrap_or([[None; 2]; ENVELOPES]);
+    envelopes_from(&drawn, saved_controls(params))
+}
+
+/// ⛔ **Saved `Crucible` controls as the device holds them**, by index: the
+/// saved value — or, past a short list's end, the control's default — clamped
+/// by its [`crate::device::ParamSpec`], as `Params::set` clamps it.
+///
+/// ⚠ **One reader for both panel doors** — S2-1 (TASK-387): the recipe door
+/// read a saved control as it stood, so a corrupt project's Shape of 99 was
+/// *Drawn* to the device (clamped there) and nothing to the panel.
+fn saved_controls(params: &[f64]) -> impl Fn(usize) -> f64 + '_ {
+    let spec = crate::registry::find("crucible");
+    move |index| {
+        let param = spec.and_then(|spec| spec.params.get(index));
+        let value = params
+            .get(index)
+            .copied()
+            .or_else(|| param.map(|param| param.default))
+            .unwrap_or(0.0);
+        param.map_or(value, |param| param.clamp(value))
+    }
+}
+
+/// ⛔⛔ **WHAT A RECIPE LINE OF THIS `Crucible` WOULD LEAVE OUT** — the panel's
+/// door to `StockDevice::recipe_leaves_out`, from saved controls and the drawn
+/// block, with no device built (SP4). The device answers through the same
+/// [`drawn_in_use`], and reads its controls clamped — so does this
+/// ([`saved_controls`]).
+#[must_use]
+pub fn crucible_recipe_leaves_out(params: &[f64], state: &[u8]) -> Option<&'static str> {
+    let drawn = decode_drawn(state).unwrap_or([[None; 2]; ENVELOPES]);
+    drawn_in_use(&drawn, saved_controls(params)).then_some("drawnEnvelope")
+}
+
+/// ⛔ **Whether a `Shape` control set to *Drawn* has a drawing to play** —
+/// the one thing a recipe line cannot carry.
+fn drawn_in_use(drawn: &Drawn, get: impl Fn(usize) -> f64) -> bool {
+    (0..ENVELOPES).any(|k| {
+        [crucible::SHAPE_A, crucible::SHAPE_B]
+            .iter()
+            .enumerate()
+            .any(|(side, field)| {
+                let at = get(crucible::ENVELOPE_BASE + k * crucible::STRIDE + field);
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let chosen = at.round().max(0.0) as usize;
+                chosen == crucible::DRAWN && drawn[k][side].is_some()
+            })
+    })
+}
+
+/// [`crucible_envelopes`], over any way of reading a control.
+///
+/// ⚠ A `Shape` control set to *Drawn* with nothing drawn on that side plays
+/// `Init` — what a recipe line pasted onto another device lands on, since a
+/// line carries no drawing (`recipe_leaves_out` says so when it is copied).
+fn envelopes_from(drawn: &Drawn, get: impl Fn(usize) -> f64) -> [Envelope; ENVELOPES] {
+    std::array::from_fn(|k| {
+        let at = |field: usize| get(crucible::ENVELOPE_BASE + k * crucible::STRIDE + field);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let index = |field: usize| at(field).round().max(0.0) as usize;
+        let shape = |field: usize| {
+            let side = usize::from(field == crucible::SHAPE_B);
+            match index(field) {
+                crucible::DRAWN => drawn[k][side].unwrap_or_else(|| Starting::Init.shape()),
+                chosen => Starting::at(chosen).unwrap_or(Starting::Init).shape(),
+            }
+        };
+        #[allow(clippy::cast_possible_truncation)]
+        let unit = |field: usize| (at(field) / 100.0) as f32;
+        #[allow(clippy::cast_possible_truncation)]
+        Envelope {
+            on: index(crucible::ON) >= 1,
+            depth: unit(crucible::DEPTH),
+            a: shape(crucible::SHAPE_A),
+            b: shape(crucible::SHAPE_B),
+            morph: unit(crucible::MORPH),
+            sync: index(crucible::SYNC) >= 1,
+            velocity: unit(crucible::VELOCITY),
+            key: unit(crucible::KEY),
+            trigger: Trigger::from_index(index(crucible::TRIGGER)),
+            scale: at(crucible::SCALE) as f32,
+        }
+    })
+}
+
+/// The most bar lines one block can cross that a per-bar envelope hears.
+const MAX_BARS: usize = 8;
+
+/// ⛔⛔ **WHICH BAR LINE A PER-BAR ENVELOPE LAST RESTARTED ON** — R2-7
+/// (TASK-387).
+///
+/// ▶ The playhead a block is handed is FLOORED to a whole tick (25 frames at
+/// 120 BPM and 48 kHz), and `Context` has nothing finer. So a block that
+/// really starts at 7,661.9 ticks says 7,661 and finds bar 3's line at its
+/// frame 475 — and the next, really at 7,681.1, says 7,680 and finds the same
+/// line again at its frame 0: about one bar line in twenty-five restarted its
+/// envelopes twice at 480-frame blocks. ⚠ A line is crossed once; the floor
+/// still puts it up to a tick late, which is what a whole-tick playhead allows.
+#[derive(Clone, Copy, Debug, Default)]
+struct BarClock {
+    /// The tick of the last line crossed since the transport started rolling
+    /// or the playhead went back.
+    crossed: Option<f64>,
+    /// The playhead the last block was handed, to see it go back by.
+    from: u64,
+}
+
+/// ⛔ **Where the bar lines fall in this block**, as frames, into `out` — for
+/// an envelope whose trigger is *each bar*. Answers how many.
+///
+/// ⚠ From the playhead, the tempo and the meter the block was handed, and
+/// only while the transport rolls: a stopped transport has no bars to cross.
+/// ⛔ Each line once — see [`BarClock`]; a stop or a jump back forgets them.
+fn bar_lines(
+    context: &Context<'_>,
+    frames: usize,
+    out: &mut [usize; MAX_BARS],
+    clock: &mut BarClock,
+) -> usize {
+    let (beats, unit) = context.time_sig;
+    if !context.rolling
+        || context.ppq == 0
+        || beats == 0
+        || unit == 0
+        || context.tempo_bpm.is_nan()
+        || context.tempo_bpm <= 0.0
+        || context.sample_rate.is_nan()
+        || context.sample_rate <= 0.0
+    {
+        *clock = BarClock::default();
+        return 0;
+    }
+    // ⚠ A loop's lap, a seek back: the lines ahead are to be crossed again.
+    if context.playhead_ticks < clock.from {
+        clock.crossed = None;
+    }
+    clock.from = context.playhead_ticks;
+    let ticks_per_frame = context.tempo_bpm / 60.0 * f64::from(context.ppq) / context.sample_rate;
+    let bar = f64::from(context.ppq) * 4.0 * f64::from(beats) / f64::from(unit);
+    #[allow(clippy::cast_precision_loss)]
+    let start = context.playhead_ticks as f64;
+    let mut line = (start / bar).ceil() * bar;
+    let mut count = 0;
+    while count < MAX_BARS {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frame = ((line - start) / ticks_per_frame).ceil().max(0.0) as usize;
+        if frame >= frames {
+            break;
+        }
+        // ⛔ A line the block before crossed — its floored playhead put it a
+        // tick late, into this block too — is not crossed again.
+        if !matches!(clock.crossed, Some(crossed) if line <= crossed) {
+            out[count] = frame;
+            count += 1;
+            clock.crossed = Some(line);
+        }
+        line += bar;
+    }
+    count
 }
 
 impl Crucible {
@@ -162,7 +520,8 @@ impl Crucible {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            engine: SynthEngine::new(48_000.0),
+            // ⛔ Built by `prepare` — see the field.
+            engine: None,
             left: Vec::new(),
             right: Vec::new(),
             // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
@@ -170,7 +529,14 @@ impl Crucible {
             loaded: usize::MAX,
             pinned: None,
             authored: Authored::default(),
+            wheels: Wheels::default(),
             sample_rate: 48_000.0,
+            envelopes: [Envelope::default(); ENVELOPES],
+            layer: None,
+            layer_left: Vec::new(),
+            layer_right: Vec::new(),
+            drawn: [[None; 2]; ENVELOPES],
+            bars: BarClock::default(),
         }
     }
 
@@ -226,29 +592,40 @@ impl Crucible {
         //
         // ⚠ Only while the Engine control still reads the engine this device
         // was pinned to. Turning it is a producer asking for that engine, so the
-        // pin is dropped and the engine's own default stands.
+        // pin is dropped and the engine's own default stands. ⚠ Dropped even
+        // before `prepare` has built an engine (TASK-384B), so a selector
+        // turned away and back before then still lets the pin go.
+        if self
+            .pinned
+            .as_ref()
+            .is_some_and(|patch| patch.engine != *kind)
+        {
+            self.pinned = None;
+        }
+        // ⚠ No engine yet: `prepare` builds one and loads it from here.
+        let Some(engine) = self.engine.as_mut() else {
+            return;
+        };
         match &self.pinned {
-            Some(patch) if patch.engine == *kind => {
-                let patch = (**patch).clone();
-                self.engine.set_patch(patch);
-            }
-            Some(_) => {
-                self.pinned = None;
-                // ⚠ The engine is a field of the crate's own `Patch`, which is
-                // its single source of truth — the same one its preset system
-                // and its editor read. Reaching past it would be a second
-                // opinion about which engine is loaded.
-                self.engine.patch_mut().engine = *kind;
-            }
-            None => self.engine.patch_mut().engine = *kind,
+            Some(patch) => engine.set_patch((**patch).clone()),
+            // ⚠ The engine is a field of the crate's own `Patch`, which is its
+            // single source of truth — the same one its preset system and its
+            // editor read. Reaching past it would be a second opinion about
+            // which engine is loaded.
+            None => engine.patch_mut().engine = *kind,
         }
         self.loaded = wanted;
         // ⛔ **Every voice in the pool, now**, rather than one per note in the
         // callback. See `SynthEngine::prime`.
-        self.engine.prime();
+        engine.prime();
+        // ⛔ And the voice layer's, for the same reason (TASK-378): a layer
+        // voice struck on an engine it was not built for builds one.
+        if let Some(layer) = self.layer.as_deref_mut() {
+            layer.prime(&engine.patch);
+        }
         // ⛔ **Captured the moment the engine changes**, before any macro has
         // been written into it.
-        let patch = &self.engine.patch;
+        let patch = &engine.patch;
         let lfo_pitch = patch
             .mod_matrix
             .iter()
@@ -276,11 +653,22 @@ impl Crucible {
         let reverb = self.params.get(crucible::REVERB) / 100.0;
         let delay = self.params.get(crucible::DELAY) / 100.0;
         let drive = self.params.get(crucible::DRIVE) / 100.0;
-        let pitch = self.params.get(crucible::PITCH) / 100.0;
+        // ⛔⛔ **THE MOD WHEEL AND CHANNEL PRESSURE ARE THE PITCH MACRO'S HAND**
+        // — TASK-381. No factory patch routes `ModSource::ModWheel` to
+        // anything, so the wheel alone (`wheel_engine`) moved nothing a
+        // producer could hear; what a keyboard's wheel means on nearly every
+        // synth is vibrato, and vibrato is what this macro is. ⚠ The deeper of
+        // the two, added to the knob, so neither doubles the other and a knob
+        // already up keeps its floor.
+        let hand = f64::from(self.wheels.modulation.max(self.wheels.pressure));
+        let pitch = (self.params.get(crucible::PITCH) / 100.0 + hand).min(1.0);
 
-        let engine = self.engine.patch.engine;
+        let Some(engine) = self.engine.as_mut() else {
+            return;
+        };
+        let kind = engine.patch.engine;
         let authored = self.authored;
-        let patch = self.engine.patch_mut();
+        let patch = engine.patch_mut();
 
         // ⛔⛔ **THE ROW ADDS TO THE PATCH; IT DOES NOT REPLACE IT.**
         //
@@ -343,7 +731,7 @@ impl Crucible {
         // preset built with the library's `vibrato()` ships with, so they
         // played flat here and alive in MIDI Master. At zero the route is
         // exactly as authored.
-        if engine == EngineKind::Wavetable {
+        if kind == EngineKind::Wavetable {
             const MAX_LFO_DEPTH: f64 = 0.35;
             #[allow(clippy::cast_possible_truncation)]
             let amount = (pitch * MAX_LFO_DEPTH) as f32;
@@ -352,9 +740,22 @@ impl Crucible {
             } else {
                 0.0
             };
+            // ⛔ **A wheel asking for vibrato on a patch with no route makes
+            // one — into the room `route_pitch` reserved, off the thread**, so
+            // the push allocates nothing (TASK-381; the counting allocator in
+            // `wavelyne-audio/tests/audio_thread.rs` holds it). ⚠ No room is
+            // no vibrato, never an allocation.
+            let routed = patch
+                .mod_matrix
+                .iter()
+                .any(|route| route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch);
+            if !routed && hand > 0.0 && patch.mod_matrix.len() < patch.mod_matrix.capacity() {
+                patch
+                    .mod_matrix
+                    .push(ModRoute::new(ModSource::Lfo1, ModDest::OscAPitch, 0.0));
+            }
             // ⚠ No route is nothing to move: the patch shipped none, and
-            // `route_pitch` has not been asked for one, because the knob is at
-            // zero.
+            // neither the knob nor a wheel has asked for one.
             if let Some(route) = patch
                 .mod_matrix
                 .iter_mut()
@@ -370,6 +771,101 @@ impl Crucible {
         }
     }
 
+    /// ⛔ **The envelopes, from the controls** — called where a control moves,
+    /// off the audio thread.
+    fn resolve_envelopes(&mut self) {
+        self.envelopes = envelopes_from(&self.drawn, |index| self.params.get(index));
+    }
+
+    /// ⛔⛔ **THE VOICE LAYER, BUILT THE FIRST TIME AN ENVELOPE IS ON — AND
+    /// NEVER FROM `process`.** Building one primes 32 voices, which allocates;
+    /// `set_param` and `prepare` are the threads that may.
+    fn make_layer(&mut self) {
+        if self.layer.is_none() && self.envelopes.iter().any(|envelope| envelope.on) {
+            // ⚠ Not before `prepare`, which builds the engine and then this.
+            let Some(engine) = self.engine.as_ref() else {
+                return;
+            };
+            #[allow(clippy::cast_possible_truncation)]
+            let rate = self.sample_rate as f32;
+            self.layer = Some(Box::new(VoiceLayer::new(rate, &engine.patch)));
+        }
+    }
+
+    /// **Audio thread.** Frames `from .. to`: the engine, and the voice layer
+    /// added to it while it sounds.
+    fn render_span(&mut self, from: usize, to: usize) {
+        let Some(engine) = self.engine.as_mut() else {
+            return;
+        };
+        engine.process(&mut self.left[from..to], &mut self.right[from..to]);
+        let Some(layer) = self.layer.as_deref_mut() else {
+            return;
+        };
+        if !layer.used() || self.layer_left.len() < to {
+            return;
+        }
+        let (left, right) = (
+            &mut self.layer_left[from..to],
+            &mut self.layer_right[from..to],
+        );
+        layer.render(
+            &engine.patch,
+            &engine.wts,
+            &self.envelopes,
+            self.wheels.bend,
+            self.wheels.modulation,
+            left,
+            right,
+        );
+        for (out, add) in self.left[from..to].iter_mut().zip(left.iter()) {
+            *out += *add;
+        }
+        for (out, add) in self.right[from..to].iter_mut().zip(right.iter()) {
+            *out += *add;
+        }
+    }
+
+    /// **Audio thread.** Every bar line left in `bars` at or before frame
+    /// `upto`: the block rendered up to it (`rendered` moved on), then each
+    /// per-bar envelope on the layer started again — so a bar line comes before
+    /// a note on the same frame.
+    fn cross_bars(&mut self, bars: &mut &[usize], upto: usize, rendered: &mut usize, bpm: f64) {
+        while let Some((&line, rest)) = bars.split_first() {
+            if line > upto {
+                break;
+            }
+            if line > *rendered {
+                self.render_span(*rendered, line);
+                *rendered = line;
+            }
+            if let Some(layer) = self.layer.as_deref_mut() {
+                layer.bar(&self.envelopes, bpm);
+            }
+            *bars = rest;
+        }
+    }
+
+    /// **Audio thread.** A key struck: on the voice layer while an envelope is
+    /// on and the layer was built for this engine, on the engine otherwise.
+    fn strike(&mut self, note: u8, velocity: f32, bpm: f64) {
+        let Some(engine) = self.engine.as_mut() else {
+            return;
+        };
+        let shaped = self.envelopes.iter().any(|envelope| envelope.on);
+        match self.layer.as_deref_mut() {
+            Some(layer) if shaped && layer.plays(&engine.patch) => layer.note_on(
+                note,
+                velocity,
+                &engine.patch,
+                &self.envelopes,
+                bpm,
+                self.wheels.bend,
+            ),
+            _ => engine.note_on(note, velocity),
+        }
+    }
+
     /// ⛔⛔ **THE PITCH MACRO'S ROUTE, MADE WHERE THE KNOB MOVES** — SD15.
     ///
     /// ▶ Called from `set_param` and `prepare`, off the audio thread, so the
@@ -379,17 +875,30 @@ impl Crucible {
     /// zero that its own editor would then show.
     fn route_pitch(&mut self) {
         let pitch = self.params.get(crucible::PITCH);
-        if self.engine.patch.engine != EngineKind::Wavetable || pitch <= 0.0 {
+        // ⚠ No engine yet: `prepare` builds one and routes it from here.
+        let Some(engine) = self.engine.as_mut() else {
+            return;
+        };
+        if engine.patch.engine != EngineKind::Wavetable {
             return;
         }
-        let routed = self
-            .engine
+        let routed = engine
             .patch
             .mod_matrix
             .iter()
             .any(|route| route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch);
+        if pitch <= 0.0 {
+            // ⛔ **Room for the route a wheel may make, and no route** —
+            // TASK-381: the matrix a patch shipped with is left exactly as it
+            // is, and `apply_macros` pushes into this room when the mod wheel
+            // or pressure first asks for vibrato, without allocating.
+            if !routed {
+                engine.patch_mut().mod_matrix.reserve(1);
+            }
+            return;
+        }
         if !routed {
-            self.engine.patch_mut().mod_matrix.push(ModRoute::new(
+            engine.patch_mut().mod_matrix.push(ModRoute::new(
                 ModSource::Lfo1,
                 ModDest::OscAPitch,
                 0.0,
@@ -410,7 +919,13 @@ impl StockDevice for Crucible {
         self.sample_rate = sample_rate;
         #[allow(clippy::cast_possible_truncation)]
         let rate = sample_rate as f32;
-        self.engine = SynthEngine::new(rate);
+        // ⛔ The one engine this device builds, at the rate it will play —
+        // TASK-384B, see `fresh_engine`.
+        let mut engine = fresh_engine(rate);
+        // ⚠ A new engine starts with its wheels at rest; the track's are
+        // where the producer left them.
+        wheel_engine(&mut engine, self.wheels);
+        self.engine = Some(engine);
         self.left = vec![0.0; max_block.max(1)];
         self.right = vec![0.0; max_block.max(1)];
         self.loaded = usize::MAX;
@@ -419,6 +934,12 @@ impl StockDevice for Crucible {
             .jump(level::from_db(self.params.get(crucible::OUTPUT)));
         self.load_engine();
         self.route_pitch();
+        // ⛔ TASK-378: the layer rebuilt at this rate, if an envelope is on.
+        self.layer = None;
+        self.layer_left = vec![0.0; max_block.max(1)];
+        self.layer_right = vec![0.0; max_block.max(1)];
+        self.resolve_envelopes();
+        self.make_layer();
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -431,6 +952,12 @@ impl StockDevice for Crucible {
         // ⛔ And the Pitch macro's route is made here — see `route_pitch`.
         if matches!(index, crucible::ENGINE | crucible::PITCH) {
             self.route_pitch();
+        }
+        // ⛔ TASK-378: an envelope's control — resolved here, and the layer
+        // built here the first time one is switched on, off the audio thread.
+        if index >= crucible::ENVELOPE_BASE {
+            self.resolve_envelopes();
+            self.make_layer();
         }
     }
 
@@ -457,9 +984,39 @@ impl StockDevice for Crucible {
         // those two and so allocates: `reset` is called off the audio thread
         // (a preset recall, an audition, a gate between settings), never by the
         // callback.
-        self.engine.reset();
+        if let Some(engine) = self.engine.as_mut() {
+            engine.reset();
+        }
         self.left.fill(0.0);
         self.right.fill(0.0);
+        if let Some(layer) = self.layer.as_deref_mut() {
+            layer.reset();
+        }
+        self.layer_left.fill(0.0);
+        self.layer_right.fill(0.0);
+        // ⚠ A reset is a stop: every bar line is to be crossed again.
+        self.bars = BarClock::default();
+    }
+
+    /// ⛔ **The drawn shapes** — stage 2. Read whole or refused
+    /// (`contour::decode_drawn`); taken, the envelopes are resolved again and
+    /// the layer built if one is now on — all here, off the audio thread.
+    fn load_state(&mut self, state: &[u8]) -> bool {
+        let Some(drawn) = decode_drawn(state) else {
+            return false;
+        };
+        self.drawn = drawn;
+        self.resolve_envelopes();
+        self.make_layer();
+        true
+    }
+
+    /// ⛔ **A hand-drawn envelope in use is what a recipe line cannot hold** —
+    /// it travels in the project, a chain preset and the rack, never in the
+    /// line, which is numbers and under 200 characters (TASK-084). Said rather
+    /// than dropped in silence.
+    fn recipe_leaves_out(&self) -> Option<&'static str> {
+        drawn_in_use(&self.drawn, |index| self.params.get(index)).then_some("drawnEnvelope")
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
@@ -467,11 +1024,15 @@ impl StockDevice for Crucible {
         if frames == 0 {
             return;
         }
+        // ⚠ Never unprepared once `frames` is not zero (TASK-384B).
+        let Some(engine) = self.engine.as_mut() else {
+            return;
+        };
 
         // ⚠ Glide is the patch's too, so the panel moves what the crate reads.
         #[allow(clippy::cast_possible_truncation)]
         let glide = (self.params.get(crucible::GLIDE) / 1_000.0) as f32;
-        self.engine.patch_mut().glide = glide;
+        engine.patch_mut().glide = glide;
 
         // ⛔⛔ **THE MACRO ROW, INTO THE ENGINE'S OWN PARAMETERS.**
         //
@@ -487,21 +1048,57 @@ impl StockDevice for Crucible {
         // whole block and then applying the notes would put every note at the
         // top of its block — up to three milliseconds early, which on a hi-hat
         // is the difference between a groove and a flam.
+        //
+        // ⛔ TASK-378: and the bar lines a per-bar envelope restarts on, at
+        // theirs, a bar line before a note on the same frame.
+        let bpm = block.context.tempo_bpm;
+        let mut bars = [0_usize; MAX_BARS];
+        let per_bar = self
+            .envelopes
+            .iter()
+            .any(|envelope| envelope.on && envelope.trigger == Trigger::Bar);
+        let bar_count = if per_bar && self.layer.is_some() {
+            bar_lines(&block.context, frames, &mut bars, &mut self.bars)
+        } else {
+            0
+        };
+        let mut pending = &bars[..bar_count];
         let mut rendered = 0;
         for note in block.notes {
             let at = (note.frame as usize).min(frames);
+            self.cross_bars(&mut pending, at, &mut rendered, bpm);
             if at > rendered {
-                self.engine
-                    .process(&mut self.left[rendered..at], &mut self.right[rendered..at]);
+                self.render_span(rendered, at);
                 rendered = at;
             }
             match note.message {
-                NoteMessage::On { note, velocity } => self.engine.note_on(note, velocity),
-                NoteMessage::Off { note } => self.engine.note_off(note),
-                NoteMessage::AllOff => self.engine.all_notes_off(),
+                NoteMessage::On { note, velocity } => self.strike(note, velocity, bpm),
+                NoteMessage::Off { note } => {
+                    if let Some(engine) = self.engine.as_mut() {
+                        engine.note_off(note);
+                    }
+                    if let Some(layer) = self.layer.as_deref_mut() {
+                        layer.note_off(note, &self.envelopes);
+                    }
+                }
+                NoteMessage::AllOff => {
+                    if let Some(engine) = self.engine.as_mut() {
+                        engine.all_notes_off();
+                    }
+                    if let Some(layer) = self.layer.as_deref_mut() {
+                        layer.silence();
+                    }
+                }
                 // ⛔ A piano that rings a released note out is damped by a
                 // pedal change, not by a note-off (`NoteMessage::ChangePedal`).
-                NoteMessage::ChangePedal => self.engine.change_pedal(),
+                NoteMessage::ChangePedal => {
+                    if let Some(engine) = self.engine.as_mut() {
+                        engine.change_pedal();
+                        if let Some(layer) = self.layer.as_deref_mut() {
+                            layer.change_pedal(&engine.patch);
+                        }
+                    }
+                }
                 // ⛔ **MPE expression is not a note event**, and it is listed rather
                 // than `_` — see `NoteMessage::is_expression`.
                 // ⚠ **Ignored.** This engine has no per-note expression input; what
@@ -509,13 +1106,20 @@ impl StockDevice for Crucible {
                 NoteMessage::Pressure { .. }
                 | NoteMessage::Timbre { .. }
                 | NoteMessage::Bend { .. } => {}
+                // ⛔ **The track's wheels — held, at their own frame.** See
+                // `wheel_engine` and `apply_macros`.
+                NoteMessage::Channel(expression) => {
+                    self.wheels.hear(expression);
+                    if let Some(engine) = self.engine.as_mut() {
+                        wheel_engine(engine, self.wheels);
+                    }
+                    self.apply_macros();
+                }
             }
         }
+        self.cross_bars(&mut pending, usize::MAX, &mut rendered, bpm);
         if rendered < frames {
-            self.engine.process(
-                &mut self.left[rendered..frames],
-                &mut self.right[rendered..frames],
-            );
+            self.render_span(rendered, frames);
         }
 
         self.output
@@ -601,6 +1205,8 @@ pub(crate) struct Flint {
     rack: SampleRack,
     /// The voices.
     pool: sampler::Pool,
+    /// ⛔ The track's wheels — TASK-381.
+    wheels: Wheels,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -614,6 +1220,7 @@ impl Flint {
             params: Params::new(spec),
             rack: SampleRack::new(spec.samples.len()),
             pool: sampler::Pool::new(MAX_SAMPLER_VOICES, 48_000.0),
+            wheels: Wheels::default(),
             // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
@@ -706,7 +1313,7 @@ impl Flint {
 /// ⚠ One conversion, shared by every sampler here, so two devices cannot
 /// disagree about what "50 %" sounds like. Butterworth at zero, and up to a
 /// sharp but stable peak at full.
-fn resonance_q(percent: f64) -> f64 {
+pub(crate) fn resonance_q(percent: f64) -> f64 {
     let travel = (percent / 100.0).clamp(0.0, 1.0);
     core::f64::consts::FRAC_1_SQRT_2 + travel * 7.0
 }
@@ -792,6 +1399,11 @@ impl StockDevice for Flint {
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ The pitch wheel bends every voice's rate (TASK-381):
+                    // see `Pool::hear`.
+                    NoteMessage::Channel(expression) => {
+                        self.pool.hear(&mut self.wheels, expression)
+                    }
                 }
                 next += 1;
             }
@@ -857,6 +1469,8 @@ pub(crate) struct Hammer {
     /// ⚠ One voice, per § 2 — but the pool is two, so a retrigger can fade the
     /// previous hit out under the new one rather than cutting it.
     pool: sampler::Pool,
+    /// ⛔ The track's wheels — TASK-381.
+    wheels: Wheels,
     /// The drive stage.
     shaper: Shaper,
     /// What it runs inside.
@@ -879,6 +1493,7 @@ impl Hammer {
             // click at or below −72 dBFS against the running tail"* is
             // reachable: the previous hit fades under the new one.
             pool: sampler::Pool::new(2, 48_000.0),
+            wheels: Wheels::default(),
             shaper: Shaper::new(Curve::Tanh),
             oversampler: Oversampler::new(HAMMER_OVERSAMPLE, 1),
             scratch: Vec::new(),
@@ -1063,6 +1678,11 @@ impl StockDevice for Hammer {
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ The pitch wheel bends every voice's rate (TASK-381):
+                    // see `Pool::hear`.
+                    NoteMessage::Channel(expression) => {
+                        self.pool.hear(&mut self.wheels, expression)
+                    }
                 }
                 next += 1;
             }
@@ -1092,204 +1712,8 @@ impl StockDevice for Hammer {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bench
-// ─────────────────────────────────────────────────────────────────────────────
-
-/// `Bench`'s control indices, in panel order.
-mod bench {
-    /// Which note pad 1 answers to.
-    pub(super) const ROOT: usize = 0;
-    /// How long a choke takes.
-    pub(super) const CHOKE_FADE: usize = 1;
-    /// The rack's own output.
-    pub(super) const LEVEL: usize = 2;
-    /// Where the per-pad levels start.
-    pub(super) const PAD_LEVEL: usize = 3;
-    /// Where the per-pad choke groups start.
-    pub(super) const PAD_CHOKE: usize = PAD_LEVEL + super::PADS;
-    /// How many controls it has.
-    #[cfg(test)]
-    pub(super) const COUNT: usize = PAD_CHOKE + super::PADS;
-}
-
-/// ⛔ **How many pads `Bench` has** — § 2's *"Pad Grid 4x4"*.
-pub(crate) const PADS: usize = 16;
-
-/// ⛔ **How many voices each pad may hold at once.**
-///
-/// ⚠ Eight, so a pool of 128 covers every pad at once. § 2's figure is *"16 pads
-/// at 8 voices each hold under 35 % of one core"*, and a shared pool of that
-/// size is what lets a busy hat pad borrow from a silent tom rather than
-/// stealing from itself.
-const VOICES_PER_PAD: usize = 8;
-
-/// `Bench` — sixteen pads, one chain each.
-pub(crate) struct Bench {
-    /// Its controls.
-    params: Params,
-    /// The sixteen samples.
-    rack: SampleRack,
-    /// The voices, shared across the pads.
-    pool: sampler::Pool,
-    /// Output, smoothed.
-    output: Smoothed,
-    /// The rate it was prepared at.
-    sample_rate: f64,
-}
-
-impl Bench {
-    /// A new one at its defaults.
-    pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
-        Self {
-            params: Params::new(spec),
-            rack: SampleRack::new(spec.samples.len()),
-            pool: sampler::Pool::new(PADS * VOICES_PER_PAD, 48_000.0),
-            // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
-            output: Smoothed::glide(1.0),
-            sample_rate: 48_000.0,
-        }
-    }
-
-    /// ⛔ **Which pad a note lands on**, or `None` for a note outside the grid.
-    ///
-    /// ⚠ **Chromatic upward from the root**, which is how every drum rack maps
-    /// and what a producer's existing MIDI expects: pad 1 at the root, pad 16
-    /// fifteen semitones above it.
-    fn pad_for(&self, note: u8) -> Option<usize> {
-        let root = self.params.index_at(bench::ROOT);
-        let index = usize::from(note).checked_sub(root)?;
-        (index < PADS).then_some(index)
-    }
-}
-
-impl StockDevice for Bench {
-    fn spec(&self) -> &'static DeviceSpec {
-        self.params.spec()
-    }
-
-    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
-        self.sample_rate = sample_rate;
-        self.pool.prepare(PADS * VOICES_PER_PAD, sample_rate);
-        self.output.prepare(sample_rate);
-        self.output
-            .jump(level::from_db(self.params.get(bench::LEVEL)));
-    }
-
-    fn settle(&mut self) {
-        self.output
-            .jump(level::from_db(self.params.get(bench::LEVEL)));
-    }
-
-    fn set_param(&mut self, index: usize, value: f64) {
-        self.params.set(index, value);
-    }
-
-    fn param(&self, index: usize) -> f64 {
-        self.params.get(index)
-    }
-
-    fn load_sample(&mut self, slot: usize, sample: Option<Arc<SampleData>>) {
-        let _replaced = self.rack.set(slot, sample);
-        // ⚠ **Only the voices playing THAT pad**, not the whole rack: swapping a
-        // hi-hat must not cut the kick that is still ringing.
-        self.pool.release_slot(slot);
-    }
-
-    fn latency_samples(&self) -> u32 {
-        0
-    }
-
-    fn reset(&mut self) {
-        self.pool.reset();
-    }
-
-    fn process(&mut self, block: &mut Block<'_>) {
-        let frames = block.frames();
-        if frames == 0 {
-            return;
-        }
-        self.output
-            .set(level::from_db(self.params.get(bench::LEVEL)));
-        // ⛔ **The choke fade is the pool's**, so a pad's choke and a stolen
-        // voice get out of the way the same way — § 2's *"5.0 ms ±0.2 ms with no
-        // step above −60 dBFS"* is one behaviour, not two.
-        self.pool
-            .set_fade(self.params.get(bench::CHOKE_FADE) / 1_000.0);
-
-        let mut next = 0;
-        let [out_left, out_right] = &mut block.lanes;
-        for frame in 0..frames {
-            while next < block.notes.len() && block.notes[next].frame as usize <= frame {
-                match block.notes[next].message {
-                    NoteMessage::On { note, velocity } => {
-                        if let Some(pad) = self.pad_for(note) {
-                            if let Some(data) = self.rack.get(pad) {
-                                let gain = level::from_db(self.params.get(bench::PAD_LEVEL + pad));
-                                // ⛔ **The group, as an integer tag read at
-                                // note-on** — § 2. Zero is "no group", so a kit
-                                // with nothing set chokes nothing.
-                                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-                                let choke = self.params.index_at(bench::PAD_CHOKE + pad) as u8;
-                                let strike = sampler::Strike {
-                                    data: Arc::clone(data),
-                                    slot: pad,
-                                    note,
-                                    // ⚠ The pad's level rides in the velocity
-                                    // rather than being a second gain stage, so
-                                    // one multiply per sample covers both.
-                                    velocity: f64::from(velocity) * gain,
-                                    // ⚠ One pad, one layer.
-                                    gain: 1.0,
-                                    step: data.native_ratio(self.sample_rate),
-                                    pitch_env_semitones: 0.0,
-                                    pitch_env_s: 0.0,
-                                    start: 0.0,
-                                    loop_from: 0.0,
-                                    loop_to: 0.0,
-                                    mode: sampler::LoopMode::OneShot,
-                                    envelope: AdsrSettings {
-                                        attack_s: 0.0,
-                                        decay_s: 0.0,
-                                        sustain: 1.0,
-                                        // ⚠ A pad rings out on its own; the
-                                        // sample's end is its length.
-                                        release_s: 0.010,
-                                    },
-                                    filter: None,
-                                    choke,
-                                    // ⚠ A pad rings to the end of its sample.
-                                    hold_s: None,
-                                };
-                                self.pool.note_on(&strike);
-                            }
-                        }
-                    }
-                    // ⚠ **A pad ignores its note-off.** A drum does not stop
-                    // when the key comes up, and a rack that honoured the off
-                    // would cut every sample short on a staccato part.
-                    NoteMessage::Off { .. } => {}
-                    // ⛔ **Released, not reset** — see `Hammer`'s all-off.
-                    NoteMessage::AllOff => self.pool.all_off(),
-                    // ⚠ No piano here rings a released note out (`NoteMessage::ChangePedal`).
-                    NoteMessage::ChangePedal => {}
-                    // ⛔ **MPE expression is not a note event**, and it is listed rather
-                    // than `_` — see `NoteMessage::is_expression`.
-                    // ⚠ **Ignored.** This engine has no per-note expression input; what
-                    // matters is only that it does not mistake one for a note.
-                    NoteMessage::Pressure { .. }
-                    | NoteMessage::Timbre { .. }
-                    | NoteMessage::Bend { .. } => {}
-                }
-                next += 1;
-            }
-            let (left, right) = self.pool.render();
-            let gain = self.output.advance();
-            out_left[frame] = left * gain;
-            out_right[frame] = right * gain;
-        }
-    }
-}
+// ⛔ **`Bench`, the Pad Grid, became the drum machine** — TASK-380, under the
+// same `type_id` and controls: `devices::drums`.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Filings
@@ -1380,6 +1804,11 @@ pub(crate) struct Filings {
     filter: [Svf; 2],
     /// Whether the filter does anything.
     filtered: bool,
+    /// ⛔ **The track's wheels** — TASK-381. ⚠ A cloud is sown on a clock,
+    /// not by notes, so the pitch wheel is the one thing a keyboard says to
+    /// it: every grain reads that much faster. The mod wheel and pressure have
+    /// nothing here to move and are ignored.
+    wheels: Wheels,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -1402,6 +1831,7 @@ impl Filings {
                 Svf::new(Band::low_pass(20_000.0, 0.707), 48_000.0),
             ],
             filtered: false,
+            wheels: Wheels::default(),
             // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
@@ -1629,8 +2059,22 @@ impl StockDevice for Filings {
             self.head = self.head.rem_euclid(length);
         }
 
+        // ⚠ The slice, not a copy — see `Skin::process`.
+        let notes: &[crate::device::TimedNote] = block.notes;
+        let mut next_note = 0;
+        let mut bend = self.wheels.ratio();
         let [out_left, out_right] = &mut block.lanes;
         for frame in 0..frames {
+            // ⛔ **The pitch wheel at its own frame** — TASK-381. Every other
+            // message is a note, and a cloud is not played by notes.
+            while next_note < notes.len() && notes[next_note].frame as usize <= frame {
+                if let NoteMessage::Channel(expression) = notes[next_note].message {
+                    if self.wheels.hear(expression) {
+                        bend = self.wheels.ratio();
+                    }
+                }
+                next_note += 1;
+            }
             // ⛔ **Grains are sown on a clock, not per block**, so the density a
             // producer dials is the density they get at every block size.
             self.until_next -= 1.0;
@@ -1651,7 +2095,9 @@ impl StockDevice for Filings {
                     continue;
                 };
                 let envelope = Self::window(shape, grain.age / grain.life);
-                let ratio = grain.step.abs().max(1e-9);
+                // ⛔ Bent by the wheel, which moves the rate a grain is read at.
+                let step = grain.step * bend;
+                let ratio = step.abs().max(1e-9);
                 // ⛔⛔ **THE READ WRAPS INSIDE THE SOURCE.**
                 //
                 // ▶ A grain is sown anywhere `Spray` reaches, and a long one
@@ -1681,7 +2127,7 @@ impl StockDevice for Filings {
                 left += sample_l * envelope * grain.pan_left;
                 right += sample_r * envelope * grain.pan_right;
 
-                grain.position += grain.step;
+                grain.position += step;
                 grain.age += 1.0;
                 if grain.age >= grain.life {
                     grain.active = false;
@@ -1791,6 +2237,8 @@ pub(crate) struct Armory {
     rack: SampleRack,
     /// The voices.
     pool: sampler::Pool,
+    /// ⛔ The track's wheels — TASK-381.
+    wheels: Wheels,
     /// ⛔ The flat map, `[key][velocity]`, rebuilt when the layout moves.
     map: Box<[Cell]>,
     /// ⛔ Where each zone's round robin has got to.
@@ -1810,6 +2258,7 @@ impl Armory {
             params: Params::new(spec),
             rack: SampleRack::new(spec.samples.len()),
             pool: sampler::Pool::new(MAX_SAMPLER_VOICES, 48_000.0),
+            wheels: Wheels::default(),
             // ⛔ **Allocated once, here, and never again.** `process` only ever
             // indexes it — § 2's *"zero allocation across 10,000 blocks with 64
             // voices sounding"*.
@@ -2197,6 +2646,11 @@ impl StockDevice for Armory {
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ The pitch wheel bends every voice's rate (TASK-381):
+                    // see `Pool::hear`.
+                    NoteMessage::Channel(expression) => {
+                        self.pool.hear(&mut self.wheels, expression)
+                    }
                 }
             }
 
@@ -2256,11 +2710,15 @@ const MUSTER_MAX_TIMING_MS: f64 = 60.0;
 
 /// One player of the section.
 struct MusterPlayer {
-    /// Its own copy of the instrument.
-    engine: SynthEngine,
-    /// ⛔ Whether that copy has been constructed for the current engine and
-    /// rate. ⚠ A player past `Players` is left unbuilt until it is needed.
-    built: bool,
+    /// Its own copy of the instrument — ⛔ **`None` until it will sound.**
+    ///
+    /// ⚠ Built for the current engine and rate by `prepare` for the players
+    /// `Players` asks for, and by the `set_param` that raises it; a player
+    /// past `Players` is left without one until it is needed. ⛔ **Never by
+    /// `new`** (TASK-384B): it built all twelve, which the `prepare` that
+    /// always follows threw away — sixteen engines, nineteen seconds, for a
+    /// section of four. See [`fresh_engine`].
+    engine: Option<SynthEngine>,
     /// ⛔ Its own lateness, in frames — drawn once and held.
     late: usize,
     /// Its own detune, in cents.
@@ -2289,10 +2747,13 @@ struct MusterPlayer {
 pub(crate) struct Muster {
     /// Its controls.
     params: Params,
-    /// Up to [`MUSTER_PLAYERS`] of them, all allocated.
+    /// Up to [`MUSTER_PLAYERS`] of them; only those `Players` has reached hold
+    /// an engine (see `MusterPlayer::engine`).
     players: Vec<MusterPlayer>,
     /// ⛔ Which draw the offsets came from, so a change re-draws once.
     drawn: Option<(u64, u64)>,
+    /// ⛔ The track's wheels — TASK-381, every player's.
+    wheels: Wheels,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -2306,8 +2767,7 @@ impl Muster {
             params: Params::new(spec),
             players: (0..MUSTER_PLAYERS)
                 .map(|_| MusterPlayer {
-                    engine: SynthEngine::new(48_000.0),
-                    built: false,
+                    engine: None,
                     late: 0,
                     detune: 0.0,
                     gain: 1.0,
@@ -2325,6 +2785,7 @@ impl Muster {
                 })
                 .collect(),
             drawn: None,
+            wheels: Wheels::default(),
             // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
@@ -2434,23 +2895,25 @@ impl StockDevice for Muster {
         // made the gate suite, which builds this device eighty-eight times,
         // stall for minutes. ⚠ And a producer running four players was paying
         // three times over for engines that never rendered a sample.
+        // ⛔ TASK-384B found `new` still paying it: see `MusterPlayer::engine`.
         //
         // ⚠ **The rest are built when `Players` rises**, in `set_param`, which
         // runs while the render graph is being assembled — never in the
-        // callback. `ensure_built` is the one place that decides.
+        // callback.
+        //
+        // ⛔ **Side by side** (TASK-384B): a section waits about one engine's
+        // time rather than one per player — see `fresh_engines`, which also
+        // primes each one's voices here, off the audio thread
+        // (`SynthEngine::prime`, and `Crucible` for what it cost not to).
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let wanted = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
-        for (index, player) in self.players.iter_mut().enumerate() {
-            if index < wanted {
-                player.engine = SynthEngine::new(rate);
-                player.engine.patch_mut().engine = kind;
-                // ⛔ **Its voices built here**, off the audio thread — see
-                // `SynthEngine::prime`, and `Crucible` for what it cost not to.
-                player.engine.prime();
-                player.authored_attack = player.engine.patch.amp_env.attack;
-                player.built = true;
-            } else {
-                player.built = false;
+        let mut engines = fresh_engines(rate, kind, wanted).into_iter();
+        for player in &mut self.players {
+            // ⚠ A player past `Players` keeps no engine: the `set_param` that
+            // reaches it builds one at this rate.
+            player.engine = engines.next();
+            if let Some(engine) = &player.engine {
+                player.authored_attack = engine.patch.amp_env.attack;
             }
             player.ring = vec![0.0; room];
             player.ring_right = vec![0.0; room];
@@ -2482,10 +2945,13 @@ impl StockDevice for Muster {
                 // built for the new engine by the loop below if `Players` ever
                 // reaches it; priming twelve for a section of four was the cost
                 // `prepare` exists to avoid.
-                for player in self.players.iter_mut().filter(|player| player.built) {
-                    player.engine.patch_mut().engine = *kind;
-                    player.engine.prime();
-                    player.authored_attack = player.engine.patch.amp_env.attack;
+                for player in &mut self.players {
+                    let Some(engine) = player.engine.as_mut() else {
+                        continue;
+                    };
+                    engine.patch_mut().engine = *kind;
+                    engine.prime();
+                    player.authored_attack = engine.patch.amp_env.attack;
                 }
             }
         }
@@ -2501,15 +2967,30 @@ impl StockDevice for Muster {
                 .unwrap_or(EngineKind::Wavetable);
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             let wanted = (self.params.get(muster::PLAYERS) as usize).clamp(2, MUSTER_PLAYERS);
+            // ⚠ A player already playing this engine keeps its own; the rest
+            // are built together, side by side (TASK-384B, `fresh_engines`).
+            let plays_it = |player: &MusterPlayer| {
+                player
+                    .engine
+                    .as_ref()
+                    .is_some_and(|engine| engine.patch.engine == kind)
+            };
+            let missing = self
+                .players
+                .iter()
+                .take(wanted)
+                .filter(|player| !plays_it(player))
+                .count();
+            let mut engines = fresh_engines(rate32, kind, missing).into_iter();
             for player in self.players.iter_mut().take(wanted) {
-                if player.built && player.engine.patch.engine == kind {
+                if plays_it(player) {
                     continue;
                 }
-                player.engine = SynthEngine::new(rate32);
-                player.engine.patch_mut().engine = kind;
-                player.engine.prime();
-                player.authored_attack = player.engine.patch.amp_env.attack;
-                player.built = true;
+                let Some(engine) = engines.next() else {
+                    break;
+                };
+                player.authored_attack = engine.patch.amp_env.attack;
+                player.engine = Some(engine);
             }
         }
         // ⛔ **Re-drawn HERE, off the audio thread.** Every control that shapes
@@ -2547,8 +3028,8 @@ impl StockDevice for Muster {
             // ⛔ **Emptied, not released** — see `Crucible::reset`. ⚠ Only a
             // player that has an engine worth emptying: a dormant one never
             // rendered, and rebuilding its reverb is work for nothing.
-            if player.built {
-                player.engine.reset();
+            if let Some(engine) = player.engine.as_mut() {
+                engine.reset();
             }
             player.ring.fill(0.0);
             player.ring_right.fill(0.0);
@@ -2578,16 +3059,21 @@ impl StockDevice for Muster {
         // because a note number is an integer and a cent is not.
         // ⚠ A player that was never built cannot sound: `Players` only rises
         // through `set_param`, which builds it, so this is a guard rather than
-        // a path — but a guard that costs one branch and prevents silence.
+        // a path. ⚠ None at all is a section never prepared (TASK-384B).
         let players = players.min(
             self.players
                 .iter()
-                .take_while(|player| player.built)
-                .count()
-                .max(2),
+                .take_while(|player| player.engine.is_some())
+                .count(),
         );
+        if players == 0 {
+            return;
+        }
         for player in self.players.iter_mut().take(players) {
-            let patch = player.engine.patch_mut();
+            let Some(engine) = player.engine.as_mut() else {
+                continue;
+            };
+            let patch = engine.patch_mut();
             patch.voices = voices;
             #[allow(clippy::cast_possible_truncation)]
             {
@@ -2605,35 +3091,51 @@ impl StockDevice for Muster {
         }
 
         let take = frames.min(self.players[0].left.len());
+        // ⚠ Each player starts the block where the wheels were and walks the
+        // block's moves itself, at their frames.
+        let held = self.wheels;
         for player in self.players.iter_mut().take(players) {
+            let Some(engine) = player.engine.as_mut() else {
+                continue;
+            };
+            let mut wheels = held;
+            wheel_engine(engine, wheels);
             let mut rendered = 0;
             for note in block.notes {
                 let at = (note.frame as usize).min(take);
                 if at > rendered {
-                    player.engine.process(
+                    engine.process(
                         &mut player.left[rendered..at],
                         &mut player.right[rendered..at],
                     );
                     rendered = at;
                 }
                 match note.message {
-                    NoteMessage::On { note, velocity } => player.engine.note_on(note, velocity),
-                    NoteMessage::Off { note } => player.engine.note_off(note),
-                    NoteMessage::AllOff => player.engine.all_notes_off(),
-                    NoteMessage::ChangePedal => player.engine.change_pedal(),
+                    NoteMessage::On { note, velocity } => engine.note_on(note, velocity),
+                    NoteMessage::Off { note } => engine.note_off(note),
+                    NoteMessage::AllOff => engine.all_notes_off(),
+                    NoteMessage::ChangePedal => engine.change_pedal(),
                     // ⚠ The imported engine has no per-note expression input.
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ **The track's wheels, into every player** — the
+                    // section bends together (`wheel_engine`, TASK-381).
+                    NoteMessage::Channel(expression) => {
+                        wheels.hear(expression);
+                        wheel_engine(engine, wheels);
+                    }
                 }
             }
             if rendered < take {
-                player.engine.process(
+                engine.process(
                     &mut player.left[rendered..take],
                     &mut player.right[rendered..take],
                 );
             }
         }
+
+        self.wheels.hear_all(block.notes);
 
         // ⚠ **Divided by the square root of the count**, so a section of
         // twelve is not twelve times louder than one player. Uncorrelated
@@ -2705,11 +3207,12 @@ mod quiver {
 
 /// One chain of the rack.
 struct QuiverChain {
-    /// The instrument it plays.
-    engine: SynthEngine,
-    /// ⛔ Whether that instrument has been constructed. ⚠ A chain that cannot
-    /// sound never gets one — see `Quiver::load_engines`.
-    built: bool,
+    /// The instrument it plays — ⛔ **`None` until it can sound.** ⚠ A chain
+    /// that cannot sound never gets one — see `Quiver::load_engines`. ⛔ Nor
+    /// does `new` build one (TASK-384B): it built all eight, which `prepare`
+    /// then set aside, so a rack whose one audible chain plays paid for nine
+    /// engines. See [`fresh_engine`].
+    engine: Option<SynthEngine>,
     /// Which engine that is, so a change is noticed once.
     loaded: usize,
     /// Scratch for its own render.
@@ -2721,8 +3224,11 @@ struct QuiverChain {
 pub(crate) struct Quiver {
     /// Its controls.
     params: Params,
-    /// Up to [`quiver::CHAINS`] of them, all allocated.
+    /// Up to [`quiver::CHAINS`] of them; only those that can sound hold an
+    /// engine (see `QuiverChain::engine`).
     chains: Vec<QuiverChain>,
+    /// ⛔ The track's wheels — TASK-381, every chain's.
+    wheels: Wheels,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
@@ -2736,13 +3242,13 @@ impl Quiver {
             params: Params::new(spec),
             chains: (0..quiver::CHAINS)
                 .map(|_| QuiverChain {
-                    engine: SynthEngine::new(48_000.0),
-                    built: false,
+                    engine: None,
                     loaded: usize::MAX,
                     left: vec![0.0; 1],
                     right: vec![0.0; 1],
                 })
                 .collect(),
+            wheels: Wheels::default(),
             // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
@@ -2778,14 +3284,11 @@ impl Quiver {
             let Some(kind) = EngineKind::ALL.get(wanted) else {
                 continue;
             };
-            if !chain.built {
-                chain.engine = SynthEngine::new(rate);
-                chain.built = true;
-            }
-            chain.engine.patch_mut().engine = *kind;
+            let engine = chain.engine.get_or_insert_with(|| fresh_engine(rate));
+            engine.patch_mut().engine = *kind;
             // ⛔ Every voice built here rather than on the ninth note — see
             // `SynthEngine::prime`.
-            chain.engine.prime();
+            engine.prime();
             chain.loaded = wanted;
         }
     }
@@ -2835,7 +3338,7 @@ impl StockDevice for Quiver {
         for chain in &mut self.chains {
             // ⚠ Not constructed here — `load_engines` builds the ones that can
             // sound, which at the defaults is one of eight.
-            chain.built = false;
+            chain.engine = None;
             chain.loaded = usize::MAX;
             chain.left = vec![0.0; max_block.max(1)];
             chain.right = vec![0.0; max_block.max(1)];
@@ -2871,8 +3374,12 @@ impl StockDevice for Quiver {
     fn reset(&mut self) {
         // ⛔ **Emptied, not released** — see `Crucible::reset`. ⚠ Only the
         // chains that have an engine: an unbuilt one never rendered.
-        for chain in self.chains.iter_mut().filter(|chain| chain.built) {
-            chain.engine.reset();
+        for engine in self
+            .chains
+            .iter_mut()
+            .filter_map(|chain| chain.engine.as_mut())
+        {
+            engine.reset();
         }
     }
 
@@ -2892,32 +3399,43 @@ impl StockDevice for Quiver {
             // rack that filtered the stream before the chains would have to
             // duplicate the zone arithmetic to know what to send, and the two
             // copies would disagree the first time a fade was added.
-            if !self.chains[index].built {
-                // ⚠ Silence, and its scratch is already zero from `prepare`.
-                continue;
-            }
+            let mut wheels = self.wheels;
             {
-                let chain = &mut self.chains[index];
-                chain.engine.patch_mut().voices = voices;
+                let Some(engine) = self.chains[index].engine.as_mut() else {
+                    // ⚠ Silence, and its scratch is already zero from `prepare`.
+                    continue;
+                };
+                engine.patch_mut().voices = voices;
+                wheel_engine(engine, wheels);
             }
             let mut rendered = 0;
             for note in block.notes {
                 let at = (note.frame as usize).min(take);
+                // ⚠ Each borrow of the chain's engine ends before `zone_gain`
+                // borrows the rack; it has one, or the `continue` above ran.
                 if at > rendered {
                     let chain = &mut self.chains[index];
-                    chain.engine.process(
-                        &mut chain.left[rendered..at],
-                        &mut chain.right[rendered..at],
-                    );
+                    if let Some(engine) = chain.engine.as_mut() {
+                        engine.process(
+                            &mut chain.left[rendered..at],
+                            &mut chain.right[rendered..at],
+                        );
+                    }
                     rendered = at;
                 }
+                let gain = match note.message {
+                    NoteMessage::On { note, .. } => self.zone_gain(index, note),
+                    _ => 0.0,
+                };
+                let Some(engine) = self.chains[index].engine.as_mut() else {
+                    continue;
+                };
                 match note.message {
                     NoteMessage::On { note, velocity } => {
-                        let gain = self.zone_gain(index, note);
                         if gain > 0.0 {
                             #[allow(clippy::cast_possible_truncation)]
                             let velocity = (f64::from(velocity) * gain) as f32;
-                            self.chains[index].engine.note_on(note, velocity);
+                            engine.note_on(note, velocity);
                         }
                     }
                     // ⚠ **An off goes to every chain**, whatever the zone says.
@@ -2925,23 +3443,34 @@ impl StockDevice for Quiver {
                     // otherwise leave the note sounding for ever — and that
                     // edit is exactly what a producer does while auditioning a
                     // split.
-                    NoteMessage::Off { note } => self.chains[index].engine.note_off(note),
-                    NoteMessage::AllOff => self.chains[index].engine.all_notes_off(),
+                    NoteMessage::Off { note } => engine.note_off(note),
+                    NoteMessage::AllOff => engine.all_notes_off(),
                     // ⚠ A pedal change, like an off, goes to every chain.
-                    NoteMessage::ChangePedal => self.chains[index].engine.change_pedal(),
+                    NoteMessage::ChangePedal => engine.change_pedal(),
+                    // ⚠ The imported engine has no per-note expression input.
                     NoteMessage::Pressure { .. }
                     | NoteMessage::Timbre { .. }
                     | NoteMessage::Bend { .. } => {}
+                    // ⛔ **The track's wheels, into every chain** — whatever
+                    // its zone, like an off (`wheel_engine`, TASK-381).
+                    NoteMessage::Channel(expression) => {
+                        wheels.hear(expression);
+                        wheel_engine(engine, wheels);
+                    }
                 }
             }
             if rendered < take {
                 let chain = &mut self.chains[index];
-                chain.engine.process(
-                    &mut chain.left[rendered..take],
-                    &mut chain.right[rendered..take],
-                );
+                if let Some(engine) = chain.engine.as_mut() {
+                    engine.process(
+                        &mut chain.left[rendered..take],
+                        &mut chain.right[rendered..take],
+                    );
+                }
             }
         }
+
+        self.wheels.hear_all(block.notes);
 
         // ⚠ Each chain's gain, once a block — eight `powf` a frame for controls
         // that cannot move inside one.
@@ -3023,16 +3552,57 @@ mod tests {
             "engine",
             "glide",
             "output",
-            // ⛔ The macro row, last, in the order the panel draws it.
+            // ⛔ The macro row, after its own three, in the order the panel
+            // draws it.
             "macro_reverb",
             "macro_delay",
             "macro_drive",
             "macro_pitch",
         ];
-        assert_eq!(spec.params.len(), ids.len());
+        // ⛔ TASK-378: then the four envelopes, ten controls each.
+        let fields = [
+            "on", "depth", "shape_a", "shape_b", "morph", "scale", "velocity", "key", "sync",
+            "trigger",
+        ];
+        let envelopes: Vec<String> = ["amp", "filter", "pitch", "pan"]
+            .iter()
+            .flat_map(|key| fields.iter().map(move |field| format!("env_{key}_{field}")))
+            .collect();
+        assert_eq!(spec.params.len(), ids.len() + envelopes.len());
+        assert_eq!(spec.params.len(), crucible::COUNT);
         for (index, id) in ids.iter().enumerate() {
             assert_eq!(spec.params[index].id, *id, "at {index}");
         }
+        for (offset, id) in envelopes.iter().enumerate() {
+            assert_eq!(
+                spec.params[crucible::ENVELOPE_BASE + offset].id,
+                id.as_str(),
+                "at {offset} past the row"
+            );
+        }
+        for (field, at) in [
+            ("on", crucible::ON),
+            ("depth", crucible::DEPTH),
+            ("shape_a", crucible::SHAPE_A),
+            ("shape_b", crucible::SHAPE_B),
+            ("morph", crucible::MORPH),
+            ("scale", crucible::SCALE),
+            ("velocity", crucible::VELOCITY),
+            ("key", crucible::KEY),
+            ("sync", crucible::SYNC),
+            ("trigger", crucible::TRIGGER),
+        ] {
+            assert_eq!(fields[at], field, "{field} is not at {at}");
+        }
+        // ⚠ A shape selector offers the runtime's starting shapes, in its
+        // order, and then *Drawn*.
+        let shape_a = &spec.params[crucible::ENVELOPE_BASE + crucible::SHAPE_A];
+        assert_eq!(
+            &shape_a.choices[..crucible::DRAWN],
+            &crate::contour::Starting::NAMES[..]
+        );
+        assert_eq!(shape_a.choices.get(crucible::DRAWN), Some(&"Drawn"));
+        assert_eq!(shape_a.choices.len(), crucible::DRAWN + 1);
 
         // ⛔ **Every device in this module, and the COUNT is the whole point.**
         // A device reads its controls by index on the audio thread; reordering
@@ -3041,7 +3611,6 @@ mod tests {
         for (type_id, count, first, last) in [
             ("flint", flint::COUNT, "start", "level"),
             ("hammer", hammer::COUNT, "start", "level"),
-            ("bench", bench::COUNT, "root", "choke16"),
         ] {
             let spec = registry::find(type_id).expect("in the roster");
             assert_eq!(spec.params.len(), count, "{type_id} control count");
@@ -3051,14 +3620,8 @@ mod tests {
             // nothing can give a sound to.
             assert!(!spec.samples.is_empty(), "{type_id} has no sample slot");
         }
-
-        // ⛔ **`Bench` declares one slot per pad**, or a kit has fewer places
-        // than it has pads and the last ones can never be filled.
-        let bench = registry::find("bench").expect("in the roster");
-        assert_eq!(bench.samples.len(), PADS, "a pad without a drop target");
-        for (pad, slot) in bench.samples.iter().enumerate() {
-            assert_eq!(slot.id, format!("pad{}", pad + 1), "slot {pad}");
-        }
+        // ⚠ `bench`, the drum machine since TASK-380, holds its own indices in
+        // `devices::drums`.
     }
 
     #[test]
@@ -3635,7 +4198,7 @@ mod tests {
     }
 
     #[test]
-    fn the_row_is_the_last_four_controls_and_the_registry_agrees() {
+    fn the_row_follows_the_own_controls_and_the_registry_agrees() {
         // ⛔ A device reads its controls BY INDEX on the audio thread. If the
         // row's constants and the registry's order ever disagree, `Reverb`
         // silently drives the drive.
@@ -4728,10 +5291,10 @@ mod tests {
         // the knob moves, and `process` only ever finds it.
         let mut device = Crucible::new(registry::find("crucible").expect("in the roster"));
         device.prepare(GATE_RATE, 256);
-        assert_eq!(device.engine.patch.engine, EngineKind::Wavetable);
+        assert_eq!(engine_of(&device).patch.engine, EngineKind::Wavetable);
         device.set_param(crucible::PITCH, 50.0);
         let routed = |device: &Crucible| {
-            device.engine.patch.mod_matrix.iter().any(|route| {
+            engine_of(device).patch.mod_matrix.iter().any(|route| {
                 route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch && route.enabled
             })
         };
@@ -4739,15 +5302,92 @@ mod tests {
             routed(&device),
             "moving the Pitch macro left its route for `process` to push"
         );
-        let length = device.engine.patch.mod_matrix.len();
-        let capacity = device.engine.patch.mod_matrix.capacity();
+        let length = engine_of(&device).patch.mod_matrix.len();
+        let capacity = engine_of(&device).patch.mod_matrix.capacity();
         let _ = play(&mut device, &[hit(60, 1.0)], 512);
-        assert_eq!(device.engine.patch.mod_matrix.len(), length);
+        assert_eq!(engine_of(&device).patch.mod_matrix.len(), length);
         assert_eq!(
-            device.engine.patch.mod_matrix.capacity(),
+            engine_of(&device).patch.mod_matrix.capacity(),
             capacity,
             "`process` grew the modulation matrix"
         );
+    }
+
+    /// The engine a prepared `Crucible` plays — TASK-384B: it has none before.
+    fn engine_of(device: &Crucible) -> &SynthEngine {
+        device
+            .engine
+            .as_ref()
+            .expect("a prepared Crucible has its engine")
+    }
+
+    /// The engine a built player of a section plays.
+    fn played_by(player: &MusterPlayer) -> &SynthEngine {
+        player
+            .engine
+            .as_ref()
+            .expect("a player inside `Players` has its engine")
+    }
+
+    /// ⛔ **`type_id` built as `wavelyne-audio`'s graph builds a fresh
+    /// device** — the registry's one door, every control, settled — and how
+    /// many engines of the shared synth that asked for.
+    fn built_as_the_graph_builds(type_id: &str) -> (Box<dyn StockDevice>, usize) {
+        let _ = tally::take();
+        let Some(mut device) = registry::build(type_id, GATE_RATE, 256) else {
+            panic!("{type_id} could not be built");
+        };
+        let Some(spec) = registry::find(type_id) else {
+            panic!("{type_id} is not on the roster");
+        };
+        for (index, param) in spec.params.iter().enumerate() {
+            device.set_param(index, param.default);
+        }
+        device.settle();
+        (device, tally::take())
+    }
+
+    #[test]
+    fn a_device_builds_only_the_engines_that_sound() {
+        // ⛔⛔ **TASK-384B: EIGHT SECTIONS TOOK 153 SECONDS TO BUILD.** One
+        // engine of the shared synth is half a second or more (see
+        // `fresh_engine`), and a section of four built SIXTEEN — twelve in
+        // `new` that `prepare` threw away — while a `Crucible` built two and a
+        // `Quiver` nine. ⚠ Counted rather than timed, so a busy machine cannot
+        // move it: `tests/a_section_builds_in_a_second.rs` holds the time.
+        let Some(spec) = registry::find("muster") else {
+            panic!("muster is not on the roster");
+        };
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let players = spec.params[muster::PLAYERS].default as usize;
+        let (mut section, muster_built) = built_as_the_graph_builds("muster");
+        let (_, crucible_built) = built_as_the_graph_builds("crucible");
+        let (_, quiver_built) = built_as_the_graph_builds("quiver");
+        // ⚠ A factory instrument is a `Crucible` with its patch pinned.
+        let Some(instrument) = crate::secretarium::catalogue().first() else {
+            panic!("the factory library is empty");
+        };
+        let _ = tally::take();
+        let factory = registry::build(&instrument.id, GATE_RATE, 256);
+        let factory_built = tally::take();
+        assert!(factory.is_some(), "{} could not be built", instrument.id);
+        assert_eq!(
+            [muster_built, crucible_built, quiver_built, factory_built],
+            [players, 1, 1, 1],
+            "⛔ engines built for [a section of {players}, a Crucible, a Quiver at its defaults, \
+             a factory instrument] — each should build the engines it plays and not one more"
+        );
+
+        // ⚠ Raising `Players` builds the players it adds, and only those.
+        section.set_param(muster::PLAYERS, 12.0);
+        assert_eq!(
+            tally::take(),
+            12 - players,
+            "raising a section to twelve rebuilt players it already had"
+        );
+        // ⚠ Choosing another engine primes the players it has; it builds none.
+        section.set_param(muster::ENGINE, 3.0);
+        assert_eq!(tally::take(), 0, "choosing an engine rebuilt the section");
     }
 
     /// A `Muster` of `players`, prepared, with its controls as the panel
@@ -4770,9 +5410,9 @@ mod tests {
         device.set_param(muster::ATTACK_SPREAD, 200.0);
         let _ = play(&mut device, &[], 256);
         // ⚠ The first player is the reference and takes no offset.
-        let authored = device.players[0].engine.patch.amp_env.attack;
+        let authored = played_by(&device.players[0]).patch.amp_env.attack;
         for (index, player) in device.players.iter().enumerate().take(4).skip(1) {
-            let attack = player.engine.patch.amp_env.attack;
+            let attack = played_by(player).patch.amp_env.attack;
             assert!(
                 (attack - (authored + player.attack)).abs() < 1e-6,
                 "player {index}'s attack is {attack}, not the patch's {authored} plus its \
@@ -4783,7 +5423,7 @@ mod tests {
         device.set_param(muster::ATTACK_SPREAD, 0.0);
         let _ = play(&mut device, &[], 256);
         for (index, player) in device.players.iter().enumerate().take(4) {
-            let attack = player.engine.patch.amp_env.attack;
+            let attack = played_by(player).patch.amp_env.attack;
             assert!(
                 (attack - authored).abs() < 1e-6,
                 "with no spread, player {index} kept an attack of {attack} rather than {authored}"
@@ -4813,6 +5453,975 @@ mod tests {
         assert!(
             late >= floor - 1.0,
             "the second of two players is {late} frames late, under {floor}"
+        );
+    }
+
+    // ── TASK-381: the track's wheels ────────────────────────────────────────
+
+    /// A two-second sine at `hz`, as a sampler's source.
+    fn sine(hz: f64) -> Arc<SampleData> {
+        let lane: Vec<f32> = (0..96_000)
+            .map(|n| {
+                #[allow(clippy::cast_precision_loss)]
+                let at = n as f64 / GATE_RATE;
+                #[allow(clippy::cast_possible_truncation)]
+                let value = (0.5 * (core::f64::consts::TAU * hz * at).sin()) as f32;
+                value
+            })
+            .collect();
+        Arc::new(SampleData::from_lanes(lane.clone(), lane, GATE_RATE))
+    }
+
+    /// ⛔ **The period of `signal`, in frames**, by autocorrelation over
+    /// `shortest ..= longest`, refined by a parabola between frames.
+    fn period(signal: &[f64], shortest: usize, longest: usize) -> f64 {
+        let span = signal.len() - longest;
+        let score = |lag: usize| -> f64 {
+            signal[..span]
+                .iter()
+                .zip(&signal[lag..lag + span])
+                .map(|(a, b)| a * b)
+                .sum()
+        };
+        let mut best = shortest;
+        let mut most = f64::MIN;
+        for lag in shortest..=longest {
+            let at = score(lag);
+            if at > most {
+                most = at;
+                best = lag;
+            }
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let lag = best as f64;
+        if best == shortest || best == longest {
+            return lag;
+        }
+        let (before, after) = (score(best - 1), score(best + 1));
+        let curve = before - 2.0 * most + after;
+        if curve.abs() < f64::EPSILON {
+            lag
+        } else {
+            lag + 0.5 * (before - after) / curve
+        }
+    }
+
+    /// The pitch wheel at `semitones`, at the top of a block.
+    fn bend(semitones: f32) -> TimedNote {
+        TimedNote {
+            frame: 0,
+            message: NoteMessage::Channel(crate::device::Expression::Bend {
+                semitones,
+                position: semitones / 2.0,
+            }),
+        }
+    }
+
+    /// One instrument as the test plays it: built, set and loaded.
+    fn instrument(type_id: &str, settings: &[(usize, f64)]) -> Box<dyn StockDevice> {
+        let Some(mut device) = registry::build(type_id, GATE_RATE, 256) else {
+            panic!("{type_id} did not build");
+        };
+        for (index, value) in settings {
+            device.set_param(*index, *value);
+        }
+        let slots = registry::find(type_id).map_or(0, |spec| spec.samples.len());
+        for slot in 0..slots {
+            device.load_sample(slot, Some(sine(441.0)));
+        }
+        device
+    }
+
+    /// ⛔ **The fundamental period of `signal`, in frames** — the FIRST lag
+    /// whose autocorrelation is a peak within 60 % of the strongest. ⚠ Not the
+    /// strongest itself: a steady tone correlates as well at seven periods as
+    /// at one, and comparing the seventh of one render with the sixth of
+    /// another is a bend measured wrong by a whole interval.
+    fn fundamental(signal: &[f64]) -> f64 {
+        let (shortest, longest) = (20_usize, 400_usize);
+        let span = signal.len() - longest - 1;
+        let scores: Vec<f64> = (0..=longest + 1)
+            .map(|lag| {
+                if lag < shortest {
+                    f64::MIN
+                } else {
+                    signal[..span]
+                        .iter()
+                        .zip(&signal[lag..lag + span])
+                        .map(|(a, b)| a * b)
+                        .sum()
+                }
+            })
+            .collect();
+        let most = scores.iter().copied().fold(f64::MIN, f64::max);
+        let Some(best) = (shortest + 1..=longest).find(|&lag| {
+            scores[lag] >= 0.6 * most
+                && scores[lag] >= scores[lag - 1]
+                && scores[lag] >= scores[lag + 1]
+        }) else {
+            #[allow(clippy::cast_precision_loss)]
+            return longest as f64;
+        };
+        let (before, at, after) = (scores[best - 1], scores[best], scores[best + 1]);
+        let curve = before - 2.0 * at + after;
+        #[allow(clippy::cast_precision_loss)]
+        let lag = best as f64;
+        if curve.abs() < f64::EPSILON {
+            lag
+        } else {
+            lag + 0.5 * (before - after) / curve
+        }
+    }
+
+    /// How far `bent` sounds from `straight`, in semitones, by the
+    /// fundamental of their settled middles.
+    fn moved(straight: &[f64], bent: &[f64]) -> f64 {
+        let window = |signal: &[f64]| signal[24_000..36_000].to_vec();
+        12.0 * (fundamental(&window(straight)) / fundamental(&window(bent))).log2()
+    }
+
+    /// ⛔⛔ **THE PITCH WHEEL BENDS EVERY PITCHED INSTRUMENT, AND A NOTE STRUCK
+    /// UNDER A HELD WHEEL STARTS BENT** — TASK-381. Each is played twice from
+    /// a fresh build — once in tune, once with the wheel at +2 before the
+    /// note — and the second must sound two semitones higher. ▶ Every one of
+    /// these ignored `NoteMessage::Channel`, because it did not exist.
+    #[test]
+    fn the_pitch_wheel_bends_every_pitched_instrument() {
+        let held = |note: u8| TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note,
+                velocity: 0.8,
+            },
+        };
+        /// An instrument, the note it plays, and how it is set.
+        type Case = (&'static str, u8, Vec<(usize, f64)>);
+        let cases: [Case; 8] = [
+            ("crucible", 69, Vec::new()),
+            ("flint", 60, Vec::new()),
+            (
+                "hammer",
+                60,
+                vec![
+                    (hammer::PITCH_ENV, 0.0),
+                    (hammer::HOLD, 2_000.0),
+                    (hammer::DRIVE, 0.0),
+                ],
+            ),
+            ("bench", 0, Vec::new()),
+            ("armory", 60, Vec::new()),
+            ("filings", 60, vec![(filings::PITCH_SPRAY, 0.0)]),
+            (
+                "muster",
+                69,
+                vec![
+                    (muster::TUNE, 0.0),
+                    (muster::TIMING, 0.0),
+                    (muster::PLAYERS, 2.0),
+                ],
+            ),
+            ("quiver", 69, Vec::new()),
+        ];
+        let mut wrong = Vec::new();
+        for (type_id, note, settings) in cases {
+            let root = if type_id == "bench" {
+                let device = instrument(type_id, &settings);
+                // ⚠ The drum machine's Root Note, its control 0 (`devices::drums`).
+                u8::try_from(device.param(0) as usize).unwrap_or(0)
+            } else {
+                note
+            };
+            let mut straight = instrument(type_id, &settings);
+            let mut bent = instrument(type_id, &settings);
+            let heard = play(straight.as_mut(), &[held(root)], 48_000);
+            let lifted = play(bent.as_mut(), &[bend(2.0), held(root)], 48_000);
+            let semitones = moved(&heard, &lifted);
+            if (semitones - 2.0).abs() > 0.1 {
+                wrong.push(format!("{type_id} moved {semitones:.3}"));
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "⛔ the wheel at +2 did not bend these two semitones: {wrong:?}"
+        );
+    }
+
+    /// ⛔ **A held note bends when the wheel moves under it**, and comes back
+    /// when the wheel does — on a sampler's read head, the pool's rate.
+    #[test]
+    fn a_held_sampler_note_bends_and_comes_back() {
+        let mut device = instrument("flint", &[]);
+        let struck = [TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note: 60,
+                velocity: 0.8,
+            },
+        }];
+        let before = play(device.as_mut(), &struck, 36_000);
+        let during = play(device.as_mut(), &[bend(-2.0)], 36_000);
+        let after = play(device.as_mut(), &[bend(0.0)], 36_000);
+        let window = |signal: &[f64]| signal[12_000..24_000].to_vec();
+        let base = period(&window(&before), 60, 160);
+        let down = period(&window(&during), 60, 160);
+        let back = period(&window(&after), 60, 160);
+        let semitones = 12.0 * (base / down).log2();
+        assert!(
+            (semitones + 2.0).abs() < 0.1,
+            "⛔ the held note moved {semitones:.3} semitones, not −2"
+        );
+        assert!(
+            (back - base).abs() < 0.2,
+            "⛔ the wheel came back and the note did not: {base:.2} → {back:.2} frames"
+        );
+    }
+
+    /// ⛔ **The wheels never reach an allocation, a NaN or a panic** — a bend
+    /// that is not finite is refused, and the mod wheel and pressure at either
+    /// end leave every instrument's output finite.
+    #[test]
+    fn the_wheels_at_their_ends_leave_every_instrument_finite() {
+        use crate::device::Expression;
+        let wheels = [
+            bend(f32::NAN),
+            bend(f32::INFINITY),
+            bend(-96.0),
+            TimedNote {
+                frame: 10,
+                message: NoteMessage::Channel(Expression::Modulation { amount: 1.0 }),
+            },
+            TimedNote {
+                frame: 20,
+                message: NoteMessage::Channel(Expression::Pressure { amount: f32::NAN }),
+            },
+            TimedNote {
+                frame: 30,
+                message: NoteMessage::On {
+                    note: 60,
+                    velocity: 0.8,
+                },
+            },
+        ];
+        for type_id in [
+            "crucible", "flint", "hammer", "bench", "armory", "filings", "muster", "quiver",
+        ] {
+            let mut device = instrument(type_id, &[]);
+            let heard = play(device.as_mut(), &wheels, 4_096);
+            assert!(
+                heard.iter().all(|sample| sample.is_finite()),
+                "⛔ {type_id} answered a wheel at its end with a non-finite sample"
+            );
+        }
+    }
+
+    /// ⛔⛔ **THE MOD WHEEL'S VIBRATO ROUTE NEVER GROWS THE MATRIX ON THE AUDIO
+    /// THREAD** — TASK-381. `process` may push the route only into room
+    /// `route_pitch` reserved off the thread: with no room it makes no route
+    /// (and allocates nothing); with room it makes one and the matrix's
+    /// capacity does not move. ⚠ Checked by capacity, because the counting
+    /// allocator lives in another crate's test binary — and the default patch
+    /// happens to have room anyway, so that gate alone could not see a push
+    /// that grew the matrix.
+    #[test]
+    fn the_mod_wheel_never_grows_the_patch_matrix_on_the_audio_thread() {
+        let Some(spec) = registry::find("crucible") else {
+            panic!("crucible is not in the roster");
+        };
+        let mut device = Crucible::new(spec);
+        device.prepare(GATE_RATE, 256);
+        let routed =
+            |device: &Crucible| {
+                engine_of(device).patch.mod_matrix.iter().any(|route| {
+                    route.source == ModSource::Lfo1 && route.dest == ModDest::OscAPitch
+                })
+            };
+        assert_eq!(engine_of(&device).patch.engine, EngineKind::Wavetable);
+        assert!(!routed(&device), "the default patch already has the route");
+        let wheel = [TimedNote {
+            frame: 0,
+            message: NoteMessage::Channel(crate::device::Expression::Modulation { amount: 1.0 }),
+        }];
+
+        // ⚠ A matrix with no room: nothing may be pushed.
+        device
+            .engine
+            .as_mut()
+            .expect("a prepared Crucible has its engine")
+            .patch_mut()
+            .mod_matrix
+            .shrink_to_fit();
+        let full = engine_of(&device).patch.mod_matrix.capacity();
+        let _ = play(&mut device, &wheel, 256);
+        assert_eq!(
+            engine_of(&device).patch.mod_matrix.capacity(),
+            full,
+            "⛔ the mod wheel grew the patch's matrix on the audio thread"
+        );
+        assert!(
+            !routed(&device),
+            "a route was made where there was no room for one"
+        );
+
+        // ⚠ The room `route_pitch` reserves, off the thread, is what it uses.
+        device.set_param(crucible::PITCH, 0.0);
+        let room = engine_of(&device).patch.mod_matrix.capacity();
+        assert!(
+            room > engine_of(&device).patch.mod_matrix.len(),
+            "no room was reserved"
+        );
+        let _ = play(&mut device, &wheel, 256);
+        assert!(routed(&device), "⛔ the mod wheel made no vibrato route");
+        assert_eq!(engine_of(&device).patch.mod_matrix.capacity(), room);
+    }
+    // ─────────────────────────────────────────────────────────────────────
+    // TASK-378 — Freally Handscore's envelopes, on the voice layer
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// The control for envelope `k`'s `field`.
+    fn env(k: usize, field: usize) -> usize {
+        crucible::ENVELOPE_BASE + k * crucible::STRIDE + field
+    }
+
+    /// A `Crucible` at the gate rate, with `settings` applied as a project
+    /// applies them — after `prepare`, off the audio thread.
+    fn crucible_with(settings: &[(usize, f64)]) -> Crucible {
+        let Some(spec) = registry::find("crucible") else {
+            panic!("crucible is not in the roster");
+        };
+        let mut device = Crucible::new(spec);
+        device.prepare(GATE_RATE, 256);
+        for (index, value) in settings {
+            device.set_param(*index, *value);
+        }
+        device.settle();
+        device
+    }
+
+    /// A note struck at the top of the first block.
+    fn struck(note: u8) -> TimedNote {
+        TimedNote {
+            frame: 0,
+            message: NoteMessage::On {
+                note,
+                velocity: 0.8,
+            },
+        }
+    }
+
+    /// `frames` through `device` at `context`, `notes` in the first block, the
+    /// playhead moving on with the frames when `advancing`.
+    fn play_in(
+        device: &mut dyn StockDevice,
+        notes: &[TimedNote],
+        frames: usize,
+        context: Context<'static>,
+        advancing: bool,
+    ) -> (Vec<f64>, Vec<f64>) {
+        let block = 256;
+        let mut scratch = vec![0.0_f64; block * crate::device::CHANNELS];
+        let (mut left, mut right) = (Vec::with_capacity(frames), Vec::with_capacity(frames));
+        let mut at = 0;
+        while at < frames {
+            let take = block.min(frames - at);
+            scratch.fill(0.0);
+            let mut here = context;
+            if advancing {
+                #[allow(
+                    clippy::cast_precision_loss,
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss
+                )]
+                let ticks = (at as f64 * context.tempo_bpm / 60.0 * f64::from(context.ppq)
+                    / context.sample_rate)
+                    .round() as u64;
+                here.playhead_ticks = context.playhead_ticks + ticks;
+            }
+            {
+                let (head, rest) = scratch.split_at_mut(block);
+                let mut frame = Block {
+                    lanes: [&mut head[..take], &mut rest[..take]],
+                    notes: if at == 0 { notes } else { &[] },
+                    context: here,
+                };
+                device.process(&mut frame);
+            }
+            left.extend_from_slice(&scratch[..take]);
+            right.extend_from_slice(&scratch[block..block + take]);
+            at += take;
+        }
+        (left, right)
+    }
+
+    /// How far a note's pitch wanders over ten 2,048-frame windows, in
+    /// semitones, high to low.
+    fn wander(x: &[f64]) -> f64 {
+        let periods: Vec<f64> = x.chunks_exact(2_048).take(10).map(fundamental).collect();
+        let long = periods.iter().copied().fold(f64::MIN, f64::max);
+        let short = periods.iter().copied().fold(f64::MAX, f64::min);
+        12.0 * (long / short).log2()
+    }
+
+    /// ⛔⛔ **EVERY ENVELOPE OFF IS THE ENGINE AS IT WAS, AND NO LAYER IS
+    /// BUILT** — so the 1,648 factory instruments nobody shapes sound and cost
+    /// exactly what they did. Every envelope control moved but the switch.
+    #[test]
+    fn every_envelope_off_is_the_engine_as_it_was_and_builds_no_layer() {
+        let mut moved = Vec::new();
+        for k in 0..ENVELOPES {
+            moved.extend([
+                (env(k, crucible::DEPTH), -40.0),
+                (env(k, crucible::SHAPE_A), 1.0),
+                (env(k, crucible::SHAPE_B), 5.0),
+                (env(k, crucible::MORPH), 60.0),
+                (env(k, crucible::SCALE), 2.0),
+                (env(k, crucible::TRIGGER), 2.0),
+            ]);
+        }
+        let mut plain = crucible_with(&[]);
+        let mut touched = crucible_with(&moved);
+        assert!(
+            touched.layer.is_none(),
+            "a layer was built with every envelope off"
+        );
+        let chord = [struck(60), struck(64), struck(67)];
+        let a = play_stereo(&mut plain, &chord, 24_000);
+        let b = play_stereo(&mut touched, &chord, 24_000);
+        assert!(
+            a.0.iter().any(|v| v.abs() > 0.01),
+            "the engine made no sound"
+        );
+        assert!(
+            a.0.iter()
+                .zip(&b.0)
+                .chain(a.1.iter().zip(&b.1))
+                .all(|(x, y)| x.to_bits() == y.to_bits()),
+            "⛔ envelope controls with every envelope off changed the sound"
+        );
+    }
+
+    /// ⛔ **The layer is built where a control moves, and only for a switch
+    /// turned on** — never by `process`.
+    #[test]
+    fn the_layer_is_built_off_the_audio_thread_the_first_time_an_envelope_is_on() {
+        let mut device = crucible_with(&[]);
+        assert!(device.layer.is_none());
+        device.set_param(env(2, crucible::ON), 1.0);
+        assert!(
+            device.layer.is_some(),
+            "the pitch envelope switched on built no layer"
+        );
+        assert!(device.envelopes[2].on && !device.envelopes[0].on);
+        // ⚠ Prepared again at another rate, it is rebuilt — still before a
+        // block is heard.
+        device.prepare(96_000.0, 512);
+        assert!(device.layer.is_some());
+    }
+
+    /// ⛔⛔ **THE VOLUME ENVELOPE SHAPES THE NOTE** — a pluck dies where the
+    /// engine's own note sustains, and the note is on the layer.
+    #[test]
+    fn the_volume_envelope_shapes_the_note() {
+        let mut plain = crucible_with(&[]);
+        let mut plucked = crucible_with(&[
+            (env(0, crucible::ON), 1.0),
+            (env(0, crucible::SHAPE_A), 1.0),
+        ]);
+        let held = play(&mut plain, &[struck(60)], 24_000);
+        let shaped = play(&mut plucked, &[struck(60)], 24_000);
+        assert!(
+            plucked.layer.as_ref().is_some_and(|layer| layer.used()),
+            "the note was not on the layer"
+        );
+        let (sustained, gone) = (rms(&held[19_200..24_000]), rms(&shaped[19_200..24_000]));
+        assert!(
+            sustained > 0.01,
+            "the engine's note was silent: {sustained}"
+        );
+        assert!(
+            gone < 0.05 * sustained,
+            "⛔ a pluck still sounds at 0.4 s: {gone} against {sustained}"
+        );
+        // ⚠ And it is the same note while it lasts — loud at the strike.
+        assert!(
+            rms(&shaped[240..2_400]) > 0.3 * rms(&held[240..2_400]),
+            "the pluck never sounded"
+        );
+    }
+
+    /// ⛔⛔ **THE FILTER ENVELOPE CLOSES THE NOTE** — a pluck-shaped cutoff,
+    /// open at the strike and shut by 0.4 s, and shut as a FILTER shuts: a
+    /// high note falls far further than a low one, which no gain could do.
+    ///
+    /// ⚠ Measured by level against the unshaped note at two pitches rather
+    /// than by brightness, because the default patch is a sine — it has no
+    /// colour to lose, only a frequency for a low-pass to act on.
+    #[test]
+    fn the_filter_envelope_closes_the_note() {
+        let fallen = |note: u8, window: std::ops::Range<usize>| {
+            let mut plain = crucible_with(&[]);
+            let mut closing = crucible_with(&[
+                (env(1, crucible::ON), 1.0),
+                (env(1, crucible::SHAPE_A), 1.0),
+            ]);
+            let held = play(&mut plain, &[struck(note)], 24_000);
+            let shaped = play(&mut closing, &[struck(note)], 24_000);
+            rms(&shaped[window.clone()]) / rms(&held[window]).max(1e-12)
+        };
+        let (open_low, open_high) = (fallen(36, 240..1_200), fallen(84, 240..1_200));
+        assert!(
+            open_low > 0.7 && open_high > 0.5,
+            "⛔ at the strike the filter was not open: {open_low:.3} {open_high:.3}"
+        );
+        let (low, high) = (fallen(36, 19_200..24_000), fallen(84, 19_200..24_000));
+        assert!(low < 0.5, "⛔ shut, a low note kept {low:.3} of its level");
+        assert!(
+            high < 0.05 * low,
+            "⛔ shut, a high note fell no further than a low one ({high:.5} against {low:.5}): a gain, not a filter"
+        );
+    }
+
+    /// ⛔⛔ **THE PITCH ENVELOPE BENDS THE NOTE** — a swell at 25 % depth
+    /// carries A4 six semitones up once it has risen (24 × 0.25).
+    #[test]
+    fn the_pitch_envelope_bends_the_note() {
+        let mut plain = crucible_with(&[]);
+        let mut rising = crucible_with(&[
+            (env(2, crucible::ON), 1.0),
+            (env(2, crucible::DEPTH), 25.0),
+            (env(2, crucible::SHAPE_A), 3.0),
+        ]);
+        let held = play(&mut plain, &[struck(69)], 115_200);
+        let shaped = play(&mut rising, &[struck(69)], 115_200);
+        // ⚠ After the swell's 1.8 s rise and its 0.2 s hold.
+        let window = |x: &[f64]| x[100_800..112_800].to_vec();
+        let semitones = 12.0 * (fundamental(&window(&held)) / fundamental(&window(&shaped))).log2();
+        assert!(
+            (semitones - 6.0).abs() < 0.15,
+            "⛔ the swell moved the note {semitones:.3} semitones, not 6"
+        );
+    }
+
+    /// ⛔⛔ **THE PAN ENVELOPE MOVES THE NOTE** — held at the Init shape's 0.7,
+    /// right at +100 % depth and left at −100 %.
+    #[test]
+    fn the_pan_envelope_moves_the_note() {
+        let side = |depth: f64| {
+            let mut device = crucible_with(&[
+                (env(3, crucible::ON), 1.0),
+                (env(3, crucible::DEPTH), depth),
+            ]);
+            let (left, right) = play_stereo(&mut device, &[struck(60)], 24_000);
+            rms(&right[14_400..24_000]) / rms(&left[14_400..24_000]).max(1e-12)
+        };
+        let (right, left) = (side(100.0), side(-100.0));
+        assert!(
+            right > 1.6,
+            "⛔ +100 % did not move it right: R/L {right:.3}"
+        );
+        assert!(
+            left < 1.0 / 1.6,
+            "⛔ −100 % did not move it left: R/L {left:.3}"
+        );
+    }
+
+    /// ⛔ **A tempo-locked envelope follows the tempo** — a pad's 600 ms attack
+    /// (a beat and a fifth at 120 BPM) is half as far up at 60 BPM, and an
+    /// unlocked one does not care.
+    #[test]
+    fn a_tempo_locked_envelope_follows_the_tempo() {
+        let at = |bpm: f64, locked: bool| {
+            let mut device = crucible_with(&[
+                (env(0, crucible::ON), 1.0),
+                (env(0, crucible::SHAPE_A), 2.0),
+                (env(0, crucible::SYNC), if locked { 1.0 } else { 0.0 }),
+            ]);
+            let context = Context {
+                sample_rate: GATE_RATE,
+                tempo_bpm: bpm,
+                rolling: true,
+                ..Context::default()
+            };
+            let (left, _) = play_in(&mut device, &[struck(60)], 16_000, context, false);
+            rms(&left[13_920..14_880])
+        };
+        let locked = at(60.0, true) / at(120.0, true);
+        let free = at(60.0, false) / at(120.0, false);
+        assert!(
+            (locked - 0.5).abs() < 0.1,
+            "⛔ locked, 60 BPM against 120 was {locked:.3}, not a half"
+        );
+        assert!(
+            (free - 1.0).abs() < 0.02,
+            "unlocked, the tempo moved it: {free:.3}"
+        );
+    }
+
+    /// ⛔ **A per-bar envelope starts again at each bar line** on a key still
+    /// down: a pluck sounds again at the next bar (two seconds at 120 BPM in
+    /// 4/4), where a retriggered one stays gone.
+    #[test]
+    fn a_per_bar_envelope_starts_again_at_each_bar_line() {
+        let after = |trigger: f64| {
+            let mut device = crucible_with(&[
+                (env(0, crucible::ON), 1.0),
+                (env(0, crucible::SHAPE_A), 1.0),
+                (env(0, crucible::TRIGGER), trigger),
+            ]);
+            let context = Context {
+                sample_rate: GATE_RATE,
+                rolling: true,
+                ..Context::default()
+            };
+            let (left, _) = play_in(&mut device, &[struck(60)], 100_800, context, true);
+            (rms(&left[72_000..91_200]), rms(&left[96_240..98_400]))
+        };
+        let (before, again) = after(2.0);
+        assert!(
+            again > 20.0 * before.max(1e-6),
+            "⛔ the bar line did not pluck it again: {again} after {before}"
+        );
+        let (_, retriggered) = after(0.0);
+        assert!(
+            retriggered < 0.1 * again,
+            "a retriggered pluck sounded at the bar: {retriggered}"
+        );
+    }
+
+    /// ⛔⛔ **TASK-361J ON THE ENVELOPES' PATH**: a factory wavetable preset's
+    /// own vibrato — its LFO 1 → pitch route — sounds on the voice layer as it
+    /// does on the engine.
+    #[test]
+    fn a_presets_own_vibrato_plays_on_the_envelopes_path() {
+        let Some(spec) = registry::find("crucible") else {
+            panic!("crucible is not in the roster");
+        };
+        let found = crate::secretarium::all()
+            .into_iter()
+            .find_map(|instrument| {
+                let patch = crate::secretarium::patch_for(&instrument);
+                (patch.engine == EngineKind::Wavetable
+                    && patch.mod_matrix.iter().any(|route| {
+                        route.enabled
+                            && route.amount.abs() > 0.05
+                            && route.source == ModSource::Lfo1
+                            && route.dest == ModDest::OscAPitch
+                    }))
+                .then_some((instrument, patch))
+            });
+        let Some((instrument, patch)) = found else {
+            panic!(
+                "⛔ no factory wavetable preset carries its own vibrato — the test proves nothing"
+            );
+        };
+        let run = |shaped: bool| {
+            let mut device = Crucible::factory(spec, patch.clone());
+            device.prepare(GATE_RATE, 256);
+            if shaped {
+                // ⚠ The Gate: the level held at one, so only the path changes.
+                device.set_param(env(0, crucible::ON), 1.0);
+                device.set_param(env(0, crucible::SHAPE_A), 4.0);
+            }
+            let note = instrument.note;
+            let heard = play(&mut device, &[struck(note)], 48_000);
+            let on_layer = device.layer.as_ref().is_some_and(|layer| layer.used());
+            (wander(&heard[24_000..]), on_layer)
+        };
+        let (engine, _) = run(false);
+        let (layer, used) = run(true);
+        assert!(used, "the note was not on the layer");
+        assert!(
+            engine > 0.05,
+            "{} has no vibrato to compare: {engine:.3}",
+            instrument.name
+        );
+        assert!(
+            layer > 0.5 * engine,
+            "⛔ {}'s own vibrato is gone on the envelopes' path: {layer:.3} against {engine:.3}",
+            instrument.name
+        );
+    }
+
+    /// ⛔⛔ **TASK-381 ON THE ENVELOPES' PATH**: the pitch wheel bends a note
+    /// struck under it and a note held while it moves; the mod wheel and
+    /// pressure are the Pitch macro's vibrato, as on the engine.
+    #[test]
+    fn the_wheels_reach_the_envelopes_path() {
+        use crate::device::Expression;
+        let shaped = || {
+            crucible_with(&[
+                (env(0, crucible::ON), 1.0),
+                (env(0, crucible::SHAPE_A), 4.0),
+            ])
+        };
+        // ⚠ Struck under a wheel held at +2.
+        let straight = play(&mut shaped(), &[struck(69)], 48_000);
+        let lifted = play(&mut shaped(), &[bend(2.0), struck(69)], 48_000);
+        let semitones = moved(&straight, &lifted);
+        assert!(
+            (semitones - 2.0).abs() < 0.1,
+            "⛔ struck under +2 it sounded {semitones:.3}"
+        );
+        // ⚠ Held, then the wheel moved under it.
+        let mut device = shaped();
+        let _ = play(&mut device, &[struck(69)], 12_000);
+        let during = play(&mut device, &[bend(-2.0)], 36_000);
+        let semitones = moved(&straight, &during);
+        assert!(
+            (semitones + 2.0).abs() < 0.1,
+            "⛔ a held note moved {semitones:.3}, not −2"
+        );
+        // ⚠ The mod wheel and pressure: the vibrato, on the layer.
+        let swung = |expression: Expression| {
+            let mut device = shaped();
+            let wheel = TimedNote {
+                frame: 0,
+                message: NoteMessage::Channel(expression),
+            };
+            let heard = play(&mut device, &[wheel, struck(69)], 48_000);
+            assert!(device.layer.as_ref().is_some_and(|layer| layer.used()));
+            wander(&heard[24_000..])
+        };
+        let still = swung(Expression::Modulation { amount: 0.0 });
+        let wheel = swung(Expression::Modulation { amount: 1.0 });
+        let pressed = swung(Expression::Pressure { amount: 1.0 });
+        assert!(
+            still < 0.15,
+            "the note wandered {still:.3} with the wheel down"
+        );
+        assert!(
+            wheel > 0.5,
+            "⛔ the mod wheel at full moved nothing on the layer: {wheel:.3}"
+        );
+        assert!(
+            pressed > 0.5,
+            "⛔ full pressure moved nothing on the layer: {pressed:.3}"
+        );
+    }
+
+    /// ⛔ **The panel's door reads what the device reads**: a saved list —
+    /// short, out of range or whole — resolves to the envelopes the device
+    /// itself holds after taking the same list.
+    #[test]
+    fn the_panel_reads_the_envelopes_the_device_runs() {
+        let saved: Vec<f64> = (0..crucible::COUNT)
+            .map(|index| match index.checked_sub(crucible::ENVELOPE_BASE) {
+                Some(offset) if offset % crucible::STRIDE == crucible::ON => 1.0,
+                Some(offset) if offset % crucible::STRIDE == crucible::SHAPE_A => 5.0,
+                Some(offset) if offset % crucible::STRIDE == crucible::DEPTH => 250.0,
+                _ => registry::find("crucible").map_or(0.0, |spec| spec.params[index].default),
+            })
+            .collect();
+        let device = crucible_with(&saved.iter().copied().enumerate().collect::<Vec<_>>());
+        assert_eq!(crucible_envelopes(&saved, &[]), device.envelopes);
+        assert!(
+            crucible_envelopes(&saved, &[])
+                .iter()
+                .all(|envelope| (envelope.depth - 1.0).abs() < 1e-6),
+            "250 % was not held to 100"
+        );
+        // ⚠ A list from before the envelopes existed: every one off.
+        assert!(crucible_envelopes(&saved[..crucible::ENVELOPE_BASE], &[])
+            .iter()
+            .all(|envelope| !envelope.on));
+    }
+
+    /// ⛔ **Bar lines fall where the playhead crosses them**, and nowhere while
+    /// the transport is stopped.
+    #[test]
+    fn bar_lines_fall_where_the_playhead_crosses_them() {
+        let mut out = [0_usize; MAX_BARS];
+        let context = Context {
+            sample_rate: 48_000.0,
+            tempo_bpm: 120.0,
+            ppq: 960,
+            rolling: true,
+            playhead_ticks: 3_840 * 2 - 96, // a twentieth of a beat before bar 3
+            ..Context::default()
+        };
+        // ⚠ 96 ticks at 120 BPM is 0.05 s: 2,400 frames.
+        let mut clock = BarClock::default();
+        assert_eq!(bar_lines(&context, 4_096, &mut out, &mut clock), 1);
+        assert_eq!(out[0], 2_400);
+        let mut clock = BarClock::default();
+        assert_eq!(
+            bar_lines(&context, 2_400, &mut out, &mut clock),
+            0,
+            "a bar on the next block's first frame is the next block's"
+        );
+        let stopped = Context {
+            rolling: false,
+            ..context
+        };
+        assert_eq!(bar_lines(&stopped, 4_096, &mut out, &mut clock), 0);
+        let on_the_line = Context {
+            playhead_ticks: 3_840,
+            ..context
+        };
+        assert_eq!(bar_lines(&on_the_line, 128, &mut out, &mut clock), 1);
+        assert_eq!(out[0], 0);
+    }
+
+    /// ⛔⛔ **R2-7 (TASK-387): a bar line restarted a per-bar envelope twice.**
+    /// The playhead a block is handed is FLOORED to a tick — 25 frames at
+    /// 120 BPM — so a block that really starts at 7,661.9 ticks says 7,661 and
+    /// finds bar 3's line at frame 475 of 480; the next really starts at
+    /// 7,681.1, says 7,680, and finds the same line again at its frame 0.
+    /// ⚠ About one bar line in twenty-five at 480-frame blocks.
+    #[test]
+    fn a_bar_line_restarts_its_envelopes_once_whatever_the_floored_playhead() {
+        let mut out = [0_usize; MAX_BARS];
+        let block = |playhead_ticks: u64| Context {
+            sample_rate: 48_000.0,
+            tempo_bpm: 120.0,
+            ppq: 960,
+            rolling: true,
+            playhead_ticks,
+            ..Context::default()
+        };
+        let mut clock = BarClock::default();
+        let first = bar_lines(&block(7_661), 480, &mut out, &mut clock);
+        assert_eq!((first, out[0]), (1, 475), "bar 3 in the first block");
+        let second = bar_lines(&block(7_680), 480, &mut out, &mut clock);
+        assert_eq!(
+            first + second,
+            1,
+            "⛔ bar 3's line was crossed {} times",
+            first + second
+        );
+        // ⚠ The next bar is crossed, and a playhead gone back — a loop's lap —
+        // crosses bar 3 again.
+        assert_eq!(bar_lines(&block(11_510), 480, &mut out, &mut clock), 1);
+        assert_eq!(bar_lines(&block(7_661), 480, &mut out, &mut clock), 1);
+        assert_eq!(out[0], 475);
+    }
+    // ── Stage 2: the shapes drawn by hand ─────────────────────────────────
+
+    /// A drawn Volume shape: up at once and held at a quarter while the key
+    /// is down — a level no starting shape holds.
+    fn a_quarter() -> crate::contour::Shape {
+        crate::contour::Shape::dahdsr(0.0, 1.0, 0.0, 1.0, 0.25, 50.0)
+    }
+
+    /// The block holding `shape` as envelope `k`'s side `side`.
+    fn block_with(k: usize, side: usize, shape: crate::contour::Shape) -> Vec<u8> {
+        let mut drawn: Drawn = [[None; 2]; ENVELOPES];
+        drawn[k][side] = Some(shape);
+        crate::contour::encode_drawn(&drawn)
+    }
+
+    /// ⛔⛔ **A DRAWN SHAPE PLAYS WHEN ITS `Shape` CONTROL SAYS *DRAWN*** — and
+    /// only then: set to a starting shape, the drawing is kept and not heard.
+    #[test]
+    fn a_drawn_shape_plays_when_its_shape_control_says_drawn() {
+        let level = |choice: f64, state: &[u8]| {
+            let mut device = crucible_with(&[
+                (env(0, crucible::ON), 1.0),
+                (env(0, crucible::SHAPE_A), choice),
+            ]);
+            assert!(device.load_state(state) || state.is_empty());
+            let heard = play(&mut device, &[struck(60)], 24_000);
+            rms(&heard[12_000..24_000])
+        };
+        let block = block_with(0, 0, a_quarter());
+        let gate = level(4.0, &[]);
+        let drawn = level(crucible::DRAWN as f64, &block);
+        let kept = level(0.0, &block);
+        assert!(
+            (drawn / gate - 0.25).abs() < 0.02,
+            "⛔ the drawn quarter played at {:.3} of the gate",
+            drawn / gate
+        );
+        assert!(
+            (kept / gate - 0.7).abs() < 0.03,
+            "Init with a drawing kept played {:.3}",
+            kept / gate
+        );
+    }
+
+    /// ⛔ **A block that cannot be read is refused whole**, and the device
+    /// keeps the drawing it had.
+    #[test]
+    fn a_block_that_cannot_be_read_leaves_the_drawing_it_had() {
+        let mut device = crucible_with(&[
+            (env(0, crucible::ON), 1.0),
+            (env(0, crucible::SHAPE_A), crucible::DRAWN as f64),
+        ]);
+        assert!(device.load_state(&block_with(0, 0, a_quarter())));
+        let had = device.envelopes;
+        assert!(!device.load_state(b"{\"version\":1,\"drawn\":{\"amp\":{\"a\":{\"start\":9}}}}"));
+        assert!(!device.load_state(b"\x00\x01 not json"));
+        assert_eq!(
+            device.envelopes, had,
+            "⛔ a refused block moved the envelopes"
+        );
+        assert_eq!(device.envelopes[0].a, a_quarter());
+    }
+
+    /// ⛔⛔ **A RECIPE FOR A DRAWN ENVELOPE SAYS SO** — the line is numbers
+    /// and cannot hold a drawing, and the device says what it leaves out
+    /// rather than dropping it in silence. Pasted elsewhere, the line's
+    /// *Drawn* with no drawing plays `Init`.
+    #[test]
+    fn a_recipe_for_a_drawn_envelope_says_so_rather_than_dropping_it() {
+        let mut device = crucible_with(&[
+            (env(0, crucible::ON), 1.0),
+            (env(0, crucible::SHAPE_A), crucible::DRAWN as f64),
+        ]);
+        assert_eq!(
+            device.recipe_leaves_out(),
+            None,
+            "nothing drawn, nothing left out"
+        );
+        let block = block_with(0, 0, a_quarter());
+        assert!(device.load_state(&block));
+        assert_eq!(
+            device.recipe_leaves_out(),
+            Some("drawnEnvelope"),
+            "⛔ the recipe would drop the drawing in silence"
+        );
+        let saved: Vec<f64> = (0..crucible::COUNT)
+            .map(|index| device.param(index))
+            .collect();
+        assert_eq!(
+            crucible_recipe_leaves_out(&saved, &block),
+            Some("drawnEnvelope")
+        );
+        // ⚠ The line itself is still a line, under the chat's 200 characters.
+        let line = crate::preset::to_recipe(&device);
+        assert!(line.len() < 200, "{line}");
+        let recipe = crate::preset::from_recipe(&line).expect("the line reads back");
+        let mut pasted = crucible_with(&[]);
+        recipe.apply(&mut pasted).expect("it applies");
+        pasted.set_param(env(0, crucible::ON), 1.0);
+        assert_eq!(
+            pasted.envelopes[0].a,
+            crate::contour::Starting::Init.shape()
+        );
+        assert_eq!(pasted.recipe_leaves_out(), None);
+        // ⚠ A drawing kept but not in use leaves nothing out.
+        device.set_param(env(0, crucible::SHAPE_A), 2.0);
+        assert_eq!(device.recipe_leaves_out(), None);
+    }
+
+    /// ⛔ **S2-1 (TASK-387): the panel's door read a saved Shape past its last
+    /// choice as it stood.** A corrupt or hand-edited project's Shape of 99 is
+    /// *Drawn* to the device — `Params::set` clamps it there — so the device
+    /// says its recipe leaves the drawing out, and the door said nothing.
+    #[test]
+    fn the_panels_door_clamps_a_saved_shape_as_the_device_does() {
+        let block = block_with(0, 0, a_quarter());
+        let mut saved: Vec<f64> = registry::find("crucible")
+            .map(|spec| spec.params.iter().map(|param| param.default).collect())
+            .unwrap_or_default();
+        saved[env(0, crucible::ON)] = 1.0;
+        saved[env(0, crucible::SHAPE_A)] = 99.0;
+        let mut device = crucible_with(&saved.iter().copied().enumerate().collect::<Vec<_>>());
+        assert!(device.load_state(&block));
+        assert_eq!(device.recipe_leaves_out(), Some("drawnEnvelope"));
+        assert_eq!(
+            crucible_recipe_leaves_out(&saved, &block),
+            device.recipe_leaves_out(),
+            "⛔ the panel's door and the device disagree about a Shape of 99"
         );
     }
 }

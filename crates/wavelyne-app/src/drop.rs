@@ -861,27 +861,8 @@ fn read_landing(path: &std::path::Path) -> Result<Landing, String> {
                     peaks.frames as f64 / f64::from(peaks.sample_rate)
                 }
             };
-            let mut sha256 = [0_u8; 32];
-            for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
-                *slot = *byte;
-            }
             Ok(Landing::Audio {
-                source: Box::new(wavelyne_project::AudioSource {
-                    id: wavelyne_project::AudioSourceId::new(),
-                    name: stem,
-                    path: Some(path.to_string_lossy().into_owned()),
-                    embedded: false,
-                    channels: peaks.channels,
-                    sample_rate: peaks.sample_rate,
-                    frames: peaks.frames,
-                    peaks_chunk: None,
-                    sha256,
-                    // ⚠ Derived on the way OUT, by `AudioSource::shared` — the
-                    // path is still here and still true on this machine, and it
-                    // is the only place the pack's name can be read from.
-                    need: None,
-                    recorded: false,
-                }),
+                source: Box::new(imported_source(path, stem, &peaks)),
                 seconds,
             })
         }
@@ -912,6 +893,42 @@ fn read_landing(path: &std::path::Path) -> Result<Landing, String> {
         DropKind::Unknown => Err(format!(
             "Wavelyne does not import {name} — a drop takes .wav and .mid"
         )),
+    }
+}
+
+/// ⛔ **A scanned file as the project's record of it, IMPORTED** — a drop's,
+/// and a sampler's file (`samples::prepare`, TASK-380D): one record, so the two
+/// cannot come to disagree about what an imported file is.
+///
+/// ⚠ **Never `recorded`**: a producer's own file is as likely a bought sample
+/// as anything, and a room never sends one. ⚠ `peaks` must not be
+/// `truncated` — every caller refuses that first, in its own words: a
+/// truncated scan has no `sha256`, so every such file would share one all-zero
+/// content address.
+pub(crate) fn imported_source(
+    path: &std::path::Path,
+    name: String,
+    peaks: &wavelyne_explorer::peaks::Peaks,
+) -> AudioSource {
+    let mut sha256 = [0_u8; 32];
+    for (slot, byte) in sha256.iter_mut().zip(peaks.sha256.iter()) {
+        *slot = *byte;
+    }
+    AudioSource {
+        id: wavelyne_project::AudioSourceId::new(),
+        name,
+        path: Some(path.to_string_lossy().into_owned()),
+        embedded: false,
+        channels: peaks.channels,
+        sample_rate: peaks.sample_rate,
+        frames: peaks.frames,
+        peaks_chunk: None,
+        sha256,
+        // ⚠ Derived on the way OUT, by `AudioSource::shared` — the path is
+        // still here and still true on this machine, and it is the only place
+        // the pack's name can be read from.
+        need: None,
+        recorded: false,
     }
 }
 

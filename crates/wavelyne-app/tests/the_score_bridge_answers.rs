@@ -454,6 +454,29 @@ fn the_replies_are_the_page_types_field_for_field() {
         keys_of(&ask(&mut session, &still(), "arrangement_get")),
         interface_fields(&types, "Loaded")
     );
+    // ⛔ The track the stage follows (TASK-372), and the song inside its answer.
+    let keys = session
+        .project()
+        .tracks()
+        .into_iter()
+        .find(|track| track.name == "Keys")
+        .map(|track| track.id.to_string())
+        .expect("the fixture's track");
+    let body = json!({ "id": 9, "command": "stage_get", "args": { "trackId": keys } }).to_string();
+    let followed = ask_with(&mut session, &still(), body.as_bytes())["ok"].clone();
+    // ⚠ `tooMany` is optional on the answer: only a track past the stage's
+    // bound answers it (R1-5, held whole in `the_stage_follows_one_track.rs`),
+    // and this one-note track answers none.
+    let mut wanted = interface_fields(&types, "StageAnswer");
+    assert!(
+        wanted.remove("tooMany"),
+        "the page's StageAnswer lost tooMany"
+    );
+    assert_eq!(keys_of(&followed), wanted);
+    assert_eq!(
+        keys_of(&followed["song"]),
+        interface_fields(&types, "StageSongAnswer")
+    );
 }
 
 #[test]

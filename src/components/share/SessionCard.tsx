@@ -148,9 +148,9 @@ export function SessionCard() {
   const save = () => {
     const element = canvas.current;
     if (!element) return;
-    // ⚠ `toBlob`, not `toDataURL` — the CSP does not allow `blob:` in
-    // `connect-src`, so anything that had to fetch the URL back would be
-    // blocked with no visible error.
+    // ⚠ `toBlob`, not `toDataURL` — the bytes come straight off the canvas,
+    // with no URL to fetch back. (`connect-src` allows `blob:` since M3, for
+    // the stage's textures alone, TASK-371; nothing here needs it.)
     element.toBlob((blob) => {
       if (!blob) return;
       void blob.arrayBuffer().then((buffer) => {

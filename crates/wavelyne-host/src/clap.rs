@@ -48,7 +48,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use clack_extensions::audio_ports::{AudioPortFlags, AudioPortInfoBuffer, PluginAudioPorts};
 use clack_extensions::gui::{GuiApiType, GuiConfiguration, PluginGui, Window};
 use clack_extensions::latency::{HostLatency, HostLatencyImpl, PluginLatency};
-use clack_extensions::note_ports::{NotePortInfoBuffer, PluginNotePorts};
+use clack_extensions::note_ports::{NoteDialects, NotePortInfoBuffer, PluginNotePorts};
 use clack_extensions::params::{ParamInfoBuffer, ParamInfoFlags, PluginParams};
 use clack_extensions::render::{PluginRender, RenderMode};
 use clack_extensions::state::PluginState;
@@ -235,6 +235,10 @@ pub struct ClapDevice {
     /// block. ⚠ Coalescing and preallocated — see [`PendingParams`].
     pending: PendingParams,
     steady_time: u64,
+    /// ⛔⛔ **The input note port that hears MIDI**, read at every activation
+    /// — R3-8, the M3 review of 2026-10-31. `None`: no port declares it, and
+    /// the track's wheels reach nothing — see [`midi_port`].
+    midi_port: Option<u16>,
 }
 
 impl ClapDevice {
@@ -361,6 +365,7 @@ impl ClapDevice {
             events_out: EventBuffer::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             pending: PendingParams::with_capacity(crate::device::MAX_BLOCK_EVENTS),
             steady_time: 0,
+            midi_port: None,
         })
     }
 
@@ -659,6 +664,48 @@ fn read_layout(instance: &mut PluginInstance<WavelyneHost>) -> BusLayout {
     layout
 }
 
+/// ⚠ The dialects every INPUT note port declares, in port order — read off
+/// the audio thread, at activation.
+fn input_note_dialects(instance: &mut PluginInstance<WavelyneHost>) -> Vec<NoteDialects> {
+    let Some(extension) = instance.plugin_handle().get_extension::<PluginNotePorts>() else {
+        return Vec::new();
+    };
+    let mut buffer = NotePortInfoBuffer::new();
+    let count = extension.count(&mut instance.plugin_handle(), true);
+    (0..count)
+        .map(|index| {
+            extension
+                .get(&mut instance.plugin_handle(), index, true, &mut buffer)
+                .map_or(NoteDialects::empty(), |info| info.supported_dialects)
+        })
+        .collect()
+}
+
+/// ⛔⛔ **WHICH INPUT NOTE PORT HEARS MIDI** — R3-8, the M3 review of
+/// 2026-10-31: the first whose dialects include MIDI (MPE's is MIDI too), or
+/// `None`.
+///
+/// ▶ TASK-381 sent the track's wheels as MIDI on port 0 whatever port 0
+/// declared: a plugin whose only note port speaks CLAP's own dialect was
+/// handed events its port says it does not take, and one whose MIDI port is
+/// its second heard nothing. ⚠ The notes are not moved: they are CLAP's own
+/// events on port 0, as they were. The wheels, which only MIDI can carry for
+/// the whole channel, go where MIDI is spoken or nowhere.
+fn midi_port(dialects: &[NoteDialects]) -> Option<u16> {
+    dialects
+        .iter()
+        .position(|port| port.intersects(NoteDialects::MIDI | NoteDialects::MIDI_MPE))
+        .and_then(|at| u16::try_from(at).ok())
+}
+
+/// ⛔⛔ **ONE OF THE TRACK'S WHEELS, AS MIDI ON THE PORT THAT HEARS IT** —
+/// TASK-381's bytes, R3-8's port.
+fn push_wheel(events: &mut EventBuffer, event: &Event, time: u32, port: Option<u16>) {
+    if let (Some(port), Some(data)) = (port, event.midi_bytes()) {
+        events.push(&MidiEvent::new(time, port, data));
+    }
+}
+
 /// Turn Wavelyne's transport into the one CLAP event that carries it.
 fn transport_event(transport: &crate::device::TransportInfo) -> TransportEvent {
     let mut flags = TransportFlags::HAS_TEMPO
@@ -732,6 +779,10 @@ impl Device for ClapDevice {
         // phase reports a different latency from the same plugin in minimum
         // phase, and both are the same plugin.
         self.latency = read_latency(&mut self.instance).unwrap_or(0);
+        // ⛔⛔ R3-8: and which note port hears MIDI — read here, where the
+        // ports a plugin rescanned since it loaded are the ones it processes
+        // with. See `midi_port`.
+        self.midi_port = midi_port(&input_note_dialects(&mut self.instance));
         Ok(())
     }
 
@@ -961,30 +1012,16 @@ impl Device for ClapDevice {
                         Cookie::empty(),
                     ));
                 }
-                Event::Controller {
-                    channel,
-                    controller,
-                    value,
-                    ..
-                } => {
-                    let byte = (value.clamp(0.0, 1.0) * 127.0).round() as u8;
-                    self.events_in.push(&MidiEvent::new(
-                        time,
-                        0,
-                        [0xB0 | (channel & 0x0F), controller & 0x7F, byte & 0x7F],
-                    ));
-                }
-                Event::PitchBend { channel, value, .. } => {
-                    let raw = (((value.clamp(-1.0, 1.0) + 1.0) * 0.5) * 16_383.0).round() as u16;
-                    self.events_in.push(&MidiEvent::new(
-                        time,
-                        0,
-                        [
-                            0xE0 | (channel & 0x0F),
-                            (raw & 0x7F) as u8,
-                            ((raw >> 7) & 0x7F) as u8,
-                        ],
-                    ));
+                // ⛔⛔ **The track's wheels — a controller, the pitch wheel and
+                // channel pressure — as MIDI on the note port** (TASK-381),
+                // which is how every CLAP that reads a keyboard reads them.
+                // ⚠ A note port that speaks only CLAP's own dialect hears
+                // none of the three; CLAP's note expressions are per note,
+                // and the wheels are the whole channel's.
+                Event::Controller { .. }
+                | Event::PitchBend { .. }
+                | Event::ChannelPressure { .. } => {
+                    push_wheel(&mut self.events_in, event, time, self.midi_port);
                 }
             }
         }
@@ -1387,6 +1424,69 @@ mod tests {
         assert!(
             main.latency_changed,
             "a latency change the plugin reported was dropped"
+        );
+    }
+
+    /// ⛔⛔ **THE WHEELS GO TO A NOTE PORT THAT SPEAKS MIDI, AND ONLY THERE** —
+    /// R3-8, the M3 review of 2026-10-31.
+    ///
+    /// ▶ TASK-381 pushed the track's controllers, pitch wheel and channel
+    /// pressure as MIDI on port 0 whatever port 0 declared — so a plugin whose
+    /// only note port speaks CLAP's own dialect was handed events its port says
+    /// it does not take, and one with its MIDI port second heard nothing. ⛔
+    /// The dialects are read at activation and the wheels go to the first input
+    /// port that declares MIDI (MPE's included); none, and they go nowhere.
+    /// Notes stay as they are: CLAP's own events, on port 0.
+    #[test]
+    fn the_wheels_reach_only_a_note_port_that_speaks_midi() {
+        let bend = Event::PitchBend {
+            sample_offset: 0,
+            channel: 0,
+            value: 0.5,
+        };
+        let mut events = EventBuffer::with_capacity(4);
+        push_wheel(&mut events, &bend, 0, midi_port(&[NoteDialects::CLAP]));
+        assert!(
+            events.is_empty(),
+            "⛔ a note port that declares no MIDI was handed a MIDI event"
+        );
+        push_wheel(&mut events, &bend, 0, midi_port(&[]));
+        assert!(
+            events.is_empty(),
+            "⛔ a plugin with no note port at all was handed MIDI"
+        );
+        assert_eq!(
+            midi_port(&[NoteDialects::CLAP, NoteDialects::CLAP | NoteDialects::MIDI]),
+            Some(1),
+            "⛔ the port that speaks MIDI is not the one the wheels go to"
+        );
+        assert_eq!(midi_port(&[NoteDialects::MIDI_MPE]), Some(0));
+        push_wheel(
+            &mut events,
+            &bend,
+            3,
+            midi_port(&[NoteDialects::CLAP, NoteDialects::MIDI]),
+        );
+        let landed = events.get(0).and_then(|event| {
+            event
+                .as_event::<MidiEvent>()
+                .map(|midi| (event.header().time(), midi.port_index(), midi.data()))
+        });
+        assert_eq!(
+            landed,
+            Some((3, 1, bend.midi_bytes().unwrap_or_default())),
+            "⛔ the bend did not land on the MIDI port, at its time"
+        );
+        // ⚠ And the device does it: the ports read at activation, the wheels
+        // sent through them.
+        assert!(
+            method("activate").contains("self.midi_port = midi_port("),
+            "`activate` does not read which note port hears MIDI"
+        );
+        let process = method("process");
+        assert!(
+            process.contains("push_wheel(") && process.contains("self.midi_port"),
+            "`process` does not send the wheels to the port that hears MIDI"
         );
     }
 

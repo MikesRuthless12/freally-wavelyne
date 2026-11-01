@@ -178,7 +178,15 @@ lengthTicks: number,
  * source changes both placements. That is the whole of TASK-037A and
  * the reason *Make unique* exists to break it on purpose.
  */
-source: string | null, } | { "do": "setTrackHeight", 
+source: string | null, } | { "do": "placeRackPattern", 
+/**
+ * Which pattern.
+ */
+pattern: string, 
+/**
+ * Where on the timeline.
+ */
+startTick: number, } | { "do": "setTrackHeight", 
 /**
  * Which track.
  */

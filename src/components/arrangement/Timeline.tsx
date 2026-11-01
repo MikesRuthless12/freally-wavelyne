@@ -31,14 +31,11 @@ import {
   keepPlayheadInView,
   locateTick,
   reloadClips,
-  scrollTicksBy,
-  scrollTracksBy,
   selectClips,
   setCanvasWidth,
   setGestureInFlight,
   snapTick,
   toggleClip,
-  zoomAt,
 } from '../../state/arrangement';
 import { angleOf, crossfadeMs, planCut } from '../editors/blade/stroke';
 import { afterMarquee } from '../editors/gestures';
@@ -52,10 +49,12 @@ import { useArrangement, useMixer } from '../../state/seam';
 import { useTransport } from '../../state/transport';
 
 import { THRESHOLD_PX } from '../../lib/pointerDrag';
+import { useWheel } from '../../lib/useWheel';
 
 import { paint, prepareCanvas, readPalette, type Frame, type Palette } from './draw';
 import { ClipMenu, type ClipMenuTarget } from './ClipMenu';
 import { dropLanding, type DragAt, type DropLanding } from './dropTarget';
+import { wheelTheArrangement } from './wheel';
 import {
   clipsInMarquee,
   fadeInAfter,
@@ -65,7 +64,6 @@ import {
   rowAt,
   rowsIn,
   rowsOf,
-  totalHeight,
   xToTick,
   type Hit,
   type Row,
@@ -212,19 +210,6 @@ function trimmedStart(
     contentOffsetTicks: clip.contentOffsetTicks + delta,
   };
 }
-
-/**
- * How many CSS pixels one line of wheel travel is worth.
- *
- * ⛔ **`deltaMode` is not always pixels.** Chromium and WebView2 report
- * `DOM_DELTA_PIXEL`; Firefox reports `DOM_DELTA_LINE` for a notched wheel, where
- * a `deltaY` of `3` means three lines and not three pixels. Treating that as
- * pixels makes the whole surface scroll by almost nothing.
- */
-const PIXELS_PER_LINE = 16;
-
-/** How much one zoom notch multiplies by. ⚠ Proportional, so it is logarithmic. */
-const ZOOM_STEP = 1.18;
 
 export function Timeline() {
   const { t } = useTranslation();
@@ -556,9 +541,7 @@ export function Timeline() {
   }, []);
 
   /** Where a pointer event is, in canvas pixels. */
-  const local = (
-    event: React.PointerEvent | React.DragEvent | React.WheelEvent,
-  ): { x: number; y: number } => {
+  const local = (event: React.PointerEvent | React.DragEvent): { x: number; y: number } => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
@@ -878,28 +861,23 @@ export function Timeline() {
     forgetEdge();
   }, [scrollTicks, scrollY, pixelsPerTick, forgetEdge]);
 
-  const onWheel = (event: React.WheelEvent<HTMLDivElement>): void => {
+  // ⛔⛔ **THE WHEEL OVER THE TIMELINE IS THE TIMELINE'S, AND ONLY ITS** — M3's
+  // closeout probe (2026-10-31). ▶ Nothing stopped the native scroll, so one
+  // notch moved the tracks 240 px AND the region under them: the ruler and the
+  // toolbar left the region. ⚠ A zoom too — `Ctrl`+wheel is the page's zoom
+  // otherwise. A native listener (`useWheel`), because React's is passive; the
+  // arithmetic is the header column's too (`wheel.ts`).
+  useWheel(box, (event) => {
+    event.preventDefault();
     if (view === undefined) return;
-    const { x } = local(event);
-    if (event.ctrlKey || event.metaKey) {
-      zoomAt(event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, x);
-      return;
-    }
-
-    const height = box.current?.clientHeight ?? 0;
-    const scale =
-      event.deltaMode === 1 ? PIXELS_PER_LINE : event.deltaMode === 2 ? Math.max(1, height) : 1;
-    const sideways = event.deltaX !== 0 ? event.deltaX : event.shiftKey ? event.deltaY : 0;
-
-    if (sideways !== 0) {
-      scrollTicksBy((sideways * scale) / pixelsPerTick);
-      return;
-    }
-    // ⚠ `Shift` held with no travel at all is not a scroll of the tracks: the
-    // producer asked for sideways and there was nothing to give them.
-    if (event.shiftKey) return;
-    scrollTracksBy(event.deltaY * scale, Math.max(0, totalHeight(rows) - height));
-  };
+    const element = box.current;
+    wheelTheArrangement(event, {
+      x: element === null ? 0 : event.clientX - element.getBoundingClientRect().left,
+      height: element?.clientHeight ?? 0,
+      rows,
+      pixelsPerTick,
+    });
+  });
 
   /**
    * ⛔⛔ **RIGHT-CLICKING A CLIP OPENS ITS MENU** — TASK-099A.
@@ -1066,7 +1044,6 @@ export function Timeline() {
           // cursor for the length of one move event.
           delete event.currentTarget.dataset.edge;
         }}
-        onWheel={onWheel}
         onDoubleClick={onDoubleClick}
         onContextMenu={onContextMenu}
       >

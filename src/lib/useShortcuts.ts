@@ -28,6 +28,7 @@ import { togglePlayback } from '../state/transport';
 import { runRollCommand, togglePencil, toggleRollView } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
 import { PANELS, toggleCentreView, togglePanel, useSettingsOpen } from '../state/layout';
+import { stepView } from '../stage/views';
 
 /**
  * The chords that reach the project, and what each one runs.
@@ -240,6 +241,15 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         const inRoll = document.activeElement?.closest('[data-testid="region-editor"]') != null;
         if (inRoll && runRollCommand(command)) return;
         runEditorCommand(command);
+        return;
+      }
+
+      // ⛔⛔ **THE STAGE'S CAMERAS — TASK-377.** `actionFor` answers these only while the focus is
+      // in the stage (their `scope`), so here they are the stage's alone. ⚠ A held `V` is one step,
+      // not thirty: each glide takes 1.4 s, and an auto-repeat would spin through every shot.
+      if (action === 'stage.viewNext' || action === 'stage.viewBack') {
+        event.preventDefault();
+        if (!event.repeat) stepView(action === 'stage.viewNext' ? 1 : -1);
         return;
       }
 

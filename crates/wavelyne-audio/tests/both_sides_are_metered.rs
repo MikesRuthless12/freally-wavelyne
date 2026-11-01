@@ -12,6 +12,7 @@
 // ⚠ An integration test binary links the whole crate's dependency list —
 // see the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_dsp as _;

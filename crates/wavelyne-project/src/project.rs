@@ -23,7 +23,7 @@
 //! which a linear scan per edit cannot do.
 
 use std::collections::btree_map::Entry;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -38,11 +38,20 @@ use crate::op::{
     TrackField, Value, MAX_GAIN_DB, MAX_NAME_LEN, MIN_GAIN_DB,
 };
 use crate::source::{AudioSource, MidiSource, Note};
+use crate::takeover::Mend;
 use crate::track::{DeviceChain, Track};
 
 // ⛔ CRPA14/IPA5 — a project that arrives WHOLE is checked like an operation.
 mod whole;
 pub(crate) use whole::sort_marks;
+
+// ⛔ S-1 — what a peer's removal of samples costs, counted.
+#[cfg(test)]
+mod removal_cost;
+
+// ⛔ S-3 — what a peer's whole writes cost the one-device-one-place check.
+#[cfg(test)]
+mod whole_write_cost;
 
 /// Ticks per quarter note. ⛔ Fixed for the life of the format.
 pub const PPQ: u32 = 960;
@@ -456,8 +465,9 @@ pub enum ApplyError {
     /// ⛔ **A source would be removed while a clip still plays it** — CRPA12.
     ///
     /// ⚠ The clip would point at nothing — silent, and unrelinkable, because
-    /// the name and hash a relink finds it by went with the source.
-    #[error("{0} is still played by a clip, so removing it would strand that clip")]
+    /// the name and hash a relink finds it by went with the source. ⛔ R3-5:
+    /// and so would a pad or a sampler's slot that plays it.
+    #[error("{0} is still played, so removing it would strand what plays it")]
     InUse(String),
     /// ⛔ **A battle names the producer who opens it as its host** — CRB5.
     ///
@@ -1172,6 +1182,109 @@ impl Project {
         self.index = index;
     }
 
+    /// ⛔⛔ **A COPY TO LISTEN TO: THESE CLIPS AND NO OTHERS, LOOPING FROM THE
+    /// TOP** — TASK-387C, pattern mode (FL Studio's PAT/SONG switch).
+    ///
+    /// ▶ Owner, 2026-10-31: in *Pattern* mode Play loops the open pattern —
+    /// *"every row's part on its own track's instrument and chain"* — and *"the
+    /// arrangement isn't touched … pattern mode is a way of listening, not an
+    /// edit"*. ⛔ **So this is never written into anything**: it has no log, no
+    /// undo, nothing a room sends and nothing a save reads, and it is dropped
+    /// whole when the mode goes back to *Song*. It is a `Project` only so the
+    /// playback worker, the transport's loop and the lookahead read the pattern
+    /// through the one API they read the song through — which is what makes
+    /// *"what you hear is what Place pattern will play"* true by construction,
+    /// rather than by a second scheduler beside the first.
+    ///
+    /// - **The tracks are the song's** ([`Track::to_listen`]): every one, so
+    ///   each stream keeps its slot and a track not in the pattern is simply
+    ///   silent (FL's rule); their kits and drum maps — but not their
+    ///   automation lanes, their comps (R5B-4) or any device's own data
+    ///   (R5A-5): the master chain's devices go without theirs too.
+    /// - **The clips are `clips`** — kept only when their track is here and the
+    ///   material they play is in this project (the S1 rule: a reference to what
+    ///   is gone plays nothing) — and **only the material they play is carried**,
+    ///   so a 400 000-clip song costs what the pattern costs.
+    /// - **The loop brace is on over `[0, loop_end)`** (at least a tick), and
+    ///   the tempo and metre maps, the PPQ and the settings are the song's: the
+    ///   pattern plays *"at the project's tempo"*.
+    /// - No markers, scenes, Katas, patterns, lyrics, branches or battle: none of
+    ///   them is a sound.
+    #[must_use]
+    pub fn listening_copy(&self, clips: Vec<Clip>, loop_end: u64) -> Self {
+        let mut copy = Self {
+            schema_version: self.schema_version,
+            id: self.id,
+            name: self.name.clone(),
+            created_at: self.created_at,
+            modified_at: self.modified_at,
+            wavelyne_version: self.wavelyne_version.clone(),
+            tempo_map: self.tempo_map.clone(),
+            time_sig_map: self.time_sig_map.clone(),
+            sample_rate: self.sample_rate,
+            ppq: self.ppq,
+            loop_span: LoopSpan {
+                start: 0,
+                end: loop_end.max(1),
+                enabled: true,
+            },
+            markers: Vec::new(),
+            tracks: self
+                .tracks
+                .iter()
+                .map(|(id, track)| (*id, track.to_listen()))
+                .collect(),
+            track_order: self.track_order.clone(),
+            clips: BTreeMap::new(),
+            midi_sources: BTreeMap::new(),
+            audio_sources: BTreeMap::new(),
+            master_chain: self.master_chain.to_listen(),
+            scenes: Vec::new(),
+            katas: Vec::new(),
+            patterns: Vec::new(),
+            lyrics: Vec::new(),
+            branches: Vec::new(),
+            battle: None,
+            settings: self.settings.clone(),
+            master_gain_db: self.master_gain_db,
+            master_pan: self.master_pan,
+            length_ticks: self.length_ticks,
+            // ⚠ Nobody's log: nothing is ever committed to this copy.
+            log: OperationLog::new(AuthorId::nil()),
+            index: ClipIndex::default(),
+        };
+        for clip in clips {
+            if !copy.tracks.contains_key(&clip.track_id) {
+                continue;
+            }
+            let carried = match clip.content {
+                ClipContent::Midi { source_id, .. } => {
+                    self.midi_sources.get(&source_id).is_some_and(|source| {
+                        copy.midi_sources
+                            .entry(source_id)
+                            .or_insert_with(|| source.clone());
+                        true
+                    })
+                }
+                ClipContent::Audio { source_id, .. } => {
+                    self.audio_sources.get(&source_id).is_some_and(|source| {
+                        copy.audio_sources
+                            .entry(source_id)
+                            .or_insert_with(|| source.clone());
+                        true
+                    })
+                }
+                // ⚠ A blank span plays nothing either way.
+                ClipContent::Blank => false,
+            };
+            if carried {
+                copy.clips.insert(clip.id, clip);
+            }
+        }
+        copy.reindex();
+        copy
+    }
+
     /// How many clips there are, on every track.
     #[must_use]
     pub fn clip_count(&self) -> usize {
@@ -1447,7 +1560,27 @@ impl Project {
     /// ⚠ **Named `check_operation`, not `validate`**: [`Self::validate`] is the
     /// whole-state check a file and a snapshot go through — CRPA14.
     fn check_operation(&self, operation: &Operation) -> Result<(), ApplyError> {
+        Self::check_through(Staged::new(self).removing(&operation.edits), operation)
+    }
+
+    /// ⛔⛔ **A PEER'S REMOVAL, ASKED BEFORE THE MEND WALKS THE PROJECT FOR IT**
+    /// — R6A-1, the M3 closeout's sixth review round (387.2, 2026-10-31).
+    ///
+    /// ▶ Every rule [`Self::check_operation`] holds but R3-5 — a slot still
+    /// playing a sample the operation removes — which is the one the walk
+    /// mends (`Project::mend_slots`); R3-6 and F3-4 are mended before this is
+    /// asked, walking nothing. ⚠ So a removal the project refuses for anything
+    /// else costs one check and no walk, and the mend's own writes change no
+    /// other answer: they empty slots of a device where it already stands.
+    fn check_before_the_walk(&self, operation: &Operation) -> Result<(), ApplyError> {
         let mut staged = Staged::new(self);
+        staged.mending = true;
+        Self::check_through(staged, operation)
+    }
+
+    /// Every edit of `operation` checked against `staged`, each then absorbed
+    /// — [`Self::check_operation`]'s walk.
+    fn check_through(mut staged: Staged<'_>, operation: &Operation) -> Result<(), ApplyError> {
         for edit in &operation.edits {
             // ⛔⛔ **A BATTLE NAMES ITS OWN WRITER AS HOST** — CRB5.
             //
@@ -1546,6 +1679,42 @@ impl Project {
     ) -> Result<Option<Committed>, ApplyError> {
         let author = self.log.author();
         self.stamp_and_record(author, gesture, timestamp)
+    }
+
+    /// ⛔⛔ **WHETHER [`Self::commit`] WOULD RECORD NOTHING OF THESE EDITS** —
+    /// R7-3, the M3 closeout's seventh review round (387.2, 2026-10-31).
+    ///
+    /// ▶ `stamp_and_record` answers `Ok(None)` when what `apply` hands back
+    /// [`Operation::is_empty`]: no edits, or every edit's `before` — what it
+    /// displaced — its `after`. ⚠ This asks the same, before anything is
+    /// stamped or applied: each `before` as [`Self::value_at`] reads it, which
+    /// is exactly what `apply` displaces, in a project no earlier edit of the
+    /// gesture has moved — none of them moves anything — and a track order's
+    /// `after` as `write_all` records it, the order its write leaves
+    /// (`normalised_order`).
+    ///
+    /// ⚠ `Session::commit` asks it of a step too big for a room, which it
+    /// refuses unless this says nothing would be recorded or sent. It reads
+    /// every value the edits name, so it is asked only there.
+    #[must_use]
+    pub fn would_change_nothing(&self, edits: &[Edit]) -> bool {
+        let order = Target::ProjectField {
+            field: ProjectField::TrackOrder,
+        };
+        edits.iter().all(|edit| {
+            let displaced = self.value_at(&edit.target);
+            match &edit.after {
+                Value::TrackOrder(incoming) if edit.target == order => {
+                    displaced
+                        == Value::TrackOrder(normalised_order(
+                            incoming,
+                            &self.track_order,
+                            &self.tracks,
+                        ))
+                }
+                after => displaced == *after,
+            }
+        })
     }
 
     /// ⛔ **Commits a gesture on behalf of somebody other than the person at
@@ -1773,19 +1942,28 @@ impl Project {
                 device,
                 index,
             } => self
-                .tracks
-                .get(track)
-                .and_then(|held| held.chain.devices.iter().find(|found| found.id == *device))
+                .device(*track, *device)
                 // ⚠ A control past the list is not there — CRAPP5: nothing
                 // pads it any more.
                 .and_then(|found| found.params.get(*index as usize).copied())
                 .map_or(Value::Absent, Value::Real),
             // ⛔ R3 — one device's whole list, for `Sync`'s rebase and undo.
             Target::DeviceParams { track, device } => self
-                .tracks
-                .get(track)
-                .and_then(|held| held.chain.devices.iter().find(|found| found.id == *device))
+                .device(*track, *device)
                 .map_or(Value::Absent, |found| Value::Params(found.params.clone())),
+            // ⛔ TASK-380D — the files one device plays, for rebase and undo.
+            Target::DeviceSamples { track, device } => self
+                .device(*track, *device)
+                .map_or(Value::Absent, |found| Value::Samples(found.samples.clone())),
+            // ⛔ TASK-378 — one device's own data, for `Sync`'s rebase and undo.
+            // ⛔⛔ F2-1: a STOCK device's. A hosted plugin's blob is not what
+            // stands there — no edit writes it (R3-1) — and answering it put
+            // this machine's blob into an older whole track's stock device
+            // when the rebase patched that field.
+            Target::DeviceState { track, device } => self
+                .device(*track, *device)
+                .filter(|found| found.kind.is_stock())
+                .map_or(Value::Absent, |found| Value::State(found.state.clone())),
             Target::Clip { id } => boxed(self.clips.get(id), Value::Clip),
             Target::ClipField { id, field } => self
                 .clips
@@ -1798,6 +1976,7 @@ impl Project {
                     .map_or(Value::Absent, |source| match field {
                         MidiSourceField::Name => Value::Text(source.name.clone()),
                         MidiSourceField::LengthTicks => Value::Ticks(source.length_ticks),
+                        MidiSourceField::Swing => Value::Int(i64::from(source.swing)),
                     })
             }
             Target::AudioSource { id } => boxed(self.audio_sources.get(id), Value::AudioSource),
@@ -1841,6 +2020,50 @@ impl Project {
                 .and_then(|pattern| pattern.notes.get(id))
                 .map_or(Value::Absent, |note| read_note_field(note, *field)),
             Target::Battle => boxed(self.battle.as_ref(), Value::Battle),
+        }
+    }
+
+    /// ⛔⛔ **WHETHER SOMETHING STANDS AT A TARGET RIGHT NOW** — R5A-4, the M3
+    /// closeout's fifth review round (387.2, 2026-10-31).
+    ///
+    /// ▶ Exactly `!self.value_at(target).is_absent()`, without the copy:
+    /// `Sync::lands` asks it of every entity an edit sits inside, and through
+    /// `value_at` each note edit copied its whole part and each knob edit its
+    /// whole track — plugin blobs and all. ⚠ Every entity a target can sit
+    /// inside, and every one that comes and goes, is answered by a lookup;
+    /// a field answers as `value_at` does, which copies that field alone.
+    pub(crate) fn stands_at(&self, target: &Target) -> bool {
+        match target {
+            // ⚠ The header is always there — `read_project_field` never
+            // answers `Absent`.
+            Target::ProjectField { .. } => true,
+            Target::Track { id } => self.tracks.contains_key(id),
+            Target::Clip { id } => self.clips.contains_key(id),
+            Target::MidiSource { id } => self.midi_sources.contains_key(id),
+            Target::AudioSource { id } => self.audio_sources.contains_key(id),
+            Target::Pattern { id } => self.pattern(*id).is_some(),
+            Target::Note { source, id } => self
+                .midi_sources
+                .get(source)
+                .is_some_and(|pattern| pattern.notes.contains_key(id)),
+            Target::DeviceParams { track, device } | Target::DeviceSamples { track, device } => {
+                self.device(*track, *device).is_some()
+            }
+            Target::DeviceState { track, device } => self
+                .device(*track, *device)
+                .is_some_and(|found| found.kind.is_stock()),
+            Target::Branch { id } => self.branches.iter().any(|found| found.id == *id),
+            Target::Kata { id } => self.kata(*id).is_some(),
+            Target::Lyrics { id } => self.lyric_track(*id).is_some(),
+            Target::Battle => self.battle.is_some(),
+            Target::TrackField { .. }
+            | Target::DeviceParam { .. }
+            | Target::ClipField { .. }
+            | Target::MidiSourceField { .. }
+            | Target::CcLane { .. }
+            | Target::DrumLane { .. }
+            | Target::Automation { .. }
+            | Target::NoteField { .. } => !self.value_at(target).is_absent(),
         }
     }
 
@@ -1898,6 +2121,21 @@ impl Project {
     /// Answers whether anything changed: `Ok(false)` for a device that is not on
     /// that track or already holds exactly this.
     ///
+    /// ⛔⛔ **And `Ok(false)` for a stock device** — F2-1, the M3 review's
+    /// second round (2026-10-31). ▶ A capture is made of the plugin a device
+    /// WAS when it was loaded, and a peer may have turned that device into a
+    /// stock one since: the vendor blob was written in as the stock device's
+    /// own data, which a room is sent and which, past 64 KiB, failed this
+    /// project's own checks. A plugin's report lands on a plugin.
+    ///
+    /// ⛔⛔ **And on THAT plugin** — F3-3, the M3 review's third round
+    /// (2026-10-31). ▶ The device id was all this asked, so a peer who sent my
+    /// plugin one back as plugin TWO, same id, got plugin one's capture — the
+    /// sandbox still running under that id — written in as plugin two's state,
+    /// and handed to plugin two at its next load. ⚠ `from` is the kind the
+    /// state was captured from (what the sandbox was loaded as); it lands only
+    /// on a device that reads it (`DeviceKind::reads_the_state_of`).
+    ///
     /// # Errors
     /// [`ApplyError::OutOfRange`] for a state past [`crate::track::MAX_STATE_BYTES`]
     /// — the bound every door into `Device::state` keeps.
@@ -1905,6 +2143,7 @@ impl Project {
         &mut self,
         track: TrackId,
         device: crate::id::DeviceId,
+        from: &crate::track::DeviceKind,
         state: Vec<u8>,
     ) -> Result<bool, ApplyError> {
         if state.len() > crate::track::MAX_STATE_BYTES {
@@ -1920,7 +2159,7 @@ impl Project {
         let Some(held) = self.device_mut(track, device) else {
             return Ok(false);
         };
-        if held.state == state {
+        if held.kind.is_stock() || !held.kind.reads_the_state_of(from) || held.state == state {
             return Ok(false);
         }
         held.state = state;
@@ -1960,18 +2199,25 @@ impl Project {
         true
     }
 
-    /// One device on one track, for the two `keep_*` doors above.
+    /// One device on one track, to read — every device-grained target's
+    /// [`Self::value_at`].
+    fn device(&self, track: TrackId, device: crate::id::DeviceId) -> Option<&crate::track::Device> {
+        self.tracks
+            .get(&track)?
+            .chain
+            .devices
+            .iter()
+            .find(|held| held.id == device)
+    }
+
+    /// One device on one track, to write — the two `keep_*` doors above and
+    /// every device-grained target's write.
     fn device_mut(
         &mut self,
         track: TrackId,
         device: crate::id::DeviceId,
     ) -> Option<&mut crate::track::Device> {
-        self.tracks
-            .get_mut(&track)?
-            .chain
-            .devices
-            .iter_mut()
-            .find(|held| held.id == device)
+        device_in(self.tracks.get_mut(&track)?, device)
     }
 
     /// Records an operation in the log without applying it.
@@ -2094,20 +2340,14 @@ impl Project {
                 if at >= crate::chain::MAX_DEVICE_PARAMS {
                     return Value::Absent;
                 }
-                self.tracks.get_mut(track).map_or(Value::Absent, |track| {
-                    track
-                        .chain
-                        .devices
-                        .iter_mut()
-                        .find(|held| held.id == *device)
-                        .and_then(|held| held.params.get_mut(at))
-                        .map_or(Value::Absent, |slot| {
-                            // ⚠ The value that was there is what undo puts back.
-                            let before = *slot;
-                            *slot = value;
-                            Value::Real(before)
-                        })
-                })
+                self.device_mut(*track, *device)
+                    .and_then(|held| held.params.get_mut(at))
+                    .map_or(Value::Absent, |slot| {
+                        // ⚠ The value that was there is what undo puts back.
+                        let before = *slot;
+                        *slot = value;
+                        Value::Real(before)
+                    })
             }
 
             // ⛔⛔ **EVERY CONTROL OF ONE DEVICE** — see [`Target::DeviceParams`].
@@ -2121,16 +2361,36 @@ impl Project {
                 let Value::Params(values) = &edit.after else {
                     return Value::Absent;
                 };
-                self.tracks.get_mut(track).map_or(Value::Absent, |track| {
-                    track
-                        .chain
-                        .devices
-                        .iter_mut()
-                        .find(|held| held.id == *device)
-                        .map_or(Value::Absent, |held| {
-                            Value::Params(std::mem::replace(&mut held.params, values.clone()))
-                        })
-                })
+                self.device_mut(*track, *device)
+                    .map_or(Value::Absent, |held| {
+                        Value::Params(std::mem::replace(&mut held.params, values.clone()))
+                    })
+            }
+
+            // ⛔⛔ **THE FILES ONE DEVICE PLAYS** — see
+            // [`Target::DeviceSamples`]. The whole list is replaced and nothing
+            // else on the track is touched.
+            Target::DeviceSamples { track, device } => {
+                let Value::Samples(slots) = &edit.after else {
+                    return Value::Absent;
+                };
+                self.device_mut(*track, *device)
+                    .map_or(Value::Absent, |held| {
+                        Value::Samples(std::mem::replace(&mut held.samples, slots.clone()))
+                    })
+            }
+
+            // ⛔⛔ **ONE DEVICE'S OWN DATA** — see [`Target::DeviceState`]. The
+            // whole block is replaced and nothing else on the track is touched;
+            // anything that is not a `State` leaves it alone.
+            Target::DeviceState { track, device } => {
+                let Value::State(bytes) = &edit.after else {
+                    return Value::Absent;
+                };
+                self.device_mut(*track, *device)
+                    .map_or(Value::Absent, |held| {
+                        Value::State(std::mem::replace(&mut held.state, bytes.clone()))
+                    })
             }
 
             // ⚠ Both arms keep [`Self::index`] in step. It is the only
@@ -2204,6 +2464,13 @@ impl Project {
                                 source.length_ticks = ticks;
                             }
                             Value::Ticks(previous)
+                        }
+                        MidiSourceField::Swing => {
+                            let previous = source.swing;
+                            if let Some(swing) = edit.after.as_int().and_then(swing_of) {
+                                source.swing = swing;
+                            }
+                            Value::Int(i64::from(previous))
                         }
                     })
             }
@@ -2645,6 +2912,236 @@ fn normalised_order(
     order
 }
 
+#[cfg(test)]
+thread_local! {
+    /// ⚠ **The work a removal of samples costs, counted** — S-1's gate
+    /// (`project/removal_cost.rs`) reads this rather than a clock, which a
+    /// busy machine makes flaky: every device whose slots are read on the way
+    /// to who plays a source, and every earlier edit compared on the way to
+    /// the one a mend writes into. Nothing outside this crate's own tests.
+    static SLOT_WORK: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Adds `steps` to `SLOT_WORK` — nothing outside this crate's tests.
+#[inline]
+fn tally(steps: usize) {
+    #[cfg(test)]
+    SLOT_WORK.with(|work| work.set(work.get() + steps));
+    #[cfg(not(test))]
+    let _ = steps;
+}
+
+#[cfg(test)]
+thread_local! {
+    /// ⚠ **The work the one-device-one-place check costs, counted** — S-3's
+    /// gate (`project/whole_write_cost.rs`): every device of this project
+    /// looked at on the way to whether a device a whole write carries already
+    /// stands somewhere else. Nothing outside this crate's own tests.
+    static ID_WORK: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Adds `steps` to `ID_WORK` — nothing outside this crate's tests.
+#[inline]
+fn tally_ids(steps: usize) {
+    #[cfg(test)]
+    ID_WORK.with(|work| work.set(work.get() + steps));
+    #[cfg(not(test))]
+    let _ = steps;
+}
+
+/// ⛔⛔ **WHO PLAYS EACH SOURCE AN OPERATION REMOVES** — S-1, the M3
+/// closeout's security review (387.2, 2026-10-31).
+///
+/// ▶ R3-5's check (`Staged::slot_plays`) and F2-6's mend
+/// (`Staged::slots_playing`) each walked every device of every track once per
+/// removal, so a peer's operation removing a thousand samples walked the
+/// project a thousand times, in admit and again in apply, under the session
+/// lock of every machine in the room. ⛔ The project's chains are walked once
+/// now — when the view is told what the operation removes, and only if the
+/// project holds one of them — and every slot list the operation writes is
+/// noted as it is absorbed. ⚠ Only the sources the operation removes are
+/// recorded: one that removes none notes nothing and walks nothing.
+///
+/// ⛔⛔ **AND IT KNOWS WHERE EACH ONE STANDS, AND WHICH NOTES STILL HOLD** —
+/// R5A-1, the closeout's fifth review round (2026-10-31). ▶ It held only
+/// which devices had named a source, so `slots_playing` walked every position
+/// of every chain holding one, per removed sample, to find them again — 650 ms
+/// for one 13 KB message over chains of 64, against 100 ms over chains of 1.
+/// ⚠ Each note now carries the device's place in its chain, and when it was
+/// made: a later note of the same device, or its track written whole or
+/// removed since, makes the older ones stale — so what answers is exactly the
+/// devices whose slots name a source NOW, each at its place, with no slot list
+/// read again.
+#[derive(Default)]
+struct Players {
+    /// The sources the operation removes.
+    removing: HashSet<AudioSourceId>,
+    /// For each of them, every note of a track's device naming it — some
+    /// stale (see [`Players::holds`]), dropped when next asked.
+    named: HashMap<AudioSourceId, Vec<Noted>>,
+    /// When each device's slots were last noted.
+    noted: HashMap<(TrackId, crate::id::DeviceId), u64>,
+    /// When each track was last written whole, or removed.
+    rewritten: HashMap<TrackId, u64>,
+    /// ⚠ What orders the notes: one more at every write.
+    clock: u64,
+    /// The removed sources the master chain's slots name.
+    master: HashSet<AudioSourceId>,
+}
+
+/// ⛔ One note of [`Players`]: a device naming a removed source, where it
+/// stood, and when.
+#[derive(Clone, Copy)]
+struct Noted {
+    track: TrackId,
+    device: crate::id::DeviceId,
+    /// Its place in the track's chain when it was noted — R5A-1.
+    position: usize,
+    /// [`Players::clock`] when it was noted.
+    at: u64,
+}
+
+impl Players {
+    /// ⚠ Whether this note still holds: the device has not been noted since,
+    /// and its track has not been written whole or removed since.
+    fn holds(&self, noted: &Noted) -> bool {
+        self.noted.get(&(noted.track, noted.device)) == Some(&noted.at)
+            && self
+                .rewritten
+                .get(&noted.track)
+                .is_none_or(|at| noted.at >= *at)
+    }
+
+    /// Notes `device`, at `position` on `track`, for every removed source
+    /// `slots` name — at `at`, which makes its older notes stale.
+    fn note_at(
+        &mut self,
+        track: TrackId,
+        device: crate::id::DeviceId,
+        position: usize,
+        slots: &[Option<AudioSourceId>],
+        at: u64,
+    ) {
+        self.noted.insert((track, device), at);
+        for source in slots.iter().flatten() {
+            if self.removing.contains(source) {
+                let named = self.named.entry(*source).or_default();
+                // ⚠ Once per note, however many of its slots name it.
+                if named
+                    .last()
+                    .is_none_or(|last| (last.track, last.device, last.at) != (track, device, at))
+                {
+                    named.push(Noted {
+                        track,
+                        device,
+                        position,
+                        at,
+                    });
+                }
+            }
+        }
+    }
+
+    /// One device's slots, written — a `DeviceSamples` edit, or a mend's.
+    fn note(
+        &mut self,
+        track: TrackId,
+        device: crate::id::DeviceId,
+        position: usize,
+        slots: &[Option<AudioSourceId>],
+    ) {
+        self.clock += 1;
+        self.note_at(track, device, position, slots, self.clock);
+    }
+
+    /// A track written whole: every device it held before is stale, and every
+    /// one it holds now is noted where it stands.
+    fn rewrite(&mut self, track: TrackId, devices: &[crate::track::Device]) {
+        self.clock += 1;
+        let at = self.clock;
+        self.rewritten.insert(track, at);
+        for (position, device) in devices.iter().enumerate() {
+            self.note_at(track, device.id, position, &device.samples, at);
+        }
+    }
+
+    /// A track removed: nothing on it plays anything.
+    fn remove_track(&mut self, track: TrackId) {
+        self.clock += 1;
+        self.rewritten.insert(track, self.clock);
+    }
+
+    /// The removed sources the master chain's slots name, now.
+    fn note_master(&mut self, chain: &DeviceChain) {
+        self.master.clear();
+        for source in chain
+            .devices
+            .iter()
+            .flat_map(|device| device.samples.iter().flatten())
+        {
+            if self.removing.contains(source) {
+                self.master.insert(*source);
+            }
+        }
+    }
+
+    /// ⛔ The project's own chains, walked once — before any edit of the
+    /// operation is absorbed, so what it reads is the project as it stands.
+    fn walk(&mut self, project: &Project) {
+        tally(project.master_chain.devices.len());
+        self.note_master(&project.master_chain);
+        self.clock += 1;
+        let at = self.clock;
+        for (id, track) in &project.tracks {
+            for (position, device) in track.chain.devices.iter().enumerate() {
+                tally(1);
+                self.note_at(*id, device.id, position, &device.samples, at);
+            }
+        }
+    }
+
+    /// ⛔ **Every track's device whose slots name `source` now**, each where it
+    /// stands — the stale notes dropped on the way, with no slot list read.
+    fn playing(&mut self, source: AudioSourceId) -> Vec<Noted> {
+        let Some(mut named) = self.named.remove(&source) else {
+            return Vec::new();
+        };
+        named.retain(|noted| self.holds(noted));
+        let found = named.clone();
+        if !named.is_empty() {
+            self.named.insert(source, named);
+        }
+        found
+    }
+}
+
+/// ⛔ **One device of a track an operation wrote whole or reached into**, as
+/// the later edits of the same gesture see it — see `Staged::devices`.
+struct StagedDevice {
+    id: crate::id::DeviceId,
+    /// How many controls it carries — CRAPP5.
+    params: usize,
+    /// ⛔ Whether it is one of Wavelyne's own — R3-1: the device-grained
+    /// doors open on a stock device only.
+    stock: bool,
+    /// ⛔ Its slots, when this operation wrote them (a whole track, a
+    /// `DeviceSamples`) — R3-5. `None` is as the project holds them, so a knob
+    /// turned in the same gesture copies no list.
+    samples: Option<Vec<Option<AudioSourceId>>>,
+}
+
+impl StagedDevice {
+    /// `device` as staged — with its slots when the operation `wrote` it.
+    fn of(device: &crate::track::Device, wrote: bool) -> Self {
+        Self {
+            id: device.id,
+            params: device.params.len(),
+            stock: device.kind.is_stock(),
+            samples: wrote.then(|| device.samples.clone()),
+        }
+    }
+}
+
 /// The project as it will look **part-way through one operation**.
 ///
 /// ⛔ **This exists because an operation is one gesture, not a list of
@@ -2677,10 +3174,22 @@ struct Staged<'a> {
     audio_sources: BTreeMap<AudioSourceId, bool>,
     /// Notes this operation adds, by value, or removes (`None`).
     notes: BTreeMap<(MidiSourceId, NoteId), Option<Box<Note>>>,
-    /// ⛔ **The devices of a track this operation wrote whole, and how many
-    /// controls each carries** — CRAPP5. A `DeviceParam` after a whole-track
-    /// edit in the same gesture is measured against the list that edit left.
-    devices: BTreeMap<TrackId, Vec<(crate::id::DeviceId, usize)>>,
+    /// ⛔ **The devices of a track this operation wrote whole or reached into**
+    /// — see [`StagedDevice`]. A `DeviceParam` after a whole-track edit in the
+    /// same gesture is measured against the list that edit left (CRAPP5), a
+    /// device door against the kind it left (R3-1), and a source's removal
+    /// against the slots it left (R3-5).
+    devices: BTreeMap<TrackId, Vec<StagedDevice>>,
+    /// ⛔⛔ **WHICH STAGED TRACK HOLDS EACH DEVICE IN [`Self::devices`]** —
+    /// S-3, the M3 closeout's security review (387.2, 2026-10-31), sized by
+    /// its fifth round. ▶ Kept as `devices` changes, so H1's one-device-one-
+    /// place check asks a map rather than walking every staged chain.
+    staged_homes: HashMap<crate::id::DeviceId, TrackId>,
+    /// ⛔ **Where each of the project's own devices stands** — its track, or
+    /// `None` for the master chain — S-3. ▶ Listed once, at the first whole
+    /// write that asks: it walked every device of every track per device a
+    /// whole track carried, 367 ms for one message over 102,400 devices.
+    project_homes: std::cell::OnceCell<HashMap<crate::id::DeviceId, Option<TrackId>>>,
     /// ⛔ **How much each bounded list has grown or shrunk so far in this
     /// operation** — CRPA21.
     ///
@@ -2691,17 +3200,27 @@ struct Staged<'a> {
     /// gesture counts once — and the difference from the project is kept as a
     /// running delta, so the bound costs nothing per edit.
     lists: StagedLists,
+    /// ⛔ **Who plays each source this operation removes** — S-1, see
+    /// [`Players`]: the master chain's too, which R3-5 kept here as the
+    /// staged chain's slots. ⚠ Behind a cell for the reason `ceiling` is:
+    /// R3-5 asks from `check`, which reads, and an answer drops stale notes.
+    players: std::cell::RefCell<Players>,
     /// ⚠ **The two-hour ceiling, worked out once per operation and only if an
     /// edit asks.** It walks the tempo map — up to sixty-four bisection steps
     /// through a ramp — and a marquee move of forty clips used to walk it forty
     /// times. Nothing an operation carries moves it: the checks read the
     /// project's own tempo map, which no edit changes until `write`.
     ceiling: std::cell::OnceCell<u64>,
+    /// ⛔ **R3-5 is left to the mend that follows** — R6A-1: the check a
+    /// peer's removal is asked before the mend walks the project
+    /// (`Project::check_before_the_walk`).
+    mending: bool,
 }
 
 impl<'a> Staged<'a> {
     fn new(project: &'a Project) -> Self {
         Self {
+            mending: false,
             project,
             tracks: BTreeMap::new(),
             clips: BTreeMap::new(),
@@ -2709,9 +3228,37 @@ impl<'a> Staged<'a> {
             audio_sources: BTreeMap::new(),
             notes: BTreeMap::new(),
             devices: BTreeMap::new(),
+            staged_homes: HashMap::new(),
+            project_homes: std::cell::OnceCell::new(),
             lists: StagedLists::default(),
             ceiling: std::cell::OnceCell::new(),
+            players: std::cell::RefCell::default(),
         }
+    }
+
+    /// ⚠ This view, told which sources `edits` remove — S-1: the only ones
+    /// [`Players`] records, and so the only ones [`Self::slot_plays`] and
+    /// [`Self::slots_playing`] may be asked about. ⛔ The project is walked
+    /// here, before any edit is absorbed, when it holds one of them: a source
+    /// it does not hold is named by no slot of its own (`check_sources` on
+    /// every write, `repair_slots` on every file), so nothing need be walked.
+    fn removing(mut self, edits: &[Edit]) -> Self {
+        let players = self.players.get_mut();
+        players.removing = edits
+            .iter()
+            .filter_map(|edit| match (&edit.target, &edit.after) {
+                (Target::AudioSource { id }, Value::Absent) => Some(*id),
+                _ => None,
+            })
+            .collect();
+        if players
+            .removing
+            .iter()
+            .any(|id| self.project.audio_sources.contains_key(id))
+        {
+            players.walk(self.project);
+        }
+        self
     }
 
     /// ⛔ **How many controls a device carries once the edits before this one
@@ -2720,8 +3267,8 @@ impl<'a> Staged<'a> {
         match self.devices.get(&track) {
             Some(devices) => devices
                 .iter()
-                .find(|(id, _)| *id == device)
-                .map(|(_, count)| *count),
+                .find(|each| each.id == device)
+                .map(|each| each.params),
             None => self.project.tracks.get(&track).and_then(|held| {
                 held.chain
                     .devices
@@ -2730,6 +3277,259 @@ impl<'a> Staged<'a> {
                     .map(|found| found.params.len())
             }),
         }
+    }
+
+    /// ⛔ **Whether a device is a stock one once the edits before this one
+    /// land** — R3-1. `None` when it is not in that track's chain.
+    fn device_is_stock(&self, track: TrackId, device: crate::id::DeviceId) -> Option<bool> {
+        match self.devices.get(&track) {
+            Some(devices) => devices
+                .iter()
+                .find(|each| each.id == device)
+                .map(|each| each.stock),
+            None => self.project.tracks.get(&track).and_then(|held| {
+                held.chain
+                    .devices
+                    .iter()
+                    .find(|found| found.id == device)
+                    .map(|found| found.kind.is_stock())
+            }),
+        }
+    }
+
+    /// ⛔⛔ **THE DEVICE-GRAINED DOORS OPEN ON A STOCK DEVICE ONLY** — R3-1,
+    /// the M3 review of 2026-10-31 (SEC-R1, brought back by TASK-378).
+    ///
+    /// ▶ `Target::DeviceState`'s check asked only that the track was there, and
+    /// `Value::State` crosses a room whole — so a peer running a modified build
+    /// replaced a HOSTED plugin's vendor blob on this machine, round the strip
+    /// `Sync::admit` makes of a whole track, and the plugin was handed it at its
+    /// next reload. `Target::DeviceSamples` is the same door. ⚠ A device that
+    /// is not there lands nowhere rather than being refused, as a control's
+    /// does: a peer's edit racing a removal is honest.
+    fn require_stock(
+        &self,
+        edit: &Edit,
+        track: TrackId,
+        device: crate::id::DeviceId,
+    ) -> Result<(), ApplyError> {
+        if self.device_is_stock(track, device) == Some(false) {
+            return Err(ApplyError::WrongValue {
+                target: format!("{:?}", edit.target),
+                value: "a device's own data or files — a hosted plugin's are its own, and \
+                        never written by an edit"
+                    .to_owned(),
+            });
+        }
+        Ok(())
+    }
+
+    /// ⛔⛔ **EVERY SOURCE A DEVICE'S SLOTS NAME IS IN THE PROJECT** once the
+    /// edits before this one land — TASK-380D's rule, and R3-6's: held on
+    /// `Target::DeviceSamples` and wherever a device arrives whole (a track,
+    /// the master chain). ⚠ A dangling slot is a pad that sounds nothing with
+    /// nothing to say why.
+    fn check_sources<'s>(
+        &self,
+        mut slots: impl Iterator<Item = &'s AudioSourceId>,
+    ) -> Result<(), ApplyError> {
+        match slots.find(|id| !self.audio_source_exists(**id)) {
+            Some(missing) => Err(ApplyError::OutOfRange {
+                what: "a device's samples".to_owned(),
+                detail: format!("the source {missing} is not in the project"),
+            }),
+            None => Ok(()),
+        }
+    }
+
+    /// ⛔⛔ **WHETHER A DEVICE'S SLOT STILL PLAYS THIS SOURCE** once the edits
+    /// before this one land — R3-5, the M3 review of 2026-10-31.
+    ///
+    /// ▶ [`Self::source_in_use`] counts clips, and a sample only a pad or a
+    /// sampler's slot played could be removed — by a peer, or a per-author undo
+    /// of the gesture that added it — leaving the slot naming nothing. ⚠
+    /// Through the staged view, as the clips are: a track this operation
+    /// removed plays nothing, and a slot it rewrote plays what it now names —
+    /// which is what lets the undo of an assignment (the slot back, then the
+    /// source out) land.
+    ///
+    /// ⛔ S-1, the M3 closeout's security review (387.2, 2026-10-31): **asked
+    /// of [`Players`], not of a walk per removal** — and not at all for a
+    /// source that is not here. No slot names one: `check_sources` holds every
+    /// write to that, and `repair_slots` every file. ⚠ R5A-1: a note that
+    /// still holds is a device whose slots name it now, so nothing is read.
+    fn slot_plays(&self, source: AudioSourceId) -> bool {
+        if !self.audio_source_exists(source) {
+            return false;
+        }
+        if self.master_plays(source) {
+            return true;
+        }
+        let mut players = self.players.borrow_mut();
+        debug_assert!(
+            players.removing.contains(&source),
+            "only a source this operation removes is recorded"
+        );
+        !players.playing(source).is_empty()
+    }
+
+    /// ⛔ **Whether the master chain's slots still play `source`** once the
+    /// edits before this one land — R3-5, asked of [`Players`] (S-1), which
+    /// holds what the master chain's slots name as each write of it is
+    /// absorbed. ⚠ Only for a source this operation removes.
+    fn master_plays(&self, source: AudioSourceId) -> bool {
+        let players = self.players.borrow();
+        debug_assert!(
+            players.removing.contains(&source),
+            "only a source this operation removes is recorded"
+        );
+        players.master.contains(&source)
+    }
+
+    /// ⛔ **Every track's device whose slots still play `source`** once the
+    /// edits before this one land — F2-6, in the order the tracks and their
+    /// chains stand: the project's tracks by id, then the ones this operation
+    /// adds, each chain in its own order. Answers each one's track, its id and
+    /// its place in that track's chain (see [`Self::device_at`]).
+    ///
+    /// ⛔ S-1: asked of [`Players`], not of a walk of every device. ⛔⛔ R5A-1,
+    /// the closeout's fifth review round: **and each one found where it was
+    /// noted standing**, in one step — it walked every position of every chain
+    /// holding one, per removed sample. ⚠ Searched for only if it is not
+    /// there, which nothing in one operation does but a whole write of its
+    /// track — and that notes it again where it now stands. ⚠ Only for a
+    /// source this operation removes.
+    fn slots_playing(&self, source: AudioSourceId) -> Vec<(TrackId, crate::id::DeviceId, usize)> {
+        let noted = {
+            let mut players = self.players.borrow_mut();
+            debug_assert!(
+                players.removing.contains(&source),
+                "only a source this operation removes is recorded"
+            );
+            players.playing(source)
+        };
+        let mut found: Vec<(bool, TrackId, usize, crate::id::DeviceId)> = noted
+            .iter()
+            .filter_map(|each| {
+                let position = self.locate(each.track, each.device, each.position)?;
+                Some((
+                    !self.project.tracks.contains_key(&each.track),
+                    each.track,
+                    position,
+                    each.device,
+                ))
+            })
+            .collect();
+        found.sort_unstable();
+        found.dedup();
+        found
+            .into_iter()
+            .map(|(_, track, position, device)| (track, device, position))
+            .collect()
+    }
+
+    /// ⚠ **Where `device` stands in `track`'s chain** once the edits before
+    /// this one land — asked at `position` first (R5A-1), and the chain
+    /// searched only if it is not there. `None` when it is in neither.
+    fn locate(
+        &self,
+        track: TrackId,
+        device: crate::id::DeviceId,
+        position: usize,
+    ) -> Option<usize> {
+        let at = |place: usize| {
+            self.device_at(track, place)
+                .is_some_and(|(id, _, _)| id == device)
+        };
+        if at(position) {
+            return Some(position);
+        }
+        (0..self.chain_len(track)).find(|place| at(*place))
+    }
+
+    /// ⚠ How many devices `track`'s chain holds once the edits before this one
+    /// land — none for a track that is not there.
+    fn chain_len(&self, track: TrackId) -> usize {
+        if matches!(self.tracks.get(&track), Some(false)) {
+            return 0;
+        }
+        match self.devices.get(&track) {
+            Some(staged) => staged.len(),
+            None => self
+                .project
+                .tracks
+                .get(&track)
+                .map_or(0, |held| held.chain.devices.len()),
+        }
+    }
+
+    /// ⚠ **The device at `position` in `track`'s chain** once the edits before
+    /// this one land: its id, the slots it holds then, and whether it is a
+    /// stock device. `None` past the chain's end, or for a track that is not
+    /// there.
+    fn device_at(
+        &self,
+        track: TrackId,
+        position: usize,
+    ) -> Option<(crate::id::DeviceId, &[Option<AudioSourceId>], bool)> {
+        tally(1);
+        if matches!(self.tracks.get(&track), Some(false)) {
+            return None;
+        }
+        let held = self
+            .project
+            .tracks
+            .get(&track)
+            .map(|found| found.chain.devices.as_slice());
+        match self.devices.get(&track) {
+            Some(staged) => {
+                let each = staged.get(position)?;
+                let slots = match &each.samples {
+                    Some(slots) => slots.as_slice(),
+                    // ⚠ As the project holds them: the device at the same
+                    // place, which is where `reach` copied it from — or,
+                    // failing that, the one of the same id.
+                    None => held
+                        .and_then(|devices| {
+                            devices
+                                .get(position)
+                                .filter(|found| found.id == each.id)
+                                .or_else(|| devices.iter().find(|found| found.id == each.id))
+                        })
+                        .map_or(&[][..], |found| found.samples.as_slice()),
+                };
+                Some((each.id, slots, each.stock))
+            }
+            None => held?
+                .get(position)
+                .map(|device| (device.id, device.samples.as_slice(), device.kind.is_stock())),
+        }
+    }
+
+    /// ⚠ The staged devices of `track`, taken from the project the first time
+    /// an edit reaches into one of them without writing the track whole —
+    /// each at home there (S-3), as it is in the project.
+    fn reach(&mut self, track: TrackId) -> Option<&mut Vec<StagedDevice>> {
+        if !self.devices.contains_key(&track) {
+            let held: Vec<StagedDevice> = self
+                .project
+                .tracks
+                .get(&track)
+                .map(|found| {
+                    found
+                        .chain
+                        .devices
+                        .iter()
+                        .map(|each| StagedDevice::of(each, false))
+                        .collect()
+                })
+                .unwrap_or_default();
+            for each in &held {
+                self.staged_homes.insert(each.id, track);
+            }
+            self.devices.insert(track, held);
+        }
+        self.devices.get_mut(&track)
     }
 
     /// ⛔ **Whether this source is still played by a clip once the edits before
@@ -2789,46 +3589,85 @@ impl<'a> Staged<'a> {
             .any(|clip| !matches!(self.clips.get(&clip.id), Some(None)))
     }
 
-    /// Records what an edit that has already passed [`Self::check`] will do.
+    /// Records what an edit that has already passed [`Self::check`] will do —
+    /// or that the mend made or mended (F2-6).
+    ///
+    /// ⛔ S-1: **and every slot list it writes is noted in [`Players`]**, the
+    /// mend's own too (R5A-1): a slot the mend emptied makes that device's
+    /// older notes stale, so a later removal finds it no longer playing
+    /// without reading its slots again.
     fn absorb(&mut self, edit: &Edit) {
+        let noting = !self.players.get_mut().removing.is_empty();
         match (&edit.target, &edit.after) {
             (Target::Track { id }, after) => {
                 self.tracks.insert(*id, !after.is_absent());
-                // ⛔ CRAPP5: the control counts a later `DeviceParam` reads.
-                let devices = match after {
+                // ⛔ CRAPP5: the control counts a later `DeviceParam` reads —
+                // and R3-1/R3-5: the kinds and the slots.
+                let devices: Vec<StagedDevice> = match after {
                     Value::Track(track) => track
                         .chain
                         .devices
                         .iter()
-                        .map(|device| (device.id, device.params.len()))
+                        .map(|device| StagedDevice::of(device, true))
                         .collect(),
                     _ => Vec::new(),
                 };
+                // ⛔ S-3: the devices it staged before leave; the ones it
+                // holds now are at home here.
+                if let Some(before) = self.devices.get(id) {
+                    for each in before {
+                        if self.staged_homes.get(&each.id) == Some(id) {
+                            self.staged_homes.remove(&each.id);
+                        }
+                    }
+                }
+                for each in &devices {
+                    self.staged_homes.insert(each.id, *id);
+                }
                 self.devices.insert(*id, devices);
+                if noting {
+                    let players = self.players.get_mut();
+                    match after {
+                        Value::Track(track) => players.rewrite(*id, &track.chain.devices),
+                        _ => players.remove_track(*id),
+                    }
+                }
             }
             // ⛔ R3: a completed list is what a later `DeviceParam` in the same
             // gesture is measured against — the knob the completion was for.
             (Target::DeviceParams { track, device }, Value::Params(values)) => {
-                if !self.devices.contains_key(track) {
-                    let held = self
-                        .project
-                        .tracks
-                        .get(track)
-                        .map(|found| {
-                            found
-                                .chain
-                                .devices
-                                .iter()
-                                .map(|each| (each.id, each.params.len()))
-                                .collect()
-                        })
-                        .unwrap_or_default();
-                    self.devices.insert(*track, held);
+                if let Some(slot) = self
+                    .reach(*track)
+                    .and_then(|devices| devices.iter_mut().find(|each| each.id == *device))
+                {
+                    slot.params = values.len();
                 }
-                if let Some(devices) = self.devices.get_mut(track) {
-                    if let Some(slot) = devices.iter_mut().find(|(id, _)| id == device) {
-                        slot.1 = values.len();
+            }
+            // ⛔ R3-5: the files a later removal of a source is measured
+            // against — and where the device stands, for R5A-1.
+            (Target::DeviceSamples { track, device }, Value::Samples(slots)) => {
+                let placed = self.reach(*track).and_then(|devices| {
+                    let position = devices.iter().position(|each| each.id == *device)?;
+                    if let Some(slot) = devices.get_mut(position) {
+                        slot.samples = Some(slots.clone());
                     }
+                    Some(position)
+                });
+                if let (true, Some(position)) = (noting, placed) {
+                    self.players
+                        .get_mut()
+                        .note(*track, *device, position, slots);
+                }
+            }
+            // ⛔ R3-5: and the master chain's, when it is written whole.
+            (
+                Target::ProjectField {
+                    field: ProjectField::MasterChain,
+                },
+                Value::Chain(chain),
+            ) => {
+                if noting {
+                    self.players.get_mut().note_master(chain);
                 }
             }
             (Target::Clip { id }, Value::Clip(clip)) => {
@@ -3054,29 +3893,51 @@ impl<'a> Staged<'a> {
     }
 
     /// Whether `device` sits in any chain but `owner`'s once the edits before
-    /// this one land — see [`Self::check_device_ids`].
+    /// this one land — see [`Self::check_device_ids`]. ⚠ The project's master
+    /// chain counts as elsewhere for a track's chain; a write of the master
+    /// chain is measured against the tracks only.
+    ///
+    /// ⛔⛔ **LOOKED UP, NOT WALKED** — S-3, the M3 closeout's security review
+    /// (387.2, 2026-10-31), sized by its fifth round. ▶ It walked every device
+    /// of every track for each device a whole write carried: one 248 KB
+    /// message of whole tracks, refused by its last edit (no strike, so free to
+    /// repeat), cost 367 ms over 102,400 devices here against 2.6 ms over
+    /// 1,024. ⚠ The same answers: a track this operation staged answers as it
+    /// now stands ([`Self::staged_homes`]); any other is the project's
+    /// ([`Self::project_homes`], listed once), unless this operation staged or
+    /// removed it.
     fn device_elsewhere(&self, device: crate::id::DeviceId, owner: Option<TrackId>) -> bool {
-        // ⚠ The tracks this operation already wrote whole, as they now stand.
-        let staged = self
-            .devices
-            .iter()
-            .filter(|(track, _)| Some(**track) != owner)
-            .any(|(_, devices)| devices.iter().any(|(id, _)| *id == device));
-        let standing = self
-            .project
-            .tracks
-            .iter()
-            .filter(|(id, _)| Some(**id) != owner && !self.devices.contains_key(*id))
-            .filter(|(id, _)| !matches!(self.tracks.get(*id), Some(false)))
-            .any(|(_, track)| track.chain.devices.iter().any(|held| held.id == device));
-        let master = owner.is_some()
-            && self
-                .project
-                .master_chain
-                .devices
-                .iter()
-                .any(|held| held.id == device);
-        staged || standing || master
+        tally_ids(1);
+        if self
+            .staged_homes
+            .get(&device)
+            .is_some_and(|track| Some(*track) != owner)
+        {
+            return true;
+        }
+        let homes = self.project_homes.get_or_init(|| {
+            let mut homes = HashMap::new();
+            for held in &self.project.master_chain.devices {
+                tally_ids(1);
+                homes.insert(held.id, None);
+            }
+            for (id, track) in &self.project.tracks {
+                for held in &track.chain.devices {
+                    tally_ids(1);
+                    homes.insert(held.id, Some(*id));
+                }
+            }
+            homes
+        });
+        match homes.get(&device) {
+            Some(Some(track)) => {
+                Some(*track) != owner
+                    && !self.devices.contains_key(track)
+                    && !matches!(self.tracks.get(track), Some(false))
+            }
+            Some(None) => owner.is_some(),
+            None => false,
+        }
     }
 
     /// Whether this edit may be applied. ⛔ Never writes to the project.
@@ -3120,6 +3981,13 @@ impl<'a> Staged<'a> {
                 let plays = |clip: &Clip| clip.content.audio_source() == Some(*id);
                 if self.source_in_use(plays, self.project.audio_placements_of(*id)) {
                     return Err(ApplyError::InUse(format!("set of samples {id}")));
+                }
+                // ⛔⛔ R3-5: and a pad or a sampler's slot is a user too. ⚠
+                // R6A-1: unless the mend that empties them is still to come.
+                if !self.mending && self.slot_plays(*id) {
+                    return Err(ApplyError::InUse(format!(
+                        "set of samples {id}, on a device's slot"
+                    )));
                 }
                 Ok(())
             }
@@ -3204,6 +4072,8 @@ impl<'a> Staged<'a> {
                 Value::Chain(chain),
             ) => {
                 check_project_field(ProjectField::MasterChain, &edit.after)?;
+                // ⛔ R3-6: every slot names a source that is here.
+                self.check_sources(slots_of(chain))?;
                 self.check_device_ids(chain, None)
             }
             (Target::ProjectField { field }, value) => check_project_field(*field, value),
@@ -3222,6 +4092,9 @@ impl<'a> Staged<'a> {
                 // overlapping comp straight past checks that existed for every
                 // one of them on their own targets.
                 check_track(track)?;
+                // ⛔⛔ R3-6: every slot names a source that is here — the rule
+                // `Target::DeviceSamples` keeps, at the door a whole track uses.
+                self.check_sources(slots_of(&track.chain))?;
                 // ⛔ H1, review item 15: one device id is one device.
                 self.check_device_ids(&track.chain, Some(*id))
             }
@@ -3323,6 +4196,28 @@ impl<'a> Staged<'a> {
                     });
                 }
                 self.require_track(*track)
+            }
+            // ⛔⛔ **THE FILES ONE DEVICE PLAYS** — TASK-380D. ⚠ Bounded, and
+            // every source it names must be in the project: a dangling slot
+            // would be a pad that sounds nothing with nothing to say why. ⛔
+            // R3-1: a stock device's — see `require_stock`.
+            (Target::DeviceSamples { track, device }, Value::Samples(slots)) => {
+                check_slot_count(slots.len())?;
+                self.check_sources(slots.iter().flatten())?;
+                self.require_track(*track)?;
+                self.require_stock(edit, *track, *device)
+            }
+            // ⛔⛔ **ONE DEVICE'S OWN DATA** — TASK-378, see
+            // [`Target::DeviceState`]. ⚠ Bounded here, at the edge, against a
+            // file or a peer claiming megabytes; what the bytes MEAN is the
+            // device's to judge (`StockDevice::load_state` refuses what it
+            // cannot read whole). ⛔⛔ R3-1: and only a STOCK device's — a
+            // hosted plugin's blob is never written by an edit
+            // (`require_stock`).
+            (Target::DeviceState { track, device }, Value::State(bytes)) => {
+                check_stock_state(bytes.len())?;
+                self.require_track(*track)?;
+                self.require_stock(edit, *track, *device)
             }
             (Target::Clip { id }, Value::Clip(clip)) => self.check_clip(*id, clip, true),
             (Target::ClipField { id, field }, value) => {
@@ -3644,6 +4539,16 @@ impl<'a> Staged<'a> {
     fn check_midi_source(&self, id: MidiSourceId, source: &MidiSource) -> Result<(), ApplyError> {
         check_identity(id, source.id, "pattern")?;
         check_name(&source.name)?;
+        if source.swing > crate::source::MAX_SWING {
+            return Err(ApplyError::OutOfRange {
+                what: "a pattern's swing".to_owned(),
+                detail: format!(
+                    "{}, and a swing runs 0 to {}",
+                    source.swing,
+                    crate::source::MAX_SWING
+                ),
+            });
+        }
         for (key, note) in &source.notes {
             // ⚠ Same rule one level down: a note keyed under an id it does not
             // carry is unaddressable.
@@ -3773,6 +4678,9 @@ fn check_track(track: &Track) -> Result<(), ApplyError> {
     check_strip_fx(&track.fx)?;
     check_chain(&track.chain, track.id)?;
     check_drum_lanes(&track.drum_lanes)?;
+    if let Some(map) = &track.drum_map {
+        check_drum_map(map)?;
+    }
     check_lanes(&track.automation)?;
     check_comp(&track.comp)?;
     if track.comp_crossfade_ticks > crate::takes::MAX_COMP_CROSSFADE {
@@ -3852,11 +4760,74 @@ fn check_chain(chain: &DeviceChain, owner: TrackId) -> Result<(), ApplyError> {
                 ),
             });
         }
+        // ⛔⛔ R3-1: **a stock device's own data is held to ITS bound here
+        // too** — the one `Target::DeviceState` keeps. It crosses a room now
+        // (`Device::shared`), so a whole track was a door around the bound.
+        if device.kind.is_stock() {
+            check_stock_state(device.state.len())?;
+        }
+        // ⛔⛔ R3-6: **and its slots to theirs** — the bound
+        // `Target::DeviceSamples` keeps, which a whole track or chain (a peer's,
+        // a recipe's, a file's) went straight past with five thousand.
+        check_slot_count(device.samples.len())?;
+        // ⛔⛔ F3-4, the M3 review's third round (2026-10-31): **and a hosted
+        // plugin holds none** — the rule the one-device door keeps (R3-1).
+        // ▶ A whole track was the door around it: a peer pinned a sample on a
+        // plugin, where nothing plays it and nothing can empty it, so it could
+        // never be removed — and a concurrent removal split the room. ⚠ A
+        // peer's whole track or chain is mended first (`Project::mend_slots`)
+        // and a file's repaired (`repair_slots`); what reaches here is a
+        // producer's own, or damage, and is refused.
+        if !device.kind.is_stock() && !device.samples.is_empty() {
+            return Err(ApplyError::WrongValue {
+                target: format!("device {}", device.id),
+                value: "sample slots — a hosted plugin's sounds are its own, and it holds none"
+                    .to_owned(),
+            });
+        }
         if let Some(name) = &device.preset_name {
             check_name(name)?;
         }
     }
     Ok(())
+}
+
+/// ⛔ **A stock device's own data, within `chain::MAX_DEVICE_STATE`** —
+/// TASK-378, and R3-1 wherever the device arrives.
+fn check_stock_state(len: usize) -> Result<(), ApplyError> {
+    if len > crate::chain::MAX_DEVICE_STATE {
+        return Err(ApplyError::OutOfRange {
+            what: "a device's own data".to_owned(),
+            detail: format!(
+                "{len} bytes, and a stock device keeps at most {}",
+                crate::chain::MAX_DEVICE_STATE
+            ),
+        });
+    }
+    Ok(())
+}
+
+/// ⛔ **A device's slots, within `chain::MAX_DEVICE_SAMPLES`** — TASK-380D,
+/// and R3-6 wherever the device arrives.
+fn check_slot_count(len: usize) -> Result<(), ApplyError> {
+    if len > crate::chain::MAX_DEVICE_SAMPLES {
+        return Err(ApplyError::OutOfRange {
+            what: "a device's samples".to_owned(),
+            detail: format!(
+                "{len} slots, and a device keeps at most {}",
+                crate::chain::MAX_DEVICE_SAMPLES
+            ),
+        });
+    }
+    Ok(())
+}
+
+/// Every source a chain's slots name.
+fn slots_of(chain: &DeviceChain) -> impl Iterator<Item = &AudioSourceId> {
+    chain
+        .devices
+        .iter()
+        .flat_map(|device| device.samples.iter().flatten())
 }
 
 /// ⛔ **A track's lanes: one per parameter, each one sound** — CRPA14.
@@ -3992,6 +4963,27 @@ fn check_comp(regions: &[crate::takes::CompRegion]) -> Result<(), ApplyError> {
         return Err(ApplyError::OutOfRange {
             what: "a comp".to_owned(),
             detail: "its regions are out of order or overlap".to_owned(),
+        });
+    }
+    Ok(())
+}
+
+/// ⛔ **A Drum Map is one row per note, in note order** — TASK-380B: two rows
+/// for one note would be two answers to what it plays. ⚠ Untrusted: it
+/// arrives from a `.wavelyne` or a room peer.
+fn check_drum_map(map: &crate::track::DrumMap) -> Result<(), ApplyError> {
+    if map.rows.len() > 128 {
+        return Err(ApplyError::OutOfRange {
+            what: "a drum map".to_owned(),
+            detail: format!("{} rows, and MIDI has 128 notes", map.rows.len()),
+        });
+    }
+    if map.rows.iter().any(|row| row.note > 127)
+        || map.rows.windows(2).any(|pair| pair[0].note >= pair[1].note)
+    {
+        return Err(ApplyError::OutOfRange {
+            what: "a drum map".to_owned(),
+            detail: "its rows are not one per note in note order, or a note is past 127".to_owned(),
         });
     }
     Ok(())
@@ -4148,6 +5140,8 @@ fn value_name(value: &Value) -> &'static str {
         Value::DrumLane(_) => "a drum lane",
         Value::Automation(_) => "an automation lane",
         Value::Comp(_) => "a comp",
+        Value::DrumMap(_) => "a drum map",
+        Value::Samples(_) => "a device's samples",
         Value::Kata(_) => "an automation shape",
         Value::Lyrics(_) => "a lyric track",
         Value::Branch(_) => "a branch",
@@ -4160,6 +5154,7 @@ fn value_name(value: &Value) -> &'static str {
         Value::Settings(_) => "a settings block",
         Value::Chain(_) => "a device chain",
         Value::Params(_) => "a device's controls",
+        Value::State(_) => "a device's own data",
         Value::Battle(_) => "a battle",
     }
 }
@@ -4406,6 +5401,7 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
             Value::Bool(_),
         ) => Ok(()),
         (TrackField::Comp, Value::Comp(regions)) => check_comp(regions),
+        (TrackField::DrumMap, Value::DrumMap(map)) => map.as_deref().map_or(Ok(()), check_drum_map),
         // ⛔ Bounded, because it reaches past the seam it sits on: a crossfade
         // longer than the region it joins would duck a neighbour a producer
         // never touched.
@@ -4466,9 +5462,27 @@ fn check_clip_field(clip: &Clip, field: ClipField, value: &Value) -> Result<(), 
     }
 }
 
+/// ⛔ **A swing as a pattern keeps it** — TASK-380A: `None` outside
+/// `0..=MAX_SWING`, which [`check_midi_source_field`] refuses first.
+fn swing_of(value: i64) -> Option<u8> {
+    u8::try_from(value)
+        .ok()
+        .filter(|swing| *swing <= crate::source::MAX_SWING)
+}
+
 fn check_midi_source_field(field: MidiSourceField, value: &Value) -> Result<(), ApplyError> {
     match (field, value) {
         (MidiSourceField::Name, Value::Text(name)) => check_name(name),
+        (MidiSourceField::Swing, Value::Int(swing)) => match swing_of(*swing) {
+            Some(_) => Ok(()),
+            None => Err(ApplyError::OutOfRange {
+                what: "a pattern's swing".to_owned(),
+                detail: format!(
+                    "{swing}, and a swing runs 0 to {}",
+                    crate::source::MAX_SWING
+                ),
+            }),
+        },
         (MidiSourceField::LengthTicks, Value::Ticks(length)) => {
             if *length == 0 {
                 Err(ApplyError::OutOfRange {
@@ -4594,6 +5608,13 @@ fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Val
             }
             Value::Comp(previous)
         }
+        TrackField::DrumMap => {
+            let previous = track.drum_map.take();
+            if let Value::DrumMap(map) = after {
+                track.drum_map = map.as_deref().cloned();
+            }
+            Value::DrumMap(previous.map(Box::new))
+        }
         TrackField::CompCrossfade => {
             let previous = track.comp_crossfade_ticks;
             // ⚠ `as_ticks`, not `as_int`: this arrives as a `Value::Ticks` and
@@ -4712,6 +5733,7 @@ fn read_track_field(track: &Track, field: TrackField) -> Value {
         TrackField::Frozen => Value::Bool(track.frozen),
         TrackField::DrumKit => Value::Bool(track.drum_kit),
         TrackField::Comp => Value::Comp(track.comp.clone()),
+        TrackField::DrumMap => Value::DrumMap(track.drum_map.clone().map(Box::new)),
         TrackField::CompCrossfade => Value::Ticks(track.comp_crossfade_ticks),
         TrackField::AutomationMode => Value::Text(
             serde_json::to_value(track.automation_mode)
@@ -4765,15 +5787,38 @@ fn read_note_field(note: &Note, field: NoteField) -> Value {
 /// is what "not carried" looks like. ⚠ It is also what an Undo to before the
 /// first save looks like, and there too the stored state is the one the running
 /// plugin holds. A device that is new here takes whatever it arrives with.
+///
+/// ⛔⛔ **AND ONLY INTO THE SAME KIND OF DEVICE** — F2-1, the M3 review's
+/// second round (2026-10-31). ▶ The id was the only thing asked, so a peer
+/// who sent a device back as another kind — same id, empty state — got this
+/// machine's state copied across the stock/hosted line: a stock block the
+/// peer had planted handed to a hosted plugin at its next load, or this
+/// machine's vendor blob made a stock device's data, which `Device::shared`
+/// sends to the room and which, past 64 KiB, failed this project's own
+/// checks the next time it opened. See `DeviceKind::reads_the_state_of`. ⚠ A
+/// device that changed kind starts empty: a different device, at its
+/// defaults. ⚠ And a stock one never past its bound, whatever is held.
 fn keep_local_states(incoming: &mut DeviceChain, held: &DeviceChain) {
     for device in &mut incoming.devices {
         if !device.state.is_empty() {
             continue;
         }
-        if let Some(stored) = held.devices.iter().find(|found| found.id == device.id) {
-            device.state.clone_from(&stored.state);
+        let Some(stored) = held.devices.iter().find(|found| found.id == device.id) else {
+            continue;
+        };
+        if !device.kind.reads_the_state_of(&stored.kind)
+            || (device.kind.is_stock() && stored.state.len() > crate::chain::MAX_DEVICE_STATE)
+        {
+            continue;
         }
+        device.state.clone_from(&stored.state);
     }
+}
+
+/// One device in a track's chain, to write — what a device-grained edit, its
+/// undo and its rebase all look up.
+fn device_in(track: &mut Track, id: crate::id::DeviceId) -> Option<&mut crate::track::Device> {
+    track.chain.devices.iter_mut().find(|held| held.id == id)
 }
 
 /// ⛔⛔ **WRITES ONE FIELD'S VALUE INTO A WHOLE ENTITY THAT CONTAINS IT** —
@@ -4796,16 +5841,26 @@ pub(crate) fn patch_value(parent: &mut Value, child: &Target, current: &Value) {
         }
         // ⛔ R3: a device's whole list inside a whole track...
         (Value::Track(track), Target::DeviceParams { device, .. }) => {
-            let Value::Params(values) = current else {
-                return;
-            };
-            if let Some(held) = track
-                .chain
-                .devices
-                .iter_mut()
-                .find(|found| found.id == *device)
-            {
+            if let (Value::Params(values), Some(held)) = (current, device_in(track, *device)) {
                 held.params.clone_from(values);
+            }
+        }
+        // ⛔ TASK-380D: a device's files inside a whole track.
+        (Value::Track(track), Target::DeviceSamples { device, .. }) => {
+            if let (Value::Samples(slots), Some(held)) = (current, device_in(track, *device)) {
+                held.samples.clone_from(slots);
+            }
+        }
+        // ⛔ TASK-378: a device's own data inside a whole track. ⛔⛔ F2-1: a
+        // STOCK device's, within its bound — the door the field's own edit
+        // opens on (`Staged::require_stock`). ▶ An older whole track that made
+        // the device a plugin was rebased onto a newer drawing, and a peer's
+        // block was written into the plugin's state.
+        (Value::Track(track), Target::DeviceState { device, .. }) => {
+            if let (Value::State(bytes), Some(held)) = (current, device_in(track, *device)) {
+                if held.kind.is_stock() && bytes.len() <= crate::chain::MAX_DEVICE_STATE {
+                    held.state.clone_from(bytes);
+                }
             }
         }
         // ...and one control inside a device's whole list.
@@ -4819,12 +5874,8 @@ pub(crate) fn patch_value(parent: &mut Value, child: &Target, current: &Value) {
                 return;
             };
             // ⚠ Inside the list only — CRAPP5: a control is never padded.
-            if let Some(slot) = track
-                .chain
-                .devices
-                .iter_mut()
-                .find(|found| found.id == *device)
-                .and_then(|held| held.params.get_mut(*index as usize))
+            if let Some(slot) =
+                device_in(track, *device).and_then(|held| held.params.get_mut(*index as usize))
             {
                 *slot = *value;
             }
@@ -4861,6 +5912,11 @@ pub(crate) fn patch_value(parent: &mut Value, child: &Target, current: &Value) {
             MidiSourceField::LengthTicks => {
                 if let Some(ticks) = current.as_ticks() {
                     source.length_ticks = ticks;
+                }
+            }
+            MidiSourceField::Swing => {
+                if let Some(swing) = current.as_int().and_then(swing_of) {
+                    source.swing = swing;
                 }
             }
         },
@@ -4956,9 +6012,339 @@ impl crate::takeover::TrackLookup for Project {
         Some(self.value_at(target))
     }
 
+    /// ⛔ R5A-4 — whether anything stands there, copying nothing.
+    fn holds(&self, target: &Target) -> Option<bool> {
+        Some(self.stands_at(target))
+    }
+
     /// ⛔ S1 — the check `apply` makes, asked before `Sync` records anything.
     fn admissible(&self, operation: &Operation) -> Result<(), ApplyError> {
         self.check_operation(operation)
+    }
+
+    /// ⛔ F2-6 — see [`Project::mend_slots`].
+    fn mend(
+        &self,
+        operation: &mut Operation,
+        barred: &BTreeSet<TrackId>,
+    ) -> Result<Mend, ApplyError> {
+        self.mend_slots(operation, barred)
+    }
+}
+
+impl Project {
+    /// ⛔⛔ **A PEER'S OPERATION, MENDED TO THE SAMPLES THIS MACHINE HOLDS** —
+    /// F2-6, the M3 review's second round (2026-10-31; the owner's decision:
+    /// repair, don't refuse).
+    ///
+    /// ▶ R3-5 refuses the removal of a sample a pad or a sampler's slot still
+    /// plays, and R3-6 a slot naming a sample that is not in the project. ⚠
+    /// For a room both are an arrival order: Ana undoes putting a sample on a
+    /// pad (the slot back, then the sample out) while Ben bypasses a device on
+    /// that track — a whole track, carrying the slot. Where Ben's was newer it
+    /// covered Ana's slot write, so her removal found the pad still playing
+    /// and was refused; on her machine his track named a sample that had gone
+    /// and was refused. One machine lost the bypass, the other kept the
+    /// sample, for good. ⛔ So, as an opened file is (`whole.rs`,
+    /// `repair_slots`):
+    ///
+    /// - **a slot naming a sample that is not here** — in a whole track, the
+    ///   master chain or one device's slots — **is emptied**, which is what
+    ///   it would have sounded like;
+    /// - **a removal empties every slot still playing what it removes**, by an
+    ///   edit of its own just before it: one device's slots
+    ///   (`Target::DeviceSamples`), or the master chain whole.
+    ///
+    /// ⚠ Every machine that hears both edits ends with the same empty slot,
+    /// whichever came first. ⚠ The added edits are recorded, logged and
+    /// journalled as part of the peer's operation — what landed is what a
+    /// replay replays. ⛔ **Never a producer's own gesture**: this is called
+    /// from `Sync::admit` alone, so a local removal of a sample a pad plays is
+    /// still refused (R3-5) and a local slot naming nothing still is (R3-6).
+    /// ⚠ One case keeps its refusal: slots the same operation writes again
+    /// AFTER the removal (a second write to one place in one gesture).
+    ///
+    /// ⛔⛔ **ONE WRITE PER DEVICE** — F3-2, the M3 review's third round
+    /// (2026-10-31). ▶ An edit was put in per removed sample, so an undo of
+    /// *Add samples…* with two files mended into `[slots, out, slots, out]` —
+    /// one place written twice, logged and carried on in a snapshot — and a
+    /// hostile list of removals into an edit per removal. ⚠ A device already
+    /// written earlier in this operation (by the sender, or by this mend for an
+    /// earlier removal) has THAT write mended, as the master chain's is; so the
+    /// mend adds at most one edit per device, and `Sync::admit` permits what
+    /// it made.
+    ///
+    /// ⛔⛔ **AND A HOSTED PLUGIN HOLDS NO SLOTS** — F3-4: a whole track or
+    /// chain carrying slots on one has them emptied here (a producer's own is
+    /// refused by `check_chain`), so a sample pinned where nothing plays or
+    /// removes it never splits the room.
+    ///
+    /// ⛔⛔ **AND IT COSTS ONE WALK** — S-1, the M3 closeout's security review
+    /// (387.2, 2026-10-31). ▶ Each removal walked every device of every track,
+    /// each device it found searched the edits made so far backwards for its
+    /// own, and the bound was asked only of the finished mend — so a peer's
+    /// 16 KB removal of 128 samples, over 8,192 drum machines playing them all,
+    /// held the session lock for 14.7 s on every machine in the room. ⛔ Who
+    /// plays a source is asked of `Players` (one walk of the project), each
+    /// found where it stands (R5A-1); the edit a device was last written by is
+    /// found by its target; and a removal of a sample that is not here has
+    /// nobody to look for.
+    ///
+    /// ⛔⛔ **AND EACH DEVICE IS EMPTIED ONCE, OF EVERY SAMPLE THE OPERATION
+    /// REMOVES** — R5A-1/R5A-2, the closeout's fifth review round. ▶ It was
+    /// emptied of one sample per removal, so a device playing a hundred removed
+    /// samples was found, read and written a hundred times. ⚠ The first
+    /// removal that finds it empties all of them: the later removals in the
+    /// same operation would have emptied the same write, and a slot the sender
+    /// writes again after one is refused as before.
+    ///
+    /// ⛔⛔ **AND NEVER REFUSED FOR ITS SIZE** — R5A-2. ▶ S-1 stopped here at
+    /// `MAX_EDITS`, and what this adds depends on what THIS machine holds: a
+    /// removal landed where the drum machines playing it had not arrived yet
+    /// and was refused where they had — two songs, for good. ⚠ It adds at most
+    /// one edit per stock device here, and every one it adds is named in
+    /// [`Operation::mended`], which last-writer-wins skips (R5A-3).
+    ///
+    /// ⛔⛔ **AND THE PROJECT IS ASKED BEFORE THE WALK** — R6A-1, the
+    /// closeout's sixth review round. ▶ R5A-2 let the mend finish whatever
+    /// its size, and it ran before the project was asked: 128 removals of
+    /// samples 4,096 kits play, with a last edit the project refuses, were
+    /// mended into 4,224 edits — permitted, checked — and only then refused,
+    /// which is no strike: 153.8 ms under the session lock on every machine,
+    /// 678 ms at 16,384 kits, and free to send again. ⛔ What the sender's own
+    /// writes name that is not here is emptied first, which walks nothing; the
+    /// operation is then checked with R3-5 — the one rule the walk mends — left
+    /// out (`check_before_the_walk`). Refused there, nothing is walked. ⚠ What
+    /// only the walk can refuse is answered as [`Mend::LeftForALaterWrite`].
+    ///
+    /// ⛔⛔ **AND A TRACK THE SENDER MAY NOT WRITE IS ASKED BEFORE THE WALK
+    /// TOO** — R7-1, the closeout's seventh review round. ▶ Track T handed to
+    /// H, a kit on T playing sample S, and X — holding nothing — sends a bare
+    /// removal of S: about no track, so the grants let it in; the walk then
+    /// wrote every kit, T's among them, and `Sync::admit` refused the mended
+    /// operation as outside X's scope. No strike, so free to send again: 69.6
+    /// ms at 4,096 kits. ⛔ `barred` is every track the sender may not write
+    /// (`Grants::barred`); when a stock device on one of them plays a sample
+    /// this operation removes, the answer is [`Mend::Barred`] and nothing is
+    /// walked (`Self::plays_on_one_of`). ⚠ The same answer the walk gave: the
+    /// sender wrote nothing on those tracks — the grants refused it as it
+    /// arrived — so the walk would have found each such device where it
+    /// stands here, and written it.
+    ///
+    /// # Errors
+    /// The refusal [`Self::check_operation`] would give, for anything but a
+    /// slot still playing a sample this operation removes.
+    fn mend_slots(
+        &self,
+        operation: &mut Operation,
+        barred: &BTreeSet<TrackId>,
+    ) -> Result<Mend, ApplyError> {
+        // ⚠ Most operations name no slot and remove no sample.
+        let master = Target::ProjectField {
+            field: ProjectField::MasterChain,
+        };
+        if !operation.edits.iter().any(|edit| {
+            matches!(
+                (&edit.target, &edit.after),
+                (Target::Track { .. }, Value::Track(_))
+                    | (Target::DeviceSamples { .. }, Value::Samples(_))
+                    | (Target::AudioSource { .. }, Value::Absent)
+            ) || (edit.target == master && matches!(edit.after, Value::Chain(_)))
+        }) {
+            return Ok(Mend::Whole);
+        }
+        // ⛔ R3-6 and F3-4: what the sender's own writes name that is not
+        // here, emptied — one pass over what was sent, nothing walked. ⚠ Asked
+        // of the view as each edit lands, so a sample the same operation adds
+        // or removes first is counted.
+        let mut staged = Staged::new(self);
+        for edit in &mut operation.edits {
+            let missing = |id: AudioSourceId| !staged.audio_source_exists(id);
+            match (&edit.target, &mut edit.after) {
+                (Target::Track { .. }, Value::Track(track)) => {
+                    mend_chain(&mut track.chain, missing);
+                }
+                (target, Value::Chain(chain)) if *target == master => {
+                    mend_chain(chain, missing);
+                }
+                (Target::DeviceSamples { .. }, Value::Samples(slots)) => {
+                    empty_slots(slots, missing);
+                }
+                _ => {}
+            }
+            staged.absorb(edit);
+        }
+        // ⛔ R5A-1: every sample the operation removes — what a device the
+        // mend writes is emptied of, all at once.
+        let removed: HashSet<AudioSourceId> = operation
+            .edits
+            .iter()
+            .filter_map(|edit| match (&edit.target, &edit.after) {
+                (Target::AudioSource { id }, Value::Absent) => Some(*id),
+                _ => None,
+            })
+            .collect();
+        if removed.is_empty() {
+            return Ok(Mend::Whole);
+        }
+        // ⛔⛔ R6A-1: the walk comes only for a sample this project holds
+        // (`Staged::removing`) — and only after the project has said yes to
+        // everything else.
+        if removed.iter().any(|id| self.audio_sources.contains_key(id)) {
+            self.check_before_the_walk(operation)?;
+            // ⛔ R7-1: and a write the grants refuse, found with no walk.
+            if self.plays_on_one_of(barred, &removed) {
+                return Ok(Mend::Barred);
+            }
+        }
+        Ok(self.mend_removals(operation, &removed))
+    }
+
+    /// ⛔ **Whether a stock device on one of `tracks` plays a sample of
+    /// `removed` this project holds** — R7-1: a write [`Self::mend_removals`]
+    /// would make there, found without it. ⚠ One step a device of those
+    /// tracks alone: at most `tracks` × `MAX_CHAIN_LENGTH` devices, each of at
+    /// most `MAX_DEVICE_SAMPLES` slots.
+    fn plays_on_one_of(
+        &self,
+        tracks: &BTreeSet<TrackId>,
+        removed: &HashSet<AudioSourceId>,
+    ) -> bool {
+        tracks
+            .iter()
+            .filter_map(|track| self.tracks.get(track))
+            .flat_map(|track| &track.chain.devices)
+            .any(|device| {
+                tally(1);
+                device.kind.is_stock()
+                    && device.samples.iter().flatten().any(|source| {
+                        removed.contains(source) && self.audio_sources.contains_key(source)
+                    })
+            })
+    }
+
+    /// ⛔ **Every slot still playing a sample `operation` removes, emptied by an
+    /// edit just before the removal** — [`Self::mend_slots`]' walk, F2-6 as
+    /// S-1, R5A-1 and R5A-2 shaped it. `removed` is every sample it removes.
+    fn mend_removals(&self, operation: &mut Operation, removed: &HashSet<AudioSourceId>) -> Mend {
+        let master = Target::ProjectField {
+            field: ProjectField::MasterChain,
+        };
+        let named: HashSet<Target> = operation.edits.iter().map(|edit| edit.target).collect();
+        let gone = |each: AudioSourceId| removed.contains(&each);
+        let mut staged = Staged::new(self).removing(&operation.edits);
+        let mut out: Vec<Edit> = Vec::with_capacity(operation.edits.len());
+        // ⛔ R5A-3: which of `out` the mend added.
+        let mut added: Vec<u32> = Vec::new();
+        // ⛔ S-1: where in `out` each device's slots, and the master chain,
+        // were last written — what F3-2 searched back for.
+        let mut written: HashMap<Target, usize> = HashMap::new();
+        // ⛔ R6A-1: whether a player was left to a write the sender makes later.
+        let mut mend = Mend::Whole;
+        for edit in std::mem::take(&mut operation.edits) {
+            match (&edit.target, &edit.after) {
+                // ⛔ S-1: a sample that is not here is named by no slot —
+                // `check_sources` holds every write to that, `repair_slots`
+                // every file — so its removal has nothing to mend.
+                (Target::AudioSource { id }, Value::Absent) if staged.audio_source_exists(*id) => {
+                    let source = *id;
+                    for (track, device, position) in staged.slots_playing(source) {
+                        let Some((_, slots, stock)) = staged
+                            .device_at(track, position)
+                            .filter(|(found, _, _)| *found == device)
+                        else {
+                            continue;
+                        };
+                        if !stock {
+                            continue;
+                        }
+                        let target = Target::DeviceSamples { track, device };
+                        // ⛔ F3-2: written earlier in this operation — that
+                        // write is the one mended, so no place is written twice.
+                        if let Some(earlier) = written.get(&target).and_then(|at| out.get_mut(*at))
+                        {
+                            if let Value::Samples(held) = &mut earlier.after {
+                                empty_slots(held, gone);
+                            }
+                            staged.absorb(earlier);
+                            continue;
+                        }
+                        // ⚠ Written AFTER the removal: two writes — refused,
+                        // and said so (R6A-1).
+                        if named.contains(&target) {
+                            mend = Mend::LeftForALaterWrite;
+                            continue;
+                        }
+                        let mut slots = slots.to_vec();
+                        empty_slots(&mut slots, gone);
+                        let emptied = Edit::new(target, Value::Absent, Value::Samples(slots));
+                        staged.absorb(&emptied);
+                        written.insert(target, out.len());
+                        added.push(u32::try_from(out.len()).unwrap_or(u32::MAX));
+                        out.push(emptied);
+                    }
+                    if staged.master_plays(source) {
+                        // ⚠ Written whole earlier in this operation: that
+                        // write is the one mended. Not written at all: a
+                        // write of its own, unless a later one would make it
+                        // two.
+                        if let Some(earlier) = written.get(&master).and_then(|at| out.get_mut(*at))
+                        {
+                            if let Value::Chain(chain) = &mut earlier.after {
+                                for device in &mut chain.devices {
+                                    empty_slots(&mut device.samples, gone);
+                                }
+                            }
+                            staged.absorb(earlier);
+                        } else if !named.contains(&master) {
+                            let mut chain = self.master_chain.clone();
+                            for device in &mut chain.devices {
+                                empty_slots(&mut device.samples, gone);
+                            }
+                            let emptied =
+                                Edit::new(master, Value::Absent, Value::Chain(Box::new(chain)));
+                            staged.absorb(&emptied);
+                            written.insert(master, out.len());
+                            added.push(u32::try_from(out.len()).unwrap_or(u32::MAX));
+                            out.push(emptied);
+                        } else {
+                            mend = Mend::LeftForALaterWrite;
+                        }
+                    }
+                }
+                _ => {}
+            }
+            staged.absorb(&edit);
+            if matches!(edit.target, Target::DeviceSamples { .. }) || edit.target == master {
+                written.insert(edit.target, out.len());
+            }
+            out.push(edit);
+        }
+        operation.edits = out;
+        operation.mended = added;
+        mend
+    }
+}
+
+/// ⛔ A peer's whole chain, mended — see `Project::mend_slots`: a stock
+/// device's slots naming a sample `missing` says is not here are emptied, and
+/// a hosted plugin's slots go altogether (F3-4).
+fn mend_chain(chain: &mut DeviceChain, missing: impl Fn(AudioSourceId) -> bool) {
+    for device in &mut chain.devices {
+        if device.kind.is_stock() {
+            empty_slots(&mut device.samples, &missing);
+        } else {
+            device.samples.clear();
+        }
+    }
+}
+
+/// Every slot of `slots` naming a source `gone` says is gone, emptied.
+fn empty_slots(slots: &mut [Option<AudioSourceId>], gone: impl Fn(AudioSourceId) -> bool) {
+    for slot in slots {
+        if slot.is_some_and(&gone) {
+            *slot = None;
+        }
     }
 }
 
@@ -5074,5 +6460,109 @@ mod identity_tests {
 
         assert!(project.apply(&operation).is_err());
         assert_eq!(project.clip_count(), 0);
+    }
+}
+
+#[cfg(test)]
+mod change_nothing_tests {
+    use super::*;
+    use crate::ops;
+    use crate::track::{Track, TrackKind};
+
+    /// ⛔⛔ **R7-3 — `would_change_nothing` AND `commit` AGREE ABOUT EVERY
+    /// GESTURE.**
+    ///
+    /// ▶ `Session::commit` lets a step past the room's bound through when
+    /// [`Project::would_change_nothing`] says it records nothing, and refuses
+    /// it otherwise. ⚠ Where the two disagreed one way, a step recorded here
+    /// would reach nobody — the room split R6A-5 closed; the other way, a step
+    /// that does nothing would be refused. ⛔ So each gesture below is asked
+    /// both ways: before, and by committing it to a copy.
+    #[test]
+    fn would_change_nothing_and_commit_agree_about_every_gesture() {
+        let mut project = Project::new(AuthorId::new(), "Agree", 0);
+        let (keys, bass) = (
+            Track::new(TrackKind::Midi, "Keys"),
+            Track::new(TrackKind::Midi, "Bass"),
+        );
+        let (keys_id, bass_id) = (keys.id, bass.id);
+        let mut part = MidiSource::empty("Part", 7_680);
+        let notes: Vec<Note> = (0..4_u64)
+            .map(|at| ops::note(AuthorId::nil(), at * 4, 4, 60, 100))
+            .collect();
+        for note in &notes {
+            part.notes.insert(note.id, note.clone());
+        }
+        let part_id = part.id;
+        for gesture in [
+            ops::add_track(keys),
+            ops::add_track(bass),
+            ops::add_midi_source(part),
+        ] {
+            if let Err(error) = project.commit(gesture, 0) {
+                panic!("the room is refused: {error}");
+            }
+        }
+        let same: Vec<(NoteId, u8)> = notes.iter().map(|note| (note.id, 100)).collect();
+        let mut one = same.clone();
+        one[0].1 = 99;
+        let order: Vec<TrackId> = project.tracks().iter().map(|track| track.id).collect();
+        let mut sloppy = order.clone();
+        sloppy.push(order[0]);
+        sloppy.push(TrackId::new());
+        let Some(whole) = project.track(keys_id).cloned() else {
+            panic!("Keys is gone");
+        };
+        let cases: Vec<(&str, ops::Gesture, bool)> = vec![
+            ("nothing at all", (OpKind::EditNotes, Vec::new()), true),
+            (
+                "every velocity as it is",
+                ops::set_velocities(part_id, &same),
+                true,
+            ),
+            (
+                "one velocity moved",
+                ops::set_velocities(part_id, &one),
+                false,
+            ),
+            ("a name as it is", ops::rename_track(bass_id, "Bass"), true),
+            ("a new name", ops::rename_track(bass_id, "Low end"), false),
+            (
+                "a whole track as it is",
+                (
+                    OpKind::EditTrack,
+                    vec![Edit::new(
+                        Target::Track { id: keys_id },
+                        Value::Absent,
+                        Value::Track(Box::new(whole)),
+                    )],
+                ),
+                true,
+            ),
+            (
+                "the order as it is, written sloppily",
+                ops::reorder_tracks(sloppy),
+                true,
+            ),
+            (
+                "the order turned round",
+                ops::reorder_tracks(order.iter().rev().copied().collect()),
+                false,
+            ),
+        ];
+        for (what, gesture, nothing) in cases {
+            let said = project.would_change_nothing(&gesture.1);
+            let committed = match project.clone().commit(gesture, 1) {
+                Ok(committed) => committed,
+                Err(error) => panic!("{what}: refused — {error}"),
+            };
+            assert_eq!(said, nothing, "⛔ {what}: the fixture is not what it says");
+            assert_eq!(
+                said,
+                committed.is_none(),
+                "⛔⛔ {what}: `would_change_nothing` says {said}, and `commit` recorded {:?}",
+                committed.map(|operation| operation.edits.len())
+            );
+        }
     }
 }

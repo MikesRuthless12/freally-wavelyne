@@ -1,0 +1,292 @@
+/*
+ * ⛔⛔ **THE STAGE** — Phase M3, TASK-371 (Freally Handscore's `.stage` rules in `app.css`, on
+ * Wavelyne's tokens and the Freally UI kit's: nothing here names a colour of its own).
+ *
+ * ⛔ **The room is the theme's ground** (`--color-bg`): the canvas draws transparent wherever no
+ * instrument is, and the stage's studio is rendered in that same colour (`studio.ts`,
+ * `public/env/manifest.json`'s `ground`), so the room stays the theme's exactly — the fleet's
+ * "a rendered machine follows the theme".
+ *
+ * ⛔ The kit's arrow over the whole view — but the hand (the fleet cursor's grown ring) over what
+ * answers the mouse while the stage plays live: a key, a string, a pad (TASK-373A,
+ * `.wavelyne-stage-canvas--pressable` below, worn by `liveKeys.ts` as the mouse moves). The room,
+ * the case and the hands around them answer nothing, and a hand over the whole canvas would say
+ * everything there can be pressed.
+ */
+
+.wavelyne-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--color-bg);
+}
+
+.wavelyne-stage-canvas {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  background: var(--color-bg);
+}
+
+/* ⛔ Over a key, a string or a pad of a live instrument (TASK-373A): the hand, which the fleet's
+ * cursor kit takes over and draws as its grown ring. */
+.wavelyne-stage-canvas.wavelyne-stage-canvas--pressable {
+  cursor: pointer;
+}
+
+/*
+ * Handscore's FR-007: the stage as it was, a still laid over the canvas, fading out over what
+ * replaces it. ⚠ Found by where it stands — `Stage.crossfade` inserts it right after the canvas —
+ * not by its class, which the stage sets from script and no markup names. The 600 ms is
+ * `Stage.ts`' CROSSFADE_MS, which removes it 200 ms after.
+ */
+.wavelyne-stage-canvas + canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-standard);
+}
+
+/* ⚠ A cut where less motion is asked for — the system's, or the producer's own Reduce. */
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-stage-canvas + canvas {
+    display: none;
+  }
+}
+
+html[data-motion='reduce'] .wavelyne-stage-canvas + canvas {
+  display: none;
+}
+
+/* ⛔ No WebGL2: the stage says so, in the kit's float, instead of a blank canvas. */
+.wavelyne-stage--fallback {
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+}
+
+.wavelyne-stage-fallback {
+  max-width: 520px;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.wavelyne-stage-fallback h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-h2);
+}
+
+.wavelyne-stage-fallback p {
+  margin: 0;
+  color: var(--color-text-2);
+  line-height: 1.55;
+}
+
+/* ── The stage panel (TASK-372): the track it follows, over the stage ───────
+ * ⛔ The region's body is the panel; the panel's header is the picker's row,
+ * meeting both edges (`data-fluid-row`), and the stage takes every pixel left. */
+.wavelyne-stage-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ⚠ It wraps (TASK-374): a guitar's controls — the instrument, Plays, strings, Backing, the
+ * player's hand, the fret wire and its metal — outrun a narrow window's one row. */
+.wavelyne-stage-header {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ⚠ The mixer's track picker, its label beside it rather than above: a header
+ * row, not a strip's column. */
+.wavelyne-stage-header .wavelyne-strip-input {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-stage-panel > .wavelyne-stage {
+  flex: 1 1 0;
+}
+
+/* ⛔ R1-2: a stage kept while the panel follows nothing (or a track the bridge refused) is not
+ * shown — its words stand in its place — and keeps its WebGL2 context for the next track. ⚠ Its
+ * own `display` would beat the attribute's. */
+.wavelyne-stage[hidden] {
+  display: none;
+}
+
+/* ⛔ § 8.10's *Empty*: no MIDI track to follow — said in the fallback's float. */
+.wavelyne-stage-empty {
+  display: grid;
+  flex: 1 1 0;
+  place-content: center;
+  min-height: 0;
+  padding: var(--space-6);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.wavelyne-stage-empty h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-h2);
+}
+
+.wavelyne-stage-empty p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--color-text-2);
+  line-height: 1.55;
+}
+
+/* ⛔ The stage's floats — the loading bar, the wheels' readout, Auto's word and why it stands still
+ * — each over the stage in the kit's float, in the header's small secondary words. */
+.wavelyne-stage-loading,
+.wavelyne-stage-wheels,
+.wavelyne-stage-notice,
+.wavelyne-stage-still {
+  position: absolute;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+/* ⛔ § 8.10's *Loading*: the determinate bar while the first opening's models
+ * land, over the stage it is filling in. */
+.wavelyne-stage-loading {
+  inset: auto var(--space-4) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* ⚠ The words before the bar keep to one line: the bar takes what is left. */
+.wavelyne-stage-loading-words {
+  flex: none;
+  white-space: nowrap;
+}
+
+.wavelyne-stage-loading .wavelyne-convert-track {
+  flex: 1;
+}
+
+/* ⛔ The ruler's hover preview (`Preview.tsx`, Handscore's transport preview):
+ * fixed under the ruler, the stage at the hovered tick, never catching the
+ * pointer that summoned it. */
+.wavelyne-stage-preview {
+  position: fixed;
+  z-index: 50;
+  width: 280px;
+  padding: var(--space-1);
+  translate: -50% var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-float) / 2);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+}
+
+.wavelyne-stage-preview canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: calc(var(--radius-float) / 3);
+  background: var(--color-bg);
+}
+
+/* ── The pianos' controls (TASK-373) and live keys (TASK-381) ────────────────
+ * ⛔ Finger numbers is the rendered switch, its word beside it at the header's
+ * own size — as the roll's toolbar sets its switches — never a Settings row. */
+.wavelyne-stage-header .wavelyne-toggle-row {
+  gap: var(--space-1);
+  padding-block: 0;
+}
+
+.wavelyne-stage-header .wavelyne-toggle-label {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+/* ⚠ Why the keys are not answering: said quietly at the header's end, never
+ * a float over the stage it is about. */
+.wavelyne-stage-hint {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+/* ⛔ The keyboard's wheels, read out over the stage (`liveKeys.ts`'
+ * `wheelReadings`: a piano has no wheel to draw) — in the loading float's look,
+ * in the corner the keyboard leaves, never catching the pointer that plays. */
+.wavelyne-stage-wheels {
+  inset: var(--space-3) auto auto var(--space-3);
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.wavelyne-stage-wheel {
+  white-space: nowrap;
+}
+
+/* ⛔ Auto's word that it lowered the quality to keep the stage smooth (TASK-377; Handscore's PRD
+ * § 12), in the wheels' float, in the corner opposite them, for a few seconds. */
+.wavelyne-stage-notice {
+  inset: var(--space-3) var(--space-3) auto auto;
+  padding: var(--space-1) var(--space-2);
+  pointer-events: none;
+}
+
+/* ⛔ The stage takes the focus (TASK-377: its own V and Shift+V answer there): the kit's ring, inside
+ * its edge so the panel's border never clips it. */
+.wavelyne-stage:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ⛔⛔ TASK-385, the fleet's WebKit rule: WebKit paints that ring UNDER the stage's WebGL canvas
+ * (0 of its 2,784 pixels, measured 2026-10-31), so there the canvas draws it itself
+ * (`Stage.setFocusRing`, the same 2 px of `--color-focus` inside the edge) and the section wears
+ * `data-ring='canvas'`. ⚠ The page's is taken off only then — never without the canvas's — so the
+ * two never stack. */
+.wavelyne-stage[data-ring='canvas']:focus-visible {
+  outline: none;
+}
+
+/* ⛔ TASK-385: why the stage stands still where the engine cannot be trusted to draw in 3D — in
+ * the wheels' float, at the top's middle, between the corners the wheels and Auto's word take and
+ * clear of the keyboard below, never catching the pointer that plays. */
+.wavelyne-stage-still {
+  inset: var(--space-3) auto auto 50%;
+  max-inline-size: min(52ch, calc(100% - 2 * var(--space-3)));
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  translate: -50% 0;
+  line-height: 1.45;
+  text-align: center;
+  pointer-events: none;
+}

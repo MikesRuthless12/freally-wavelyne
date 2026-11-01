@@ -654,6 +654,27 @@ pub fn rename_midi_source(id: MidiSourceId, name: impl Into<String>) -> Gesture 
     )
 }
 
+/// ⛔ **A pattern's swing** — TASK-380A, 0 (straight) to
+/// [`crate::source::MAX_SWING`].
+///
+/// ⚠ **The field only.** The drum grid's swing also moves the off-beat hits,
+/// and that gesture — this edit and the notes' moves, one undo step — is
+/// assembled where the rule lives (`wavelyne_app::editor`); this is the half
+/// every pattern edit shares.
+#[must_use]
+pub fn set_pattern_swing(id: MidiSourceId, swing: u8) -> Gesture {
+    (
+        OpKind::EditSource,
+        vec![edit(
+            Target::MidiSourceField {
+                id,
+                field: MidiSourceField::Swing,
+            },
+            Value::Int(i64::from(swing)),
+        )],
+    )
+}
+
 // ── Clips ───────────────────────────────────────────────────────────────────
 
 /// ⛔⛔ **A RECORDED TAKE OF NOTES, AS ONE OPERATION** — TASK-089.
@@ -708,7 +729,31 @@ pub fn place_pattern(
     length_ticks: u64,
     name: impl Into<String>,
 ) -> Gesture {
-    add_clip(Clip {
+    add_clip(pattern_clip(
+        track_id,
+        source,
+        start_tick,
+        length_ticks,
+        name,
+    ))
+}
+
+/// ⛔ **The clip [`place_pattern`] places**, before it is an operation —
+/// TASK-387C.
+///
+/// ▶ Pattern mode plays the open pattern exactly as *Place pattern* would put
+/// it at bar 1, without placing it (`wavelyne_app::patternplay`), so it needs
+/// the very clip this places — one builder, or the two could disagree about
+/// whether a placement loops.
+#[must_use]
+pub fn pattern_clip(
+    track_id: TrackId,
+    source: MidiSourceId,
+    start_tick: u64,
+    length_ticks: u64,
+    name: impl Into<String>,
+) -> Clip {
+    Clip {
         id: ClipId::new(),
         track_id,
         start_tick,
@@ -729,7 +774,7 @@ pub fn place_pattern(
             source_id: source,
             transpose_semis: 0,
         },
-    })
+    }
 }
 
 /// ⛔ **A blank audio clip — the span a take is going to be recorded into.**
@@ -2389,6 +2434,23 @@ pub fn set_drum_lane(track: TrackId, lane: DrumLane) -> Gesture {
                 pitch: lane.pitch,
             },
             Value::DrumLane(Box::new(lane)),
+        )],
+    )
+}
+
+/// ⛔ **A track's Drum Map, whole** — TASK-380B. `None` takes it away: every
+/// note plays its own pitch again. ⚠ One field, one undo step — a preset and
+/// every row it changes are one decision.
+#[must_use]
+pub fn set_drum_map(id: TrackId, map: Option<crate::track::DrumMap>) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: TrackField::DrumMap,
+            },
+            Value::DrumMap(map.map(Box::new)),
         )],
     )
 }

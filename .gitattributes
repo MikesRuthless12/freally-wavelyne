@@ -14,6 +14,11 @@
 *.mid    binary
 *.webp   binary
 *.wavelyne  binary
+# ⛔ The stage's models and its studio light (Phase M3, TASK-371): glTF binaries
+# and Radiance HDRs, never text — a line ending normalised inside one is a model
+# that no longer parses.
+*.glb    binary
+*.hdr    binary
 
 # ⛔ The Freally playbook's hardware set, held to the playbook byte for byte
 # (`sync-fader-art.mjs --check`): git keeps every byte as the playbook wrote it.

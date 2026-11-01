@@ -81,6 +81,7 @@ fn shared_project(dir: &Path) -> PathBuf {
                 length_ticks: BAR,
                 notes: std::collections::BTreeMap::new(),
                 cc_lanes: Vec::new(),
+                swing: 0,
             }),
             0,
         )

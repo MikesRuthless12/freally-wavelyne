@@ -82,6 +82,44 @@ export function useModalKeys<T extends HTMLElement>(
     if (element !== null) focusableIn(element)[0]?.focus();
   }, [open]);
 
+  // ⛔⛔ **FOCUS LOST TO `<body>` COMES BACK IN** — M3's closeout probe
+  // (2026-10-31). ▶ A modal that stays open while its contents change can
+  // unmount the very control that holds focus — Settings ▸ MIDI's *Learn* did —
+  // and focus falls to `<body>`, where this dialog hears neither `Esc` nor
+  // `Tab` while it still covers the window. The agreement (CRB18) and the update
+  // prompt each patched that fall for themselves; this is the floor under all.
+  //
+  // ⚠ **Only a fall to nowhere** — `<body>`, or a control of this dialog that
+  // was switched off while it held focus, which takes no keys either (React
+  // reuses a button across two branches of one shape: Learn's Cancel became a
+  // disabled Forget). Focus a component moved on purpose — into a nested
+  // dialog, to the control that replaced the one it lost — is left where it
+  // is: this runs after the DOM change that caused it, so any such move has
+  // already landed. ⚠ No scroll, so a long panel stays where the producer had
+  // it.
+  useEffect(() => {
+    const element = ref.current;
+    if (!open || element === null) return undefined;
+    const watch = new MutationObserver(() => {
+      const active = document.activeElement;
+      const lost =
+        active === null ||
+        active === document.body ||
+        (element.contains(active) && active.matches(':disabled'));
+      if (!lost || !element.isConnected) return;
+      (focusableIn(element)[0] ?? element).focus({ preventScroll: true });
+    });
+    watch.observe(element, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'hidden', 'inert'],
+    });
+    return () => {
+      watch.disconnect();
+    };
+  }, [open]);
+
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent<T>) => {
       // ⛔ Stops the application's dispatcher seeing keys meant for the modal.

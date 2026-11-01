@@ -307,6 +307,9 @@ pub const MAX_PENDING: usize = 256;
 /// The sustain pedal's controller.
 const SUSTAIN: u8 = 64;
 
+/// ⛔ The mod wheel's controller — TASK-381.
+pub const MOD_WHEEL: u8 = 1;
+
 /// ⛔ **A live note event, packed into one word.**
 ///
 /// ▶ **`u32` so the queue can be atomics rather than a lock.** A `Mutex` here
@@ -316,7 +319,13 @@ const SUSTAIN: u8 = 64;
 ///
 /// ⚠ **Zero is "nothing", not "note 0 off"**, so an untouched slot cannot be
 /// mistaken for an event. The tag starts at one.
-pub(crate) const fn pack(message: Message) -> u32 {
+///
+/// ⛔⛔ **AND THE TRACK'S WHEELS** — TASK-381, and until it a known gap. The
+/// pitch wheel (as `midi::bend_bits`: its fourteen bits and its range), the
+/// mod wheel and channel pressure are carried, because a keyboard plays with
+/// them as much as with its keys and they must reach the instrument on the
+/// SAME path, in the same order, as the notes they bend.
+pub(crate) fn pack(message: Message) -> u32 {
     match message {
         Message::NoteOn { note, velocity } => 1 | ((note as u32) << 8) | ((velocity as u32) << 16),
         Message::NoteOff { note, velocity } => 2 | ((note as u32) << 8) | ((velocity as u32) << 16),
@@ -328,15 +337,23 @@ pub(crate) const fn pack(message: Message) -> u32 {
             controller: SUSTAIN,
             value: value @ 0..=63,
         } => 3 | ((value as u32) << 16),
-        // ⚠ Everything else — other control changes, pitch bend, program
-        // changes — is not a note and does not belong in a note queue. It is
-        // refused at `push` rather than packed to a tag nothing reads.
+        Message::PitchBend { semitones, range } => {
+            4 | (crate::midi::bend_bits(semitones, range) << 8)
+        }
+        Message::Control {
+            controller: MOD_WHEEL,
+            value,
+        } => 5 | ((value as u32 & 0x7F) << 16),
+        Message::ChannelPressure { value } => 6 | ((value as u32 & 0x7F) << 16),
+        // ⚠ Everything else — other control changes, program changes — is
+        // not played and does not belong in this queue. It is refused at
+        // `push` rather than packed to a tag nothing reads.
         _ => 0,
     }
 }
 
 /// The inverse of [`pack`], or `None` for an empty slot.
-pub(crate) const fn unpack(word: u32) -> Option<Message> {
+pub(crate) fn unpack(word: u32) -> Option<Message> {
     let note = ((word >> 8) & 0x7F) as u8;
     let velocity = ((word >> 16) & 0x7F) as u8;
     match word & 0xFF {
@@ -346,6 +363,12 @@ pub(crate) const fn unpack(word: u32) -> Option<Message> {
             controller: SUSTAIN,
             value: velocity,
         }),
+        4 => Some(crate::midi::bend_from_bits(word >> 8)),
+        5 => Some(Message::Control {
+            controller: MOD_WHEEL,
+            value: velocity,
+        }),
+        6 => Some(Message::ChannelPressure { value: velocity }),
         _ => None,
     }
 }
@@ -731,7 +754,8 @@ mod tests {
     fn a_message_that_is_not_a_note_is_refused_rather_than_queued() {
         // ⚠ A control change is not a note. Packing it to a tag nothing reads
         // would put an event in the queue that the drain has to skip, which is
-        // a reader that can be wrong.
+        // a reader that can be wrong. ⚠ The mod wheel and the pedal's lift are
+        // the controllers that ARE carried; 74 is not.
         let live = LiveNotes::new(1);
         assert!(!live.push(
             0,
@@ -766,6 +790,43 @@ mod tests {
         let mut out = [Message::AllNotesOff; 4];
         let taken = live.drain(0, &mut out);
         assert_eq!(out[..taken], [released, lifted]);
+    }
+
+    /// ⛔⛔ **THE TRACK'S WHEELS ARE QUEUED AND READ BACK AS THEY WERE, IN
+    /// ORDER WITH THE NOTES** — TASK-381. Before it, a bend, the mod wheel and
+    /// channel pressure were refused here, so nothing a keyboard's wheels did
+    /// could reach an instrument.
+    #[test]
+    fn the_wheels_are_queued_and_read_back_as_they_were() {
+        let live = LiveNotes::new(1);
+        let played = [
+            Message::PitchBend {
+                semitones: 1.5,
+                range: 2,
+            },
+            Message::NoteOn {
+                note: 60,
+                velocity: 100,
+            },
+            Message::Control {
+                controller: MOD_WHEEL,
+                value: 127,
+            },
+            Message::ChannelPressure { value: 90 },
+            Message::PitchBend {
+                semitones: -12.0,
+                range: 12,
+            },
+        ];
+        for message in played {
+            assert!(
+                live.push_from(Door::Port, 0, message),
+                "{message:?} refused"
+            );
+        }
+        let mut out = [Message::AllNotesOff; 8];
+        let taken = live.drain(0, &mut out);
+        assert_eq!(out[..taken], played);
     }
 
     #[test]

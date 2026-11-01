@@ -21,4 +21,18 @@ name: string,
  * a pattern is allowed to put the drums at the top and the arrangement is
  * not obliged to agree.
  */
-rows: Array<PatternRow>, };
+rows: Array<PatternRow>, 
+/**
+ * ⛔ **How long it is, in bars** — TASK-387B, 1 to [`MAX_BARS`].
+ *
+ * ⚠ **0 is "not said"** — a pattern from before this: its length is its
+ * longest row's, in whole bars (`wavelyne_app::patternrack` reads it).
+ * ⚠ Bars, not ticks: a bar's ticks come from the metre at the song's
+ * start, read where the length is used.
+ */
+bars: number, 
+/**
+ * ⛔ **Its step grid** — TASK-387B: one of [`GRIDS`], a step being that
+ * division of a whole note.
+ */
+grid: number, };

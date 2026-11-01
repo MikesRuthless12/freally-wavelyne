@@ -32,6 +32,8 @@ export type ShortcutId =
   | 'panel.editor'
   | 'panel.mixer'
   | 'panel.room'
+  // ⛔ The stage's region (TASK-372): `Mod+6`, derived from `PANEL_IDS` below.
+  | 'panel.stage'
   | 'app.settings'
   | 'project.new'
   | 'project.open'
@@ -76,7 +78,12 @@ export type ShortcutId =
   // reason every other entry does — an entry with no handler behind it is a
   // shortcut the Settings list promises and nothing delivers — and the handler
   // in `useShortcuts` lands in the same commit.
-  | 'transport.playPause';
+  | 'transport.playPause'
+  // ⛔ The stage's cameras (TASK-377): `V` and `Shift+V`, Handscore's — while the stage has the
+  // focus (`scope`), where the arrangement's pointer and the roll's velocity lane have nothing to
+  // act on.
+  | 'stage.viewNext'
+  | 'stage.viewBack';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -88,7 +95,31 @@ export type ShortcutId =
  * existing.
  */
 export type ShortcutGroup =
-  'panels' | 'application' | 'project' | 'transport' | 'arrangement' | 'editor';
+  'panels' | 'application' | 'project' | 'transport' | 'arrangement' | 'editor' | 'stage';
+
+/**
+ * ⛔⛔ **A PANEL WHOSE OWN KEYS ANSWER ONLY WHILE IT HAS THE FOCUS** — TASK-377.
+ *
+ * ▶ The stage's cameras are Handscore's `V` and `Shift+V`, and Wavelyne spent both long ago: the
+ * arrangement's pointer (TASK-061) and the roll's velocity lane. Neither has anything to act on in
+ * the stage, and the stage's view has nothing to do in the arrangement. So a panel may have keys of
+ * its own, **in this one table** (never a listener of its own, which would be the second place that
+ * knows a chord), that answer only where the focus is inside it — the element marked
+ * `data-shortcut-scope="<scope>"` (`StagePanel.tsx`). Everywhere else the window's answer stands.
+ */
+export type ShortcutScope = (typeof SCOPES)[number];
+
+/** Every panel scope, as `data-shortcut-scope` names it. */
+const SCOPES = ['stage'] as const;
+
+/**
+ * ⛔ **The groups that act on an editing surface** — the arrangement's tools, the editor's
+ * gestures: a panel's own key may share their chord (`mayShare`), because inside that panel there
+ * is no arrangement or roll for them to act on. ⚠ Never the window-wide groups — the panels, the
+ * application, the project, the transport — whose keys answer wherever the focus is: `Space` plays
+ * in the stage too.
+ */
+const SURFACE_GROUPS: readonly ShortcutGroup[] = ['arrangement', 'editor'];
 
 /** One action and the keys that reach it. */
 export interface Shortcut {
@@ -110,6 +141,11 @@ export interface Shortcut {
    * this whole file exists to prevent.
    */
   readonly also?: string;
+  /**
+   * ⛔ Answers only while the focus is inside this panel ([[ShortcutScope]], TASK-377) — and
+   * there, before a window-wide surface action on the same chord.
+   */
+  readonly scope?: ShortcutScope;
 }
 
 /**
@@ -268,7 +304,36 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // reader. ⚠ Same class of defect as the `Mod++` chord that was storable,
   // displayable and dead.
   { id: 'transport.playPause', chord: 'Space', group: 'transport' },
+
+  // ⛔⛔ **THE STAGE'S CAMERAS — TASK-377, Handscore's own keys.** `V` steps on through what
+  // stands' shots — Front, Top, Side, then its hand shots — and `Shift+V` back (a 1.4 s glide, a
+  // cut under reduced motion: `stage/views.ts`). ⚠ **Scoped to the stage**: the same chords are
+  // the pointer and the velocity lane everywhere else, and a text field or a select in the stage
+  // keeps its letters (`isTyping`).
+  { id: 'stage.viewNext', chord: 'V', group: 'stage', scope: 'stage' },
+  { id: 'stage.viewBack', chord: 'Shift+V', group: 'stage', scope: 'stage' },
 ];
+
+/**
+ * ⛔ **Whether two actions may share a chord** (TASK-377): only a panel's own key and an editing
+ * surface's — the one answers inside the panel, the other everywhere else, and neither has anything
+ * to act on where the other answers. Every other pair on one chord is a conflict: two of the
+ * window's (`actionFor` answers the first), two of one panel's, or a panel's and a window-wide one
+ * (which must answer in the panel too).
+ */
+export function mayShare(a: Shortcut, b: Shortcut): boolean {
+  const [scoped, other] = a.scope !== undefined ? [a, b] : [b, a];
+  return (
+    scoped.scope !== undefined && other.scope === undefined && SURFACE_GROUPS.includes(other.group)
+  );
+}
+
+/** The panel scope `target` is inside, if any. */
+function scopeOf(target: EventTarget | null): ShortcutScope | undefined {
+  if (!(target instanceof Element)) return undefined;
+  const named = target.closest('[data-shortcut-scope]')?.getAttribute('data-shortcut-scope');
+  return SCOPES.find((scope) => scope === named);
+}
 
 /** The chord this action ships with, before any remapping. */
 export function defaultChordFor(id: ShortcutId): string {
@@ -312,10 +377,13 @@ export function conflictFor(chord: string, exclude: ShortcutId): ShortcutId | un
   // build older than [[normaliseChord]] and a chord captured as `'Mod+Space'`
   // are the same keystroke, and a string comparison called them no conflict.
   const wanted = normaliseChord(chord);
+  const mine = SHORTCUTS.find((shortcut) => shortcut.id === exclude);
   return SHORTCUTS.find(
     (shortcut) =>
       shortcut.id !== exclude &&
-      normaliseChord(overrides[shortcut.id] ?? shortcut.chord) === wanted,
+      normaliseChord(overrides[shortcut.id] ?? shortcut.chord) === wanted &&
+      // ⛔ TASK-377: a panel's own key and an editing surface's answer in different places.
+      !(mine !== undefined && mayShare(mine, shortcut)),
   )?.id;
 }
 
@@ -493,7 +561,7 @@ export function isTyping(target: EventTarget | null): boolean {
 export function actionFor(event: KeyboardEvent): ShortcutId | undefined {
   if (isTyping(event.target)) return undefined;
   const overrides = usePreferences.getState().shortcuts;
-  return SHORTCUTS.find((shortcut) => {
+  const pressed = (shortcut: Shortcut) => {
     const bound = overrides[shortcut.id] ?? shortcut.chord;
     if (matchesChord(event, bound)) return true;
     // ⚠ The physical fallback, and ONLY while the chord is the one it ships
@@ -503,5 +571,14 @@ export function actionFor(event: KeyboardEvent): ShortcutId | undefined {
     return shortcut.also !== undefined && bound === shortcut.chord
       ? matchesChord(event, shortcut.also)
       : false;
-  })?.id;
+  };
+  // ⛔ TASK-377: inside a panel with keys of its own, its own answer first; outside, none of them.
+  const scope = scopeOf(event.target);
+  const own =
+    scope === undefined
+      ? undefined
+      : SHORTCUTS.find((shortcut) => shortcut.scope === scope && pressed(shortcut));
+  return (
+    own?.id ?? SHORTCUTS.find((shortcut) => shortcut.scope === undefined && pressed(shortcut))?.id
+  );
 }

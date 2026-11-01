@@ -9,6 +9,8 @@ import type { MidiShape } from "./MidiShape";
  * The rendered buffer is longer than both, by the release tail, and nothing on
  * the page is ever told that number — which makes the second of the two
  * recorded playhead bugs unreachable rather than merely fixed.
+ *
+ * ⚠ `Default` is no notes at all — an audition the page draws as a waveform.
  */
 export type MidiPreview = { 
 /**

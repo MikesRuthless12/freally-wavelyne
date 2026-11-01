@@ -124,7 +124,7 @@ impl Projection {
                 }
             };
             if let Some(strip) = mixer.get_mut(id) {
-                write_strip(strip, track, kind);
+                write_strip(strip, project, track, kind);
             }
         }
 
@@ -695,8 +695,67 @@ pub fn fold_closes_loop(project: &Project, track: TrackId, parent: TrackId) -> b
     mixer.route(child, group).is_ok() && !mixer.orders()
 }
 
+/// ⛔⛔ **EVERY SAMPLER ON `mixer` HANDED ITS FILES, DECODED BEFORE THIS
+/// ANSWERS** — R4-1's second round, M3's closeout (2026-10-31).
+///
+/// ▶ The projection reads a sampler's file from the cache alone (R4-1), and a
+/// file it finds cold plays nothing until the `wavelyne-samples` worker has
+/// decoded it and the app has planned again — a few seconds after a project
+/// opens, an undo brings a file back or a peer's snapshot lands. ⛔ Every
+/// offline render starts from a copy of the session's mixer (`main.rs`'s
+/// `mixer_snapshot`), so an export or an audio drag made in those seconds
+/// wrote the sampler as silence, and nothing said so. So the render warms
+/// first — every file `project`'s devices name, decoded HERE — and each
+/// sampler on its copy is handed what the cache now holds.
+///
+/// ⛔ **Never under the session's lock, on the window's thread or on the
+/// audio thread**: it reads files. `bounce::render_hosted` is its caller, and
+/// every road into that is a copy taken with the lock given back, on a thread
+/// of the export's or the drag's own (`nothing_slow_holds_the_session.rs`).
+///
+/// ⚠ **The files and nothing else**: each stock slot keyed by one of
+/// `project`'s devices gets that device's `decoded_slots`, and the copy's
+/// solos, mutes and automation stay the caller's.
+pub fn hear_every_file(project: &Project, projection: &Projection, mixer: &mut Mixer) {
+    let cache = crate::samples::shared();
+    let _ = cache.warm(&cache.wanted(project));
+    for track in project.tracks() {
+        let Some(strip) = projection
+            .channel_of(track.id)
+            .and_then(|channel| mixer.get_mut(channel))
+        else {
+            continue;
+        };
+        for device in track
+            .chain
+            .devices
+            .iter()
+            .filter(|device| device.samples.iter().any(Option::is_some))
+        {
+            let key = Some(device.id.to_bytes());
+            for slot in strip
+                .instrument
+                .iter_mut()
+                .chain(&mut strip.notes_chain)
+                .chain(&mut strip.chain)
+            {
+                if let ChainSlot::Stock(stock) = slot {
+                    if stock.key == key {
+                        stock.samples = cache.decoded_slots(project, device);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Writes one project track onto the channel that draws it.
-fn write_strip(strip: &mut Channel, track: &wavelyne_project::Track, kind: ChannelKind) {
+fn write_strip(
+    strip: &mut Channel,
+    project: &Project,
+    track: &wavelyne_project::Track,
+    kind: ChannelKind,
+) {
     strip.kind = kind;
     strip.name.clone_from(&track.name);
     strip.gain_db = track.gain_db;
@@ -796,6 +855,13 @@ fn write_strip(strip: &mut Channel, track: &wavelyne_project::Track, kind: Chann
             DeviceKind::Stock { type_id } => StockSlot {
                 type_id: type_id.clone(),
                 params: device.params.clone(),
+                // ⛔ TASK-378: its own data — a `Crucible`'s drawn envelopes.
+                state: device.state.clone(),
+                // ⛔⛔ TASK-380D: the files a sampler plays, decoded once by the
+                // app (`samples::decoded_slots`, the planning thread, never the
+                // audio thread) and handed to the device as it is built. ⚠ An
+                // `Arc` each, so a projection fifty times a second copies none.
+                samples: crate::samples::decoded_slots(project, device),
                 // ⛔ ST1: the device's own id, so the engine carries the running
                 // device (its tail, its voices) across a plan rebuild.
                 key: Some(device.id.to_bytes()),
@@ -929,6 +995,36 @@ pub fn solo_gesture(
         }
     }
     (OpKind::Mix, edits)
+}
+
+/// ⛔ **`track` soloed alone, as one operation** — every other solo out, this
+/// one in, whatever was soloed (S1-1, the M3 review: the stage's *Backing*
+/// turned off, `src/stage/backing.ts`).
+///
+/// ⚠ **Not a press.** A press on a track soloed beside others lets it go and
+/// clears every solo ([`solo_gesture`]), so soloing it alone from there took
+/// two presses: two undo steps, and a refused second press left nothing
+/// soloed. This sets the set. Alone already, it changes nothing.
+///
+/// # Errors
+/// ⛔ A track the project no longer has (F2-9, M3's closeout round two): it
+/// cleared every solo and soloed nothing, in silence — a stage still following
+/// a track a peer had just removed took every other solo out with it.
+pub fn solo_alone_gesture(
+    project: &Project,
+    track: TrackId,
+) -> Result<(OpKind, Vec<wavelyne_project::Edit>), String> {
+    if project.track(track).is_none() {
+        return Err("that track is not in the project any more".to_owned());
+    }
+    let mut edits = Vec::new();
+    for other in project.tracks() {
+        let should = other.id == track;
+        if should != other.soloed {
+            edits.extend(ops::set_track_flag(other.id, TrackField::Soloed, should).1);
+        }
+    }
+    Ok((OpKind::Mix, edits))
 }
 
 /// ⛔ **Arming a track, as one operation.**
@@ -2268,6 +2364,63 @@ mod tests {
         project.commit(additive, 502).unwrap().unwrap();
         assert!(project.track(ids[0]).unwrap().soloed);
         assert!(project.track(ids[1]).unwrap().soloed);
+    }
+
+    #[test]
+    fn soloing_a_track_alone_is_one_operation_whatever_was_soloed() {
+        // ⛔ S1-1 (the M3 review): the stage's Backing turned off where the
+        // followed track is soloed beside another. A plain press there clears
+        // every solo, so it took two presses — two undo steps, and a failed
+        // second one left nothing soloed. One gesture sets the set.
+        let (mut project, ids) = project_with(&[
+            (TrackKind::Audio, "One"),
+            (TrackKind::Audio, "Two"),
+            (TrackKind::Audio, "Three"),
+        ]);
+        let soloed = |project: &Project| -> Vec<bool> {
+            ids.iter()
+                .map(|&id| project.track(id).is_some_and(|track| track.soloed))
+                .collect()
+        };
+        // From nothing soloed: this one in.
+        let first = solo_alone_gesture(&project.clone(), ids[0]).expect("a track");
+        assert_eq!(first.1.len(), 1);
+        project.commit(first, 800).unwrap().unwrap();
+        assert_eq!(soloed(&project), [true, false, false]);
+        // Beside another: the other out, this one kept — ONE operation.
+        project
+            .commit(solo_gesture(&project.clone(), ids[1], true), 801)
+            .unwrap()
+            .unwrap();
+        let beside = solo_alone_gesture(&project.clone(), ids[0]).expect("a track");
+        assert_eq!(beside.1.len(), 1, "the other one out, nothing else");
+        project.commit(beside, 802).unwrap().unwrap();
+        assert_eq!(soloed(&project), [true, false, false]);
+        // ⚠ Alone already: nothing to change — never a press that lets it go.
+        assert!(solo_alone_gesture(&project.clone(), ids[0])
+            .expect("a track")
+            .1
+            .is_empty());
+    }
+
+    /// ⛔ **F2-9 — SOLOING ALONE A TRACK THAT IS GONE CHANGES NOTHING.** ▶ An
+    /// id no longer in the project (a stage following a track a peer just
+    /// removed) cleared every solo and soloed nothing, silently.
+    #[test]
+    fn soloing_alone_a_track_that_is_gone_is_refused() {
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Audio, "One"), (TrackKind::Audio, "Two")]);
+        project
+            .commit(solo_gesture(&project.clone(), ids[1], false), 810)
+            .unwrap()
+            .unwrap();
+        let gone = TrackId::new();
+        let answer = solo_alone_gesture(&project.clone(), gone);
+        assert!(
+            answer.is_err(),
+            "⛔ soloing a track that is gone would change {} solo(s)",
+            answer.map_or(0, |(_, edits)| edits.len())
+        );
     }
 
     #[test]

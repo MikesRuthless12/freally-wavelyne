@@ -94,7 +94,23 @@ pub struct Controls {
     /// What the UI has asked for. Cleared by the callback when it takes it.
     request: AtomicU8,
     /// Where the UI has asked to go, in subticks. [`NO_LOCATE`] for nothing.
+    /// ⚠ R6A-3: taken by `publish`, not by `apply` — see `landing`.
     locate: PendingLocate,
+    /// ⛔⛔ **THE LOCATE `apply` LANDED THIS BLOCK, UNTIL `publish` HAS STORED
+    /// WHERE IT LED** — R6A-3, M3's closeout round six. ▶ `apply` took the
+    /// locate at the top of a block and the position was stored only at its
+    /// end, so for a whole block [`Self::heading`] answered where the playhead
+    /// WAS: a Song → Pattern switch past the pattern's end had its `locate(0)`
+    /// undone by the reproject's `song % length`, while the page was told 0.
+    /// ⚠ The locate stays where `heading` reads it, and `publish` takes it
+    /// once the position is stored — only if it is still this one: a newer
+    /// one asked meanwhile is the next block's. ⛔ Never read by another
+    /// thread, like `jumped`.
+    landing: PendingLocate,
+    /// ⛔ **How many locates have been asked for** — R6A-3. A relocation
+    /// worked out before a newer locate must not land over it
+    /// ([`Self::relocate`]).
+    locates: AtomicU64,
     /// ⛔ Where the playhead **actually is**, published by the callback.
     position: AtomicU64,
     /// What the transport is actually doing, as [`State::code`].
@@ -203,6 +219,8 @@ pub struct Controls {
     /// ⚠ Without it the two reads can straddle a block and the seek lands a
     /// whole block early or late.
     epoch: AtomicU64,
+    /// ⛔⛔ **How long the callback takes a block** — G-1, see [`BlockLoad`].
+    load: BlockLoad,
 }
 
 /// ⛔ **One consistent reading of what the transport published**, taken by
@@ -226,7 +244,168 @@ pub struct Observed {
 /// collisions in a row is already rare; a bound keeps a worker off a spin.
 const OBSERVE_TRIES: usize = 64;
 
+/// ⛔⛔ **HOW LONG THE AUDIO THREAD TAKES A BLOCK, AGAINST THE BLOCK** — G-1,
+/// for TASK-384's Verify (found writing its probe, 2026-10-31).
+///
+/// ▶ The page could read the xrun count and nothing else: nothing said how
+/// near its deadline the audio thread runs — with the stage open, with the
+/// busiest project — which is the threshold the PRD sets. ⚠ **Written by the
+/// audio thread alone**, at the end of every block (`render_block`): relaxed
+/// loads and stores of its own words, no allocation, no lock. A window of
+/// about [`Self::WINDOW_NS`] of audio is gathered and then published whole,
+/// under a sequence count, so a reader never sees half of one window and half
+/// of the next. ⚠ Reading takes nothing away: the page, a probe and a test
+/// can all read the same window.
+#[derive(Debug, Default)]
+pub struct BlockLoad {
+    /// ⚠ The window being gathered — the audio thread's own words. Time spent,
+    /// in nanoseconds.
+    busy_ns: AtomicU64,
+    /// The blocks' own lengths, together, in nanoseconds.
+    budget_ns: AtomicU64,
+    /// The longest block so far.
+    peak_ns: AtomicU64,
+    /// How many blocks.
+    blocks: AtomicU64,
+    /// How many took longer than their own length.
+    late: AtomicU64,
+    /// ⛔ Odd while a window is being published — see `Controls::observe`.
+    /// Zero before the first.
+    seq: AtomicU64,
+    /// The last whole window: the mean block.
+    shown_mean_ns: AtomicU64,
+    /// Its longest.
+    shown_peak_ns: AtomicU64,
+    /// Its mean budget.
+    shown_budget_ns: AtomicU64,
+    /// Its blocks.
+    shown_blocks: AtomicU64,
+    /// Its late ones.
+    shown_late: AtomicU64,
+}
+
+/// ⛔ **One window of [`BlockLoad`]**, as the page reads it — every figure in
+/// microseconds, which is finer than any threshold anybody sets.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LoadReading {
+    /// The mean time a block took.
+    pub mean_us: u32,
+    /// The longest a block took.
+    pub peak_us: u32,
+    /// ⛔ **What a block may take** — its own length in time, the window's
+    /// mean. `mean_us / budget_us` is the audio thread's load.
+    pub budget_us: u32,
+    /// How many blocks the window holds.
+    pub blocks: u32,
+    /// How many of them took longer than their own length — each one a block
+    /// the device was handed late.
+    pub late: u32,
+}
+
+impl BlockLoad {
+    /// ⛔ **About a second of audio a window** — the page asks once a second,
+    /// so what it shows is never more than about two seconds old.
+    pub const WINDOW_NS: u64 = 1_000_000_000;
+
+    /// ⛔ **The audio thread, once a block**: it took `took` to render a block
+    /// of `frames` at `sample_rate`. Allocates nothing.
+    pub fn record(&self, took: std::time::Duration, frames: usize, sample_rate: u32) {
+        if frames == 0 || sample_rate == 0 {
+            return;
+        }
+        let took = u64::try_from(took.as_nanos()).unwrap_or(u64::MAX);
+        let budget = u64::try_from(frames)
+            .unwrap_or(u64::MAX)
+            .saturating_mul(1_000_000_000)
+            / u64::from(sample_rate);
+        // ⚠ One writer: loads and stores of its own words, never a
+        // read-modify-write a reader could be waiting on.
+        let busy = self.busy_ns.load(Ordering::Relaxed).saturating_add(took);
+        let budgets = self
+            .budget_ns
+            .load(Ordering::Relaxed)
+            .saturating_add(budget);
+        let peak = self.peak_ns.load(Ordering::Relaxed).max(took);
+        let blocks = self.blocks.load(Ordering::Relaxed).saturating_add(1);
+        let late = self
+            .late
+            .load(Ordering::Relaxed)
+            .saturating_add(u64::from(took > budget));
+        if budgets < Self::WINDOW_NS {
+            self.busy_ns.store(busy, Ordering::Relaxed);
+            self.budget_ns.store(budgets, Ordering::Relaxed);
+            self.peak_ns.store(peak, Ordering::Relaxed);
+            self.blocks.store(blocks, Ordering::Relaxed);
+            self.late.store(late, Ordering::Relaxed);
+            return;
+        }
+        // ⛔ **A whole window: published under the sequence count**, odd while
+        // it is written — the seqlock `Controls::observe` reads the transport
+        // with — and then gathered again from nothing.
+        let seq = self.seq.load(Ordering::Relaxed);
+        self.seq.store(seq.wrapping_add(1), Ordering::Relaxed);
+        std::sync::atomic::fence(Ordering::Release);
+        self.shown_mean_ns.store(busy / blocks, Ordering::Relaxed);
+        self.shown_peak_ns.store(peak, Ordering::Relaxed);
+        self.shown_budget_ns
+            .store(budgets / blocks, Ordering::Relaxed);
+        self.shown_blocks.store(blocks, Ordering::Relaxed);
+        self.shown_late.store(late, Ordering::Relaxed);
+        self.seq.store(seq.wrapping_add(2), Ordering::Release);
+        for word in [
+            &self.busy_ns,
+            &self.budget_ns,
+            &self.peak_ns,
+            &self.blocks,
+            &self.late,
+        ] {
+            word.store(0, Ordering::Relaxed);
+        }
+    }
+
+    /// ⛔ **The last whole window**, or `None` before the first. ⚠ Off the
+    /// audio thread: it may retry while a window is being published.
+    #[must_use]
+    pub fn reading(&self) -> Option<LoadReading> {
+        /// Nanoseconds as whole microseconds, saturating.
+        fn micros(ns: u64) -> u32 {
+            u32::try_from(ns / 1_000).unwrap_or(u32::MAX)
+        }
+        for _ in 0..OBSERVE_TRIES {
+            let before = self.seq.load(Ordering::Acquire);
+            if before == 0 {
+                return None;
+            }
+            if !before.is_multiple_of(2) {
+                std::thread::yield_now();
+                continue;
+            }
+            let reading = LoadReading {
+                mean_us: micros(self.shown_mean_ns.load(Ordering::Relaxed)),
+                peak_us: micros(self.shown_peak_ns.load(Ordering::Relaxed)),
+                budget_us: micros(self.shown_budget_ns.load(Ordering::Relaxed)),
+                blocks: u32::try_from(self.shown_blocks.load(Ordering::Relaxed))
+                    .unwrap_or(u32::MAX),
+                late: u32::try_from(self.shown_late.load(Ordering::Relaxed)).unwrap_or(u32::MAX),
+            };
+            // ⚠ The reads above must not drift past this check.
+            std::sync::atomic::fence(Ordering::Acquire);
+            if self.seq.load(Ordering::Relaxed) == before {
+                return Some(reading);
+            }
+        }
+        None
+    }
+}
+
 impl Controls {
+    /// ⛔ **The audio thread's time per block, against the block** — G-1. See
+    /// [`BlockLoad`].
+    #[must_use]
+    pub fn load(&self) -> Option<LoadReading> {
+        self.load.reading()
+    }
+
     /// ⛔ **How many times the playhead has jumped** — a locate, a count-in's
     /// step back, Stop going home. ⚠ Never a loop wrap. See `jumps`.
     #[must_use]
@@ -353,12 +532,51 @@ impl Controls {
 
     /// Asks the playhead to move, in subticks.
     pub fn locate(&self, subticks: u64) {
+        // ⚠ Counted first, so a relocation that read the count before this
+        // can tell it came (R6A-3, [`Self::relocate`]).
+        self.locates.fetch_add(1, Ordering::AcqRel);
         // ⚠ Clamped away from the sentinel rather than rejected. Locating to the
         // very last subtick of a 292-million-year timeline is not a thing anyone
         // does, and an error return here would be an error nobody handles.
         self.locate
             .0
             .store(subticks.min(NO_LOCATE - 1), Ordering::Release);
+    }
+
+    /// ⛔ **How many locates have been asked for** — R6A-3. Read before a
+    /// decision [`Self::relocate`] may act on.
+    #[must_use]
+    pub fn locates(&self) -> u64 {
+        self.locates.load(Ordering::Acquire)
+    }
+
+    /// ⛔⛔ **A LOCATE, ONLY IF NONE WAS ASKED FOR SINCE `seen`** — R6A-3, M3's
+    /// closeout round six. ▶ The relocation a commit makes (`reproject_with`'s,
+    /// when a pattern shrank behind the playhead) was worked out under the
+    /// session's lock and posted once every lock was given back; a locate the
+    /// producer asked for in between was overridden by one worked out from
+    /// where the playhead had been. ⚠ `seen` is [`Self::locates`] read before
+    /// that decision; answers whether it was posted. A writer that also posts
+    /// its locates under one lock with this closes the gap between the count
+    /// and the write. ⚠ It takes no lock, so it may be posted under any —
+    /// `reproject_with` posts it under the session's (R7).
+    pub fn relocate(&self, subticks: u64, seen: u64) -> bool {
+        if self
+            .locates
+            .compare_exchange(
+                seen,
+                seen.wrapping_add(1),
+                Ordering::AcqRel,
+                Ordering::Acquire,
+            )
+            .is_err()
+        {
+            return false;
+        }
+        self.locate
+            .0
+            .store(subticks.min(NO_LOCATE - 1), Ordering::Release);
+        true
     }
 
     /// Where the take being written began, in subticks.
@@ -374,6 +592,21 @@ impl Controls {
     #[must_use]
     pub fn position(&self) -> u64 {
         self.position.load(Ordering::Acquire)
+    }
+
+    /// ⛔ **Where the playhead is headed**, in subticks: a locate asked for
+    /// and not yet published by the callback, else where it is — R5B-1. ⚠ For
+    /// a decision made between a locate and the block that applies it (pattern
+    /// mode's switch, then the reproject behind it), which [`Self::position`]
+    /// would make from where the playhead was before the locate. ⛔ R6A-3:
+    /// through the block that lands it too — the locate is taken only once
+    /// the position it led to is stored (`landing`).
+    #[must_use]
+    pub fn heading(&self) -> u64 {
+        match self.locate.0.load(Ordering::Acquire) {
+            NO_LOCATE => self.position(),
+            target => target,
+        }
     }
 
     /// What the transport is actually doing.
@@ -453,9 +686,13 @@ impl Controls {
             self.jumped.store(true, Ordering::Relaxed);
         }
         let before = transport.position();
-        let target = self.locate.0.swap(NO_LOCATE, Ordering::AcqRel);
+        // ⛔⛔ R6A-3: **READ, NOT TAKEN** — `heading` reads it for the whole
+        // block, and `publish` takes it once the position is stored (see
+        // `landing`), so it is landed once.
+        let target = self.locate.0.load(Ordering::Acquire);
         if target != NO_LOCATE {
             transport.locate(target);
+            self.landing.0.store(target, Ordering::Relaxed);
         }
         match self.request.swap(REQUEST_NONE, Ordering::AcqRel) {
             REQUEST_PLAY => transport.play(),
@@ -488,6 +725,19 @@ impl Controls {
     /// Publishes what actually happened. ⛔ The audio thread.
     fn publish(&self, transport: &Transport) {
         self.position.store(transport.position(), Ordering::Release);
+        // ⛔⛔ R6A-3: **and only now is the locate this block landed taken** —
+        // after the position it led to, so `heading` never reads neither. ⚠
+        // Only if it is still the one landed: a newer locate asked during the
+        // block stays for the next.
+        let landed = self.landing.0.swap(NO_LOCATE, Ordering::Relaxed);
+        if landed != NO_LOCATE {
+            let _ = self.locate.0.compare_exchange(
+                landed,
+                NO_LOCATE,
+                Ordering::AcqRel,
+                Ordering::Relaxed,
+            );
+        }
         self.record_from
             .store(transport.record_from(), Ordering::Release);
         self.state
@@ -593,6 +843,8 @@ pub fn render_block(
         output,
         output_channels,
     } = block;
+    // ⛔ G-1: the block's time starts here — see `BlockLoad`.
+    let started = std::time::Instant::now();
 
     // ⛔ **Before anything this block writes** — see `Controls::observe`.
     controls.begin_block();
@@ -859,6 +1111,13 @@ pub fn render_block(
     controls.preview.mix(output, output_channels as usize);
 
     controls.publish(transport);
+    // ⛔⛔ **AND HOW LONG ALL OF THAT TOOK, AGAINST THE BLOCK'S OWN LENGTH** —
+    // G-1. ⚠ Everything this body does, the graph's render included; the input
+    // ring's drain and the interface sounds around it in `start` are copies,
+    // and are not counted.
+    controls
+        .load
+        .record(started.elapsed(), frames, transport.sample_rate());
 }
 
 /// ⛔ **One block of output, however it is being played.**
@@ -1904,6 +2163,82 @@ mod tests {
         );
     }
 
+    /// ⛔⛔ **R6A-3 — A LOCATE THE CALLBACK HAS TAKEN IS WHERE THE PLAYHEAD IS
+    /// HEADED UNTIL THE BLOCK PUBLISHES.**
+    ///
+    /// ▶ `apply` takes the locate at the top of a block, and the position is
+    /// stored only by `publish` at its end: for a whole block `heading`
+    /// answered where the playhead WAS. A Song → Pattern switch past the
+    /// pattern's end had its `locate(0)` undone by the reproject's
+    /// `song % length` while the page was told 0, and a locate racing a
+    /// shortened pattern missed the relocation (R5B-1 again).
+    #[test]
+    fn a_locate_taken_by_a_block_is_the_heading_until_the_block_publishes() {
+        let mut harness = harness();
+        harness.controls.play();
+        block(&mut harness, 64);
+        let was = harness.controls.position();
+        let target = SUBTICKS_PER_QUARTER * 8;
+        harness.controls.locate(target);
+        // ⚠ The audio thread takes it at the top of a block…
+        harness.controls.begin_block();
+        harness.controls.apply(&mut harness.transport);
+        assert_eq!(
+            harness.controls.heading(),
+            target,
+            "⛔⛔ mid-block, with the locate to {target} taken, the playhead is said to be headed \
+             to {} — where it was ({was}) before the locate",
+            harness.controls.heading()
+        );
+        // …and once the block has published, it is headed where it is.
+        harness.controls.publish(&harness.transport);
+        assert_eq!(harness.controls.heading(), harness.controls.position());
+        assert!(harness.controls.position() >= target);
+        // ⚠ Taken once: the next block plays on from there.
+        let landed = harness.controls.position();
+        block(&mut harness, 64);
+        assert!(
+            harness.controls.position() > landed,
+            "the locate was taken again by the next block"
+        );
+    }
+
+    /// ⛔⛔ **R6A-3 — A RELOCATION NEVER LANDS OVER A NEWER LOCATE.** ▶ The
+    /// one a commit works out under the session's lock was posted after every
+    /// lock was given back, over a click on the ruler that came in between.
+    /// ⚠ And a locate asked DURING a block is not taken with the one the block
+    /// landed.
+    #[test]
+    fn a_relocation_never_lands_over_a_newer_locate() {
+        let mut harness = harness();
+        let seen = harness.controls.locates();
+        harness.controls.locate(SUBTICKS_PER_QUARTER * 4);
+        assert!(
+            !harness.controls.relocate(0, seen),
+            "⛔⛔ a relocation worked out before the producer's locate was posted over it"
+        );
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.position(), SUBTICKS_PER_QUARTER * 4);
+
+        let seen = harness.controls.locates();
+        assert!(harness.controls.relocate(SUBTICKS_PER_QUARTER, seen));
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.position(), SUBTICKS_PER_QUARTER);
+
+        harness.controls.locate(SUBTICKS_PER_QUARTER * 2);
+        harness.controls.begin_block();
+        harness.controls.apply(&mut harness.transport);
+        harness.controls.locate(SUBTICKS_PER_QUARTER * 6);
+        harness.controls.publish(&harness.transport);
+        assert_eq!(
+            harness.controls.heading(),
+            SUBTICKS_PER_QUARTER * 6,
+            "⛔ the locate asked during the block was taken with the one it landed"
+        );
+        block(&mut harness, 64);
+        assert_eq!(harness.controls.position(), SUBTICKS_PER_QUARTER * 6);
+    }
+
     /// ⛔⛔ **CRPA11 — THE LOOP THE TRANSPORT IS ACTUALLY WRAPPING AT IS
     /// PUBLISHED**, so the worker can read across the wrap rather than guess.
     #[test]
@@ -2267,6 +2602,63 @@ mod tests {
         assert_eq!(controls.xruns(), 2);
         controls.clear_xruns();
         assert_eq!(controls.xruns(), 0);
+    }
+
+    /// ⛔⛔ **A BLOCK'S TIME SHOWS IN THE READING, AGAINST ITS OWN LENGTH** —
+    /// G-1, for TASK-384's Verify: the page reads how near its deadline the
+    /// audio thread runs (see [`BlockLoad`]).
+    #[test]
+    fn a_blocks_time_shows_in_the_load_reading() {
+        let load = BlockLoad::default();
+        assert_eq!(load.reading(), None, "a reading before any window");
+        // ⚠ 128 frames at 48 kHz is 2,666 µs a block; the 376th passes a
+        // second of audio and closes the window. One block takes 4 ms.
+        for at in 0..376 {
+            let took = if at == 100 { 4_000 } else { 1_000 };
+            load.record(std::time::Duration::from_micros(took), 128, 48_000);
+        }
+        let Some(reading) = load.reading() else {
+            panic!("⛔ a whole window of blocks published nothing");
+        };
+        assert_eq!(
+            reading,
+            LoadReading {
+                mean_us: 1_007,
+                peak_us: 4_000,
+                budget_us: 2_666,
+                blocks: 376,
+                late: 1,
+            },
+            "⛔ the window does not say what its blocks took"
+        );
+        // ⚠ Reading takes nothing away, and the next window starts clean.
+        assert_eq!(load.reading(), Some(reading));
+        for _ in 0..376 {
+            load.record(std::time::Duration::from_micros(500), 128, 48_000);
+        }
+        assert_eq!(
+            load.reading()
+                .map(|next| (next.mean_us, next.peak_us, next.late)),
+            Some((500, 500, 0)),
+            "⛔ the last window's slow block leaked into the next"
+        );
+    }
+
+    /// ⛔ **And the callback writes it**, at the block's own length.
+    #[test]
+    fn the_callback_writes_the_load_reading() {
+        let mut harness = harness();
+        assert_eq!(harness.controls.load(), None);
+        // ⚠ 64 frames at 48 kHz is 1,333 µs; the 751st passes a second.
+        for _ in 0..751 {
+            let _ = block(&mut harness, 64);
+        }
+        let Some(reading) = harness.controls.load() else {
+            panic!("⛔ the callback never wrote a load reading");
+        };
+        assert_eq!((reading.blocks, reading.budget_us), (751, 1_333));
+        assert!(reading.peak_us >= reading.mean_us, "{reading:?}");
+        assert!(reading.late <= reading.blocks, "{reading:?}");
     }
 
     #[test]

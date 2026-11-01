@@ -149,12 +149,21 @@ pub enum ChannelKind {
 ///
 /// ⚠ **Stock only, and a hosted plugin is [`HostedSlot`]** — both live in a
 /// [`ChainSlot`], which is what a strip actually holds.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct StockSlot {
     /// Which device — a `wavelyne_dsp::registry` `type_id`.
     pub type_id: String,
     /// Its controls, in `DeviceSpec::params` order. ⚠ Empty means the defaults.
     pub params: Vec<f64>,
+    /// ⛔ **Its own data — what its controls cannot hold** (TASK-378:
+    /// `Crucible`'s drawn envelopes), handed over as it is built
+    /// (`StockDevice::load_state`). ⚠ Empty for every other device.
+    pub state: Vec<u8>,
+    /// ⛔⛔ **The files it plays, by slot — TASK-380D**: a sampler's, decoded
+    /// off the audio thread by the app and handed over as it is built
+    /// (`StockDevice::load_sample`), beside its own data. ⚠ Empty for every
+    /// device with no file, which is every device but a loaded sampler.
+    pub samples: Vec<Option<std::sync::Arc<wavelyne_dsp::sample::SampleData>>>,
     /// ⛔⛔ **THE PROJECT'S `DeviceId`, AS ITS SIXTEEN BYTES — what lets the
     /// running device survive a rebuild** (ST1 / SPA5 / SP24).
     ///
@@ -230,6 +239,26 @@ pub enum ChainSlot {
     Stock(StockSlot),
     /// A hosted VST 3 or CLAP.
     Hosted(HostedSlot),
+}
+
+/// ⚠ **The files compared by identity, not by content** (TASK-380D): a slot
+/// is the same when it was handed the same decoded file, and comparing two
+/// arenas sample by sample on every projection would be megabytes for nothing.
+impl PartialEq for StockSlot {
+    fn eq(&self, other: &Self) -> bool {
+        fn files(
+            slot: &StockSlot,
+        ) -> impl Iterator<Item = Option<*const wavelyne_dsp::sample::SampleData>> + '_ {
+            slot.samples
+                .iter()
+                .map(|sample| sample.as_ref().map(std::sync::Arc::as_ptr))
+        }
+        self.type_id == other.type_id
+            && self.params == other.params
+            && self.state == other.state
+            && self.key == other.key
+            && files(self).eq(files(other))
+    }
 }
 
 impl From<StockSlot> for ChainSlot {
@@ -1110,6 +1139,9 @@ impl Mixer {
             ChainSlot::Stock(stock) => Some(Built::Stock {
                 type_id: stock.type_id.as_str(),
                 params: stock.params.as_slice(),
+                state: stock.state.as_slice(),
+                // ⛔ TASK-380D: the files it plays.
+                samples: stock.samples.as_slice(),
                 // ⛔ ST1: the project's device id, so a rebuild carries it.
                 key: stock.key.map(crate::rack::DeviceKey::Device),
             }),
@@ -1175,6 +1207,35 @@ impl Mixer {
         max_frames: usize,
         voices: &mut dyn Voices,
         carry: crate::rack::Carry,
+    ) -> Result<RenderPlan, BuildError> {
+        self.plan(max_frames, voices, carry, true)
+    }
+
+    /// ⛔⛔ **THE SAME PLAN, EVERY NODE IN ONE PASS** — TASK-384A's reference.
+    ///
+    /// ⚠ No channel is offered as a lane, so every node renders on the calling
+    /// thread in the one topological order — the render as it was before
+    /// tracks were spread across cores. `tests/tracks_render_across_cores.rs`
+    /// holds the laned plan to it bit for bit. ⛔ Never published: the live
+    /// stream and the bounce build [`Self::to_graph_carrying`]'s.
+    ///
+    /// # Errors
+    /// Exactly [`Self::to_graph`]'s.
+    pub fn to_graph_in_one_pass(
+        &self,
+        max_frames: usize,
+        voices: &mut dyn Voices,
+    ) -> Result<RenderPlan, BuildError> {
+        self.plan(max_frames, voices, crate::rack::Carry::none(), false)
+    }
+
+    /// The body of both: `laned` offers each channel as a lane.
+    fn plan(
+        &self,
+        max_frames: usize,
+        voices: &mut dyn Voices,
+        carry: crate::rack::Carry,
+        laned: bool,
     ) -> Result<RenderPlan, BuildError> {
         let mut builder = GraphBuilder::carrying(carry);
         // ⚠ Every lookup below goes through this, built once — see `positions`.
@@ -1280,6 +1341,11 @@ impl Mixer {
                 continue;
             };
             let channel = &self.channels[index];
+            // ⛔⛔ TASK-384A: **everything built from here to the next channel
+            // is this one's**, offered as a lane — `GraphBuilder::lanes` keeps
+            // it only if it can render apart (a bus reads its children, so it
+            // never can).
+            builder.set_lane(laned.then(|| u32::try_from(index).unwrap_or(u32::MAX)));
 
             // ⛔ Each input, with **how late it is**. See `channel_latency`.
             let mut inputs: Vec<(NodeId, u32)> = Vec::new();
@@ -1502,11 +1568,15 @@ impl Mixer {
                     Built::Stock {
                         type_id,
                         params,
+                        state,
+                        samples,
                         key,
                     } => builder.add_stock_device(
                         pre_node,
                         type_id,
                         params,
+                        state,
+                        samples,
                         self.sample_rate,
                         max_frames,
                         channel_index,
@@ -1695,6 +1765,8 @@ impl Mixer {
             }
         }
 
+        // ⚠ The output belongs to no channel.
+        builder.set_lane(None);
         let Some(master_node) = positions.get(&self.master).and_then(|&index| post[index]) else {
             return Err(BuildError::NoOutput);
         };

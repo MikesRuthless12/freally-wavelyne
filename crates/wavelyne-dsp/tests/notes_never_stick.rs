@@ -19,6 +19,8 @@
 // ⚠ The crate's own dependencies are not this test binary's. Same stanza as
 // `the_gate_suite.rs`.
 use freally_library as _;
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -144,7 +146,8 @@ fn left_sounding(out: &[Event]) -> Vec<u8> {
             NoteMessage::ChangePedal => {}
             NoteMessage::Pressure { .. }
             | NoteMessage::Timbre { .. }
-            | NoteMessage::Bend { .. } => {}
+            | NoteMessage::Bend { .. }
+            | NoteMessage::Channel(_) => {}
         }
     }
     (0..128_u8)

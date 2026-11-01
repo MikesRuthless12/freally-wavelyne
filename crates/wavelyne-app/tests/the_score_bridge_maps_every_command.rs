@@ -68,10 +68,30 @@ fn every_handscore_command_has_a_fate_and_a_reason() {
         "{} of Handscore's commands have no fate in commands.json: {missing:?}",
         missing.len()
     );
+    // ⛔ A row Handscore never had is Wavelyne's own, and says so (TASK-372's
+    // `stage_get`) — and a row that says so is not one of Handscore's.
+    let own: BTreeSet<String> = score::map()
+        .iter()
+        .filter(|row| !row.handscore)
+        .map(|row| row.name.clone())
+        .collect();
     let strangers: Vec<&String> = mapped.difference(&names).collect();
+    let unmarked: Vec<&&String> = strangers
+        .iter()
+        .filter(|name| !own.contains(**name))
+        .collect();
     assert!(
-        strangers.is_empty(),
-        "commands.json names commands Handscore never had: {strangers:?}"
+        unmarked.is_empty(),
+        "commands.json names commands Handscore never had, not marked `\"handscore\": false`: {unmarked:?}"
+    );
+    let misnamed: Vec<&String> = own.intersection(&names).collect();
+    assert!(
+        misnamed.is_empty(),
+        "Handscore's own commands marked `\"handscore\": false`: {misnamed:?}"
+    );
+    assert!(
+        own.contains("stage_get"),
+        "the stage's own command is Wavelyne's: {own:?}"
     );
     assert_eq!(
         mapped.len(),

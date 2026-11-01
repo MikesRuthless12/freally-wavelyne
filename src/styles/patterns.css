@@ -244,3 +244,86 @@
   color: var(--color-text-3);
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
+
+/* ⛔⛔ **A ROW'S STEPS, RIGHT IN THE RACK** — TASK-387B (owner, 2026-10-31:
+ * FL Studio's Channel Rack; drums *"one step row per sound"*).
+ *
+ * ⚠ **Under the row's controls, the row's whole width**: the row is a grid of
+ * seven columns and the steps are time, so they take every column rather than
+ * squeezing into one. ⚠ The steps themselves are the drum grid's
+ * (`.wavelyne-drums-cell` — gray, white under the pointer, green on, each with
+ * its own `:hover`; `cursor: pointer`, so the fleet cursor's ring grows) —
+ * one look for one control, not a second copy of it. */
+.wavelyne-pattern-steps {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.wavelyne-pattern-voices {
+  display: grid;
+  gap: calc(var(--space-1) / 2);
+  min-inline-size: 0;
+}
+
+/* ⛔⛔ **THE PLAYHEAD, INSIDE THE PATTERN** — TASK-387C (*"the playhead draws
+ * inside the pattern in the rack"*), FL's step light: while the switch says
+ * *Pattern* and this pattern loops, the step the playhead is in is ringed in
+ * the playhead's own colour, in every row at once — a column that walks.
+ *
+ * ⚠ The rack's root carries `data-playing` and `--rack-step`, written from each
+ * meter snapshot and never through React (`PatternRack.tsx`); each step its
+ * own `--rack-cell`. The ring is 1 on the step that matches and 0 on every other —
+ * whole numbers squared, clamped — so nothing is drawn per frame but the root's
+ * two values. ⚠ A step, not a line: a line placed by percentage would land
+ * wrong in a row of steps wider than the rack, which scrolls. */
+.wavelyne-pattern-rack[data-playing='true'] .wavelyne-pattern-steps .wavelyne-drums-cell::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--color-signal);
+  opacity: clamp(
+    0,
+    calc(1 - (var(--rack-cell) - var(--rack-step)) * (var(--rack-cell) - var(--rack-step))),
+    1
+  );
+  pointer-events: none;
+}
+
+/* ⚠ One line of steps: its head (the sound, or the step note and its name),
+ * then the steps. The head is the grid's width, so a rack row and the grid
+ * read alike. */
+.wavelyne-pattern-voice {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-inline-size: 0;
+  /* ⚠ The grid's cell and a hair: a step is 1.25rem tall. */
+  min-block-size: 1.375rem;
+}
+
+.wavelyne-pattern-voice-head {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-1);
+  align-items: center;
+  /* ⚠ A sound's name, or a note and its name — in rem, never pixels (§8). */
+  inline-size: 8.25rem;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+/* ⛔ The melodic row's step note: the grid's small select, a note name wide. */
+.wavelyne-pattern-note {
+  inline-size: 3.25rem;
+}
+
+/* ⛔ A drum row's fold: the grid's name button (a toggle in the fleet look),
+ * sized to its words rather than stretched across the row. */
+.wavelyne-pattern-fold {
+  flex: none;
+  justify-self: start;
+  font-size: var(--text-micro);
+}

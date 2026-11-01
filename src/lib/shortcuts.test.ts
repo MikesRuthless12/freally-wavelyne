@@ -25,6 +25,7 @@ import {
   conflictFor,
   formatChord,
   matchesChord,
+  mayShare,
   normaliseChord,
 } from './shortcuts';
 import { usePreferences } from '../state/preferences';
@@ -38,12 +39,20 @@ function keydown(init: Partial<KeyboardEventInit> & { code?: string }): Keyboard
 const primary = (down: boolean) => (IS_APPLE ? { metaKey: down } : { ctrlKey: down });
 
 describe('the registry', () => {
-  it('binds a distinct chord to every action', () => {
+  it('binds a distinct chord to every action that answers in the same place', () => {
     // ⛔ Two actions on one chord is a conflict the user meets as "this key
     // does the wrong thing sometimes". `SHORTCUTS.find` returns the first, so
     // the second action would simply be unreachable.
-    const chords = SHORTCUTS.map((shortcut) => shortcut.chord);
-    expect(new Set(chords).size, `duplicate chords: ${chords.join(', ')}`).toBe(chords.length);
+    // ⚠ TASK-377: the window's actions among themselves — and a panel's own keys among
+    // themselves and against the window's (`sharesChord`'s rule, below).
+    const window = SHORTCUTS.filter((shortcut) => shortcut.scope === undefined).map((s) => s.chord);
+    expect(new Set(window).size, `duplicate chords: ${window.join(', ')}`).toBe(window.length);
+    const clashes = SHORTCUTS.flatMap((a, i) =>
+      SHORTCUTS.slice(i + 1)
+        .filter((b) => normaliseChord(a.chord) === normaliseChord(b.chord) && !mayShare(a, b))
+        .map((b) => `${a.id} / ${b.id}`),
+    );
+    expect(clashes).toEqual([]);
   });
 
   it('names every action once', () => {
@@ -256,5 +265,60 @@ describe('⛔ Space, and the reason the table spells it as a word', () => {
     } finally {
       usePreferences.setState({ shortcuts: {} });
     }
+  });
+});
+
+describe('⛔ the stage’s own keys, while it has the focus (TASK-377)', () => {
+  /** A control focused inside the stage panel's scope. */
+  function inStage(tag: 'button' | 'select' = 'button'): HTMLElement {
+    const panel = document.createElement('div');
+    panel.dataset.shortcutScope = 'stage';
+    const control = document.createElement(tag);
+    panel.append(control);
+    document.body.append(panel);
+    return control;
+  }
+  /** `init` pressed on `target`, as the window's listener receives it. */
+  function pressedOn(target: EventTarget, init: Partial<KeyboardEventInit>): KeyboardEvent {
+    const event = keydown(init);
+    target.dispatchEvent(event);
+    return event;
+  }
+
+  it('⛔ V steps the stage’s view in the stage, and is the pointer everywhere else', () => {
+    const control = inStage();
+    expect(actionFor(pressedOn(control, { key: 'v', code: 'KeyV' }))).toBe('stage.viewNext');
+    expect(actionFor(pressedOn(document.body, { key: 'v', code: 'KeyV' }))).toBe(
+      'arrangement.pointer',
+    );
+    control.parentElement!.remove();
+  });
+
+  it('⛔ Shift+V is the view before in the stage, and the velocity lane everywhere else', () => {
+    const control = inStage();
+    const back = { key: 'V', code: 'KeyV', shiftKey: true };
+    expect(actionFor(pressedOn(control, back))).toBe('stage.viewBack');
+    expect(actionFor(pressedOn(document.body, back))).toBe('editor.velocityLane');
+    control.parentElement!.remove();
+  });
+
+  it('⚠ leaves a select in the stage its own letters', () => {
+    const select = inStage('select');
+    expect(actionFor(pressedOn(select, { key: 'v', code: 'KeyV' }))).toBeUndefined();
+    select.parentElement!.remove();
+  });
+
+  it('⛔ lets a stage key share an editing surface’s chord, never a window-wide one or another of the stage’s', () => {
+    // ⚠ The arrangement's pointer and the roll's lane: no arrangement and no roll in the stage.
+    expect(conflictFor('V', 'stage.viewNext')).toBeUndefined();
+    expect(conflictFor('Shift+V', 'stage.viewBack')).toBeUndefined();
+    // ⛔ The window's own answer everywhere, the stage too.
+    expect(conflictFor('Space', 'stage.viewNext')).toBe('transport.playPause');
+    expect(conflictFor('Mod+S', 'stage.viewBack')).toBe('project.save');
+    expect(conflictFor('Mod+6', 'stage.viewNext')).toBe('panel.stage');
+    // …and the stage's two never one key.
+    expect(conflictFor('Shift+V', 'stage.viewNext')).toBe('stage.viewBack');
+    // ⚠ The window's actions still clash among themselves on V.
+    expect(conflictFor('V', 'arrangement.blade')).toBe('arrangement.pointer');
   });
 });

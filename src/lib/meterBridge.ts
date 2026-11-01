@@ -39,14 +39,15 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 9;
+export const METER_LAYOUT_VERSION = 10;
 
 /** Bytes before the first channel. */
 // ⚠ 60 since layout 4, which added the three cross-window counters; 76 since
 // layout 5's drag courier; 84 since layout 6's conversion progress; 96 since
 // layout 7's export courier; 100 since layout 8's preferences counter; 104
-// since layout 9's export state — see [[Signals]].
-export const METER_HEADER_BYTES = 104;
+// since layout 9's export state; 108 since layout 10's Pattern / Song
+// counter — see [[Signals]].
+export const METER_HEADER_BYTES = 108;
 
 /** Bytes per channel. */
 export const METER_CHANNEL_BYTES = 16;
@@ -168,6 +169,17 @@ export interface Signals {
    * an export that never started.
    */
   readonly exportState: number;
+  /**
+   * ⛔⛔ **Bumped whenever any window throws the Pattern / Song switch** —
+   * R5C-2, layout 10 (M3's closeout round five, 2026-10-31).
+   *
+   * ▶ The switch is the session's, held in Rust (TASK-387C), and only the
+   * window that threw it heard the answer: a Pattern Rack in a window of its own
+   * drew no playhead, and another pattern opened there looped nothing new. A
+   * window whose copy of this differs reads the switch again
+   * (`state/listening.ts`).
+   */
+  readonly listen: number;
 }
 
 /** No export is starting anything. ⚠ Mirrors `wavelyne_audio::meter::export_state`. */
@@ -322,6 +334,8 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
     prefs: view.getUint32(96, true),
     // ⛔ Layout 9: what an export is doing before its first file — TASK-368B.
     exportState: view.getUint32(100, true),
+    // ⛔ Layout 10: the Pattern / Song switch, thrown in any window — R5C-2.
+    listen: view.getUint32(104, true),
   };
 
   const channels: ChannelReading[] = [];

@@ -27,7 +27,9 @@
 
 use std::sync::Arc;
 
-use crate::envelope::{Adsr, AdsrSettings, Stage};
+use crate::contour::{EnvRun, Envelope as Contour, Shape, Strike as Struck};
+use crate::device::Expression;
+use crate::envelope::AdsrSettings;
 use crate::filter::{Band, Svf};
 use crate::sample::{read_scaled_pair_wrapped, SampleData, Wrap};
 
@@ -95,8 +97,44 @@ pub struct Voice {
     loop_to: f64,
     /// What it does at the end.
     mode: LoopMode,
-    /// The amplitude envelope.
-    envelope: Adsr,
+    /// ⛔⛔ **The amplitude envelope: the one envelope runtime** — TASK-378's
+    /// [`crate::contour`], which TASK-380 put here in place of the pool's own
+    /// ADSR. ▶ That one was an exponential aimed past its target: measured by
+    /// TASK-378, a 10 ms attack reached full at 17.9 ms and a 100 ms one never
+    /// did (`the_envelope_reaches_its_peak_when_its_attack_says`). ⚠ The shape
+    /// is the voice's own copy, so the device that struck it can move its
+    /// controls while it rings.
+    envelope: Contour,
+    /// Where the voice is in it.
+    run: EnvRun,
+    /// Its value at the last frame — what a steal is scored by.
+    level: f64,
+    /// Frames since the strike.
+    since: u64,
+    /// How many of them are the attack: what the hold counts from, and what
+    /// keeps a note still opening from being stolen.
+    attack_frames: u64,
+    /// ⛔ **The balance**, left and right — `level::balance_gains`, unity at
+    /// centre (TASK-380's drum pad).
+    pan: (f64, f64),
+    /// ⛔ **Where a one-shot's trim begins and ends**, in source frames. ⚠ The
+    /// end is infinite for a voice untrimmed: the arena's end is its end.
+    trim_from: f64,
+    /// See `trim_from`.
+    trim_to: f64,
+    /// ⛔ **Played from the trim's end back to its start.** A one-shot only.
+    reverse: bool,
+    /// ⛔ **The fades inside the trim**, in source frames, in the direction it
+    /// plays.
+    fade_in: f64,
+    /// See `fade_in`.
+    fade_out: f64,
+    /// ⛔ **The filter envelope's own fall**: a multiplier a frame that takes
+    /// it 60 dB down in its time — or zero, for a filter that follows the
+    /// amplitude envelope (`VoiceFilter::env_octaves`).
+    filter_fall: f64,
+    /// Where that fall has got to, from one at the strike.
+    filter_level: f64,
     /// Its filter, one per channel.
     filter: [Svf; 2],
     /// Whether the filter does anything.
@@ -151,7 +189,19 @@ impl Voice {
             loop_from: 0.0,
             loop_to: 0.0,
             mode: LoopMode::OneShot,
-            envelope: Adsr::new(AdsrSettings::default(), sample_rate),
+            envelope: Contour::default(),
+            run: EnvRun::start(&Contour::default(), &struck(60, sample_rate)),
+            level: 0.0,
+            since: 0,
+            attack_frames: 0,
+            pan: (1.0, 1.0),
+            trim_from: 0.0,
+            trim_to: f64::INFINITY,
+            reverse: false,
+            fade_in: 0.0,
+            fade_out: 0.0,
+            filter_fall: 0.0,
+            filter_level: 0.0,
             filter: [
                 Svf::new(Band::low_pass(20_000.0, 0.707), sample_rate),
                 Svf::new(Band::low_pass(20_000.0, 0.707), sample_rate),
@@ -200,10 +250,10 @@ impl Voice {
     /// note that was just played; its level says only how far the attack has
     /// got, and stealing it would silence the newest note of a chord.
     fn loudness(&self) -> f64 {
-        let envelope = if self.envelope.stage() == Stage::Attack {
+        let envelope = if self.since <= self.attack_frames {
             1.0
         } else {
-            self.envelope.level()
+            self.level
         };
         envelope * self.velocity * self.gain * self.fade_gain()
     }
@@ -254,8 +304,9 @@ impl Voice {
         self.fade_step = 1.0 / (fade_s * sample_rate).max(1.0);
     }
 
-    /// One frame of this voice, as a stereo pair.
-    fn render(&mut self, sample_rate: f64) -> (f64, f64) {
+    /// One frame of this voice, as a stereo pair, read `bend` times as fast
+    /// as its own step — see [`Pool::set_bend`].
+    fn render(&mut self, sample_rate: f64, bend: f64) -> (f64, f64) {
         if !self.active {
             return (0.0, 0.0);
         }
@@ -273,7 +324,11 @@ impl Voice {
         // ⛔ **The kernel is stretched by the read rate**, which is what keeps a
         // transposed sample from folding — see `sample::read_scaled`. ⚠ Both
         // lanes in one read, which solves the kernel's weights once.
-        let ratio = self.step.abs().max(1e-9);
+        // ⛔ **The wheel bends the RATE**, which is the pitch: one multiply
+        // on the step this note was struck at, so the note keeps its own
+        // tuning and its pitch envelope under the bend (TASK-381).
+        let step = self.step * bend;
+        let ratio = step.abs().max(1e-9);
         // ⛔ **Its taps wrap with the loop** — see `Wrap` for the dip they
         // made when they read the arena instead.
         let (mut left, mut right) = read_scaled_pair_wrapped(
@@ -287,15 +342,17 @@ impl Voice {
         // ⛔ **The envelope is read BEFORE the filter**, because it is what
         // moves it. ⚠ It advances exactly once per frame either way; what
         // changed is only that the filter can see it.
-        let amplitude = self.envelope.process();
+        let amplitude = f64::from(self.run.step(&self.envelope));
+        self.level = amplitude;
+        self.since = self.since.saturating_add(1);
 
         // ⛔ **The hold runs once the attack is over**, per voice — see
         // `Voice::hold`. ⚠ After this frame's level, so a hold of zero still
         // sounds the frame the attack reached full.
         if let Some(remaining) = self.hold {
-            if self.envelope.stage() != Stage::Attack {
+            if self.since > self.attack_frames {
                 if remaining == 0 {
-                    self.envelope.note_off();
+                    self.run.release(&self.envelope);
                     self.hold = None;
                 } else {
                     self.hold = Some(remaining - 1);
@@ -312,7 +369,14 @@ impl Voice {
                     // a cutoff pushed past it by a full envelope is not an
                     // error a producer made, and `Svf` is entitled to assume a
                     // sane band.
-                    let opened = self.filter_hz * (self.filter_env * amplitude).exp2();
+                    // ⛔ Its own fall where it has one (a drum's sweep from
+                    // the hit, TASK-380), else the note's own contour.
+                    let contour = if self.filter_fall > 0.0 {
+                        self.filter_level
+                    } else {
+                        amplitude
+                    };
+                    let opened = self.filter_hz * (self.filter_env * contour).exp2();
                     // ⚠ Solved once for both channels: the design is shared,
                     // the state is not.
                     let design = self
@@ -327,13 +391,34 @@ impl Voice {
             }
             left = self.filter[0].process(left);
             right = self.filter[1].process(right);
+            self.filter_level *= self.filter_fall;
         }
 
-        let gain = amplitude * self.velocity * self.gain * self.fade_gain();
-        left *= gain;
-        right *= gain;
+        // ⛔ **The fades, inside the trim, in the direction it plays** —
+        // TASK-380. ⚠ Asked only where there are any, so a voice with none is
+        // the arithmetic it always was.
+        let mut gain = amplitude * self.velocity * self.gain * self.fade_gain();
+        if self.fade_in > 0.0 || self.fade_out > 0.0 {
+            let (done, to_go) = if self.reverse {
+                (self.trim_to - self.position, self.position - self.trim_from)
+            } else {
+                (self.position - self.trim_from, self.trim_to - self.position)
+            };
+            if self.fade_in > 0.0 && done < self.fade_in {
+                gain *= (done / self.fade_in).max(0.0);
+            }
+            if self.fade_out > 0.0 && to_go < self.fade_out {
+                gain *= (to_go / self.fade_out).max(0.0);
+            }
+        }
+        left *= gain * self.pan.0;
+        right *= gain * self.pan.1;
 
-        self.position += self.step;
+        if self.reverse {
+            self.position -= step;
+        } else {
+            self.position += step;
+        }
 
         // ⛔ **The loop, and the one-shot's end.**
         match self.mode {
@@ -379,6 +464,12 @@ impl Voice {
         if self.position < 0.0 || self.position >= frames {
             self.active = false;
         }
+        // ⛔ **A one-shot's trim is its end**, either way it plays.
+        if self.mode == LoopMode::OneShot
+            && (self.position >= self.trim_to || self.position < self.trim_from)
+        {
+            self.active = false;
+        }
 
         if self.fade_step > 0.0 {
             self.fade -= self.fade_step;
@@ -386,11 +477,64 @@ impl Voice {
                 self.active = false;
             }
         }
-        if !self.envelope.is_active() {
+        if self.run.done(&self.envelope) {
             self.active = false;
         }
         (left, right)
     }
+}
+
+/// What a voice's note gives the envelope it runs: the note, at full (a
+/// sampler's velocity is its gain, not its envelope's), at `rate`. ⚠ 120 BPM:
+/// no sampler envelope is tempo-locked.
+fn struck(note: u8, rate: f64) -> Struck {
+    #[allow(clippy::cast_possible_truncation)]
+    Struck {
+        note,
+        velocity: 1.0,
+        sample_rate: rate as f32,
+        bpm: 120.0,
+    }
+}
+
+/// ⛔ **An AHDSR as the one runtime's shape** — DAHDSR with no delay, its
+/// times in milliseconds, each no longer than a segment may be, and the sustain
+/// 0–1. The one door from a sampler's or a drum pad's envelope numbers to what
+/// a voice runs.
+pub(crate) fn ahdsr(attack: f64, hold: f64, decay: f64, sustain: f64, release: f64) -> Contour {
+    #[allow(clippy::cast_possible_truncation)]
+    let ms = |ms: f64| ms.max(0.0).min(f64::from(crate::contour::MAX_MS)) as f32;
+    #[allow(clippy::cast_possible_truncation)]
+    let sustain = sustain.clamp(0.0, 1.0) as f32;
+    Contour {
+        on: true,
+        a: Shape::dahdsr(0.0, ms(attack), ms(hold), ms(decay), sustain, ms(release)),
+        ..Contour::default()
+    }
+}
+
+/// ⛔ **A sampler's four ADSR controls as the one runtime's shape**: [`ahdsr`]
+/// with no hold.
+fn as_contour(settings: &AdsrSettings) -> Contour {
+    ahdsr(
+        settings.attack_s * 1_000.0,
+        0.0,
+        settings.decay_s * 1_000.0,
+        settings.sustain,
+        settings.release_s * 1_000.0,
+    )
+}
+
+/// How many frames of `envelope` are its delay and attack — its first two
+/// points, as DAHDSR draws them.
+fn attack_frames(envelope: &Contour, rate: f64) -> u64 {
+    let points = envelope.a.points();
+    let ms: f32 = points.iter().take(2).map(|point| point.time).sum();
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let frames = (f64::from(ms.max(0.0)) * rate / 1_000.0
+        * f64::from(envelope.scale.clamp(0.25, 4.0)))
+    .round() as u64;
+    frames
 }
 
 /// ⛔ **How long a voice's filter goes without new coefficients**, in frames.
@@ -509,6 +653,55 @@ pub struct Strike {
     pub hold_s: Option<f64>,
 }
 
+/// ⛔⛔ **WHAT A DRUM PAD ASKS OF A VOICE BEYOND A STRIKE** — TASK-380.
+///
+/// ▶ Freally Handscore's drum machine (its FR-144) played its pads through a
+/// voice of its own: an AHDSR, a pan, a trim, reverse, fades and a filter that
+/// swept on its own decay. ⛔ **One sampler voice** — this module's rule — so
+/// they are here instead, beside the [`Strike`] every sampler already sends,
+/// rather than in a second voice to drift from this one. ⚠ A separate struct so
+/// the devices that need none of it say nothing: [`Pool::note_on`] is
+/// [`Pool::note_on_shaped`] with [`Shaping::PLAIN`].
+#[derive(Clone, Copy, Debug)]
+pub struct Shaping {
+    /// The amplitude envelope — a whole [`crate::contour`] shape — or `None`
+    /// for the strike's own four controls.
+    pub envelope: Option<crate::contour::Envelope>,
+    /// The balance, −1 to 1.
+    pub pan: f64,
+    /// ⛔ **A linear level, and not clamped to one** — a pad's +12 dB.
+    /// ▶ [`Strike::velocity`] and [`Strike::gain`] are both held to `0..=1`
+    /// (a velocity and a crossfade share), so `Bench` put its pad level in the
+    /// velocity and every pad above 0 dB was 0 dB at full force.
+    pub level: f64,
+    /// Where it stops, in source frames, or `None` for the arena's end.
+    pub end: Option<f64>,
+    /// Played from its end back to its start. ⚠ A one-shot only.
+    pub reverse: bool,
+    /// The fade in from the trim's start, in source frames.
+    pub fade_in: f64,
+    /// The fade out to the trim's end, in source frames.
+    pub fade_out: f64,
+    /// ⛔ **The filter envelope's own decay**, seconds — the filter sweeps from
+    /// the hit and closes in its time, held key or not. `None`: it follows the
+    /// amplitude envelope ([`VoiceFilter::env_octaves`]).
+    pub filter_decay_s: Option<f64>,
+}
+
+impl Shaping {
+    /// Nothing beyond the strike.
+    pub const PLAIN: Self = Self {
+        envelope: None,
+        pan: 0.0,
+        level: 1.0,
+        end: None,
+        reverse: false,
+        fade_in: 0.0,
+        fade_out: 0.0,
+        filter_decay_s: None,
+    };
+}
+
 /// ⛔ **A fixed pool of voices**, sized once.
 pub struct Pool {
     /// The voices.
@@ -546,6 +739,12 @@ pub struct Pool {
     /// length, so a control that outruns the allocation steals rather than
     /// indexing past the end.
     limit: usize,
+    /// ⛔⛔ **THE PITCH WHEEL, AS A RATIO OF RATES** — TASK-381. Every voice
+    /// reads this much faster than its own step, so a note held while the
+    /// wheel moves bends, and a note struck while it is held starts bent.
+    /// `1.0` at rest. ⚠ The pool's, not a voice's: the wheel is the whole
+    /// track's.
+    bend: f64,
 }
 
 impl Pool {
@@ -559,6 +758,27 @@ impl Pool {
             clock: 0,
             fade_s: STEAL_FADE,
             limit: voices.max(1),
+            bend: 1.0,
+        }
+    }
+
+    /// ⛔ **Bend every voice** — the wheel's ratio, from
+    /// `Wheels::ratio`. ⚠ A ratio that is not finite and positive is
+    /// refused: a read head at a NaN rate reads nothing for ever.
+    pub fn set_bend(&mut self, ratio: f64) {
+        if ratio.is_finite() && ratio > 0.0 {
+            self.bend = ratio;
+        }
+    }
+
+    /// ⛔ **The track's wheels, as every sampler here hears them** — TASK-381:
+    /// held in `wheels`, and the pitch wheel bends every voice's rate, held and
+    /// yet to be struck. ⚠ The mod wheel and pressure are kept but move
+    /// nothing: a sampler has no modulation for them to move, and lending them
+    /// to a knob would give that knob a second meaning nobody can see.
+    pub(crate) fn hear(&mut self, wheels: &mut super::Wheels, expression: Expression) {
+        if wheels.hear(expression) {
+            self.set_bend(wheels.ratio());
         }
     }
 
@@ -661,14 +881,59 @@ impl Pool {
     /// is claimed, or the voice being choked might be the one claimed for the
     /// new note.
     pub fn note_on(&mut self, strike: &Strike) {
-        if strike.choke != 0 {
-            for voice in &mut self.voices {
-                if voice.active && voice.choke == strike.choke {
-                    // ⛔ **Faded, not cut.** § 2's figure for `Bench` is *"choke
-                    // fade completes in 5.0 ms ±0.2 ms with no step above
-                    // −60 dBFS"*, and a hard cut is a step at full level.
-                    voice.steal(self.sample_rate, self.fade_s);
-                }
+        self.note_on_shaped(strike, &Shaping::PLAIN);
+    }
+
+    /// ⛔ **Start a note with a drum pad's shaping** — TASK-380. See
+    /// [`Shaping`]; [`Self::note_on`] is this with [`Shaping::PLAIN`].
+    ///
+    /// ⚠ Its choke group first ([`Self::choke`]), then the voice
+    /// ([`Self::layer_on`]).
+    pub fn note_on_shaped(&mut self, strike: &Strike, shaping: &Shaping) {
+        self.choke(strike.choke);
+        self.layer_on(strike, shaping);
+    }
+
+    /// ⛔ **Choke a group**: every voice sounding in `group` is taken away over
+    /// the pool's fade. Zero is no group.
+    pub fn choke(&mut self, group: u8) {
+        if group == 0 {
+            return;
+        }
+        for voice in &mut self.voices {
+            if voice.active && voice.choke == group {
+                // ⛔ **Faded, not cut.** § 2's figure for `Bench` is *"choke
+                // fade completes in 5.0 ms ±0.2 ms with no step above
+                // −60 dBFS"*, and a hard cut is a step at full level.
+                voice.steal(self.sample_rate, self.fade_s);
+            }
+        }
+    }
+
+    /// ⛔⛔ **ONE LAYER OF A STRIKE WHOSE GROUP IS ALREADY CHOKED** — R2-2
+    /// (TASK-387).
+    ///
+    /// ▶ A drum pad's layers are one hit, and each was started with
+    /// [`Self::note_on_shaped`] — so each choked the pad's group, and a kick-
+    /// and-snare pad in a group played the snare with the kick fading out
+    /// under it. ⚠ So the device chokes once ([`Self::choke`]) and starts each
+    /// layer here: the voice JOINS `strike.choke`'s group, so the next strike
+    /// takes it away, and starting it chokes nothing.
+    ///
+    /// ⛔ **R2-11: a one-shot with nothing inside its trim is not started**,
+    /// and no voice is claimed — or stolen — for it. A reversed one begins on
+    /// its trim's last frame, `trim_to − 1`, so an empty trim (a pad's Start
+    /// past its end) began a frame BEFORE the trim and played it; forward, it
+    /// read the frame at its start, past its end. ⚠ A one-shot only: a trim is
+    /// a one-shot's end, and a loop started past its arena wraps into its loop.
+    pub fn layer_on(&mut self, strike: &Strike, shaping: &Shaping) {
+        if strike.mode == LoopMode::OneShot {
+            let from = strike.start.max(0.0);
+            let to = shaping.end.map_or(f64::INFINITY, |end| end.max(from));
+            #[allow(clippy::cast_precision_loss)]
+            let last = strike.data.frames() as f64;
+            if to.min(last) - from < 1.0 {
+                return;
             }
         }
 
@@ -713,13 +978,50 @@ impl Pool {
         voice.loop_to = strike.loop_to.round();
         voice.lapped = false;
         voice.mode = strike.mode;
-        voice.envelope.set(strike.envelope, rate);
-        // ⛔ **Killed before it starts** — CRD12. `Adsr::note_on` opens the
-        // attack from wherever the level is, and a voice whose one-shot ran off
-        // the end of its arena is idle with its envelope still at full: the
-        // next note in it had no attack at all.
-        voice.envelope.kill();
-        voice.envelope.note_on();
+        // ⛔ **Started from silence** — CRD12: a voice whose one-shot ran off
+        // the end of its arena is idle with its envelope wherever it was, and
+        // the next note in it must open its own attack. `EnvRun::start` is a
+        // run from the top, whatever the last one left.
+        voice.envelope = shaping
+            .envelope
+            .unwrap_or_else(|| as_contour(&strike.envelope));
+        voice.run = EnvRun::start(&voice.envelope, &struck(strike.note, rate));
+        // ⚠ **A delay of zero is no delay.** The runtime spends one step on a
+        // zero-length segment, so a shape with none would silence every hit's
+        // first frame — the transient's own. Stepped past here, at the strike.
+        if voice
+            .envelope
+            .a
+            .points()
+            .first()
+            .is_some_and(|point| point.time <= 0.0)
+        {
+            let _ = voice.run.step(&voice.envelope);
+        }
+        voice.attack_frames = attack_frames(&voice.envelope, rate);
+        voice.since = 0;
+        voice.level = 0.0;
+        // ⛔ TASK-380's drum pad: the balance, the trim, reverse, the fades and
+        // the filter's own fall.
+        let (pan_left, pan_right) = crate::level::balance_gains(shaping.pan);
+        let level = shaping.level.max(0.0);
+        voice.pan = (pan_left * level, pan_right * level);
+        voice.trim_from = voice.position;
+        voice.trim_to = shaping
+            .end
+            .map_or(f64::INFINITY, |end| end.max(voice.trim_from));
+        voice.reverse = shaping.reverse && strike.mode == LoopMode::OneShot;
+        if voice.reverse {
+            #[allow(clippy::cast_precision_loss)]
+            let last = strike.data.frames() as f64;
+            voice.position = voice.trim_to.min(last) - 1.0;
+        }
+        voice.fade_in = shaping.fade_in.max(0.0);
+        voice.fade_out = shaping.fade_out.max(0.0);
+        voice.filter_fall = shaping.filter_decay_s.map_or(0.0, |seconds| {
+            10.0_f64.powf(-3.0 / (seconds.max(1e-4) * rate))
+        });
+        voice.filter_level = 1.0;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         {
             voice.hold = strike
@@ -799,7 +1101,7 @@ impl Pool {
     pub fn note_off(&mut self, note: u8) {
         for voice in &mut self.voices {
             if voice.active && voice.note == note {
-                voice.envelope.note_off();
+                voice.run.release(&voice.envelope);
             }
         }
     }
@@ -812,7 +1114,7 @@ impl Pool {
     pub fn all_off(&mut self) {
         for voice in self.voices.iter_mut().chain(self.fading.iter_mut()) {
             if voice.active {
-                voice.envelope.note_off();
+                voice.run.release(&voice.envelope);
                 // ⚠ A voice counting down a hold is released now, not later.
                 voice.hold = None;
             }
@@ -825,7 +1127,7 @@ impl Pool {
             voice.active = false;
             voice.hold = None;
             voice.data = None;
-            voice.envelope.kill();
+            voice.level = 0.0;
             voice.filter[0].reset();
             voice.filter[1].reset();
         }
@@ -836,12 +1138,13 @@ impl Pool {
     #[must_use]
     pub fn render(&mut self) -> (f64, f64) {
         let rate = self.sample_rate;
+        let bend = self.bend;
         let mut left = 0.0;
         let mut right = 0.0;
         // ⚠ The fading ones too: a stolen voice is still sounding until its
         // fade is done.
         for voice in self.voices.iter_mut().chain(self.fading.iter_mut()) {
-            let (voice_left, voice_right) = voice.render(rate);
+            let (voice_left, voice_right) = voice.render(rate, bend);
             left += voice_left;
             right += voice_right;
         }
@@ -969,11 +1272,12 @@ mod tests {
 
     #[test]
     fn a_reused_voice_opens_its_attack_from_silence() {
-        // ⛔ **CRD12: the envelope is killed before the new note starts.** A
+        // ⛔ **CRD12: the envelope starts from silence for the new note.** A
         // one-shot that ran off the end of its arena leaves its voice idle with
-        // the envelope still at full, and `Adsr::note_on` starts the attack
-        // from wherever the level is — so the next note in that voice had no
-        // attack at all, which on a slow pad is a click.
+        // the envelope still at full, and the old `Adsr::note_on` started the
+        // attack from wherever the level was — so the next note in that voice
+        // had no attack at all, which on a slow pad is a click. ⚠ Since
+        // TASK-380 the envelope is `contour`'s, started from the top.
         let short = flat(64, 0.5);
         let long = flat(48_000, 0.5);
         let mut pool = Pool::new(1, 48_000.0);
@@ -986,7 +1290,7 @@ mod tests {
         slow.envelope.attack_s = 0.1;
         pool.note_on(&slow);
         let _ = pool.render();
-        let level = pool.voices[0].envelope.level();
+        let level = pool.voices[0].level;
         assert!(
             level < 0.01,
             "a 100 ms attack began at {level:.3} — it started from the last note's level"
@@ -1161,5 +1465,272 @@ mod tests {
             (late - 1.0).abs() < 0.05,
             "it settled at {late:.3} rather than at its target rate"
         );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // ⛔⛔ TASK-380: what a drum pad asks of a voice — Freally Handscore's drum
+    // machine (its FR-144), merged onto the one sampler voice rather than
+    // brought in as a second one.
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// A rising ramp, 0.5 to 1.0, so a read's place in the sample shows.
+    fn ramp(frames: usize) -> Arc<SampleData> {
+        #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+        let lane: Vec<f32> = (0..frames)
+            .map(|n| (0.5 + 0.5 * n as f64 / frames as f64) as f32)
+            .collect();
+        Arc::new(SampleData::from_lanes(lane.clone(), lane, 48_000.0))
+    }
+
+    /// `frames` of the pool, each frame's pair.
+    fn run(pool: &mut Pool, frames: usize) -> Vec<(f64, f64)> {
+        (0..frames).map(|_| pool.render()).collect()
+    }
+
+    #[test]
+    fn the_envelope_reaches_its_peak_when_its_attack_says() {
+        // ⛔⛔ **One envelope runtime, and it keeps its times** — TASK-378's
+        // `contour`, which replaced the pool's own ADSR. ▶ That one was an
+        // exponential with an overshoot target: measured by TASK-378, a 10 ms
+        // attack reached full at 17.9 ms and a 100 ms attack never did. A pad's
+        // attack is a number a producer dials and expects to hear.
+        let data = flat(48_000, 1.0);
+        for attack_ms in [10.0, 100.0] {
+            let mut pool = Pool::new(1, 48_000.0);
+            let mut hit = strike(&data);
+            hit.envelope.attack_s = attack_ms / 1_000.0;
+            pool.note_on(&hit);
+            let frames = run(&mut pool, 9_600);
+            let peak_at = frames
+                .iter()
+                .position(|(left, _)| *left >= 0.999_9)
+                .expect("it never reached full");
+            #[allow(clippy::cast_precision_loss)]
+            let ms = peak_at as f64 / 48.0;
+            assert!(
+                (ms - attack_ms).abs() < 0.1,
+                "a {attack_ms} ms attack peaked at {ms:.2} ms"
+            );
+        }
+    }
+
+    #[test]
+    fn a_voice_pans_by_the_balance_law() {
+        // ⚠ The house balance (`level::balance_gains`), which is Handscore's
+        // pad pan too: one side turned down, the other untouched, so a centred
+        // pad is the sample as it is.
+        let data = flat(4_800, 0.5);
+        let mut pool = Pool::new(1, 48_000.0);
+        let shaping = Shaping {
+            pan: 0.5,
+            ..Shaping::PLAIN
+        };
+        pool.note_on_shaped(&strike(&data), &shaping);
+        let (left, right) = run(&mut pool, 200)[100];
+        assert!((right - 0.5).abs() < 1e-9, "the right side moved: {right}");
+        assert!(
+            (left - 0.25).abs() < 1e-9,
+            "the left side was not halved: {left}"
+        );
+    }
+
+    #[test]
+    fn a_shaped_level_goes_past_unity() {
+        // ⚠ A pad at +12 dB is four times as loud, which a velocity — held to
+        // one — could never carry.
+        let data = flat(4_800, 0.125);
+        let mut pool = Pool::new(1, 48_000.0);
+        let shaping = Shaping {
+            level: 4.0,
+            ..Shaping::PLAIN
+        };
+        pool.note_on_shaped(&strike(&data), &shaping);
+        let (left, right) = run(&mut pool, 200)[100];
+        assert!(
+            (left - 0.5).abs() < 1e-9 && (right - 0.5).abs() < 1e-9,
+            "{left} {right}"
+        );
+    }
+
+    #[test]
+    fn a_trimmed_voice_stops_at_its_end() {
+        let data = ramp(4_800);
+        let mut pool = Pool::new(1, 48_000.0);
+        let shaping = Shaping {
+            end: Some(1_000.0),
+            ..Shaping::PLAIN
+        };
+        pool.note_on_shaped(&strike(&data), &shaping);
+        let frames = run(&mut pool, 1_200);
+        assert!(frames[999].0 > 0.5, "it stopped early");
+        assert!(
+            frames[1_000..].iter().all(|(left, _)| *left == 0.0),
+            "it played past its trim"
+        );
+        assert_eq!(pool.sounding(), 0, "the voice outlived its trim");
+    }
+
+    #[test]
+    fn a_reversed_voice_reads_its_trim_backwards() {
+        // ⚠ From the trim's end back to its start — Handscore's reverse, an
+        // edit kept as a number beside the untouched sample.
+        let data = ramp(4_800);
+        let mut pool = Pool::new(1, 48_000.0);
+        let mut hit = strike(&data);
+        hit.start = 1_000.0;
+        let shaping = Shaping {
+            end: Some(2_000.0),
+            reverse: true,
+            ..Shaping::PLAIN
+        };
+        pool.note_on_shaped(&hit, &shaping);
+        let frames = run(&mut pool, 1_200);
+        let expected = |at: f64| 0.5 + 0.5 * at / 4_800.0;
+        assert!(
+            (frames[0].0 - expected(1_999.0)).abs() < 1e-6,
+            "it did not begin at the trim's end: {}",
+            frames[0].0
+        );
+        assert!(frames[10].0 > frames[500].0, "it is not falling");
+        assert!(
+            (frames[999].0 - expected(1_000.0)).abs() < 1e-6,
+            "it did not end at the trim's start: {}",
+            frames[999].0
+        );
+        assert!(frames[1_000..].iter().all(|(left, _)| *left == 0.0));
+    }
+
+    #[test]
+    fn a_layer_with_nothing_inside_its_trim_plays_nothing() {
+        // ⛔ **R2-11 (TASK-387).** A reversed layer starts on its trim's last
+        // frame, `trim_to − 1` — so a trim with nothing in it (a start past
+        // the end, which a pad's Start can make) started one frame BEFORE the
+        // trim and played it. ⚠ Forward, the same voice read the frame at the
+        // trim's start, which is past its end. Nothing is started, and no
+        // voice is claimed — or stolen — for it.
+        let data = ramp(4_800);
+        for reverse in [true, false] {
+            let mut pool = Pool::new(2, 48_000.0);
+            let mut hit = strike(&data);
+            hit.start = 1_000.0;
+            let shaping = Shaping {
+                end: Some(1_000.0),
+                reverse,
+                ..Shaping::PLAIN
+            };
+            pool.note_on_shaped(&hit, &shaping);
+            assert_eq!(
+                pool.sounding(),
+                0,
+                "an empty trim (reverse {reverse}) took a voice"
+            );
+            let frames = run(&mut pool, 64);
+            assert!(
+                frames
+                    .iter()
+                    .all(|(left, right)| *left == 0.0 && *right == 0.0),
+                "an empty trim (reverse {reverse}) played {:?}",
+                frames[0]
+            );
+        }
+    }
+
+    #[test]
+    fn the_fades_are_inside_the_trim() {
+        let data = flat(4_800, 1.0);
+        let mut pool = Pool::new(1, 48_000.0);
+        let shaping = Shaping {
+            end: Some(2_000.0),
+            fade_in: 100.0,
+            fade_out: 400.0,
+            ..Shaping::PLAIN
+        };
+        pool.note_on_shaped(&strike(&data), &shaping);
+        let frames = run(&mut pool, 2_100);
+        assert!(
+            (frames[50].0 - 0.5).abs() < 0.02,
+            "half way in: {}",
+            frames[50].0
+        );
+        assert!(
+            (frames[1_000].0 - 1.0).abs() < 1e-9,
+            "full between the fades"
+        );
+        assert!(
+            (frames[1_800].0 - 0.5).abs() < 0.02,
+            "half way out: {}",
+            frames[1_800].0
+        );
+        assert!(frames[1_999].0 < 0.01, "it did not fade to its end");
+    }
+
+    #[test]
+    fn a_filter_envelope_falls_on_its_own_time() {
+        // ⛔ **A drum's filter sweep is its own decay from the hit** — here
+        // 60 dB in half a second, so open in its first ten milliseconds and
+        // closed by the hundred-and-ninetieth —
+        // Handscore's pad filter. Following the amplitude envelope, it would
+        // stay open for as long as a held pad sustains, and a closing sweep on
+        // a struck drum would be impossible.
+        let tone = |hz: f64| {
+            let lane: Vec<f32> = (0..48_000)
+                .map(|n| {
+                    #[allow(clippy::cast_precision_loss)]
+                    let at = f64::from(n) / 48_000.0;
+                    #[allow(clippy::cast_possible_truncation)]
+                    let value = (core::f64::consts::TAU * hz * at).sin() as f32;
+                    value
+                })
+                .collect();
+            Arc::new(SampleData::from_lanes(lane.clone(), lane, 48_000.0))
+        };
+        let level = |hz: f64, from: usize, to: usize| {
+            let mut pool = Pool::new(1, 48_000.0);
+            let mut hit = strike(&tone(hz));
+            hit.filter = Some(VoiceFilter {
+                kind: FilterKind::Low,
+                hz: 200.0,
+                q: core::f64::consts::FRAC_1_SQRT_2,
+                env_octaves: 5.0,
+            });
+            let shaping = Shaping {
+                filter_decay_s: Some(0.5),
+                ..Shaping::PLAIN
+            };
+            pool.note_on_shaped(&hit, &shaping);
+            run(&mut pool, to)[from..]
+                .iter()
+                .fold(0.0_f64, |top, (left, _)| top.max(left.abs()))
+        };
+        let open = level(3_000.0, 200, 600);
+        let closed = level(3_000.0, 9_000, 9_600);
+        assert!(open > 0.5, "the sweep never opened: {open}");
+        assert!(
+            crate::level::to_db(closed / open) < -20.0,
+            "held at full, the filter did not close on its own time: {open} then {closed}"
+        );
+    }
+
+    #[test]
+    fn a_shaped_envelope_holds_then_decays() {
+        // ⚠ A pad's envelope is a whole `contour` shape: here DAHDSR with a
+        // 20 ms hold, decaying to half.
+        let data = flat(48_000, 1.0);
+        let mut pool = Pool::new(1, 48_000.0);
+        let shaping = Shaping {
+            envelope: Some(crate::contour::Envelope {
+                on: true,
+                a: crate::contour::Shape::dahdsr(0.0, 1.0, 20.0, 10.0, 0.5, 50.0),
+                ..crate::contour::Envelope::default()
+            }),
+            ..Shaping::PLAIN
+        };
+        pool.note_on_shaped(&strike(&data), &shaping);
+        let frames = run(&mut pool, 4_800);
+        assert!(
+            (frames[48 + 480].0 - 1.0).abs() < 1e-6,
+            "not held at the top"
+        );
+        assert!((frames[2_400].0 - 0.5).abs() < 1e-3, "not at its sustain");
     }
 }

@@ -103,6 +103,42 @@
       "tasks": ["TASK-037A", "OWNER-B3"]
     },
     {
+      "id": "patterns.new-row-edits",
+      "name": "Every Pattern Rack row owns a part from the start: Edit opens it at once (the roll, or the grid for a kit) and Place puts it at the playhead",
+      "specs": [],
+      "tasks": ["TASK-387B"]
+    },
+    {
+      "id": "patterns.steps",
+      "name": "Steps right in the Pattern Rack: a melodic row at its note, a drum row opened out into a step row per sound; a click or a drag is one undo step, and a step switched on plays its sound",
+      "specs": [],
+      "tasks": ["TASK-387B"]
+    },
+    {
+      "id": "patterns.place-all",
+      "name": "Place pattern: every row's part on its own track at the playhead, one undo step, linked so editing the pattern changes every placement",
+      "specs": [],
+      "tasks": ["TASK-387B"]
+    },
+    {
+      "id": "patterns.play",
+      "name": "Pattern mode: a Pattern / Song switch beside the transport; Play loops the open pattern through each row's own track, a step toggled while it plays is heard on the next pass, and the playhead draws inside the pattern",
+      "specs": [],
+      "tasks": ["TASK-387C"]
+    },
+    {
+      "id": "patterns.windows",
+      "name": "Pattern mode in every window: a rack in a window of its own follows the Pattern / Song switch, draws the playhead, and the pattern it shows is the one that loops; a refusal (a take running) clears when the take ends",
+      "specs": [],
+      "tasks": ["TASK-387C"]
+    },
+    {
+      "id": "patterns.keys",
+      "name": "Steps from the keyboard: Enter or Space on a rack step or a drum-grid cell switches it, and a velocity column is a slider the arrow keys move, written as one edit",
+      "specs": [],
+      "tasks": ["TASK-387B", "TASK-380A"]
+    },
+    {
       "id": "clips.drawn",
       "name": "Clips drawn from their own content: a waveform, the notes",
       "specs": [],
@@ -452,9 +488,9 @@
     },
     {
       "id": "mixer.mute-solo",
-      "name": "Mute and solo",
+      "name": "Mute and solo; solo alone (every other solo out, this one in) as one undo step, as the stage's Backing off asks",
       "specs": [],
-      "tasks": ["TASK-030", "TASK-045F"]
+      "tasks": ["TASK-030", "TASK-045F", "TASK-374"]
     },
     {
       "id": "mixer.sends",
@@ -773,6 +809,24 @@
       "name": "Speaker Cabinet (Baffle), a core effect",
       "specs": [],
       "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.amp",
+      "name": "Guitar Amp (amp), a core effect: Freally Handscore's amp, Crunch and High Gain, on any track",
+      "specs": [],
+      "tasks": ["TASK-379"]
+    },
+    {
+      "id": "devices.granular",
+      "name": "Granular Wash (granular), a core effect: Freally Handscore's Granular knob, one Amount from dry to the wash alone, seeded, with its stereo-field face",
+      "specs": [],
+      "tasks": ["TASK-378"]
+    },
+    {
+      "id": "devices.envelopes",
+      "name": "Crucible's envelopes: Freally Handscore's Volume, Filter, Pitch and Pan envelopes on its voice layer — starting shapes and drawn ones (DAHDSR plus 16 points, loops, curves), A/B morph, tempo lock, tracking and triggers, drawn on the instrument's face",
+      "specs": [],
+      "tasks": ["TASK-378"]
     },
     {
       "id": "devices.relay",
@@ -1388,9 +1442,9 @@
     },
     {
       "id": "shell.hardware-set",
-      "name": "The hardware set: faders, knobs and keys from the playbook’s renders",
+      "name": "The hardware set: faders, knobs and keys from the playbook’s renders; the knob dark graphite with a green pointer and a thin green arc, the same knob in both themes",
       "specs": [],
-      "tasks": ["TASK-204", "TASK-205"]
+      "tasks": ["TASK-204", "TASK-205", "TASK-387D"]
     },
     {
       "id": "shell.interface-sounds",
@@ -1558,13 +1612,13 @@
       "id": "perf.startup",
       "name": "Cold start under three seconds",
       "specs": [],
-      "tasks": ["TASK-145"]
+      "tasks": ["TASK-145", "TASK-371"]
     },
     {
       "id": "perf.audio-thread",
       "name": "The audio thread at the busiest project: the 95th percentile and the longest block",
       "specs": [],
-      "tasks": ["TASK-028", "TASK-147", "TASK-343"]
+      "tasks": ["TASK-028", "TASK-147", "TASK-343", "TASK-384A"]
     },
     {
       "id": "perf.timeline-fps",
@@ -1625,6 +1679,42 @@
       "name": "MIDI Master, Flipcopy and Takelight listed as stock plugins on a fresh profile with no scan, Add only, and loading from Common Files",
       "specs": [],
       "tasks": ["TASK-361A", "TASK-368B"]
+    },
+    {
+      "id": "browser.instruments",
+      "name": "The instrument browser: all 1,648 instruments (the 248 and the four Factory Expansions) on their shelves, each shelf's families as folders with counts, the family, role and pitch-mod chips, search over the whole list, in virtualised rows; every category walked and every instrument heard",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.audition",
+      "name": "Moving onto an instrument (a click, the arrows, the pointer resting on it) plays the selected MIDI track's own notes from the playhead through it, off the track; with no MIDI track, or nothing to play, its own note; leaving a row the pointer rested on stops it; a slow answer for a row already left never plays over the newer one",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.stars",
+      "name": "Stars: any of the 1,648 starred from its row (gray, white under the pointer, green on), kept across a restart, and listed in the Starred place with its count; a stars file another program holds open is said so (nothing changed, try again), never taken for damaged",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.save-sound",
+      "name": "Save a sound: the selected MIDI track's instrument with its settings, under a name and a folder, listed in My Sounds by folder, heard through the track's notes, and added to a track as one undo step",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.chains",
+      "name": "Chains: the factory chains (Overdriven Guitar, Distortion Guitar) listed with their devices in order, found by any device in the search, and loaded onto the selected MIDI track in place of its rack as one undo step; an audio track refused in Rust's words",
+      "specs": [],
+      "tasks": ["TASK-374A"]
+    },
+    {
+      "id": "browser.pack",
+      "name": "PACK: up to 25 one-shots from any of the 1,648 instruments, each auditioned, swapped for another take and removed, and the pack exported as WAV files into a folder chosen in the system dialog, never over a file already there",
+      "specs": [],
+      "tasks": ["TASK-382"]
     },
     {
       "id": "import.audio",
@@ -1697,6 +1787,246 @@
       "name": "An audio clip's menu brings its file in as parts from the clip's start, one undo; a clip with no file is refused by name",
       "specs": [],
       "tasks": ["TASK-362"]
+    },
+    {
+      "id": "stage.open",
+      "name": "The stage view opens: three.js loaded the first time, under the frozen prototype and the CSP, the models standing; no WebGL2 shows the fallback naming why",
+      "specs": [],
+      "tasks": ["TASK-371", "TASK-372"]
+    },
+    {
+      "id": "stage.follow",
+      "name": "The stage follows a MIDI track: the View menu, the titlebar or Mod+6 opens it (hidden at first, a determinate bar while the models load); its header lists the MIDI tracks by name after the selected track; with none it asks for one; a drum kit stands the kit and any other track a piano (`@stage.piano.*`); its keys go down on the track's notes from the playhead, unlooped and through a tempo change",
+      "specs": [],
+      "tasks": ["TASK-372"]
+    },
+    {
+      "id": "stage.scrub",
+      "name": "A seek or a scrub snaps the stage to the new place, and hovering or dragging the arrangement's ruler shows a 280 px preview of the stage at the tick under the pointer (only while the stage is open)",
+      "specs": [],
+      "tasks": ["TASK-372"]
+    },
+    {
+      "id": "stage.loop",
+      "name": "The stage goes round the loop brace where the transport does, at loopStart to loopStart + loopTicks wherever the brace starts, playing straight on before it and from past its end, the kit's hands included",
+      "specs": [],
+      "tasks": ["TASK-372"]
+    },
+    {
+      "id": "stage.piano.grand",
+      "name": "The Grand Piano stands for a track on the factory Grand Piano, and for any melodic track whose instrument is no other of the four (none, a hosted plugin, a cello, an expansion piano); its hands play the track's notes with finger numbers 1–5 when shown",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.piano.acoustic",
+      "name": "The Acoustic Piano stands for a track on the factory Acoustic Piano, or chosen in the stage header's Instrument picker; its hands play the track's notes",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.piano.upright",
+      "name": "The Upright Piano stands for a track on the factory Upright Piano (a variant too), or chosen in the stage header's Instrument picker; its hands play the track's notes",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.piano.honky-tonk",
+      "name": "The Honky-Tonk Piano stands for a track on the factory Honky-Tonk Piano, or chosen in the stage header's Instrument picker; its hands play the track's notes",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.labels",
+      "name": "The stage header's key names (all keys, white keys, off) and finger numbers 1–5, kept on this machine; every name fades as its key goes down",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.guitar.steel",
+      "name": "The steel-string Guitar stands for a track on the factory Guitar (a variant too), or chosen in the stage header's Instrument picker; its fretting and picking hands play the track's notes, strummed or picked",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.nylon",
+      "name": "The Nylon Guitar stands for a track on the factory Nylon Guitar, or chosen in the Instrument picker, held at the classical's angle and fingerpicked p-i-m-a",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.electric",
+      "name": "The Electric Guitar stands for a track on the factory Electric Guitar with no Guitar Amp heard after it, or chosen in the Instrument picker; picked and strummed",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.muted",
+      "name": "The Muted Guitar stands, on the electric's model, for a track on the factory Muted Guitar (through an amp or not), or chosen in the Instrument picker; every string palm-muted",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.overdriven",
+      "name": "The Overdriven Guitar (the rock guitar) stands for a track whose Electric Guitar plays into a Guitar Amp on Crunch, or chosen in the Instrument picker; the browser's Overdriven Guitar chain (the dry Electric Guitar into the Guitar Amp on Crunch at -17 dB in, then the Digital Delay and the Hall Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
+      "specs": [],
+      "tasks": ["TASK-374", "TASK-374A"]
+    },
+    {
+      "id": "stage.guitar.distortion",
+      "name": "The Distortion Guitar (the rock guitar) stands for a track whose Electric Guitar plays into a Guitar Amp on High Gain, or chosen in the Instrument picker; its Chords chugged palm-muted; the browser's Distortion Guitar chain (the dry Electric Guitar into the Guitar Amp on High Gain at -17 dB in, then the Digital Delay and the Hall Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
+      "specs": [],
+      "tasks": ["TASK-374", "TASK-374A"]
+    },
+    {
+      "id": "stage.guitar.hands",
+      "name": "A guitar's hands: the fretting hand on the planner's string, fret and finger (barres, open strings, a shift slide, hammer-ons and pull-offs with no stroke), the picking hand strumming down and up or picking a string at a time, the strings ringing from their strokes; and live on the armed track, the mouse plucking a string at its fret and every held key fretted",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.left-handed",
+      "name": "Left-handed, kept on this machine: the guitar or bass and both hands mirrored across the player's middle, the same fingers on the same frets, Side looking from the player's left, the stand, its sheets and the names on the neck never mirrored",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.frets",
+      "name": "The fret wire on the electric's, the bass guitars' and the rock guitar's necks: profile (vintage, narrow-tall, medium-jumbo, jumbo) and metal (nickel-silver, stainless steel), each neck its own, kept on this machine, switched at once with no frame dropped and nothing sent",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.plays",
+      "name": "Plays (Chords, Melody, Counter) for a guitar, the track's own reading shown until chosen, a line moved onto the neck by octaves; and Backing, the mixer's own solo: off solos the followed track alone, on lets the other tracks play along",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.bass.pluck",
+      "name": "The Pluck Bass stands for a track on the factory Pluck Bass, or chosen in the Instrument picker; it plays the Bass fingerstyle, index and middle with rakes, 1-2-4 low on the neck",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.bass.five-string",
+      "name": "A bass guitar on five strings (the header's Strings, 4 by default): the 5-string's model and its low B, a low line played at its own pitch where four strings move it up an octave a phrase at a time",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.bass.slap",
+      "name": "The Slap Bass stands, on the pluck bass's model, for a track on the factory Slap Bass, or chosen in the Instrument picker; the thumb slapping the low strings, the fingers popping the top two, soft short notes ghosted",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.bass.upright",
+      "name": "The Upright Bass stands on its endpin for a track on the factory Upright Bass, or chosen in the Instrument picker; fretless, plucked pizzicato with Simandl 1-2-4 fingering",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.pads",
+      "name": "The 16-pad controller stands for a track on the drum machine (flagged a drum kit or not), or chosen for any drum track in the Instrument picker (own, Pad controller, Drum kit); each pad coloured by its kit piece in the layout's note, lit as the song hits it and fingered by finger-drumming hands (the thumbs on the kick, the index fingers on the snare); armed, a press on a pad plays its note through the one door and every pad a held note plays lights",
+      "specs": [],
+      "tasks": ["TASK-376"]
+    },
+    {
+      "id": "stage.kit",
+      "name": "The studio kit stands for any other drum-kit track, or chosen for the drum machine's; its drummer plays every hit with sticks and feet by Handscore's sticking (crossed hands on the hats, the right foot on the kick, the left on the hi-hat pedal); the header's Left-handed switch, kept on this machine, mirrors the kit and every limb",
+      "specs": [],
+      "tasks": ["TASK-376"]
+    },
+    {
+      "id": "stage.view.front",
+      "name": "The stage's Front shot, every stand's first: the camera cut to it as the stage opens, and a 1.4 s glide back to it from any other (a cut under reduced motion, the hands playing on)",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.view.top",
+      "name": "The stage's Top shot: V from Front (the focus in the stage) or the header's View, a 1.4 s glide clear of the instrument, the piano's lid closing under it",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.view.side",
+      "name": "The stage's Side shot: V from Top, Shift+V back from the hand shots; elsewhere in the window V is still the arrangement's pointer and Shift+V the roll's velocity lane",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.view.shots",
+      "name": "Every camera and shot in one pass: V round each stand's Front, Top, Side and hand shots (a piano's left and right hand, a guitar's fretting and picking hand, the pads' hands, the kit's hands and feet), each hand shot following its hand as it plays",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.quality",
+      "name": "The stage header's Quality, kept on this machine: Auto probes two seconds a preset from High down once any instrument stands (the pads and the kit too) and says so if it lowers it to keep the stage smooth; High, Medium and Low held",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.skin",
+      "name": "The stage header's Skin tone, 1 to 6, kept on this machine: both hands in the chosen tone at once, on every stand",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.webkit",
+      "name": "The stage under WebKit's rules (macOS and Linux): where the engine cannot composite in 3D (paints3d()) it stands still — a frame for each change, never for the music's every moment, the camera cut — and says why on the stage; its focus ring drawn by its own canvas (WebKit paints the page's under it); keyboard focus told by the press, never by :focus-visible in a focus handler. In WebView2 it plays on and the page rings it",
+      "specs": [],
+      "tasks": ["TASK-385"]
+    },
+    {
+      "id": "stage.a11y",
+      "name": "The stage for everyone: every header control reachable by Tab in the header's order and named; the stage named for what stands and the track it follows (kept current) and described by its view keys and, live, the keys that reach it; a live region only for a real change (Auto's lowering, the loading; never the wheels' readout); reduced motion cuts the camera while the hands play on; both themes readable; axe over every state, no violation",
+      "specs": [],
+      "tasks": ["TASK-386"]
+    },
+    {
+      "id": "live.keys",
+      "name": "Live keys: the mouse on the stage's keys, the computer-keyboard row and a MIDI keyboard play the armed track; transpose, bend range and the velocity curve in Settings ▸ MIDI reach it, and pitch bend, the mod wheel and pressure reach every device",
+      "specs": [],
+      "tasks": ["TASK-381"]
+    },
+    {
+      "id": "live.chords",
+      "name": "The Chords toggle: each key plays a chord built in the project's scale, released as struck, a shared tone held until its last key lets go",
+      "specs": [],
+      "tasks": ["TASK-381"]
+    },
+    {
+      "id": "drums.machine",
+      "name": "The drum machine (the Pad Grid's place): sixteen pads on its own kits (Sub, Floor, Neon, Wire) with three velocity layers and two takes in turn, a note off the grid on its kit's sound; each pad's sound — up to four layers by velocity or in turn, envelope, tune, pitch sweep, filter, pan, reverse and normalise — written whole as one undo step; choke groups, the hats choking by default; the one-shots panel: a kit sound heard, put on a pad or layered, and the eleven drum packs heard; the grid half (TASK-380A): each hit drawn with its velocity as its height and marked when played early or late, the selected row's velocity lane dragged as one edit, Swing 50–75 % moving the off-beat sixteenths and back exactly, a right-drag box erase put back by dragging back, rows named by the machine's pads, a lane's mute and solo heard in playback and the export, and the choke picker on a pad's row writing the pad's Choke control",
+      "specs": [],
+      "tasks": ["TASK-380", "TASK-380A"]
+    },
+    {
+      "id": "drums.machine-undo",
+      "name": "The drum machine's face across an undo or a collaborator's edit: a change made on the block shown is put on the machine's newer block as it was shown (a switch to the value seen, a layer found by what it is), never bringing an undone value back",
+      "specs": [],
+      "tasks": ["TASK-380"]
+    },
+    {
+      "id": "drums.map",
+      "name": "The Drum Map (TASK-380B): a drum track's imported rows mapped to kit pieces, non-destructively — a preset (General MIDI or one of five other drum layouts) and each row's piece changed, marked and reset, the whole map one undo step; playback, the export and the stage hear and see the mapped piece, and the drum grid draws the rows that are heard",
+      "specs": [],
+      "tasks": ["TASK-380B"]
+    },
+    {
+      "id": "drums.learn",
+      "name": "The pad controller (TASK-380C): Learn's sixteen prompts in Settings ▸ MIDI (Esc cancels, a note another pad has is asked for again), the layout and the fingers kept in midi.json with the port, and a controller's pads playing the drum machine's pads while the armed track plays one",
+      "specs": [],
+      "tasks": ["TASK-380C"]
+    },
+    {
+      "id": "devices.samplers",
+      "name": "The samplers get their files (TASK-380D): Add samples… on Flint's, Armory's, Hammer's and Filings' faces and in the drum machine's one-shots panel, a drum pack's one-shot put on a pad, a slot emptied — each one undo step, decoded off the audio thread, and heard",
+      "specs": [],
+      "tasks": ["TASK-380D"]
     }
   ]
 }

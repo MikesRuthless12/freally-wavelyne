@@ -51,10 +51,15 @@ mod common;
 /// edit or an adopted project reached no other window. `with_session` is every
 /// door into the session, and it PUBLISHES the session's own serial when a body
 /// moved it — a read moves nothing, so the loop above has nothing to run on.
-const OWNERS: [(&str, &str); 3] = [
+///
+/// ⛔ **And the Pattern / Song switch belongs to `transport_listen`** — R5C-2,
+/// M3's closeout round five (2026-10-31). ▶ Only the window that threw the
+/// switch heard it: a Pattern Rack in a window of its own drew no playhead.
+const OWNERS: [(&str, &str); 4] = [
     ("fn with_session<", "signals.seam"),
     ("fn set_attention(", "signals.attention"),
     ("fn broadcast_panels(", "signals.panels"),
+    ("fn transport_listen(", "signals.listen"),
 ];
 
 fn main_rs() -> String {

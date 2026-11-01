@@ -109,6 +109,12 @@ const GATED: &[&str] = &[
     // does; the read itself happens on the intake's worker, behind
     // `intake_begin(`, which is why that is listed below.
     "intake_browsed",
+    // ⛔ **TASK-380D's one-shots panel** (2026-10-31): a drum pack's file put on
+    // a pad of the drum machine. It lets the row's path in only through
+    // `Roots::knows`, the record the browser's preview keeps, before
+    // `samples::prepare` scans and decodes it. ⚠ *Add samples…* takes no path:
+    // its files come from the system's own dialog.
+    "device_sample_load",
 ];
 
 /// What "acting on a path" looks like in this file.
@@ -179,6 +185,11 @@ const REACHES_THE_DISK: &[&str] = &[
     // inside that span; a future command elsewhere in the file that handed a
     // page-supplied path to it would pass in silence.
     "landing_for(",
+    // ⛔ **TASK-380D's samplers read a file through `samples::prepare`** — a
+    // scan and a decode behind one private helper, so the command body names
+    // neither; this is its marker, written with the helper rather than after
+    // a review found it missing.
+    "samples::prepare(",
 ];
 
 /// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.

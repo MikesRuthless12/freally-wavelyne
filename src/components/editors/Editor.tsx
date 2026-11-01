@@ -316,9 +316,11 @@ export function Editor() {
         <DrumGrid />
         {/* ⛔ CRA3 — the lane measures the grid's STEPS (where they start,
             their scroll and their span) rather than following the HIDDEN
-            roll's scroll or spreading the pattern over its whole width. */}
-        <AutomationPanel axis="fit" />
-        <CompLanes />
+            roll's scroll or spreading the pattern over its whole width.
+            ⛔ TASK-387B: a Pattern Rack row's part is on no timeline, so it has
+            no automation and no takes to draw. */}
+        {view.clip !== null && <AutomationPanel axis="fit" />}
+        {view.clip !== null && <CompLanes />}
       </div>
     );
   }
@@ -433,14 +435,18 @@ export function Editor() {
             ⛔ **An on/off setting, so it is the rendered switch** (owner,
             2026-10-06: Freally Flipcopy's on/off toggles all across the app),
             as are scale lock, fold and the three lanes below. */}
-        <Toggle
-          label={t('editor.repeat')}
-          checked={view.looping}
-          testId="roll-loop"
-          onChange={(on) => {
-            void editNote({ do: 'setRepeat', clip: view.clip, on });
-          }}
-        />
+        {/* ⛔ TASK-387B: **a part has no clip to repeat** — a Pattern Rack
+            row's notes, not placed yet. Its placements repeat, each its own. */}
+        {view.clip !== null && (
+          <Toggle
+            label={t('editor.repeat')}
+            checked={view.looping}
+            testId="roll-loop"
+            onChange={(on) => {
+              if (view.clip !== null) void editNote({ do: 'setRepeat', clip: view.clip, on });
+            }}
+          />
+        )}
 
         <label className="wavelyne-roll-field">
           <span className="wavelyne-strip-input-label">{t('editor.snap')}</span>
@@ -822,8 +828,9 @@ export function Editor() {
         {/* ⛔ **Automation, under whichever editor is open** — TASK-058. A
             parameter belongs to a TRACK, and the clip a producer has open is
             the one they are automating around. */}
-        <AutomationPanel />
-        <CompLanes />
+        {/* ⛔ TASK-387B: not for a part — see the grid's note above. */}
+        {view.clip !== null && <AutomationPanel />}
+        {view.clip !== null && <CompLanes />}
         {velocityLane && <VelocityLane />}
         {/* ⛔ B5-2 and B5-3. ⚠ Under the velocity lane, in the order a producer
             reaches for them: how hard, then how varied, then how likely. */}

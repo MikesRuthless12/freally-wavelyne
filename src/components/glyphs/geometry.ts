@@ -327,6 +327,23 @@ export const GLYPHS = {
   ],
 
   /**
+   * ⛔ **The stage** — Phase M3, TASK-372: a lamp above, its light falling in a
+   * cone onto a pool on the boards. The 3D stage's region, where the hands play
+   * the track it follows.
+   *
+   * ⚠ **A cone from a point at the TOP**, opening downward onto a floor line —
+   * `generators`' strokes fan UP from a point at the bottom, and the pool's
+   * curve and the floor keep the two apart at 16 px.
+   */
+  stage: [
+    { kind: 'circle', cx: 12, cy: 4.5, r: 2.2, fill: true },
+    { kind: 'line', x1: 10.4, y1: 6.6, x2: 5, y2: 16.5 },
+    { kind: 'line', x1: 13.6, y1: 6.6, x2: 19, y2: 16.5 },
+    { kind: 'quad', x1: 5, y1: 16.5, cx: 12, cy: 19.5, x2: 19, y2: 16.5 },
+    { kind: 'line', x1: 2.5, y1: 21, x2: 21.5, y2: 21 },
+  ],
+
+  /**
    * ⛔ **The TOOL glyph, and the thirteenth** — a pencil lying at 45°, its
    * barrel a parallelogram, its tip a filled triangle and a rule under it.
    *

@@ -20,6 +20,7 @@
 // ⚠ An integration test binary links the whole crate's dependency list —
 // see the note in `audio_thread.rs`.
 use cpal as _;
+use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_dsp as _;
@@ -63,6 +64,8 @@ fn chamber(mix: f64) -> ChainSlot {
         params: vec![
             20.0, 4.0, 0.0, 80.0, 8.0, 1.2, 0.0, 100.0, 20.0, 20_000.0, 0.0, mix,
         ],
+        state: Vec::new(),
+        samples: Vec::new(),
         key: Some(REVERB),
     }
     .into()
@@ -73,6 +76,8 @@ fn hilt(cut: f64) -> ChainSlot {
     StockSlot {
         type_id: "hilt".to_owned(),
         params: vec![cut],
+        state: Vec::new(),
+        samples: Vec::new(),
         key: Some(EQ),
     }
     .into()
@@ -307,6 +312,8 @@ fn a_plan_nobody_heard_still_hands_the_devices_on() {
         StockSlot {
             type_id: "stance".to_owned(),
             params: Vec::new(),
+            state: Vec::new(),
+            samples: Vec::new(),
             key: Some([9; 16]),
         }
         .into(),
@@ -333,6 +340,8 @@ fn a_held_note_keeps_sounding_across_a_rebuild() {
         let synth: ChainSlot = StockSlot {
             type_id: "crucible".to_owned(),
             params: Vec::new(),
+            state: Vec::new(),
+            samples: Vec::new(),
             key: Some(SYNTH),
         }
         .into();
@@ -393,6 +402,8 @@ fn a_carried_devices_new_latency_reaches_the_compensation() {
         StockSlot {
             type_id: "vise".to_owned(),
             params,
+            state: Vec::new(),
+            samples: Vec::new(),
             key: Some(LIMITER),
         }
         .into()
@@ -447,6 +458,8 @@ fn vise(makeup_db: f64) -> ChainSlot {
         params: vec![
             0.0, 1.0, 10.0, 150.0, 0.0, 0.0, 0.0, 2.0, 20.0, 0.0, 100.0, makeup_db,
         ],
+        state: Vec::new(),
+        samples: Vec::new(),
         key: Some(COMPRESSOR),
     }
     .into()
@@ -516,4 +529,67 @@ fn a_device_nobody_heard_starts_at_the_controls_it_was_handed() {
         !handed.scheduler.latency_moved(),
         "the unheard device was not handed on at all"
     );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TASK-378 — a device's own data (`StockSlot::state`, `StockDevice::load_state`)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// The reverb, holding `state` as its own data.
+fn chamber_holding(state: &[u8]) -> ChainSlot {
+    match chamber(100.0) {
+        ChainSlot::Stock(mut stock) => {
+            stock.state = state.to_vec();
+            ChainSlot::Stock(stock)
+        }
+        other => other,
+    }
+}
+
+/// Two rigs started from `start`, rung, then one republished after `edit`.
+fn tails_from(start: &[u8], edit: impl FnOnce(&mut Rig)) -> (Vec<f32>, Vec<f32>) {
+    let mut still = Rig::new(vec![chamber_holding(start)]);
+    let mut rebuilt = Rig::new(vec![chamber_holding(start)]);
+    let _ = still.render(&impulse(24));
+    let _ = rebuilt.render(&impulse(24));
+    edit(&mut rebuilt);
+    rebuilt.publish();
+    let silence = vec![0.0_f32; 48 * FRAMES];
+    (still.render(&silence), rebuilt.render(&silence))
+}
+
+#[test]
+fn a_device_handed_the_same_own_data_again_is_carried() {
+    // ⛔ A republish whose block is the block the running device holds keeps
+    // it: a drawn envelope does not cut a held note at every fader move.
+    let (still, rebuilt) = tails_from(b"drawn", |rig| {
+        let wet = rig.wet;
+        rig.strip(wet).chain = vec![chamber_holding(b"drawn")];
+    });
+    assert_the_tail_survived(&still, &rebuilt, "the same own data again");
+}
+
+#[test]
+fn a_device_whose_own_data_changed_is_built_fresh() {
+    // ⛔ Its own data is never moved on the audio thread: a new drawing is a
+    // new device, built off it and handed the new block (`rack_keyed`).
+    let (still, rebuilt) = tails_from(b"drawn", |rig| {
+        let wet = rig.wet;
+        rig.strip(wet).chain = vec![chamber_holding(b"redrawn")];
+    });
+    assert!(energy(&still) > 1e-4, "the fixture's reverb is not ringing");
+    assert!(
+        energy(&rebuilt) < energy(&still) * 0.1,
+        "⛔ a device whose own data changed was carried: {} of {} left",
+        energy(&rebuilt),
+        energy(&still)
+    );
+}
+
+#[test]
+fn a_fingerprint_tells_two_blocks_apart_and_the_empty_one_is_nothing() {
+    use wavelyne_audio::rack::state_print;
+    assert_eq!(state_print(&[]), 0);
+    assert_ne!(state_print(b"drawn"), state_print(b"redrawn"));
+    assert_eq!(state_print(b"drawn"), state_print(b"drawn"));
 }

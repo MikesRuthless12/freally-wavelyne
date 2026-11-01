@@ -43,9 +43,9 @@ export function Region({
    *
    * ⚠ `undefined` inside a window that is already detached — see
    * `PanelWindow`. Every region in the application window can be sent to one,
-   * the arrangement included.
+   * the arrangement included — ⚠ all but the stage (TASK-372, `DETACHABLE_IDS`).
    */
-  detach?: DetachableId;
+  detach?: DetachableId | undefined;
   /**
    * One sentence saying what this panel is **for**.
    *
@@ -57,7 +57,7 @@ export function Region({
   hint: string;
   testId: string;
   /** Which stored dimension sizes this region. Regions without one take what is left. */
-  size?: 'room' | 'editor' | 'mixer';
+  size?: 'room' | 'editor' | 'mixer' | 'stage';
   /** Is this region showing? */
   show?: boolean;
   children: React.ReactNode;

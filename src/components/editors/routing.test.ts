@@ -8,6 +8,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { editorFor, openEditorFor } from './routing';
+import { callBackendResult } from '../../lib/backend';
 import { resetEditorForTest, useEditor } from '../../state/editor';
 import { resetAudioEditorForTest, useAudioEditor } from '../../state/audioEditor';
 
@@ -107,6 +108,24 @@ describe('which editor a clip opens', () => {
   it('opens the roll for a MIDI clip', async () => {
     await openEditorFor({ id: 'clip-midi', content: 'midi' });
     expect(useEditor.getState().view?.clip).toBe('clip-midi');
+  });
+
+  it('⛔⛔ opens a Pattern Rack row’s PART — the roll, or the grid for a kit', async () => {
+    // ⛔ TASK-387B (owner, 2026-10-31: *"when i go to edit a Guitar … the
+    // button does nothing"*). A part has no clip: the editor is asked for the
+    // notes on the row's track, through the same one routing rule.
+    expect(editorFor({ id: 'part-1', content: 'part' })).toBe('roll');
+    expect(editorFor({ id: 'part-1', content: 'part', drumKit: true })).toBe('drums');
+    const asked = vi.mocked(callBackendResult);
+    asked.mockClear();
+    await openEditorFor({ id: 'part-1', content: 'part', track: 'track-1' });
+    expect(asked).toHaveBeenCalledWith('editor_view', {
+      part: { source: 'part-1', track: 'track-1' },
+      ghostOf: { of: 'none' },
+    });
+    expect(useEditor.getState().view, 'the part did not open').toBeDefined();
+    // ⚠ A part with no track is a caller's bug: refused, never guessed.
+    expect(await openEditorFor({ id: 'part-1', content: 'part' })).toBe(false);
   });
 
   it('closes the roll when a waveform opens, and the other way round', async () => {

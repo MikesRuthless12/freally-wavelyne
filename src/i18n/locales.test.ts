@@ -192,6 +192,12 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // `Паттерн`, Japanese `パターン`, Korean `패턴`, Chinese `样式` — none of them is
   // listed here.
   'patterns.newName': ['de', 'it', 'pl', 'tr', 'vi'],
+  // ⛔ TASK-387C, FL Studio's PAT/SONG switch — the same loanword on its
+  // Pattern side, in the same five languages; and **`Song` is the German
+  // DAW word** for the other side (Cubase's, FL's, Ableton's German
+  // interfaces print it). ⚠ Everywhere else both sides are translated.
+  'transport.listen.pattern': ['de', 'it', 'pl', 'tr', 'vi'],
+  'transport.listen.song': ['de'],
   // ⛔ **`Repitch` IS THE DAW WORD** — the tape-machine behaviour, where pitch
   // follows speed. ⚠ Ableton prints *Repitch* in its German, French, Spanish,
   // Italian, Dutch and Polish interfaces, and a `Neu tonhöhen` or a `Ponowna
@@ -1026,6 +1032,90 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
  * a prefix on its own cannot.
  */
 const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  // ⛔ **The drum machine's face** — TASK-380 (`DrumMachineFace.tsx`): a kit
+  // sound by its id (the four kits share these 27), a pad knob, a filter type,
+  // a one-shots group.
+  'score:drums.sound': [
+    'kick',
+    'kick2',
+    'snare',
+    'snare2',
+    'rim',
+    'clap',
+    'hat_closed',
+    'hat_pedal',
+    'hat_open',
+    'tom_low',
+    'tom_mid',
+    'tom_high',
+    'crash',
+    'ride',
+    'ride_bell',
+    'tambourine',
+    'cowbell',
+    'bongo',
+    'conga',
+    'timbale',
+    'claves',
+    'woodblock',
+    'triangle',
+    'shaker',
+    'riser',
+    'impact',
+    'reverse',
+  ],
+  'score:drums.pad.knob': [
+    'tune',
+    'pitchAmount',
+    'pitchDecay',
+    'attackMs',
+    'holdMs',
+    'decayMs',
+    'sustain',
+    'releaseMs',
+    'pan',
+    'cutoff',
+    'resonance',
+    'envAmount',
+    'envDecay',
+  ],
+  'score:drums.pad.filters': ['off', 'lowPass', 'highPass', 'bandPass'],
+  // ⛔ **The Drum Map** — TASK-380B (`DrumMapPanel.tsx`): a note's General MIDI
+  // name (27–87, Handscore's table), what a row plays — a kit piece, or not
+  // on the kit, or the bassline's.
+  'score:drums.map.gm': Array.from({ length: 61 }, (_, at) => String(27 + at)),
+  'score:drums.map.piece': [
+    'kick',
+    'snare',
+    'crossStick',
+    'rimshot',
+    'hatClosed',
+    'hatOpen',
+    'hatPedal',
+    'tom1',
+    'tom2',
+    'tom3',
+    'tom4',
+    'crashLeft',
+    'crashRight',
+    'ride',
+    'rideBell',
+    'china',
+    'splash',
+    'cowbell',
+  ],
+  'score:drums.map.target': ['notOnKit', 'bassline'],
+  // ⛔ **The pad controller's layouts** — TASK-380C (`PadController.tsx`).
+  'score:pads.layouts': ['default', 'performance'],
+  'score:drums.oneShots.groups': [
+    'kicks',
+    'snares',
+    'hats',
+    'toms',
+    'cymbals',
+    'percussion',
+    'effects',
+  ],
   // ⛔⛔ **WHY A ROOM CODE COULD NOT BE MADE** — TASK-101. `RoomPanel` draws
   // `t(problem)` where `problem` is whichever key `state/room.ts` set, so a
   // fourth failure added there and not translated would put the literal string

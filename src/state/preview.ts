@@ -23,8 +23,10 @@ import type { PreviewState } from '../bindings/PreviewState';
 import type { Axes } from '../bindings/Axes';
 import type { Role } from '../bindings/Role';
 import type { Indexing } from '../bindings/Indexing';
-import type { MidiPreview } from '../bindings/MidiPreview';
 import type { MidiShape } from '../bindings/MidiShape';
+import type { Overtaken } from '../bindings/Overtaken';
+import type { Rendered } from '../bindings/Rendered';
+import type { Sounded } from '../bindings/Sounded';
 import { callBackend } from '../lib/backend';
 
 export { formatSeconds } from '../lib/bars';
@@ -190,6 +192,20 @@ export function resetPreviewTicketForTest(): void {
   requested = 0;
 }
 
+/**
+ * ⛔⛔ **"A NEWER AUDITION OWNS THE VOICE"** — the backend's own answer for an
+ * audition it overtook (`Overtaken`, F2P-1 of M3's closeout round two).
+ *
+ * ▶ The page's ticket cannot always see it: the backend's newer audition can
+ * be one the page never numbered (a stop, a kit sound from the drum machine).
+ * It came back as a refused call, and the sync auditions as `false` — so a
+ * `.wav` pressed then was called *unreadable*. ⚠ Handled, by the newer one:
+ * say nothing, fall back to nothing.
+ */
+export function isStale(answer: Sounded | Rendered | undefined): answer is Overtaken {
+  return typeof answer === 'object' && answer !== null && 'stale' in answer;
+}
+
 /** ⚠ Refreshes the waveform for whatever is now loaded. */
 async function readShape(ticket?: number): Promise<void> {
   const shape = await callBackend<PreviewShape>('preview_shape', { columns: COLUMNS });
@@ -216,8 +232,8 @@ export async function previewDevice(
   // label and waveform over the instrument that was sounding — and a slow
   // refusal here wiped a file pressed after it. See `requested`.
   const ticket = claim();
-  const sounded = await callBackend<boolean>('preview_device', { typeId });
-  if (!current(ticket)) return;
+  const sounded = await callBackend<Sounded>('preview_device', { typeId });
+  if (!current(ticket) || isStale(sounded)) return;
   if (sounded !== true) {
     // ⛔⛔ **WHICH REFUSAL IT IS, FROM THE ROW THAT KNOWS.**
     //
@@ -227,23 +243,116 @@ export async function previewDevice(
     // had no voice. **Third time in this one feature that a mechanism outlived
     // its only caller.** `DeviceRow` already carries the answer; it comes from
     // the row now, and there is no second list to fall out of step.
-    usePreview.setState({
-      refusal: needsSample ? 'needsSample' : 'noVoice',
-      loaded: null,
-      shape: EMPTY_SHAPE,
-    });
+    previewDeviceRefused(needsSample ? 'needsSample' : 'noVoice');
     return;
   }
   usePreview.setState({ loaded: { label, kind: 'device' }, refusal: null });
   await readShape(ticket);
 }
 
+/**
+ * ⛔ **Claim the next ticket** — for a caller outside this file that asks the
+ * backend for a sound itself (`state/soundbook.ts`) and must hold its answer to
+ * the same *"the newest press wins"* rule. See `requested`.
+ */
+export function claimPreview(): number {
+  return claim();
+}
+
+/** ⛔ **Nothing to hear, and why** — the panel's refusal line, for `previewDevice` and every rendered audition. */
+export function previewDeviceRefused(refusal: 'needsSample' | 'noVoice'): void {
+  usePreview.setState({ refusal, loaded: null, shape: EMPTY_SHAPE });
+}
+
+/**
+ * ⛔⛔ **A RENDERED AUDITION, APPLIED TO THE PANEL** — the track's own notes
+ * through an instrument, or a saved sound (TASK-382).
+ *
+ * ⚠ **Drawn as what it is.** A phrase of the track's notes comes back with its
+ * clip, and the strip draws it the way it draws a `.mid` — the notes the
+ * producer is hearing, the playhead dividing by the music's own length rather
+ * than the buffer's (TASK-093's second recorded bug). A sound auditioned on its
+ * own note comes back with no notes, and gets a waveform like any instrument.
+ *
+ * Answers whether the panel now holds it; a newer press answers `true` too —
+ * it is handled, by that press.
+ */
+export async function applyHeard(
+  ticket: number,
+  label: string,
+  answer: Rendered | undefined,
+  refused: () => void,
+): Promise<boolean> {
+  if (!current(ticket)) return true;
+  // ⛔ R4-3 (M3's closeout): **an overtaken render is not "nothing to
+  // play".** The backend says so (`Overtaken`), and a render that did not
+  // finish answers nothing at all — handled either way, and nothing more
+  // plays. Only `null`, *this track has nothing to play*, falls back.
+  if (answer === undefined || isStale(answer)) return true;
+  if (answer === null) {
+    refused();
+    return false;
+  }
+  if (answer.shape.notes.length > 0) {
+    usePreview.setState({
+      loaded: { label, kind: 'midi', music: answer.seconds, clip: answer.shape },
+      refusal: null,
+      shape: EMPTY_SHAPE,
+    });
+    return true;
+  }
+  usePreview.setState({ loaded: { label, kind: 'device' }, refusal: null });
+  await readShape(ticket);
+  return true;
+}
+
+/**
+ * ⛔⛔ **MOVING ONTO AN INSTRUMENT PLAYS THE TRACK'S OWN MIDI THROUGH IT** —
+ * FR-102, § 8.13.
+ *
+ * ▶ A producer choosing a bass for a bassline wants to hear THAT bassline on
+ * each candidate. So with a MIDI track selected, every gesture that auditions
+ * an instrument row — a click, ↑/↓, ←/→, the pointer resting on it — asks for
+ * a stretch of the track's own notes from the playhead, rendered through the
+ * row's instrument off the project's graph (`preview_on_track`).
+ *
+ * ⚠ **One function decides, for every gesture** — the rule TASK-091 learnt from
+ * *"every `.wav` playing twice per arrow press"*: a second place deciding what
+ * a row plays is how two sounds start for one press.
+ *
+ * ⚠ **A track with nothing to play falls back to the instrument's own note**
+ * (`preview_device`, its baked one-shot), as does no MIDI track at all — the
+ * audition the browser always had.
+ */
+export async function hearInstrument(
+  row: {
+    readonly typeId: string;
+    readonly name: string;
+    readonly needsSample: boolean;
+    readonly domain: string;
+  },
+  midiTrack: string | null,
+): Promise<void> {
+  if (midiTrack !== null && row.domain === 'instrument' && !row.needsSample) {
+    const ticket = claim();
+    const answer = await callBackend<Rendered>('preview_on_track', {
+      typeId: row.typeId,
+      track: midiTrack,
+    });
+    // ⚠ Refused means *nothing to play from this track* — not a failure, so
+    // the instrument's own note plays instead, under a ticket of its own.
+    if (await applyHeard(ticket, row.name, answer, () => undefined)) return;
+  }
+  await previewDevice(row.typeId, row.name, row.needsSample);
+}
+
 /** ⛔ **Sound a file the producer browsed to.** */
 export async function previewFile(path: string, label: string): Promise<void> {
   const ticket = claim();
-  const sounded = await callBackend<boolean>('preview_file', { path });
-  // ⛔ **A newer press has already happened — say nothing.** See `requested`.
-  if (!current(ticket)) return;
+  const sounded = await callBackend<Sounded>('preview_file', { path });
+  // ⛔ **A newer press has already happened — say nothing.** See `requested`
+  // — and the backend's own word for one the page did not number (`isStale`).
+  if (!current(ticket) || isStale(sounded)) return;
   if (sounded !== true) {
     usePreview.setState({ refusal: 'unreadable', loaded: null, shape: EMPTY_SHAPE });
     return;
@@ -273,8 +382,8 @@ export async function previewFile(path: string, label: string): Promise<void> {
  */
 export async function previewMidi(path: string, label: string): Promise<void> {
   const ticket = claim();
-  const answer = await callBackend<MidiPreview | null>('preview_midi', { path });
-  if (!current(ticket)) return;
+  const answer = await callBackend<Rendered>('preview_midi', { path });
+  if (!current(ticket) || isStale(answer)) return;
   if (answer === undefined || answer === null) {
     usePreview.setState({ refusal: 'unreadable', loaded: null, shape: EMPTY_SHAPE });
     return;
@@ -453,8 +562,19 @@ export async function previewPlay(): Promise<void> {
   await callBackend('preview_play', {});
 }
 
-/** Stop and rewind. */
+/**
+ * Stop and rewind.
+ *
+ * ⛔⛔ **A STOP IS THE NEWEST ASK, AND IT CLAIMS THE TICKET** — R5-2, M3's
+ * closeout (2026-10-31). ▶ It claimed nothing, so an audition still rendering
+ * when the pointer left its row (or ■ was pressed) answered afterwards as the
+ * newest: the panel drew it as playing, and a track with nothing to play fell
+ * back to the instrument's own note — a sound starting after the producer had
+ * moved away. ⚠ Both halves: the page's ticket here, the backend's audition in
+ * `preview_stop` (`claim_audition`), so the render is neither drawn nor loaded.
+ */
 export async function previewStop(): Promise<void> {
+  claim();
   await callBackend('preview_stop', {});
 }
 

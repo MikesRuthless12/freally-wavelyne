@@ -1107,11 +1107,68 @@ pub enum NoteMessage {
         /// How far, in semitones, positive for sharp.
         semitones: f32,
     },
+    /// ⛔⛔ **THE WHOLE TRACK'S EXPRESSION** — the pitch wheel, the mod wheel
+    /// and channel pressure of an ordinary keyboard (TASK-381). See
+    /// [`Expression`].
+    Channel(Expression),
+}
+
+/// ⛔⛔ **WHAT A KEYBOARD'S WHEELS AND AFTERTOUCH SAY ABOUT EVERY NOTE AT ONCE**
+/// — TASK-381, and until it a known gap: hardware MIDI's bend, CC 1 and
+/// channel pressure reached no device.
+///
+/// ▶ **Channel-wide, not fanned out per note — and the instruments and the
+/// plugins are why.** The other way — the door sending a
+/// per-note [`NoteMessage::Bend`] to every held note, and again after every
+/// note struck while the wheel is moved — was weighed and refused:
+///
+/// - ⛔ **A note the door never saw would not be bent.** An arpeggiator or a
+///   chord builder in the note chain sounds pitches the keyboard did not
+///   play, and an arpeggio step struck while the wheel is held would start in
+///   tune under a bent chord.
+/// - ⛔ **Every engine Wavelyne plays already keeps it per channel.** The
+///   shared synth's `SynthEngine::set_pitch_bend` and `set_mod_wheel` are
+///   channel-wide and build a note struck while bent *bent*; a fan-out would
+///   be gathered back into one number by every instrument.
+/// - ⛔ **A plugin hears MIDI's own pitch-bend and CC 1**, which every plugin
+///   reads; a per-note bend reaches only the few that read note expression.
+/// - ⚠ And it is one event per wheel move rather than one per held note,
+///   in a queue sized for a hand rather than for ten.
+///
+/// ⚠ **Not a note event, like the MPE three** — see
+/// [`NoteMessage::is_expression`] for what treating one as a note does.
+/// Every `match` lists [`NoteMessage::Channel`] by name and says in a line
+/// what it does with it: a note device passes it on as it found it, and an
+/// instrument holds it until the next one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Expression {
+    /// ⛔ **The pitch wheel, in semitones** — already scaled by the bend range
+    /// at the MIDI door, once, which is [`NoteMessage::Bend`]'s rule too.
+    Bend {
+        /// How far, in semitones, positive for sharp.
+        semitones: f32,
+        /// ⚠ **Where the wheel is, `-1.0 ..= 1.0`** — for a hosted plugin
+        /// alone, which bends by its OWN range, set on its own panel, as every
+        /// plugin does with MIDI's pitch-bend. An instrument reads
+        /// `semitones`, never this.
+        position: f32,
+    },
+    /// ⛔ **The mod wheel, CC 1**, `0.0 ..= 1.0`.
+    Modulation {
+        /// How far up, `0.0 ..= 1.0`.
+        amount: f32,
+    },
+    /// ⛔ **Channel pressure** — aftertouch over the whole keyboard,
+    /// `0.0 ..= 1.0`. ⚠ Not [`NoteMessage::Pressure`], which is one note's.
+    Pressure {
+        /// How hard, `0.0 ..= 1.0`.
+        amount: f32,
+    },
 }
 
 impl NoteMessage {
-    /// ⛔ **Which note this is about**, or `None` for [`Self::AllOff`] and
-    /// [`Self::ChangePedal`].
+    /// ⛔ **Which note this is about**, or `None` for [`Self::AllOff`],
+    /// [`Self::ChangePedal`] and [`Self::Channel`].
     ///
     /// ⚠ Every device that keys state by pitch needs this, and writing the
     /// match out per device is how one of them ends up forgetting a variant the
@@ -1124,7 +1181,7 @@ impl NoteMessage {
             | Self::Pressure { note, .. }
             | Self::Timbre { note, .. }
             | Self::Bend { note, .. } => Some(note),
-            Self::AllOff | Self::ChangePedal => None,
+            Self::AllOff | Self::ChangePedal | Self::Channel(_) => None,
         }
     }
 
@@ -1367,6 +1424,34 @@ pub trait StockDevice: Send {
     /// ⛔ **The default does nothing and answers nothing**, because sixty-eight
     /// of the seventy-five devices have no slots to fill.
     fn load_sample(&mut self, _slot: usize, _sample: Option<Arc<crate::sample::SampleData>>) {}
+
+    /// ⛔⛔ **HAND THIS DEVICE ITS OWN DATA — WHAT ITS CONTROLS CANNOT HOLD** —
+    /// TASK-378. ⚠ **Called OFF the audio thread**, like
+    /// [`Self::load_sample`], and for the same reason: decoding allocates.
+    ///
+    /// ▶ A control is a number, and a drawn envelope is a list of points: the
+    /// project keeps it in `Device::state` beside the controls, the rack hands
+    /// it over when it builds the device, and a device that has none ignores
+    /// it. ⛔ **Untrusted**: it arrives from a `.wavelyne` file or a room
+    /// peer, so a device refuses what it cannot read whole — keeping what it
+    /// had and answering `false` — rather than taking part of it.
+    ///
+    /// ⚠ The default reads nothing and answers `false`: no other device has
+    /// data its controls cannot hold.
+    fn load_state(&mut self, _state: &[u8]) -> bool {
+        false
+    }
+
+    /// ⛔ **What a recipe line of this device cannot carry, right now** — a key
+    /// a panel says in words (`devices.recipeLeavesOut.<key>`), or `None`.
+    ///
+    /// ▶ A recipe is numbers (TASK-084), so a device whose sound rests on data
+    /// it was handed through [`Self::load_state`] — `Crucible`'s hand-drawn
+    /// envelopes — makes a line that does not hold it. ⛔ Said, never dropped
+    /// in silence.
+    fn recipe_leaves_out(&self) -> Option<&'static str> {
+        None
+    }
 
     /// ⛔ **The curve this device applies at `freq_hz`**, in decibels, or `None`
     /// for a device that does not draw one.

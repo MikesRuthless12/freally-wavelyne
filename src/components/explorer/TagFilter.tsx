@@ -58,34 +58,39 @@ export function TagFilter({
         reader meeting eleven pills followed by five more has no way to know it
         crossed a boundary — and the boundary is the whole point of the feature.
       */}
-      <div
-        className="wavelyne-tagfilter-axis"
-        role="group"
-        aria-label={t('tags.familyAxis')}
-        data-testid="tag-filter-families"
-      >
-        <span className="wavelyne-tagfilter-label">{t('tags.familyAxis')}</span>
-        {axes.families.map((family) => (
-          <button
-            key={family}
-            type="button"
-            className="wavelyne-browser-pill"
-            data-testid={`tag-family-${family}`}
-            // ⚠ `aria-pressed`, so what a sighted producer sees lit is the same
-            // fact a screen reader is told — the rule the pitch-mod pills and
-            // the preview's toggles already follow.
-            aria-pressed={families.includes(family)}
-            onClick={() => {
-              onToggleFamily(family);
-            }}
-          >
-            {/* ⛔ **The taxonomy's own word, untranslated.** A family is a name
+      {/* ⚠ **An axis with nothing on it is not drawn** — inside a family's
+          folder (TASK-382) the family axis has nothing to narrow, and a label
+          over no pills is a control that can only do nothing. */}
+      {axes.families.length === 0 ? null : (
+        <div
+          className="wavelyne-tagfilter-axis"
+          role="group"
+          aria-label={t('tags.familyAxis')}
+          data-testid="tag-filter-families"
+        >
+          <span className="wavelyne-tagfilter-label">{t('tags.familyAxis')}</span>
+          {axes.families.map((family) => (
+            <button
+              key={family}
+              type="button"
+              className="wavelyne-browser-pill"
+              data-testid={`tag-family-${family}`}
+              // ⚠ `aria-pressed`, so what a sighted producer sees lit is the same
+              // fact a screen reader is told — the rule the pitch-mod pills and
+              // the preview's toggles already follow.
+              aria-pressed={families.includes(family)}
+              onClick={() => {
+                onToggleFamily(family);
+              }}
+            >
+              {/* ⛔ **The taxonomy's own word, untranslated.** A family is a name
                 the crate owns; translating `Plucked` here would make the pill
                 and the roster disagree in seventeen languages. */}
-            {family}
-          </button>
-        ))}
-      </div>
+              {family}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div
         className="wavelyne-tagfilter-axis"

@@ -57,6 +57,11 @@ export function emptyClip(over: Partial<EditorView> = {}): EditorView {
     track: 'track-1',
     drumKit: false,
     drumLanes: [],
+    // ⚠ TASK-380A: straight, and no drum machine on the track.
+    swing: 0,
+    drumMachine: null,
+    // ⚠ TASK-380B: no Drum Map — every note plays its own pitch.
+    drumMap: null,
     automation: [],
     automationMode: 'read',
     // ⚠ **B5-1: a roll with nothing behind it.** The ghost gate is its own

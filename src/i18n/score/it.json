@@ -1054,6 +1054,8 @@
     "learnAgain": "Quella nota è già su un altro pad. Colpisci di nuovo il pad {{n}}.",
     "learnAsk": "Colpisci il pad {{n}} di 16 sul tuo controller, contando dal basso a sinistra. Esc annulla.",
     "learnCancel": "Annulla",
+    "learnDouble": "Il tuo controller invia due note per pad, quindi il pad {{was}} ha preso l'ultima, la nota {{note}}. Colpisci il pad {{n}}.",
+    "learnTwice": "Sono arrivate due note insieme. Colpisci di nuovo il pad {{n}}, da solo.",
     "noDrums": "Questo loop non ha ancora batteria: suonala con Registra.",
     "offPads_many": "Colpi senza pad: {{count}}. Suonano comunque.",
     "offPads_one": "Colpi senza pad: {{count}}. Suonano comunque.",

@@ -1045,6 +1045,8 @@
     "learnAgain": "O nota zaten başka bir padde. {{n}}. pada yeniden vurun.",
     "learnAsk": "Kontrolcünüzdeki 16 paddan {{n}}. olana vurun; sol alttan sayın. Esc iptal eder.",
     "learnCancel": "İptal",
+    "learnDouble": "Kontrolcünüz her pad için iki nota gönderiyor; {{was}}. pad sonuncusunu, {{note}} notasını aldı. {{n}}. pada vurun.",
+    "learnTwice": "İki nota aynı anda geldi. {{n}}. pada yeniden, tek başına vurun.",
     "noDrums": "Bu döngüde henüz davul yok: Kaydet ile çal.",
     "offPads_one": "Padi olmayan vuruşlar: {{count}}. Yine de çalarlar.",
     "offPads_other": "Padi olmayan vuruşlar: {{count}}. Yine de çalarlar.",

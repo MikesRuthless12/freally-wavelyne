@@ -8,6 +8,202 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
+## [0.9.0] — 2026-10-31
+
+**The stage — there are no downloads yet.** A 3D stage under the arrangement
+plays any MIDI track with hands on pianos, guitars, basses and drums. Beside it
+come a drum machine, a guitar amp, the instrument browser with all 1,648
+instruments, a Pattern Rack that works the way FL Studio's does, a MIDI
+keyboard's wheels on every instrument, and new knobs.
+
+### Added
+
+- **The stage, from Freally Handscore.** View ▸ Stage (Ctrl+6) opens a 3D
+  stage under the arrangement. Pick a MIDI track, or let it follow the selected
+  one, and hands play its notes on its instrument in time with the transport:
+  through tempo changes, round the loop and wherever you scrub. Hovering over
+  the timeline's ruler shows a small preview of the stage at that moment. The
+  stage loads only the first time you open it, so Wavelyne starts as fast as
+  before. On macOS and Linux the stage moves to each new place as you stop,
+  seek or change view, rather than playing along, and says so.
+- **Four pianos on the stage:** the factory Grand, Acoustic, Upright and
+  Honky-Tonk Pianos each stand as themselves, and any other instrument plays on
+  the grand. You can pick another piano for the look. Keys can be labelled
+  (white keys, all keys or none), and the fingers numbered 1–5.
+- **Guitars and basses on the stage.** The factory Guitar, Nylon, Electric and
+  Muted Guitars and the Pluck, Slap and Upright Basses each stand as
+  themselves, with strumming and picking hands, slides, hammer-ons and
+  pull-offs. An Electric Guitar into the Guitar Amp stands as a rock guitar.
+  Choose what a guitar plays (chords, melody or counter-melody), 4 or 5 strings
+  on a bass, the fret wire, and a left-handed player. A bass line moves up or
+  down an octave where the neck needs it. *Backing* soloes the followed track
+  or lets the others play along. You can stand any of the instruments for any
+  track, for the look.
+- **Drums on the stage.** A Drum Machine track stands a 16-pad controller
+  played by finger-drumming hands, its pads lighting as they're hit. Any other
+  drum track stands a studio kit played by sticks and feet, right- or
+  left-handed. On the armed track, click a pad to play it.
+- **The stage's cameras.** Look from the front, the top or the side, or close
+  in on a hand: the left or right on a piano, the fretting or picking hand on a
+  guitar, the hands on the pads, the kit's hands and feet. With the stage
+  focused, V steps to the next view and Shift+V back, gliding between them
+  (cutting instead if your system asks for reduced motion). Quality can be
+  Auto, which lowers it to keep the picture smooth, or High, Medium or Low, and
+  the hands come in six skin tones.
+- **The stage for everyone.** Every control on the stage is reachable from the
+  keyboard and named for a screen reader. The stage says what stands and what it
+  follows, and reduced motion cuts the camera instead of gliding while the
+  hands keep playing.
+- **Play the stage's piano.** On the armed track, click its 3D keys to play
+  them, and what you play on the computer keyboard or a MIDI keyboard shows on
+  its keys. While a MIDI keyboard's pitch wheel, mod wheel or pressure is off
+  its rest, a small readout shows it.
+- **The instrument browser grows up.** All 1,648 instruments are in family
+  folders on each shelf, the list scrolls smoothly however long it is, and a
+  star on any row puts it in a new **Starred** place. With a MIDI track
+  selected, resting on an instrument plays that track's own notes through it.
+  **My Sounds** keeps the instruments you save, by name and folder, ready to put
+  on a track.
+- **PACK:** pick up to 25 one-shots from any instruments, play them, swap each
+  for another take of the same instrument, and export them as WAV files into a
+  folder you choose. An export never writes over a file that's already there.
+- **A guitar amp, from Freally Handscore**, as a device on any track: the
+  crunch and high-gain voicings Handscore's rock guitars played through, with
+  input and output levels.
+- **Rock guitars, ready to play:** a new **Chains** shelf in the browser holds
+  *Overdriven Guitar* and *Distortion Guitar*. Each is the Electric Guitar into
+  the Guitar Amp, with an echo and a small room after it, levelled to sit where
+  the dry guitar did. Load one onto a MIDI track and it replaces the track's
+  rack in one undo step. The stage stands either as a rock guitar.
+- **Granular Wash, from Freally Handscore:** one knob that turns a sound into a
+  cloud of grains, keeping the note and adding the octaves above and below it,
+  with an echo that carries it on for seconds.
+- **Envelopes on every instrument.** Every one of the 1,648 instruments now has four
+  envelopes you can switch on: Volume, Filter, Pitch and Pan. Each starts from a
+  shape (Init, Pluck, Pad, Swell, Gate or Bounce), or you draw your own with up
+  to 16 extra points. Each can loop while a key is held, lock to the tempo,
+  follow velocity and key, restart each bar, and morph between two shapes. A
+  drawn shape is saved in the project and in rack files, but not in a pasted
+  settings line. With every envelope off, each instrument sounds exactly as it
+  did. **SEVENTY-ONE OF THE SEVENTY-SEVEN ARE BUILT** now, with thirty core
+  effects.
+- **The Drum Machine, from Freally Handscore**, replaces the Pad Grid: 16 pads
+  playing Handscore's four synthesized kits (Sub, Floor, Neon and Wire), each
+  hit chosen from three layers by how hard you play and alternating between two
+  takes, so a roll never repeats itself exactly. Each pad has its tune, pitch
+  sweep, envelope, pan, filter and choke group, and up to four layers you can
+  reverse or normalise. The kit's sounds and the 11 drum packs are listed beside
+  the pads, to hear and to put on a pad. Songs that used the Pad Grid open on the
+  Drum Machine with their levels and chokes kept.
+- **The Pattern Rack works the way FL Studio's does.** Every row has its own
+  part from the start, so *Edit* opens it in the piano roll (or the drum grid)
+  and *Place* puts it in the song at once; nothing has to exist in the
+  arrangement first.
+  - Click the steps right in the rack. A drum track opens out into a row of
+    steps for each of its sounds, and a melodic row's steps play its note.
+    A drag paints or erases a run as one undo step, and a step you switch on
+    plays its sound.
+  - **Place pattern** puts every row on its own track at the playhead in one
+    undo step, linked, so editing the pattern changes every placement.
+  - A pattern has its own length (up to 16 bars), grid (1/4 to 1/32) and swing.
+  - **Pattern / Song**, beside the transport: in *Pattern* mode, Play loops the
+    open pattern on its tracks' own instruments, chains and mixer, at the
+    song's tempo, without touching the arrangement. A step you switch on while
+    it plays is heard on the next pass, and the rack shows the step playing.
+    *Song* puts the playhead back where it was.
+
+  The *New pattern* key's icon now sits beside its name, and so does every
+  key's.
+- **The drum grid is a step sequencer too:**
+  - each hit's velocity is drawn as a bar, and a row's velocities can be drawn in a lane under it;
+  - Swing goes from 50 to 75 %;
+  - a hit off the grid is marked early or late;
+  - a right-drag erases a box;
+  - each row can be soloed as well as muted.
+
+  On a Drum Machine track the rows are named by its pads, and a row's choke is the pad's.
+- **The Drum Map:** drums imported from another kit's layout (Toontrack,
+  Addictive Drums, Superior and others) play the right piece of your kit. Each
+  row can be pointed at a piece, at the 808 bass line or left off the kit,
+  without changing a single note: turn the map off and the part plays as it
+  came. Playback, export, drags and the stage all follow it.
+- **Learn your pad controller** (Settings ▸ MIDI ▸ Pad controller): hit each
+  of the 16 pads when asked, and your controller plays the Drum Machine's pads
+  in the layout and fingering you choose.
+- **A MIDI keyboard's wheels reach every instrument.** The pitch wheel bends
+  held notes, and notes struck while it's held start bent. The mod wheel and
+  channel pressure bring in the instruments' vibrato. All three reach hosted VST3 and
+  CLAP plugins as they would in another DAW.
+- **Settings ▸ MIDI ▸ How it plays:** transpose, bend range (±2 by default, up
+  to four octaves), a soft or hard velocity curve, and **Chords**, which plays a
+  chord in the project's scale from each key.
+
+### Changed
+
+- **Tracks render across your computer's cores.** While a song is heavy, its
+  independent tracks are played by up to seven helper threads at once, so a
+  busy session takes about a fifth of the time it did. The sound is the same to
+  the last bit. A light session or a stopped transport doesn't wake the helpers
+  at all.
+- **A Section Player section is ready in well under a second**, where it took
+  about twenty. Modelled Synth and Layer Rack tracks are ready faster too.
+- **New knobs.** Every knob is a dark graphite knob with a soft rim light and
+  one thin green pointer, the same knob in the light theme and the dark, with a
+  thinner value arc around it.
+
+### Fixed
+
+- **The One-Shot Sampler, Multisampler, Percussion Sampler and Granular Player
+  play your own files.** They had no way to be given a file in the app, so they
+  made no sound. *Add samples…* on each one, and on the Drum Machine's pads, now
+  picks files to play. A pack's one-shot goes onto a pad with one click.
+- **A CLAP plugin only hears MIDI wheels on a port that says it understands
+  MIDI**, as the CLAP standard asks; a port that speaks only CLAP's own note
+  events is no longer sent MIDI it didn't ask for.
+- **A sound file with broken samples (not-a-number or infinite values) plays
+  silence there** instead of sending them into the mix.
+- **The samplers' envelopes keep their times.** A 10 ms attack used to take
+  18 ms, and a 100 ms one never reached full level. Reading a sample is also
+  about a hundred times cheaper, so a busy kit no longer costs more than the
+  computer has.
+- **Amp Head no longer adds a faint fizz** that wasn't in the music. Its class
+  AB crossover, driven at its default Gain, now sits about 20 dB further below
+  the music, and the head costs about a fifth less CPU.
+- **The arrangement keeps its ruler and toolbar on screen.** A wheel over the
+  tracks or over their names scrolls only the tracks, a thin scrollbar appears
+  beside them when they don't all fit, and the toolbar wraps rather than
+  pushing the arrangement sideways in a narrow window.
+- **The drum grid works from the keyboard.** Enter or Space switches a cell, and
+  each velocity bar is a slider the arrow keys move. A right-drag that ends
+  outside the grid no longer opens the window's own right-click menu (Back,
+  Refresh, Print), and a touch that turns into a scroll no longer places a hit.
+- **In a room, a collaborator's edit stays quick on a big part or a heavy
+  plugin.** Each note or knob change used to copy the whole part or track it
+  touched, plugin state and all, so a drag on a track holding a large plugin
+  could take seconds to arrive.
+- **A plugin a collaborator swaps for another and back comes back with its own
+  sound**, rather than at its defaults.
+- **A room no longer splits** when one person removes a sound that another is
+  putting on drum pads at the same moment; every machine ends with the same
+  song.
+
+### Security
+
+- The window's content policy now lets the page read back `blob:` addresses it
+  made itself, so the stage's models show their textures. Nothing from outside
+  the app is allowed in.
+- **A collaborator's plugin state never reaches a different plugin.** When a
+  collaborator switches a device to a plugin with another name, it starts at
+  its defaults instead of being handed the old plugin's state, and *Reload* on
+  a device that has become another plugin starts the right one.
+- **A room's checks no longer slow down as the song grows.** A collaborator's
+  removal of many sounds, or a whole track written at once, is checked in time
+  that grows with what was sent rather than with everything in the song.
+- **In a room, one edit of more than 1,024 changes is refused, with a note
+  to do it in smaller parts.** Collaborators' machines refuse an edit that big,
+  and used to count it against whoever sent it. Undo and Redo are held to the
+  same limit.
+
 ## [0.8.0] — 2026-10-30
 
 **MIDI Master, Flipcopy and Takelight in the box — there are no downloads

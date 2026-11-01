@@ -1054,6 +1054,8 @@
     "learnAgain": "Esa nota ya está en otro pad. Vuelve a golpear el pad {{n}}.",
     "learnAsk": "Golpea el pad {{n}} de 16 en tu controlador, contando desde abajo a la izquierda. Esc cancela.",
     "learnCancel": "Cancelar",
+    "learnDouble": "Tu controlador envía dos notas por pad, así que el pad {{was}} se quedó con la última, la nota {{note}}. Golpea el pad {{n}}.",
+    "learnTwice": "Llegaron dos notas a la vez. Vuelve a golpear el pad {{n}}, solo.",
     "noDrums": "Este loop aún no tiene batería: tócala con Grabar.",
     "offPads_many": "Golpes sin pad: {{count}}. Siguen sonando.",
     "offPads_one": "Golpes sin pad: {{count}}. Siguen sonando.",

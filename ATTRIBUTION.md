@@ -57,7 +57,10 @@ commercially is the whole of the diligence, and it has **not been done yet**.
 | `synth` and `freally-library` — the wavetable DSP core **and every factory instrument** | Freally MIDI Master's shared crates (its `synth/` is Freally Secretarium's `havoc_dsp`, verified 2026-08-24). ⛔ **Since `v0.7.0` not copied but pinned** at one annotated tag (`shared-v25`), with every factory sound proved identical to the copy it replaced (4,983 renders). Changes are made upstream, in MIDI Master's repo, and reach Wavelyne by a new tag | Owner's own code |
 | The lyric line/syllable model | Freally Teleprompt | Owner's own code |
 | The design tokens and the locale catalogues | Freally MIDI Master | Owner's own code |
-| Handscore's craft grade, its intake and its 18 catalogues (the `score` namespace), and the crates `wavelyne-score`, `wavelyne-amp` and `wavelyne-studio` | Freally Handscore, merged into Wavelyne (`v0.7.0` and `v0.8.0`) | Owner's own code |
+| Handscore's craft grade, its intake and its 18 catalogues (the `score` namespace), and the crates `wavelyne-score`, `wavelyne-amp` and `wavelyne-studio` | Freally Handscore, merged into Wavelyne (`v0.7.0` and `v0.8.0`). `wavelyne-amp` (Handscore's `amp/` at `v0.15.0`, `7949472`) is the stock **Guitar Amp** device since Phase M3 (TASK-379): its own DSP unchanged, no impulse response, sample or model in it | Owner's own code |
+| **The drum machine's four kits** — Sub, Floor, Neon and Wire (Phase M3, TASK-380): every sound rendered at run time by `tools/drumsynth` (`wavelyne-drumsynth`) from its written recipe (`tools/drumsynth/kits/{sub,floor,neon,wire}.toml`), three velocity layers and two takes each | Freally Handscore's drum synthesizer and recipes at `7949472` (its `tools/drumsynth` and `art/drums/`), imported in M1 (TASK-318), not a byte of a recipe changed | Owner's own code and sounds. ⛔ **Synthesized, never sampled**: oscillators, noise, modal resonators, envelopes, filters and waveshaping by rule — no sample pack, no recording and no AI model; no audio file of them is shipped. Freally MIDI Master's eleven drum packs (`src-tauri/assets/kits/`, its kitgen's, CC0) are a separate library and stay as they were |
+| **The Freally hardware set** (`public/ui/fader/`: the faders, keys, switches and knob, both themes), written by `npm run art:fader` and held by `sync-fader-art.mjs --check`; **the knob redrawn 2026-10-31** as dark graphite with a green pointer | The Freally playbook's `blender/fader.py`, rendered once and shared by every Freally app | Owner's own art. ⛔ **An original design**: the knob follows the look of a plugin the owner pointed to (a dark knob, a rim light, one pointer line) and takes none of its artwork, shape or logo; every pixel is rendered by `fader.py` (Blender as a build tool only), with no photo, texture or AI image |
+| **Handscore's 3D stage** (`src/stage/`, Phase M3, TASK-371) and **its art**: the 16 glTF models in `public/models/` (four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit, the hands) and the two studio lights in `public/env/` | Freally Handscore at `7949472`, the art byte for byte (each file's sha256 in its `manifest.json`) | Owner's own code and art. ⛔ **No borrowed art**: every model, texture, environment light and hand was built by Handscore's own Blender scripts (its `art/blender/`, Blender 4.5 as a build tool only) — no scan, photo, model, texture or HDRI from anywhere else, and no maker's logo, scroll or trade dress. Named in the generated notices as two asset rows (`scripts/check-licences.mjs`) |
 | **The bundled plugins** (from `v0.8.0`): Freally MIDI Master `v1.0.0RC`, Freally Flipcopy `v1.0.0-beta` and Freally Takelight `v0.6.1`, each pinned by hash in `bundled-plugins.lock` and never changed here: Flipcopy's and Takelight's are their own repositories' release builds; MIDI Master's tag had none, so it is built here by its own release script from a clean clone of the tag, nothing in it edited | Their own repositories | Owner's own code. Each carries its own third-party notices, installed beside Wavelyne's in `licenses\<plugin>\` (MIDI Master's generated here from its own lockfiles at the tag, beside its `ATTRIBUTION.md`, until it ships its own) |
 
 ## Third-party components — the intended set
@@ -77,6 +80,7 @@ because it says what each component is **for**, which a generated list cannot.
 | Vite, Vitest, TypeScript, ESLint, Prettier | MIT / Apache-2.0 |
 | Tailwind CSS | MIT |
 | Zustand, i18next, react-i18next | MIT |
+| **three.js** (`three` 0.186) — the stage's renderer, its glTF and HDR loaders and its post-processing, Phase M3 (TASK-371) | MIT — Copyright © 2010-2026 three.js authors. ⚠ **Loaded only when the stage first opens** (`src/stage/open.ts`), never at cold start. `@types/three` and what it brings (`@dimforge/rapier3d-compat`, Apache-2.0; `@tweenjs/tween.js`, `fflate`, `meshoptimizer`, MIT) are type-checking only and never ship |
 | lucide-react | ISC |
 | Playwright, @axe-core/playwright | Apache-2.0 / MPL-2.0 |
 | serde, serde_json, rmp-serde | MIT / Apache-2.0 |
@@ -106,7 +110,9 @@ because it says what each component is **for**, which a generated list cannot.
 
 - ⛔ **No fonts are shipped.** Wavelyne uses the operating system's own typefaces
   (§ F-24), so there is no font licence anywhere in this project.
-- ⛔ **No AI or ML component**, no model file, no inference runtime.
+- ⛔ **No AI or ML component**, no model file, no inference runtime. ⚠ The
+  stage's `.glb` "models" (`public/models/`) are 3D meshes of instruments and
+  hands, drawn by three.js — not machine-learning models.
 - ⛔ **No GPL or LGPL dependency**, direct or transitive.
 - ⛔ **No third-party samples, impulse responses, or preset banks.**
 - ⛔ **No analytics, telemetry or crash-reporting SDK.**

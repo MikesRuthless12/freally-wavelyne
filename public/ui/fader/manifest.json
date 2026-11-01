@@ -32,18 +32,18 @@
     },
     {
       "path": "dark/knob_atlas.webp",
-      "bytes": 117942,
-      "sha256": "f93a8e1f9be0624eb4b8b492e16509b87c215cfab4042f0675d3195f05ba6e7e"
+      "bytes": 23992,
+      "sha256": "0ffaf60923f4acb1359dc26d4fc1693a25ad34e928f8737098e9da7b4e9222f4"
     },
     {
       "path": "dark/knob_pointer.webp",
-      "bytes": 802,
-      "sha256": "512fb59a5fe9c1286c259be26ae1334365679afc4ec750c99c2bc5adee904109"
+      "bytes": 932,
+      "sha256": "370ceb1b54cb538b949f46a446f7a0dc34f7f677bbd6c359308ad8e10632dad4"
     },
     {
       "path": "dark/knob_shadow.webp",
-      "bytes": 8348,
-      "sha256": "3f3b90447dd23b75c2fc62d30c9b77d362c7a2f7514e59deebd2178d3023cc3a"
+      "bytes": 5134,
+      "sha256": "133eacde49cb8a7e4385320b31ae672d0c10abb00ea31d38f6bf26961141ba66"
     },
     {
       "path": "dark/slider_thumb.webp",
@@ -102,18 +102,18 @@
     },
     {
       "path": "light/knob_atlas.webp",
-      "bytes": 117942,
-      "sha256": "f93a8e1f9be0624eb4b8b492e16509b87c215cfab4042f0675d3195f05ba6e7e"
+      "bytes": 23992,
+      "sha256": "0ffaf60923f4acb1359dc26d4fc1693a25ad34e928f8737098e9da7b4e9222f4"
     },
     {
       "path": "light/knob_pointer.webp",
-      "bytes": 802,
-      "sha256": "512fb59a5fe9c1286c259be26ae1334365679afc4ec750c99c2bc5adee904109"
+      "bytes": 932,
+      "sha256": "370ceb1b54cb538b949f46a446f7a0dc34f7f677bbd6c359308ad8e10632dad4"
     },
     {
       "path": "light/knob_shadow.webp",
-      "bytes": 8348,
-      "sha256": "3f3b90447dd23b75c2fc62d30c9b77d362c7a2f7514e59deebd2178d3023cc3a"
+      "bytes": 5134,
+      "sha256": "133eacde49cb8a7e4385320b31ae672d0c10abb00ea31d38f6bf26961141ba66"
     },
     {
       "path": "light/slider_thumb.webp",

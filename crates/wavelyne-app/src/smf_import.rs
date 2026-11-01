@@ -410,22 +410,13 @@ pub fn device_for(sound: &Sound) -> (Option<Device>, Sound) {
 /// it, still through `device_from`, so its controls are what the variant's own
 /// device holds — the Engine selector on the engine its patch plays, which a
 /// Pizzicato moves — and its latency is known.
-fn factory_device(type_id: &str) -> Option<Device> {
-    let variant = wavelyne_dsp::secretarium::find(type_id).filter(|row| !row.is_signature());
-    let listed = variant
-        .and_then(wavelyne_dsp::secretarium::Instrument::signature)
-        .map_or(type_id, |row| row.id.as_str());
-    let descriptor = crate::plugins::stock_descriptor(listed)?;
-    let Some(variant) = variant else {
-        return Some(crate::plugins::device_from(descriptor));
-    };
-    let mut descriptor = descriptor.clone();
-    descriptor.identity.uid = type_id.to_owned();
-    let mut device = crate::plugins::device_from(&descriptor);
-    // ⚠ The rack card draws this under the instrument's name, so a Cello that
-    // is *"Cinematic Dark Cello Legato 02"* says which Cello it is.
-    device.preset_name = Some(variant.preset_name());
-    Some(device)
+///
+/// ⚠ `pub(crate)` for the browser's factory chains (`crate::chains`,
+/// TASK-374A), whose every device — the amp and the effects too — is made
+/// this way. ⛔ The body is `plugins::stock_device`, the one road the
+/// browser's add takes too (R4-6, M3's closeout).
+pub(crate) fn factory_device(type_id: &str) -> Option<Device> {
+    crate::plugins::stock_device(type_id)
 }
 
 /// ⛔ **What one song put into the drop's operation.**

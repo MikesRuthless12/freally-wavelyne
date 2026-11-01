@@ -36,6 +36,8 @@ use wavelyne_dsp::secretarium;
 // ⚠ An integration test binary links the whole crate's dependency list.
 use freally_library as _;
 
+use wavelyne_amp as _;
+use wavelyne_drumsynth as _;
 use serde as _;
 use serde_json as _;
 use thiserror as _;

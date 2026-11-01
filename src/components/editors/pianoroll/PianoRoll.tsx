@@ -41,6 +41,7 @@ import {
   zoomTicks,
 } from '../../../state/editor';
 
+import { useWheel } from '../../../lib/useWheel';
 import { silence, sound } from '../../../state/audition';
 
 import { paintRoll, readRollPalette, type RollPalette } from './draw';
@@ -179,6 +180,42 @@ export function PianoRoll() {
     };
   }, []);
 
+  // ⛔⛔ **A WHEEL OVER THE ROLL IS THE ROLL'S, AND ONLY ITS** — M3's closeout
+  // (2026-10-31), the timeline's lesson. ▶ `onWheel` is passive in React, so
+  // nothing stopped the native scroll: in an editor taller than its region every
+  // notch also scrolled the region, the toolbar and the lanes sliding away with
+  // the notes. A native listener (`useWheel`), bound once the roll is drawn —
+  // and above the early return, so the hook is always called.
+  useWheel(
+    box,
+    (event) => {
+      event.preventDefault();
+      // ⚠ `deltaMode`, and sideways travel read first — the same lesson the
+      // arrangement paid for at Phase Gate 4. See `Timeline`.
+      const scale = event.deltaMode === 1 ? PIXELS_PER_LINE : 1;
+      const sideways = event.deltaX !== 0 ? event.deltaX : event.shiftKey ? event.deltaY : 0;
+
+      if (event.ctrlKey || event.metaKey) {
+        if (event.deltaY !== 0) zoomTicks(event.deltaY < 0 ? 1.15 : 1 / 1.15);
+        return;
+      }
+      if (event.altKey) {
+        if (event.deltaY !== 0) zoomRows(event.deltaY < 0 ? 1.15 : 1 / 1.15);
+        return;
+      }
+      if (sideways !== 0) {
+        scrollRollTicksBy((sideways * scale) / Math.max(pixelsPerTick, 1e-9));
+        return;
+      }
+      if (event.deltaY !== 0) {
+        const holder = box.current;
+        const visible = holder?.clientHeight ?? 0;
+        scrollRollBy(event.deltaY * scale, Math.max(0, rollHeight(layout) - visible));
+      }
+    },
+    view !== undefined,
+  );
+
   if (view === undefined) return null;
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
@@ -225,7 +262,11 @@ export function PianoRoll() {
       // cuts it the moment the gesture latches — which is the owner's second
       // instruction, *"if you start dragging the note up or down … it stops
       // playing the midi note"*.
-      if (event.button === 0) sound(view.clip, hit.note.id);
+      // ⛔ TASK-387B: a Pattern Rack row's part has no clip, and sounds through
+      // its row's track.
+      if (event.button === 0) {
+        sound(view.clip ?? { source: view.sourceId, track: view.track }, hit.note.id);
+      }
     } else if (!event.shiftKey) {
       selectNotes([]);
     }
@@ -359,31 +400,6 @@ export function PianoRoll() {
     }
   };
 
-  const onWheel = (event: React.WheelEvent<HTMLDivElement>): void => {
-    // ⚠ `deltaMode`, and sideways travel read first — the same lesson the
-    // arrangement paid for at Phase Gate 4. See `Timeline`.
-    const scale = event.deltaMode === 1 ? PIXELS_PER_LINE : 1;
-    const sideways = event.deltaX !== 0 ? event.deltaX : event.shiftKey ? event.deltaY : 0;
-
-    if (event.ctrlKey || event.metaKey) {
-      if (event.deltaY !== 0) zoomTicks(event.deltaY < 0 ? 1.15 : 1 / 1.15);
-      return;
-    }
-    if (event.altKey) {
-      if (event.deltaY !== 0) zoomRows(event.deltaY < 0 ? 1.15 : 1 / 1.15);
-      return;
-    }
-    if (sideways !== 0) {
-      scrollRollTicksBy((sideways * scale) / Math.max(pixelsPerTick, 1e-9));
-      return;
-    }
-    if (event.deltaY !== 0) {
-      const holder = box.current;
-      const visible = holder?.clientHeight ?? 0;
-      scrollRollBy(event.deltaY * scale, Math.max(0, rollHeight(layout) - visible));
-    }
-  };
-
   return (
     <div
       ref={box}
@@ -406,7 +422,6 @@ export function PianoRoll() {
         // note that is the stuck note B5-7's cap exists to bound.
         silence();
       }}
-      onWheel={onWheel}
     >
       <canvas ref={canvas} className="wavelyne-roll-surface" />
     </div>

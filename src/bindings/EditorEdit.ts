@@ -2,6 +2,7 @@
 import type { AutomationMode } from "./AutomationMode";
 import type { AutomationPoint } from "./AutomationPoint";
 import type { AutomationTarget } from "./AutomationTarget";
+import type { DrumMap } from "./DrumMap";
 import type { EditorCcPoint } from "./EditorCcPoint";
 import type { NewNote } from "./NewNote";
 import type { NoteChance } from "./NoteChance";
@@ -95,7 +96,39 @@ muted: boolean,
 /**
  * Which choke group, or none.
  */
-chokeGroup: number | null, } | { "do": "removeDrumLane", 
+chokeGroup: number | null, 
+/**
+ * ⛔ Soloed — TASK-380A: while any lane is, only the soloed play.
+ */
+soloed: boolean, } | { "do": "setSwing", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Whole percent past straight.
+ */
+swing: number, } | { "do": "setDrumMap", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * The map, or none.
+ */
+map: DrumMap | null, } | { "do": "setPadChoke", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * The row's pitch: the pad is `pitch − Root Note`.
+ */
+pitch: number, 
+/**
+ * The group, 1–15, or none.
+ */
+group: number | null, } | { "do": "removeDrumLane", 
 /**
  * Which track's kit.
  */

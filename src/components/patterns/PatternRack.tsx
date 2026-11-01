@@ -25,20 +25,42 @@
  * plugins for each row"* is already what a track is; renaming a row renames the
  * track, in every pattern that carries it, which is what a producer means when
  * they rename the row called *Kick*.
+ *
+ * # ⛔⛔ THE WAY FL STUDIO'S RACK WORKS — TASK-387B
+ *
+ * ▶ Owner, 2026-10-31: *"i can switch to them, but how can i edit them because
+ * when i go to edit a Guitar or Place a Guitar the button does nothing"*, and
+ * *"where do i go to edit it or place it on the actual "Arrangement View"?"*.
+ * A row used to hold only a clip already on the arrangement, so a track with
+ * none was a dead end.
+ *
+ * - **Every MIDI row owns a part from the start**: Edit opens it at once (the
+ *   router: the roll, or the grid for a kit) and Place puts it at the
+ *   playhead. The dropdown links another part, or starts a fresh one.
+ * - **Steps right in the rack** (`RackSteps`): a melodic row at its note, a
+ *   drum row opened out into one step row per sound.
+ * - **Place pattern**: every row on its own track at the playhead, one undo
+ *   step, each clip a reference to its row's part.
+ * - **The pattern's length and step grid**, and its swing, in the bar.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { PatternRackPattern } from '../../bindings/PatternRackPattern';
 import type { PatternRackRow } from '../../bindings/PatternRackRow';
+import type { MeterSnapshot } from '../../lib/meterBridge';
 import { Glyph } from '../glyphs/Glyph';
 import { PatternChooser } from './PatternChooser';
+import { RackSteps } from './RackSteps';
 import { SUBTICKS_PER_TICK, edit as arrangementEdit } from '../../state/arrangement';
-import { playheadNow } from '../../state/meters';
+import { tickInPattern, useListeningSwitch } from '../../state/listening';
+import { playheadNow, useSnapshotAttr, useSnapshotData } from '../../state/meters';
 import { setCentreView } from '../../state/layout';
 import { useProject } from '../../state/project';
 import { openEditorFor } from '../editors/routing';
+import { MAX_SWING } from '../editors/drumgrid/layout';
+import { useResting } from '../editors/drumgrid/resting';
 import {
   addPattern,
   editPatternRack,
@@ -46,7 +68,23 @@ import {
   refreshPatternRack,
   usePatternRack,
 } from '../../state/patternrack';
+import { Knob } from '../controls/Knob';
 import { HardButton } from '../hardware/HardButton';
+
+/** ⛔ The most steps a row draws — `wavelyne_project::pattern::MAX_STEPS`. */
+const MAX_STEPS = 256;
+
+/** ⛔ The longest a pattern is, in bars — `pattern::MAX_BARS`. */
+const MAX_BARS = 16;
+
+/** ⛔ The step grids — `pattern::GRIDS`: a step is that division of a whole note. */
+const GRIDS = [4, 8, 16, 32] as const;
+
+/** How long the swing knob rests before its turn is written — the grid's. */
+const SETTLE_MS = 250;
+
+/** ⚠ The dropdown's value for *a fresh empty part*: never a part's id. */
+const FRESH_PART = '__fresh__';
 
 /**
  * ⛔ **The longest a pattern may be named, in UTF-16 code units** — what
@@ -133,7 +171,8 @@ function freshName(
 function Strip({ row }: { readonly row: PatternRackRow }) {
   const { t } = useTranslation();
 
-  if (row.clip === null) {
+  // ⛔ TASK-387B: a row with a PART plays it, placed or not.
+  if (row.part === null && row.clip === null) {
     return (
       <span
         className="wavelyne-pattern-strip"
@@ -149,7 +188,7 @@ function Strip({ row }: { readonly row: PatternRackRow }) {
     <span
       className="wavelyne-pattern-strip"
       data-testid={`pattern-strip-${row.track}`}
-      data-kind={row.clipContent ?? 'blank'}
+      data-kind={row.part !== null ? 'midi' : (row.clipContent ?? 'blank')}
       // ⚠ The clip's name is the accessible answer. The boxes are decoration:
       // a screen reader reading 128 of them would be reading noise.
       aria-label={row.clipName ?? ''}
@@ -189,8 +228,19 @@ function Strip({ row }: { readonly row: PatternRackRow }) {
  * waveform to edit and no pattern to draw notes in.
  */
 function openRow(row: PatternRackRow): void {
+  // ⛔⛔ TASK-387B: **a row's PART opens at once** — there is no clip, so the
+  // router is handed the notes and the row's track (`content: 'part'`).
+  if (row.part !== null) {
+    void openEditorFor({ id: row.part, content: 'part', drumKit: row.drumKit, track: row.track });
+    return;
+  }
   if (row.clip === null || row.clipContent === null) return;
   void openEditorFor({ id: row.clip, content: row.clipContent, drumKit: row.drumKit });
+}
+
+/** ⛔ Whether a row has anything to open — its part, or a clip that is still there. */
+function canOpen(row: PatternRackRow): boolean {
+  return row.part !== null || (row.clip !== null && row.clipContent !== null);
 }
 
 /**
@@ -244,6 +294,29 @@ function placeRow(row: PatternRackRow): void {
 }
 
 /**
+ * ⛔⛔ **PLACE PATTERN: EVERY ROW ON ITS TRACK, AT THE PLAYHEAD** — TASK-387B
+ * (owner, 2026-10-31: *"Place pattern puts every row's part on its own track at
+ * the playhead as one undo step, linked so editing the pattern changes every
+ * placement"*).
+ *
+ * ⛔ **Through the arrangement's door**, as [[placeRow]] is: putting material on
+ * the timeline is an arrangement edit (`ArrangementEdit::PlaceRackPattern`,
+ * which asks the rack what the pattern is made of). ⚠ And the producer is
+ * shown where it went — the same centre-slot reason as [[placeRow]]. No
+ * playhead reading means bar one.
+ */
+function placeAll(pattern: string): void {
+  const now = playheadNow();
+  void arrangementEdit({
+    do: 'placeRackPattern',
+    pattern,
+    startTick: now === null ? 0 : Math.round(now.position / SUBTICKS_PER_TICK),
+  }).then((took) => {
+    if (took) setCentreView('arrangement');
+  }, ignore);
+}
+
+/**
  * ⚠ A rejected promise here is not a thing to report: `edit` already keeps
  * every refusal as `problem` and the arrangement draws it. This exists so the
  * `.then` above has a rejection handler rather than an unhandled one.
@@ -255,6 +328,7 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
   const { t } = useTranslation();
   const view = usePatternRack((state) => state.view);
   const tracks = view?.tracks ?? [];
+  const ppq = view?.ppq ?? 960;
   const spare = tracks.filter((track) => !pattern.rows.some((row) => row.track === track.id));
 
   return (
@@ -322,31 +396,64 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                   surfaces the sweep never opens, so this was the first one it
                   could see. ▶ `aria-label` carries the same accessible name with
                   no text node to clip. */}
-              <select
-                className="wavelyne-select"
-                aria-label={t('patterns.plays', { name: row.name })}
-                id={`pattern-clip-${row.track}`}
-                data-testid={`pattern-row-clip-${row.track}`}
-                value={row.clip ?? ''}
-                onChange={(event) => {
-                  const chosen = event.target.value;
-                  void editPatternRack({
-                    kind: 'setRowClip',
-                    pattern: pattern.id,
-                    track: row.track,
-                    // ⚠ The empty option EMPTIES the row rather than doing
-                    // nothing — a producer needs a way back to no material.
-                    clip: chosen === '' ? null : chosen,
-                  });
-                }}
-              >
-                <option value="">{t('patterns.rowEmpty')}</option>
-                {row.choices.map((choice) => (
-                  <option key={choice.id} value={choice.id}>
-                    {choice.name}
-                  </option>
-                ))}
-              </select>
+              {row.kind === 'midi' ? (
+                // ⛔⛔ TASK-387B: **a MIDI row chooses its PART** — its own, a
+                // part played on this track (placed, or this track's row in
+                // another pattern: one part in two patterns, one edit changes
+                // both), or a fresh empty one.
+                <select
+                  className="wavelyne-select"
+                  aria-label={t('patterns.plays', { name: row.name })}
+                  id={`pattern-clip-${row.track}`}
+                  data-testid={`pattern-row-clip-${row.track}`}
+                  value={row.part ?? row.source ?? ''}
+                  onChange={(event) => {
+                    const chosen = event.target.value;
+                    void editPatternRack({
+                      kind: 'setRowPart',
+                      pattern: pattern.id,
+                      track: row.track,
+                      part: chosen === FRESH_PART ? null : chosen,
+                    });
+                  }}
+                >
+                  {row.part === null && row.source === null && (
+                    <option value="">{t('patterns.rowEmpty')}</option>
+                  )}
+                  {row.parts.map((choice) => (
+                    <option key={choice.id} value={choice.id}>
+                      {choice.name}
+                    </option>
+                  ))}
+                  <option value={FRESH_PART}>{t('patterns.newPart')}</option>
+                </select>
+              ) : (
+                <select
+                  className="wavelyne-select"
+                  aria-label={t('patterns.plays', { name: row.name })}
+                  id={`pattern-clip-${row.track}`}
+                  data-testid={`pattern-row-clip-${row.track}`}
+                  value={row.clip ?? ''}
+                  onChange={(event) => {
+                    const chosen = event.target.value;
+                    void editPatternRack({
+                      kind: 'setRowClip',
+                      pattern: pattern.id,
+                      track: row.track,
+                      // ⚠ The empty option EMPTIES the row rather than doing
+                      // nothing — a producer needs a way back to no material.
+                      clip: chosen === '' ? null : chosen,
+                    });
+                  }}
+                >
+                  <option value="">{t('patterns.rowEmpty')}</option>
+                  {row.choices.map((choice) => (
+                    <option key={choice.id} value={choice.id}>
+                      {choice.name}
+                    </option>
+                  ))}
+                </select>
+              )}
 
               {/* ⛔⛔ **THROUGH THE ROUTER, AND IT USED TO GO STRAIGHT TO THE ROLL.**
 
@@ -375,9 +482,11 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                   content for it, so `row.clip === null` alone left *Edit* live and
                   `openRow` returned early — the dead button this note forbids. */}
               <HardButton
-                disabled={row.clip === null || row.clipContent === null}
+                disabled={!canOpen(row)}
                 title={
-                  row.clip !== null && row.clipContent === null ? t('patterns.clipGone') : undefined
+                  row.part === null && row.clip !== null && row.clipContent === null
+                    ? t('patterns.clipGone')
+                    : undefined
                 }
                 data-testid={`pattern-row-open-${row.track}`}
                 aria-label={t('patterns.openRow', { name: row.name })}
@@ -433,6 +542,12 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
               >
                 ✕
               </button>
+
+              {/* ⛔⛔ **THE ROW'S STEPS** — TASK-387B, FL's Channel Rack: the
+                  open pattern's MIDI rows only (`patternrack::view`). */}
+              {row.steps !== null && (
+                <RackSteps pattern={pattern} row={row} steps={row.steps} ppq={ppq} />
+              )}
             </li>
           ))}
         </ul>
@@ -470,12 +585,164 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
   );
 }
 
+/**
+ * ⛔ **The pattern's length and step grid** — TASK-387B, one edit each, every
+ * part resized with it (`patternrack::SetShape`).
+ *
+ * ⚠ **A choice that would draw more than `MAX_STEPS` steps a row is offered
+ * disabled**, with the model's own refusal behind it: a bar's ticks come from
+ * the metre at the song's start, read off what the view already measured.
+ */
+function Shape({ pattern, ppq }: { readonly pattern: PatternRackPattern; readonly ppq: number }) {
+  const { t } = useTranslation();
+  const barTicks = pattern.lengthTicks / Math.max(1, pattern.bars);
+  const stepsOf = (bars: number, grid: number) => (bars * barTicks) / ((ppq * 4) / grid);
+  const shape = (bars: number, grid: number): void => {
+    void editPatternRack({ kind: 'setShape', pattern: pattern.id, bars, grid });
+  };
+  return (
+    <>
+      <label className="wavelyne-roll-field">
+        <span className="wavelyne-strip-input-label">{t('patterns.bars')}</span>
+        <select
+          className="wavelyne-roll-select"
+          data-testid="pattern-bars"
+          value={String(pattern.bars)}
+          onChange={(event) => shape(Number(event.target.value), pattern.grid)}
+        >
+          {Array.from({ length: MAX_BARS }, (_, at) => at + 1).map((bars) => (
+            <option
+              key={bars}
+              value={String(bars)}
+              disabled={stepsOf(bars, pattern.grid) > MAX_STEPS}
+            >
+              {bars}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="wavelyne-roll-field">
+        <span className="wavelyne-strip-input-label">{t('patterns.grid')}</span>
+        <select
+          className="wavelyne-roll-select"
+          data-testid="pattern-grid"
+          value={String(pattern.grid)}
+          onChange={(event) => shape(pattern.bars, Number(event.target.value))}
+        >
+          {GRIDS.map((grid) => (
+            <option
+              key={grid}
+              value={String(grid)}
+              disabled={stepsOf(pattern.bars, grid) > MAX_STEPS}
+            >
+              {`1/${grid}`}
+            </option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}
+
+/**
+ * ⛔ **The pattern's swing** — TASK-380A's rule on every part of its rows, one
+ * undo step (`patternrack::Swing`), written when the knob rests.
+ *
+ * ⛔ **One resting write PER PATTERN** — F3P-1's rule, the grid's too
+ * (`useResting`): a turn on another pattern inside the rest sends this one, and
+ * one still resting as the rack closes is sent, never dropped. ⚠ "No change" is
+ * measured against what the pattern has — or the write still out for it.
+ */
+function PatternSwing({ pattern }: { readonly pattern: PatternRackPattern }) {
+  const { t } = useTranslation();
+  const resting = useResting(SETTLE_MS);
+  const [turn, setTurn] = useState<{ readonly pattern: string; readonly amount: number }>();
+  const sent = useRef(new Map<string, number>());
+  const id = pattern.id;
+  const shown = turn?.pattern === id ? turn.amount : pattern.swing;
+  return (
+    <Knob
+      label={t('score:drums.seq.swing')}
+      value={shown}
+      min={0}
+      max={MAX_SWING}
+      defaultValue={0}
+      step={1}
+      format={(value) => `${50 + Math.round(value)} %`}
+      size={32}
+      testId="pattern-swing"
+      onChange={(value) => {
+        const amount = Math.round(Math.min(MAX_SWING, Math.max(0, value)));
+        setTurn({ pattern: id, amount });
+        const settle = (): void =>
+          setTurn((was) => (was?.pattern === id && !resting.holds(id) ? undefined : was));
+        resting.rest(id, () => {
+          const has =
+            sent.current.get(id) ??
+            usePatternRack.getState().view?.patterns.find((one) => one.id === id)?.swing;
+          if (amount === has) {
+            if (!sent.current.has(id)) settle();
+            return;
+          }
+          sent.current.set(id, amount);
+          void editPatternRack({ kind: 'swing', pattern: id, swing: amount }).finally(() => {
+            if (sent.current.get(id) !== amount) return;
+            sent.current.delete(id);
+            settle();
+          });
+        });
+      }}
+    />
+  );
+}
+
+/**
+ * ⛔⛔ **THE PLAYHEAD, INSIDE THE PATTERN** — TASK-387C (*"the playhead draws
+ * inside the pattern in the rack"*), while the switch says *Pattern* and the
+ * open pattern is the one looping.
+ *
+ * ⚠ **Written into the DOM from every snapshot, never through React** — the
+ * rule `useSnapshotText`'s note records: a position that changes every frame,
+ * held in a component's state, re-renders the whole rack sixty times a second.
+ * One custom property on the rack's root (`--rack-step`, the step the playhead
+ * is in) and one `data-playing`; the stylesheet rings that step in every row
+ * (`patterns.css`), so the rows and the playhead cannot disagree about where a
+ * step is. ⚠ Only the DOM write when the step changes — `useSnapshotWrite`
+ * compares.
+ */
+function useRackPlayhead(root: React.RefObject<HTMLDivElement | null>): void {
+  // ⛔⛔ R5C-2: **the switch, kept up with in whichever window this rack is** —
+  // a rack in a window of its own has no transport bar to do it.
+  useListeningSwitch(true);
+  const step = (snapshot: MeterSnapshot): number | null => {
+    const { open, view } = usePatternRack.getState();
+    const shown = view?.patterns.find((one) => one.id === open);
+    if (shown === undefined || !(shown.stepTicks > 0)) return null;
+    // ⛔ R5C-3: wrapped by the pattern's length as the rack has it now.
+    const tick = tickInPattern(
+      open,
+      snapshot.transport.position,
+      snapshot.transport.state === 'playing',
+      shown.lengthTicks,
+    );
+    if (tick === null) return null;
+    return Math.min(shown.steps - 1, Math.floor(tick / shown.stepTicks));
+  };
+  useSnapshotData(root, 'playing', (snapshot) => (step(snapshot) === null ? 'false' : 'true'));
+  useSnapshotAttr(root, 'style', (snapshot) => {
+    const at = step(snapshot);
+    return at === null ? '' : `--rack-step: ${at}`;
+  });
+}
+
 export function PatternRack() {
   const { t } = useTranslation();
   const view = usePatternRack((state) => state.view);
   const open = usePatternRack((state) => state.open);
   const problem = usePatternRack((state) => state.problem);
   const [renaming, setRenaming] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  useRackPlayhead(root);
   // ⛔⛔ **RE-READ WHEN THE PROJECT MOVES, NOT ONLY ON MOUNT** — CR6. ▶ The
   // rack was read once and after its own edits, so an undo, a redo, a peer's
   // edit, an open or a track renamed in the mixer left it drawing a project
@@ -502,7 +769,7 @@ export function PatternRack() {
   const current = view.patterns.find((one) => one.id === open) ?? null;
 
   return (
-    <div className="wavelyne-pattern-rack" data-testid="pattern-rack">
+    <div className="wavelyne-pattern-rack" data-testid="pattern-rack" ref={root}>
       {problem !== undefined && (
         <p className="wavelyne-settings-problem" role="alert" data-testid="pattern-rack-problem">
           {problem}
@@ -530,6 +797,22 @@ export function PatternRack() {
 
         {current !== null && (
           <>
+            <Shape pattern={current} ppq={view.ppq} />
+            <PatternSwing pattern={current} />
+            {/* ⛔⛔ **PLACE PATTERN** — TASK-387B (owner, 2026-10-31): every
+                row's part on its own track at the playhead, one undo step,
+                linked. ⚠ Disabled with nothing a row could place. */}
+            <HardButton
+              data-testid="pattern-place-all"
+              primary
+              disabled={!current.rows.some((row) => row.kind === 'midi' || row.clip !== null)}
+              aria-label={t('patterns.placeAllNamed', { name: current.name })}
+              onClick={() => {
+                placeAll(current.id);
+              }}
+            >
+              {t('patterns.placeAll')}
+            </HardButton>
             <HardButton
               data-testid="pattern-rename"
               onClick={() => {

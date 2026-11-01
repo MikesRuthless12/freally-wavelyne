@@ -8,4 +8,4 @@
  * [`Target::Track`]. That costs more bytes and is completely general; a device
  * edit is rare, and a fader drag is not.
  */
-export type TrackField = "name" | "color" | "height" | "gainDb" | "pan" | "muted" | "soloed" | "armed" | "monitor" | "frozen" | "drumKit" | "comp" | "compCrossfade" | "automationMode" | "eqLowDb" | "eqMidDb" | "eqHighDb" | "room" | "echo" | "heat" | "pitchMod";
+export type TrackField = "name" | "color" | "height" | "gainDb" | "pan" | "muted" | "soloed" | "armed" | "monitor" | "frozen" | "drumKit" | "drumMap" | "comp" | "compCrossfade" | "automationMode" | "eqLowDb" | "eqMidDb" | "eqHighDb" | "room" | "echo" | "heat" | "pitchMod";
