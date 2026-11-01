@@ -4,6 +4,7 @@
   "changelog.b8ba10151223": "**Step the stage's view from anywhere.** While the stage shows, Alt+V moves to its next view and Alt+Shift+V back, wherever you are working.",
   "changelog.51aa144b34b1": "**The drummer wears real shoes.** Laced hi-tops, black canvas on a white rubber sole and toe cap, white laces through metal eyelets up to a bow, over white socks, where a plain dark shoe was lost against the rug.",
   "changelog.1246fc93bca0": "Fixed",
+  "changelog.0440f7958ce1": "**No keyboard across the drum kit.** Open the stage straight on a drum track and the kit stands alone, without a bare piano keyboard floating over the snare.",
   "changelog.1d9fe93e55f4": "**The drummer holds the sticks.** Each hand closes round its stick with every finger, the stick lying across the palm as a drummer holds one, instead of pinching it between the thumb and the first finger with the rest hanging open.",
   "changelog.6dbc52a85080": "**Fingers with nothing to play lie on the keys.** Beside a chord, a hand's idle fingers no longer stand up over the keys, perch on a black key or flick up on every beat.",
   "changelog.845917250ea2": "**Bending a busy kit no longer drops out.** While the pitch wheel bends a busy Drum Machine groove or a big sampler chord, the quietest voices past 32 fade, as a hardware sampler's do, so the sound never breaks up.",

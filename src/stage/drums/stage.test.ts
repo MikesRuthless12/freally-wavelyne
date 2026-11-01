@@ -230,6 +230,29 @@ describe('the drum kit on the stage (PRD FR-148, FR-153)', () => {
   });
 
   /**
+   * ⛔ No keyboard across the kit (the owner, 2026-10-31, the 0.9.0 window opened on the Drums
+   * track: a bare 88-key keyboard stood over the snare). The keys the stage draws until a piano
+   * loads were hidden only by a piano's loading; opened straight on the drums, none ever loads.
+   */
+  it('stands the kit with no stand-in keys across it when it opens on the drums', async () => {
+    const canvas = document.createElement('canvas');
+    document.createElement('div').append(canvas);
+    const stage = new Stage(canvas);
+    stage.resize(1280, 800);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+      () => ({ drawImage() {} }) as unknown as RenderingContext,
+    );
+    await stage.setPads(true);
+    await stage.setKit(true);
+    const parts = stage as unknown as Record<'whites' | 'blacks' | 'keySlip', THREE.Object3D> &
+      Pick<Internals, 'drumKit'>;
+    expect(parts.drumKit.root!.visible).toBe(true);
+    for (const part of ['whites', 'blacks', 'keySlip'] as const)
+      expect(parts[part].visible, `the stand-in ${part}`).toBe(false);
+    stage.dispose();
+  });
+
+  /**
    * ⛔ The sticks in the drummer's hands (the owner, 2026-10-31, the 0.9.0 window stopped on the
    * kit after its Left-handed switch went on and off: *"the drumsticks aren't in the drummers
    * hands"*): each hand's thumb and index finger pinch the stick it holds, as drawn, at every

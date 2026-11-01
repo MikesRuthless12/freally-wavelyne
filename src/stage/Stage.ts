@@ -769,6 +769,13 @@ export class Stage {
       standing.visible = want === 'guitar';
     }
     if (this.piano) this.piano.root.visible = want === 'piano';
+    // ⛔ The keys drawn until a piano loads stand in for a piano only (the owner, 2026-10-31:
+    // opened straight on the drums, no piano ever loaded to hide them, and a bare keyboard stood
+    // across the kit).
+    this.whites.visible =
+      this.blacks.visible =
+      this.keySlip.visible =
+        want === 'piano' && !this.piano;
     this.hands.setAtPads(want === 'pads');
     this.hands.setAtKit(want === 'kit');
     this.hands.setAtGuitar(want === 'guitar');

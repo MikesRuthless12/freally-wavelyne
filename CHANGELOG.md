@@ -20,6 +20,8 @@ verified but not published.
 
 ### Fixed
 
+- **No keyboard across the drum kit.** Open the stage straight on a drum track and
+  the kit stands alone, without a bare piano keyboard floating over the snare.
 - **The drummer holds the sticks.** Each hand closes round its stick with every
   finger, the stick lying across the palm as a drummer holds one, instead of
   pinching it between the thumb and the first finger with the rest hanging open.
