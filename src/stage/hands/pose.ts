@@ -889,6 +889,8 @@ const downs = FINGERS.map(() => false);
 const resting = FINGERS.map(() => false);
 /** Each finger's resting place this frame (world). */
 const rests = FINGERS.map(() => new THREE.Vector3());
+/** How far over a neighbour each finger has gone this frame: 0 beside it, 1 all the way over. */
+const overs = FINGERS.map(() => 0);
 /** Each finger's middle joint, end joint and pad once reached (world): where it could pass through a neighbour. */
 const joints = FINGERS.map((): [THREE.Vector3, THREE.Vector3, THREE.Vector3] => [
   new THREE.Vector3(),
@@ -914,6 +916,8 @@ const lateral = new THREE.Vector3();
 const BREADTH = 0.016;
 /** How much higher a finger giving way to its neighbour goes: over it, never through it. */
 const GIVE_LIFT = 0.014;
+/** How far short of a finger's breadth the room beside a squeezed finger falls before it goes all the way over. */
+const SQUEEZED = 0.008;
 /** The neighbours a finger could pass through, by place in `FINGERS` (the thumb passes under). */
 const NEIGHBOURS: readonly [number, number][] = [
   [1, 2],
@@ -1022,6 +1026,9 @@ function reachableContact(
 
 /** How far above any key a free finger's pad keeps. */
 const KEY_CLEARANCE = 0.0015;
+
+/** Where a finger with nothing to play lies when it is drawn off a black key: just in front of them. */
+const REST_FRONT_Z = BLACK_FRONT_Z + 0.005;
 
 /**
  * The top of the key under (x, z) at rest — the highest, where a black key
@@ -1189,11 +1196,19 @@ export function poseHands(
 /**
  * ⛔ A finger in the air never sinks into a key: where its pad (`padWorld`, just reached) would,
  * it lifts straight up there instead.
+ *
+ * ⛔ A finger at rest (`rest`, its resting place, moved with it) never stands on a black key (the
+ * owner, 2026-10-31: *"the right hand just sitting there with it's index and ring finger sticking
+ * up"*): its rest curl reaches past the black keys' front, and lifted straight up onto one it stood
+ * straightened, 10 mm over its neighbours. It is drawn back onto the white key in front instead.
  */
-function clear(drive: HandDriver, finger: Finger): void {
+function clear(drive: HandDriver, finger: Finger, rest: THREE.Vector3 | null = null): void {
   const top = keyTopAt(padWorld.x, padWorld.z) + KEY_CLEARANCE;
   if (padWorld.y >= top) return;
-  target.set(padWorld.x, top + 0.0005, padWorld.z);
+  if (rest && top > KEYTOP_HEIGHT + KEY_CLEARANCE) {
+    target.set(padWorld.x, KEYTOP_HEIGHT + KEY_CLEARANCE + 0.0005, REST_FRONT_Z);
+    rest.copy(target);
+  } else target.set(padWorld.x, top + 0.0005, padWorld.z);
   reach(drive, finger, target, padWorld);
 }
 
@@ -1258,7 +1273,7 @@ function poseHand(
     target.copy(targets[i]!);
     if (report) report.down[line.side][finger] = down;
     reach(drive, finger, target, padWorld);
-    if (!down) clear(drive, finger);
+    if (!down) clear(drive, finger, resting[i] ? rests[i]! : null);
     jointsOf(drive, i);
   });
   // ⛔ Never through a neighbour (owner instruction 146, TASK-387): where two neighbours come
@@ -1268,6 +1283,7 @@ function poseHand(
   // looked at again. Two fingers on their keys stay.
   const across = (p: THREE.Vector3) => p.dot(lateral);
   const free = (i: number) => (resting[i] ? 2 : downs[i] ? 0 : 1);
+  overs.fill(0);
   for (let pass = 0; pass < 3; pass++)
     for (const [a, b] of NEIGHBOURS) {
       const [ja, jb] = [joints[a], joints[b]];
@@ -1279,13 +1295,22 @@ function poseHand(
         giver === a
           ? Math.min(...other.map(across)) - BREADTH
           : Math.max(...other.map(across)) + BREADTH;
-      // In its own resting curl, beside the other and a little over it: never a curl tangled up
-      // with its neighbour's.
+      // In its own resting curl, beside the other and over it: never a curl tangled up with its
+      // neighbour's. ⛔ Over it only as far as there is no room beside it (the owner, 2026-10-31:
+      // an idle index stood 14 mm up beside the middle finger playing a chord, and the ring jumped
+      // up on every eighth). A finger merely near its neighbour moves aside at its own height; one
+      // still too near after that is squeezed between two, and goes over by how far short the room
+      // falls; one across onto the other's side goes all the way over.
       const rest = rests[giver]!;
+      // Once over a neighbour this frame, it stays over while it moves aside from the other.
+      const over = (overs[giver] = Math.max(
+        overs[giver]!,
+        gap < 0 ? 1 : pass > 0 ? Math.min(1, (BREADTH - gap) / SQUEEZED) : 0,
+      ));
       target
         .copy(rest)
         .addScaledVector(lateral, to - across(rest))
-        .setY(Math.max(rest.y, other[2].y) + GIVE_LIFT);
+        .setY(rest.y + (Math.max(rest.y, other[2].y) + GIVE_LIFT - rest.y) * over);
       reach(drive, FINGERS[giver]!, target, padWorld);
       clear(drive, FINGERS[giver]!);
       jointsOf(drive, giver);

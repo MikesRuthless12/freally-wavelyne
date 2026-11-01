@@ -1837,6 +1837,12 @@
       "tasks": ["TASK-373"]
     },
     {
+      "id": "stage.piano.idle-fingers",
+      "name": "A piano hand's fingers with nothing to play lie on the white keys beside a chord, playing or stopped: never stood up over the keys, perched on a black key or flicking up on every beat",
+      "specs": [],
+      "tasks": ["TASK-373A"]
+    },
+    {
       "id": "stage.labels",
       "name": "The stage header's key names (all keys, white keys, off) and finger numbers 1–5, kept on this machine; every name fades as its key goes down",
       "specs": [],

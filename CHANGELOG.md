@@ -17,6 +17,9 @@ verified but not published.
 
 ### Fixed
 
+- **Fingers with nothing to play lie on the keys.** Beside a chord, a hand's idle
+  fingers no longer stand up over the keys, perch on a black key or flick up on
+  every beat.
 - **Bending a busy kit no longer drops out.** While the pitch wheel bends a busy
   Drum Machine groove or a big sampler chord, the quietest voices past 32 fade,
   as a hardware sampler's do, so the sound never breaks up.

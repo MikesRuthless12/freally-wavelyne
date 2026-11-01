@@ -437,6 +437,102 @@ describe('fingers never pass through each other (TASK-387)', () => {
 });
 
 /**
+ * ⛔ A finger with nothing to play lies on the keys (the owner, 2026-10-31, the 0.9.0 window: *"look
+ * at the right hand just sitting there with it's index and ring finger sticking up while the left
+ * hands are down"*): the probe's Grand, the right hand's C–E–G then C–F–A on every eighth (1-3-5)
+ * and the left's C3 on every beat (5). The index and the ring of the right hand, and three of the
+ * left's, never play. The index stood 7–14 mm over the keys, given way to the middle finger on its
+ * key as though it were crossing over it, and the left's middle 12 mm, stood on D♯3's top.
+ */
+describe('fingers with nothing to play lie on the keys (the owner, 2026-10-31)', () => {
+  const chords: readonly (readonly [number, number][])[] = [
+    [
+      [60, 1],
+      [64, 3],
+      [67, 5],
+    ],
+    [
+      [60, 1],
+      [65, 3],
+      [69, 5],
+    ],
+  ];
+  const plan = (): HandPlan => {
+    const events = [];
+    let noteId = 0;
+    for (const [bar, chord] of chords.entries()) {
+      for (let eighth = 0; eighth < 8; eighth++)
+        for (const [pitch, finger] of chord)
+          events.push({
+            finger,
+            hand: 'right',
+            lenTicks: 440,
+            noteId: ++noteId,
+            part: 'melody',
+            pitch,
+            startTick: bar * 3840 + eighth * 480,
+            vel: eighth % 2 === 0 ? 100 : 80,
+          });
+      for (let beat = 0; beat < 4; beat++)
+        events.push({
+          finger: 5,
+          hand: 'left',
+          lenTicks: 900,
+          noteId: ++noteId,
+          part: 'bass',
+          pitch: 48,
+          startTick: bar * 3840 + beat * 960,
+          vel: 90,
+        });
+    }
+    events.sort((a, b) => a.startTick - b.startTick);
+    return {
+      arrangementId: 'grand',
+      instrument: 'grand',
+      cost: 0,
+      anchors: [
+        { hand: 'right', spanLow: 60, spanHigh: 69, thumbPitch: 60, tick: 0 },
+        { hand: 'left', spanLow: 48, spanHigh: 55, thumbPitch: 55, tick: 0 },
+      ],
+      events,
+      frets: [],
+      strokes: [],
+      pads: [],
+      offPads: [],
+      unreachable: [],
+    } as unknown as HandPlan;
+  };
+  const idle: readonly [Side, Finger][] = [
+    ['right', 'index'],
+    ['right', 'ring'],
+    ['left', 'index'],
+    ['left', 'middle'],
+    ['left', 'ring'],
+  ];
+
+  it('keeps every idle fingertip down on the white keys, never stood up over them', async () => {
+    const hands = await parseHands();
+    const drivers = { right: driver(hands.right), left: driver(hands.left) };
+    const song = handSong(plan(), 120, 7680, drivers);
+    const tip = new THREE.Vector3();
+    // Two bars at 120 bpm, every frame at 60 fps.
+    for (let t = 0; t < 4000; t += 1000 / 60) {
+      poseHands(song, t, drivers);
+      for (const [side, finger] of idle) {
+        const f = drivers[side].rig.fingers[finger];
+        f.bones[2].updateMatrixWorld(true);
+        tip.copy(f.pad).applyMatrix4(f.bones[2].matrixWorld);
+        // At rest a fingertip clears the white key under it by 2 mm.
+        expect(
+          (tip.y - KEYTOP_HEIGHT) * 1000,
+          `${side} ${finger} over the white keys at ${t.toFixed(0)} ms (mm)`,
+        ).toBeLessThan(4);
+      }
+    }
+  });
+});
+
+/**
  * ⛔ Natural hands across the keyboard (Freally Handscore's TASK-386, carried by Wavelyne's
  * TASK-373; the owner, 2026-10-25: *"when you are going to the left or right across piano keys
  * while moving your hands down the piano, it should look more natural too"*): a finger that has
