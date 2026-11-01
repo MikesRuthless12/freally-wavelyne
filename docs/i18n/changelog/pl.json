@@ -1,6 +1,7 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.b8ba10151223": "**Zmieniaj widok sceny z dowolnego miejsca.** Gdy scena jest widoczna, Alt+V przechodzi do następnego widoku, a Alt+Shift+V do poprzedniego, gdziekolwiek pracujesz.",
+  "changelog.845917250ea2": "**Wyginanie gęstego zestawu nie przerywa już dźwięku.** Gdy koło pitch wygina gęsty groove Drum Machine lub duży akord samplera, najcichsze głosy ponad 32 wygasają, jak w sprzętowym samplerze, więc dźwięk nigdy się nie rwie.",
   "changelog.420f580c3422": "**Niska scena pokazuje cały fortepian.** Zmniejsz wysokość sceny, a kamera cofa się, aż klawiatura, dłonie i pulpit będą widoczne w całości, pośrodku.",
   "changelog.88dda7027d59": "**Ścieżka Drums w nowym projekcie jest ścieżką perkusji:** scena ustawia dla niej zestaw perkusyjny, nie fortepian.",
   "changelog.09d0ea47cefd": "**Pasek narzędzi aranżacji pozostaje widoczny**, gdy scena zmniejsza aranżację, a ikona klawisza tekstu jest na środku klawisza.",

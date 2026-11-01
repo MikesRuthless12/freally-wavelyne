@@ -1,6 +1,7 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.b8ba10151223": "**Die Ansicht der Bühne von überall wechseln.** Solange die Bühne zu sehen ist, springt Alt+V zur nächsten Ansicht und Alt+Shift+V zurück, wo immer Sie gerade arbeiten.",
+  "changelog.845917250ea2": "**Ein voller Kit-Groove bricht beim Pitchbend nicht mehr ab.** Biegt das Pitch-Rad einen vollen Drum-Machine-Groove oder einen großen Sampler-Akkord, blenden die leisesten Stimmen über 32 aus, wie bei einem Hardware-Sampler, und der Klang reißt nie ab.",
   "changelog.420f580c3422": "**Eine niedrige Bühne zeigt das ganze Klavier.** Machen Sie die Bühne niedrig, und die Kamera fährt zurück, bis Tastatur, Hände und Notenpult ganz zu sehen sind, mittig.",
   "changelog.88dda7027d59": "**Die Drums-Spur eines neuen Projekts ist eine Schlagzeugspur:** Die Bühne stellt dafür das Schlagzeug auf, kein Klavier.",
   "changelog.09d0ea47cefd": "**Die Werkzeugleiste des Arrangements bleibt sichtbar**, wenn die Bühne das Arrangement niedrig macht, und das Symbol der Liedtext-Taste sitzt mittig auf ihr.",

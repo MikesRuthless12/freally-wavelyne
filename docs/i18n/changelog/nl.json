@@ -1,6 +1,7 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.b8ba10151223": "**Wissel de weergave van het podium overal vandaan.** Zolang het podium zichtbaar is, gaat Alt+V naar de volgende weergave en Alt+Shift+V terug, waar je ook werkt.",
+  "changelog.845917250ea2": "**Een volle kit buigen valt niet meer weg.** Terwijl het pitchwiel een volle Drum Machine-groove of een groot samplerakkoord buigt, vervagen de zachtste stemmen boven de 32, zoals bij een hardwaresampler, zodat het geluid nooit wegvalt.",
   "changelog.420f580c3422": "**Een laag podium toont de hele piano.** Maak het podium laag en de camera gaat achteruit tot toetsen, handen en lessenaar helemaal in beeld zijn, gecentreerd.",
   "changelog.88dda7027d59": "**Het Drums-spoor van een nieuw project is een drumspoor:** het podium zet er het drumstel voor neer, geen piano.",
   "changelog.09d0ea47cefd": "**De werkbalk van het arrangement blijft in beeld** als het podium het arrangement laag maakt, en het icoon van de songtekstknop staat midden op zijn knop.",

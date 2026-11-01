@@ -3,6 +3,7 @@
   "changelog.6b02e0d363a4": "Added",
   "changelog.b8ba10151223": "**Step the stage's view from anywhere.** While the stage shows, Alt+V moves to its next view and Alt+Shift+V back, wherever you are working.",
   "changelog.1246fc93bca0": "Fixed",
+  "changelog.845917250ea2": "**Bending a busy kit no longer drops out.** While the pitch wheel bends a busy Drum Machine groove or a big sampler chord, the quietest voices past 32 fade, as a hardware sampler's do, so the sound never breaks up.",
   "changelog.420f580c3422": "**A short stage shows the whole piano.** Make the stage short and the camera pulls back until the keyboard, the hands and the music desk are all in view, centred.",
   "changelog.88dda7027d59": "**A new project's Drums track is a drum track:** the stage stands the drum kit for it, not a piano.",
   "changelog.09d0ea47cefd": "**The arrangement's toolbar stays on screen** when the stage makes the arrangement short, and the lyrics key's icon sits in the middle of its key.",

@@ -541,6 +541,31 @@ fn a_busy_kit_stays_inside_the_block_at_any_rate_and_a_resting_wheel() {
     }
 }
 
+/// ⛔⛔ **TASK-384C, the owner's (a): a busy kit BENT stays inside the block** — the wheel 2
+/// semitones up (full wheel at the default range) at 48 and 44.1 kHz. Before the ceiling it cost
+/// 3,161 µs mean against 2,667, 769 of 1,125 blocks over: the audio dropped out while bending.
+/// ⚠ The quietest voices past `BENT_VOICES` fade instead, so the block holds with room to
+/// spare, and not one block in a hundred is over.
+#[test]
+#[ignore = "timing against the real-time budget: run it optimised, on a quiet machine"]
+fn a_busy_kit_bent_two_semitones_stays_inside_the_block() {
+    for (rate, what) in [(RATE, "48 kHz"), (44_100.0, "44.1 kHz")] {
+        let times = groove(rate, 2.0, None, 1_500);
+        let budget = 128.0 / rate;
+        let measured = &times[375..];
+        #[allow(clippy::cast_precision_loss)]
+        let mean = measured.iter().sum::<f64>() / measured.len() as f64;
+        let over = measured.iter().filter(|time| **time > budget).count();
+        assert!(
+            mean < 0.75 * budget && over * 100 <= measured.len(),
+            "⛔⛔ bent 2 st at {what}: {:.0} µs a block on average against {:.0}, {over} of {} over",
+            mean * 1e6,
+            budget * 1e6,
+            measured.len()
+        );
+    }
+}
+
 #[test]
 fn a_layered_pad_in_a_choke_group_sounds_every_layer() {
     // ⛔ **R2-2: each layer choked the one before it.** A pad's layers are its

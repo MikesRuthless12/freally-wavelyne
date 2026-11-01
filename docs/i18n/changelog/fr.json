@@ -1,6 +1,7 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.b8ba10151223": "**Changez la vue de la scène de n'importe où.** Tant que la scène est affichée, Alt+V passe à la vue suivante et Alt+Shift+V à la précédente, où que vous travailliez.",
+  "changelog.845917250ea2": "**Un kit chargé ne décroche plus pendant un pitch bend.** Quand la molette de pitch plie un groove chargé de la Drum Machine ou un gros accord de sampler, les voix les plus faibles au-delà de 32 s'estompent, comme sur un sampler matériel, et le son ne se coupe jamais.",
   "changelog.420f580c3422": "**Une scène basse montre tout le piano.** Réduisez la hauteur de la scène et la caméra recule jusqu'à ce que le clavier, les mains et le pupitre soient entièrement visibles, centrés.",
   "changelog.88dda7027d59": "**La piste Drums d'un nouveau projet est une piste de batterie :** la scène y installe la batterie, pas un piano.",
   "changelog.09d0ea47cefd": "**La barre d'outils de l'arrangement reste visible** quand la scène rend l'arrangement bas, et l'icône de la touche des paroles est au centre de sa touche.",

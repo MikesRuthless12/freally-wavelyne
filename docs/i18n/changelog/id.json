@@ -1,6 +1,7 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.b8ba10151223": "**Ganti tampilan panggung dari mana saja.** Selama panggung tampil, Alt+V pindah ke tampilan berikutnya dan Alt+Shift+V kembali, di mana pun Anda bekerja.",
+  "changelog.845917250ea2": "**Membengkokkan kit yang padat tidak lagi memutus suara.** Saat roda pitch membengkokkan groove Drum Machine yang padat atau akor sampler yang besar, suara paling pelan di atas 32 memudar, seperti pada sampler perangkat keras, sehingga suara tak pernah terputus.",
   "changelog.420f580c3422": "**Panggung yang pendek menampilkan seluruh piano.** Buat panggung pendek dan kamera mundur sampai keyboard, tangan, dan meja partitur terlihat utuh, di tengah.",
   "changelog.88dda7027d59": "**Trek Drums di proyek baru adalah trek drum:** panggung menampilkan drum kit untuknya, bukan piano.",
   "changelog.09d0ea47cefd": "**Bilah alat aransemen tetap terlihat** saat panggung membuat aransemen pendek, dan ikon tombol lirik berada di tengah tombolnya.",

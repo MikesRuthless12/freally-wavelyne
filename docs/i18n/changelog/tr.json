@@ -1,6 +1,7 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.b8ba10151223": "**Sahnenin görünümünü her yerden değiştirin.** Sahne görünürken, nerede çalışırsanız çalışın Alt+V sonraki görünüme, Alt+Shift+V öncekine geçer.",
+  "changelog.845917250ea2": "**Kalabalık bir kiti bükmek artık sesi kesmiyor.** Pitch tekerleği kalabalık bir Drum Machine groove'unu ya da büyük bir sampler akorunu bükerken, 32'nin üstündeki en kısık sesler bir donanım sampler'ındaki gibi söner ve ses asla kopmaz.",
   "changelog.420f580c3422": "**Alçak bir sahne piyanonun tamamını gösterir.** Sahneyi alçaltın; kamera, klavye, eller ve nota sehpası tamamen ve ortada görünene kadar geri çekilir.",
   "changelog.88dda7027d59": "**Yeni projenin Drums kanalı bir davul kanalıdır:** sahne onun için piyano değil davul seti koyar.",
   "changelog.09d0ea47cefd": "**Aranjmanın araç çubuğu ekranda kalır** sahne aranjmanı alçalttığında; şarkı sözü tuşunun simgesi de tuşun ortasında durur.",

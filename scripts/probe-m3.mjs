@@ -1811,8 +1811,12 @@ async function main() {
     await openPlace(win, 'sounds', 'sounds-save-form');
     await win.getByTestId('sound-name').fill('Probe Grand');
     await win.getByTestId('sound-category').fill('Probe');
-    await win.getByTestId('sound-save').click();
-    const saved = await shows(win.getByTestId('sounds-saved'));
+    // ⛔ Pressed only when it can be: a Save key left off (no MIDI track selected) is a FAIL
+    // with its reason, never a 30 s abort that leaves the budgets in (9) unmeasured.
+    const saveKey = win.getByTestId('sound-save');
+    const canSave = await saveKey.isEnabled();
+    if (canSave) await saveKey.click();
+    const saved = canSave && (await shows(win.getByTestId('sounds-saved')));
     const sound = win.locator('[data-testid="sounds-list"] [data-sound]').first();
     const soundId =
       saved && (await sound.count()) > 0 ? await sound.getAttribute('data-sound') : null;
@@ -1820,7 +1824,11 @@ async function main() {
     check(
       "My Sounds: the Grand's instrument saved under a name and a folder, and listed",
       saved && soundId !== null,
-      soundId === null ? 'nothing listed' : `${await sound.textContent()}`,
+      !canSave
+        ? `Save is off: ${(await saveKey.getAttribute('title')) ?? ''}`
+        : soundId === null
+          ? 'nothing listed'
+          : `${await sound.textContent()}`,
     );
     if (soundId !== null) {
       await win.getByTestId(`sound-remove-${soundId}`).click();

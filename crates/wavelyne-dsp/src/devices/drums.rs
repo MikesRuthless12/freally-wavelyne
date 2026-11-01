@@ -939,6 +939,8 @@ impl DrumMachine {
             }
             self.pool.layer_on(&strike, &shaping);
         }
+        // ⛔ TASK-384C: a hit's layers struck while the wheel bends count against the ceiling.
+        self.pool.hold_bent_ceiling();
     }
 }
 

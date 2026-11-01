@@ -1,6 +1,7 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
   "changelog.b8ba10151223": "**Cambia la vista del escenario desde cualquier sitio.** Mientras se ve el escenario, Alt+V pasa a su vista siguiente y Alt+Shift+V a la anterior, estés donde estés trabajando.",
+  "changelog.845917250ea2": "**Doblar un kit cargado ya no corta el audio.** Mientras la rueda de tono dobla un groove cargado de la Drum Machine o un acorde grande de un sampler, las voces más bajas por encima de 32 se desvanecen, como en un sampler de hardware, y el sonido nunca se rompe.",
   "changelog.420f580c3422": "**Un escenario bajo muestra el piano entero.** Haz bajo el escenario y la cámara se aleja hasta que el teclado, las manos y el atril se ven enteros, centrados.",
   "changelog.88dda7027d59": "**La pista Drums de un proyecto nuevo es una pista de batería:** el escenario coloca la batería para ella, no un piano.",
   "changelog.09d0ea47cefd": "**La barra de herramientas del arreglo sigue a la vista** cuando el escenario deja el arreglo bajo, y el icono de la tecla de letras queda en el centro de su tecla.",

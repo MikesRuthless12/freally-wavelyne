@@ -17,6 +17,9 @@ verified but not published.
 
 ### Fixed
 
+- **Bending a busy kit no longer drops out.** While the pitch wheel bends a busy
+  Drum Machine groove or a big sampler chord, the quietest voices past 32 fade,
+  as a hardware sampler's do, so the sound never breaks up.
 - **A short stage shows the whole piano.** Make the stage short and the camera
   pulls back until the keyboard, the hands and the music desk are all in view,
   centred.

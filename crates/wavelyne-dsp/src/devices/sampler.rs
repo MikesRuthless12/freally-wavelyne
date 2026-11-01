@@ -702,6 +702,11 @@ impl Shaping {
     };
 }
 
+/// ⛔ **How many voices sound at full level while the wheel bends** — TASK-384C. A bent voice
+/// reads through the kernel, about 49 µs a 128-frame block each on the owner's machine (3,161 µs
+/// for 64), so 32 keep a bent busy groove near 60 % of the block.
+pub const BENT_VOICES: usize = 32;
+
 /// ⛔ **A fixed pool of voices**, sized once.
 pub struct Pool {
     /// The voices.
@@ -768,6 +773,36 @@ impl Pool {
     pub fn set_bend(&mut self, ratio: f64) {
         if ratio.is_finite() && ratio > 0.0 {
             self.bend = ratio;
+            self.hold_bent_ceiling();
+        }
+    }
+
+    /// ⛔⛔ **A CEILING ON BENT VOICES** — TASK-384C, the owner's choice (a), 2026-10-31: *"under
+    /// load, the quietest voices fade while you bend, as a hardware sampler steals voices"*.
+    ///
+    /// ▶ A bend takes every voice off the native road onto the kernel, and a busy drum groove of
+    /// 64-plus voices then cost 3,161 µs mean against a 2,667 µs block: the audio dropped out
+    /// while bending. ⚠ So while the wheel is off rest, at most [`BENT_VOICES`] voices sound at
+    /// full level; past it, the quietest fade over the pool's steal fade, so nothing clicks. At
+    /// rest nothing is touched: the native road costs a fraction of the block however busy.
+    pub(crate) fn hold_bent_ceiling(&mut self) {
+        if self.bend == 1.0 {
+            return;
+        }
+        let mut sounding = self
+            .voices
+            .iter()
+            .filter(|voice| voice.is_active() && voice.fade_step == 0.0)
+            .count();
+        while sounding > BENT_VOICES {
+            let quietest = self
+                .voices
+                .iter_mut()
+                .filter(|voice| voice.is_active() && voice.fade_step == 0.0)
+                .min_by(|a, b| a.loudness().total_cmp(&b.loudness()));
+            let Some(quietest) = quietest else { break };
+            quietest.steal(self.sample_rate, self.fade_s);
+            sounding -= 1;
         }
     }
 
@@ -892,6 +927,8 @@ impl Pool {
     pub fn note_on_shaped(&mut self, strike: &Strike, shaping: &Shaping) {
         self.choke(strike.choke);
         self.layer_on(strike, shaping);
+        // ⛔ TASK-384C: a note struck while the wheel is bent counts against the ceiling too.
+        self.hold_bent_ceiling();
     }
 
     /// ⛔ **Choke a group**: every voice sounding in `group` is taken away over
@@ -1190,6 +1227,53 @@ mod tests {
             choke: 0,
             hold_s: None,
         }
+    }
+
+    /// ⛔⛔ **TASK-384C, the owner's (a): while the wheel bends, the quietest voices past the
+    /// ceiling fade; at rest, none.**
+    #[test]
+    fn a_bend_fades_the_quietest_voices_past_the_ceiling_and_rest_fades_none() {
+        let data = flat(48_000, 0.5);
+        let mut pool = Pool::new(BENT_VOICES * 2, 48_000.0);
+        for note in 0..(BENT_VOICES * 2) {
+            let mut hit = strike(&data);
+            #[allow(clippy::cast_possible_truncation)]
+            {
+                hit.note = note as u8;
+            }
+            #[allow(clippy::cast_precision_loss)]
+            {
+                hit.velocity = 0.2 + 0.8 * note as f64 / (BENT_VOICES * 2) as f64;
+            }
+            pool.note_on(&hit);
+        }
+        let full = |pool: &Pool| {
+            pool.voices
+                .iter()
+                .filter(|voice| voice.is_active() && voice.fade_step == 0.0)
+                .count()
+        };
+        assert_eq!(full(&pool), BENT_VOICES * 2, "⛔⛔ the wheel at rest faded a voice");
+        pool.set_bend(2.0_f64.powf(2.0 / 12.0));
+        assert_eq!(
+            full(&pool),
+            BENT_VOICES,
+            "⛔⛔ a bend over a busy pool left more than the ceiling at full level"
+        );
+        // ⚠ The quietest went: every voice still at full level is louder than every faded one.
+        let loudest_faded = pool
+            .voices
+            .iter()
+            .filter(|voice| voice.fade_step > 0.0)
+            .map(Voice::loudness)
+            .fold(0.0_f64, f64::max);
+        assert!(
+            pool.voices
+                .iter()
+                .filter(|voice| voice.is_active() && voice.fade_step == 0.0)
+                .all(|voice| voice.loudness() >= loudest_faded),
+            "⛔⛔ a louder voice faded before a quieter one"
+        );
     }
 
     #[test]
