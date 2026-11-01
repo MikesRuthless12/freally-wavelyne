@@ -249,7 +249,7 @@ window.FREALLY_SEARCH_INDEX = [
  {
   "url": "changelog.html#unreleased-added",
   "heading": "Added",
-  "text": "Step the stage's view from anywhere. While the stage shows, Alt+V moves to its next view and Alt+Shift+V back, wherever you are working."
+  "text": "Step the stage's view from anywhere. While the stage shows, Alt+V moves to its next view and Alt+Shift+V back, wherever you are working. The drummer wears real shoes. Laced hi-tops, black canvas on a white rubber sole and toe cap, white laces through metal eyelets up to a bow, over white socks, where a plain dark shoe was lost against the rug."
  },
  {
   "url": "changelog.html#unreleased-fixed",

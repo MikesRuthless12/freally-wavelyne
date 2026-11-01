@@ -201,6 +201,40 @@ describe('the drum kit on stage (PRD FR-148, FR-150)', () => {
     expect(crash.quaternion.angleTo(rest)).toBeLessThan(1e-9);
   });
 
+  /**
+   * ⛔ Real shoes on the drummer's feet (the owner, 2026-10-31: *"can i get real looking shoes
+   * instead of nothing for the actual shoes like hi-tops"*, *"with the laces and all"*): a plain
+   * near-black shoe on the dark rug read as nothing. Each foot wears a hi-top, its shaft up past
+   * the ankle, black canvas on a white rubber sole, laced in white through metal eyelets.
+   */
+  it('dresses each foot in a laced hi-top on a white sole', () => {
+    for (const side of ['right', 'left'] as const) {
+      const foot = named(layer, `foot_${side}`);
+      const materials = new Map<string, THREE.MeshStandardMaterial>();
+      foot.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.isMesh) {
+          const material = mesh.material as THREE.MeshStandardMaterial;
+          materials.set(material.name, material);
+        }
+      });
+      for (const name of ['shoe_upper', 'shoe_midsole', 'lace', 'eyelet', 'sock'])
+        expect(materials.has(name), `${side} foot: ${name}`).toBe(true);
+      const hsl = { h: 0, s: 0, l: 0 };
+      expect(materials.get('shoe_midsole')!.color.getHSL(hsl).l, 'a white sole').toBeGreaterThan(
+        0.75,
+      );
+      expect(materials.get('lace')!.color.getHSL(hsl).l, 'white laces').toBeGreaterThan(0.75);
+      expect(materials.get('shoe_upper')!.color.getHSL(hsl).l, 'a black upper').toBeLessThan(0.15);
+      expect(materials.get('eyelet')!.metalness, 'metal eyelets').toBeGreaterThan(0.5);
+      // The shaft past the ankle: the shoe stands 8 cm over its ankle joint, the sock above it.
+      foot.updateWorldMatrix(true, true);
+      const ankle = foot.getWorldPosition(new THREE.Vector3());
+      const top = new THREE.Box3().setFromObject(foot).max.y;
+      expect((top - ankle.y) * 1000, `${side} shoe over its ankle (mm)`).toBeGreaterThan(70);
+    }
+  });
+
   it('keeps the feet on their pedals: the kick foot rides its board down, its heel up for a loud kick', () => {
     const foot = named(layer, 'foot_right');
     const toes = named(layer, 'foot_right_toes');

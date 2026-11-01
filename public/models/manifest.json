@@ -621,9 +621,9 @@
     },
     "drumkit": {
       "file": "drumkit.glb",
-      "bytes": 5967548,
-      "sha256": "24c51c971e4d698cccdbfc2164d85185be25b643cbae0a4b526af614964f0fed",
-      "triangles": 182176,
+      "bytes": 6123992,
+      "sha256": "ccc7d63b73af82440624d02eee51d5a0b929ef4c8bba51d1ec8f6988a12ecf1f",
+      "triangles": 186900,
       "nodes": [
         "brush_left",
         "brush_right",

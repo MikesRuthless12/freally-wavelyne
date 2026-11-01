@@ -1945,6 +1945,12 @@
       "tasks": ["TASK-376"]
     },
     {
+      "id": "stage.kit.dressed",
+      "name": "The drummer as a drummer looks: each stick closed in its hand by every finger, lying across the palm; each foot in a hi-top, black canvas on a white rubber sole and toe cap, laced in white through metal eyelets to a bow, over a white sock",
+      "specs": [],
+      "tasks": ["TASK-387G"]
+    },
+    {
       "id": "stage.view.keys",
       "name": "The stage's view stepped from anywhere while it shows: Alt+V to the next shot, Alt+Shift+V to the one before, one step for a held key, nothing while the stage is hidden; V and Shift+V still inside it",
       "specs": [],
