@@ -262,7 +262,10 @@ impl History {
         // ⛔ Applied before it is observed. If `apply` refuses — a peer removed
         // the track this undo would have renamed — the history must not have
         // moved, or the next undo would reverse the wrong operation.
-        let applied = project.apply_owned(inverse)?;
+        //
+        // ⛔⛔ R1: this machine's own undo or redo, so a track's lock IS asked
+        // of it — never reaching into a locked track's notes or clips.
+        let applied = project.apply_owned(inverse, crate::project::LockRule::Enforced)?;
         project.record(applied.clone());
         self.observe(&applied);
         Ok(Step {

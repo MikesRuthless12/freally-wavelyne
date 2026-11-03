@@ -760,6 +760,12 @@ fn write_strip(
     strip.name.clone_from(&track.name);
     strip.gain_db = track.gain_db;
     strip.pan = track.pan;
+    // ⛔⛔ TASK-393B: **which side of the Audio ↔ MIDI balance the track is
+    // on** — an audio track or a MIDI track; a group and the master on neither.
+    // ⚠ The side alone: how far the slider is never reaches the mixer, only
+    // the live plan (`wavelyne_audio::balance`), so an export built from this
+    // mixer plays every track at its own fader.
+    strip.balance = balance_side(track.kind);
     // ⛔⛔ **THE STRIP'S OWN SEVEN EFFECTS** — Flipcopy's knob grid, from the
     // project to the engine. ⚠ A group strip carries them too: a bus is a real
     // strip. The master never does — it has no `Track` behind it to carry any.
@@ -937,6 +943,19 @@ fn is_rendered(device: &wavelyne_project::track::Device) -> bool {
     }
 }
 
+/// ⛔ **Which side of the Audio ↔ MIDI balance a track of this kind is on** —
+/// TASK-393B (owner, 2026-11-02: *the project's audio tracks against its MIDI
+/// tracks*). ⚠ A bus and the master are on neither: the slider blends tracks,
+/// and a group already hears its children's.
+#[must_use]
+pub const fn balance_side(kind: TrackKind) -> Option<wavelyne_audio::balance::Side> {
+    match kind {
+        TrackKind::Audio => Some(wavelyne_audio::balance::Side::Audio),
+        TrackKind::Midi => Some(wavelyne_audio::balance::Side::Midi),
+        TrackKind::Group | TrackKind::Master => None,
+    }
+}
+
 /// What a project track becomes in the engine's rack.
 ///
 /// ⚠ A project **can** carry a `Master`-kind track — nothing in the interface
@@ -1057,6 +1076,24 @@ pub fn armed_track(project: &Project) -> Option<TrackId> {
         .iter()
         .find(|track| track.armed)
         .map(|track| track.id)
+}
+
+/// ⛔⛔ **WHY RECORD MAY NOT START, IF IT MAY NOT** — TASK-393A: the armed
+/// track is locked.
+///
+/// ▶ A take — audio or notes — becomes a clip on the armed track when Stop is
+/// pressed, and a commit refuses a clip on a locked track. ⚠ Asked BEFORE the
+/// take is opened, so a performance is never recorded only to be refused at
+/// the end: the producer is told at the press, in the model's own refusal (its
+/// catalog key and the track's name, R6), and nothing rolls. ⛔⛔ And a lock
+/// that arrives mid-take does not refuse it at Stop: the take lands on the
+/// track Record was pressed on (R2, `Session::commit_take`).
+#[must_use]
+pub fn record_refusal(project: &Project) -> Option<String> {
+    project
+        .track(armed_track(project)?)?
+        .lock_refusal()
+        .map(|refusal| refusal.to_string())
 }
 
 /// ⛔⛔ **THE SPAN A RECORDING IS ALLOWED TO WRITE INTO**, in subticks, or
@@ -2437,6 +2474,69 @@ mod tests {
         assert_eq!(second.1.len(), 2, "one on, one off, one gesture");
         project.commit(second, 601).unwrap().unwrap();
         assert_eq!(armed_track(&project), Some(ids[1]));
+    }
+
+    /// ⛔⛔ TASK-393A: **Record into a locked track is refused at the press**,
+    /// naming the track — never a performance refused at Stop.
+    #[test]
+    fn record_into_a_locked_track_is_refused_at_the_press() {
+        let (mut project, ids) =
+            project_with(&[(TrackKind::Audio, "Vocal"), (TrackKind::Midi, "Keys")]);
+        assert_eq!(
+            record_refusal(&project),
+            None,
+            "nothing armed, nothing to say"
+        );
+        project
+            .commit(arm_gesture(&project.clone(), ids[1], true), 600)
+            .unwrap()
+            .unwrap();
+        assert_eq!(record_refusal(&project), None, "an unlocked track records");
+        project
+            .commit(ops::set_track_locked(ids[1], true), 601)
+            .unwrap()
+            .unwrap();
+        let said = record_refusal(&project);
+        assert_eq!(
+            said.as_deref(),
+            Some(r#"{"key":"trackLock.refused","args":{"name":"Keys"}}"#),
+            "⛔⛔ Record into a locked track was let through, or not said by the key              the page translates (R6)"
+        );
+        project
+            .commit(ops::set_track_locked(ids[1], false), 602)
+            .unwrap()
+            .unwrap();
+        assert_eq!(record_refusal(&project), None);
+    }
+
+    /// ⛔⛔ TASK-393B: **an audio track and a MIDI track are on the two sides
+    /// of the balance; a group is on neither** — the side the projection hands
+    /// the engine.
+    #[test]
+    fn each_track_is_projected_onto_its_side_of_the_balance() {
+        use wavelyne_audio::balance::Side;
+        let (project, ids) = project_with(&[
+            (TrackKind::Audio, "Vocal"),
+            (TrackKind::Midi, "Keys"),
+            (TrackKind::Group, "Bus"),
+        ]);
+        let mut mixer = Mixer::new();
+        let mut projection = Projection::new();
+        projection.apply(&project, &mut mixer);
+        let side = |id: TrackId| {
+            projection
+                .channel_of(id)
+                .and_then(|channel| mixer.get(channel))
+                .map(|strip| strip.balance)
+        };
+        assert_eq!(side(ids[0]), Some(Some(Side::Audio)));
+        assert_eq!(side(ids[1]), Some(Some(Side::Midi)));
+        assert_eq!(side(ids[2]), Some(None), "a bus is on neither side");
+        assert_eq!(
+            mixer.get(mixer.master()).map(|strip| strip.balance),
+            Some(None),
+            "the master is on neither side"
+        );
     }
 
     #[test]

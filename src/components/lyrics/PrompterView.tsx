@@ -52,6 +52,8 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { LyricLine } from '../../bindings/LyricLine';
+import { useLyricCraft, watchCraft } from '../../lyrics/craft';
+import { marks } from '../../lyrics/marks';
 import { refreshLyrics, useLyrics } from '../../state/lyrics';
 import {
   PROMPTER_GLIDE_MAX_MS,
@@ -94,6 +96,9 @@ export type PrompterMode = 'inline' | 'floating' | 'window';
  */
 const CONTEXT_LINES = 2;
 
+/** No stress marks. */
+const NONE: readonly number[] = [];
+
 /**
  * One line's words, with the sung syllable lit.
  *
@@ -105,12 +110,20 @@ function Words({
   line,
   syllable,
   prefix,
+  stressed = NONE,
 }: {
   line: LyricLine;
   /** Which syllable is lit, or `-1` when this is not the line being sung. */
   syllable: number;
   prefix: 'lyric' | 'prompter';
+  /**
+   * ⛔ TASK-395: **which syllables carry a word's stress** (`lyrics_craft`), by
+   * their place among the line's marks — drawn heavier for a singer, and only
+   * where the stored syllables are the typed line's own.
+   */
+  stressed?: readonly number[];
 }) {
+  const marked = stressed.length > 0 && marks(line.text).length === line.syllables.length;
   // ⚠ A line with no syllables highlights whole. An imported `.txt` has no
   // timings in it, and inventing them would be a guess.
   if (line.syllables.length === 0) {
@@ -131,6 +144,7 @@ function Words({
           key={`${word.tick}-${index}`}
           className="wavelyne-lyric-word"
           data-active={index === syllable}
+          data-stressed={marked && stressed.includes(index) ? true : undefined}
           data-testid={index === syllable ? `${prefix}-syllable-active` : `${prefix}-syllable`}
         >
           {word.text}
@@ -149,6 +163,10 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
   // reaches a detached window. See `state/windows.ts`.
   const clips = useArrangement((state) => state.clips);
   const settings = usePreferences((state) => state.prompter);
+  // TASK-395: the stress marks, when the lane's Stress toggle shows them.
+  const craft = useLyricCraft((state) => (state.stress ? state.craft : null));
+  const stressedOf = (index: number): readonly number[] =>
+    craft !== null && craft.track === view?.track ? (craft.lines[index]?.stressed ?? NONE) : NONE;
 
   const lines = view?.lyrics?.lines ?? [];
   const lit = useLit(lines);
@@ -168,6 +186,13 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
     if (mode === 'inline') return;
     void refreshLyrics(selected);
   }, [mode, selected, clips]);
+
+  // ⚠ And the stress marks follow the words it reads — one subscription shared
+  // with the lane (`watchCraft`), so the two never ask twice.
+  useEffect(() => {
+    if (mode === 'inline') return;
+    return watchCraft();
+  }, [mode]);
 
   // ⛔ **`Esc` dismisses the floating prompter** — the same rule § F-15 states
   // for Iaido: *"never trap the user"*. ⚠ Only the floating one. The detached
@@ -224,7 +249,12 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
           {current === undefined ? (
             <span className="wavelyne-lyric-rest">{rest}</span>
           ) : (
-            <Words line={current} syllable={litSyllable} prefix="lyric" />
+            <Words
+              line={current}
+              syllable={litSyllable}
+              prefix="lyric"
+              stressed={stressedOf(focus)}
+            />
           )}
         </p>
       );
@@ -239,6 +269,7 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
             syllable={litSyllable}
             rest={rest}
             settings={settings}
+            stressedOf={stressedOf}
           />
         </div>
       );
@@ -252,6 +283,7 @@ export function PrompterView({ mode }: { mode: PrompterMode }) {
           syllable={litSyllable}
           rest={rest}
           settings={settings}
+          stressedOf={stressedOf}
         />
       );
     default: {
@@ -280,6 +312,7 @@ function Stage({
   syllable,
   rest,
   settings,
+  stressedOf,
 }: {
   mode: PrompterMode;
   lines: readonly LyricLine[];
@@ -289,6 +322,8 @@ function Stage({
   syllable: number;
   rest: string;
   settings: PrompterSettings;
+  /** TASK-395: each line's stressed syllables, by its index in the sheet. */
+  stressedOf: (index: number) => readonly number[];
 }) {
   const { t } = useTranslation();
 
@@ -337,6 +372,7 @@ function Stage({
                   line={line}
                   syllable={from + index === focus ? syllable : -1}
                   prefix="prompter"
+                  stressed={stressedOf(from + index)}
                 />
               </p>
             ))

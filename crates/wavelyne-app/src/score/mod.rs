@@ -30,11 +30,16 @@
 
 mod app_info;
 mod grade;
+// ⛔ The Lyric Lane's checks, `lyrics_craft` (TASK-395).
+mod lyrics;
 mod map;
 mod registry;
+mod sheets;
 mod stage;
 mod transport;
 mod wire;
+// ⛔ The producer's own words, `words_get` / `words_add` (TASK-395).
+mod words;
 
 pub use map::{map, row, Fate, Row};
 pub use registry::{Answer, Bridge, Gesture, Handler, Kind, PlanFn, ReadFn, Reading, ReplyFn};

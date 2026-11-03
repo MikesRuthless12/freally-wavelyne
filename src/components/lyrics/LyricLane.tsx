@@ -40,6 +40,10 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShallow } from 'zustand/react/shallow';
+
+import { toggleCraftView, useLyricCraft, watchCraft, type CraftView } from '../../lyrics/craft';
+import { loadLyricWords, setSpelling, useSpelling } from '../../lyrics/words';
 
 import { locateTick } from '../../state/arrangement';
 import {
@@ -52,10 +56,17 @@ import {
 import { useArrangement, useMixer } from '../../state/seam';
 import { tickToX } from '../arrangement/layout';
 
+import { FlowGrid } from './FlowGrid';
+import { LineChecks } from './LineChecks';
+import { checksTitle, fitSentence } from './checks';
+import { LineEditor } from './LineEditor';
 import { PrompterView } from './PrompterView';
 import { useLit } from './highlight';
-import { syllablesFor } from './syllables';
+import { syllablesFor, syllablesOn } from './syllables';
 import { HardButton } from '../hardware/HardButton';
+import { Glyph } from '../glyphs/Glyph';
+import { openLeadSheet } from '../sheets/reader';
+import './lyrics.css';
 
 /**
  * How long a line added by hand is, in ticks.
@@ -66,9 +77,31 @@ import { HardButton } from '../hardware/HardButton';
  */
 const NEW_LINE_TICKS = 3840;
 
+/**
+ * ⛔ **The line being typed, and how it is known** (398.2 T1): where it sits in
+ * the sheet (`index`, what every gesture names), where it starts (`start`, how
+ * it is followed when the sheet changes under it) and which opening of the
+ * editor this is (`opened`, the editor's key).
+ */
+interface Edited {
+  readonly index: number;
+  readonly start: number;
+  readonly opened: number;
+}
+
+/** Each opening of a line's editor, counted: the editor's identity. */
+let openings = 0;
+
 export function LyricLane() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const view = useLyrics((state) => state.view);
+  // ⛔ TASK-395: the checks on these words (`lyrics_craft`) and what the
+  // toggles show of them; the Spelling switch is this machine's.
+  const craft = useLyricCraft((state) => state.craft);
+  const checksView = useLyricCraft(
+    useShallow(({ stress, rhymes, flow }): CraftView => ({ stress, rhymes, flow })),
+  );
+  const spelling = useSpelling(i18n.language);
   const problem = useLyrics((state) => state.problem);
   const selected = useMixer((state) => state.selected);
   // ⚠ Re-read when the clips change, so a landed take — which stamps its own
@@ -81,7 +114,8 @@ export function LyricLane() {
   const scrollTicks = useArrangement((state) => state.scrollTicks);
   const pixelsPerTick = useArrangement((state) => state.pixelsPerTick);
 
-  const [editing, setEditing] = useState<number | null>(null);
+  const [edited, setEdited] = useState<Edited | null>(null);
+  const editing = edited?.index ?? null;
   /** Whether *Remove these lyrics* has been asked once. See the button. */
   const [confirming, setConfirming] = useState(false);
 
@@ -92,9 +126,10 @@ export function LyricLane() {
   // to, so no frame ever draws B's controls with A's arming.
   const shownTrack = view?.track ?? null;
   const [armedFor, setArmedFor] = useState(shownTrack);
-  if (armedFor !== shownTrack) {
+  const switched = armedFor !== shownTrack;
+  if (switched) {
     setArmedFor(shownTrack);
-    setEditing(null);
+    setEdited(null);
     setConfirming(false);
   }
 
@@ -108,6 +143,17 @@ export function LyricLane() {
     void refreshLyrics(selected);
   }, [selected, clips]);
 
+  // ⛔ **The checks follow the words**: every re-read of the sheet — a track
+  // picked, a clip or a note moved, a line typed — asks for them again, so a
+  // fit is never one edit behind the notes it counts. One subscription for the
+  // lane and the prompter (`watchCraft`).
+  useEffect(() => watchCraft(), []);
+
+  // This machine's kept words, once.
+  useEffect(() => {
+    void loadLyricWords();
+  }, []);
+
   if (view === null) {
     return (
       <div className="wavelyne-lyric-lane" data-testid="lyric-lane">
@@ -120,6 +166,66 @@ export function LyricLane() {
 
   const sheet = view.lyrics;
   const drawn = sheet?.lines ?? [];
+
+  // ⛔⛔ 398.2 T1: **the line being typed is followed by where it starts**, not
+  // where it sits in the list. A line a peer added above it, an Undo or an
+  // import moves its index, and an editor left on the index would keep the
+  // producer's draft over somebody else's words — and send it there. ⚠ The
+  // line gone, or moved, closes the editor: the lane's own rule after a nudge
+  // (guessing would put the field over somebody else's words). ⚠ Not on a
+  // track change, which has just closed it above.
+  if (!switched && edited !== null && drawn[edited.index]?.startTick !== edited.start) {
+    const index = drawn.findIndex((entry) => entry.startTick === edited.start);
+    setEdited(index < 0 ? null : { ...edited, index });
+  }
+  // ⚠ Checks for another track's words (an answer still on its way) are none.
+  const checks = craft !== null && craft.track === view.track ? craft : null;
+  /**
+   * ⛔ **The lane's three view toggles** — what it shows of the checks: each
+   * one's switch, glyph and strings. ⚠ Spelling is not one of them: it is this
+   * machine's choice, not a view (`lyrics/words.ts`).
+   */
+  const viewToggles: readonly {
+    view: keyof CraftView;
+    glyph: string;
+    label: string;
+    title: string;
+  }[] = [
+    { view: 'stress', glyph: 'ˈ', label: t('lyrics.stress'), title: t('lyrics.stressTitle') },
+    { view: 'rhymes', glyph: '≈', label: t('lyrics.rhymes'), title: t('lyrics.rhymesTitle') },
+    { view: 'flow', glyph: '▦', label: t('lyrics.flow'), title: t('lyrics.flowTitle') },
+  ];
+  const sectionOf = (index: number) =>
+    checks?.sections.find((section) => section.first <= index && index <= section.last);
+
+  /**
+   * ⛔⛔ **Whether a line's syllables go on its notes** — TASK-395. Where the
+   * track plays notes, the split puts each syllable on its note's onset, the
+   * ticks `lyrics_craft` placed (`-` splits, `_` holds over the next note);
+   * where it plays none (an audio vocal), they spread evenly as before.
+   */
+  const onNotes = (index: number): boolean =>
+    checks?.notes === true && checks.lines[index] !== undefined;
+
+  /**
+   * ⛔ **The syllables the split writes** — on the notes, or spread evenly. ⚠
+   * A line longer than its notes splits to nothing: what does not fit is said
+   * (its title), never forced onto notes it does not have.
+   */
+  const split = (index: number) => {
+    const entry = drawn[index];
+    if (entry === undefined) return [];
+    if (onNotes(index)) return syllablesOn(entry.text, checks?.lines[index]?.place ?? []);
+    return syllablesFor(entry.text, entry.startTick, entry.endTick);
+  };
+
+  /** What the split says it does — and, on notes that do not fit, why it cannot. */
+  const splitTitle = (index: number): string => {
+    const checked = checks?.lines[index];
+    if (!onNotes(index) || checked === undefined) return t('lyrics.split');
+    if (checked.fit?.kind === 'long') return fitSentence(t, checked) ?? t('lyrics.splitNotes');
+    return t('lyrics.splitNotes');
+  };
 
   /**
    * ⛔ **The one take the snapshot buttons act on, or `null`.**
@@ -158,7 +264,7 @@ export function LyricLane() {
     // ⚠ The sheet is re-sorted by the seam, so the index a moved line now sits
     // at is not the one that was pressed. Clearing the selection is honest;
     // guessing would put the text field over somebody else's words.
-    setEditing(null);
+    setEdited(null);
   };
 
   return (
@@ -179,15 +285,22 @@ export function LyricLane() {
               // language — and the logical property is the RIGHT edge in Arabic,
               // which mirrored every block away from its tick.
               style={{ left: `${left}px`, width: `${width}px` }}
-              title={entry.text}
+              title={checksTitle(t, entry, checks?.lines[index], sectionOf(index), index)}
               aria-label={entry.text}
               data-testid={index === line ? 'lyric-block-current' : `lyric-block-${index}`}
               onClick={() => {
-                setEditing(index);
+                openings += 1;
+                setEdited({ index, start: entry.startTick, opened: openings });
                 void locateTick(entry.startTick);
               }}
             >
-              {entry.text}
+              <LineChecks
+                line={entry}
+                craft={checks?.lines[index]}
+                section={sectionOf(index)}
+                index={index}
+                view={checksView}
+              />
             </button>
           );
         })}
@@ -239,24 +352,23 @@ export function LyricLane() {
             </button>
             {editing !== null && drawn[editing] !== undefined && (
               <>
-                <input
-                  key={`${editing}-${drawn[editing]?.text ?? ''}`}
-                  type="text"
-                  className="wavelyne-lyric-input"
-                  defaultValue={drawn[editing]?.text ?? ''}
-                  aria-label={t('lyrics.lineText')}
-                  data-testid="lyric-line-text"
-                  onBlur={(event) => {
-                    // ⛔⛔ CRB4: **nothing changed, nothing sent.** Rust's
-                    // `SetLine` clears the line's syllables, so tabbing past an
-                    // untouched line wiped its timing — and added an undo step
-                    // and a room message for an edit nobody made.
-                    if (event.target.value === drawn[editing]?.text) return;
-                    void editLyrics(view.track, {
-                      kind: 'setLine',
-                      line: editing,
-                      text: event.target.value,
-                    });
+                {/* ⛔⛔ TASK-395: **the dictionary's editor** — Tab completes,
+                    a word is corrected as it ends (the Spelling switch on),
+                    Shift+Tab or ✓ keeps one. ⛔⛔ CRB4 still holds inside it:
+                    **nothing changed, nothing sent.** Rust's `SetLine` clears
+                    the line's syllables, so committing an untouched line wiped
+                    its timing — and added an undo step and a room message for
+                    an edit nobody made. ⛔⛔ 398.2 T1: **keyed by its opening,
+                    never the line's words** — keyed by them, a peer's edit, an
+                    Undo from the menu or an import remounted it mid-typing and
+                    the draft was lost unsent. The editor keeps a draft over a
+                    change from elsewhere and says so (`LineEditor`). */}
+                <LineEditor
+                  key={edited?.opened}
+                  initial={drawn[editing]?.text ?? ''}
+                  label={t('lyrics.lineText')}
+                  onCommit={(text) => {
+                    void editLyrics(view.track, { kind: 'setLine', line: editing, text });
                   }}
                 />
                 {/* ⛔ **§ F-14: untimed text "distributes across the section and
@@ -306,21 +418,12 @@ export function LyricLane() {
                   type="button"
                   className="wavelyne-strip-button"
                   data-testid="lyric-split"
-                  aria-label={t('lyrics.split')}
-                  title={t('lyrics.split')}
-                  disabled={
-                    syllablesFor(
-                      drawn[editing]?.text ?? '',
-                      drawn[editing]?.startTick ?? 0,
-                      drawn[editing]?.endTick ?? 0,
-                    ).length === 0
-                  }
+                  data-on-notes={onNotes(editing) ? true : undefined}
+                  aria-label={splitTitle(editing)}
+                  title={splitTitle(editing)}
+                  disabled={split(editing).length === 0}
                   onClick={() => {
-                    const syllables = syllablesFor(
-                      drawn[editing]?.text ?? '',
-                      drawn[editing]?.startTick ?? 0,
-                      drawn[editing]?.endTick ?? 0,
-                    );
+                    const syllables = split(editing);
                     // ⚠ Guarded rather than trusted: `disabled` is a property of
                     // the render, and the line can change under a click.
                     if (syllables.length === 0) return;
@@ -340,7 +443,7 @@ export function LyricLane() {
                   aria-label={t('lyrics.removeLine')}
                   title={t('lyrics.removeLine')}
                   onClick={() => {
-                    setEditing(null);
+                    setEdited(null);
                     void editLyrics(view.track, { kind: 'removeLine', line: editing });
                   }}
                 >
@@ -367,7 +470,7 @@ export function LyricLane() {
                   return;
                 }
                 setConfirming(false);
-                setEditing(null);
+                setEdited(null);
                 void editLyrics(view.track, { kind: 'unlink', confirmed: true });
               }}
             >
@@ -455,6 +558,63 @@ export function LyricLane() {
         >
           ⇱
         </button>
+
+        {/* ⛔⛔ **THE LEAD SHEET** — TASK-395 (owner, 2026-11-02: the Lyric Lane is the
+            lyrics' home; the sheets show the same words under the notes). The track's
+            melody, its words under it and the chord symbols over it, in the Sheets
+            panel's reader (`sheets/reader.ts`) — a track with no notes says why there. */}
+        <button
+          type="button"
+          className="wavelyne-strip-button"
+          data-testid="lyric-lead-sheet"
+          aria-label={t('score:sheets.lead')}
+          title={t('reader.leadTitle')}
+          onClick={() => {
+            openLeadSheet(view.track);
+          }}
+        >
+          <Glyph name="sheets" size={14} />
+        </button>
+
+        {/* ⛔⛔ **THE LANE'S TOGGLES** — TASK-395. Spelling is this
+            machine's (owner, 2026-11-02: on in English, off otherwise);
+            Stress, Rhymes and Flow are what the lane shows of the checks.
+            ⛔ The strip's own toggle (`.wavelyne-strip-button`): gray off,
+            white under the pointer, green on — held by `toggles.test.ts`. */}
+        {sheet !== null && (
+          <span className="wavelyne-lyric-toggles" role="group" aria-label={t('lyrics.checks')}>
+            <button
+              type="button"
+              className="wavelyne-strip-button"
+              aria-pressed={spelling}
+              aria-label={t('lyrics.spelling')}
+              title={t('lyrics.spellingTitle')}
+              data-testid="lyric-spelling"
+              onClick={() => {
+                setSpelling(!spelling);
+              }}
+            >
+              abc
+            </button>
+            {viewToggles.map(({ view: which, glyph, label, title }) => (
+              <button
+                key={which}
+                type="button"
+                className="wavelyne-strip-button"
+                aria-pressed={checksView[which]}
+                aria-label={label}
+                title={title}
+                data-testid={`lyric-${which}`}
+                onClick={() => {
+                  toggleCraftView(which);
+                }}
+              >
+                {glyph}
+              </button>
+            ))}
+          </span>
+        )}
+        <FlowGrid track={view.track} take={picked} />
 
         {problem !== undefined && (
           <span className="wavelyne-lyric-problem" role="status" data-testid="lyric-problem">

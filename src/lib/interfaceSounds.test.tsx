@@ -19,7 +19,7 @@ import { Region } from '../components/layout/Region';
 import { useModalSound } from '../components/motion/useModal';
 import { Settings } from '../components/settings/Settings';
 import { PanelButtons } from '../components/titlebar/PanelButtons';
-import { togglePanel, useSettingsOpen } from '../state/layout';
+import { showPanel, togglePanel, useSettingsOpen } from '../state/layout';
 import { attachPanel, detachPanel, resetPanelsForTest, usePanels } from '../state/panels';
 import {
   DEFAULTS,
@@ -114,25 +114,31 @@ describe('the interface sounds', () => {
   });
 
   it('a panel hides and shows with the panel’s sounds — from its button and its chord', async () => {
+    // ⚠ The rack: docked at the first run (TASK-398B), over the arrangement.
     render(<Chrome />);
-    fireEvent.click(screen.getByTestId('panel-button-mixer'));
-    expect(usePreferences.getState().panels.mixer).toBe(false);
-    fireEvent.click(screen.getByTestId('panel-button-mixer'));
-    // ⚠ `Mod+4` is the mixer's chord; outside macOS `Mod` is Ctrl, and a digit
-    // is matched by its `code` (AZERTY's `1` key is `&`).
-    fireEvent.keyDown(window, { key: '4', code: 'Digit4', ctrlKey: true });
-    fireEvent.keyDown(window, { key: '4', code: 'Digit4', ctrlKey: true });
+    fireEvent.click(screen.getByTestId('panel-button-patterns'));
+    expect(usePreferences.getState().panels.patterns).toBe(false);
+    fireEvent.click(screen.getByTestId('panel-button-patterns'));
+    // ⚠ `Mod+2` is the rack's chord; outside macOS `Mod` is Ctrl, and a digit
+    // is matched by its `code` (AZERTY's `2` key is `é`).
+    fireEvent.keyDown(window, { key: '2', code: 'Digit2', ctrlKey: true });
+    fireEvent.keyDown(window, { key: '2', code: 'Digit2', ctrlKey: true });
     await waitFor(() => {
       expect(sounds()).toEqual(['panel.hide', 'panel.show', 'panel.hide', 'panel.show']);
     });
   });
 
-  it('the centre swapping views is a panel shown — and the lit one pressed again is silent', () => {
+  it('⛔ a panel in its own window opens and hides with the same two sounds (TASK-398B)', () => {
+    // ⚠ Nothing popped anywhere: its window showing is a panel shown.
     render(<Chrome />);
-    fireEvent.click(screen.getByTestId('panel-button-patterns'));
-    fireEvent.click(screen.getByTestId('panel-button-patterns'));
-    fireEvent.click(screen.getByTestId('panel-button-arrangement'));
-    expect(sounds()).toEqual(['panel.show', 'panel.show']);
+    fireEvent.click(screen.getByTestId('panel-button-mixer'));
+    expect(callBackend).toHaveBeenCalledWith('panel_detach', { region: 'mixer' });
+    act(() => {
+      usePanels.setState((state) => ({ away: { ...state.away, mixer: true } }));
+    });
+    fireEvent.click(screen.getByTestId('panel-button-mixer'));
+    expect(callBackend).toHaveBeenCalledWith('panel_attach', { region: 'mixer' });
+    expect(sounds()).toEqual(['panel.show', 'panel.hide']);
   });
 
   it('a panel pops out and back in with its own sounds; raising one already out is silent', () => {
@@ -146,8 +152,8 @@ describe('the interface sounds', () => {
     act(() => {
       usePanels.setState((state) => ({ away: { ...state.away, mixer: true } }));
     });
-    // ⚠ Pressing the mixer's button while it is out RAISES its window.
-    togglePanel('mixer');
+    // ⚠ Asking for the mixer while its window is out RAISES the window.
+    showPanel('mixer');
     void detachPanel('mixer');
     void attachPanel('mixer');
     expect(sounds()).toEqual(['panel.popOut', 'panel.popIn']);

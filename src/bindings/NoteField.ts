@@ -3,4 +3,4 @@
 /**
  * One scalar field of a note.
  */
-export type NoteField = "startTick" | "lengthTicks" | "pitch" | "velocity" | "channel" | "chance" | "velocityDeviation";
+export type NoteField = "startTick" | "lengthTicks" | "pitch" | "velocity" | "channel" | "chance" | "velocityDeviation" | "pan" | "fine";

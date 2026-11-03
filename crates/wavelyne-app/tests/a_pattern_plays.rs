@@ -64,6 +64,8 @@ fn note(start_tick: u64, length_ticks: u64, pitch: u8) -> Note {
         // velocity it was written at — see `ops::note`.
         chance: 100,
         velocity_deviation: 0,
+        pan: 0,
+        fine: 0,
         channel: 0,
         author: AuthorId::nil(),
     }

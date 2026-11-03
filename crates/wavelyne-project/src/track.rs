@@ -433,6 +433,8 @@ impl Track {
             armed: self.armed,
             monitor: self.monitor,
             frozen: self.frozen,
+            // ⚠ Pattern mode plays the song's tracks; a lock is the track's.
+            locked: self.locked,
             drum_kit: self.drum_kit,
             drum_lanes: self.drum_lanes.clone(),
             drum_map: self.drum_map.clone(),
@@ -940,6 +942,28 @@ pub struct Track {
     pub monitor: bool,
     /// Whether it has been rendered to audio to save CPU.
     pub frozen: bool,
+    /// ⛔⛔ **LOCKED: ITS NOTES AND CLIPS CANNOT BE CHANGED** — TASK-393A (owner,
+    /// 2026-11-02, TASK-390: the sheet tray chip's *Lock* "locks the track").
+    ///
+    /// ▶ While it is on, every edit that would change what this track plays —
+    /// a note in the piano roll or the drum grid, a step in the rack, a clip
+    /// placed, moved, trimmed, split, pasted, converted or deleted, a take
+    /// recorded into it, a file dropped on it — is refused where it starts:
+    /// this machine's own gestures, undos and redos (`Project::commit`,
+    /// `History`), naming the track ([`crate::project::ApplyError::Locked`]).
+    /// ⛔⛔ A peer's operation is admitted (R1, the M4 code review): it was
+    /// asked on the peer's machine, whose own UI refuses it once the lock
+    /// arrives, so every machine converges. ⚠ And a take that started while
+    /// the track was unlocked lands at Stop (R2).
+    /// ⚠ The lock itself, the name, the colour, the fader, the pan, mute and
+    /// solo, the devices and the routing stay free: it guards the music, not
+    /// the mix.
+    ///
+    /// ⚠ `serde(default)` so a `.wavelyne` written before it opens unlocked —
+    /// and a track field ([`crate::op::TrackField::Locked`]), so it is saved,
+    /// undone and carried to a room's peers like the mute is.
+    #[serde(default)]
+    pub locked: bool,
     /// ⛔ **This track's notes are a DRUM KIT** — TASK-057, FR-021.
     ///
     /// ⛔ **It is a property of the TRACK, not of a pattern.** A choke group
@@ -1163,6 +1187,8 @@ impl Track {
             // ⛔ See the field. Never true by default.
             monitor: false,
             frozen: false,
+            // ⚠ A new track is free to edit — TASK-393A.
+            locked: false,
             drum_kit: false,
             drum_lanes: Vec::new(),
             drum_map: None,
@@ -1171,6 +1197,17 @@ impl Track {
             comp: Vec::new(),
             comp_crossfade_ticks: crate::takes::DEFAULT_COMP_CROSSFADE,
         }
+    }
+
+    /// ⛔ **Why this track's notes and clips cannot change, if they cannot** —
+    /// TASK-393A: its lock, as the model refuses it
+    /// ([`crate::project::ApplyError::locked`]). ⚠ For a fail-fast preview
+    /// (a drop, record pressed) that asks before any work starts; the model's
+    /// own check stays the one that decides.
+    #[must_use]
+    pub fn lock_refusal(&self) -> Option<crate::project::ApplyError> {
+        self.locked
+            .then(|| crate::project::ApplyError::locked(self.id, &self.name))
     }
 }
 

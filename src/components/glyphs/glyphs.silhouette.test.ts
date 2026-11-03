@@ -227,6 +227,8 @@ describe('the panel glyphs', () => {
       'settings',
       // ⛔ The stage's region (TASK-372): a panel glyph after the twelve.
       'stage',
+      // ⛔ The Sheets panel (TASK-390): a page of music, after the stage.
+      'sheets',
       'pencil',
     ]);
   });

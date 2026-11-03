@@ -70,7 +70,7 @@ fn at(playhead_ticks: u64) -> Context<'static> {
 
 /// A note-on.
 const fn on(frame: u64, note: u8, velocity: f32) -> Event {
-    (frame, NoteMessage::On { note, velocity })
+    (frame, NoteMessage::on(note, velocity))
 }
 
 /// A note-off.
@@ -159,7 +159,7 @@ fn left_sounding(out: &[Event]) -> Vec<u8> {
 fn ons(out: &[Event]) -> Vec<(u64, u8, f32)> {
     out.iter()
         .filter_map(|(frame, message)| match *message {
-            NoteMessage::On { note, velocity } => Some((*frame, note, velocity)),
+            NoteMessage::On { note, velocity, .. } => Some((*frame, note, velocity)),
             _ => None,
         })
         .collect()
@@ -913,10 +913,7 @@ fn tread_keeps_what_it_could_not_emit() {
     let input: Vec<TimedNote> = (0..8_u8)
         .map(|index| TimedNote {
             frame: u32::from(index) * 10,
-            message: NoteMessage::On {
-                note: 60 + index,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(60 + index, 0.8),
         })
         .collect();
     let mut cramped = vec![

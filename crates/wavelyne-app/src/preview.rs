@@ -438,6 +438,9 @@ pub fn render_midi(
             frames: frames_at(note.duration).max(1),
             note: note.key,
             velocity: note.velocity,
+            // ⚠ A `.mid` keeps no pan or fine pitch per note.
+            pan: 0,
+            fine: 0,
         })
         .collect();
     if notes.is_empty() {
@@ -655,6 +658,12 @@ pub fn hear_phrase(
                     frames: frames_at(note.hold).max(1),
                     note: note.pitch,
                     velocity: note.velocity,
+                    // ⚠ A phrase is `freally-library`'s `NoteEvent`, which
+                    // keeps no pan or fine pitch: the factory half could not
+                    // play them, and one phrase auditioned two ways is two
+                    // answers (TASK-398C).
+                    pan: 0,
+                    fine: 0,
                 })
                 .collect();
             let mut device = built_with(type_id, settings, sample_rate)?;
@@ -2663,6 +2672,8 @@ mod tests {
                     channel: 0,
                     chance: FULL_CHANCE,
                     velocity_deviation: 0,
+                    pan: 0,
+                    fine: 0,
                     author: project.author(),
                 },
             );

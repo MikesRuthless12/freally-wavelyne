@@ -44,8 +44,9 @@
  * - **The pattern's length and step grid**, and its swing, in the bar.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShallow } from 'zustand/react/shallow';
 
 import type { PatternRackPattern } from '../../bindings/PatternRackPattern';
 import type { PatternRackRow } from '../../bindings/PatternRackRow';
@@ -56,7 +57,8 @@ import { RackSteps } from './RackSteps';
 import { SUBTICKS_PER_TICK, edit as arrangementEdit } from '../../state/arrangement';
 import { tickInPattern, useListeningSwitch } from '../../state/listening';
 import { playheadNow, useSnapshotAttr, useSnapshotData } from '../../state/meters';
-import { setCentreView } from '../../state/layout';
+import { revealArrangement } from '../../state/layout';
+import { useMixer } from '../../state/mixer';
 import { useProject } from '../../state/project';
 import { openEditorFor } from '../editors/routing';
 import { MAX_SWING } from '../editors/drumgrid/layout';
@@ -70,6 +72,9 @@ import {
 } from '../../state/patternrack';
 import { Knob } from '../controls/Knob';
 import { HardButton } from '../hardware/HardButton';
+import { RackAddKey } from './RackAddKey';
+import { RackRowHead } from './RackRowHead';
+import { routesFrom, routingOf } from './rackLayout';
 
 /** ⛔ The most steps a row draws — `wavelyne_project::pattern::MAX_STEPS`. */
 const MAX_STEPS = 256;
@@ -280,16 +285,12 @@ function placeRow(row: PatternRackRow): void {
     lengthTicks: row.lengthTicks,
     source: row.source,
   }).then((took) => {
-    // ⛔⛔ **AND SHOW THE PRODUCER WHERE IT WENT.**
-    //
-    // ▶ The rack and the arrangement are the SAME centre slot — `useCentreView`
-    // answers one or the other — so from in here a successful placement changes
-    // nothing on screen at all. ⚠ That is *New pattern*'s defect exactly, which
-    // the owner reported on the day this was written: the gesture landed, the
-    // panel did not move, and the button read as broken.
-    //
-    // ⚠ A placement the producer cannot see is also one they will press again.
-    if (took) setCentreView('arrangement');
+    // ⛔⛔ **AND SHOW THE PRODUCER WHERE IT WENT.** The arrangement is always
+    // under the rack (TASK-398B/C) — unless it is out in a window of its own,
+    // which `revealArrangement` brings to the front. ⚠ A placement the producer
+    // cannot see is one they will press again: *New pattern*'s old defect, the
+    // gesture landed and the button read as broken.
+    if (took) revealArrangement();
   }, ignore);
 }
 
@@ -312,7 +313,7 @@ function placeAll(pattern: string): void {
     pattern,
     startTick: now === null ? 0 : Math.round(now.position / SUBTICKS_PER_TICK),
   }).then((took) => {
-    if (took) setCentreView('arrangement');
+    if (took) revealArrangement();
   }, ignore);
 }
 
@@ -323,13 +324,32 @@ function placeAll(pattern: string): void {
  */
 function ignore(): void {}
 
-/** The rows of the open pattern, and the tracks that could join it. */
+/**
+ * ⛔⛔ **THE ROWS OF THE OPEN PATTERN, ONE LINE EACH** — TASK-398C (owner,
+ * 2026-10-31: *"it needs to look better and more polished like FL Studio's"*).
+ *
+ * ▶ A row is three parts on one line: its head (`RackRowHead` — the light, the
+ * pan and volume knobs, where it plays into, its name, S), its steps (or its
+ * melody, or an audio row's strip), and its tools (what it plays, Edit, Place,
+ * up, remove) — small keys at the row's end, never a 260 px command key per
+ * row, which is what made the rack *"too packed in"*. ⚠ The rows scroll
+ * sideways together, so a step stays under the step above it.
+ *
+ * ⛔ **The "+" at the bottom left** adds a row (`RackAddKey`): a new track with
+ * an instrument from the browser, or a track already in the song.
+ */
 function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
   const { t } = useTranslation();
   const view = usePatternRack((state) => state.view);
   const tracks = view?.tracks ?? [];
   const ppq = view?.ppq ?? 960;
   const spare = tracks.filter((track) => !pattern.rows.some((row) => row.track === track.id));
+  const full = pattern.rows.length >= (view?.maxRows ?? Number.POSITIVE_INFINITY);
+  // ⛔ Where each row may play into, worked out ONCE for every row, from the
+  // routing alone — flat strings through `useShallow`, so a fader frame anywhere
+  // re-renders no row (M4's `/simplify`; `mixer/trackSources.ts`'s shape).
+  const routing = useMixer(useShallow((store) => store.strips.flatMap(routingOf)));
+  const routes = useMemo(() => routesFrom(routing), [routing]);
 
   return (
     <>
@@ -355,233 +375,290 @@ function Rows({ pattern }: { readonly pattern: PatternRackPattern }) {
                 openRow(row);
               }}
             >
-              {/* ⛔⛔ **THE ROW'S NAME IS THE TRACK'S.** Editing it here is
-                  editing the track — and it is not editable here at all, because
-                  the mixer and the track header already do that and a third
-                  field would be a third opinion. */}
-              <span className="wavelyne-pattern-row-name">{row.name}</span>
+              {/* ⛔⛔ **THE ROW'S HEAD** — TASK-398C. ⚠ Its name is the
+                  TRACK's, and it is not editable here: the mixer and the track
+                  header already do that, and a third field would be a third
+                  opinion. Its knobs, light and S are the track's strip. */}
+              <RackRowHead row={row} pattern={pattern} ppq={ppq} groups={routes(row.track)} />
 
-              {/* ⛔⛔ **WHAT THE ROW PLAYS, DRAWN.** See `Strip`. */}
-              <Strip row={row} />
+              {/* ⛔⛔ **WHAT THE ROW PLAYS, IN THE ROW** — its steps (TASK-387B),
+                  its melody (TASK-398C), or — an audio row, or one whose steps
+                  the view does not carry — its strip. */}
+              <div className="wavelyne-pattern-row-body">
+                {row.steps !== null ? (
+                  <RackSteps
+                    pattern={pattern}
+                    row={row}
+                    steps={row.steps}
+                    ppq={ppq}
+                    onOpen={() => {
+                      openRow(row);
+                    }}
+                  />
+                ) : (
+                  <Strip row={row} />
+                )}
+              </div>
 
-              {/* ⛔ *"Different plugins for each row"*, said as a number. ⚠ Not a
-                  badge that has to be interpreted: § 9 forbids meaning that
-                  lives only in a shape.
-
-                  ⚠ **A label and a digit, NOT a plural key** — the rule
-                  `Roster.tsx` already records: Russian, Polish, Ukrainian and
-                  Arabic need a *few* form that i18next would fail to find,
-                  rendering the raw key in the middle of the rack. A label and a
-                  number is correct in all eighteen and needs no rule. */}
-              <span
-                className="wavelyne-pattern-row-devices"
-                data-testid={`pattern-row-devices-${row.track}`}
+              <div
+                className="wavelyne-pattern-row-tools"
+                // ⛔ Two quick presses of ↑ are two moves, never an editor opening.
+                onDoubleClick={(event) => {
+                  event.stopPropagation();
+                }}
               >
-                {t('patterns.devices')} <span>{row.devices}</span>
-              </span>
+                {/* ⛔⛔ **WHAT THIS ROW PLAYS, AND THE CONTROL THAT WAS MISSING.**
 
-              {/* ⛔⛔ **WHAT THIS ROW PLAYS, AND THE CONTROL THAT WAS MISSING.**
+                    ⚠ `setRowClip` existed with a binding, a command, validation —
+                    and **no caller anywhere**, which is this codebase's signature
+                    defect written into the feature meant to demonstrate the
+                    opposite. A producer added a row and it said *"Nothing yet"*
+                    for ever. ▶ This is the control.
 
-                  ⚠ `setRowClip` existed with a binding, a command, validation —
-                  and **no caller anywhere**, which is this codebase's signature
-                  defect written into the feature meant to demonstrate the
-                  opposite. A producer added a row and it said *"Nothing yet"*
-                  for ever. ▶ This is the control. */}
-              {/* ⛔⛔ **`aria-label`, NOT a visually-hidden <label>.** ▶ A
-                  visually-hidden label is a real text node clipped to 1px, and
-                  `scaling.spec.ts` measures every element's `scrollWidth`
-                  against its `clientWidth` — so it reported *"116px of text in
-                  1px"* for the Russian string at 125 % and 150 %, in de, ru, vi
-                  and ar. ⚠ The other uses of that class in the product sit on
-                  surfaces the sweep never opens, so this was the first one it
-                  could see. ▶ `aria-label` carries the same accessible name with
-                  no text node to clip. */}
-              {row.kind === 'midi' ? (
-                // ⛔⛔ TASK-387B: **a MIDI row chooses its PART** — its own, a
-                // part played on this track (placed, or this track's row in
-                // another pattern: one part in two patterns, one edit changes
-                // both), or a fresh empty one.
-                <select
-                  className="wavelyne-select"
-                  aria-label={t('patterns.plays', { name: row.name })}
-                  id={`pattern-clip-${row.track}`}
-                  data-testid={`pattern-row-clip-${row.track}`}
-                  value={row.part ?? row.source ?? ''}
-                  onChange={(event) => {
-                    const chosen = event.target.value;
-                    void editPatternRack({
-                      kind: 'setRowPart',
-                      pattern: pattern.id,
-                      track: row.track,
-                      part: chosen === FRESH_PART ? null : chosen,
-                    });
-                  }}
-                >
-                  {row.part === null && row.source === null && (
+                    ⛔⛔ **`aria-label`, NOT a visually-hidden <label>.** ▶ A
+                    visually-hidden label is a real text node clipped to 1px, and
+                    `scaling.spec.ts` measures every element's `scrollWidth`
+                    against its `clientWidth` — so it reported *"116px of text in
+                    1px"* for the Russian string at 125 % and 150 %. ▶ `aria-label`
+                    carries the same accessible name with no text node to clip. */}
+                {row.kind === 'midi' ? (
+                  // ⛔⛔ TASK-387B: **a MIDI row chooses its PART** — its own, a
+                  // part played on this track (placed, or this track's row in
+                  // another pattern: one part in two patterns, one edit changes
+                  // both), or a fresh empty one.
+                  <select
+                    className="wavelyne-drums-choke wavelyne-pattern-plays"
+                    aria-label={t('patterns.plays', { name: row.name })}
+                    title={t('patterns.plays', { name: row.name })}
+                    id={`pattern-clip-${row.track}`}
+                    data-testid={`pattern-row-clip-${row.track}`}
+                    value={row.part ?? row.source ?? ''}
+                    onChange={(event) => {
+                      const chosen = event.target.value;
+                      void editPatternRack({
+                        kind: 'setRowPart',
+                        pattern: pattern.id,
+                        track: row.track,
+                        part: chosen === FRESH_PART ? null : chosen,
+                      });
+                    }}
+                  >
+                    {row.part === null && row.source === null && (
+                      <option value="">{t('patterns.rowEmpty')}</option>
+                    )}
+                    {row.parts.map((choice) => (
+                      <option key={choice.id} value={choice.id}>
+                        {choice.name}
+                      </option>
+                    ))}
+                    <option value={FRESH_PART}>{t('patterns.newPart')}</option>
+                  </select>
+                ) : (
+                  <select
+                    className="wavelyne-drums-choke wavelyne-pattern-plays"
+                    aria-label={t('patterns.plays', { name: row.name })}
+                    title={t('patterns.plays', { name: row.name })}
+                    id={`pattern-clip-${row.track}`}
+                    data-testid={`pattern-row-clip-${row.track}`}
+                    value={row.clip ?? ''}
+                    onChange={(event) => {
+                      const chosen = event.target.value;
+                      void editPatternRack({
+                        kind: 'setRowClip',
+                        pattern: pattern.id,
+                        track: row.track,
+                        // ⚠ The empty option EMPTIES the row rather than doing
+                        // nothing — a producer needs a way back to no material.
+                        clip: chosen === '' ? null : chosen,
+                      });
+                    }}
+                  >
                     <option value="">{t('patterns.rowEmpty')}</option>
-                  )}
-                  {row.parts.map((choice) => (
-                    <option key={choice.id} value={choice.id}>
-                      {choice.name}
-                    </option>
-                  ))}
-                  <option value={FRESH_PART}>{t('patterns.newPart')}</option>
-                </select>
-              ) : (
-                <select
-                  className="wavelyne-select"
-                  aria-label={t('patterns.plays', { name: row.name })}
-                  id={`pattern-clip-${row.track}`}
-                  data-testid={`pattern-row-clip-${row.track}`}
-                  value={row.clip ?? ''}
-                  onChange={(event) => {
-                    const chosen = event.target.value;
+                    {row.choices.map((choice) => (
+                      <option key={choice.id} value={choice.id}>
+                        {choice.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                {/* ⛔ *"Different plugins for each row"*, said as a number. ⚠ A
+                    label and a digit, NOT a plural key — the rule `Roster.tsx`
+                    records: Russian, Polish, Ukrainian and Arabic need a *few*
+                    form i18next would fail to find. ⚠ The label is the number's
+                    title and its accessible name, so the line stays narrow. */}
+                <span
+                  className="wavelyne-pattern-row-devices"
+                  data-testid={`pattern-row-devices-${row.track}`}
+                  role="img"
+                  aria-label={`${t('patterns.devices')} ${String(row.devices)}`}
+                  title={t('patterns.devices')}
+                >
+                  {row.devices}
+                </span>
+
+                {/* ⛔⛔ **THROUGH THE ROUTER** — `components/editors/routing.ts`
+                    decides which editor a row opens (the roll, the grid for a
+                    kit, the waveform for audio). ⚠ Disabled with nothing in the
+                    row, and — with the reason — when its clip was DELETED. */}
+                <button
+                  type="button"
+                  className="wavelyne-roll-button wavelyne-pattern-tool"
+                  disabled={!canOpen(row)}
+                  title={
+                    row.part === null && row.clip !== null && row.clipContent === null
+                      ? t('patterns.clipGone')
+                      : t('patterns.edit')
+                  }
+                  data-testid={`pattern-row-open-${row.track}`}
+                  aria-label={t('patterns.openRow', { name: row.name })}
+                  onClick={() => {
+                    openRow(row);
+                  }}
+                >
+                  <Glyph name="pencil" size={12} />
+                </button>
+
+                <button
+                  type="button"
+                  className="wavelyne-roll-button wavelyne-pattern-tool"
+                  // ⚠ An audio row and an empty one have no pattern to place, and
+                  // `source` is `null` for both — one condition, not two.
+                  disabled={row.source === null}
+                  title={t('patterns.place')}
+                  data-testid={`pattern-row-place-${row.track}`}
+                  aria-label={t('patterns.placeRow', { name: row.name })}
+                  onClick={() => {
+                    placeRow(row);
+                  }}
+                >
+                  <Glyph name="arrangement" size={12} />
+                </button>
+
+                <button
+                  type="button"
+                  className="wavelyne-roll-button wavelyne-pattern-tool"
+                  data-testid={`pattern-row-up-${row.track}`}
+                  disabled={at === 0}
+                  aria-label={t('patterns.moveUp', { name: row.name })}
+                  title={t('patterns.moveUp', { name: row.name })}
+                  onClick={() => {
                     void editPatternRack({
-                      kind: 'setRowClip',
+                      kind: 'moveRow',
                       pattern: pattern.id,
                       track: row.track,
-                      // ⚠ The empty option EMPTIES the row rather than doing
-                      // nothing — a producer needs a way back to no material.
-                      clip: chosen === '' ? null : chosen,
+                      to: at - 1,
                     });
                   }}
                 >
-                  <option value="">{t('patterns.rowEmpty')}</option>
-                  {row.choices.map((choice) => (
-                    <option key={choice.id} value={choice.id}>
-                      {choice.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-
-              {/* ⛔⛔ **THROUGH THE ROUTER, AND IT USED TO GO STRAIGHT TO THE ROLL.**
-
-                  ▶ This called `openClip` — `state/editor.ts`' piano roll — for
-                  every row. So an AUDIO row opened a piano roll on a waveform,
-                  a DRUM row opened the roll instead of the grid, and a blank row
-                  opened a roll on nothing. `components/editors/routing.ts` is
-                  the one place that decides which editor a clip opens, and its
-                  own header says why: *"neither may decide which one opens,
-                  because a second surface that opens clips — the browser, a take
-                  lane, a keyboard shortcut — would then have to make the same
-                  decision again and could make it differently."* The rack was
-                  that second surface.
-
-                  ⚠ Owner, 2026-09-16: *"go right into the pattern's piano roll for
-                  that particular row"* and *"the per-track individual editors"*.
-                  Per-track is exactly what the router already does — MIDI to the
-                  roll, a drum kit to the grid, audio to the waveform editor,
-                  with its reverse and its gain envelope.
-
-                  ⚠ Disabled with nothing in the row: there is no material to open,
-                  and a button that does nothing is worse than one not offered.
-
-                  ⛔ **And disabled, with the reason, when the row's clip was
-                  DELETED.** ▶ The view still names the clip id and carries no
-                  content for it, so `row.clip === null` alone left *Edit* live and
-                  `openRow` returned early — the dead button this note forbids. */}
-              <HardButton
-                disabled={!canOpen(row)}
-                title={
-                  row.part === null && row.clip !== null && row.clipContent === null
-                    ? t('patterns.clipGone')
-                    : undefined
-                }
-                data-testid={`pattern-row-open-${row.track}`}
-                aria-label={t('patterns.openRow', { name: row.name })}
-                onClick={() => {
-                  openRow(row);
-                }}
-              >
-                {t('patterns.edit')}
-              </HardButton>
-
-              <HardButton
-                // ⚠ An audio row and an empty one have no pattern to place, and
-                // `source` is `null` for both — one condition, not two.
-                disabled={row.source === null}
-                data-testid={`pattern-row-place-${row.track}`}
-                aria-label={t('patterns.placeRow', { name: row.name })}
-                onClick={() => {
-                  placeRow(row);
-                }}
-              >
-                {t('patterns.place')}
-              </HardButton>
-
-              <button
-                type="button"
-                className="wavelyne-roll-button"
-                data-testid={`pattern-row-up-${row.track}`}
-                disabled={at === 0}
-                aria-label={t('patterns.moveUp', { name: row.name })}
-                onClick={() => {
-                  void editPatternRack({
-                    kind: 'moveRow',
-                    pattern: pattern.id,
-                    track: row.track,
-                    to: at - 1,
-                  });
-                }}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                className="wavelyne-roll-button"
-                data-testid={`pattern-row-remove-${row.track}`}
-                aria-label={t('patterns.removeRow', { name: row.name })}
-                onClick={() => {
-                  void editPatternRack({
-                    kind: 'removeRow',
-                    pattern: pattern.id,
-                    track: row.track,
-                  });
-                }}
-              >
-                ✕
-              </button>
-
-              {/* ⛔⛔ **THE ROW'S STEPS** — TASK-387B, FL's Channel Rack: the
-                  open pattern's MIDI rows only (`patternrack::view`). */}
-              {row.steps !== null && (
-                <RackSteps pattern={pattern} row={row} steps={row.steps} ppq={ppq} />
-              )}
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className="wavelyne-roll-button wavelyne-pattern-tool"
+                  data-testid={`pattern-row-remove-${row.track}`}
+                  aria-label={t('patterns.removeRow', { name: row.name })}
+                  title={t('patterns.removeRow', { name: row.name })}
+                  onClick={() => {
+                    void editPatternRack({
+                      kind: 'removeRow',
+                      pattern: pattern.id,
+                      track: row.track,
+                    });
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
             </li>
           ))}
         </ul>
       )}
 
-      {/* ⚠ **Only tracks that are not already rows**, because the model refuses
-          a second row for one track and offering one would be a control whose
-          only outcome is a refusal. */}
-      {spare.length > 0 && (
-        <div data-fluid-row className="wavelyne-pattern-add">
-          <select
-            className="wavelyne-select"
-            aria-label={t('patterns.addRow')}
-            id="pattern-add-row"
-            data-testid="pattern-add-row"
-            value=""
-            onChange={(event) => {
-              const track = event.target.value;
-              if (track === '') return;
-              void editPatternRack({ kind: 'addRow', pattern: pattern.id, track });
-            }}
-          >
-            <option value="">{t('patterns.addRow')}</option>
-            {spare.map((track) => (
-              <option key={track.id} value={track.id}>
-                {track.name}
-              </option>
-            ))}
-          </select>
-          {/* ⛔ The slack goes here — see the bar above. */}
-          <span className="wavelyne-region-fill" aria-hidden="true" />
-        </div>
-      )}
+      {/* ⛔⛔ **THE "+" AT THE BOTTOM LEFT** — TASK-398C. ⚠ Disabled at the
+          model's row bound, which is a refusal it would only say afterwards. */}
+      <div data-fluid-row className="wavelyne-pattern-foot">
+        <RackAddKey pattern={pattern.id} spare={spare} disabled={full} />
+        {/* ⛔ The slack goes here — see the bar above. */}
+        <span className="wavelyne-region-fill" aria-hidden="true" />
+      </div>
     </>
+  );
+}
+
+/**
+ * ⛔⛔ **THE NUMBER OF STEPS, FROM THE RACK ITSELF** — TASK-398C (owner,
+ * 2026-10-31: *"the same way to change the number of steps"*). One step fewer,
+ * one more, or a number typed — each ONE edit (`setSteps`), every part resized
+ * with it. ⚠ The keyboard's way to the length the dimmed steps drag; held to
+ * 1 and the pattern's most (256 steps, sixteen bars).
+ */
+function StepCount({ pattern }: { readonly pattern: PatternRackPattern }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState(String(pattern.steps));
+  useEffect(() => {
+    setText(String(pattern.steps));
+  }, [pattern.steps]);
+  const send = (wanted: number): void => {
+    const steps = Math.round(Math.min(pattern.maxSteps, Math.max(1, wanted)));
+    setText(String(steps));
+    if (!Number.isFinite(steps) || steps === pattern.steps) return;
+    void editPatternRack({ kind: 'setSteps', pattern: pattern.id, steps });
+  };
+  return (
+    <span className="wavelyne-roll-field wavelyne-pattern-stepcount">
+      <span className="wavelyne-strip-input-label">{t('patterns.steps')}</span>
+      <button
+        type="button"
+        className="wavelyne-roll-button"
+        data-testid="pattern-steps-less"
+        aria-label={t('patterns.fewerSteps')}
+        title={t('patterns.fewerSteps')}
+        disabled={pattern.steps <= 1}
+        onClick={() => {
+          send(pattern.steps - 1);
+        }}
+      >
+        −
+      </button>
+      <input
+        className="wavelyne-pattern-stepcount-field"
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={pattern.maxSteps}
+        data-testid="pattern-steps"
+        aria-label={t('patterns.stepsOf', { name: pattern.name })}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          // ⚠ Stopped: bare keys are the transport's.
+          event.stopPropagation();
+          if (event.key === 'Enter') send(Number(text));
+          if (event.key === 'Escape') setText(String(pattern.steps));
+        }}
+        onBlur={() => {
+          const typed = Number(text);
+          if (text.trim() === '' || !Number.isFinite(typed)) setText(String(pattern.steps));
+          else send(typed);
+        }}
+      />
+      <button
+        type="button"
+        className="wavelyne-roll-button"
+        data-testid="pattern-steps-more"
+        aria-label={t('patterns.moreSteps')}
+        title={t('patterns.moreSteps')}
+        disabled={pattern.steps >= pattern.maxSteps}
+        onClick={() => {
+          send(pattern.steps + 1);
+        }}
+      >
+        +
+      </button>
+    </span>
   );
 }
 
@@ -798,6 +875,7 @@ export function PatternRack() {
         {current !== null && (
           <>
             <Shape pattern={current} ppq={view.ppq} />
+            <StepCount pattern={current} />
             <PatternSwing pattern={current} />
             {/* ⛔⛔ **PLACE PATTERN** — TASK-387B (owner, 2026-10-31): every
                 row's part on its own track at the playhead, one undo step,
@@ -868,7 +946,10 @@ export function PatternRack() {
                 // string, so `"   "` became a pattern with no name: a blank row
                 // in the only list a producer picks patterns from. ⚠ Unchanged
                 // commits nothing too, rather than an undo step that does nothing.
-                const wanted = renaming.trim().slice(0, MAX_PATTERN_NAME_LEN);
+                // ⛔ Cut by characters (398.2 T5): the field's `maxLength` caps only
+                // typing, and `slice` counting UTF-16 units cut a name a peer gave
+                // inside an emoji, a lone surrogate the IPC refuses.
+                const wanted = [...renaming.trim()].slice(0, MAX_PATTERN_NAME_LEN).join('');
                 if (wanted !== '' && wanted !== current.name) {
                   void editPatternRack({
                     kind: 'renamePattern',

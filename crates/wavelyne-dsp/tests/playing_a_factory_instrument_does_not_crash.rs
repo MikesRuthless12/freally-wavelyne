@@ -82,7 +82,7 @@ fn on(note: u8, velocity: f32) -> TimedNote {
         frame: 0,
         // ⚠ **Velocity is 0.0..=1.0, not 0–127.** Every engine in the crate works
         // in normalised units, and the seam converts once.
-        message: NoteMessage::On { note, velocity },
+        message: NoteMessage::on(note, velocity),
     }
 }
 
@@ -216,10 +216,7 @@ fn one_of_every_engine_survives_being_played() {
             on(instrument.note, 0.8),
             TimedNote {
                 frame: 32,
-                message: NoteMessage::On {
-                    note: instrument.note.saturating_add(7),
-                    velocity: 0.8,
-                },
+                message: NoteMessage::on(instrument.note.saturating_add(7), 0.8),
             },
         ];
         assert_finite(&play(device.as_mut(), &notes, 6), instrument.name);

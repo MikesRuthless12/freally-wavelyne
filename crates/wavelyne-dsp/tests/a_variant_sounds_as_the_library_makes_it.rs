@@ -139,10 +139,7 @@ impl Take {
 
     /// The events, each at the top of its block, and how many blocks to render.
     fn events(self, root: u8) -> (Vec<(usize, NoteMessage)>, usize) {
-        let on = |note: u8| NoteMessage::On {
-            note,
-            velocity: VELOCITY,
-        };
+        let on = |note: u8| NoteMessage::on(note, VELOCITY);
         match self {
             Self::Note => (vec![(0, on(root))], blocks(0.5)),
             Self::Chord => (
@@ -212,7 +209,7 @@ fn library_render(engine: &mut SynthEngine, root: u8, take: Take) -> Vec<f64> {
     for index in 0..count {
         for (_, message) in events.iter().filter(|(at, _)| *at == index) {
             match *message {
-                NoteMessage::On { note, velocity } => engine.note_on(note, velocity),
+                NoteMessage::On { note, velocity, .. } => engine.note_on(note, velocity),
                 NoteMessage::Off { note } => engine.note_off(note),
                 NoteMessage::ChangePedal => engine.change_pedal(),
                 other => panic!("⛔ the takes play no {other:?}"),

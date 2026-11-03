@@ -21,18 +21,27 @@ import type { GlyphName } from '../components/glyphs/geometry';
 import type { ShortcutId } from '../lib/shortcuts';
 import { playMove } from '../lib/interfaceSounds';
 
-import { detachPanel, insistOnPanel, usePanels } from './panels';
+import {
+  attachPanel,
+  detachPanel,
+  hidePanelWindow,
+  insistOnPanel,
+  returnPanel,
+  showPanelWindow,
+  usePanels,
+} from './panels';
 
 import {
   DETACHABLE_IDS,
   PANEL_IDS,
   SPLIT_MAX,
   isDetachable,
+  isPoppable,
   splitMin,
   usePreferences,
-  type CentreView,
   type DetachableId,
   type PanelId,
+  type PoppableId,
   type SplitId,
 } from './preferences';
 
@@ -63,11 +72,10 @@ export interface PanelDescriptor {
 }
 
 /**
- * The five regions, in the order they appear in the titlebar.
+ * The seven panels, in the order they appear in the titlebar.
  *
- * ⚠ The order matches `Mod+1…5`, so the row a user sees and the numbers they
- * press are the same sequence. It also matches the layout left to right and top
- * to bottom, which is the order they would guess.
+ * ⚠ The order matches `Mod+1…7`, so the row a user sees and the numbers they
+ * press are the same sequence.
  *
  * ⚠ Seven of the twelve glyphs are not here, and that is not an oversight:
  * § F-34 specifies a set of twelve and TASK-017A ships all twelve. Arrangement,
@@ -85,8 +93,11 @@ export const PANELS: readonly PanelDescriptor[] = [
     shortcut: 'panel.explorer',
   },
   // ⛔⛔ **THE PATTERN RACK** — OWNER-B3. ⚠ Second in the row, beside the
-  // explorer it shares a column with: the two are where a producer goes to
-  // FETCH something, and the editor and the mixer are where they work on it.
+  // explorer: the two are where a producer goes to FETCH something, and the
+  // editor and the mixer are where they work on it. ⛔ A toggle like the rest
+  // again since TASK-398B (owner, 2026-10-31: *"the pattern rack docks above
+  // the arrangement just like FL Studio's"*): it shows and hides the rack over
+  // the timeline, where from 2026-09-16 it swapped the centre between them.
   {
     id: 'patterns',
     glyph: 'patterns',
@@ -123,6 +134,16 @@ export const PANELS: readonly PanelDescriptor[] = [
     labelKey: 'panels.stage',
     hintKey: 'panels.stageHint',
     shortcut: 'panel.stage',
+  },
+  // ⛔⛔ **THE SHEETS** — Phase M4, TASK-390's answer (owner, 2026-11-02): a
+  // panel of its own like the Stage, hidden by default — `Mod+7`, last in the
+  // row as it is last in `PANEL_IDS`.
+  {
+    id: 'sheets',
+    glyph: 'sheets',
+    labelKey: 'panels.sheets',
+    hintKey: 'panels.sheetsHint',
+    shortcut: 'panel.sheets',
   },
 ];
 
@@ -208,8 +229,9 @@ const REGION_META = {
  * the region header's detach button.
  *
  * ⚠ `PANELS` plus the arrangement and the prompter — see [`ARRANGEMENT_REGION`]
- * and [`PROMPTER_REGION`] for why the lists are different. ⚠ The stage is a
- * panel and never a window (`DETACHABLE_IDS`), and has its name all the same.
+ * and [`PROMPTER_REGION`] for why the lists are different. ⚠ The stage and the
+ * sheets are panels and never windows (`DETACHABLE_IDS`), and have their names
+ * all the same.
  */
 export function regionMeta(id: RegionId): RegionMeta {
   return REGION_META[id];
@@ -241,15 +263,55 @@ function setPanelShown(id: PanelId, shown: boolean): void {
   if (shown && collapsedAt(useViewport.getState().width).includes(id)) {
     insistOnPanel(id);
   }
+  // ⛔ A panel the walkthrough borrowed shows and hides here for the session —
+  // `usePanels.lent` — and the saved layout is never touched by it.
+  if (isPoppable(id) && usePanels.getState().lent[id] !== undefined) {
+    usePanels.setState((state) => ({ lent: { ...state.lent, [id]: shown } }));
+    return;
+  }
   if (panels[id] !== shown) update({ panels: { ...panels, [id]: shown } });
+}
+
+/** What the walkthrough has borrowed into this window — see `usePanels.lent`. */
+type Lent = Readonly<Partial<Record<PoppableId, boolean>>>;
+
+/**
+ * ⛔⛔ **WHETHER A PANEL LIVES IN A WINDOW OF ITS OWN** — TASK-398B, see
+ * `POPPABLE_IDS`. The one place the answer is read, so the toggle, the frame and
+ * the button cannot disagree about it.
+ */
+export function livesInWindow(id: PanelId): boolean {
+  return inWindow(id, usePreferences.getState().poppedOut, usePanels.getState().lent);
+}
+
+/**
+ * The rule itself, pure: a panel that can be a window, whose home is one — and
+ * that the walkthrough has not borrowed into this window for now.
+ */
+function inWindow(
+  id: PanelId,
+  poppedOut: Readonly<Record<PoppableId, boolean>>,
+  lent: Lent,
+): boolean {
+  return isPoppable(id) && poppedOut[id] && lent[id] === undefined;
 }
 
 /** Shows or hides a region, and remembers it. */
 export function togglePanel(id: PanelId): void {
-  // ⛔ **A region out in its own window is RAISED** — CRB16, 2026-09-24. Its
-  // button is unlit here because it is not in this window, and "showing" it set
-  // a preference that was already on: the press did nothing at all. The same
-  // rule `showPanel` and `setCentreView` follow.
+  // ⛔⛔ **A PANEL THAT LIVES IN A WINDOW: ITS TOGGLE OPENS AND HIDES THE WINDOW**
+  // — TASK-398B (owner, 2026-11-02: *"each titlebar toggle opens its panel's
+  // window"*). ⚠ Read from Rust's answer (`away`), never a copy: the window's
+  // own ✕ and Alt+F4 hide it without a page hearing, and the mask tells this
+  // one. Its sounds are a panel shown and hidden — nothing popped anywhere.
+  if (isPoppable(id) && livesInWindow(id)) {
+    const open = usePanels.getState().away[id];
+    playMove(open ? 'panel.hide' : 'panel.show');
+    void (open ? hidePanelWindow(id) : showPanelWindow(id));
+    return;
+  }
+  // ⛔ **A region out in its own window is RAISED** — CRB16, 2026-09-24. ⚠ Since
+  // TASK-398B a docked panel is out only on its way between homes; raising it
+  // is still the one answer that cannot draw it twice.
   if (isDetachable(id) && usePanels.getState().away[id]) {
     void detachPanel(id);
     return;
@@ -266,87 +328,15 @@ export function togglePanel(id: PanelId): void {
 }
 
 /**
- * ⛔⛔ **WHICH VIEW THE CENTRE IS REALLY SHOWING.**
- *
- * ▶ Owner, 2026-09-16: *"ensure that the patterns and the arrangement view
- * replace each other"*. `centreView` is what the producer CHOSE; this is what
- * the frame can actually draw, which is not always the same thing.
- *
- * ⛔ **A detached rack is not in the centre.** `DETACHABLE_IDS` includes
- * `patterns`, so the rack can be sent to a second display — and the centre
- * went on drawing it anyway, because `centreView` knows nothing about `away`.
- * ⚠ That left **two racks**: the one on the other display and the one the
- * frame never stopped painting. It is the exact defect `useShownPanels`
- * documents for every other region, reintroduced the moment the rack stopped
- * being one of them.
- *
- * ⚠ **The arrangement is the fallback, and it is always safe.** `ARRANGEMENT_REGION`
- * records why the timeline has no hide button — *"hiding it would leave a DAW
- * with nowhere to put a clip"* — so falling back to it is the one answer that
- * cannot leave the centre empty.
+ * ⛔ **Shows the producer where something landed on the timeline** — the
+ * Pattern Rack's *Place* (TASK-387B). ⚠ The arrangement is always on screen
+ * under the rack (TASK-398B/C, owner 2026-10-31: *"the pattern rack docks above
+ * the arrangement just like FL Studio's"*; it has no hide), so there is nothing
+ * to do — unless it is out in its own window, which is then brought to the
+ * front.
  */
-export function useCentreView(): CentreView {
-  const chosen = usePreferences((state) => state.centreView);
-  const rackIsAway = usePanels((state) => state.away.patterns);
-  return centreShown(chosen, rackIsAway);
-}
-
-/**
- * ⛔ **The one rule for what the centre draws**, so the hook and the chord
- * cannot disagree about it — see [[useCentreView]] and [[toggleCentreView]].
- */
-function centreShown(chosen: CentreView, rackIsAway: boolean): CentreView {
-  return chosen === 'patterns' && rackIsAway ? 'arrangement' : chosen;
-}
-
-/**
- * ⛔ **The one writer of the centre view**, so the raise-a-detached-window
- * rule lives beside the write rather than in each of the three callers.
- *
- * ⚠ Asking for the rack while it is out in its own window **raises that
- * window**, exactly as `showPanel` does for every other region. Setting the
- * preference instead would put a second rack inside the application and leave
- * the producer looking at the one their gesture did not reach.
- */
-export function setCentreView(view: CentreView): void {
-  if (view === 'patterns' && usePanels.getState().away.patterns) {
-    void detachPanel('patterns');
-    return;
-  }
-  const { centreView, update } = usePreferences.getState();
-  if (centreView === view) return;
-  // ⛔ The view coming in is a panel shown — its interface sound. ⚠ Only on a
-  // real change: pressing the lit one does nothing, and sounds like nothing.
-  playMove('panel.show');
-  update({ centreView: view });
-}
-
-/**
- * ⛔⛔ **THE CHORD FLIPS THE CENTRE; THE BUTTONS SET IT.**
- *
- * ▶ The two titlebar buttons behave like radio — each names the view it
- * selects, and the lit one says where you are. ⛔ **A chord has no lit state**,
- * and there is no second chord for the arrangement: `Mod+1…5` is derived from
- * `PANEL_IDS`, and the arrangement is deliberately not in it. So a `Mod+2` that
- * only ever SET the rack would be a one-way door — a producer who pressed it
- * would have to reach for the mouse to get the timeline back.
- *
- * ⚠ It was worse than that until 2026-09-17: `Mod+2` ran `togglePanel('patterns')`,
- * which flips a preference **nothing reads any more**. The chord was advertised
- * in the Patterns button's own tooltip and did nothing at all — this project's
- * signature defect, from the other end.
- */
-export function toggleCentreView(): void {
-  // ⛔ **Flips what is ON SCREEN, not what was saved** — code review,
-  // 2026-09-24. With the rack detached and `patterns` saved, the centre draws
-  // the arrangement, and a toggle of the saved value "switched" to the
-  // arrangement already showing: the first press did nothing. Read through the
-  // same rule the frame draws with, it asks for the rack — which raises it.
-  const shown = centreShown(
-    usePreferences.getState().centreView,
-    usePanels.getState().away.patterns,
-  );
-  setCentreView(shown === 'patterns' ? 'arrangement' : 'patterns');
+export function revealArrangement(): void {
+  if (usePanels.getState().away.arrangement) void detachPanel('arrangement');
 }
 
 /**
@@ -358,6 +348,14 @@ export function toggleCentreView(): void {
  * second double-click rather than their first.
  */
 export function showPanel(id: PanelId): void {
+  // ⛔⛔ **A panel that lives in a window: that window opens** — TASK-398B. A
+  // double-click on a clip with the editor in its own window opens the window
+  // (or raises it); setting the docked flag would draw nothing anywhere.
+  if (isPoppable(id) && livesInWindow(id)) {
+    if (!usePanels.getState().away[id]) playMove('panel.show');
+    void showPanelWindow(id);
+    return;
+  }
   // ⛔ **A region that is out in a window of its own is RAISED, not redrawn**
   // — TASK-063A, FR-008. Setting the preference would put a second copy of the
   // same panel inside the application window and leave a producer looking at
@@ -372,6 +370,54 @@ export function showPanel(id: PanelId): void {
   // by a double-click on a clip moves; one already open does not.
   if (!panelIsShown(id)) playMove('panel.show');
   setPanelShown(id, true);
+}
+
+/**
+ * ⛔⛔ **POPS A REGION OUT INTO A WINDOW OF ITS OWN** — the region header's ⇱
+ * (TASK-063A), and since TASK-398B a panel's new HOME: *"popped out again"*,
+ * remembered per machine (`Preferences.poppedOut`), so its toggle opens and
+ * hides that window from then on. ⚠ The arrangement and the prompter have no
+ * toggle and no home to remember: theirs stays the session gesture it was.
+ *
+ * ⚠ A panel the walkthrough borrowed is the producer's again: its home is now
+ * this window of its own, and the walkthrough's close leaves it there.
+ */
+export function popOutPanel(id: DetachableId): void {
+  if (isPoppable(id)) {
+    returnPanel(id);
+    const { poppedOut, update } = usePreferences.getState();
+    if (!poppedOut[id]) update({ poppedOut: { ...poppedOut, [id]: true } });
+  }
+  void detachPanel(id);
+}
+
+/**
+ * ⛔⛔ **DOCKS A REGION BACK INTO THE MAIN WINDOW** — its window's ⇲ (TASK-063A),
+ * and since TASK-398B a panel's new home: *"docked back in"*, remembered.
+ *
+ * ⚠ **Docked SHOWING.** A producer who docks a panel in wants to see it there;
+ * one that started in a window has `panels[id]` off (the first-run layout), and
+ * keeping that would dock it in hidden — a press that made it vanish. ⚠ Written
+ * by the panel's own window, the one whose button was pressed: the main window
+ * takes it from the preferences counter (`state/windows.ts`).
+ */
+export function dockPanel(id: DetachableId): void {
+  if (isPoppable(id)) {
+    returnPanel(id);
+    const { poppedOut, panels, update } = usePreferences.getState();
+    update({ poppedOut: { ...poppedOut, [id]: false }, panels: { ...panels, [id]: true } });
+  }
+  void attachPanel(id);
+}
+
+/**
+ * ⛔ **The window's own close: hides it, and the panel still lives there** —
+ * TASK-398B (owner: *"the window's own close hides it again"*). Its toggle opens
+ * it again where it was left. ⚠ The sound is a panel hidden — nothing docked.
+ */
+export function closePanelWindow(id: DetachableId): void {
+  playMove('panel.hide');
+  void hidePanelWindow(id);
 }
 
 /**
@@ -538,9 +584,9 @@ export const useViewport = create<ViewportState>((set) => ({
 }));
 
 /**
- * ⛔⛔ **WHETHER A REGION IS ACTUALLY ON SCREEN, IN ONE PLACE.**
+ * ⛔⛔ **WHETHER A REGION IS ACTUALLY ON SCREEN IN THIS WINDOW, IN ONE PLACE.**
  *
- * ▶ **The button is lit from this, and pressing it must read the same thing.**
+ * ▶ **The frame draws from this, and a docked toggle reads the same thing.**
  * ⚠ `togglePanel` used to flip the raw *preference*, which disagrees with what
  * a producer sees the moment a region is collapsed: the button showed **off**
  * while the preference said on, so pressing it turned the preference **off** and
@@ -549,25 +595,60 @@ export const useViewport = create<ViewportState>((set) => ({
  * between an 853 CSS px laptop and a room.
  */
 export function panelIsShown(id: PanelId): boolean {
-  const { panels } = usePreferences.getState();
-  const { away, insisted } = usePanels.getState();
-  return isShown(id, panels, collapsedAt(useViewport.getState().width), insisted, away);
+  const { panels, poppedOut } = usePreferences.getState();
+  const { away, insisted, lent } = usePanels.getState();
+  return isShown(
+    id,
+    panels,
+    poppedOut,
+    collapsedAt(useViewport.getState().width),
+    insisted,
+    away,
+    lent,
+  );
+}
+
+/**
+ * ⛔⛔ **WHETHER A PANEL'S BUTTON IS LIT: IT IS ON SCREEN, WHEREVER IT LIVES** —
+ * TASK-398B. Docked, that is [[panelIsShown]]; in a window of its own, it is that
+ * window showing — Rust's answer (`away`), so a window closed by its own ✕ or
+ * by Alt+F4 puts the button out with nothing on the page having heard.
+ */
+export function panelIsLit(id: PanelId): boolean {
+  return isLit(id, panelIsShown(id), usePanels.getState().away);
 }
 
 /**
  * ⛔ **The visibility rule itself**, pure, so the button and the frame read the
- * same expression: asked for, and either not collapsed or insisted on, and not
- * out in a window of its own.
+ * same expression: asked for, and either not collapsed or insisted on — and
+ * neither living in a window of its own (TASK-398B) nor out in one now. ⚠ A
+ * panel the walkthrough borrowed is asked for by its lending, not its flag.
  */
 function isShown(
   id: PanelId,
   panels: Readonly<Record<PanelId, boolean>>,
+  poppedOut: Readonly<Record<PoppableId, boolean>>,
   collapsed: readonly PanelId[],
   insisted: Readonly<Record<PanelId, boolean>>,
   away: Readonly<Record<DetachableId, boolean>>,
+  lent: Lent,
 ): boolean {
-  // ⚠ The stage is never away: it cannot be a window (`DETACHABLE_IDS`).
-  return panels[id] && (!collapsed.includes(id) || insisted[id]) && !(isDetachable(id) && away[id]);
+  // ⛔ A panel that lives in a window is drawn there and never here, whatever
+  // its docked flag says — one mixer, not two.
+  if (inWindow(id, poppedOut, lent)) return false;
+  // ⚠ The stage and the sheets are never away: they cannot be windows.
+  if (isDetachable(id) && away[id]) return false;
+  const asked = (isPoppable(id) ? lent[id] : undefined) ?? panels[id];
+  return asked && (!collapsed.includes(id) || insisted[id]);
+}
+
+/** ⛔ The lit rule, pure: shown here, or showing in a window of its own. */
+function isLit(
+  id: PanelId,
+  shown: boolean,
+  away: Readonly<Record<DetachableId, boolean>>,
+): boolean {
+  return shown || (isDetachable(id) && away[id]);
 }
 
 /**
@@ -587,6 +668,8 @@ function useCollapsedAt(): readonly PanelId[] {
 /** Every region's real visibility, for the frame. */
 export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
   const panels = usePreferences((state) => state.panels);
+  // ⛔ TASK-398B: a panel that lives in a window is never drawn here.
+  const poppedOut = usePreferences((state) => state.poppedOut);
   const collapsed = useCollapsedAt();
   // ⛔ **A region that is out is not drawn here** — TASK-063A, FR-008.
   // Otherwise detaching the mixer would leave two of them: the one on the
@@ -597,9 +680,25 @@ export function useShownPanels(): Readonly<Record<PanelId, boolean>> {
   // button DISABLED, and an ordinary laptop at 150 % scaling sits at ~853 — so
   // there was no way to open a room at all. See `insistOnPanel`.
   const insisted = usePanels((state) => state.insisted);
+  // ⛔ And what the walkthrough borrowed into this window — see `usePanels.lent`.
+  const lent = usePanels((state) => state.lent);
   return Object.fromEntries(
-    PANEL_IDS.map((id) => [id, isShown(id, panels, collapsed, insisted, away)]),
+    PANEL_IDS.map((id) => [id, isShown(id, panels, poppedOut, collapsed, insisted, away, lent)]),
   ) as Record<PanelId, boolean>;
+}
+
+/**
+ * ⛔ **Every panel's button, lit or not** — see [[panelIsLit]]. ⚠ The titlebar's
+ * row reads this and not `useShownPanels`: a mixer showing in its own window is
+ * a lit mixer button, though the frame draws no mixer.
+ */
+export function useLitPanels(): Readonly<Record<PanelId, boolean>> {
+  const shown = useShownPanels();
+  const away = usePanels((state) => state.away);
+  return Object.fromEntries(PANEL_IDS.map((id) => [id, isLit(id, shown[id], away)])) as Record<
+    PanelId,
+    boolean
+  >;
 }
 
 /**
@@ -619,7 +718,12 @@ export function useCollapsedPanels(): readonly PanelId[] {
   // real answer as `collapsed.includes(id) && !shown[id]` — the visibility rule
   // written a second time, in a component, where it can drift.
   const insisted = usePanels((state) => state.insisted);
-  return collapsed.filter((id) => !insisted[id]);
+  // ⛔ TASK-398B: **and not living in a window of its own.** The main window's
+  // width says nothing about a panel that is not in it, and "too narrow" on a
+  // button that opens a window would be a sentence about the wrong window.
+  const poppedOut = usePreferences((state) => state.poppedOut);
+  const lent = usePanels((state) => state.lent);
+  return collapsed.filter((id) => !insisted[id] && !inWindow(id, poppedOut, lent));
 }
 
 /** How big a resizable region is. */

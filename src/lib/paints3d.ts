@@ -24,16 +24,22 @@
  * without a GPU (Skia), and on Windows the stage's frames are measured (the app leg's frame
  * benchmark).
  *
- * ▶ The test builds take `?flat`, so a Chromium run can hold the WebKit path against the other;
- * the shipped build has no such switch (`MODE` is replaced at build time, and the branch with it).
+ * ▶ The test builds take `?flat` ([`heldFlat`]), so a Chromium run can hold the WebKit path
+ * against the other. ⚠ `isWebKit`, `isMacWebKit` and `composites3d` are the rule's parts, for
+ * the one place that widens it (`stage/plays.ts`): one sniff and one query in the fleet.
  */
 export function paints3d(): boolean {
-  if (import.meta.env.MODE !== 'production' && typeof location !== 'undefined') {
-    if (new URLSearchParams(location.search).has('flat')) return false;
-  }
-  if (isWebKit()) return false;
-  if (typeof matchMedia !== 'function') return true;
-  return matchMedia('(-webkit-transform-3d)').matches;
+  if (heldFlat() || isWebKit()) return false;
+  return typeof matchMedia !== 'function' || composites3d();
+}
+
+/**
+ * ⚠ **The test builds' `?flat`**, which holds the still, flat path against the other in a
+ * Chromium run. Never in the shipped build: `MODE` is replaced at build time, and this with it.
+ */
+export function heldFlat(): boolean {
+  if (import.meta.env.MODE === 'production' || typeof location === 'undefined') return false;
+  return new URLSearchParams(location.search).has('flat');
 }
 
 /**
@@ -41,7 +47,18 @@ export function paints3d(): boolean {
  * agent (`… AppleWebKit/537.36 (KHTML, like Gecko) jsdom/…`) reads as WebKit too, so a component
  * test that means WebView2 says so at its own call site.
  */
-function isWebKit(): boolean {
+export function isWebKit(): boolean {
   const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
   return /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+}
+
+/** ⛔ **WKWebView**: WebKit itself on a Mac — the one WebKit that always has a real GPU (TASK-398F). */
+export function isMacWebKit(): boolean {
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+  return isWebKit() && /Macintosh|Mac OS X/.test(ua);
+}
+
+/** The engine composites in 3D: false where there is no GPU at all, or nothing to ask. */
+export function composites3d(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(-webkit-transform-3d)').matches;
 }

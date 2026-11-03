@@ -1,11 +1,13 @@
 /**
- * ⛔ **How a pan reads, and how a typed one is read back** — the mixer strip and
- * the sound rack above the keyboard draw the same pan and must agree on both.
+ * ⛔ **How a pan and a level read, and how a typed pan is read back** — the mixer
+ * strip, the sound rack above the keyboard and the pattern rack's row heads draw
+ * the same pan and level and must agree on all of them.
  *
  * ⚠ Its own file, not an export from `ChannelStrip.tsx`: a module that exports
  * both a component and a constant breaks Fast Refresh (see `decibels.ts`).
  */
 
+import { MIN_FADER_DB } from '../../state/mixer';
 import type { TypedUnits } from '../controls/gesture';
 
 /**
@@ -18,6 +20,25 @@ export function formatPan(pan: number): string {
   const amount = Math.round(Math.abs(pan) * 100);
   if (amount === 0) return 'C';
   return `${pan < 0 ? 'L' : 'R'}${amount}`;
+}
+
+/**
+ * How a fader position reads. ⚠ `−∞` at the bottom, never `-96.0` — the mixer's
+ * fader and a rack row's volume knob alike (M4's `/simplify`: the rack had a copy).
+ */
+export function formatGain(db: number): string {
+  if (db <= MIN_FADER_DB) return '−∞ dB';
+  return `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
+}
+
+/**
+ * ⚠ **A signed number with a real minus sign, never a hyphen** — a rack step's
+ * fine pitch, a flow grid syllable's offset in milliseconds.
+ */
+export function signed(value: number): string {
+  if (value > 0) return `+${String(value)}`;
+  if (value < 0) return `−${String(-value)}`;
+  return '0';
 }
 
 /**

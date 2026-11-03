@@ -162,11 +162,15 @@ const GATES = [
   // instruments are silent. A leftover from an earlier run is not this run's
   // environment — that is exactly how `ci:local` went green while all three
   // `quality` jobs failed on CI.
+  // ⚠ Through `scripts/bake-oneshots.mjs` since 2026-11-03 (the owner: *"optimize
+  // my ci:local and ci:linux for speed"*): it builds the bake and skips the render
+  // only when the binary and every clip are, by SHA-256, the ones its last bake
+  // recorded; anything else bakes again from an empty folder. Never a leftover.
   {
     id: 'oneshots',
     title: 'Bake the instrument one-shots',
-    command: 'cargo',
-    args: ['run', '--release', '-p', 'wavelyne-dsp', '--bin', 'bake-oneshots'],
+    command: 'node',
+    args: ['scripts/bake-oneshots.mjs'],
   },
   { id: 'fmt', title: 'cargo fmt', command: 'cargo', args: ['fmt', '--all', '--check'] },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },

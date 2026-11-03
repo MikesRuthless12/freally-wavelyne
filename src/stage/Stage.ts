@@ -29,9 +29,11 @@
  *   asks before anything loads, moved out to `webgl.ts` for that reason.
  * - ⛔ **What it plays is a [`StageSong`]** (`input.ts`), Handscore's `Loaded`
  *   without the melody check it never read — the door TASK-372 feeds.
- * - ⛔ **The sheets' engraver is Phase M4's**: the paper reads its page size and
- *   its types through `sheets/seam.ts`, and nothing calls `setSheetBuilder` yet,
- *   so no paper stands (`LEFT-FOR-M4.md`).
+ * - ⛔ **The sheets' engraver is Phase M4's** (TASK-391): the paper reads its page
+ *   size from `src/sheets/page.ts` and its types from the engraver and the
+ *   highlighter, and `StageView` hands it the followed track's sheet
+ *   (`setSheetBuilder`) and the page-turn pace (`setPageTurn`) — the engraver
+ *   loaded through its own door (`src/sheets/open.ts`), never with three.
  */
 
 import * as THREE from 'three';
@@ -114,7 +116,8 @@ import type { PadsReport } from './pads/pose';
 import type { FrameReport } from './hands/pose';
 import type { Tone } from './hands/rig';
 import { SHEET_H, SheetsLayer } from './sheets/paper';
-import type { SheetKind, SheetView } from './sheets/seam';
+import type { SheetKind } from '../sheets/engrave';
+import type { SheetView } from '../sheets/highlight';
 import { silencesOthers, soundingAt, type Plays } from './sounding';
 import { msAt, songMsAt, stageTick } from './time';
 
@@ -1209,6 +1212,9 @@ export class Stage {
   private applyQuality(quality: Quality): void {
     if (quality === this.quality) return;
     this.quality = quality;
+    // ⛔ TASK-398E: the preset worn on the canvas, so the release window's probe can read what Auto
+    // chose with the busiest song playing (the window has no test door until Phase MR).
+    this.canvas.dataset.quality = quality;
     // Frames timed at another preset say nothing about this one.
     this.slow.reset();
     const preset = QUALITY[quality];

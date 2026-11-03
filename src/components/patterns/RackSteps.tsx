@@ -30,6 +30,22 @@
  * - **R5C-8** — a gesture the browser cancels (a touch it took for a scroll)
  *   changes nothing.
  * - **R5C-9** — a right-drag let go anywhere opens no menu of the browser's own.
+ *
+ * ⛔⛔ **TASK-398C — polished the way FL Studio's Channel Rack is** (owner,
+ * 2026-10-31, over FL's rack: *"with the ability to see the velocity's, etc."*):
+ * - **Groups of four, shaded in turn**, each step lit as bright as its velocity
+ *   (`rackLayout.ts`: `groupOf`, `litShare`).
+ * - **The steps past the end, dimmed**, to the end of the bar and one more
+ *   (`shownSteps`). A press on one — or on the grip at the last step — drags the
+ *   pattern's length to where the pointer is, ONE edit when it comes up
+ *   (`setSteps`); Enter on one lengthens it to there.
+ * - **The MIDI in the pattern**: a melodic row whose part holds what steps
+ *   cannot draw (`isMelody`) shows it as a small piano roll across its steps; a
+ *   double-click, or Enter, opens it in the editor. A kit folded shut shows its
+ *   hits the same way.
+ * - **The graph under the selected row** — the velocity lane grown into one
+ *   for each value a step carries: velocity, pan, fine pitch, chance and spread
+ *   (`graphLane.ts`), each a sweep as ONE edit and every column a slider.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -40,12 +56,9 @@ import type { PatternRackRow } from '../../bindings/PatternRackRow';
 import type { PatternRackSteps } from '../../bindings/PatternRackSteps';
 import {
   cellKey,
-  hitsByCell,
   padOf,
   paintOf,
   rackVoices,
-  velocityAt,
-  velocityKey,
   voiceName,
   type CellHit,
   type Swept,
@@ -61,8 +74,37 @@ import {
   usePatternRack,
 } from '../../state/patternrack';
 
+import { chooseLane, useGraphLane } from './graphLane';
+import {
+  LANE,
+  LANES,
+  barOf,
+  groupOf,
+  laneKey,
+  laneValueAt,
+  litShare,
+  melodyOf,
+  previewOf,
+  rowCells,
+  shownSteps,
+  type Lane,
+} from './rackLayout';
+
 /** ⚠ The velocity a step is switched on at — the drum grid's. */
 const DEFAULT_VELOCITY = 100;
+
+/**
+ * ⛔ **Each lane's name, a key the catalogue already has where one fits** —
+ * the piano roll's own Velocity, Chance and Velocity range, the mixer's Pan.
+ * ⚠ A lookup, never a templated key, so every key is a literal one.
+ */
+const LANE_LABEL = {
+  velocity: 'editor.velocity',
+  pan: 'mixer.knob.pan',
+  fine: 'patterns.finePitch',
+  chance: 'editor.chance',
+  spread: 'editor.deviation',
+} as const satisfies Record<Lane, string>;
 
 /** Every MIDI note, for a melodic row's step note. */
 const NOTES = Array.from({ length: 128 }, (_, pitch) => pitch);
@@ -71,12 +113,15 @@ const NOTES = Array.from({ length: 128 }, (_, pitch) => pitch);
 type Held =
   /** The left button fills or clears, as its first step decided; the right clears. */
   | { readonly kind: 'paint'; readonly adding: boolean; readonly swept: readonly Swept[] }
-  /** The velocity lane: each step's new velocity, for one sound. */
+  /** The graph: each step's new value in one lane, for one sound. */
   | {
       readonly kind: 'vel';
+      readonly lane: Lane;
       readonly pitch: number;
       readonly vels: Readonly<Record<number, number>>;
-    };
+    }
+  /** ⛔ TASK-398C: the pattern's length, dragged out or in — to this many steps. */
+  | { readonly kind: 'length'; readonly to: number };
 
 /** One line of steps: the pitch it writes and what it is called. */
 interface Voice {
@@ -109,16 +154,71 @@ function stepsNow(pattern: string, track: string) {
   if (view === null || shown === undefined || steps === null) return null;
   return {
     steps,
+    length: shown.steps,
     grid: { step: shown.stepTicks, swing: steps.swing, ppq: view.ppq, plays: steps.plays },
-    cells: hitsByCell(
-      steps.notes,
-      shown.stepTicks,
-      shown.steps,
-      steps.swing,
-      view.ppq,
-      steps.plays,
-    ),
+    cells: rowCells(steps, shown.stepTicks, shown.steps, view.ppq),
   };
+}
+
+/**
+ * ⛔⛔ **THE MELODY, DRAWN IN THE ROW** — TASK-398C. A small piano roll across
+ * the pattern's steps; a double-click (or Enter, or Space) opens the row in
+ * its editor, which is where a melody is written.
+ */
+function Preview({
+  testId,
+  label,
+  span,
+  steps,
+  lengthTicks,
+  onOpen,
+}: {
+  readonly testId: string;
+  readonly label: string;
+  readonly span: number;
+  readonly steps: PatternRackSteps;
+  readonly lengthTicks: number;
+  readonly onOpen: () => void;
+}) {
+  const notes = useMemo(() => previewOf(steps.notes, lengthTicks), [steps.notes, lengthTicks]);
+  return (
+    <div
+      className="wavelyne-pattern-preview"
+      data-testid={testId}
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      title={label}
+      style={{ gridColumn: `1 / span ${String(span)}` }}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        onOpen();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        event.stopPropagation();
+        onOpen();
+      }}
+    >
+      {/* ⚠ The notes inside a field inset from the edges, so the highest and
+          the lowest are drawn whole. */}
+      <span className="wavelyne-pattern-preview-field" aria-hidden="true">
+        {notes.map((note, at) => (
+          <span
+            // ⚠ The index is the key: the preview is rebuilt whole, as the strip is.
+            key={at}
+            className="wavelyne-pattern-preview-note"
+            style={{
+              left: `${String(note.left * 100)}%`,
+              width: `${String(note.width * 100)}%`,
+              top: `${String(note.top * 100)}%`,
+            }}
+          />
+        ))}
+      </span>
+    </div>
+  );
 }
 
 export function RackSteps({
@@ -126,15 +226,19 @@ export function RackSteps({
   row,
   steps,
   ppq,
+  onOpen,
 }: {
   readonly pattern: PatternRackPattern;
   readonly row: PatternRackRow;
   readonly steps: PatternRackSteps;
   readonly ppq: number;
+  /** ⛔ Opens the row in its editor — the melody's double-click. */
+  readonly onOpen: () => void;
 }) {
   const { t } = useTranslation();
   const folded = usePatternRack((state) => state.folded.includes(foldKey(pattern.id, row.track)));
   const velocityOf = usePatternRack((state) => state.velocityOf);
+  const graphLane = useGraphLane((state) => state.lane);
   const [held, setHeld] = useState<Held | null>(null);
   const live = useRef<Held | null>(null);
   const put = (next: Held | null): void => {
@@ -159,9 +263,9 @@ export function RackSteps({
   /** ⛔ The browser's own menu, refused while a right-paint is held (R5C-9). */
   const menu = useRef<HeldMenu | null>(null);
   /**
-   * ⚠ Whether the velocity gesture in the hand was made by the KEYS — only
-   * that one ends when a key comes up or focus leaves; a drag started on a
-   * column (which takes the focus) ends when the button does.
+   * ⚠ Whether the graph gesture in the hand was made by the KEYS — only that
+   * one ends when a key comes up or focus leaves; a drag started on a column
+   * (which takes the focus) ends when the button does.
    */
   const byKeys = useRef(false);
 
@@ -177,9 +281,63 @@ export function RackSteps({
   );
   // ⚠ One pass over the notes — the grid's `hitsByCell`, at the pattern's step.
   const cells = useMemo(
-    () => hitsByCell(steps.notes, pattern.stepTicks, pattern.steps, steps.swing, ppq, steps.plays),
+    () => rowCells(steps, pattern.stepTicks, pattern.steps, ppq),
     [steps, pattern.stepTicks, pattern.steps, ppq],
   );
+  // ⛔ TASK-398C: a melodic row whose part steps cannot draw shows it whole —
+  // read off the cells just laid out, never a second pass.
+  const melody = useMemo(
+    () => melodyOf(steps, pattern.stepTicks, cells),
+    [steps, pattern.stepTicks, cells],
+  );
+
+  const lit = held?.kind === 'paint' ? held : null;
+  const swept = new Set(lit?.swept.map((cell) => cellKey(cell.pitch, cell.step)) ?? []);
+  /** ⚠ The gestures still out on THIS pattern. */
+  const waiting = pending.filter((each) => each.on === pattern.id).map((each) => each.held);
+  /**
+   * ⛔ **How many steps are drawn as the pattern's** — the drag in the hand,
+   * else the newest let go and not yet read back, else the pattern's.
+   */
+  const length = ((): number => {
+    if (held?.kind === 'length') return held.to;
+    for (let at = waiting.length - 1; at >= 0; at -= 1) {
+      const one = waiting[at];
+      if (one?.kind === 'length') return one.to;
+    }
+    return pattern.steps;
+  })();
+  const shown = Math.max(length, shownSteps(pattern.steps, pattern.barSteps, pattern.maxSteps));
+  /**
+   * ⛔ **Whether a step is DRAWN on** — the paint in the hand, else the newest
+   * paint let go and not yet read back (R5C-5), else the last read. ⚠ What a
+   * press decides from: a second press on a step whose first is still out
+   * clears it.
+   */
+  const drawnOn = (key: string, hit: CellHit | undefined): boolean => {
+    if (lit !== null && swept.has(key)) return lit.adding;
+    for (let at = waiting.length - 1; at >= 0; at -= 1) {
+      const one = waiting[at];
+      if (one?.kind === 'paint' && one.swept.some((cell) => cellKey(cell.pitch, cell.step) === key))
+        return one.adding;
+    }
+    return hit !== undefined;
+  };
+  /** ⚠ A hit's value in `lane` as drawn — the hand's, else one let go and not yet read back. */
+  const shownValue = (lane: Lane, pitch: number, at: number, hit: CellHit | undefined) => {
+    if (held?.kind === 'vel' && held.lane === lane && held.pitch === pitch) {
+      const value = held.vels[at];
+      if (value !== undefined) return value;
+    }
+    for (let back = waiting.length - 1; back >= 0; back -= 1) {
+      const one = waiting[back];
+      if (one?.kind === 'vel' && one.lane === lane && one.pitch === pitch) {
+        const value = one.vels[at];
+        if (value !== undefined) return value;
+      }
+    }
+    return hit === undefined ? undefined : LANE[lane].read(hit.note);
+  };
 
   // ⛔ Every gesture ends on ANY release, wherever it happens (CRA5) — and a
   // gesture the browser CANCELS changes nothing (R5C-8): a touch it took for a
@@ -233,7 +391,9 @@ export function RackSteps({
       queue(done, async () => {
         const now = stepsNow(id, track);
         if (now === null) return;
-        const { add, remove } = paintOf(done.swept, done.adding, now.cells, {
+        // ⚠ TASK-398C: only the pattern's own steps paint; a dimmed one is length.
+        const swept = done.swept.filter((cell) => cell.step < now.length);
+        const { add, remove } = paintOf(swept, done.adding, now.cells, {
           ...now.grid,
           velocity: DEFAULT_VELOCITY,
         });
@@ -241,16 +401,39 @@ export function RackSteps({
       });
       return;
     }
+    if (done.kind === 'length') {
+      queue(done, async () => {
+        const now = stepsNow(id, track);
+        if (now === null || done.to === now.length) return;
+        await editPatternRack({ kind: 'setSteps', pattern: id, steps: done.to });
+      });
+      return;
+    }
     queue(done, async () => {
       const now = stepsNow(id, track);
       if (now === null) return;
-      const velocities = Object.entries(done.vels).flatMap(([at, velocity]) => {
+      const changed = Object.entries(done.vels).flatMap(([at, value]) => {
         const hit = now.cells.get(cellKey(done.pitch, Number(at)));
-        return hit === undefined || hit.note.velocity === velocity
+        return hit === undefined || LANE[done.lane].read(hit.note) === value
           ? []
-          : [{ note: hit.note.id, velocity }];
+          : [{ note: hit.note.id, value }];
       });
-      if (velocities.length > 0) await editSteps(id, track, { velocities });
+      if (changed.length === 0) return;
+      // ⚠ Velocity keeps the rack's own door (`steps`, and its audition rule);
+      // every other lane is `values` (TASK-398C), one edit either way.
+      if (done.lane === 'velocity') {
+        await editSteps(id, track, {
+          velocities: changed.map(({ note, value }) => ({ note, velocity: value })),
+        });
+      } else {
+        await editPatternRack({
+          kind: 'values',
+          pattern: id,
+          track,
+          lane: done.lane,
+          values: changed,
+        });
+      }
     });
   };
   useEffect(() => {
@@ -270,14 +453,19 @@ export function RackSteps({
   /** ⛔ The sweep follows the pointer by where it is (CRA5), each step once. */
   const onSweep = (event: React.PointerEvent<HTMLDivElement>): void => {
     const now = live.current;
-    if (now?.kind !== 'paint') return;
+    if (now?.kind !== 'paint' && now?.kind !== 'length') return;
     const cell = stepUnder(event, event.currentTarget);
     if (cell === null) return;
+    if (now.kind === 'length') {
+      const to = Math.min(pattern.maxSteps, Math.max(1, cell.step + 1));
+      if (to !== now.to) put({ kind: 'length', to });
+      return;
+    }
     if (now.swept.some((each) => each.pitch === cell.pitch && each.step === cell.step)) return;
     put({ ...now, swept: [...now.swept, cell] });
   };
 
-  /** ⛔ A velocity bar dragged: the column under the pointer, and its height there. */
+  /** ⛔ A graph bar dragged: the column under the pointer, and its height there. */
   const onLane = (event: React.PointerEvent<HTMLDivElement>, pitch: number, starting: boolean) => {
     if (starting && event.button !== 0) return;
     const now = live.current;
@@ -289,32 +477,33 @@ export function RackSteps({
         : event.target;
     const column = found instanceof Element ? found.closest<HTMLElement>('[data-rack-vel]') : null;
     const vels = now?.kind === 'vel' && !starting ? now.vels : {};
+    const lane = now?.kind === 'vel' && !starting ? now.lane : graphLane;
     if (column === null || !event.currentTarget.contains(column)) {
-      if (starting) put({ kind: 'vel', pitch, vels });
+      if (starting) put({ kind: 'vel', lane, pitch, vels });
       return;
     }
     const at = Number(column.dataset.rackVel);
     const rect = column.getBoundingClientRect();
-    const velocity = velocityAt(rect.top, rect.height, event.clientY);
-    if (cells.get(cellKey(pitch, at)) === undefined || vels[at] === velocity) {
-      if (starting) put({ kind: 'vel', pitch, vels });
+    const value = laneValueAt(lane, rect.top, rect.height, event.clientY);
+    if (at >= length || cells.get(cellKey(pitch, at)) === undefined || vels[at] === value) {
+      if (starting) put({ kind: 'vel', lane, pitch, vels });
       return;
     }
-    put({ kind: 'vel', pitch, vels: { ...vels, [at]: velocity } });
+    put({ kind: 'vel', lane, pitch, vels: { ...vels, [at]: value } });
   };
 
   /**
-   * ⛔ **A lane column from the keyboard** — R5C-6: the arrows move its bar
-   * (`velocityKey`), drawn as they are pressed and written as ONE edit when
-   * the key comes up, as a drag is when the button does.
+   * ⛔ **A graph column from the keyboard** — R5C-6: the arrows move its bar
+   * (`laneKey`), drawn as they are pressed and written as ONE edit when the
+   * key comes up, as a drag is when the button does.
    */
   const onLaneKey = (
     event: React.KeyboardEvent<HTMLDivElement>,
     pitch: number,
     at: number,
-    velocity: number,
+    value: number,
   ): void => {
-    const next = velocityKey(event.key, event.shiftKey, velocity);
+    const next = laneKey(graphLane, event.key, event.shiftKey, value);
     if (next === null) return;
     // ⚠ The arrows are the slider's here: no scroll, no transport, no nudge.
     event.preventDefault();
@@ -323,43 +512,47 @@ export function RackSteps({
     // ⚠ Not over a drag still in the hand: that one is the button's.
     if (now !== null && !byKeys.current) return;
     byKeys.current = true;
-    const vels = now?.kind === 'vel' && now.pitch === pitch ? now.vels : {};
-    put({ kind: 'vel', pitch, vels: { ...vels, [at]: next } });
+    const vels =
+      now?.kind === 'vel' && now.pitch === pitch && now.lane === graphLane ? now.vels : {};
+    put({ kind: 'vel', lane: graphLane, pitch, vels: { ...vels, [at]: next } });
   };
 
-  const lit = held?.kind === 'paint' ? held : null;
-  const swept = new Set(lit?.swept.map((cell) => cellKey(cell.pitch, cell.step)) ?? []);
-  /** ⚠ The gestures still out on THIS pattern. */
-  const waiting = pending.filter((each) => each.on === pattern.id).map((each) => each.held);
-  /**
-   * ⛔ **Whether a step is DRAWN on** — the paint in the hand, else the newest
-   * paint let go and not yet read back (R5C-5), else the last read. ⚠ What a
-   * press decides from: a second press on a step whose first is still out
-   * clears it.
-   */
-  const drawnOn = (key: string, hit: CellHit | undefined): boolean => {
-    if (lit !== null && swept.has(key)) return lit.adding;
-    for (let at = waiting.length - 1; at >= 0; at -= 1) {
-      const one = waiting[at];
-      if (one?.kind === 'paint' && one.swept.some((cell) => cellKey(cell.pitch, cell.step) === key))
-        return one.adding;
-    }
-    return hit !== undefined;
-  };
-  /** ⚠ A hit's velocity as drawn — the hand's, else one let go and not yet read back. */
-  const shownVelocity = (pitch: number, at: number, hit: CellHit | undefined) => {
-    if (held?.kind === 'vel' && held.pitch === pitch && held.vels[at] !== undefined)
-      return held.vels[at];
-    for (let back = waiting.length - 1; back >= 0; back -= 1) {
-      const one = waiting[back];
-      if (one?.kind === 'vel' && one.pitch === pitch && one.vels[at] !== undefined)
-        return one.vels[at];
-    }
-    return hit?.note.velocity;
-  };
   const lane = velocityOf?.track === row.track ? velocityOf.pitch : null;
   const laneName = voices.find((voice) => voice.pitch === lane)?.name ?? '';
-  const indices = Array.from({ length: pattern.steps }, (_, at) => at);
+  const indices = Array.from({ length: shown }, (_, at) => at);
+  /** ⛔ The steps' columns: `shown` of them, every row's the same width. */
+  const columns = { '--rack-shown': shown } as React.CSSProperties;
+
+  /** ⛔ A press on the grip at the last step: the length, dragged. */
+  const grip = (event: React.PointerEvent): void => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    put({ kind: 'length', to: length });
+  };
+
+  const fold = steps.drumKit ? (
+    // ⛔ **A drum row opens out into its sounds** — and folds shut, the
+    // page's choice, never committed.
+    <button
+      type="button"
+      className="wavelyne-drums-name wavelyne-pattern-fold"
+      aria-expanded={!folded}
+      aria-label={t('patterns.sounds', { name: row.name })}
+      data-testid={`rack-fold-${row.track}`}
+      onClick={() => toggleFold(pattern.id, row.track)}
+    >
+      {folded ? '▸' : '▾'}
+      {folded && (
+        <>
+          {' '}
+          {t('patterns.soundsShort')} <span>{voices.length}</span>
+        </>
+      )}
+    </button>
+  ) : null;
+
+  const melodyLabel = t('patterns.openMelody', { name: row.name, notes: steps.notes.length });
 
   return (
     <div
@@ -371,29 +564,44 @@ export function RackSteps({
       // ⛔ The right button clears a run: no menu opens over it.
       onContextMenu={(event) => event.preventDefault()}
     >
-      {steps.drumKit && (
-        // ⛔ **A drum row opens out into its sounds** — and folds shut, the
-        // page's choice, never committed.
-        <button
-          type="button"
-          className="wavelyne-drums-name wavelyne-pattern-fold"
-          aria-expanded={!folded}
-          aria-label={t('patterns.sounds', { name: row.name })}
-          data-testid={`rack-fold-${row.track}`}
-          onClick={() => toggleFold(pattern.id, row.track)}
-        >
-          {folded ? '▸' : '▾'} {t('patterns.soundsShort')} <span>{voices.length}</span>
-        </button>
+      {(melody || (steps.drumKit && folded)) && (
+        // ⛔⛔ TASK-398C: **the MIDI in the pattern** — a melody, or a kit
+        // folded shut, drawn as its notes across the pattern's steps.
+        <div className="wavelyne-pattern-voices">
+          <div
+            className="wavelyne-pattern-voice"
+            data-testid={`rack-melody-${row.track}`}
+            data-melody={melody ? 'true' : 'false'}
+          >
+            <div className="wavelyne-pattern-voice-head">
+              {fold}
+              {melody && <span className="wavelyne-pattern-melody">{t('roles.melody')}</span>}
+            </div>
+            <div className="wavelyne-drums-steps" style={columns}>
+              <Preview
+                testId={`rack-preview-${row.track}`}
+                label={melodyLabel}
+                span={pattern.steps}
+                steps={steps}
+                lengthTicks={pattern.lengthTicks}
+                onOpen={onOpen}
+              />
+            </div>
+          </div>
+        </div>
       )}
-      {!(steps.drumKit && folded) && (
+      {!melody && !(steps.drumKit && folded) && (
         <div className="wavelyne-pattern-voices" onPointerMove={onSweep}>
-          {voices.map((voice) => (
+          {voices.map((voice, line) => (
             <div
               key={voice.pitch}
               className="wavelyne-pattern-voice"
               data-testid={`rack-voice-${row.track}-${voice.pitch}`}
             >
               <div className="wavelyne-pattern-voice-head">
+                {line === 0
+                  ? fold
+                  : steps.drumKit && <span className="wavelyne-pattern-fold-gap" />}
                 {!steps.drumKit && (
                   // ⛔ **The note a melodic row's steps sit on** — changeable;
                   // the part's most-used pitch, or middle C, until it is.
@@ -418,8 +626,8 @@ export function RackSteps({
                     ))}
                   </select>
                 )}
-                {/* ⛔ The sound whose velocities the lane shows — the grid's
-                    name button, a toggle in the fleet's look. */}
+                {/* ⛔ The sound whose values the graph shows — the grid's name
+                    button, a toggle in the fleet's look. */}
                 <button
                   type="button"
                   className="wavelyne-drums-name"
@@ -435,12 +643,16 @@ export function RackSteps({
                   {voice.name}
                 </button>
               </div>
-              <div className="wavelyne-drums-steps">
+              <div className="wavelyne-drums-steps" style={columns}>
                 {indices.map((at) => {
                   const key = cellKey(voice.pitch, at);
-                  const hit = cells.get(key);
-                  const on = drawnOn(key, hit);
-                  const shown = shownVelocity(voice.pitch, at, hit);
+                  const past = at >= length;
+                  const hit = past ? undefined : cells.get(key);
+                  const on = !past && drawnOn(key, hit);
+                  const velocity = shownValue('velocity', voice.pitch, at, hit);
+                  const style: Record<string, string | number> = { '--rack-cell': at };
+                  if (on && velocity !== undefined)
+                    style['--rack-lit'] = `${String(litShare(velocity))}%`;
                   return (
                     <button
                       key={key}
@@ -453,14 +665,29 @@ export function RackSteps({
                       data-rack-step={at}
                       data-on={on ? 'true' : 'false'}
                       data-beat={at % 4 === 0 ? 'true' : 'false'}
+                      // ⛔ TASK-398C: the groups of four, shaded in turn, and
+                      // the steps past the pattern's end, dimmed.
+                      data-group={groupOf(at)}
+                      data-past={past ? 'true' : undefined}
                       // ⛔ TASK-387C: which step this is, for the playhead the
-                      // rack's root names (`--rack-step`, `patterns.css`).
-                      style={{ '--rack-cell': at } as React.CSSProperties}
-                      aria-pressed={on}
-                      aria-label={t('editor.step', { voice: voice.name, step: at + 1 })}
+                      // rack's root names (`--rack-step`, `patterns.css`); and
+                      // TASK-398C: how lit, its velocity.
+                      style={style}
+                      aria-pressed={past ? undefined : on}
+                      aria-label={
+                        past
+                          ? t('patterns.pastStep', { step: at + 1 })
+                          : t('editor.step', { voice: voice.name, step: at + 1 })
+                      }
                       onPointerDown={(event) => {
                         // ⛔ CRA5: no pointer capture — the sweep follows the
                         // pointer by where it is.
+                        if (past) {
+                          // ⛔ TASK-398C: a dimmed step drags the length out.
+                          if (event.button !== 0) return;
+                          put({ kind: 'length', to: at + 1 });
+                          return;
+                        }
                         if (event.button === 2) {
                           event.preventDefault();
                           // ⛔ R5C-9: no menu of the browser's own, wherever
@@ -488,6 +715,10 @@ export function RackSteps({
                         // with no pointer behind it (`detail` 0) — paints that
                         // one step. ⚠ A pointer's click was painted on its press.
                         if (event.detail !== 0) return;
+                        if (past) {
+                          finish({ kind: 'length', to: at + 1 });
+                          return;
+                        }
                         finish({
                           kind: 'paint',
                           adding: !on,
@@ -503,11 +734,21 @@ export function RackSteps({
                         }
                       }}
                     >
-                      {on && hit !== undefined && shown !== undefined && (
+                      {on && hit !== undefined && velocity !== undefined && (
                         <span
                           className="wavelyne-drums-hit"
-                          style={{ height: `${Math.round((shown / 127) * 100)}%` }}
+                          style={{ height: `${String(Math.round((velocity / 127) * 100))}%` }}
                           data-off={hit.off < 0 ? 'early' : hit.off > 0 ? 'late' : undefined}
+                        />
+                      )}
+                      {at === length - 1 && (
+                        // ⛔ TASK-398C: the end of the pattern, to drag. ⚠ The
+                        // keyboard's way is the bar's Steps control.
+                        <span
+                          className="wavelyne-pattern-grip"
+                          aria-hidden="true"
+                          data-testid={`rack-grip-${row.track}-${voice.pitch}`}
+                          onPointerDown={grip}
                         />
                       )}
                     </button>
@@ -517,24 +758,39 @@ export function RackSteps({
             </div>
           ))}
           {lane !== null && voices.some((voice) => voice.pitch === lane) && (
-            // ⛔ **The selected sound's velocity lane** — the grid's: a drag
-            // across its bars is one edit, sent when the button comes up.
+            // ⛔⛔ **The graph** (TASK-398C): the selected sound's steps, in the
+            // value chosen above it — a drag across its bars is one edit, sent
+            // when the button comes up.
             <div
-              className="wavelyne-pattern-voice wavelyne-drums-lane"
+              className="wavelyne-pattern-voice wavelyne-drums-lane wavelyne-pattern-graph"
               data-testid={`rack-velocity-${row.track}`}
+              data-lane={graphLane}
               onPointerDown={(event) => onLane(event, lane, true)}
               onPointerMove={(event) => onLane(event, lane, false)}
             >
-              <div className="wavelyne-pattern-voice-head">
-                <span className="wavelyne-drums-lane-name">
-                  {t('score:drums.seq.velocity', { name: laneName })}
-                </span>
+              <div className="wavelyne-pattern-voice-head wavelyne-pattern-graph-head">
+                <select
+                  className="wavelyne-drums-choke wavelyne-pattern-lane"
+                  aria-label={t('patterns.graphLane', { name: laneName })}
+                  data-testid={`rack-lane-${row.track}`}
+                  value={graphLane}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onChange={(event) => chooseLane(event.target.value as Lane)}
+                >
+                  {LANES.map((each) => (
+                    <option key={each} value={each}>
+                      {t(LANE_LABEL[each])}
+                    </option>
+                  ))}
+                </select>
+                <span className="wavelyne-drums-lane-name">{laneName}</span>
               </div>
-              <div className="wavelyne-drums-steps">
+              <div className="wavelyne-drums-steps" style={columns}>
                 {indices.map((at) => {
-                  const hit = cells.get(cellKey(lane, at));
-                  const velocity = shownVelocity(lane, at, hit);
-                  const bar = hit !== undefined && velocity !== undefined;
+                  const hit = at < length ? cells.get(cellKey(lane, at)) : undefined;
+                  const value = shownValue(graphLane, lane, at, hit);
+                  const bar = hit !== undefined && value !== undefined;
+                  const spec = LANE[graphLane];
                   return bar ? (
                     // ⛔ R5C-6: a column with a hit is a slider — in the tab
                     // order, named, its value said.
@@ -543,23 +799,33 @@ export function RackSteps({
                       className="wavelyne-drums-vel"
                       data-rack-vel={at}
                       data-testid={`rack-vel-${row.track}-${at}`}
+                      data-group={groupOf(at)}
                       role="slider"
                       tabIndex={0}
-                      aria-label={t('editor.stepVelocity', { voice: laneName, step: at + 1 })}
+                      aria-label={
+                        graphLane === 'velocity'
+                          ? t('editor.stepVelocity', { voice: laneName, step: at + 1 })
+                          : t('patterns.stepValue', {
+                              lane: t(LANE_LABEL[graphLane]),
+                              voice: laneName,
+                              step: at + 1,
+                            })
+                      }
                       aria-orientation="vertical"
-                      aria-valuemin={1}
-                      aria-valuemax={127}
-                      aria-valuenow={velocity}
-                      onKeyDown={(event) => onLaneKey(event, lane, at, velocity)}
+                      aria-valuemin={spec.min}
+                      aria-valuemax={spec.max}
+                      aria-valuenow={value}
+                      aria-valuetext={spec.text(value)}
+                      onKeyDown={(event) => onLaneKey(event, lane, at, value)}
                       onKeyUp={(event) => {
-                        if (velocityKey(event.key, false, velocity) !== null) letGo();
+                        if (laneKey(graphLane, event.key, false, value) !== null) letGo();
                       }}
                       onBlur={letGo}
                     >
                       <span
                         className="wavelyne-drums-vel-bar"
-                        style={{ height: `${Math.round((velocity / 127) * 100)}%` }}
-                        data-vel={velocity}
+                        style={barOf(graphLane, value)}
+                        data-vel={value}
                       />
                     </div>
                   ) : (
@@ -568,6 +834,8 @@ export function RackSteps({
                       className="wavelyne-drums-vel"
                       data-rack-vel={at}
                       data-testid={`rack-vel-${row.track}-${at}`}
+                      data-group={groupOf(at)}
+                      data-past={at >= length ? 'true' : undefined}
                     />
                   );
                 })}

@@ -52,10 +52,7 @@ pub fn render_into(voices: usize, blocks: usize, out: &mut [f64]) -> bool {
         .map(|index| TimedNote {
             frame: 0,
             #[allow(clippy::cast_possible_truncation)]
-            message: NoteMessage::On {
-                note: 60 + (index % 40) as u8,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(60 + (index % 40) as u8, 0.8),
         })
         .collect();
 
@@ -148,10 +145,7 @@ pub extern "C" fn prepare(voices: u32) -> u32 {
         .map(|index| TimedNote {
             frame: 0,
             #[allow(clippy::cast_possible_truncation)]
-            message: NoteMessage::On {
-                note: 60 + (index % 40) as u8,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(60 + (index % 40) as u8, 0.8),
         })
         .collect();
 

@@ -448,6 +448,8 @@ impl StockDevice for Skin {
                 let event = notes[next_note];
                 next_note += 1;
                 match event.message {
+                    // ⚠ A step's own pan and fine pitch (TASK-398C) are not
+                    // heard: one struck object, panned as a whole.
                     NoteMessage::On { velocity, .. } => {
                         let force = f64::from(velocity).clamp(0.0, 1.0);
                         // ⛔ **The pitch sweep starts before the modes are
@@ -816,6 +818,8 @@ impl StockDevice for Bronze {
                 let event = notes[next_note];
                 next_note += 1;
                 match event.message {
+                    // ⚠ A step's own pan and fine pitch (TASK-398C) are not
+                    // heard: one struck object, panned as a whole.
                     NoteMessage::On { velocity, .. } => {
                         let force = f64::from(velocity).clamp(0.0, 1.0);
                         self.stick.strike(force, contact);
@@ -1153,7 +1157,9 @@ impl StockDevice for Sideband {
                         let event = notes[next_note];
                         next_note += 1;
                         match event.message {
-                            NoteMessage::On { note, velocity } => {
+                            // ⚠ A step's own pan and fine pitch (TASK-398C)
+                            // are not heard.
+                            NoteMessage::On { note, velocity, .. } => {
                                 *sounding = f64::from(note);
                                 envelope.strike(f64::from(velocity), decay_s.max(0.005), rate);
                                 bend.strike(bend_st, bend_time.max(0.001), rate);
@@ -1270,10 +1276,7 @@ mod tests {
             let notes = if at == 0 {
                 vec![TimedNote {
                     frame: 0,
-                    message: NoteMessage::On {
-                        note,
-                        velocity: 0.9,
-                    },
+                    message: NoteMessage::on(note, 0.9),
                 }]
             } else {
                 Vec::new()
@@ -1591,10 +1594,7 @@ mod tests {
         let mut notes = before.to_vec();
         notes.push(TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note,
-                velocity: 0.9,
-            },
+            message: NoteMessage::on(note, 0.9),
         });
         let mut heard = Vec::new();
         let context = Context {

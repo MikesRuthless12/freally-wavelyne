@@ -278,6 +278,12 @@ struct Audio {
     take_ring: Arc<SampleRing>,
     /// The take being written, if one is.
     take: Mutex<Option<TakeSession>>,
+    /// ⛔⛔ **The track Record was pressed on** — R2, the M4 code review
+    /// (398.2, 2026-11-02). ▶ Record is refused at the press on a locked
+    /// track, so this one was unlocked then; its take lands on it at Stop past
+    /// a lock that came mid-take (`Session::commit_take`). ⚠ Written at every
+    /// press before the take opens, and taken by `stop_take`.
+    take_track: Mutex<Option<wavelyne_project::TrackId>>,
     /// What the last finished take was. ⚠ So the UI can name the file.
     ///
     /// ⚠ `Arc`, because the thread that closes the file writes into it — see
@@ -425,6 +431,10 @@ struct Audio {
     /// ⛔⛔ **THE THREADS THE TRACKS RENDER ON** — TASK-384A. Every plan
     /// `publish_plan` publishes gets it; one pool for the life of the app.
     render_pool: Arc<wavelyne_audio::pool::RenderPool>,
+    /// ⛔⛔ **THE AUDIO ↔ MIDI SLIDER, AS THE LIVE PLAN HEARS IT** —
+    /// TASK-393B. Written from the project on every reproject; read by the
+    /// audio thread once a block, so a drag is heard with no rebuild.
+    balance: Arc<wavelyne_audio::balance::Balance>,
     /// ⛔⛔ **THE LOADED PLUGINS' AUDIO HALVES.**
     ///
     /// ▶ **Here as well as in `Plugins` because both threads build plans.** The
@@ -1175,6 +1185,10 @@ fn start_audio() -> Audio {
         wavelyne_audio::pool::RenderPool::default_workers(),
     ));
     let pool_for_thread = Arc::clone(&render_pool);
+    // ⛔ TASK-393B: the Audio ↔ MIDI slider, which every live plan reads — the
+    // device thread's after a reopen too.
+    let balance = Arc::new(wavelyne_audio::balance::Balance::new());
+    let balance_for_thread = Arc::clone(&balance);
 
     let handle = std::thread::Builder::new()
         .name("wavelyne-audio-device".to_owned())
@@ -1213,6 +1227,7 @@ fn start_audio() -> Audio {
                             &live_for_thread,
                             &capture_for_thread,
                             &pool_for_thread,
+                            &balance_for_thread,
                             &fresh,
                             plan,
                         );
@@ -1337,6 +1352,7 @@ fn start_audio() -> Audio {
                                             &live_for_thread,
                                             &capture_for_thread,
                                             &pool_for_thread,
+                                            &balance_for_thread,
                                             scheduler,
                                             plan,
                                         );
@@ -1458,6 +1474,7 @@ fn start_audio() -> Audio {
         voices,
         note_capture,
         render_pool,
+        balance,
         playback,
         listening: Arc::default(),
         last_timing,
@@ -1468,6 +1485,7 @@ fn start_audio() -> Audio {
         arm,
         take_ring,
         take: Mutex::new(None),
+        take_track: Mutex::new(None),
         last_take: Arc::new(Mutex::new(wavelyne_app::RecordStatus::default())),
         finishing: Arc::new(AtomicBool::new(false)),
         closing: Arc::new(AtomicBool::new(false)),
@@ -1667,10 +1685,7 @@ fn editor_note_on(
         &audio.live,
         &audio.armed_channel,
         channel,
-        wavelyne_audio::midi::Message::NoteOn {
-            note: sounding.pitch,
-            velocity: sounding.velocity,
-        },
+        wavelyne_audio::midi::Message::note_on(sounding.pitch, sounding.velocity),
     );
     if sent {
         // ⛔ **Remembered, so the release cannot fail to find it.** See
@@ -3697,6 +3712,12 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
     let Some(session) = session else {
         return Ok(());
     };
+    // ⛔ R2: the track Record was pressed on — see `Audio::take_track`.
+    let pressed_on = audio
+        .take_track
+        .lock()
+        .ok()
+        .and_then(|mut slot| slot.take());
 
     // ⚠ Latched before the thread starts, so `record_status` reports "still
     // finishing" rather than a take that has not been written yet.
@@ -3775,7 +3796,7 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
                             start_tick,
                             // ⛔ This machine wrote this file, seconds ago, into
                             // its own takes folder. That is the whole warrant.
-                            Provenance::Recorded,
+                            Provenance::Recorded { pressed_on },
                         ) {
                             Ok(()) => {
                                 // ⚠ The engine re-reads the project, so the new
@@ -3898,7 +3919,15 @@ fn stop_take(app: &tauri::AppHandle, audio: &Audio) -> Result<(), String> {
                     }
                 };
                 if let Some((gesture, kept)) = planned {
-                    match commit_and_reproject(&audio_state, &project_state, gesture) {
+                    // ⛔⛔ R2: past a lock that came mid-take, on the track
+                    // Record was pressed on — see `Session::commit_take`.
+                    match commit_take_and_reproject(
+                        &audio_state,
+                        &project_state,
+                        gesture,
+                        track_id,
+                        pressed_on,
+                    ) {
                         Ok(_) => {
                             let _ = kept;
                             placement_problem = None;
@@ -4044,6 +4073,7 @@ fn republish(audio: &Audio) {
             &audio.live,
             &audio.note_capture,
             &audio.render_pool,
+            &audio.balance,
             scheduler,
             plan,
         );
@@ -4164,6 +4194,10 @@ fn republish_if_changed(audio: &Audio) {
 /// Play, and every note stopped being delivered. ⚠ Found by the Phase Gate 5
 /// review, in code that compiled and whose whole test suite was green: nothing
 /// below the seam ever builds a plan, so nothing below the seam could see it.
+// ⚠ One argument per stream the recipe hands every plan (the balance, TASK-393B,
+// made it nine): the list IS the recipe, and a bundle of them would be a second
+// place a new stream could be left out of.
+#[allow(clippy::too_many_arguments)]
 fn publish_plan(
     players: &Mutex<Arc<wavelyne_audio::player::PlayerBank>>,
     notes: &Mutex<Arc<wavelyne_audio::notes::NoteBank>>,
@@ -4171,6 +4205,7 @@ fn publish_plan(
     live: &Arc<wavelyne_audio::live::LiveNotes>,
     capture: &Arc<wavelyne_audio::capture::NoteCapture>,
     pool: &Arc<wavelyne_audio::pool::RenderPool>,
+    balance: &Arc<wavelyne_audio::balance::Balance>,
     scheduler: &wavelyne_audio::schedule::Scheduler<wavelyne_audio::graph::RenderPlan>,
     mut plan: wavelyne_audio::graph::RenderPlan,
 ) {
@@ -4201,6 +4236,11 @@ fn publish_plan(
     // the same reason: a plan published without it renders every track on the
     // audio thread, correctly and too slowly, and nothing else would say so.
     plan.set_pool(Some(Arc::clone(pool)));
+    // ⛔⛔ **AND THE AUDIO ↔ MIDI SLIDER** — TASK-393B. ⚠ Here, and only
+    // here: a live plan hears it; a bounce, a stem or a freeze builds its own
+    // plan and never comes through this door, so an export plays every track
+    // at its own fader (`wavelyne_audio::balance`).
+    plan.set_balance(Arc::clone(balance));
     scheduler.publish(Box::new(plan));
 }
 
@@ -4331,6 +4371,9 @@ fn reproject_with<T>(
             return None;
         };
         projection.apply(session.project(), &mut mixer);
+        // ⛔ TASK-393B: the slider, from the project to the live plan — no
+        // rebuild needed, the next block glides to it.
+        audio.balance.set(session.project().audio_midi_balance());
 
         // ⛔⛔ **PATTERN MODE'S COPY, REBUILT FROM WHAT WAS JUST COMMITTED** —
         // TASK-387C. ▶ This is the one path from the model to the engine, so a
@@ -4502,6 +4545,25 @@ fn commit_and_reproject(
     gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
 ) -> Result<wavelyne_app::SeamState, String> {
     commit(project, gesture)?;
+    seam_state(audio, project)
+}
+
+/// ⛔⛔ **[`commit_and_reproject`], for a take landing at Stop** — R2, the M4
+/// code review (398.2, 2026-11-02). ▶ The take lands on `track` past a lock
+/// that came mid-take when Record was pressed on it (`pressed_on`); every
+/// other lock is asked as ever. See `Session::commit_take`.
+fn commit_take_and_reproject(
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    gesture: (wavelyne_project::OpKind, Vec<wavelyne_project::Edit>),
+    track: wavelyne_project::TrackId,
+    pressed_on: Option<wavelyne_project::TrackId>,
+) -> Result<wavelyne_app::SeamState, String> {
+    with_session(project, |session| {
+        session
+            .commit_take(gesture, now_ms(), track, pressed_on)
+            .map_err(|error| error.to_string())
+    })??;
     seam_state(audio, project)
 }
 
@@ -5021,6 +5083,49 @@ fn pattern_rack_edit(
     })
 }
 
+/// ⛔⛔ **THE PATTERN RACK'S "+" KEY** — TASK-398C (owner, 2026-11-02: *a new
+/// MIDI track with the instrument chosen in the browser, in the arrangement and
+/// the mixer like any track, with a row in the open pattern, all as one undo
+/// step*).
+///
+/// ⚠ The instrument is found as [`device_add_now`] finds one ([`listed_plugin`]:
+/// a factory preset under its own id, a scanned plugin by its uid) and built
+/// the same way, then `patternrack::new_row` makes the track, the instrument,
+/// the row and its part as ONE operation. A hosted instrument is loaded before
+/// the one projection, as `device_add_now` loads one. ⛔ Off the command
+/// thread, for that function's measured reason. ⛔ Answers the track it made
+/// (`PatternRackNewRow`), so the page selects it by name.
+#[tauri::command]
+async fn pattern_rack_new_row(
+    app: tauri::AppHandle,
+    pattern: String,
+    name: String,
+    uid: String,
+) -> Result<wavelyne_app::patternrack::PatternRackNewRow, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        use tauri::Manager;
+        let audio = app.state::<Audio>();
+        let project = app.state::<Project>();
+        let plugins = app.state::<Plugins>();
+        let index = plugins.scan.index();
+        let found = listed_plugin(&index, &uid)?;
+        let device = wavelyne_app::plugins::added_device(&found.descriptor, &uid);
+        let added = device.id;
+        let (gesture, track) = with_session(&project, |session| {
+            wavelyne_app::patternrack::new_row(session.project(), &pattern, &name, Some(device))
+        })??;
+        commit(&project, gesture)?;
+        // ⚠ Not fatal, as in `device_add_now`: the card says why.
+        let _ = load_device(&audio, &project, &plugins, track, added, None);
+        Ok(wavelyne_app::patternrack::PatternRackNewRow {
+            track: track.to_string(),
+            seam: seam_state(&audio, &project)?,
+        })
+    })
+    .await
+    .map_err(|_| "adding the row did not finish".to_owned())?
+}
+
 /// ⛔ **Every edit the Lyric Lane can make.** One door, one operation.
 ///
 /// ⛔ **Through `commit`, which is the whole point.** A lyric edit that wrote
@@ -5080,6 +5185,46 @@ fn lyrics_import(
         )
     })
     .map(Some)
+}
+
+/// ⛔⛔ **RAP IT: A TAKE TIMED AGAINST THE PLACED SYLLABLES** — TASK-395, the
+/// flow grid's *Rap it* (Freally Handscore's FR-161, read in a DAW: the take is
+/// one the producer recorded on the lyric sheet's track, a vocal or a flow
+/// tapped on one key). ⛔ An analysis: it writes nothing.
+///
+/// ⚠ `async`, and the recording is read OUTSIDE the session's lock: the plan
+/// is taken under it and let go of (`clip_to_midi`'s rule), so the disk read
+/// blocks no other command. ⛔ The path is the project's (`clipconvert::
+/// reading`, which refuses a path that is not a file on this machine), never
+/// the page's.
+#[tauri::command(async)]
+fn lyrics_rap(
+    project: tauri::State<'_, Project>,
+    track: String,
+    clip: String,
+) -> Result<wavelyne_app::lyrics::RappedTake, String> {
+    let clip_id = parse_clip(&clip)?;
+    let (plan, read) = with_session(&project, |session| {
+        let plan = wavelyne_app::lyrics::rap_plan(session.project(), &track, &clip)?;
+        let read = if plan.notes.is_none() {
+            Some(
+                wavelyne_app::clipconvert::reading(session.project(), clip_id)
+                    .map_err(|refusal| refusal.message().to_owned())?,
+            )
+        } else {
+            None
+        };
+        Ok::<_, String>((plan, read))
+    })??;
+    let heard = match (&plan.notes, read) {
+        (Some(notes), _) => notes.clone(),
+        (None, Some(read)) => {
+            let (mono, rate) = read_heard(&read, |_| {})?;
+            wavelyne_app::lyrics::rap_heard(&mono, rate, &plan)
+        }
+        (None, None) => Vec::new(),
+    };
+    Ok(wavelyne_app::lyrics::rapped(&plan, &heard))
 }
 
 /// ⛔ **What one AUDIO clip looks like** — TASK-055A.
@@ -5161,7 +5306,10 @@ fn arrangement_outline(
 // called and how one is told apart from the application live in
 // `wavelyne_app::window` beside every other window rule — where they can be tested
 // without a running Tauri.
-use wavelyne_app::window::{is_detachable, is_panel_window, panel_label, DETACHABLE};
+use wavelyne_app::window::{
+    is_detachable, is_panel_window, panel_geometry_in, panel_label, panel_place, panel_window_size,
+    DETACHABLE,
+};
 
 /// ⛔ **Whether a region is out in a window of its own, right now.**
 ///
@@ -5255,12 +5403,16 @@ fn panel_region(window: tauri::WebviewWindow) -> Option<String> {
 /// position and every store in its webview — so bringing a panel back is
 /// instant and identical rather than a fresh window in a default spot.
 ///
-/// ⚠ **Detachment is a SESSION gesture, not a stored preference.** The owner's
-/// rule overrides FR-008's *"layout persists per machine"*: on restart every
-/// panel comes back INSIDE the application. A detached window restored onto a
-/// display that is no longer connected is off-screen and unreachable, and
-/// restarting is the universal fix a producer reaches for — so a layout that
-/// survives restart is a layout that survives the fix.
+/// ⛔⛔ **WHERE IT FIRST OPENS: BESIDE THE MAIN WINDOW, CASCADED; THEN WHERE IT
+/// WAS LEFT** — TASK-398B (owner, 2026-11-02). Each region's window opens at its
+/// own size (`window::panel_window_size`; the editor's is measured), placed by
+/// `window::panel_place` from the main window's rectangle and the displays' work
+/// areas — and, once moved, where it was left (`panelWindows`, saved when it
+/// hides and on the way out). ⚠ **The old rule's fear is kept**: whether a
+/// panel's window is OPEN is still a session fact (every launch opens clean),
+/// and a remembered place is used only while a display still holds its
+/// titlebar, so a window left on an unplugged screen opens beside the main
+/// window instead of into nothing.
 /// ⛔ **`(async)`, AND IT DEADLOCKS WITHOUT IT.**
 ///
 /// ⛔ **Building a webview window waits on the event loop; a synchronous
@@ -5295,16 +5447,88 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     // while working perfectly under `vite dev`. ⚠ Found by driving the shipped
     // binary at Phase Gate 5. See `panel_region` and `window::region_of_label`.
     let url = tauri::WebviewUrl::App("index.html".into());
-    tauri::WebviewWindowBuilder::new(&app, &label, url)
+    let (width, height) = panel_window_size(&region);
+    let window = tauri::WebviewWindowBuilder::new(&app, &label, url)
         // ⚠ Borderless, like the main window: Wavelyne draws its own titlebar and
         // a detached panel inherits the same controls and the same drag rules.
         .decorations(false)
         .title(format!("Freally Wavelyne — {region}"))
-        .inner_size(720.0, 520.0)
+        .inner_size(f64::from(width), f64::from(height))
+        // ⚠ Hidden until it is placed, so it never flashes at the system's
+        // default spot first.
+        .visible(false)
         .build()
         .map_err(|error| error.to_string())?;
+    place_panel_window(&app, &window, &region);
+    window.show().map_err(|error| error.to_string())?;
+    window.set_focus().map_err(|error| error.to_string())?;
     broadcast_panels(&app);
     Ok(())
+}
+
+/// Every display's WORK AREA — the screen less its taskbar — as
+/// `wavelyne-app` wants them. ⚠ An error is an empty list, which
+/// `window::panel_place` answers with the main window's own rectangle.
+fn work_areas(window: &WebviewWindow) -> Vec<DisplayBounds> {
+    displays_by(window, |monitor| {
+        let area = monitor.work_area();
+        bounds(area.position, area.size)
+    })
+}
+
+/// ⛔ **Puts a panel's new window where `window::panel_place` says** — where it
+/// was left if a display still holds it, else beside the main window, cascaded
+/// (TASK-398B). ⚠ Position before size, for `restore_geometry`'s reason.
+fn place_panel_window(app: &tauri::AppHandle, window: &WebviewWindow, region: &str) {
+    let main = app.get_webview_window(MAIN_WINDOW);
+    let main_rect = main
+        .as_ref()
+        .and_then(current_geometry)
+        .unwrap_or(WindowGeometry {
+            x: 0,
+            y: 0,
+            width: wavelyne_app::window::DEFAULT_WIDTH,
+            height: wavelyne_app::window::DEFAULT_HEIGHT,
+            maximized: false,
+        });
+    let scale = main
+        .as_ref()
+        .and_then(|held| held.scale_factor().ok())
+        .unwrap_or(1.0);
+    let stored = store::read_document(store::PREFERENCES_FILE)
+        .and_then(|document| panel_geometry_in(&document, region));
+    let place = panel_place(region, stored, main_rect, &work_areas(window), scale);
+    let _ = window.set_position(PhysicalPosition::new(place.x, place.y));
+    let _ = window.set_size(PhysicalSize::new(place.width, place.height));
+    if place.maximized {
+        let _ = window.maximize();
+    }
+}
+
+/// ⛔ **Saves where a panel's window is** under `panelWindows` — when it hides,
+/// and for each one showing on the way out (TASK-398B). The rules are
+/// `save_geometry`'s: one read-modify-write under the document's lock, and a
+/// minimised window's parking spot never stored.
+fn save_panel_geometry(window: &WebviewWindow, region: &str) {
+    save_geometry_with(
+        window,
+        |document| panel_geometry_in(document, region),
+        |document, geometry| {
+            wavelyne_app::window::merge_panel_geometry(document, region, geometry)
+        },
+    );
+}
+
+/// ⛔ Saves where every panel window that is showing is — on the way out, when
+/// they close with the application and no hide ever ran for them.
+fn save_open_panel_geometry(app: &tauri::AppHandle) {
+    for region in DETACHABLE {
+        if let Some(held) = app.get_webview_window(&panel_label(region)) {
+            if held.is_visible().unwrap_or(false) {
+                save_panel_geometry(&held, region);
+            }
+        }
+    }
 }
 
 /// ⛔ **Hides a detached panel.** ⚠ It is never destroyed — see `panel_detach`.
@@ -5316,6 +5540,10 @@ fn panel_attach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     let Some(held) = app.get_webview_window(&panel_label(&region)) else {
         return Ok(());
     };
+    // ⛔ TASK-398B: where it was left, so it reopens there — next launch too.
+    if is_detachable(&region) && held.is_visible().unwrap_or(false) {
+        save_panel_geometry(&held, &region);
+    }
     held.hide().map_err(|error| error.to_string())?;
     broadcast_panels(&app);
     Ok(())
@@ -5524,8 +5752,13 @@ fn arrangement_peaks(
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Provenance {
     /// ⛔ Wavelyne's own recorder wrote it, into Wavelyne's own takes folder. It may
-    /// travel — see `Session::takes_to_send`.
-    Recorded,
+    /// travel — see `Session::takes_to_send`. ⛔⛔ R2: `pressed_on` is the track
+    /// Record was pressed on, which its take lands on past a lock that came
+    /// mid-take (`Session::commit_take`).
+    Recorded {
+        /// The track Record was pressed on — see `Audio::take_track`.
+        pressed_on: Option<wavelyne_project::TrackId>,
+    },
     /// ⛔ The producer chose it off their disk. ⚠ It may be a bought sample and
     /// this machine has no way to know, so its bytes never cross a room.
     Imported,
@@ -5633,7 +5866,7 @@ fn place_recording(
         // collaborator was never told which pack to buy, and the moment a take
         // transfer existed its bytes would have crossed the room. The one rule
         // this phase is built around, broken by a default.
-        recorded: provenance == Provenance::Recorded,
+        recorded: matches!(provenance, Provenance::Recorded { .. }),
     };
 
     // ⚠ How long the file is, on the project's grid. Seconds are derived from
@@ -5712,8 +5945,14 @@ fn place_recording(
         // blank lets go of it in the same operation.
         edits.extend(wavelyne_project::ops::remove_clips_from(session.project(), &consumed).1);
 
+        // ⛔⛔ R2: a recording lands past a lock that came mid-take, on the
+        // track Record was pressed on; an import is asked every lock.
+        let pressed_on = match provenance {
+            Provenance::Recorded { pressed_on } => pressed_on,
+            Provenance::Imported => None,
+        };
         session
-            .commit((kind, edits), now_ms())
+            .commit_take((kind, edits), now_ms(), track_id, pressed_on)
             .map_err(|error| error.to_string())
     })??;
 
@@ -6917,6 +7156,57 @@ fn clip_to_midi(
     answer
 }
 
+/// ⛔⛔ **AN AUDIO CLIP AS IT IS HEARD, IN MONO** — the one read *Convert to
+/// MIDI* and *Rap it* both make of a clip's file (`clipconvert::ReadPlan`,
+/// taken under the session's lock and let go of), answered with the file's
+/// own rate. `on_progress` is told the frames read so far.
+///
+/// - ⚠ **A short file is what it is.** The clip may be drawn longer than the
+///   samples behind it — a producer who stretched it — and stopping is right
+///   where erroring would not be.
+/// - ⛔ **Reversed is a property of the PLACEMENT**, so what the producer hears
+///   is what is read. ▶ `wavelyne-preview-is-a-file-read`: the file on disk is
+///   never touched.
+/// - ⚠ **Folded to mono chunk by chunk** (`clipconvert::fold`'s averaging), into
+///   one buffer reserved once for what the file holds: the interleaved take
+///   never exists whole beside its mono copy.
+fn read_heard(
+    plan: &wavelyne_app::clipconvert::ReadPlan,
+    mut on_progress: impl FnMut(u64),
+) -> Result<(Vec<f32>, u32), String> {
+    let unreadable = || format!("{} could not be read", plan.name);
+    let mut source =
+        wavelyne_explorer::stream::Source::open(&plan.path).map_err(|_| unreadable())?;
+    let channels = usize::from(source.channels().max(1));
+    let mut at = plan.source_start_frame;
+    let end = at.saturating_add(plan.frames);
+    // ⚠ Never past the file's own end: a project is untrusted, and a clip that
+    // claims more frames than its file has must not reserve them.
+    let held = end.min(source.frames_out()).saturating_sub(at);
+    let mut mono: Vec<f32> = Vec::with_capacity(usize::try_from(held).unwrap_or(0));
+    let mut scratch = vec![0.0_f32; READ_FRAMES * channels];
+    while at < end {
+        #[allow(clippy::cast_possible_truncation)]
+        let want = READ_FRAMES.min((end - at) as usize);
+        let got = source
+            .read_at(at, &mut scratch[..want * channels])
+            .map_err(|_| unreadable())?;
+        if got == 0 {
+            break;
+        }
+        mono.extend(wavelyne_app::clipconvert::fold(
+            &scratch[..got * channels],
+            source.channels(),
+        ));
+        at = at.saturating_add(got as u64);
+        on_progress(at.saturating_sub(plan.source_start_frame));
+    }
+    if plan.reversed {
+        mono.reverse();
+    }
+    Ok((mono, source.sample_rate()))
+}
+
 fn clip_to_midi_inner(
     app: &tauri::AppHandle,
     audio: &tauri::State<'_, Audio>,
@@ -6941,45 +7231,17 @@ fn clip_to_midi_inner(
     );
     publish_converting(app, &progress);
 
-    let mut source = wavelyne_explorer::stream::Source::open(&plan.path)
-        .map_err(|_| format!("{} could not be read", plan.name))?;
-    let channels = usize::from(source.channels().max(1));
-    let mut samples: Vec<f32> = Vec::new();
-    let mut scratch = vec![0.0_f32; READ_FRAMES * channels];
-    let mut at = plan.source_start_frame;
-    let end = at.saturating_add(plan.frames);
-    while at < end {
-        #[allow(clippy::cast_possible_truncation)]
-        let want = READ_FRAMES.min((end - at) as usize);
-        let got = source
-            .read_at(at, &mut scratch[..want * channels])
-            .map_err(|_| format!("{} could not be read", plan.name))?;
-        if got == 0 {
-            // ⚠ **A short file is what it is.** The clip may be drawn longer
-            // than the samples behind it — a producer who stretched it — and
-            // stopping is right where erroring would not be.
-            break;
-        }
-        samples.extend_from_slice(&scratch[..got * channels]);
-        at = at.saturating_add(got as u64);
-        progress.reached(at.saturating_sub(plan.source_start_frame));
+    let (mono, rate) = read_heard(&plan, |reached| {
+        progress.reached(reached);
         publish_converting(app, &progress);
-    }
-
-    // ⛔ **Reversed is a property of the PLACEMENT**, so what the producer hears
-    // is what gets transcribed. ▶ `wavelyne-preview-is-a-file-read`: the file on
-    // disk is never touched.
+    })?;
     let heard = {
-        let mut mono = wavelyne_app::clipconvert::fold(&samples, source.channels());
-        if plan.reversed {
-            mono.reverse();
-        }
         progress = wavelyne_app::clipconvert::Converting::start(
             wavelyne_app::clipconvert::Step::Hearing,
             1,
         );
         publish_converting(app, &progress);
-        wavelyne_app::clipconvert::hear_mono(&mono, f64::from(source.sample_rate()), plan.at)
+        wavelyne_app::clipconvert::hear_mono(&mono, f64::from(rate), plan.at)
     };
 
     let (notes, unpitched) = heard;
@@ -7952,6 +8214,7 @@ fn transport_stop(
 fn transport_toggle_record(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
 ) -> Result<wavelyne_app::TransportState, String> {
     let writing = audio
         .take
@@ -7976,6 +8239,23 @@ fn transport_toggle_record(
                 "Pattern mode is for listening. Switch to Song to record into the arrangement."
                     .to_owned(),
             );
+        }
+        // ⛔⛔ TASK-393A: **nothing is recorded into a locked track** — said at
+        // the press, before a file is opened, never a take refused at Stop.
+        let (refusal, pressed_on) = with_session(&project, |session| {
+            (
+                wavelyne_app::mixer::record_refusal(session.project()),
+                wavelyne_app::mixer::armed_track(session.project()),
+            )
+        })?;
+        if let Some(refusal) = refusal {
+            return Err(refusal);
+        }
+        // ⛔⛔ R2: and the track it was pressed on, unlocked now, is the one its
+        // take lands on at Stop whoever locks it meanwhile. ⚠ Before the take
+        // opens, so a Stop never finds a take without it.
+        if let Ok(mut slot) = audio.take_track.lock() {
+            *slot = pressed_on;
         }
         start_take(&audio)?;
         audio.controls.record();
@@ -9208,6 +9488,31 @@ async fn device_add(
         .map_err(|_| "adding the device did not finish".to_owned())?
 }
 
+/// ⛔ **The scanned plugin a device of `uid` is built from** — the one lookup
+/// every command that adds an instrument asks ([`device_add_now`], the Pattern
+/// Rack's + key).
+///
+/// ⛔ **A factory PRESET is its instrument's device under its own id**
+/// (TASK-361I) — and a saved sound can be one (TASK-382). The index lists the
+/// 1,648 instruments, not every preset of them, so a preset is found by its
+/// instrument and keeps its own id (`plugins::added_device`), which is what
+/// plays its patch.
+fn listed_plugin<'i>(
+    index: &'i wavelyne_host::scan::PluginIndex,
+    uid: &str,
+) -> Result<&'i wavelyne_host::scan::ScannedPlugin, String> {
+    let preset_of = wavelyne_dsp::secretarium::find(uid)
+        .filter(|row| !row.is_signature())
+        .and_then(|row| row.signature())
+        .map(|row| row.id.clone());
+    let listed = preset_of.as_deref().unwrap_or(uid);
+    index
+        .plugins
+        .iter()
+        .find(|plugin| plugin.descriptor.identity.uid == listed)
+        .ok_or_else(|| format!("no scanned plugin has the id {uid}"))
+}
+
 /// The body of [`device_add`], run on a blocking thread rather than on the one
 /// that answers commands. See that function for the measurement.
 ///
@@ -9281,20 +9586,7 @@ fn device_add_now(
     let index = plugins.scan.index();
     stage("scan.index");
 
-    // ⛔ **A factory PRESET is its instrument's device under its own id**
-    // (TASK-361I) — and a saved sound can be one (TASK-382). The index lists
-    // the 1,648 instruments, not every preset of them, so a preset is found by
-    // its instrument and keeps its own id, which is what plays its patch.
-    let preset_of = wavelyne_dsp::secretarium::find(uid)
-        .filter(|row| !row.is_signature())
-        .and_then(|row| row.signature())
-        .map(|row| row.id.clone());
-    let listed = preset_of.as_deref().unwrap_or(uid);
-    let found = index
-        .plugins
-        .iter()
-        .find(|plugin| plugin.descriptor.identity.uid == listed)
-        .ok_or_else(|| format!("no scanned plugin has the id {uid}"))?;
+    let found = listed_plugin(&index, uid)?;
     // ⚠ Split from the line below, because "device_from" measured at 1,549 ms
     // and the two halves do very different things — a linear search over an
     // index, and building one descriptor. Attributing that to the wrong half is
@@ -11587,6 +11879,8 @@ mod drag_spool {
                 release_velocity: 64,
                 chance: 100,
                 velocity_deviation: 0,
+                pan: 0,
+                fine: 0,
                 channel: 0,
                 author: AuthorId::nil(),
             };
@@ -11852,6 +12146,8 @@ mod drag_spool {
                 release_velocity: 64,
                 chance: 100,
                 velocity_deviation: 0,
+                pan: 0,
+                fine: 0,
                 channel: 0,
                 author: AuthorId::nil(),
             };
@@ -12221,6 +12517,55 @@ fn session_card_save(
     };
     std::fs::write(&chosen, &png).map_err(|error| error.to_string())?;
     Ok(Some(chosen.display().to_string()))
+}
+
+/// ⛔⛔ **THE SHEETS' PDF, SAVED WHERE THE PRODUCER CHOOSES** — Phase M4, TASK-396.
+///
+/// The page makes the PDF (`src/pdf/`) and sends its bytes as the request's **raw body** —
+/// ⛔ **and nothing else**: no path, no name, no argument a path could ride in. A request that
+/// carries arguments is refused, and so is a body that is not a PDF made whole, empty, or past
+/// the bound (`wavelyne_app::sheetpdf`). The file is named from the project's own name,
+/// scrubbed; where it goes is the producer's answer to the operating system's own dialog.
+///
+/// ⛔ **`(async)`**: a dialog never opens on the main thread (see [`pick_file`]). ⚠ Cancelling
+/// is not a failure: `None`, and the page says nothing.
+///
+/// ⛔ **Written through the product's one hardened writer** (`wavelyne_project::io::
+/// write_atomic`: an unguessable `O_EXCL` sibling, `sync_all`, then the rename), so a disk that
+/// fills halfway leaves the producer's old file rather than half a PDF, and nothing already
+/// beside it — a planted link — is written through. ⚠ `SECURITY.md` states that rule for every
+/// path somebody chose; a second writer would make that statement false.
+#[tauri::command(async)]
+fn sheets_pdf_save(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+    request: tauri::ipc::Request<'_>,
+) -> Result<Option<String>, String> {
+    use wavelyne_app::sheetpdf::{self, Body};
+    let body = match request.body() {
+        tauri::ipc::InvokeBody::Raw(bytes) => Body::Bytes(bytes),
+        tauri::ipc::InvokeBody::Json(_) => Body::Arguments,
+    };
+    let bytes = sheetpdf::accept(body).map_err(|refusal| refusal.to_string())?;
+    let name = with_session(&project, |session| {
+        sheetpdf::file_name(session.project().name())
+    })?;
+    let Some(chosen) = pick_save_as(&app, "PDF", &["pdf"], &name) else {
+        return Ok(None);
+    };
+    wavelyne_project::io::write_atomic(bytes, &chosen).map_err(|error| error.to_string())?;
+    Ok(Some(chosen.display().to_string()))
+}
+
+/// ⛔ **THE SHEETS PRINTED, THROUGH THE WEBVIEW'S OWN PRINT** — Phase M4, TASK-396.
+///
+/// The page lays its print-only pages out first (`src/pdf/print.ts`); this asks the window that
+/// called to print: WebView2's and WebKitGTK's own print dialog, and on macOS the WKWebView's
+/// print operation, which a page's `window.print()` alone never reaches. ⚠ It only posts the
+/// request to the window's event loop and returns; the dialog is the webview's.
+#[tauri::command]
+fn sheets_print(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|error| error.to_string())
 }
 
 /// Opens the file manager with a file **selected**, not merely its folder.
@@ -12720,21 +13065,33 @@ fn open_path(target: &str) -> Result<(), String> {
 /// centred because we could not ask is the safe failure; opening onto a
 /// remembered coordinate we could not check is the unsafe one.
 fn displays(window: &WebviewWindow) -> Vec<DisplayBounds> {
+    displays_by(window, |monitor| {
+        bounds(*monitor.position(), *monitor.size())
+    })
+}
+
+/// ⚠ Every display, each read by `rect_of` — its whole screen ([`displays`])
+/// or its work area ([`work_areas`]). An error is an empty list.
+fn displays_by(
+    window: &WebviewWindow,
+    rect_of: impl Fn(&tauri::Monitor) -> DisplayBounds,
+) -> Vec<DisplayBounds> {
     window
         .available_monitors()
         .unwrap_or_default()
         .iter()
-        .map(|monitor| {
-            let position = monitor.position();
-            let size = monitor.size();
-            DisplayBounds {
-                x: position.x,
-                y: position.y,
-                width: size.width,
-                height: size.height,
-            }
-        })
+        .map(rect_of)
         .collect()
+}
+
+/// A rectangle the windowing system gave, as `wavelyne-app` wants it.
+const fn bounds(position: PhysicalPosition<i32>, size: PhysicalSize<u32>) -> DisplayBounds {
+    DisplayBounds {
+        x: position.x,
+        y: position.y,
+        width: size.width,
+        height: size.height,
+    }
 }
 
 /// What the window is doing right now, ready to be stored.
@@ -12786,6 +13143,22 @@ fn stored_geometry() -> Option<WindowGeometry> {
 /// It is the invariant of a file two processes share — not of this seam — and
 /// here it could not be unit-tested without a window.
 fn save_geometry(window: &WebviewWindow) {
+    save_geometry_with(
+        window,
+        wavelyne_app::window::geometry_in,
+        wavelyne_app::window::merge_geometry,
+    );
+}
+
+/// ⛔ **Saves where `window` is into the preferences document** — the main
+/// window's place ([`save_geometry`]) or a detached panel's
+/// ([`save_panel_geometry`]): `stored_in` reads the place the document holds
+/// for it, `merge` writes the new one in, every other key left alone.
+fn save_geometry_with(
+    window: &WebviewWindow,
+    stored_in: impl FnOnce(&str) -> Option<WindowGeometry>,
+    merge: impl FnOnce(Option<&str>, WindowGeometry) -> Option<String>,
+) {
     let Some(geometry) = current_geometry(window) else {
         return;
     };
@@ -12804,9 +13177,9 @@ fn save_geometry(window: &WebviewWindow) {
     let _ = store::update_document(store::PREFERENCES_FILE, |existing| {
         // ⚠ What to store is `window`'s rule, not this seam's — quitting
         // maximised must not throw away the rectangle to un-maximise into.
-        let stored = existing.and_then(wavelyne_app::window::geometry_in);
+        let stored = existing.and_then(stored_in);
         let geometry = wavelyne_app::window::geometry_to_save(geometry, stored, minimized)?;
-        wavelyne_app::window::merge_geometry(existing, geometry)
+        merge(existing, geometry)
     });
 }
 
@@ -13421,9 +13794,12 @@ fn main() {
             // this list is invisible to the page with no error anywhere.
             pattern_rack,
             pattern_rack_edit,
+            pattern_rack_new_row,
             lyrics_view,
             lyrics_edit,
             lyrics_import,
+            // ⛔ The flow grid's Rap it — TASK-395.
+            lyrics_rap,
             // ⛔ The Masking Radar — TASK-123. § F-16's arithmetic, reachable.
             masking_enable,
             masking_state,
@@ -13444,6 +13820,9 @@ fn main() {
             timelapse_plan,
             timelapse_export,
             session_card_save,
+            // ⛔ The sheets' PDF and their print — TASK-396.
+            sheets_pdf_save,
+            sheets_print,
             // ⛔⛔ The auto-updater — TASK-128. ⚠ These three are the ONLY way
             // the page can reach the network through the application shell; the
             // plugin's own bridge is ungranted.
@@ -13631,6 +14010,11 @@ fn main() {
                 if let Some(webview) = window.get_webview_window(MAIN_WINDOW) {
                     save_geometry(&webview);
                 }
+                // ⛔ TASK-398B: on the way out, where each panel window that is
+                // showing was left — the application closing them is no hide.
+                if window.label() == MAIN_WINDOW {
+                    save_open_panel_geometry(&window.app_handle().clone());
+                }
 
                 // ⛔ **CLOSING A DETACHED PANEL HIDES IT** — TASK-063A, owner's
                 // rule, 2026-08-26. Geometry, scroll and every store in that
@@ -13643,6 +14027,14 @@ fn main() {
                 // be quit.
                 if is_panel_window(window.label(), MAIN_WINDOW) {
                     api.prevent_close();
+                    // ⛔ TASK-398B: where it was left, so its toggle reopens it
+                    // there — this launch and the next.
+                    if let (Some(webview), Some(region)) = (
+                        window.get_webview_window(window.label()),
+                        wavelyne_app::window::region_of_label(window.label()),
+                    ) {
+                        save_panel_geometry(&webview, region);
+                    }
                     let _ = window.hide();
                     // ⛔ **And the application is told.** This is the one way a
                     // panel can vanish that no page asked for, so without this

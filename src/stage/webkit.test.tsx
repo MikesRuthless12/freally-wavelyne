@@ -38,7 +38,11 @@ vi.mock('./open', () => door);
 vi.mock('../lib/backend', () => ({ callBackend: vi.fn(() => Promise.resolve(undefined)) }));
 /** Whether this engine can be trusted to draw in 3D: WebKit (`false`) unless a case says not. */
 const engine = vi.hoisted(() => ({ paints3d: vi.fn(() => false) }));
-vi.mock('../lib/paints3d', () => engine);
+// ⚠ The rule's other parts are the real ones (`stage/plays.ts` asks them when this answers no).
+vi.mock('../lib/paints3d', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  ...engine,
+}));
 
 /** The focus colour each theme's stylesheet gives `<html>` (not loaded here). */
 const FOCUS = { dark: 'rgb(1, 2, 3)', light: 'rgb(4, 5, 6)' };
@@ -99,6 +103,31 @@ describe('⛔ rule 1: where the engine cannot composite in 3D, the stage stands 
     expect(calls('setStill')).toEqual([]);
     expect(calls('setReducedMotion')).toEqual([[false]]);
     expect(screen.queryByTestId('stage-still')).toBeNull();
+  });
+
+  it('plays on in macOS’s WebKit (TASK-398F), while the canvas still draws its ring', async () => {
+    // ⛔ Owner, 2026-11-02: the stage plays on macOS and stands still on Linux. WKWebView always
+    // has a real GPU; how WebKit composites the ring is unchanged, so rule 2 still holds there.
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+    );
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(-webkit-transform-3d)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    try {
+      render(<StageView />);
+      const stage = await standing();
+      await waitFor(() => expect(calls('setView')).toEqual([['front', 'reduce']]));
+      act(() => setView('top'));
+      expect(calls('setView').at(-1)).toEqual(['top', 'normal']);
+      expect(calls('setStill')).toEqual([]);
+      expect(screen.queryByTestId('stage-still')).toBeNull();
+      expect(stage).toHaveAttribute('data-ring', 'canvas');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('asks the engine once: it does not change under an open window', async () => {

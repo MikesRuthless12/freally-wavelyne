@@ -109,6 +109,8 @@ function aPattern(id: string, bars = 1): PatternRackView['patterns'][number] {
     stepTicks: 240,
     steps: 16 * bars,
     swing: 0,
+    maxSteps: 256,
+    barSteps: 16,
   };
 }
 

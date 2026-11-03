@@ -35,4 +35,22 @@ bars: number,
  * ⛔ **Its step grid** — TASK-387B: one of [`GRIDS`], a step being that
  * division of a whole note.
  */
-grid: number, };
+grid: number, 
+/**
+ * ⛔⛔ **ITS LENGTH IN STEPS, WHEN THE PRODUCER SAID ONE** — TASK-398C
+ * (owner, 2026-10-31: *"the same way to change the number of steps"*, FL
+ * Studio's rack, whose row of steps is dragged longer or shorter a step at
+ * a time).
+ *
+ * ⚠ **0 is "whole bars"** — [`Self::bars`] says the length, as before
+ * this. A count of steps that is a whole number of bars is written as bars
+ * (`wavelyne_app::patternrack`'s `SetSteps`), so this is only ever set
+ * for a length bars cannot say: twelve sixteenths, twenty.
+ *
+ * ⛔ Counted at [`Self::grid`]: a step is one grid division, so a new grid
+ * (`SetShape`) goes back to whole bars. ⚠ At most [`MAX_STEPS`], and the
+ * rack cuts it to [`MAX_BARS`] bars of the song's metre where it draws it
+ * (`shape_of`), for the reason [`is_valid`] gives about the metre.
+ * `serde(default)`: a pattern from before this is in whole bars.
+ */
+lengthSteps: number, };

@@ -42,4 +42,15 @@ steps: number,
  * ⛔ **The swing its parts are laid at** — the first row's part's; the
  * knob writes every part's (TASK-380A's rule).
  */
-swing: number, };
+swing: number, 
+/**
+ * ⛔ **The most steps it may be at its grid** — TASK-398C: what a row
+ * draws ([`MAX_STEPS`]) and no more than [`MAX_BARS`] bars. The rack's
+ * dimmed steps stop here, and so does its steps control.
+ */
+maxSteps: number, 
+/**
+ * ⛔ **How many steps one bar is**, in the song's first metre — TASK-398C:
+ * the dimmed steps past the end run to the next bar and one more.
+ */
+barSteps: number, };

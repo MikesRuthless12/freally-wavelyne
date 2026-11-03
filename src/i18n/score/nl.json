@@ -1081,12 +1081,17 @@
     "cliches": "Veelgehoorde zinsneden:",
     "craftReport": "Vakmanschapsrapport",
     "credits": "Credits",
+    "creditsNone": "Nog niemand heeft een naam. De credits komen van wie wat schreef in dit project, onder de naam die elke producent opgeeft bij Instellingen ▸ Samenwerking.",
+    "creditsRule": "Schrijvers schreven noten die nog in het nummer staan; producenten plaatsten de clips of de apparaten. Gelezen uit de geschiedenis van dit project, onder de namen die producenten zichzelf gaven; niets controleert ze.",
+    "creditsUnread": "De geschiedenis van dit project kon niet worden gelezen, dus niemand wordt vermeld.",
     "energy": "Energie",
     "fits": "Elke regel past in zijn maat",
+    "fromBar": "{{value}} vanaf maat {{bar}}",
     "holds": "Een voorblad, dan deze bladen: {{sheets}}.",
     "instruments": "Instrumenten",
     "keyScale": "Toonsoort en toonladder",
     "label": "Platenlabel",
+    "leftOut": "Een track weggelaten: meer noten dan een blad bevat ({{notes}}; hoogstens {{most}})",
     "lyricSheet": "Tekstblad",
     "made": "Gemaakt met Freally Wavelyne · {{date}}",
     "matchedOnly": "Wat op een nummer lijkt, kan niet worden geëxporteerd en ontbreekt dus.",
@@ -1097,6 +1102,7 @@
     "pageCount_one": "blz. {{n}}: {{count}}",
     "pageCount_other": "blz. {{n}}: {{count}}",
     "perPage": "Noten per pagina",
+    "perTrack": "Noten per track",
     "playedOn": "Gespeeld op {{instrument}}; past bij: {{suggested}}",
     "producers": "Producenten",
     "prosody": "Beklemtoonde lettergrepen op sterke tellen",
@@ -1114,6 +1120,7 @@
     "tempo": "Tempo",
     "time": "Totale duur",
     "title": "Exporteren naar PDF",
+    "unnamed": "Zonder naam",
     "vocalists": "Zangers",
     "writers": "Schrijvers",
     "writing": "PDF wordt geschreven…"
@@ -1256,7 +1263,8 @@
       "drums": "Slw.",
       "melody": "Mel."
     },
-    "untitledSong": "Naamloos nummer"
+    "untitledSong": "Naamloos nummer",
+    "lead": "Leadsheet"
   },
   "shortcuts": {
     "arrangement": "Open het arrangement, of ga terug",

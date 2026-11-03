@@ -1091,12 +1091,17 @@
     "cliches": "Expressões comuns:",
     "craftReport": "Relatório de composição",
     "credits": "Créditos",
+    "creditsNone": "Ninguém tem nome ainda. Os créditos vêm de quem escreveu o quê neste projeto, com o nome que cada produtor informa em Configurações ▸ Colaboração.",
+    "creditsRule": "Compositores escreveram notas que ainda estão na música; produtores colocaram seus clipes ou seus dispositivos. Lido do histórico deste projeto, com os nomes que os produtores deram a si mesmos; nada os verifica.",
+    "creditsUnread": "Não foi possível ler o histórico deste projeto, então ninguém recebe crédito.",
     "energy": "Energia",
     "fits": "Cada linha cabe no seu compasso",
+    "fromBar": "{{value}} a partir do compasso {{bar}}",
     "holds": "Uma capa e depois estas folhas: {{sheets}}.",
     "instruments": "Instrumentos",
     "keyScale": "Tom e escala",
     "label": "Gravadora",
+    "leftOut": "Uma faixa deixada de fora: mais notas do que cabem numa partitura ({{notes}}; no máximo {{most}})",
     "lyricSheet": "Folha da letra",
     "made": "Feito com Freally Wavelyne · {{date}}",
     "matchedOnly": "O que coincide com uma música não pode ser exportado, então fica de fora.",
@@ -1108,6 +1113,7 @@
     "pageCount_one": "pág. {{n}}: {{count}}",
     "pageCount_other": "pág. {{n}}: {{count}}",
     "perPage": "Notas por página",
+    "perTrack": "Notas por faixa",
     "playedOn": "Tocada em {{instrument}}; combina com: {{suggested}}",
     "producers": "Produtores",
     "prosody": "Sílabas tônicas nos tempos fortes",
@@ -1125,6 +1131,7 @@
     "tempo": "Andamento",
     "time": "Duração total",
     "title": "Exportar para PDF",
+    "unnamed": "Sem nome",
     "vocalists": "Vocalistas",
     "writers": "Compositores",
     "writing": "Escrevendo o PDF…"
@@ -1267,7 +1274,8 @@
       "drums": "Bat.",
       "melody": "Mel."
     },
-    "untitledSong": "Música sem título"
+    "untitledSong": "Música sem título",
+    "lead": "Partitura guia"
   },
   "shortcuts": {
     "arrangement": "Abrir o arranjo, ou voltar",

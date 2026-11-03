@@ -94,10 +94,7 @@ impl ForeignDevice for Generator {
         match self.blocks {
             0 => self.pending.push(TimedNote {
                 frame: MADE_AT,
-                message: NoteMessage::On {
-                    note: PITCH,
-                    velocity: 100.0 / 127.0,
-                },
+                message: NoteMessage::on(PITCH, 100.0 / 127.0),
             }),
             1 => self.pending.push(TimedNote {
                 frame: MADE_AT,

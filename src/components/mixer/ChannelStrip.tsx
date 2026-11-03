@@ -51,25 +51,19 @@ import {
   setStripFx,
 } from '../../state/mixer';
 import { usePreferences } from '../../state/preferences';
-import { useMixer } from '../../state/seam';
+import { useArrangement, useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
 import { Fader } from '../controls/Fader';
 import { Knob } from '../controls/Knob';
 
 import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
-import { formatPan, PAN_TYPED } from './pan';
+import { formatGain, formatPan, PAN_TYPED } from './pan';
 import { STRIP_FX } from './stripFx';
 import { TrackSourcePicker } from './TrackSourcePicker';
 import { useOtherTracks } from './trackSources';
 import { HardToggle } from '../hardware/HardButton';
-
-/** A strip effect's readout: a level in decibels, or an amount in percent. */
-/** How a fader position reads. ⚠ `−∞` at the bottom, never `-96.0`. */
-function formatGain(db: number): string {
-  if (db <= MIN_FADER_DB) return '−∞ dB';
-  return `${db >= 0 ? '+' : ''}${db.toFixed(1)} dB`;
-}
+import { LockToggle } from '../arrangement/LockToggle';
 
 export function ChannelStripView({
   strip,
@@ -97,6 +91,14 @@ export function ChannelStripView({
   const selected = useMixer((state) => state.selected) === track && track !== null;
   const [renaming, setRenaming] = useState(false);
   const nameField = useRef<HTMLInputElement>(null);
+  // ⛔⛔ TASK-393A: **the track's lock, the one the header and the tray's chip
+  // draw** — the track row's `locked`, read from the arrangement's half of the
+  // same seam answer. ⚠ One boolean, so a strip re-renders for its own lock
+  // only. A bus and the master hold no notes or clips, so they have none.
+  const lockable = strip.kind === 'audio' || strip.kind === 'midi';
+  const locked = useArrangement(
+    (state) => state.view?.tracks.find((each) => each.id === track)?.locked === true,
+  );
 
   // ⛔ **The device's real input count, not a guess.** An input picker that
   // offers channels the hardware does not have is a picker that patches a strip
@@ -197,15 +199,26 @@ export function ChannelStripView({
           }}
         />
       ) : (
-        <header
-          className="wavelyne-strip-name"
-          title={strip.name}
-          onDoubleClick={() => {
-            if (track !== null) setRenaming(true);
-          }}
-        >
-          {strip.name}
-        </header>
+        <div className="wavelyne-strip-head">
+          <header
+            className="wavelyne-strip-name"
+            title={strip.name}
+            onDoubleClick={() => {
+              if (track !== null) setRenaming(true);
+            }}
+          >
+            {strip.name}
+          </header>
+          {/* ⛔ TASK-393A: the lock, beside the name it locks. */}
+          {lockable && track !== null && (
+            <LockToggle
+              track={track}
+              name={strip.name}
+              locked={locked}
+              testId={`strip-lock-${strip.id}`}
+            />
+          )}
+        </div>
       )}
 
       {/* ⛔⛔ Freally Flipcopy's channel strip, in Wavelyne's mixer (owner,

@@ -37,6 +37,9 @@ import {
 
 import { openSessionCard } from '../../state/sessionCard';
 import { openTimelapse } from '../../state/timelapse';
+import { exportSheetsPdf, printSheets } from '../../pdf/export';
+import { usePdfJob } from '../../pdf/job';
+import { PdfStatus } from '../../pdf/PdfStatus';
 import { useModalKeys, useModalSound } from '../motion/useModal';
 import { Menu, MenuItem } from './Menu';
 
@@ -146,6 +149,8 @@ export function FileMenu() {
   }, []);
 
   const readOnly = summary?.readOnly === true;
+  // ⛔ The sheets' PDF and print wait while one is being made (TASK-396).
+  const pdfBusy = usePdfJob((state) => state.busy !== null);
 
   return (
     <div className="wavelyne-file-menu">
@@ -185,6 +190,23 @@ export function FileMenu() {
                 map and a README, so a collaborator without Wavelyne is never stuck. */}
             <MenuItem onSelect={act(() => void exportCompanion())} testId="menu-export-companion">
               {t('project.exportCompanion')}
+            </MenuItem>
+
+            {/* ⛔ The sheets as a PDF, and printed — TASK-396, FR-110: the cover, the
+                credits, every track's sheet and the full score (`src/pdf/`). */}
+            <MenuItem
+              onSelect={act(() => void exportSheetsPdf())}
+              disabled={pdfBusy}
+              testId="menu-sheets-pdf"
+            >
+              {t('menu.sheetsPdf')}
+            </MenuItem>
+            <MenuItem
+              onSelect={act(() => void printSheets())}
+              disabled={pdfBusy}
+              testId="menu-sheets-print"
+            >
+              {t('menu.sheetsPrint')}
             </MenuItem>
 
             {/* ⛔ The session card — TASK-121, § F-31's "File → Session card". */}
@@ -231,6 +253,7 @@ export function FileMenu() {
 
       <Recovery />
       <Problem />
+      <PdfStatus />
     </div>
   );
 }

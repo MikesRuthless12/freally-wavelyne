@@ -125,7 +125,7 @@ fn clip() -> SampleData {
 /// and off mid-block, a chord struck in one frame, an all-off while notes are
 /// held, and a note after it. ⚠ `36`, `38` and `42` are on `Bench`'s grid.
 fn script() -> Vec<(usize, NoteMessage)> {
-    let on = |note: u8, velocity: f32| NoteMessage::On { note, velocity };
+    let on = |note: u8, velocity: f32| NoteMessage::on(note, velocity);
     let off = |note: u8| NoteMessage::Off { note };
     vec![
         (100, on(36, 0.9)),

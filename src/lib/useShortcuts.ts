@@ -21,20 +21,15 @@
 import { openSessionCard } from '../state/sessionCard';
 import { useEffect } from 'react';
 
-import { actionFor, ROLL_TOGGLES, type RollToggle } from './shortcuts';
+import { actionFor, ROLL_TOGGLES, SHEET_KEYS, type RollToggle } from './shortcuts';
 import { commandFor, isEditorAction } from '../components/editors/gestures';
 import { runEditorCommand, scrollToEnd, scrollToStart, setTool } from '../state/arrangement';
 import { togglePlayback } from '../state/transport';
 import { runRollCommand, togglePencil, toggleRollView } from '../state/editor';
 import { newProject, openProject, redo, saveProject, saveProjectAs, undo } from '../state/project';
-import {
-  PANELS,
-  panelIsShown,
-  toggleCentreView,
-  togglePanel,
-  useSettingsOpen,
-} from '../state/layout';
+import { PANELS, panelIsShown, togglePanel, useSettingsOpen } from '../state/layout';
 import { stepView } from '../stage/views';
+import { closeSheet, openSheetNumber } from '../components/sheets/reader';
 
 /**
  * The chords that reach the project, and what each one runs.
@@ -54,6 +49,14 @@ const PROJECT_ACTIONS: Partial<Record<string, () => Promise<void>>> = {
   // ⛔ TASK-121. Without this line the chord is in the table, shows in the
   // shortcut sheet, and does nothing when pressed.
   'project.sessionCard': openSessionCard,
+};
+
+/** ⛔ The stage's four view keys, and which way each steps (TASK-377, 2026-10-31). */
+const STAGE_STEPS: Partial<Record<string, 1 | -1>> = {
+  'stage.viewNext': 1,
+  'stage.viewBack': -1,
+  'stage.viewNextShown': 1,
+  'stage.viewBackShown': -1,
 };
 
 /**
@@ -96,8 +99,10 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
 
       // ⛔ **`actionFor` answers nothing while the producer is typing**, so every
       // branch below is already past `isTyping` — `Mod+,` in a track-name field
-      // types a comma, and no branch needs to ask again.
-      const action = actionFor(event);
+      // types a comma, and no branch needs to ask again. ⛔ Nor a key whose panel
+      // is not on screen in this window (`whileShown`): the stage and the sheets
+      // are drawn in the application window only — see `ownsChrome`.
+      const action = actionFor(event, ownsChrome ? panelIsShown : () => false);
       if (action === undefined) return;
 
       if (action === 'app.settings') {
@@ -250,20 +255,29 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
         return;
       }
 
-      // ⛔⛔ **THE STAGE'S CAMERAS — TASK-377.** `actionFor` answers these only while the focus is
-      // in the stage (their `scope`), so here they are the stage's alone. ⚠ A held `V` is one step,
-      // not thirty: each glide takes 1.4 s, and an auto-repeat would spin through every shot.
-      if (action === 'stage.viewNext' || action === 'stage.viewBack') {
+      // ⛔⛔ **THE STAGE'S CAMERAS — TASK-377.** `actionFor` answers `V`/`Shift+V` only while the
+      // focus is in the stage (their `scope`), and `Alt+V`/`Alt+Shift+V` only while the stage
+      // shows (`whileShown`), so here they are the stage's alone. ⚠ A held `V` is one step, not
+      // thirty: each glide takes 1.4 s, and an auto-repeat would spin through every shot.
+      const step = STAGE_STEPS[action];
+      if (step !== undefined) {
         event.preventDefault();
-        if (!event.repeat) stepView(action === 'stage.viewNext' ? 1 : -1);
+        if (!event.repeat) stepView(step);
         return;
       }
-      // ⛔ The same two from anywhere, while the stage shows. ⚠ With the stage hidden the chord is
-      // left alone: nothing claims it, so nothing prevents it.
-      if (action === 'stage.viewNextShown' || action === 'stage.viewBackShown') {
-        if (!panelIsShown('stage')) return;
-        event.preventDefault();
-        if (!event.repeat) stepView(action === 'stage.viewNextShown' ? 1 : -1);
+
+      // ⛔⛔ **THE SHEETS' READER — TASK-394.** 1–9 open the tray's first nine sheets (the same
+      // number again goes back), Esc goes back — ⚠ `actionFor` answers them only while the Sheets
+      // panel shows, in the window that draws it (`whileShown`; Esc by its `scope`); a number the
+      // tray has no sheet for, or Esc with nothing open, is left alone: nothing claims it, so
+      // nothing prevents it. A held key is one press.
+      const nth = (SHEET_KEYS as readonly string[]).indexOf(action);
+      if (nth >= 0 || action === 'sheets.back') {
+        if (event.repeat) {
+          event.preventDefault();
+          return;
+        }
+        if (nth >= 0 ? openSheetNumber(nth) : closeSheet()) event.preventDefault();
         return;
       }
 
@@ -276,18 +290,12 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // from the operating system for no reason.
       event.preventDefault();
 
-      // ⛔⛔ **THE RACK IS A VIEW NOW, NOT A REGION YOU HIDE.**
-      //
-      // ▶ It stays in `PANEL_IDS` because `DETACHABLE_IDS` is positional and
-      // `window.rs` builds its bitmask from that order — so its chord is still
-      // derived here with the other four. ⛔ But `togglePanel('patterns')`
-      // flips a preference the frame stopped reading on 2026-09-16: the key was
-      // listed in Settings, printed in the Patterns button's own tooltip, and
-      // **did nothing a producer could see**. See `toggleCentreView`.
-      if (panel.id === 'patterns') {
-        toggleCentreView();
-        return;
-      }
+      // ⛔⛔ **EVERY PANEL'S CHORD IS ITS TOGGLE, THE RACK'S INCLUDED** —
+      // TASK-398B. ▶ From 2026-09-16 `Mod+2` flipped the centre between the rack
+      // and the timeline (`toggleCentreView`, retired); the rack docks above the
+      // arrangement now, so its chord shows and hides it like the others — or,
+      // for a panel that lives in a window of its own, opens and hides that
+      // window (`togglePanel`).
       togglePanel(panel.id);
     };
     window.addEventListener('keydown', onKeyDown);

@@ -35,20 +35,15 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { observeScale } from '../../lib/uiScale';
-import {
-  regionMeta,
-  useCentreView,
-  useShownPanels,
-  useViewport,
-  type RegionId,
-} from '../../state/layout';
+import { regionMeta, useShownPanels, useViewport, type RegionId } from '../../state/layout';
+import { usePanels } from '../../state/panels';
 import { SPLIT_IDS, isDetachable, usePreferences, type SplitId } from '../../state/preferences';
 
 import { FloatingPrompter } from '../lyrics/PrompterView';
 import { TransportBar } from '../transport/TransportBar';
 import { FloatingGrade } from '../../score/components/Grade/GradePanel';
 
-import { Region } from './Region';
+import { Region, type RegionSize } from './Region';
 import { contentFor } from './regionContent';
 import { Splitter } from './Splitter';
 
@@ -68,7 +63,7 @@ function FrameRegion({
   ...placement
 }: {
   readonly id: RegionId;
-  readonly size?: 'room' | 'editor' | 'mixer' | 'stage';
+  readonly size?: RegionSize | undefined;
   readonly show?: boolean;
 }) {
   const { t } = useTranslation();
@@ -95,6 +90,8 @@ const SIZE_PROPERTIES: Readonly<Record<SplitId, string>> = {
   editor: '--editor-height',
   mixer: '--mixer-height',
   stage: '--stage-height',
+  patterns: '--patterns-height',
+  sheets: '--sheets-height',
 };
 
 function publishSizes(element: HTMLElement, sizes: Readonly<Record<SplitId, number>>): void {
@@ -104,9 +101,9 @@ function publishSizes(element: HTMLElement, sizes: Readonly<Record<SplitId, numb
 export function AppFrame() {
   const { t } = useTranslation();
   const shown = useShownPanels();
-  // ⚠ Which of the two views the centre can actually draw — see
-  // `useCentreView`, which is `centreView` with a detached rack folded in.
-  const centreView = useCentreView();
+  // ⚠ Whether the timeline is out in a window of its own: the rack over it then
+  // takes the centre's room rather than holding a band over nothing.
+  const arrangementAway = usePanels((state) => state.away.arrangement);
   const frame = useRef<HTMLElement>(null);
   const setWidth = useViewport((state) => state.setWidth);
 
@@ -205,20 +202,35 @@ export function AppFrame() {
               detach from the app"* (owner, 2026-09-02) is about moving it to
               another display, which is what a producer with two screens wants
               for the timeline before anything else. See `ARRANGEMENT_REGION`. */}
-          {/* ⛔⛔ **ONE CENTRE, TWO VIEWS, AND EXACTLY ONE OF THEM AT A TIME.**
+          {/* ⛔⛔ **THE RACK DOCKS ABOVE THE ARRANGEMENT, AS FL STUDIO'S CHANNEL
+              RACK SITS** — TASK-398B/C (owner, 2026-10-31: *"the pattern rack
+              docks above the arrangement just like FL Studio's"*).
 
-              ▶ Owner, 2026-09-16: *"ensure that the patterns and the arrangement
-              view replace each other"*. The rack used to live under the File
-              Explorer in the left column, in a strip too short to read a
-              pattern in; the timeline is the surface it belongs beside, not
-              beneath.
+              ▶ From 2026-09-16 the two replaced each other in the centre (a
+              switch, `centreView`, retired with this); before that the rack
+              was a strip under the File Explorer, too short to read a pattern
+              in. Now both show: the rack a compact band of its own height, a
+              splitter, and the timeline taking the rest.
 
-              ⚠ **The arrangement still has no HIDE button**, and the comment above
-              still holds. `centreView` is a switch: pressing *Patterns* puts
-              the rack here and pressing *Arrangement* puts the timeline back.
-              Neither press can leave a producer with nowhere to put a clip,
-              which is the thing that rule protects. */}
-          <FrameRegion id={centreView} />
+              ⚠ **The arrangement still has no HIDE button**, and the comment
+              above still holds: the rack's toggle shows and hides the rack and
+              nothing else, so no press can leave a producer with nowhere to put
+              a clip. ⚠ With the timeline out in its own window, the rack takes
+              the room instead of a band over nothing. */}
+          <FrameRegion
+            id="patterns"
+            size={arrangementAway ? undefined : 'patterns'}
+            show={shown.patterns}
+          />
+          {shown.patterns && !arrangementAway && (
+            <Splitter
+              id="patterns"
+              orientation="horizontal"
+              grows="start"
+              label={nameOf('patterns')}
+            />
+          )}
+          <FrameRegion id="arrangement" />
           {/* ⛔⛔ **THE STAGE, UNDER THE ARRANGEMENT** — Phase M3, TASK-372 (PRD
               § 8.10: *"a view, beside the arrangement and the mixer"*). ⚠ A band
               between the timeline and the editor rather than a column: a grand
@@ -229,6 +241,17 @@ export function AppFrame() {
             <Splitter id="stage" orientation="horizontal" grows="end" label={nameOf('stage')} />
           )}
           <FrameRegion id="stage" size="stage" show={shown.stage} />
+          {/* ⛔⛔ **THE SHEETS, UNDER THE STAGE AND OVER THE EDITOR** — Phase M4,
+              TASK-390 (owner, 2026-11-02: *"a Sheets panel of its own, like the
+              Stage"*), hidden until asked for. ⚠ **Why here:** the stage keeps
+              its place right under the timeline, whose ruler's hover preview
+              draws it; and a sheet is a read-only view of a track whose notes
+              are edited in the piano roll (TASK-390: *"the sheet follows"*), so
+              the sheets sit right over the editor that changes them. */}
+          {shown.sheets && (
+            <Splitter id="sheets" orientation="horizontal" grows="end" label={nameOf('sheets')} />
+          )}
+          <FrameRegion id="sheets" size="sheets" show={shown.sheets} />
           {/* ⚠ The splitter unmounts at once while the region wipes out. A
               6 px line fading is not a gesture anybody reads, and animating it
               would leave a hairline floating over the space its panel used to

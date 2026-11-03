@@ -181,13 +181,7 @@ fn a_key_press_reaches_the_instrument_and_is_heard() {
     // out of the master's left output.
     let (mixer, channel) = session();
     let live = Arc::new(LiveNotes::new(4));
-    assert!(live.push(
-        channel,
-        Message::NoteOn {
-            note: 60,
-            velocity: 100
-        }
-    ));
+    assert!(live.push(channel, Message::note_on(60, 100)));
 
     let heard = render(&mixer, &live, None, true, 40);
     let level = peak(&heard);
@@ -207,13 +201,7 @@ fn a_key_sounds_with_the_transport_stopped() {
     // sound.
     let (mixer, channel) = session();
     let live = Arc::new(LiveNotes::new(4));
-    live.push(
-        channel,
-        Message::NoteOn {
-            note: 60,
-            velocity: 100,
-        },
-    );
+    live.push(channel, Message::note_on(60, 100));
 
     let heard = render(&mixer, &live, None, false, 40);
     let level = peak(&heard);
@@ -250,13 +238,7 @@ fn letting_go_stops_the_note() {
     // failure a producer cannot work around.
     let (mixer, channel) = session();
     let live = Arc::new(LiveNotes::new(4));
-    live.push(
-        channel,
-        Message::NoteOn {
-            note: 60,
-            velocity: 100,
-        },
-    );
+    live.push(channel, Message::note_on(60, 100));
     live.push(
         channel,
         Message::NoteOff {
@@ -285,13 +267,7 @@ fn a_note_on_another_channel_does_not_sound_this_one() {
     let live = Arc::new(LiveNotes::new(4));
     // ⚠ A channel this mixer's single track is NOT — worked out from its own
     // index rather than picked, so it stays wrong if the layout changes.
-    live.push(
-        channel + 1,
-        Message::NoteOn {
-            note: 60,
-            velocity: 100,
-        },
-    );
+    live.push(channel + 1, Message::note_on(60, 100));
 
     let heard = render(&mixer, &live, None, false, 40);
     let level = peak(&heard);

@@ -949,6 +949,41 @@ impl Session {
         gesture: (OpKind, Vec<Edit>),
         now: i64,
     ) -> Result<Option<Operation>, SessionError> {
+        self.commit_landing(gesture, now, None)
+    }
+
+    /// ⛔⛔ **A TAKE LANDING AT STOP** — R2, the M4 code review (398.2,
+    /// 2026-11-02): [`Self::commit`], with `track` — where the take lands —
+    /// passed its lock when it is `pressed_on`, the track Record was pressed
+    /// on.
+    ///
+    /// ▶ Record is refused at the press on a locked track
+    /// (`mixer::record_refusal`), so a take that began on `pressed_on` began
+    /// unlocked. ⚠ A lock that arrived mid-take — the track's header, its
+    /// strip, the sheet tray's chip, or a peer's — refused the whole take at
+    /// Stop: the performance reached the disk and never the arrangement. ✅ It
+    /// lands (`Project::commit_take`), and the lock holds from then on. ⚠
+    /// Every other track's lock is still asked, and a take whose armed track
+    /// at Stop is not the one Record was pressed on is asked that track's
+    /// lock like any edit.
+    pub fn commit_take(
+        &mut self,
+        gesture: (OpKind, Vec<Edit>),
+        now: i64,
+        track: TrackId,
+        pressed_on: Option<TrackId>,
+    ) -> Result<Option<Operation>, SessionError> {
+        self.commit_landing(gesture, now, (pressed_on == Some(track)).then_some(track))
+    }
+
+    /// The body of [`Self::commit`] and [`Self::commit_take`]. ⚠ `take_on`
+    /// is the track a take lands on past its lock, if one does (R2).
+    fn commit_landing(
+        &mut self,
+        gesture: (OpKind, Vec<Edit>),
+        now: i64,
+        take_on: Option<TrackId>,
+    ) -> Result<Option<Operation>, SessionError> {
         // ⛔⛔ **§ F-02's HARDEST SENTENCE, AND IT IS ENFORCED HERE.**
         //
         // ▶ *"While held, they are the **only** writer for that scope"* —
@@ -988,7 +1023,11 @@ impl Session {
         // ⛔⛔ F1, final review of 2026-09-25: the history and the journal take
         // what the log recorded — for a drag, the whole drag — and the room
         // only what this frame changed. See `wavelyne_project::project::Committed`.
-        let committed = self.editable()?.commit_sending(gesture, now)?;
+        let project = self.editable()?;
+        let committed = match take_on {
+            Some(track) => project.commit_take(gesture, now, track)?,
+            None => project.commit_sending(gesture, now)?,
+        };
         if let Some(committed) = &committed {
             self.landed(committed.recorded(), Some(committed.sent()));
         }

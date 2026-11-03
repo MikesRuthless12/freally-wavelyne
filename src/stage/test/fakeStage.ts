@@ -57,6 +57,9 @@ const METHODS = [
   // ⛔ TASK-385: standing still, and the focus ring the canvas draws.
   'setStill',
   'setFocusRing',
+  // ⛔ TASK-391 (Phase M4): the desk's sheet and the pace its pages turn at.
+  'setSheetBuilder',
+  'setPageTurn',
 ] as const;
 
 /** A stage that records what it is told — or, `throwing`, one whose context cannot be made. */

@@ -1091,12 +1091,17 @@
     "cliches": "Frasi comuni:",
     "craftReport": "Resoconto di mestiere",
     "credits": "Crediti",
+    "creditsNone": "Ancora nessuno ha un nome. I crediti vengono da chi ha scritto cosa in questo progetto, con il nome che ogni produttore indica in Impostazioni ▸ Collaborazione.",
+    "creditsRule": "Gli autori hanno scritto note che sono ancora nel brano; i produttori hanno messo le sue clip o i suoi dispositivi. Letto dalla cronologia di questo progetto, con i nomi che i produttori si sono dati; niente li verifica.",
+    "creditsUnread": "Impossibile leggere la cronologia di questo progetto, quindi non viene accreditato nessuno.",
     "energy": "Energia",
     "fits": "Ogni riga sta nella sua battuta",
+    "fromBar": "{{value}} dalla battuta {{bar}}",
     "holds": "Una copertina, poi questi fogli: {{sheets}}.",
     "instruments": "Strumenti",
     "keyScale": "Tonalità e scala",
     "label": "Etichetta",
+    "leftOut": "Una traccia esclusa: più note di quante ne contenga uno spartito ({{notes}}; al massimo {{most}})",
     "lyricSheet": "Foglio del testo",
     "made": "Fatto con Freally Wavelyne · {{date}}",
     "matchedOnly": "Ciò che somiglia a un brano non si può esportare, quindi è escluso.",
@@ -1108,6 +1113,7 @@
     "pageCount_one": "pag. {{n}}: {{count}}",
     "pageCount_other": "pag. {{n}}: {{count}}",
     "perPage": "Note per pagina",
+    "perTrack": "Note per traccia",
     "playedOn": "Suonata su {{instrument}}; adatta a: {{suggested}}",
     "producers": "Produttori",
     "prosody": "Sillabe accentate sui tempi forti",
@@ -1125,6 +1131,7 @@
     "tempo": "Tempo",
     "time": "Durata totale",
     "title": "Esporta in PDF",
+    "unnamed": "Senza nome",
     "vocalists": "Voci",
     "writers": "Autori",
     "writing": "Scrittura del PDF…"
@@ -1267,7 +1274,8 @@
       "drums": "Batt.",
       "melody": "Mel."
     },
-    "untitledSong": "Brano senza titolo"
+    "untitledSong": "Brano senza titolo",
+    "lead": "Spartito guida"
   },
   "shortcuts": {
     "arrangement": "Apri l'arrangiamento, o torna indietro",

@@ -513,3 +513,180 @@ fn reorder(sheet: &mut LyricTrack, dropped: Option<usize>) {
         }
     }
 }
+
+// ── Rap it ─────────────────────────────────────────────────────────────────
+
+/// ⛔ **One syllable of a rapped take, timed** — TASK-395.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct RappedCell {
+    /// The bar the syllable is placed in, from 0.
+    pub bar: u32,
+    /// Its sixteenth of that bar, as the flow grid places it.
+    pub cell: u32,
+    /// How far off it was heard, in ms: late positive, early negative.
+    pub ms: f32,
+}
+
+/// ⛔⛔ **A TAKE RAPPED OVER THE SONG, TIMED AGAINST THE PLACED SYLLABLES** —
+/// TASK-395, the flow grid's *Rap it* (Freally Handscore's FR-161, read in a
+/// DAW: the take is one the producer recorded, not a microphone held open).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct RappedTake {
+    /// How many syllables a heard onset was matched to.
+    pub matched: u32,
+    /// How many syllables the sheet places.
+    pub syllables: u32,
+    /// How many onsets the take held.
+    pub heard: u32,
+    /// The pocket it was rapped in: its mean offset from the grid (ms).
+    pub lean: f32,
+    /// Its mean distance from the grid (ms).
+    pub off: f32,
+    /// Each syllable heard, where it is placed and how far off.
+    pub cells: Vec<RappedCell>,
+}
+
+/// ⛔ **What a take is timed against, taken from the project in one go** — so
+/// the session's lock is let go of before a recording is read off the disk
+/// (`clipconvert::ReadPlan`'s rule).
+#[derive(Clone, Debug, PartialEq)]
+pub struct RapPlan {
+    /// The placed syllables' ticks — the sheet's stored ones, in order.
+    pub placed: Vec<u32>,
+    /// The tempo at the song's top, which the milliseconds are read in.
+    pub bpm: f32,
+    /// The metre at the song's top, which the grid's bars are read in.
+    pub meter: (u8, u8),
+    /// The take's own onsets in ticks, for a MIDI take; `None` for a recording.
+    pub notes: Option<Vec<u32>>,
+    /// Ticks per quarter note.
+    pub ppq: u32,
+    /// The tempo map, to place a recording's onsets.
+    pub tempo: Vec<wavelyne_project::project::TempoMark>,
+    /// Where the take starts, in ticks.
+    pub start_tick: u64,
+}
+
+/// ⛔ **The metre and the tempo at the song's top** — what the Lyric Lane's
+/// flow grid, its pocket and *Rap it* are all read in: the project's own
+/// reading there (`clipconvert::hear_at`, the shared rule the ruler and the
+/// transport read), the metre at least 1/1 and the tempo held to 1–999 BPM.
+/// ⚠ One reading, so `lyrics_craft` and *Rap it* never time one take two ways.
+#[must_use]
+pub fn opening(project: &Project) -> ((u8, u8), f32) {
+    let at = crate::clipconvert::hear_at(project, 0);
+    #[allow(clippy::cast_possible_truncation)] // ⚠ a tempo, held to the model's range first
+    let bpm = at.bpm.clamp(1.0, 999.0) as f32;
+    ((at.numerator.max(1), at.denominator.max(1)), bpm)
+}
+
+/// ⛔ **The plan for timing `clip` against `track`'s sheet.**
+///
+/// # Errors
+/// No sheet, no syllables placed yet, or a clip that is not on the track — a
+/// sentence.
+pub fn rap_plan(project: &Project, track: &str, clip: &str) -> Result<RapPlan, EditError> {
+    let id = track_id(track)?;
+    let sheet = sheet_of(project, id)?;
+    let clip_id = crate::arrangement::clip_id(clip)?;
+    let held = project
+        .clip(clip_id)
+        .filter(|held| held.track_id == id)
+        .ok_or_else(|| "that take is not on this track".to_owned())?;
+    let mut placed: Vec<u32> = sheet
+        .lines
+        .iter()
+        .flat_map(|line| line.syllables.iter())
+        .map(|syllable| u32::try_from(syllable.tick).unwrap_or(u32::MAX))
+        .collect();
+    placed.sort_unstable();
+    if placed.is_empty() {
+        return Err("split the words into syllables first: there is nothing to time".to_owned());
+    }
+    let notes = match held.content {
+        wavelyne_project::clip::ClipContent::Audio { .. } => None,
+        _ => {
+            // ⛔⛔ R4, the M4 code review (398.2): **the take's own notes — its
+            // material — muted or not.** `placed_notes` plays nothing of a
+            // muted clip (the rule for what is HEARD), so a producer who muted
+            // the tapped take to rap over the beat was told nothing was heard.
+            let mut onsets: Vec<u32> = crate::clipwindow::notes_in_window(project, held)
+                .map(|placed| u32::try_from(placed.on_tick).unwrap_or(u32::MAX))
+                .collect();
+            onsets.sort_unstable();
+            onsets.dedup();
+            Some(onsets)
+        }
+    };
+    let (meter, bpm) = opening(project);
+    Ok(RapPlan {
+        placed,
+        bpm,
+        meter,
+        notes,
+        ppq: project.ppq(),
+        tempo: project.tempo_map().to_vec(),
+        start_tick: held.start_tick,
+    })
+}
+
+/// ⛔ **A recording's onsets, in ticks** — heard by the extractor every Freally
+/// product shares (`freally_extract::onsets`, spectral flux; no AI), from the
+/// take's own top, placed on the project's tempo map.
+#[must_use]
+pub fn rap_heard(mono: &[f32], sample_rate: u32, plan: &RapPlan) -> Vec<u32> {
+    use freally_extract::onsets;
+    if mono.is_empty() || sample_rate == 0 {
+        return Vec::new();
+    }
+    let top = wavelyne_project::timeline::seconds_at(plan.start_tick, plan.ppq, &plan.tempo);
+    let mut heard: Vec<u32> = onsets::detect(&onsets::analyse(mono, sample_rate))
+        .into_iter()
+        .map(|onset| {
+            let tick = wavelyne_project::timeline::tick_at(
+                top + f64::from(onset.at),
+                plan.ppq,
+                &plan.tempo,
+            );
+            u32::try_from(tick).unwrap_or(u32::MAX)
+        })
+        .collect();
+    heard.sort_unstable();
+    heard
+}
+
+/// ⛔ **The take timed**: each placed syllable matched to the nearest heard
+/// onset in its reach (`craft::pocket_against`, Handscore's rule), its pocket,
+/// and each heard syllable's offset in its flow-grid cell.
+#[must_use]
+pub fn rapped(plan: &RapPlan, heard: &[u32]) -> RappedTake {
+    let take = wavelyne_score::lyrics::craft::pocket_against(&plan.placed, heard, plan.bpm);
+    let bar = wavelyne_score::model::bar_ticks(plan.meter).max(1);
+    let cells = plan
+        .placed
+        .iter()
+        .zip(&take.offsets)
+        .filter_map(|(&tick, ms)| {
+            // ⛔ R3: the flow grid's own bar and cell — a syllable in a bar's
+            // last 32nd is timed on the next downbeat, where the grid draws it.
+            let (bar, cell) = wavelyne_score::lyrics::craft::grid_cell(tick, bar);
+            Some(RappedCell {
+                bar,
+                cell,
+                ms: (*ms)?.round(),
+            })
+        })
+        .collect();
+    RappedTake {
+        matched: u32::try_from(take.matched).unwrap_or(u32::MAX),
+        syllables: u32::try_from(plan.placed.len()).unwrap_or(u32::MAX),
+        heard: u32::try_from(heard.len()).unwrap_or(u32::MAX),
+        lean: take.lean,
+        off: take.off,
+        cells,
+    }
+}

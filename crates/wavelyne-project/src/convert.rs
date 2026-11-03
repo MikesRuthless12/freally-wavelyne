@@ -155,6 +155,8 @@ pub fn audio_to_midi(
                 // a conversion invents for them.
                 chance: crate::source::FULL_CHANCE,
                 velocity_deviation: 0,
+                pan: 0,
+                fine: 0,
                 author: project.author(),
             },
         );

@@ -1081,12 +1081,17 @@
     "cliches": "Common phrases:",
     "craftReport": "Craft report",
     "credits": "Credits",
+    "creditsNone": "Nobody is named yet. The credits come from who wrote what in this project, under the name each producer gives in Settings ▸ Collaboration.",
+    "creditsRule": "Writers wrote notes that are still in the song; producers placed its clips or its devices. Read from this project’s history, under the names producers gave themselves; nothing verifies them.",
+    "creditsUnread": "This project’s history could not be read, so nobody is credited.",
     "energy": "Energy",
     "fits": "Every line fits its bar",
+    "fromBar": "{{value}} from bar {{bar}}",
     "holds": "A cover page, then these sheets: {{sheets}}.",
     "instruments": "Instruments",
     "keyScale": "Key and scale",
     "label": "Record label",
+    "leftOut": "A track left out: more notes than a sheet holds ({{notes}}; at most {{most}})",
     "lyricSheet": "Lyric sheet",
     "made": "Made with Freally Wavelyne · {{date}}",
     "matchedOnly": "What matches a song can't be exported, so it is left out.",
@@ -1097,6 +1102,7 @@
     "pageCount_one": "p. {{n}}: {{count}}",
     "pageCount_other": "p. {{n}}: {{count}}",
     "perPage": "Notes per page",
+    "perTrack": "Notes per track",
     "playedOn": "Played on the {{instrument}}; suits {{suggested}}",
     "producers": "Producers",
     "prosody": "Stressed syllables on strong beats",
@@ -1114,6 +1120,7 @@
     "tempo": "Tempo",
     "time": "Total time",
     "title": "Export to PDF",
+    "unnamed": "Not named",
     "vocalists": "Vocalists",
     "writers": "Writers",
     "writing": "Writing the PDF…"
@@ -1256,7 +1263,8 @@
       "drums": "Dr.",
       "melody": "Mel."
     },
-    "untitledSong": "Untitled song"
+    "untitledSong": "Untitled song",
+    "lead": "Lead sheet"
   },
   "shortcuts": {
     "arrangement": "Open the Arrangement, or go back",

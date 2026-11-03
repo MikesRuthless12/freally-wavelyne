@@ -1071,12 +1071,17 @@
     "cliches": "よくある表現:",
     "craftReport": "創作技法レポート",
     "credits": "クレジット",
+    "creditsNone": "まだ誰の名前もありません。クレジットは、このプロジェクトで誰が何を書いたかから、各プロデューサーが「設定 ▸ コラボレーション」で付けた名前で作られます。",
+    "creditsRule": "作者は今も曲に残るノートを書いた人、プロデューサーはクリップやデバイスを置いた人です。このプロジェクトの履歴から読み取り、名前は各プロデューサーが自分で付けたもので、誰も確認していません。",
+    "creditsUnread": "このプロジェクトの履歴を読めなかったため、誰もクレジットされていません。",
     "energy": "エネルギー",
     "fits": "すべての行が小節に収まる",
+    "fromBar": "{{bar}} 小節目から {{value}}",
     "holds": "表紙と、次の楽譜: {{sheets}}。",
     "instruments": "楽器",
     "keyScale": "キーとスケール",
     "label": "レコードレーベル",
+    "leftOut": "省いたトラック: 1 枚の楽譜に入るより多いノート（{{notes}}、上限 {{most}}）",
     "lyricSheet": "歌詞シート",
     "made": "Freally Wavelyne で作成 · {{date}}",
     "matchedOnly": "曲と一致する部分は書き出せないため、含まれません。",
@@ -1086,6 +1091,7 @@
     "original": "オリジナル作品",
     "pageCount_other": "{{n}}ページ: {{count}}",
     "perPage": "ページごとのノート",
+    "perTrack": "トラックごとのノート",
     "playedOn": "{{instrument}}で演奏。合う楽器: {{suggested}}",
     "producers": "プロデューサー",
     "prosody": "強拍に乗った強勢音節",
@@ -1103,6 +1109,7 @@
     "tempo": "テンポ",
     "time": "全体の長さ",
     "title": "PDFに書き出す",
+    "unnamed": "名前なし",
     "vocalists": "ボーカル",
     "writers": "作者",
     "writing": "PDFを作成中…"
@@ -1245,7 +1252,8 @@
       "drums": "ドラ",
       "melody": "メロ"
     },
-    "untitledSong": "無題の曲"
+    "untitledSong": "無題の曲",
+    "lead": "リードシート"
   },
   "shortcuts": {
     "arrangement": "アレンジを開く、または戻る",

@@ -29,6 +29,8 @@ const SHAPE = {
   stepTicks: 240,
   steps: 16,
   swing: 0,
+  maxSteps: 256,
+  barSteps: 16,
 } as const;
 
 const { asks, reply } = vi.hoisted(() => ({
@@ -157,6 +159,8 @@ function aRack(): PatternRackView {
         stepTicks: 240,
         steps: 16,
         swing: 0,
+        maxSteps: 256,
+        barSteps: 16,
       },
     ],
     tracks: [
@@ -529,14 +533,16 @@ describe('⛔ the pattern rack', () => {
 
   it('adds a row, and offers only tracks that are NOT already rows', async () => {
     // ⚠ The model refuses a second row for one track, so offering one would be
-    // a control whose only outcome is a refusal.
+    // a control whose only outcome is a refusal. ⛔ TASK-398C: the list is
+    // the "+" key's now, at the bottom left.
     await open();
-    const choices = [...screen.getByTestId('pattern-add-row').querySelectorAll('option')].map(
-      (option) => option.getAttribute('value'),
-    );
-    expect(choices).toEqual(['', 'track-keys']);
+    fireEvent.click(screen.getByTestId('pattern-plus'));
+    const offered = [
+      ...screen.getByTestId('pattern-plus-tracks').querySelectorAll('[data-testid]'),
+    ].map((choice) => choice.getAttribute('data-testid'));
+    expect(offered).toEqual(['pattern-plus-track-track-keys']);
 
-    fireEvent.change(screen.getByTestId('pattern-add-row'), { target: { value: 'track-keys' } });
+    fireEvent.click(screen.getByTestId('pattern-plus-track-track-keys'));
     await waitFor(() => {
       expect(edited()).toBeDefined();
     });
@@ -638,6 +644,27 @@ describe('⛔ the pattern rack', () => {
     await open();
     expect(screen.getByTestId('pattern-row-up-track-drums')).toBeDisabled();
     expect(screen.getByTestId('pattern-row-up-track-bass')).not.toBeDisabled();
+  });
+
+  /**
+   * ⛔ **398.2 T5 — a name cut inside an emoji.** ▶ The cap counted UTF-16 units, so a name whose
+   * 64th character is astral (one a peer or a file gave it: the field's own `maxLength` caps only
+   * typing) was cut in half of it, a lone surrogate the IPC refuses. ⚠ Watched failing: the name
+   * sent ended in `\uD83C`.
+   */
+  it('⛔ cuts a long name by characters, never inside one', async () => {
+    await open();
+    fireEvent.click(screen.getByTestId('pattern-rename'));
+    const field = await screen.findByTestId('pattern-rename-field');
+    fireEvent.change(field, { target: { value: `${'a'.repeat(63)}🎹 Chorus` } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => {
+      expect(edited()).toBeDefined();
+    });
+    const { name } = edited() as { name: string };
+    expect(name).toBe(`${'a'.repeat(63)}🎹`);
+    // ⚠ `encodeURIComponent` throws on a lone surrogate, as the IPC's UTF-8 does.
+    expect(() => encodeURIComponent(name), 'a lone surrogate was sent').not.toThrow();
   });
 
   it('renames a pattern on Enter, and abandons it on Escape', async () => {

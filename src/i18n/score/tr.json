@@ -1081,12 +1081,17 @@
     "cliches": "Sık kullanılan kalıplar:",
     "craftReport": "Zanaat raporu",
     "credits": "Emeği geçenler",
+    "creditsNone": "Henüz kimsenin adı yok. Emeği geçenler, bu projede kimin ne yazdığından, her yapımcının Ayarlar ▸ İş birliği’nde verdiği adla gelir.",
+    "creditsRule": "Yazarlar şarkıda hâlâ duran notaları yazdı; yapımcılar kliplerini ya da cihazlarını yerleştirdi. Bu projenin geçmişinden okundu, yapımcıların kendilerine verdiği adlarla; hiçbir şey bunları doğrulamaz.",
+    "creditsUnread": "Bu projenin geçmişi okunamadı, bu yüzden kimse anılmıyor.",
     "energy": "Enerji",
     "fits": "Her satır ölçüsüne sığıyor",
+    "fromBar": "{{bar}}. ölçüden itibaren {{value}}",
     "holds": "Bir kapak sayfası, ardından şu sayfalar: {{sheets}}.",
     "instruments": "Çalgılar",
     "keyScale": "Ton ve gam",
     "label": "Plak şirketi",
+    "leftOut": "Bir parça dışarıda kaldı: bir nota sayfasının alabileceğinden fazla nota ({{notes}}; en çok {{most}})",
     "lyricSheet": "Söz sayfası",
     "made": "Freally Wavelyne ile yapıldı · {{date}}",
     "matchedOnly": "Bir şarkıyla eşleşen kısım dışa aktarılamaz, bu yüzden dahil edilmez.",
@@ -1097,6 +1102,7 @@
     "pageCount_one": "s. {{n}}: {{count}}",
     "pageCount_other": "s. {{n}}: {{count}}",
     "perPage": "Sayfa başına nota",
+    "perTrack": "Parça başına nota",
     "playedOn": "{{instrument}} ile çalınır; uygun olanlar: {{suggested}}",
     "producers": "Yapımcılar",
     "prosody": "Güçlü vuruşlardaki vurgulu heceler",
@@ -1114,6 +1120,7 @@
     "tempo": "Tempo",
     "time": "Toplam süre",
     "title": "PDF olarak dışa aktar",
+    "unnamed": "Adsız",
     "vocalists": "Vokaller",
     "writers": "Yazarlar",
     "writing": "PDF yazılıyor…"
@@ -1256,7 +1263,8 @@
       "drums": "Dvl.",
       "melody": "Mel."
     },
-    "untitledSong": "Adsız şarkı"
+    "untitledSong": "Adsız şarkı",
+    "lead": "Melodi notası"
   },
   "shortcuts": {
     "arrangement": "Aranjmanı aç ya da geri dön",

@@ -121,16 +121,46 @@ describe('⛔ 1. every target is drawn by the component named for it', () => {
 
 // ── 3. Never nothing ─────────────────────────────────────────────────────────
 
+/**
+ * ⛔ **The two steps whose subject IS the arrangement end on its canvas** —
+ * TASK-398B. ▶ They ended on the titlebar's *Arrangement* button while the rack
+ * could take the centre's place (2026-09-16); the rack docks above the timeline
+ * now, the button is retired, and the timeline has no hide — so its canvas is
+ * in the main window whenever a ring there could reach it. ⚠ The one exception
+ * is a timeline the producer moved to its own window, and no ring in this window
+ * reaches that: the retired button never raised a detached timeline either.
+ */
+const ENDS_ON_THE_ARRANGEMENT = new Set(['dragSong', 'dropNotice']);
+
 describe('⛔ 3. every step ends on a control that is always drawn', () => {
-  it.each(TUTORIAL_STEPS.map((step) => [step.id, step]))('%s', (_id, step) => {
+  it.each(TUTORIAL_STEPS.map((step) => [step.id, step]))('%s', (id, step) => {
     const last = step.targets[step.targets.length - 1];
     expect(last, 'a step with no targets').toBeDefined();
     if (last === undefined) return;
     expect(idsOf(last.testId)).toHaveLength(1);
-    // ⚠ The titlebar's panel buttons: drawn in the main window always.
-    expect(idsOf(last.testId)[0]).toMatch(/^panel-button-(explorer|editor|arrangement)$/);
-    expect(last.drawnBy).toBe('src/components/titlebar/PanelButtons.tsx');
     expect(last.state ?? last.whileShown ?? last.onCard ?? last.prefix).toBeUndefined();
+    if (ENDS_ON_THE_ARRANGEMENT.has(id)) {
+      expect(idsOf(last.testId)[0]).toBe('arrangement-canvas');
+      expect(last.drawnBy).toBe('src/components/arrangement/Timeline.tsx');
+      return;
+    }
+    // ⚠ The titlebar's panel buttons: drawn in the main window always.
+    expect(idsOf(last.testId)[0]).toMatch(/^panel-button-(explorer|editor)$/);
+    expect(last.drawnBy).toBe('src/components/titlebar/PanelButtons.tsx');
+  });
+
+  it('⛔ names no titlebar button the row no longer draws', () => {
+    // ▶ `panel-button-` is a template prefix in `PanelButtons.tsx`, so gate 1
+    // passes any id under it: this asks the PANELS table itself.
+    render(<PanelButtons />);
+    for (const step of TUTORIAL_STEPS) {
+      for (const target of step.targets) {
+        for (const each of idsOf(target.testId)) {
+          if (!each.startsWith('panel-button-')) continue;
+          expect(screen.queryByTestId(each), `${step.id} names ${each}`).not.toBeNull();
+        }
+      }
+    }
   });
 });
 
@@ -413,10 +443,17 @@ describe('⛔⛔ 2. the real components, and what each step rings among them', (
     expect(ringed('dropNotice')).toEqual(['drop-landed']);
   });
 
-  it('steps 4 and 5, with the arrangement swapped for the rack: its titlebar button', () => {
-    render(<PanelButtons />);
-    expect(ringed('dragSong')).toEqual(['panel-button-arrangement']);
-    expect(ringed('dropNotice')).toEqual(['panel-button-arrangement']);
+  it('steps 4 and 5 ring the arrangement itself, which the rack no longer takes the place of', () => {
+    // ⚠ TASK-398B: the canvas stands in for the timeline here — it is the id
+    // `Timeline` draws, and jsdom does not run the arrangement's canvas.
+    render(
+      <>
+        <PanelButtons />
+        <div data-testid="arrangement-canvas" />
+      </>,
+    );
+    expect(ringed('dragSong')).toEqual(['arrangement-canvas']);
+    expect(ringed('dropNotice')).toEqual(['arrangement-canvas']);
     expect(ringed('openMidiMaster')).toEqual(['panel-button-editor']);
   });
 

@@ -210,7 +210,19 @@ track: string,
 /**
  * Which group, or nothing.
  */
-parent: string | null, } | { "do": "setLength", 
+parent: string | null, } | { "do": "setTrackLocked", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * Whether its notes and clips are locked.
+ */
+locked: boolean, } | { "do": "setAudioMidiBalance", 
+/**
+ * Where the slider is.
+ */
+balance: number, } | { "do": "setLength", 
 /**
  * How far it runs now.
  */

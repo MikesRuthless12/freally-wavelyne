@@ -101,6 +101,7 @@ fn null_plan(latency: u32, compensated: bool) -> Box<RenderPlan> {
             pan: 0.0,
             pan_law: PanLaw::Balance,
             automation: None,
+            balance: None,
         },
         &[source],
     );

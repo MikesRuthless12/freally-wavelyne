@@ -504,10 +504,7 @@ fn a_note_device_reports_an_overflow_rather_than_dropping_notes() {
     let held: Vec<TimedNote> = (0..8)
         .map(|index| TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 48 + index * 3,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(48 + index * 3, 0.8),
         })
         .collect();
 
@@ -568,17 +565,11 @@ fn no_note_device_leaves_a_note_sounding_after_an_all_off() {
         let played = [
             TimedNote {
                 frame: 0,
-                message: NoteMessage::On {
-                    note: 60,
-                    velocity: 0.8,
-                },
+                message: NoteMessage::on(60, 0.8),
             },
             TimedNote {
                 frame: 32,
-                message: NoteMessage::On {
-                    note: 67,
-                    velocity: 0.8,
-                },
+                message: NoteMessage::on(67, 0.8),
             },
         ];
         let mut out = notes_through(device.as_mut(), &played, 48_000, context);

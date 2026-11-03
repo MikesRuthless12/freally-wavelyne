@@ -70,6 +70,13 @@ const ALLOWED: &[(&str, &str)] = &[
          returns both Operations.",
     ),
     (
+        "Project::commit_take",
+        "⛔ The same commit, for a take that started while its track was \
+         unlocked — R2, the M4 code review: it lands on that track past a lock \
+         that arrived mid-take, and every other track's lock is still asked. It \
+         returns both Operations.",
+    ),
+    (
         "Project::commit_as",
         "The same, on behalf of somebody else. ⚠ Its one caller is the default \
          session, which authors as nobody so its tracks are in the log and in \

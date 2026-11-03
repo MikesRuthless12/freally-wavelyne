@@ -45,9 +45,11 @@
   
   <section>
     <h2 id="window" data-i18n-html="docs.365101815fb2">The window and its panels</h2>
-    <p data-i18n-html="docs.072f50f899e4">
-      The window is borderless and Wavelyne draws its own minimise, maximise and close. The
-      panels are toggled from the titlebar or with a key:
+    <p data-i18n-html="docs.ebd61574858f">
+      The window is borderless and Wavelyne draws its own minimise, maximise and close. It
+      opens clean: the transport, the Pattern Rack docked above the arrangement, and the
+      arrangement. Every panel is shown and hidden by its key in the titlebar, by its item in
+      the <strong>View</strong> menu, or with a key:
     </p>
     <div class="table-wrap"><table>
       <thead>
@@ -66,7 +68,7 @@
         <tr>
           <td><kbd>Ctrl</kbd>+<kbd>2</kbd></td>
           <td data-i18n-html="docs.30330bf56a43">Pattern Rack</td>
-          <td data-i18n-html="docs.55a326583c8e">Patterns you build row by row. It takes the arrangement's place in the middle of the window, and the same key brings the arrangement back.</td>
+          <td data-i18n-html="docs.6d2af2be1078">Patterns you build row by row, docked above the arrangement with a splitter between them.</td>
         </tr>
         <tr>
           <td><kbd>Ctrl</kbd>+<kbd>3</kbd></td>
@@ -88,11 +90,38 @@
           <td data-i18n-html="docs.de838855e4a6">Stage</td>
           <td data-i18n-html="docs.20f9135bc84c">Hands that play a MIDI track on a 3D instrument, in time with the transport.</td>
         </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>7</kbd></td>
+          <td data-i18n-html="docs.10e78b267d72">Sheets</td>
+          <td data-i18n-html="docs.b696ffb49270">Any MIDI track as sheet music, following the playhead.</td>
+        </tr>
       </tbody>
     </table></div>
-    <p data-i18n-html="docs.78b8c8386cc9">
-      On macOS every <kbd>Ctrl</kbd> below is <kbd>Cmd</kbd>. Any panel can be dragged out
-      into a window of its own, which keeps working on a second monitor.
+    <p data-i18n-html="docs.f58d0e706b34">
+      On macOS every <kbd>Ctrl</kbd> below is <kbd>Cmd</kbd>.
+    </p>
+    <h3 data-i18n-html="docs.c06b71382c0f">Panels in windows of their own</h3>
+    <p data-i18n-html="docs.6ba26ecb69cf">
+      The <strong>Mixer</strong>, the <strong>File Explorer</strong>, the
+      <strong>Editor</strong> and the <strong>Room</strong> live in windows of their own,
+      hidden until you open them. A panel window's <strong>✕</strong> hides it; its
+      <strong>⇲</strong> docks the panel into the main window, showing; and a docked panel's
+      <strong>⇱</strong> pops it out into its window again. The Pattern Rack docks and pops
+      out the same way. Where each panel lives is remembered on this computer, and a panel
+      window keeps working on a second monitor. The Stage and the Sheets always stay in the
+      main window.
+    </p>
+    <p data-i18n-html="docs.9fcb78454332">
+      A panel window first opens beside the main window, cascaded, and after that where you
+      left it, or beside the main window again if that display is gone. The Editor's window
+      first opens 1360 × 1014, room for the piano roll's toolbar, two octaves, the automation
+      lane and two take lanes; docked, the editor keeps 260 pixels and scrolls.
+    </p>
+    <p data-i18n-html="docs.771bc108d512">
+      An install from before 0.10.0 moves to this layout once, on its first launch, and keeps
+      its panel sizes. While the walkthrough (<strong>Help ▸ Tutorial</strong>) runs, the File
+      Explorer and the Editor come into the main window so it can point at them, and go back
+      to their windows when it ends.
     </p>
     <p data-i18n-html="docs.2ae2bf6b8884">
       Drag the divider between two panels to resize them. Below 1280 pixels wide the side
@@ -142,6 +171,22 @@
       Converting audio to MIDI is imperfect and says so: it tells you how many hits it could
       not read a pitch from. A drum loop converts to nothing at all, which is the honest
       answer.
+    </p>
+    <h3 id="lock" data-i18n-html="docs.b64ff2ff46f9">Locking a track</h3>
+    <p data-i18n-html="docs.3badbc0f4fad">
+      The padlock on an audio or MIDI track's header, on its mixer strip and on its chip in
+      the Sheets tray locks the track. While it is locked, every change to its notes and
+      clips is refused with a sentence that names the track and says to unlock it,
+      wherever the change comes from: the piano roll, the drum grid, the Pattern Rack, the
+      arrangement, a dropped file, Record or undo. The track cannot be deleted while it is
+      locked either. A take that was already recording when the lock came still lands when
+      you stop. In a room the lock reaches everyone, and from then on each person's own
+      changes to the track are refused.
+    </p>
+    <p data-i18n-html="docs.364d70c63c7b">
+      Its mix stays free: its name, colour, fader, pan, mute, solo, devices and routing all
+      still change. The lock is saved with the project, takes one press of undo, and reaches
+      everyone in a room.
     </p>
   </section>
   
@@ -273,19 +318,34 @@
 
   <section>
     <h2 id="pattern-rack" data-i18n-html="docs.a40e410cd4b9">The Pattern Rack</h2>
-    <p data-i18n-html="docs.b51d4a170038">
-      <kbd>Ctrl</kbd>+<kbd>2</kbd>, or the Pattern Rack button beside the arrangement's in the
-      titlebar, puts the rack in the middle of the window. It works the way FL Studio's does:
-      build a part here, hear it on its own, and place it in the song when it is ready.
+    <p data-i18n-html="docs.5cc9827d169c">
+      The rack sits docked above the arrangement, with a splitter between them, from the first
+      time Wavelyne opens. <kbd>Ctrl</kbd>+<kbd>2</kbd>, its key in the titlebar or
+      <strong>View ▸ Pattern Rack</strong> shows and hides it. It works the way FL Studio's
+      does: build a part here, hear it on its own, and place it in the song when it is ready.
     </p>
     <h3 data-i18n-html="docs.d6b550dc23cd">Patterns and rows</h3>
-    <p data-i18n-html="docs.a15ee8f03221">
-      Press <strong>New pattern</strong> to make one, and choose tracks from
-      <strong>Add a row</strong>. A row is a track: its name and its <strong>Devices</strong>
-      are the track's, so it plays through that track's instrument and effects, and renaming
-      the row renames the track. Every MIDI row has a part of its own from the start; the list
-      beside its name links it to another part instead, or starts a
+    <p data-i18n-html="docs.70d3e456e7e3">
+      Press <strong>New pattern</strong> to make one. The <strong>+</strong> at the bottom
+      left adds a row: choose an instrument from the browser's shelves, searching them by
+      name, and it makes a new MIDI track with that instrument and gives it a row, all in one
+      undo step. The same list adds a track already in the song.
+    </p>
+    <p data-i18n-html="docs.0d6fa14f3070">
+      A row is a track: its name and its <strong>Devices</strong> are the track's, so it
+      plays through that track's instrument and effects. Every MIDI row has a part of its own
+      from the start; the list beside it links it to another part instead, or starts a
       <strong>New empty part</strong>.
+    </p>
+    <h3 data-i18n-html="docs.4c079b8f8d6a">A row on one line</h3>
+    <p data-i18n-html="docs.453ea9f5b586">
+      Each row reads across one line, the way a channel does in FL Studio's rack: its light,
+      lit while the track plays and dark while it is muted; its pan and volume knobs; where it
+      plays into, the master or a group; its name; and <strong>S</strong>, its solo
+      (<kbd>Ctrl</kbd>-click to solo it beside the others). The knobs are the track's own
+      mixer pan and fader, so turning one moves the mixer strip, and the mixer moves the knob.
+      <strong>Edit</strong>, <strong>Place</strong>, <strong>Move up</strong> and
+      <strong>Remove</strong> are small keys at the row's end.
     </p>
     <p data-i18n-html="docs.34700af9e0c1">
       <strong>Edit</strong> opens a row's part in the piano roll, or in the drum grid for a
@@ -295,13 +355,32 @@
       placement changes with it.
     </p>
     <h3 data-i18n-html="docs.770d88831365">Steps in the rack</h3>
-    <p data-i18n-html="docs.38be395f5b37">
-      A row's steps are right there in the rack. A melodic row is one line of steps on a note
-      you choose beside it. A drum row opens out into a line of steps for each of its sounds,
-      and <strong>Sounds</strong> folds it shut. Click a step to set it, drag to paint a run,
-      and right-drag to erase one; each drag is one undo step. A step you switch on plays its
-      sound while the transport is stopped. Click a sound's name to draw its velocities in a
-      lane under it.
+    <p data-i18n-html="docs.26de49bf873c">
+      A row's steps are right there in the rack, in groups of four shaded in turn, each lit
+      step as bright as its velocity. A melodic row is one line of steps on a note you choose
+      beside it. A drum row opens out into a line of steps for each of its sounds, and
+      <strong>Sounds</strong> folds it shut. Click a step to set it, drag to paint a run, and
+      right-drag to erase one; each drag is one undo step, and <kbd>Enter</kbd> or
+      <kbd>Space</kbd> sets the step that has the focus. A step you switch on plays its sound
+      while the transport is stopped.
+    </p>
+    <p data-i18n-html="docs.09f96634c283">
+      A melody written in the piano roll off the step grid shows in its row as a small piano
+      roll across the steps. Double-click it, or press <kbd>Enter</kbd> on it, to open it in
+      the editor.
+    </p>
+    <h3 data-i18n-html="docs.fa59df488bcb">The graph</h3>
+    <p data-i18n-html="docs.7b51047c96dc">
+      Click a row's name to open its graph under it: the values each step carries —
+      <strong>Velocity</strong>, <strong>Pan</strong>, <strong>Fine pitch</strong>,
+      <strong>Chance</strong> and <strong>Velocity range</strong>. Draw across the columns or
+      type a value; each sweep is one undo step.
+    </p>
+    <p data-i18n-html="docs.21a5f2258e03">
+      Each step's pan and fine pitch are heard on the Drum Machine, the One-Shot Sampler, the
+      Multisampler and the Percussion Sampler, as the song plays and in exports. The Modelled
+      Synth, which plays the library's instruments, the Section Player and the Layer Rack do
+      not play them yet, and a plugin hears every step centred and in tune.
     </p>
     <h3 data-i18n-html="docs.3a6bb00d5a4c">Length, step and swing</h3>
     <p data-i18n-html="docs.037d8fb8ba6f">
@@ -309,6 +388,12 @@
       <strong>Step</strong> from 1/4 to 1/32, and its own <strong>Swing</strong>. Changing the
       length or the step changes every part in the pattern with it, and a choice that would
       need more than 256 steps in a row is greyed out.
+    </p>
+    <p data-i18n-html="docs.95cea773b379">
+      The steps past the pattern's end are drawn dimmed. Press or drag across them, or drag
+      the grip on the last step, to make the pattern that long or shorter; or set the count
+      with <strong>−</strong>, the number and <strong>+</strong> beside
+      <strong>Steps</strong>.
     </p>
     <h3 data-i18n-html="docs.af43070008b9">Pattern and Song</h3>
     <p data-i18n-html="docs.2bbc3c96888d">
@@ -425,6 +510,17 @@
       some audio was never measured"</em>. A number with no warning beside it means a
       complete measurement.
     </p>
+    <h3 data-i18n-html="docs.fcbd76890ab6">The Audio ↔ MIDI balance</h3>
+    <p data-i18n-html="docs.5395f9abcc77">
+      The slider in the Sheets tray blends the project's audio tracks against its MIDI
+      tracks: all the way left plays only the audio, all the way right only the MIDI, and the
+      middle both at full. It is heard at once and glides without clicks, it is saved with the
+      project, and it never moves a fader. Exports, stems and freezes ignore it.
+      Double-click it to put it back in the middle.
+    </p>
+    <p data-i18n-html="docs.eadb0d7c2b3a">
+      Each strip has the track's padlock too; see <a href="#lock">Locking a track</a>.
+    </p>
   </section>
 
   <section>
@@ -492,12 +588,18 @@
       Click the stage to give it the focus, and <kbd>V</kbd> glides to the next view and
       <kbd>Shift</kbd>+<kbd>V</kbd> back. Everywhere else those keys keep their usual jobs.
     </p>
+    <p data-i18n-html="docs.faf2ae9b7dc0">
+      While the stage shows, <kbd>Alt</kbd>+<kbd>V</kbd> and
+      <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> step the view the same way from anywhere,
+      wherever the focus is.
+    </p>
     <h3 data-i18n-html="docs.2dfb06bbe520">Quality and skin tone</h3>
-    <p data-i18n-html="docs.b0424be8922c">
-      <strong>Quality</strong> is <em>Auto</em>, which lowers the detail to keep the picture
-      smooth and says so when it does, or a fixed <em>High</em>, <em>Medium</em> or
-      <em>Low</em>. <strong>Skin tone</strong> gives the hands one of six tones. Both are kept
-      on this computer.
+    <p data-i18n-html="docs.1c4f1647ab9b">
+      <strong>Quality</strong> is <em>Auto</em>, or a fixed <em>High</em>, <em>Medium</em> or
+      <em>Low</em>. Auto judges a quality by its slowest frames rather than its average, so it
+      lowers the detail only where the machine really stutters, and says so when it does.
+      <strong>Skin tone</strong> gives the hands one of six tones. Both are kept on this
+      computer.
     </p>
     <h3 data-i18n-html="docs.944860301e3b">Playing the stage</h3>
     <p data-i18n-html="docs.e84f7ce0faa7">
@@ -506,6 +608,13 @@
       piano roll's keyboard shows on the instrument. While a MIDI keyboard's pitch wheel, mod
       wheel or pressure is off its rest, a small readout shows it. Following any other track,
       the header tells you to arm it.
+    </p>
+    <h3 data-i18n-html="docs.32f7674d29c2">The music desk</h3>
+    <p data-i18n-html="docs.2f8af7ba544e">
+      The sheets on the stage's music desk are the ones the Sheets panel engraves for the
+      track the stage follows; see <a href="#sheets">Sheets</a>. Their pages turn by
+      themselves at the pace set in <strong>Settings ▸ Appearance</strong> — twice as fast at
+      <em>Quick</em>, a cut at <em>Reduce</em> — and the note the hands are playing is lit.
     </p>
     <h3 data-i18n-html="docs.3df54afb81cf">For everyone</h3>
     <p data-i18n-html="docs.78c6a91c0856">
@@ -516,12 +625,14 @@
       one view to the next instead of gliding, and the hands keep playing.
     </p>
     <h3 data-i18n-html="docs.e4c4c4cc66eb">On macOS and Linux</h3>
-    <p data-i18n-html="docs.0d9c4d4c6a23">
-      macOS and Linux draw Wavelyne's window with WebKit, which may be drawing 3D on the
-      processor without saying so. There the stage stands still to keep the app smooth, and
-      says so: it moves to each new place when you stop, move the playhead or change the
-      view, rather than playing along, and the camera cuts instead of gliding. On Windows it
-      plays along.
+    <p data-i18n-html="docs.a38e5531ae92">
+      On macOS the stage plays along with the song, as it does on Windows: a Mac draws 3D on a
+      real graphics card. Linux draws Wavelyne's window with WebKit, which may be drawing 3D
+      on the processor without saying so, so there the stage stands still to keep the app
+      smooth, and says why: it draws a frame for each change — when you stop, move the
+      playhead or change the view — rather than playing along, and the camera cuts instead of
+      gliding. A Mac with no graphics card at all, such as a virtual machine, stands still
+      the same way.
     </p>
     <h3 data-i18n-html="docs.05ec58676b0b">When it cannot</h3>
     <p data-i18n-html="docs.7652f24d0166">
@@ -530,7 +641,100 @@
       has and how many the stage can take: split it into shorter tracks, or follow another.
     </p>
   </section>
-  
+
+  <section>
+    <h2 id="sheets" data-i18n-html="docs.10e78b267d72">Sheets</h2>
+    <p data-i18n-html="docs.bfcae0954b62">
+      <kbd>Ctrl</kbd>+<kbd>7</kbd>, <strong>View ▸ Sheets</strong>, or the Sheets key in the
+      titlebar shows the Sheets panel: any MIDI track as sheet music, following the playhead.
+      It docks under the stage, over the editor, and is hidden until you open it. It always
+      stays in the main window, because its pages turn on the main window's clock. Nothing of
+      it loads until a sheet is first shown, so Wavelyne starts no slower for having it.
+    </p>
+    <h3 data-i18n-html="docs.dbc863f4a58d">What a sheet holds</h3>
+    <p data-i18n-html="docs.e2e4a9222290">
+      Each MIDI track that holds notes is engraved on a treble, bass or grand staff, chosen
+      from the notes it plays. The time signature and the key change where the project's do,
+      each section marker gets a rehearsal mark, silent bars become multi-bar rests, and the
+      pages look like paper, with the project's name and <em>Page n of N</em>. The staves are
+      spaced by what they hold, so drum beams, a guitar's low notes over its TAB and the words
+      never collide. Two hundred bars engrave in about a quarter of a second.
+    </p>
+    <p data-i18n-html="docs.53fe7e8fa768">
+      <strong>A sheet is read only.</strong> It is a view of its track: edit the notes in the
+      piano roll and the sheet follows.
+    </p>
+    <h3 data-i18n-html="docs.be2f58fbb4f7">TAB and drum sheets</h3>
+    <p data-i18n-html="docs.5cf1a74f1eaf">
+      A guitar's track is set in treble clef an octave down (8vb) over six-line TAB, with
+      chord diagrams and strum arrows. A bass is set over four-line TAB, or five lines on a
+      5-string. The frets are the ones the stage's hands play. A drum track writes which hand
+      or foot plays each hit under it: <em>R</em>, <em>L</em>, <em>RF</em> or <em>LF</em>.
+    </p>
+    <h3 data-i18n-html="docs.99a1f9b6751d">Lyrics under the notes</h3>
+    <p data-i18n-html="docs.803b68dc26c8">
+      The words in a track's Lyric Lane are set under its notes, and a syllable held with
+      <code>_</code> draws its extender line; see <a href="#lyrics">The Lyric Lane</a>.
+    </p>
+    <h3 data-i18n-html="docs.b956e8e07a54">The tray</h3>
+    <p data-i18n-html="docs.c763ac7681d9">
+      The band along the top of the panel. The full score's chip comes first, then a chip for
+      each MIDI track that holds notes, in the arrangement's order; when they outrun the band
+      it scrolls sideways. Each track's chip carries:
+    </p>
+    <ul>
+      <li data-i18n-html="docs.51870c937279">
+        its key number and its name: click the name to read its sheet, and again to go back;
+      </li>
+      <li data-i18n-html="docs.b0bbcf140652">
+        <strong>M</strong> and <strong>S</strong>: the track's own mute and solo, the same two
+        as on its header and its mixer strip (<kbd>Ctrl</kbd>-click <strong>S</strong> to solo
+        it beside the others);
+      </li>
+      <li data-i18n-html="docs.ffbfdce6aedb">
+        <strong>Lock</strong>: the track's lock; see <a href="#lock">Locking a track</a>;
+      </li>
+      <li data-i18n-html="docs.e1403ae0c46a">
+        on Windows and macOS, a grip that drags the track's MIDI out of Wavelyne, onto the
+        desktop or into another program. Click grips to pick several tracks and drag them
+        together. The full score's grip, <strong>Drag all</strong>, drags every sheet's track.
+      </li>
+    </ul>
+    <p data-i18n-html="docs.79d6deab7900">
+      After the chips come the Audio ↔ MIDI slider (see
+      <a href="#mixer">The Audio ↔ MIDI balance</a>) and the <strong>PDF</strong> and
+      <strong>Print</strong> keys, which are greyed out while a PDF or a print is being made.
+    </p>
+    <h3 data-i18n-html="docs.28288fa30f54">The desk</h3>
+    <p data-i18n-html="docs.6787febdf396">
+      Under the tray, the desk lays out every sheet's first page as a card, in the tray's
+      order. Click one, or press <kbd>Enter</kbd> on it, to read it. The cards are drawn while
+      the song is stopped; open the desk mid-song and it shows the sheets' names until the
+      song stops.
+    </p>
+    <h3 data-i18n-html="docs.70729b5d0c2d">The reader</h3>
+    <p data-i18n-html="docs.ae0ea2772a41">
+      A sheet you open lies full width in the panel, its pages one under another. While the
+      Sheets panel shows, <kbd>1</kbd> to <kbd>9</kbd> open the first nine sheets in the
+      tray's order, <kbd>1</kbd> being the full score; the same key again, or
+      <kbd>Esc</kbd>, goes back to the desk. A text field you are typing in keeps its digits.
+      Every one of these keys can be changed in <strong>Settings ▸ Shortcuts</strong>.
+    </p>
+    <p data-i18n-html="docs.eb8223ab78ba">
+      As the song plays, the pages turn by themselves, keeping the line being played in view
+      with the next one under it. The notes lit are always the ones sounding: a muted track
+      lights nothing, while a track is soloed only the soloed tracks light, and on the full
+      score each note lights on its own track's staff. The section list moves the playhead to
+      a section, and every sheet turns with it. <em>Page n of N</em> says where you are.
+    </p>
+    <h3 data-i18n-html="docs.05ec58676b0b">When it cannot</h3>
+    <p data-i18n-html="docs.d1edfe59d41d">
+      With no MIDI track holding a note, the panel says so. A track with more notes than a
+      sheet can set keeps its chip, and its sheet names how many it plays and how many a sheet
+      holds: split it into shorter tracks to read it as a sheet.
+    </p>
+  </section>
+
   <section>
     <h2 id="plugins" data-i18n-html="docs.9514b7ff4860">Plugins</h2>
     <p data-i18n-html="docs.24653cacd405">
@@ -783,6 +987,61 @@
       The type is meant to be sung from across a room, not read leaning in. Every lyric edit
       is an operation, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes it back like everything else.
     </p>
+    <h3 data-i18n-html="docs.30c821abae69">Typing with the dictionary</h3>
+    <p data-i18n-html="docs.7cbdc2099480">
+      The line editor completes the word you are typing from a 327,000-word English
+      dictionary: the rest of the likeliest word shows after the caret, and <kbd>Tab</kbd>
+      takes it. A strip under the line shows the word as you typed it and its suggestions.
+      <kbd>Shift</kbd>+<kbd>Tab</kbd>, or the <strong>✓</strong> beside the word, keeps it as
+      typed: a word you keep is never corrected again and is offered from then on. Your kept
+      words stay on this computer.
+    </p>
+    <p data-i18n-html="docs.a5c2d92c7274">
+      The <strong>Spelling</strong> switch in the lane corrects a misspelled word as it ends.
+      It is on by default when Wavelyne is in English and off in the other languages, because
+      the dictionary is English's, and your choice is remembered on this computer.
+      <kbd>Backspace</kbd> right after a correction puts your word back. Completion and the
+      tools below work the same with the switch on or off.
+    </p>
+    <h3 data-i18n-html="docs.33802db20e24">Syllables on their notes</h3>
+    <p data-i18n-html="docs.df726c0bd8c5">
+      Type <code>-</code> between a word's syllables, and <code>_</code> to hold a syllable
+      over the next note. On a track that plays notes, <strong>Split</strong> puts each
+      syllable on its note, and each line shows how it fits the notes under it:
+      <em>4/4</em> when they match, <em>+2</em> for two syllables too many, <em>−1</em> for a
+      note left over. A line longer than its notes cannot be split, and says why; a word a
+      rest breaks in two is named.
+    </p>
+    <h3 data-i18n-html="docs.edd3ba06a90f">Stress, rhymes and flow</h3>
+    <ul>
+      <li data-i18n-html="docs.0a571dae45e8">
+        <strong>Stress marks</strong> marks the stressed syllable of each word in the lane, and
+        the prompter sets it bold.
+      </li>
+      <li data-i18n-html="docs.f545becb9d77">
+        <strong>Rhymes</strong> colours each line's last word by its rhyme, puts the line's
+        letter in its section's scheme before it and the section's whole scheme —
+        <em>AABB</em>, <em>ABAB</em>… — on its first line, and flags a stock phrase as
+        <em>common</em>.
+      </li>
+      <li data-i18n-html="docs.1d1d44de93c4">
+        <strong>Flow grid</strong> lays each bar's syllables on the sixteenth grid, with the
+        count, a mark where the bar's last syllable lands on beat four, the pocket and the
+        prosody: the share of stressed syllables that land on a strong beat, a long note or a
+        peak of the melody.
+      </li>
+      <li data-i18n-html="docs.dbb2a72d9b7f">
+        <strong>Rap it</strong>, in the flow grid, times a recorded take you select on the track
+        against the placed syllables, and marks each one early or late. It reads a take, never
+        a microphone, and it generates nothing.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.cebc83e88cfb">The lead sheet</h3>
+    <p data-i18n-html="docs.17bc21413b45">
+      The <strong>Lead sheet</strong> key in the lane opens the track's melody, its words and
+      the chord symbols in the Sheets panel's reader. The chords are the track's own, or those
+      of the first other track that strikes chords.
+    </p>
   </section>
   
   <section>
@@ -802,6 +1061,31 @@
       tempo, key, track and clip counts, length and the shape of the arrangement — to post.
       A room code cannot go on one: it is kilobytes long and contains your public address,
       so the option is present, disabled, and says why.
+    </p>
+    <h3 data-i18n-html="docs.a684e2a13540">The sheets as a PDF</h3>
+    <p data-i18n-html="docs.5c5543df78a1">
+      <strong>File ▸ Export sheets as PDF…</strong>, or the <strong>PDF</strong> key in the
+      Sheets tray, makes one A4 PDF: a cover, the credits, every track's sheet and the full
+      score, saved where you choose in your system's own save dialog, which suggests the
+      project's name. A line counts the pages as they are made, then says that the PDF is
+      saved, that there is nothing to put in it, that it would be too large, or why it failed.
+      Cancelling the dialog says nothing.
+    </p>
+    <p data-i18n-html="docs.f28c2866474a">
+      The <strong>cover</strong> gives the key, the tempo and the time signature, each change
+      with the bar it comes at, the number of bars, and the notes in all and track by track.
+      The <strong>credits</strong> name the writers, whose notes are still in the song, and the
+      producers, whose clips or devices are, from the project's own history: under the names
+      set in <strong>Settings ▸ Collaboration ▸ Your name in a room</strong>, or a
+      collaborator's from their handle. Someone who never gave a name is counted, never
+      printed as an id. Vocalists, samples and a label are left out, because the history
+      cannot know them.
+    </p>
+    <h3 data-i18n-html="docs.d8a5cfa121d2">Printing the sheets</h3>
+    <p data-i18n-html="docs.43a69487c481">
+      <strong>File ▸ Print sheets…</strong>, or the <strong>Print</strong> key in the tray,
+      sends the same pages to your system's print dialog: nothing else of the window, on white
+      A4 paper in either theme. In Arabic the cover and the credits read right to left.
     </p>
   </section>
   
@@ -889,9 +1173,12 @@
         <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td data-i18n-html="docs.26c31b40dc4c">Session card</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd></td><td data-i18n-html="docs.74a883a037bc">Settings</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td data-i18n-html="docs.e91f3b2dc496">Show or hide the File Explorer</td></tr>
-        <tr><td><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td data-i18n-html="docs.3f21190f1ed3">Switch the centre between the Arrangement and the Pattern Rack</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td data-i18n-html="docs.3eeec874b1d1">Show or hide the Pattern Rack</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>3</kbd>…<kbd>5</kbd></td><td data-i18n-html="docs.56f9e52baa67">Show or hide a panel — Editor, Mixer, Room</td></tr>
         <tr><td><kbd>Ctrl</kbd>+<kbd>6</kbd></td><td data-i18n-html="docs.83e175e68d99">Show or hide the Stage</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>7</kbd></td><td data-i18n-html="docs.1d966b73a9ca">Show or hide the Sheets panel</td></tr>
+        <tr><td><kbd>1</kbd>…<kbd>9</kbd></td><td data-i18n-html="docs.bed27fa10d73">Open one of the first nine sheets, 1 being the full score, while the Sheets panel shows; the same key again goes back</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td data-i18n-html="docs.2f965c221f2d">Back from the open sheet, in the Sheets panel</td></tr>
         <tr><td><kbd>V</kbd> / <kbd>Shift</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.ef86faf16227">Step the stage's view, forwards or back, while the stage has the focus</td></tr>
         <tr><td><kbd>Alt</kbd>+<kbd>V</kbd> / <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.598372c72bff">Step the stage's view, forwards or back, from anywhere while the stage shows</td></tr>
         <tr><td><kbd>B</kbd> / <kbd>V</kbd></td><td data-i18n-html="docs.0bb673ee3069">The blade / the pointer</td></tr>

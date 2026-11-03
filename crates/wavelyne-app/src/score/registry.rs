@@ -24,7 +24,7 @@ use serde_json::Value;
 
 use super::map;
 use super::wire::{self, keys, BridgeError, Response};
-use super::{app_info, grade, stage, transport};
+use super::{app_info, grade, lyrics, sheets, stage, transport, words};
 use crate::session::Session;
 
 /// One gesture: what it is called in the undo menu, and what it writes.
@@ -115,6 +115,17 @@ const ANSWERED: &[Handler] = &[
     // ⛔ The one MIDI track the stage follows (TASK-372): Wavelyne's own, not
     // Handscore's — its row says so (`"handscore": false`).
     Handler::read("stage_get", stage::follow),
+    // ⛔ Any MIDI track as its sheet reads it (Phase M4, TASK-391/392):
+    // Wavelyne's own, as `stage_get` is — a read, a sheet being a view.
+    Handler::read("sheets_get", sheets::answer),
+    // ⛔ The producer's own words (TASK-395): Handscore's two commands, under
+    // its names. ⚠ Reads, since neither changes the project — `words_add`
+    // writes this machine's own `words.json` and nothing a project holds.
+    Handler::read("words_get", words::get),
+    Handler::read("words_add", words::add),
+    // ⛔ The Lyric Lane's checks (TASK-395): Wavelyne's own, as `stage_get`
+    // is — the fit, the stresses, the rhymes and the flow, an analysis.
+    Handler::read("lyrics_craft", lyrics::answer),
 ];
 
 /// What one request came to: the answer, and whether it changed the project.

@@ -61,6 +61,8 @@ const { asks, reply, model } = vi.hoisted(() => {
                     velocity: 100,
                     chance: 100,
                     velocityDeviation: 0,
+                    pan: 0,
+                    fine: 0,
                   };
                 });
                 return { ...row, steps: { ...row.steps, notes: [...kept, ...made] } };
@@ -196,6 +198,8 @@ function aRack(rows: PatternRackRow[]): PatternRackView {
         stepTicks: 240,
         steps: 16,
         swing: 0,
+        maxSteps: 256,
+        barSteps: 16,
       },
     ],
     tracks: rows.map((row) => ({ id: row.track, name: row.name, kind: row.kind })),

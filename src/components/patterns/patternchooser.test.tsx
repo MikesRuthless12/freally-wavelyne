@@ -34,6 +34,8 @@ const SHAPE = {
   stepTicks: 240,
   steps: 16,
   swing: 0,
+  maxSteps: 256,
+  barSteps: 16,
 } as const;
 
 vi.mock('react-i18next', () => ({

@@ -15,15 +15,24 @@
 
 import type {
   Arrangement,
+  FretEvent,
   FrettedSpec,
   Grade,
   HandPlan,
   InstrumentId,
+  KitPlan,
   MatchReport,
   PartKind,
+  PlayedNote,
+  Scale,
   SectionKind,
+  StrokeEvent,
   View,
 } from '../../bindings/score';
+import type { LyricTrack } from '../../bindings/LyricTrack';
+import type { Marker } from '../../bindings/Marker';
+import type { TempoMark } from '../../bindings/TempoMark';
+import type { TimeSigMark } from '../../bindings/TimeSigMark';
 
 /**
  * The build's own facts (`app_info`).
@@ -276,4 +285,94 @@ export interface SongCraft {
   dropOuts: CraftDropOut[];
   /** Whether a part sits out a section between two it plays in. */
   sitsOut: boolean | null;
+}
+
+/**
+ * ⛔⛔ **`sheets_get { trackIds?, known?, songKnown? }`'s answer** — Phase M4, TASK-391/392
+ * (`crates/wavelyne-app/src/score/sheets.rs` writes the rules down). Any MIDI track as its sheet
+ * reads it, and the song's maps once.
+ *
+ * - `song.maps` is `null` when `songKnown` was its `revision` already: the page holds them.
+ * - Each of `tracks` is one asked for (absent `trackIds`: every MIDI track, in the arrangement's
+ *   order). Its `sheet` is `null` when `known` named its `revision` (the page holds it), when it
+ *   is past the stage's bound (`tooMany`, R1-5), and — `revision` `null` too — when the id names
+ *   no MIDI track of the project.
+ */
+export interface SheetsAnswer {
+  song: SheetsSong;
+  tracks: TrackSheetAnswer[];
+  /**
+   * ⛔ A cheap fingerprint of everything a sheet is made from (the clip revision, every MIDI
+   * track's id, stand, name, drum map and lyrics, the maps, the scope). Sent back as `stampKnown`,
+   * an unchanged project answers each known track by name alone, no notes read (M4's `/simplify`,
+   * EFF#1).
+   */
+  stamp: string;
+}
+
+/** The song's maps and their revision (`SheetsAnswer.song`). */
+export interface SheetsSong {
+  revision: string;
+  maps: SongMaps | null;
+}
+
+/**
+ * ⛔ **The song's maps, whole**: the tempo map, the time-signature map and the key map wherever
+ * they change, the markers (the arrangement's sections: `grade.rs`' rule 2), and the title.
+ * ⚠ The key map is the project's one scale at tick 0 until the project holds key changes.
+ */
+export interface SongMaps {
+  /** Ticks a quarter note: 960, the stage's and the sheets'. */
+  ppq: number;
+  /** The project's name: the sheets' title. */
+  title: string;
+  tempos: TempoMark[];
+  metres: TimeSigMark[];
+  keys: KeyMark[];
+  markers: Marker[];
+}
+
+/** A key in force from `tick`: its root's pitch class (0 = C) and its scale, the engine's name. */
+export interface KeyMark {
+  tick: number;
+  root: number;
+  scale: Scale;
+}
+
+/** One track's answer (`SheetsAnswer.tracks`). */
+export interface TrackSheetAnswer {
+  trackId: string;
+  revision: string | null;
+  sheet: TrackSheet | null;
+  tooMany?: StageTooMany;
+}
+
+/**
+ * ⛔ **One MIDI track as its sheet reads it** (`sheets_get`): its notes where its clips play them,
+ * numbered from 0 as `stage_get` numbers them; what it is by the stage's own rule (`keys`, a
+ * fretted `guitar` or `bass`, or the `drums`); a fretted track's plan — the stage's own, so the
+ * TAB is the stage's — and a drum track's kit plan (its sticking); the chords it strikes, named
+ * for the key; and its words, the Lyric Lane's.
+ */
+export interface TrackSheet {
+  name: string;
+  family: 'keys' | 'guitar' | 'bass' | 'drums';
+  /** The part it is played as (a guitar's Chords, Melody or Counter, a bass's Bass, a piano's
+   * Melody); `null` for the drums. */
+  plays: PartKind | null;
+  /** A guitar's 6, a bass guitar's 4 (or 5); 0 for keys and drums. */
+  strings: number;
+  notes: PlayedNote[];
+  /** A guitar's or a bass's neck (its `tuning` the TAB's lines); `null` for the rest. */
+  fretted: FrettedSpec | null;
+  /** The fretting plan, a string and a fret a note; empty but for a guitar or a bass. */
+  frets: FretEvent[];
+  strokes: StrokeEvent[];
+  /** The kit's plan — each hit's limb and stroke — for the drums; `null` for the rest. */
+  kit: KitPlan | null;
+  /** The chords it strikes, each `[tick, name]`, the same chord again left out. */
+  symbols: [number, string][];
+  /** Its words: the Lyric Lane's newest sheet linked to it (`Project::lyrics_for`, what the lane
+   * draws); `null` with none. */
+  lyrics: LyricTrack | null;
 }

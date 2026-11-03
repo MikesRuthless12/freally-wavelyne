@@ -325,9 +325,16 @@ pub const MOD_WHEEL: u8 = 1;
 /// mod wheel and channel pressure are carried, because a keyboard plays with
 /// them as much as with its keys and they must reach the instrument on the
 /// SAME path, in the same order, as the notes they bend.
+///
+/// ⚠ **A note-on's own pan and fine pitch are not carried** (TASK-398C): they
+/// are the arrangement's, `midi::decode` strikes every key centred and in
+/// tune, and a take keeps none — so a key comes back from this word as a
+/// cable sends it.
 pub(crate) fn pack(message: Message) -> u32 {
     match message {
-        Message::NoteOn { note, velocity } => 1 | ((note as u32) << 8) | ((velocity as u32) << 16),
+        Message::NoteOn { note, velocity, .. } => {
+            1 | ((note as u32) << 8) | ((velocity as u32) << 16)
+        }
         Message::NoteOff { note, velocity } => 2 | ((note as u32) << 8) | ((velocity as u32) << 16),
         // ⛔ **The sustain pedal's lift is the one controller carried**: the
         // door passes it on, after the releases it made, for a piano that
@@ -357,7 +364,7 @@ pub(crate) fn unpack(word: u32) -> Option<Message> {
     let note = ((word >> 8) & 0x7F) as u8;
     let velocity = ((word >> 16) & 0x7F) as u8;
     match word & 0xFF {
-        1 => Some(Message::NoteOn { note, velocity }),
+        1 => Some(Message::note_on(note, velocity)),
         2 => Some(Message::NoteOff { note, velocity }),
         3 => Some(Message::Control {
             controller: SUSTAIN,
@@ -628,13 +635,7 @@ mod tests {
     #[test]
     fn a_note_goes_in_and_comes_out_intact() {
         let live = LiveNotes::new(2);
-        assert!(live.push(
-            0,
-            Message::NoteOn {
-                note: 60,
-                velocity: 100
-            }
-        ));
+        assert!(live.push(0, Message::note_on(60, 100)));
         assert!(live.push(
             0,
             Message::NoteOff {
@@ -648,13 +649,7 @@ mod tests {
             velocity: 0,
         }; 8];
         assert_eq!(live.drain(0, &mut out), 2);
-        assert_eq!(
-            out[0],
-            Message::NoteOn {
-                note: 60,
-                velocity: 100
-            }
-        );
+        assert_eq!(out[0], Message::note_on(60, 100));
         assert_eq!(
             out[1],
             Message::NoteOff {
@@ -669,13 +664,7 @@ mod tests {
         // ⚠ The failure this catches is a queue shared across strips, which
         // sounds every armed instrument at once.
         let live = LiveNotes::new(3);
-        live.push(
-            2,
-            Message::NoteOn {
-                note: 64,
-                velocity: 90,
-            },
-        );
+        live.push(2, Message::note_on(64, 90));
 
         let mut out = [Message::NoteOff {
             note: 0,
@@ -684,25 +673,13 @@ mod tests {
         assert_eq!(live.drain(0, &mut out), 0);
         assert_eq!(live.drain(1, &mut out), 0);
         assert_eq!(live.drain(2, &mut out), 1);
-        assert_eq!(
-            out[0],
-            Message::NoteOn {
-                note: 64,
-                velocity: 90
-            }
-        );
+        assert_eq!(out[0], Message::note_on(64, 90));
     }
 
     #[test]
     fn draining_twice_does_not_sound_a_note_twice() {
         let live = LiveNotes::new(1);
-        live.push(
-            0,
-            Message::NoteOn {
-                note: 60,
-                velocity: 100,
-            },
-        );
+        live.push(0, Message::note_on(60, 100));
         let mut out = [Message::NoteOff {
             note: 0,
             velocity: 0,
@@ -717,7 +694,7 @@ mod tests {
         // rest of it belongs three milliseconds later rather than nowhere.
         let live = LiveNotes::new(1);
         for note in 60..68_u8 {
-            live.push(0, Message::NoteOn { note, velocity: 80 });
+            live.push(0, Message::note_on(note, 80));
         }
         let mut out = [Message::NoteOff {
             note: 0,
@@ -738,15 +715,9 @@ mod tests {
         for index in 0..MAX_PENDING {
             #[allow(clippy::cast_possible_truncation)]
             let note = (index % 128) as u8;
-            assert!(live.push(0, Message::NoteOn { note, velocity: 80 }));
+            assert!(live.push(0, Message::note_on(note, 80)));
         }
-        assert!(!live.push(
-            0,
-            Message::NoteOn {
-                note: 60,
-                velocity: 80
-            }
-        ));
+        assert!(!live.push(0, Message::note_on(60, 80)));
         assert_eq!(live.dropped(0), 1);
     }
 
@@ -804,10 +775,7 @@ mod tests {
                 semitones: 1.5,
                 range: 2,
             },
-            Message::NoteOn {
-                note: 60,
-                velocity: 100,
-            },
+            Message::note_on(60, 100),
             Message::Control {
                 controller: MOD_WHEEL,
                 value: 127,
@@ -834,20 +802,8 @@ mod tests {
         // ⚠ A transport stop: queued notes are gestures the producer has since
         // abandoned, and sounding them afterwards is a stuck note.
         let live = LiveNotes::new(2);
-        live.push(
-            0,
-            Message::NoteOn {
-                note: 60,
-                velocity: 100,
-            },
-        );
-        live.push(
-            1,
-            Message::NoteOn {
-                note: 62,
-                velocity: 100,
-            },
-        );
+        live.push(0, Message::note_on(60, 100));
+        live.push(1, Message::note_on(62, 100));
         live.clear();
         let mut out = [Message::NoteOff {
             note: 0,
@@ -890,10 +846,7 @@ mod tests {
                     for count in 0..EACH {
                         #[allow(clippy::cast_possible_truncation)]
                         let note = (count % 128) as u8;
-                        let message = Message::NoteOn {
-                            note,
-                            velocity: 1 + index,
-                        };
+                        let message = Message::note_on(note, 1 + index);
                         // ⚠ Retried when full, so every note is eventually
                         // accepted and the only way to come up short is a tear.
                         while !live.push(0, message) {
@@ -947,22 +900,8 @@ mod tests {
     #[test]
     fn both_doors_arrive_in_one_drain() {
         let live = LiveNotes::new(2);
-        assert!(live.push_from(
-            Door::Screen,
-            1,
-            Message::NoteOn {
-                note: 60,
-                velocity: 90
-            }
-        ));
-        assert!(live.push_from(
-            Door::Port,
-            1,
-            Message::NoteOn {
-                note: 64,
-                velocity: 91
-            }
-        ));
+        assert!(live.push_from(Door::Screen, 1, Message::note_on(60, 90)));
+        assert!(live.push_from(Door::Port, 1, Message::note_on(64, 91)));
         let mut out = [Message::NoteOff {
             note: 0,
             velocity: 0,
@@ -971,16 +910,7 @@ mod tests {
         assert_eq!(live.drain(1, &mut out), 2);
         assert_eq!(
             out[..2],
-            [
-                Message::NoteOn {
-                    note: 60,
-                    velocity: 90
-                },
-                Message::NoteOn {
-                    note: 64,
-                    velocity: 91
-                }
-            ]
+            [Message::note_on(60, 90), Message::note_on(64, 91)]
         );
     }
 
@@ -992,14 +922,7 @@ mod tests {
     #[test]
     fn clearing_one_door_keeps_the_other_doors_notes() {
         let live = LiveNotes::new(1);
-        live.push_from(
-            Door::Screen,
-            0,
-            Message::NoteOn {
-                note: 60,
-                velocity: 100,
-            },
-        );
+        live.push_from(Door::Screen, 0, Message::note_on(60, 100));
         live.push_from(
             Door::Port,
             0,
@@ -1009,10 +932,7 @@ mod tests {
             },
         );
         live.clear_door(Door::Screen);
-        let mut out = [Message::NoteOn {
-            note: 0,
-            velocity: 1,
-        }; 8];
+        let mut out = [Message::note_on(0, 1); 8];
         assert_eq!(
             live.drain(0, &mut out),
             1,
@@ -1036,7 +956,7 @@ mod tests {
     fn a_clear_forgets_only_what_came_before_it() {
         let live = LiveNotes::new(1);
         for note in 60..64_u8 {
-            live.push(0, Message::NoteOn { note, velocity: 80 });
+            live.push(0, Message::note_on(note, 80));
         }
         let mut out = [Message::NoteOff {
             note: 0,
@@ -1053,10 +973,7 @@ mod tests {
                 velocity: 0,
             },
         );
-        let mut rest = [Message::NoteOn {
-            note: 0,
-            velocity: 1,
-        }; 8];
+        let mut rest = [Message::note_on(0, 1); 8];
         assert_eq!(live.drain(0, &mut rest), 1);
         assert_eq!(
             rest[0],
@@ -1066,13 +983,7 @@ mod tests {
             }
         );
         // ⚠ And a clear the reader has already passed is not honoured again.
-        live.push(
-            0,
-            Message::NoteOn {
-                note: 70,
-                velocity: 70,
-            },
-        );
+        live.push(0, Message::note_on(70, 70));
         assert_eq!(live.drain(0, &mut rest), 1);
     }
 
@@ -1100,7 +1011,7 @@ mod tests {
         fn sounding_after(clear: fn(&Queue)) -> usize {
             let queue = Queue::new();
             for note in 60..64_u8 {
-                assert!(queue.push(pack(Message::NoteOn { note, velocity: 80 })));
+                assert!(queue.push(pack(Message::note_on(note, 80))));
             }
             let mut one = [Message::AllNotesOff; 1];
             let (taken, reached) = queue.read(&mut one);
@@ -1292,13 +1203,7 @@ mod tests {
         // projection that may have changed since. A panic here is on the audio
         // thread's side of the seam.
         let live = LiveNotes::new(1);
-        assert!(!live.push(
-            9,
-            Message::NoteOn {
-                note: 60,
-                velocity: 100
-            }
-        ));
+        assert!(!live.push(9, Message::note_on(60, 100)));
         let mut out = [Message::NoteOff {
             note: 0,
             velocity: 0,
@@ -1306,14 +1211,7 @@ mod tests {
         assert_eq!(live.drain(9, &mut out), 0);
         assert_eq!(live.dropped(9), 0);
         // ⚠ And a channel so large that `channel × lanes` would overflow.
-        assert!(!live.push_from(
-            Door::Port,
-            usize::MAX,
-            Message::NoteOn {
-                note: 60,
-                velocity: 100
-            }
-        ));
+        assert!(!live.push_from(Door::Port, usize::MAX, Message::note_on(60, 100)));
         assert_eq!(live.drain(usize::MAX, &mut out), 0);
     }
 }

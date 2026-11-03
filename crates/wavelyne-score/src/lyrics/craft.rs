@@ -555,34 +555,57 @@ pub struct FlowBar {
 }
 
 /// The flow of the syllables placed in bars `from..to`.
+///
+/// Each syllable is in the bar [`grid_cell`] puts it in — ⛔ R3: one in a bar's last 32nd is on
+/// the next bar's downbeat, in that bar's run.
 pub fn flow(placed: &[Placed], meter: (u8, u8), from: u16, to: u16) -> Vec<FlowBar> {
-    let bar = crate::model::bar_ticks(meter);
+    let bar = crate::model::bar_ticks(meter).max(1);
     let beat = crate::model::beat_ticks(meter);
-    // The syllables are in tick order, as fitted: each bar's are one run of them.
-    let at = |b: u16| placed.partition_point(|p| p.tick < u32::from(b) * bar);
+    // The syllables are in tick order, as fitted, and `grid_cell`'s bar never goes back as the
+    // tick goes on: each bar's are one run of them.
+    let at = |b: u16| placed.partition_point(|p| grid_cell(p.tick, bar).0 < u32::from(b));
     (from..to)
         .map(|b| {
             let here = &placed[at(b)..at(b.saturating_add(1))];
             let cells = here
                 .iter()
-                .map(|p| (cell(p.tick, bar) as u16, p.text.clone()))
+                .map(|p| (grid_cell(p.tick, bar).1 as u16, p.text.clone()))
                 .collect();
             let last_beat = bar.saturating_sub(beat);
+            // ⚠ From this bar's top: a syllable carried in from the bar before is on its
+            // downbeat, not on its four.
+            let top = u32::from(b) * bar;
             FlowBar {
                 bar: b,
                 cells,
                 syllables: here.len() as u16,
-                ends_on_four: here.last().is_some_and(|p| p.tick % bar >= last_beat),
+                ends_on_four: here
+                    .last()
+                    .and_then(|p| p.tick.checked_sub(top))
+                    .is_some_and(|into| into >= last_beat),
             }
         })
         .collect()
 }
 
-/// The flow grid's cell `tick` falls in: the sixteenth of its bar (`bar` ticks long) it is
-/// nearest (0–15 in 4/4).
-pub fn cell(tick: u32, bar: u32) -> u32 {
+/// ⛔⛔ **The flow grid's bar and cell for `tick`** — the sixteenth of its bar (`bar` ticks
+/// long) it is nearest (0–15 in 4/4), and the bar that is.
+///
+/// ⛔ R3, the M4 code review (398.2, 2026-11-02): a tick nearer the next bar's downbeat than its
+/// own bar's last sixteenth — its last 32nd, 3780 of a 4/4 bar at PPQ 960 — rounded to cell 16
+/// of 16, a cell no grid draws, so the syllable vanished from the flow and from *Rap it*. ⚠ It
+/// carries into the next bar's cell 0, where it is heard. The cells a bar holds are the page's
+/// (`cellsPerBar`): its sixteenths, rounded.
+pub fn grid_cell(tick: u32, bar: u32) -> (u32, u32) {
     let sixteenth = PPQ / 4;
-    (tick % bar + sixteenth / 2) / sixteenth
+    let bar = bar.max(1);
+    let cells = ((bar + sixteenth / 2) / sixteenth).max(1);
+    let at = (tick % bar + sixteenth / 2) / sixteenth;
+    if at >= cells {
+        (tick / bar + 1, 0)
+    } else {
+        (tick / bar, at)
+    }
 }
 
 /// How far, on average, `onsets` (ticks) sit from the sixteenth grid, in ms at `bpm`: positive
@@ -803,6 +826,55 @@ mod tests {
             "the onset at 100 is nobody's"
         );
         assert_eq!(r.matched, 4);
+    }
+
+    /// ⛔⛔ **A SYLLABLE IN A BAR'S LAST 32ND IS ON THE NEXT BAR'S DOWNBEAT** —
+    /// R3, the M4 code review (398.2, 2026-11-02). ▶ Rounded to the nearest
+    /// sixteenth inside its own bar, tick 3780 of a 4/4 bar was cell 16 of 16:
+    /// a cell no grid draws, so the syllable vanished from the flow.
+    #[test]
+    fn a_syllable_in_a_bars_last_32nd_carries_to_the_next_downbeat() {
+        let bar = crate::model::bar_ticks((4, 4));
+        assert_eq!(bar, 3840);
+        let at = |tick: u32, text: &str| Placed {
+            text: text.into(),
+            note_id: 0,
+            tick,
+            end_tick: tick + 60,
+            word_start: true,
+            hyphen: false,
+            held: false,
+            line: 0,
+        };
+        let placed = [at(3600, "on"), at(3780, "time")];
+        let grid = flow(&placed, (4, 4), 0, 2);
+        assert_eq!(grid[0].cells, vec![(15, "on".to_owned())]);
+        assert_eq!(
+            grid[1].cells,
+            vec![(0, "time".to_owned())],
+            "⛔⛔ the syllable at tick 3780 fell off the grid"
+        );
+        assert_eq!((grid[0].syllables, grid[1].syllables), (1, 1));
+        // ⚠ The bar it left still ends on four; the one it carried into does not.
+        assert!(grid[0].ends_on_four && !grid[1].ends_on_four);
+        // ⚠ And no tick of any bar lands past the cells the grid draws: each is in its own bar,
+        // or on the next one's downbeat.
+        for meter in [(4, 4), (3, 4), (7, 8), (5, 16), (7, 32)] {
+            let bar = crate::model::bar_ticks(meter);
+            let beats = u32::from(meter.0) * 16;
+            let cells = ((beats + u32::from(meter.1) / 2) / u32::from(meter.1)).max(1);
+            for tick in 0..3 * bar {
+                let (on, cell) = grid_cell(tick, bar);
+                assert!(
+                    cell < cells,
+                    "{meter:?} tick {tick}: cell {cell} of {cells}"
+                );
+                assert!(
+                    on == tick / bar || (on == tick / bar + 1 && cell == 0),
+                    "{meter:?} tick {tick}: bar {on}"
+                );
+            }
+        }
     }
 
     #[test]

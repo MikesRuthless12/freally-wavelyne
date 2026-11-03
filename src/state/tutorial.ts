@@ -32,12 +32,28 @@
  * reopened at launch would cover the screen of somebody who closed it. ⛔ Only
  * **Finish** writes `tutorialFinished`, and finishing never stops it opening
  * again.
+ *
+ * # ⛔⛔ It borrows the panels it points into — TASK-398B (2026-11-02)
+ *
+ * Since the first-run layout, the Explorer and the Editor start in windows of
+ * their own, where a ring drawn in this window cannot reach their rows and
+ * cards. So while the walkthrough is open it docks those two in ([`lend`]),
+ * and when it closes — ✕, `Esc` or *Finish* — each goes back to its window,
+ * shown or hidden as it was ([`giveBack`]). A panel already docked is left as it
+ * is, and the Mixer and the Room, which it never points into, stay in theirs.
+ *
+ * ⛔⛔ **Lent for this session, never written** (M4's `/simplify`, 2026-11-02):
+ * the lending is `usePanels.lent`, read where the layout's answers are
+ * (`state/layout.ts`), and the preferences never hear of it — so a crash or a
+ * quit half way through leaves the saved layout as it was, and a dock or a
+ * pop-out the producer makes meanwhile stands when it closes.
  */
 
 import { create } from 'zustand';
 
 import { BUNDLED_CLAP_IDS } from './bundledPlugins';
-import { usePreferences } from './preferences';
+import { hidePanelWindow, lendPanels, returnPanels, showPanelWindow, usePanels } from './panels';
+import { usePreferences, type PoppableId } from './preferences';
 
 /** The three, as the walkthrough names them. */
 export type TutorialPlugin = 'midiMaster' | 'flipcopy' | 'takelight';
@@ -273,12 +289,11 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     targets: [
       // ⛔ The arrangement, which is where the drop lands (`state/drop.ts`):
       // empty ground below the last track makes the song's tracks and sections.
+      // ⚠ **Its own canvas is the step's end since TASK-398B.** The titlebar's
+      // *Arrangement* button was the fallback while the rack could take the
+      // centre's place; the rack docks above the timeline now, the button is
+      // retired, and the timeline has no hide — see `targets.test.tsx`, gate 3.
       { testId: 'arrangement-canvas', say: 'tutorial.say.dropHere', drawnBy: TIMELINE },
-      {
-        testId: 'panel-button-arrangement',
-        say: 'tutorial.say.showArrangement',
-        drawnBy: PANELS,
-      },
     ],
   },
   {
@@ -288,12 +303,8 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
     names: ['midiMaster'],
     targets: [
       { testId: 'drop-landed', say: 'tutorial.say.noticeHere', drawnBy: NOTICE },
+      // ⚠ The step's end since TASK-398B, as `dragSong`'s.
       { testId: 'arrangement-canvas', say: 'tutorial.say.noticeAfter', drawnBy: TIMELINE },
-      {
-        testId: 'panel-button-arrangement',
-        say: 'tutorial.say.showArrangement',
-        drawnBy: PANELS,
-      },
     ],
   },
   {
@@ -322,14 +333,52 @@ interface TutorialState {
 /** ⚠ The house shape — `create<T>(() => …)` with no `set`. See `state/seam.ts`. */
 export const useTutorial = create<TutorialState>(() => ({ open: false, step: 0 }));
 
+/** The panels whose controls the steps ring — and so must be in this window while it runs. */
+const POINTS_INTO: readonly PoppableId[] = ['explorer', 'editor'];
+
+/** The lent panels whose windows [`lend`] hid, to show again on the way back. */
+let hid: readonly PoppableId[] = [];
+
+/**
+ * ⛔ Docks in, for this session, the panels the walkthrough points into that
+ * live in windows — `usePanels.lent`, nothing written. Silent: no moves.
+ */
+function lend(): void {
+  const { poppedOut } = usePreferences.getState();
+  const { away } = usePanels.getState();
+  const borrowed = POINTS_INTO.filter((id) => poppedOut[id]);
+  if (borrowed.length === 0) return;
+  hid = borrowed.filter((id) => away[id]);
+  lendPanels(borrowed);
+  for (const id of hid) void hidePanelWindow(id);
+}
+
+/**
+ * ⛔ Ends the lending: each panel lives where the preferences say again. ⚠ A
+ * window [`lend`] hid is shown again only if its panel is still lent and still
+ * lives in one — a dock made meanwhile (`dockPanel`, from the panel's own
+ * window) or a pop-out (`popOutPanel`) is the producer's, and stands.
+ */
+function giveBack(): void {
+  const { lent } = usePanels.getState();
+  const { poppedOut } = usePreferences.getState();
+  const reshow = hid.filter((id) => lent[id] !== undefined && poppedOut[id]);
+  hid = [];
+  returnPanels();
+  for (const id of reshow) void showPanelWindow(id);
+}
+
 /** Opens it at the first step — Help ▸ *Tutorial*. */
 export function openTutorial(): void {
+  // ⚠ Lent once: opened again while open, it starts over and borrows nothing more.
+  if (!useTutorial.getState().open) lend();
   useTutorial.setState({ open: true, step: 0 });
 }
 
 /** Closes it, unfinished — its ✕ and `Esc`. */
 export function closeTutorial(): void {
   useTutorial.setState({ open: false });
+  giveBack();
 }
 
 /**
@@ -339,6 +388,7 @@ export function closeTutorial(): void {
 export function finishTutorial(): void {
   useTutorial.setState({ open: false });
   usePreferences.getState().update({ tutorialFinished: true });
+  giveBack();
 }
 
 /** The next step, or *Finish* on the last one. */
@@ -359,4 +409,5 @@ export function previousStep(): void {
 /** ⚠ For the tests, which share one module between cases. */
 export function resetTutorialForTest(): void {
   useTutorial.setState({ open: false, step: 0 });
+  hid = [];
 }

@@ -1051,7 +1051,6 @@
     "browserBack": "Kembali, dan dari folder akhirnya ke kategori.",
     "browserForward": "Maju ke folder terakhir yang kamu buka.",
     "ccLane": "Gambar kurva pengendali di sepanjang frasa. Satu sapuan satu undo.",
-    "centre": "Isi bagian tengah dengan {{region}}. {{chord}}",
     "chanceLane": "Seberapa sering tiap not berbunyi. Tarik batangnya turun dan not itu mulai kadang diam — dan bar lagu yang sama selalu terdengar sama.",
     "comp": "Seret pada sebuah take untuk memilihnya di bar tersebut. Tak ada yang dipangkas dan satu undo mengembalikannya.",
     "deviationLane": "Seberapa jauh velocity tiap not boleh menyimpang dari yang kamu gambar. Nol berarti tidak menyimpang.",
@@ -1139,27 +1138,49 @@
   },
   "lyrics": {
     "addLine": "Tambahkan satu baris",
+    "changedUnder": "Diubah di tempat lain menjadi “{{text}}”. Kata-katamu tetap disimpan, dan dikirim saat menekan Enter atau keluar dari kolom.",
+    "checks": "Pemeriksaan lirik",
     "confirmRemove": "Yakin dihapus?",
+    "flow": "Kisi flow",
+    "flowClose": "Tutup kisi flow",
+    "flowEmpty": "Pecah satu baris menjadi suku kata untuk melihatnya di kisi flow.",
+    "flowTitle": "Buka kisi flow: suku kata tiap birama pada kisi seperenam belas, dan pocket-nya",
     "import": "Impor berkas lirik .txt atau .lrc",
+    "lineN": "baris {{n}}",
     "lineText": "Kata-kata baris ini",
     "newLine": "Baris baru",
     "noTrack": "Pilih trek untuk menuliskan liriknya.",
     "none": "Belum ada lirik untuk vokal ini.",
+    "notFitted": "Suku katanya belum berada di notnya: Pecah menaruh masing-masing di notnya.",
     "nudgeBack": "Geser baris ini satu bar lebih awal",
     "nudgeOn": "Geser baris ini satu bar lebih akhir",
+    "rapPick": "Pilih satu take di trek ini untuk mengukur waktunya terhadap suku kata yang ditempatkan",
+    "rapTitle": "Rap-kan: ukur waktu take yang dipilih di trek ini terhadap suku kata yang ditempatkan (vokal rekaman, atau flow yang diketuk pada satu tuts)",
+    "rapping": "Mengukur waktu take…",
     "remove": "Hapus lirik ini",
     "removeLine": "Hapus baris ini",
     "rest": "Di antara baris",
+    "rhymes": "Rima",
+    "rhymesTitle": "Warnai kata terakhir setiap baris menurut rimanya dan beri label skema rima tiap bagian",
     "show": "Lirik",
     "snapshotClear": "Hapus lirik dari take terpilih",
     "snapshotSet": "Tautkan take terpilih ke lirik ini",
     "snapshots_other": "{{count}} take yang direkam dengan lirik ini",
+    "spelling": "Ejaan",
+    "spellingTitle": "Ejaan: perbaiki kata yang salah eja saat kata selesai (kamus bahasa Inggris)",
     "split": "Pisahkan baris ini menjadi suku kata",
-    "start": "Tambahkan lirik"
+    "splitNotes": "Taruh tiap suku kata di notnya (- memecah kata, _ menahan satu not)",
+    "start": "Tambahkan lirik",
+    "stress": "Tanda tekanan",
+    "stressTitle": "Tandai suku kata bertekanan pada setiap kata",
+    "takeChanged": "Pakai kata-kata baru",
+    "typingHint": "- di antara suku kata, _ menahan satu not. Tab melengkapi kata; Shift+Tab atau ✓ menyimpannya seperti diketik."
   },
   "menu": {
     "edit": "Edit",
     "help": "Bantuan",
+    "sheetsPdf": "Ekspor partitur sebagai PDF…",
+    "sheetsPrint": "Cetak partitur…",
     "track": "Trek",
     "transport": "Transport",
     "view": "Tampilan"
@@ -1255,7 +1276,9 @@
   },
   "panels": {
     "attach": "Kembalikan ke jendela utama",
-    "attachHint": "Seret untuk memindahkan jendela ini. Tombolnya mengembalikan panel.",
+    "attachHint": "Seret untuk memindahkan jendela ini. ⇲ mengembalikan panel ke jendela utama.",
+    "close": "Sembunyikan jendela ini",
+    "closeHint": "Sembunyikan jendela ini. Tombol panel di jendela utama membukanya lagi di tempat Anda meninggalkannya.",
     "detach": "Buka di jendela sendiri",
     "editor": "Penyunting",
     "editorHint": "Sunting not, velositas, dan otomasi di dalam klip terpilih.",
@@ -1296,8 +1319,19 @@
       "tooManyTitle": "Terlalu banyak not untuk panggung",
       "tooManyBody": "Trek ini memainkan {{notes}} not, dan panggung memainkan paling banyak {{most}} per trek. Bagi menjadi trek yang lebih pendek, atau ikuti trek lain."
     },
+    "sheets": "Partitur",
+    "sheetsHint": "Trek MIDI apa pun sebagai partitur, mengikuti playhead.",
     "settings": "Pengaturan",
     "tooNarrow": "Jendela terlalu sempit untuk {{region}}"
+  },
+  "sheets": {
+    "empty": "Belum ada trek MIDI untuk ditulis sebagai partitur.",
+    "emptyBody": "Taruh not di trek MIDI dan partiturnya muncul di sini, bersama partitur lengkap semua trek.",
+    "tooMany": "Trek ini memainkan {{notes}} not, dan satu partitur memuat paling banyak {{most}}. Bagi menjadi trek yang lebih pendek untuk membacanya sebagai partitur.",
+    "tooManyShort": "{{notes}} not: terlalu banyak untuk satu partitur",
+    "loading": "Menulis partitur…",
+    "failed": "Partitur ini tidak dapat ditulis. Tutup panel Partitur lalu buka lagi.",
+    "desk": "Semua partitur"
   },
   "patterns": {
     "add": "Pola baru",
@@ -1329,7 +1363,25 @@
     "rename": "Ganti nama",
     "rowEmpty": "Belum ada",
     "search": "Cari pola",
-    "clipGone": "Klip yang dimainkan baris ini sudah dihapus. Pilih klip lain dari daftar."
+    "clipGone": "Klip yang dimainkan baris ini sudah dihapus. Pilih klip lain dari daftar.",
+    "rowOn": "Mainkan {{name}}",
+    "route": "Tujuan keluaran {{name}}",
+    "rowGraph": "{{name}}: tampilkan langkahnya di grafik",
+    "steps": "Langkah",
+    "stepsOf": "Langkah di {{name}}",
+    "fewerSteps": "Kurangi satu langkah",
+    "moreSteps": "Tambah satu langkah",
+    "pastStep": "Langkah {{step}}, lewat dari akhir: perpanjang pola sampai sini",
+    "openMelody": "Melodi {{name}}, not: {{notes}}. Klik dua kali atau tekan Enter untuk menyuntingnya.",
+    "newRow": "Baris instrumen baru",
+    "searchInstruments": "Cari instrumen",
+    "readingInstruments": "Membaca instrumen…",
+    "noInstruments": "Tidak ada instrumen yang cocok.",
+    "moreInstruments": "Menampilkan {{shown}} dari {{total}}. Ketik untuk mempersempit daftar.",
+    "existingTracks": "Trek yang tidak ada di pola ini",
+    "graphLane": "Nilai yang digambar untuk {{name}}",
+    "finePitch": "Nada halus",
+    "stepValue": "{{lane}} · {{voice}}, langkah {{step}}"
   },
   "pack": {
     "add": "Tambahkan one-shot {{name}} ke paket",
@@ -1737,9 +1789,10 @@
       "editor": "Tampilkan atau sembunyikan Penyunting",
       "explorer": "Tampilkan atau sembunyikan Penjelajah Berkas",
       "mixer": "Tampilkan atau sembunyikan Pencampur",
-      "patterns": "Ganti bagian tengah antara Aransemen dan Rak pola",
+      "patterns": "Tampilkan atau sembunyikan Rak pola",
       "room": "Tampilkan atau sembunyikan Ruang",
-      "stage": "Tampilkan atau sembunyikan Panggung"
+      "stage": "Tampilkan atau sembunyikan Panggung",
+      "sheets": "Tampilkan atau sembunyikan Partitur"
     },
     "project": {
       "new": "Proyek baru",
@@ -1758,6 +1811,18 @@
     },
     "transport": {
       "playPause": "Putar atau jeda"
+    },
+    "sheets": {
+      "open1": "Buka partitur lengkap (partitur 1)",
+      "open2": "Buka partitur 2",
+      "open3": "Buka partitur 3",
+      "open4": "Buka partitur 4",
+      "open5": "Buka partitur 5",
+      "open6": "Buka partitur 6",
+      "open7": "Buka partitur 7",
+      "open8": "Buka partitur 8",
+      "open9": "Buka partitur 9",
+      "back": "Kembali dari partitur yang terbuka"
     }
   },
   "snap": {
@@ -2020,11 +2085,47 @@
       "notOnTrack": "{{name}} tidak ada di trek ini. Pilih trek tempat Anda memasangnya, atau mundur satu langkah.",
       "showEditor": "Tampilkan Penyunting: tab Rak perangkat di dalamnya memuat perangkat trek yang dipilih.",
       "dropHere": "Lepaskan di sini, di area kosong di bawah trek terakhir: lagu mendarat utuh, sebagai trek dan bagian.",
-      "showArrangement": "Tampilkan aransemen: lagu mendarat di sana.",
       "noticeHere": "Inilah barisnya. Tombol ✕-nya menyingkirkannya setelah Anda membacanya.",
       "noticeAfter": "Baris ini muncul di atas aransemen begitu lagu utuh mendarat. Satu loop tidak mengatakan apa-apa.",
       "flipOpen": "Tekan Buka. Taruh loop di kaca dan tekan START, lalu seret halaman bertanda SERET KE DAW ke aransemen: ia mendarat sebagai klip.",
       "takeOpen": "Tekan Buka. Ketik artis di Cari artis, pilih salah satu eranya, lalu peran di era itu: Lead, Ad-lib, Double, Harmoni, atau FX."
     }
+  },
+  "trackLock": {
+    "lock": "Kunci {{track}}",
+    "hint": "Kunci not dan klip trek ini: tidak ada yang bisa mengubahnya sampai kuncinya dibuka. Mix-nya tetap bebas.",
+    "refused": "{{name}} terkunci — buka kuncinya untuk mengubah not atau klipnya"
+  },
+  "tray": {
+    "open": "Baca {{sheet}} selebar panel ({{key}})",
+    "openUnkeyed": "Baca {{sheet}} selebar panel",
+    "lock": "Kunci {{track}}: notnya tidak dapat diubah sampai kuncinya dibuka",
+    "grip": "Seret {{track}} keluar sebagai MIDI, atau klik untuk memilihnya bersama yang lain",
+    "dragAll": "Seret semua",
+    "dragAllTitle": "Seret trek setiap partitur sebagai MIDI ke desktop atau ke program lain",
+    "balanceTitle": "Trek audio melawan trek MIDI: kiri hanya audio, kanan hanya MIDI, tengah keduanya penuh",
+    "print": "Cetak",
+    "printTitle": "Cetak semua partitur"
+  },
+  "reader": {
+    "back": "Kembali ke semua partitur (Esc)",
+    "page": "Halaman {{n}} dari {{total}}",
+    "sections": "Bagian",
+    "goTo": "Ke {{section}}, birama {{bar}}, dan mainkan dari sana",
+    "noNotes": "Trek ini tidak punya not untuk lembar melodi. Pilih trek MIDI yang memainkan melodi.",
+    "chordsOwn": "Akor: milik trek ini sendiri",
+    "chordsNone": "Tanpa simbol akor: tidak ada trek yang memainkan akor",
+    "chordsFrom": "Akor dari {{track}}",
+    "leadTitle": "Buka lembar melodi trek ini di panel Partitur: melodi, liriknya di bawah not, akor di atasnya"
+  },
+  "pdf": {
+    "failed": "PDF tidak dapat dibuat: {{reason}}",
+    "making": "Membuat PDF partitur…",
+    "nothing": "Belum ada trek MIDI yang berisi not, jadi tidak ada partitur untuk dibuat.",
+    "printFailed": "Partitur tidak dapat dicetak: {{reason}}",
+    "printing": "Menyiapkan partitur untuk dicetak…",
+    "progress": "Membuat PDF: halaman {{n}} dari {{total}}",
+    "saved": "PDF partitur sudah disimpan: {{path}}",
+    "tooBig": "PDF ini akan berukuran {{size}} MB, lebih dari {{most}} MB yang boleh untuk sebuah PDF."
   }
 }

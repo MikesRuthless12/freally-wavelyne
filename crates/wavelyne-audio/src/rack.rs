@@ -1326,10 +1326,7 @@ mod tests {
     fn a_note(key: u8) -> wavelyne_dsp::device::TimedNote {
         wavelyne_dsp::device::TimedNote {
             frame: 0,
-            message: wavelyne_dsp::device::NoteMessage::On {
-                note: key,
-                velocity: 1.0,
-            },
+            message: wavelyne_dsp::device::NoteMessage::on(key, 1.0),
         }
     }
 
@@ -1676,13 +1673,7 @@ mod tests {
     }
 
     fn on(frame: u32) -> wavelyne_dsp::device::TimedNote {
-        at(
-            frame,
-            wavelyne_dsp::device::NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
-        )
+        at(frame, wavelyne_dsp::device::NoteMessage::on(60, 1.0))
     }
 
     fn off(frame: u32) -> wavelyne_dsp::device::TimedNote {

@@ -16,6 +16,8 @@
  * some.
  */
 
+import { lazy, Suspense } from 'react';
+
 import { Arrangement } from '../arrangement/Arrangement';
 import { Editor } from '../editors/Editor';
 import { ExplorerPanel } from '../explorer/ExplorerPanel';
@@ -27,6 +29,15 @@ import { PrompterView } from '../lyrics/PrompterView';
 import { StagePanel } from '../../stage/StagePanel';
 
 import type { RegionId } from '../../state/layout';
+
+/**
+ * ⛔ **The Sheets panel, loaded when it is first shown** (EFF#18): hidden by default, its tray,
+ * desk, reader and stylesheet never ride the cold start (`components/sheets/lazy.test.ts`). ⚠ Its
+ * keys' door (`sheets/reader.ts`) stays with the window: the shortcut table calls it.
+ */
+const SheetsPanel = lazy(() =>
+  import('../sheets/SheetsPanel').then((module) => ({ default: module.SheetsPanel })),
+);
 
 export function contentFor(id: RegionId): React.ReactNode {
   // ⚠ A switch rather than a lookup table, so a `DetachableId` added without
@@ -111,6 +122,16 @@ export function contentFor(id: RegionId): React.ReactNode {
     // three loads when it first opens, not before (`stage/open.ts`).
     case 'stage':
       return <StagePanel />;
+    // ⛔⛔ **THE SHEETS — Phase M4, TASK-390's answer (owner, 2026-11-02).** A
+    // panel of its own like the Stage: the tray its top band, the reader full
+    // width inside it (TASK-393/394). ⚠ The application window's alone, for the
+    // stage's reason: the pages turn on this window's clock (`DETACHABLE_IDS`).
+    case 'sheets':
+      return (
+        <Suspense fallback={null}>
+          <SheetsPanel />
+        </Suspense>
+      );
     default: {
       // ⛔⛔ **A DETACHABLE REGION WITH NO CONTENTS IS NOW ACTUALLY A COMPILE
       // ERROR** — TASK-119.

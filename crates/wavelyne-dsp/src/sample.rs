@@ -1070,6 +1070,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn a_read_costs_a_fraction_of_solving_its_kernel() {
         // ⛔⛔ **TASK-380: one sampler voice was 6 % of a 128-frame block.**
         // Measured before this change, the shared pool's voice took 162 µs a
@@ -1080,35 +1081,56 @@ mod tests {
         //
         // ⚠ Measured against the solved head in the same run, so a loaded
         // machine slows both and the ratio holds.
+        // ⚠ **Interleaved, the fastest of nine, the cost of one read
+        // compared.** One round a side read 5.7× once with the crate's other
+        // tests on the cores (M4's close): one slow round of the cheap head
+        // was the whole measurement. The cheap head reads as many more as it
+        // should be cheaper, so both rounds take about as long.
+        const SOLVED: u32 = 1_000;
         let lane = busy_lane(48_000);
-        let time = |head: &dyn Fn(f64) -> f64| {
+        let time = |head: &dyn Fn(f64) -> f64, reads: u32| {
             let start = std::time::Instant::now();
             let mut sink = 0.0;
-            for n in 0..20_000 {
-                #[allow(clippy::cast_precision_loss)]
-                let at = 1_000.0 + n as f64 * 1.088_435;
+            for n in 0..reads {
+                let at = 1_000.0 + f64::from(n) * 1.088_435;
                 sink += head(at);
             }
             std::hint::black_box(sink);
-            start.elapsed().as_secs_f64()
+            start.elapsed().as_secs_f64() / f64::from(reads)
+        };
+        // The cost of one read of `solved` and of `cheap`, each the fastest of
+        // nine interleaved rounds, `cheap` reading `times` as many.
+        let race = |solved: &dyn Fn(f64) -> f64, cheap: &dyn Fn(f64) -> f64, times: u32| {
+            let (mut slow, mut fast) = (f64::INFINITY, f64::INFINITY);
+            for _ in 0..9 {
+                slow = slow.min(time(solved, SOLVED));
+                fast = fast.min(time(cheap, SOLVED * times));
+            }
+            (slow, fast)
         };
         for ratio in [48_000.0 / 44_100.0, 2.0] {
-            let solved = time(&|at| solved_read(&lane, at, ratio));
-            let tabled = time(&|at| read_scaled(&lane, at, ratio));
+            let (solved, tabled) = race(
+                &|at| solved_read(&lane, at, ratio),
+                &|at| read_scaled(&lane, at, ratio),
+                6,
+            );
             assert!(
                 solved > 6.0 * tabled,
                 "at {ratio}: the read takes {:.0} ns, the solved kernel {:.0} ns — not six times cheaper",
-                tabled * 5e4,
-                solved * 5e4
+                tabled * 1e9,
+                solved * 1e9
             );
         }
-        let solved = time(&|at| solved_read(&lane, at.floor(), 1.0));
-        let native = time(&|at| read_scaled(&lane, at.floor(), 1.0));
+        let (solved, native) = race(
+            &|at| solved_read(&lane, at.floor(), 1.0),
+            &|at| read_scaled(&lane, at.floor(), 1.0),
+            40,
+        );
         assert!(
             solved > 40.0 * native,
             "a whole frame at 1:1 takes {:.0} ns, the solved kernel {:.0} ns",
-            native * 5e4,
-            solved * 5e4
+            native * 1e9,
+            solved * 1e9
         );
     }
 
@@ -1143,29 +1165,38 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn a_read_costs_at_most_its_capped_kernel() {
         // ⛔ **R2-3's cost, measured.** ×2 walks 65 taps and the cap 513, so a
         // read at ×256 — the 96-st bound — costs at most about eight reads at
         // ×2; ten leaves a loaded machine its jitter and still fails the
         // uncapped head by an order of magnitude (it walked 8,193).
-        // ⚠ Interleaved and the fastest of five taken, so a machine busy for a
+        // ⚠ Interleaved and the fastest of 25 taken, so a machine busy for a
         // moment slows one round rather than one side.
+        // ⚠ **Rounds of the same length, the cost of one read compared.** With
+        // 2,000 reads a side, a ×2 round was a tenth of a millisecond and a
+        // ×256 round a whole one, and the short round finds a quiet moment
+        // among the suite's other tests far more often than the long one: it
+        // read 10.9–16.1× in the crate's own suite (M4's close) and passed
+        // alone. ×2 now reads eight times as many, so both rounds take as long;
+        // the bound is unchanged.
+        const READS: u32 = 2_000;
+        const TWO_READS: u32 = 8 * READS;
         let lane = busy_lane(48_000);
-        let time = |ratio: f64| {
+        let time = |ratio: f64, reads: u32| {
             let start = std::time::Instant::now();
             let mut sink = 0.0;
-            for n in 0..2_000 {
-                #[allow(clippy::cast_precision_loss)]
-                let at = 20_000.0 + n as f64 * 0.37;
+            for n in 0..reads {
+                let at = 20_000.0 + f64::from(n) * 0.37;
                 sink += read_scaled(&lane, at, ratio);
             }
             std::hint::black_box(sink);
-            start.elapsed().as_secs_f64()
+            start.elapsed().as_secs_f64() / f64::from(reads)
         };
         let (mut two, mut top) = (f64::INFINITY, f64::INFINITY);
-        for _ in 0..5 {
-            two = two.min(time(2.0));
-            top = top.min(time(256.0));
+        for _ in 0..25 {
+            two = two.min(time(2.0, TWO_READS));
+            top = top.min(time(256.0, READS));
         }
         assert!(
             top < 10.0 * two,

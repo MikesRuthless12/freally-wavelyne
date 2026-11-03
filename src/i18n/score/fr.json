@@ -1091,12 +1091,17 @@
     "cliches": "Expressions courantes :",
     "craftReport": "Bilan de métier",
     "credits": "Crédits",
+    "creditsNone": "Personne n’est encore nommé. Les crédits viennent de qui a écrit quoi dans ce projet, sous le nom que chaque producteur indique dans Réglages ▸ Collaboration.",
+    "creditsRule": "Les auteurs ont écrit des notes qui sont toujours dans le morceau ; les producteurs ont placé ses clips ou ses appareils. Lu dans l’historique de ce projet, sous les noms que les producteurs se sont donnés ; rien ne les vérifie.",
+    "creditsUnread": "L’historique de ce projet n’a pas pu être lu : personne n’est crédité.",
     "energy": "Énergie",
     "fits": "Chaque ligne tient dans sa mesure",
+    "fromBar": "{{value}} à partir de la mesure {{bar}}",
     "holds": "Une page de garde, puis ces feuilles : {{sheets}}.",
     "instruments": "Instruments",
     "keyScale": "Tonalité et gamme",
     "label": "Label",
+    "leftOut": "Une piste laissée de côté : plus de notes qu’une partition n’en contient ({{notes}} ; au plus {{most}})",
     "lyricSheet": "Feuille de paroles",
     "made": "Fait avec Freally Wavelyne · {{date}}",
     "matchedOnly": "Ce qui ressemble à un morceau ne peut pas être exporté : il est laissé de côté.",
@@ -1108,6 +1113,7 @@
     "pageCount_one": "p. {{n}} : {{count}}",
     "pageCount_other": "p. {{n}} : {{count}}",
     "perPage": "Notes par page",
+    "perTrack": "Notes par piste",
     "playedOn": "Jouée sur {{instrument}} ; convient à : {{suggested}}",
     "producers": "Producteurs",
     "prosody": "Syllabes accentuées sur les temps forts",
@@ -1125,6 +1131,7 @@
     "tempo": "Tempo",
     "time": "Durée totale",
     "title": "Exporter en PDF",
+    "unnamed": "Sans nom",
     "vocalists": "Chanteurs",
     "writers": "Auteurs",
     "writing": "Écriture du PDF…"
@@ -1267,7 +1274,8 @@
       "drums": "Batt.",
       "melody": "Mél."
     },
-    "untitledSong": "Chanson sans titre"
+    "untitledSong": "Chanson sans titre",
+    "lead": "Grille mélodique"
   },
   "shortcuts": {
     "arrangement": "Ouvrir l'arrangement, ou revenir",

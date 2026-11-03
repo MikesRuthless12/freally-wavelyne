@@ -56,6 +56,8 @@ fn a_note(author: AuthorId) -> Note {
         // velocity it was written at — see `ops::note`.
         chance: 100,
         velocity_deviation: 0,
+        pan: 0,
+        fine: 0,
         channel: 0,
         author,
     }

@@ -30,7 +30,7 @@ import '../i18n';
 import GENERATIONS from '../score/test/ipc-generations.json';
 import type { ArrangementView } from '../bindings/ArrangementView';
 import type { Arrangement, HandPlan } from '../bindings/score';
-import type { StageAnswer, StageStand } from '../score/lib/bridge-types';
+import type { SheetsAnswer, StageAnswer, StageStand } from '../score/lib/bridge-types';
 import type * as BackendModule from '../lib/backend';
 import type * as TransportModule from '../score/state/transport';
 import { resetPreferencesForTest, usePreferences } from '../state/preferences';
@@ -75,7 +75,11 @@ vi.mock('../lib/backend', async (importOriginal) => ({
 }));
 /** WebView2 (`true`) unless a case stands the stage in WebKit (`lib/paints3d.ts`). */
 const engine = vi.hoisted(() => ({ paints3d: vi.fn(() => true) }));
-vi.mock('../lib/paints3d', () => engine);
+// ⚠ The rule's other parts are the real ones (`stage/plays.ts` asks them when this answers no).
+vi.mock('../lib/paints3d', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  ...engine,
+}));
 
 /** The AA rule set, as `e2e/a11y.spec.ts` runs it over the window. */
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -141,6 +145,19 @@ const answer = (stand: StageStand): StageAnswer => ({
   },
 });
 
+/** `sheets_get`'s answer for a song with no sheet: the stage's music desk asks for it too. */
+const NO_SHEETS: SheetsAnswer = { song: { revision: '0', maps: null }, tracks: [], stamp: '0' };
+
+/**
+ * ⛔ The bridge standing `stand`: `stage_get` answers it, and the desk's `sheets_get` holds no
+ * sheet (one answer for every command handed the desk the stage's: 28 rejections, M4's close).
+ */
+function stands(stand: StageStand): void {
+  invoke.mockImplementation((command: string) =>
+    Promise.resolve(command === 'sheets_get' ? NO_SHEETS : answer(stand)),
+  );
+}
+
 /** A guitar's or a bass's stand. */
 function neck(asset: string, model: string, plays: string, strings: number): StageStand {
   const card = GENERATIONS.instruments.find((c) => c.asset === asset)!;
@@ -172,7 +189,7 @@ async function standing(
     ['k', 'midi', 'Keys', false, armed && track === 'k'],
     ['d', 'midi', 'Drums', true, armed && track === 'd'],
   ]);
-  invoke.mockResolvedValue(answer(stand));
+  stands(stand);
   useMixer.setState({ selected: track });
   render(<StagePanel />);
   const kind =
@@ -238,7 +255,7 @@ describe.each(['dark', 'light'] as const)(
     it('loading: the determinate bar while the models land', async () => {
       door.loadStage.mockResolvedValue(fakeModule(false, true));
       project([['k', 'midi', 'Keys']]);
-      invoke.mockResolvedValue(answer(STANDS.piano.stand));
+      stands(STANDS.piano.stand);
       useMixer.setState({ selected: 'k' });
       const { container } = render(<StagePanel />);
       await waitFor(() => expect(calls('setPiano').length).toBeGreaterThan(0));
@@ -277,7 +294,7 @@ describe.each(['dark', 'light'] as const)(
     it('the fallback: no WebGL2', async () => {
       webgl2(false);
       project([['k', 'midi', 'Keys']]);
-      invoke.mockResolvedValue(answer(STANDS.piano.stand));
+      stands(STANDS.piano.stand);
       useMixer.setState({ selected: 'k' });
       const { container } = render(<StagePanel />);
       expect(screen.getByTestId('stage-fallback')).toBeVisible();
@@ -404,7 +421,7 @@ describe('⛔ the stage, named for what it shows', () => {
     // ⚠ The picture is the stage's: a screen reader is not read it a second time.
     expect(screen.getByTestId('stage-canvas')).toHaveAttribute('aria-hidden', 'true');
     // Another piano chosen for the track: the name follows it.
-    invoke.mockResolvedValue(answer({ kind: 'piano', piano: 'upright' }));
+    stands({ kind: 'piano', piano: 'upright' });
     fireEvent.change(screen.getByTestId('stage-instrument'), { target: { value: 'upright' } });
     await waitFor(() => expect(stage).toHaveAccessibleName('Stage: Upright Piano, following Keys'));
     act(() => usePreferences.getState().update({ shortcuts: { 'stage.viewNext': 'N' } }));
@@ -421,7 +438,7 @@ describe('⛔ the stage, named for what it shows', () => {
   it('is plain “Stage” with nothing to stand — the fallback names why instead', () => {
     webgl2(false);
     project([['k', 'midi', 'Keys']]);
-    invoke.mockResolvedValue(answer(STANDS.piano.stand));
+    stands(STANDS.piano.stand);
     useMixer.setState({ selected: 'k' });
     render(<StagePanel />);
     expect(screen.getByTestId('stage')).toHaveAccessibleName('Stage');

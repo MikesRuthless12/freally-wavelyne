@@ -107,7 +107,7 @@ impl Rig {
             .iter()
             .map(|&note| TimedNote {
                 frame: 0,
-                message: NoteMessage::On { note, velocity },
+                message: NoteMessage::on(note, velocity),
             })
             .collect();
         let context = || Context {

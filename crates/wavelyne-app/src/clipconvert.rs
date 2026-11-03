@@ -754,6 +754,11 @@ fn sequenced(
                 note: placed.pitch,
                 // ⛔ **B5-3's deviation too**, from the same coordinate.
                 velocity: placed.note.struck_at(placed.on_tick.saturating_mul(PER), 0),
+                // ⛔ **TASK-398C: and the step's own pan and fine pitch** — a
+                // conversion DELETES the MIDI, so a render that left them out
+                // would lose them for good.
+                pan: placed.note.pan,
+                fine: placed.note.fine,
             }
         })
         .collect()
@@ -1017,6 +1022,8 @@ mod tests {
                 channel: 0,
                 chance: wavelyne_project::source::FULL_CHANCE,
                 velocity_deviation: 0,
+                pan: 0,
+                fine: 0,
                 author: project.author(),
             },
         );
@@ -1149,6 +1156,8 @@ mod tests {
                 channel: 0,
                 chance: wavelyne_project::source::FULL_CHANCE,
                 velocity_deviation: 0,
+                pan: 0,
+                fine: 0,
                 author: project.author(),
             },
         );
@@ -1474,6 +1483,59 @@ mod tests {
             apart(&filed.samples, &shaped.samples) > 0.01
                 && apart(&filed.samples, &kit.samples) > 0.01,
             "⛔ a pad pointed at a file converted without it"
+        );
+    }
+
+    /// ⛔⛔ **TASK-398C — A STEP'S OWN PAN AND FINE PITCH ARE IN THE
+    /// CONVERSION.** ▶ A conversion DELETES the MIDI, so a render that left
+    /// them out would lose them for good: a snare panned hard left converts
+    /// silent on the right, and one a semitone sharp is not the snare in tune.
+    #[test]
+    fn a_steps_own_pan_and_fine_pitch_are_in_the_conversion() {
+        let machine = |track: &mut Track| {
+            track.chain.devices.clear();
+            track.chain.devices.push(instrument("bench"));
+        };
+        let converted = |pan: i8, fine: i8| {
+            let (mut project, clip, track_id) = one_note_on(38, machine);
+            let Some(wavelyne_project::clip::ClipContent::Midi {
+                source_id: source, ..
+            }) = project.clip(clip).map(|clip| clip.content.clone())
+            else {
+                panic!("a pattern is a MIDI clip");
+            };
+            let note = project
+                .midi_source(source)
+                .and_then(|held| held.notes.keys().next().copied())
+                .expect("the note");
+            // ⚠ A value it already holds changes nothing: `Ok(None)`, not a
+            // refusal.
+            let _ = project
+                .commit(ops::set_note_pans(source, &[(note, pan)]), 1)
+                .expect("commits");
+            let _ = project
+                .commit(ops::set_note_fines(source, &[(note, fine)]), 2)
+                .expect("commits");
+            render(&project, clip, track_id, 48_000.0).expect("it renders")
+        };
+        let side = |samples: &[f32], lane: usize| {
+            samples
+                .chunks(2)
+                .map(|frame| frame[lane].abs())
+                .fold(0.0_f32, f32::max)
+        };
+        let plain = converted(0, 0);
+        let panned = converted(-100, 0);
+        assert!(side(&plain.samples, 1) > 0.01, "the snare converted silent");
+        assert!(
+            side(&panned.samples, 1) < 1e-6,
+            "⛔ a step panned hard left converted with {:.4} on the right",
+            side(&panned.samples, 1)
+        );
+        let sharp = converted(0, 100);
+        assert!(
+            apart(&sharp.samples, &plain.samples) > 0.01,
+            "⛔ a step a semitone sharp converted in tune"
         );
     }
 

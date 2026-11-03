@@ -358,13 +358,7 @@ fn a_held_note_keeps_sounding_across_a_rebuild() {
         };
         rig.publish();
         let _ = rig.render(&vec![0.0; 4 * FRAMES]);
-        assert!(rig.live.push(
-            index,
-            Message::NoteOn {
-                note: 60,
-                velocity: 100,
-            }
-        ));
+        assert!(rig.live.push(index, Message::note_on(60, 100)));
         keys
     };
     let mut still = Rig::new(Vec::new());

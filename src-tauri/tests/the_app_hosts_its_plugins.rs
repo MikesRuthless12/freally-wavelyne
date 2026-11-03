@@ -866,8 +866,10 @@ fn a_take_of_notes_is_cleared_on_record_and_drained_on_stop() {
         stop.contains("notecapture::take_gesture("),
         "the drained notes never become a gesture, so nothing reaches the arrangement"
     );
+    // ⚠ Through the take's own door since M4's code review (R2): it commits past a lock
+    // that came mid-take on the track Record was pressed on, then reprojects.
     assert!(
-        stop.contains("commit_and_reproject"),
+        stop.contains("commit_take_and_reproject("),
         "the take's gesture is never committed"
     );
 }

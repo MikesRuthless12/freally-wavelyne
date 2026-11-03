@@ -93,6 +93,8 @@ function aRack(): PatternRackView {
     stepTicks: 240,
     steps: 16,
     swing: 0,
+    maxSteps: 256,
+    barSteps: 16,
   });
   return {
     patterns: [pattern('pattern-1', 'Verse'), pattern('pattern-2', 'Hook')],

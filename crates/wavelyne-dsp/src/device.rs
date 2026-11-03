@@ -1044,6 +1044,9 @@ pub enum NoteMessage {
         note: u8,
         /// How hard, `0.0 ..= 1.0`.
         velocity: f32,
+        /// ⛔ **Its own pan and fine pitch** — TASK-398C, the Pattern Rack's
+        /// graph. [`Place::CENTRE`] for everything a keyboard plays.
+        place: Place,
     },
     /// A note ends.
     Off {
@@ -1101,6 +1104,9 @@ pub enum NoteMessage {
     /// range, and the range is a *setting* — 48 semitones on one controller and
     /// 2 on another. Carrying the raw word would make every instrument read
     /// that setting and half of them would read it from the wrong place.
+    ///
+    /// ⚠ Not a note's own fine pitch, which is set at its strike and never
+    /// moves: that is [`Place::fine`], on the note's [`Self::On`].
     Bend {
         /// Which sounding note it belongs to.
         note: u8,
@@ -1205,6 +1211,74 @@ impl NoteMessage {
             self,
             Self::Pressure { .. } | Self::Timbre { .. } | Self::Bend { .. }
         )
+    }
+
+    /// ⛔ **A key struck centred and in tune** — what a keyboard plays, and
+    /// every note but a step that says otherwise ([`Self::on_with`]).
+    #[must_use]
+    pub const fn on(note: u8, velocity: f32) -> Self {
+        Self::On {
+            note,
+            velocity,
+            place: Place::CENTRE,
+        }
+    }
+
+    /// ⛔ **A note struck with its own pan and fine pitch as a project keeps
+    /// them** — percent and cents (TASK-398C). See [`Place::from_note`].
+    #[must_use]
+    pub fn on_with(note: u8, velocity: f32, pan: i8, fine: i8) -> Self {
+        Self::On {
+            note,
+            velocity,
+            place: Place::from_note(pan, fine),
+        }
+    }
+}
+
+/// ⛔⛔ **A NOTE'S OWN PAN AND FINE PITCH, STRUCK WITH IT** — TASK-398C, the
+/// Pattern Rack's graph (owner, 2026-11-02: each step's pan and pitch *heard*,
+/// *"Wavelyne's stock instruments play them"*).
+///
+/// ▶ **On the note-on, never a message of its own.** A strike carries where
+/// it sits, so an instrument places it as it starts it and keeps nothing for
+/// later, and a note device that moves a note — to another pitch, a chord, an
+/// echo — moves its place with it. ⚠ It was two messages sent AHEAD of the
+/// strike once, and every sampling instrument kept a table of them per pitch
+/// that it had to remember to forget (the altitude review of M4, item 1).
+///
+/// ⚠ Set at the strike and never moved, unlike MPE's [`NoteMessage::Bend`]:
+/// a note is struck where its step says and stays there.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Place {
+    /// ⛔ **Where it sits, `-1.0 ..= 1.0`**, hard left to hard right, zero
+    /// the middle — INSIDE the field its instrument already sets (a drum pad's
+    /// own pan, the track's strip), never a second fader.
+    pub pan: f32,
+    /// ⛔ **How far off its pitch it is tuned, in semitones**, positive for
+    /// sharp — the step's cents ÷ 100.
+    pub fine: f32,
+}
+
+impl Place {
+    /// ⛔ Centred and in tune: every note no step placed.
+    pub const CENTRE: Self = Self {
+        pan: 0.0,
+        fine: 0.0,
+    };
+
+    /// ⛔⛔ **A note's pan and fine pitch as a project keeps them** — percent
+    /// (−100 to 100) and cents (−100 to 100), `wavelyne_project`'s
+    /// `Note::pan` and `Note::fine` — **the one conversion**, for the
+    /// arrangement's seam (`wavelyne_audio::graph`) and a rendered sequence's
+    /// ([`crate::audition::render_sequence`]) alike. ⚠ Past hard left is hard
+    /// left.
+    #[must_use]
+    pub fn from_note(pan: i8, fine: i8) -> Self {
+        Self {
+            pan: (f32::from(pan) / 100.0).clamp(-1.0, 1.0),
+            fine: f32::from(fine) / 100.0,
+        }
     }
 }
 

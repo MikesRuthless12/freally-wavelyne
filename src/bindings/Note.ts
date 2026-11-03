@@ -81,6 +81,41 @@ chance: number,
  */
 velocityDeviation: number, 
 /**
+ * ⛔ **Where this note sits, left to right**, −100 (hard left) to 100
+ * (hard right), 0 the middle — TASK-398C, the Pattern Rack's graph (owner,
+ * 2026-10-31: *"with the ability to see the velocity's, etc."*, over FL
+ * Studio's graph editor, whose lanes are a step's velocity, pan and pitch).
+ *
+ * ⚠ **A share of the track's own pan, not a second fader**: the note is
+ * placed inside the stereo field its track's strip already sets.
+ *
+ * ⛔⛔ **HEARD BY THE STOCK INSTRUMENTS THAT PLAY SAMPLES.** It rides on
+ * the note's own strike: `wavelyne_audio::midi::Message::NoteOn`'s
+ * `pan`, then `wavelyne_dsp::device::Place::pan` on its
+ * `NoteMessage::On` — and the Drum Machine, `Flint`, `Armory` and
+ * `Hammer` place that strike by it (`sampler::Strike::place`;
+ * `Hammer` after its drive). A note effect that moves, stacks or echoes
+ * the note keeps its place. ⚠ **Not heard**
+ * by `Crucible`, `Muster` and `Quiver` — the shared synth's `note_on`
+ * takes no pan — nor by a hosted plugin, which would need CLAP's or VST
+ * 3's note expressions (`wavelyne_host::Event` has none; the channel's
+ * CC 10 would move every other note). ⚠ A bare `serde(default)` is right
+ * here: the middle is what every note written before this field had, and
+ * `SCHEMA_VERSION` does not move (FR-010).
+ */
+pan: number, 
+/**
+ * ⛔ **How far off its pitch this note is tuned, in cents**, −100 to 100
+ * — TASK-398C, the graph's *Fine pitch* lane (FL Studio's graph has one).
+ *
+ * ⛔⛔ **Heard where [`Self::pan`] is, by the same road**: the note-on's
+ * `fine`, then `wavelyne_dsp::device::Place::fine` (cents ÷ 100), which
+ * tunes the strike's read rate. ⚠ Not by the synth engines, nor by a
+ * hosted plugin (the channel's pitch-bend would bend every other note).
+ * ⚠ `serde(default)`: in tune is what every older note was.
+ */
+fine: number, 
+/**
  * Who wrote it.
  */
 author: AuthorId, };

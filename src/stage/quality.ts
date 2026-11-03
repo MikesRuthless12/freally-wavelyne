@@ -2,8 +2,9 @@
  * Quality presets (PRD FR-013, roadmap TASK-025). Each is applied to the
  * running stage — pixel ratio, antialiasing, shadow map, clearcoat — without
  * reloading a model. *Auto* probes: two seconds at a preset after a piano
- * stands, holding the highest preset whose median frame keeps ≥ 55 fps, and
- * probes again whenever the piano changes.
+ * stands, holding the highest preset whose **slowest frames** keep ≥ 50 fps
+ * (the 5th percentile, PRD § 7; TASK-398E), and probes again whenever the
+ * piano changes.
  *
  * TASK-012's numbers set the bar: software rendering draws the real grand at
  * about 1 fps (Playwright's SwiftShader), so Auto must be able to fall all the
@@ -62,8 +63,16 @@ export const QUALITY: Record<Quality, QualityPreset> = {
 export const STEPS: readonly Quality[] = ['high', 'medium', 'low'];
 /** How long Auto watches one preset. */
 export const PROBE_MS = 2000;
-/** The frame rate a preset must hold to be kept. */
-export const AUTO_FPS = 55;
+/**
+ * ⛔⛔ **The frame rate a preset's SLOWEST frames must hold to be kept: PRD § 7's
+ * 5th percentile** — TASK-398E (owner, 2026-11-02: *"Auto judges the slow
+ * frames"*). ▶ Auto judged the median against 55 fps, and a median cannot see
+ * stutter: on the owner's laptop High's median passed (80 fps) while one frame
+ * in ten fell to 40–48, and Auto kept High. ⚠ It also dropped a steady 52 fps,
+ * which is smooth. Judged by the 5th percentile, a preset is dropped only where
+ * the machine really stutters, and no graphics card is guessed from its name.
+ */
+export const AUTO_SLOW_FPS = 50;
 /** Frames after a switch that do not count: the first ones compile shaders and allocate. */
 export const SETTLE_FRAMES = 8;
 
@@ -76,8 +85,9 @@ export function percentile(values: readonly number[], p: number): number {
 
 /**
  * Auto's probe: fed every frame's time while it runs, it answers the preset to
- * draw at. It starts at High and steps down while a preset's median frame is
- * slower than AUTO_FPS; Low is kept whatever it measures.
+ * draw at. It starts at High and steps down while a preset's slowest frames
+ * (its 5th percentile) are slower than AUTO_SLOW_FPS; Low is kept whatever it
+ * measures.
  */
 export class AutoProbe {
   private step = 0;
@@ -122,8 +132,9 @@ export class AutoProbe {
     this.times.push(ms);
     this.elapsed += ms;
     if (this.elapsed >= PROBE_MS) {
-      const fps = 1000 / percentile(this.times, 0.5);
-      if (fps >= AUTO_FPS || this.step === STEPS.length - 1) this.finished = true;
+      // ⛔ The 5th percentile's frame rate is the 95th percentile's frame time.
+      const slowest = 1000 / percentile(this.times, 0.95);
+      if (slowest >= AUTO_SLOW_FPS || this.step === STEPS.length - 1) this.finished = true;
       else {
         this.step += 1;
         this.reset();

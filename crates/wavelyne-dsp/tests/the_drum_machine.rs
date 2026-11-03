@@ -23,7 +23,9 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use wavelyne_dsp::device::{Block, Context, Expression, NoteMessage, StockDevice, TimedNote};
+use wavelyne_dsp::device::{
+    Block, Context, Expression, NoteMessage, Place, StockDevice, TimedNote,
+};
 use wavelyne_dsp::drumkits;
 use wavelyne_dsp::registry;
 use wavelyne_dsp::sample::SampleData;
@@ -63,7 +65,7 @@ fn play(device: &mut dyn StockDevice, hits: &[(usize, u8, f32)], frames: usize) 
                 #[allow(clippy::cast_possible_truncation)]
                 frame: (frame - at) as u32,
                 message: if velocity > 0.0 {
-                    NoteMessage::On { note, velocity }
+                    NoteMessage::on(note, velocity)
                 } else {
                     NoteMessage::Off { note }
                 },
@@ -330,7 +332,7 @@ fn render(
 
 /// A hit.
 fn on(note: u8, velocity: f32) -> NoteMessage {
-    NoteMessage::On { note, velocity }
+    NoteMessage::on(note, velocity)
 }
 
 /// The wheel at `semitones`.
@@ -829,5 +831,197 @@ fn a_hit_under_a_bent_wheel_reads_its_file_once() {
     assert!(
         worst < 1e-9,
         "⛔ a hit under a bent wheel did not read its file once at the combined ratio: {worst}"
+    );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ TASK-398C: a step's own pan and fine pitch, heard
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// `frames` of `device`'s two lanes at [`RATE`], with `events` at their frames.
+fn render_stereo(
+    device: &mut dyn StockDevice,
+    events: &[(usize, NoteMessage)],
+    frames: usize,
+) -> (Vec<f64>, Vec<f64>) {
+    let (mut left, mut right) = (Vec::with_capacity(frames), Vec::with_capacity(frames));
+    let mut buffer = vec![0.0_f64; 2 * BLOCK];
+    let mut at = 0;
+    while at < frames {
+        let len = BLOCK.min(frames - at);
+        let notes: Vec<TimedNote> = events
+            .iter()
+            .filter(|(frame, _)| (at..at + len).contains(frame))
+            .map(|&(frame, message)| TimedNote {
+                #[allow(clippy::cast_possible_truncation)]
+                frame: (frame - at) as u32,
+                message,
+            })
+            .collect();
+        buffer.fill(0.0);
+        let mut block = Block::split_with_notes(
+            &mut buffer[..2 * len],
+            &notes,
+            Context {
+                sample_rate: RATE,
+                ..Context::default()
+            },
+        );
+        device.process(&mut block);
+        left.extend_from_slice(&buffer[..len]);
+        right.extend_from_slice(&buffer[len..2 * len]);
+        at += len;
+    }
+    (left, right)
+}
+
+/// The loudest sample.
+fn loudest(signal: &[f64]) -> f64 {
+    signal.iter().fold(0.0_f64, |top, x| top.max(x.abs()))
+}
+
+/// A hit struck at its own place (TASK-398C): pan `-1.0 ..= 1.0`, fine pitch
+/// in semitones.
+const fn placed(note: u8, velocity: f32, pan: f32, fine: f32) -> NoteMessage {
+    NoteMessage::On {
+        note,
+        velocity,
+        place: Place { pan, fine },
+    }
+}
+
+#[test]
+fn a_steps_own_pan_places_its_hit_and_no_other() {
+    // ⛔⛔ **TASK-398C: the Pattern Rack's graph draws each step's pan, and the
+    // owner asked for it HEARD** (2026-11-02). It reaches the machine on the
+    // note's own `On`. ⚠ A balance, like a pad's own pan: hard left takes the
+    // right away and leaves the left as it was.
+    let hit = |events: &[(usize, NoteMessage)]| {
+        let mut device = machine();
+        render_stereo(device.as_mut(), events, 4_800)
+    };
+    let (centre_left, centre_right) = hit(&[(1, on(38, 0.9))]);
+    assert!(
+        loudest(&centre_right) > 0.05,
+        "a centred snare is silent on the right"
+    );
+
+    let (left, right) = hit(&[(1, placed(38, 0.9, -1.0, 0.0))]);
+    assert!(
+        loudest(&right) < 1e-9,
+        "⛔ a step panned hard left still sounds on the right at {:.4}",
+        loudest(&right)
+    );
+    assert!(
+        left.iter()
+            .zip(&centre_left)
+            .all(|(a, b)| a.to_bits() == b.to_bits()),
+        "⛔ hard left moved the left side too: a balance leaves it alone"
+    );
+
+    // ⚠ The negative control: a kick panned hard left beside it places
+    // nothing of the snare's — the two together, less the kick alone, are
+    // the snare as it always was.
+    let kick = placed(36, 0.9, -1.0, 0.0);
+    let (_, both) = hit(&[(1, kick), (1, on(38, 0.9))]);
+    let (_, alone) = hit(&[(1, kick)]);
+    let worst = both
+        .iter()
+        .zip(&alone)
+        .zip(&centre_right)
+        .map(|((both, alone), snare)| (both - alone - snare).abs())
+        .fold(0.0, f64::max);
+    assert!(worst < 1e-12, "⛔ the kick's pan moved the snare: {worst}");
+}
+
+#[test]
+fn a_steps_own_fine_pitch_tunes_its_hit_reading_its_file_once() {
+    // ⛔⛔ **TASK-398C: a step's fine pitch, heard.** +100 cents is a pad
+    // tuned up a semitone, sample for sample — and so read from the file as
+    // recorded, at the one combined ratio (F2-11's rule for the wheel, and
+    // R2-1's native road is for a hit nothing tunes).
+    let file = burst(44_100.0, 0.6, 0x5eed);
+    let mut tuned = machine();
+    tuned.load_sample(0, Some(Arc::clone(&file)));
+    assert!(
+        tuned.load_state(
+            br#"{"version":1,"pads":[{"pad":0,"tune":1,"layers":[{"sample":{"kind":"slot"}}]}]}"#
+        ),
+        "the block was refused"
+    );
+    let want = render(tuned.as_mut(), &[(1, on(36, 0.9))], 9_600, RATE);
+    let mut fined = machine();
+    fined.load_sample(0, Some(Arc::clone(&file)));
+    let got = render(
+        fined.as_mut(),
+        &[(1, placed(36, 0.9, 0.0, 1.0))],
+        9_600,
+        RATE,
+    );
+    assert!(want.iter().any(|s| s.abs() > 0.01), "silent");
+    let worst = want
+        .iter()
+        .zip(&got)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f64::max);
+    assert!(
+        worst < 1e-9,
+        "⛔ a step a semitone sharp did not play its pad a semitone up: {worst}"
+    );
+
+    // ⚠ The negative control: in tune is the pad as it is — the native road.
+    let mut plain = machine();
+    plain.load_sample(0, Some(Arc::clone(&file)));
+    let plain = render(plain.as_mut(), &[(1, on(36, 0.9))], 9_600, RATE);
+    let moved = plain
+        .iter()
+        .zip(&want)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f64::max);
+    assert!(moved > 0.01, "the semitone made no difference: {moved}");
+}
+
+#[test]
+fn a_steps_place_is_its_own_hits() {
+    // ⛔⛔ **TASK-398C: a place belongs to the hit it was struck with.** A
+    // snare panned hard left and the next one on the same pad with none: the
+    // second is centred.
+    let snare = |events: &[(usize, NoteMessage)]| {
+        let mut device = machine();
+        render_stereo(device.as_mut(), events, 9_600)
+    };
+    let (_, right) = snare(&[
+        (1, placed(38, 0.9, -1.0, 0.0)),
+        (100, NoteMessage::Off { note: 38 }),
+        (4_800, on(38, 0.9)),
+    ]);
+    assert!(
+        loudest(&right[..4_800]) < 1e-9,
+        "⛔ the first hit was not hard left: {:.4}",
+        loudest(&right[..4_800])
+    );
+    assert!(
+        loudest(&right[4_800..]) > 0.05,
+        "⛔ the second hit kept the first's pan"
+    );
+
+    // ⛔ And a voice keeps the place it was struck at: a later hit panned the
+    // other way does not drag the first one's tail across the field.
+    let (alone, _) = snare(&[
+        (1, placed(38, 0.9, -1.0, 0.0)),
+        (100, NoteMessage::Off { note: 38 }),
+    ]);
+    let (beside, _) = snare(&[
+        (1, placed(38, 0.9, -1.0, 0.0)),
+        (100, NoteMessage::Off { note: 38 }),
+        (2_400, placed(38, 0.9, 1.0, 0.0)),
+    ]);
+    assert!(loudest(&alone[2_400..]) > 0.01, "the snare's tail had gone");
+    assert!(
+        beside
+            .iter()
+            .zip(&alone)
+            .all(|(a, b)| a.to_bits() == b.to_bits()),
+        "⛔ a later hit panned hard right moved the first one's tail"
     );
 }

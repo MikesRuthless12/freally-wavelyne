@@ -79,6 +79,17 @@ export const AREAS = [
   // ⚠ TASK-387B (2026-10-31): the Pattern Rack the way FL Studio's works — its
   // rows' parts, its steps and *Place pattern*, named as its Verify names them.
   'patterns',
+  // ⚠ Phase M4, TASK-395 (2026-11-02): one lyrics feature, the Lyric Lane its
+  // home — the lane, the dictionary, the producer's own words, rhymes, the flow.
+  'lyrics',
+  // ⚠ Phase M4, TASK-398B (2026-11-02): the owner's panel layout — the first run,
+  // panels in windows of their own, the rack above the arrangement, the
+  // editor's window — and TASK-390's Sheets panel, the sheets' first feature.
+  'layout',
+  'sheets',
+  // ⚠ Phase M4, TASK-393A (2026-11-02): the track lock — a track's own state,
+  // drawn by its header, its strip and its sheet chip alike.
+  'tracks',
 ];
 
 /**

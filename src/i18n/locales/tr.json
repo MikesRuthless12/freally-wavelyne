@@ -1058,7 +1058,6 @@
     "browserBack": "Geri gider; bir klasörden sonunda kategorilere döner.",
     "browserForward": "En son bulunduğun klasöre ilerler.",
     "ccLane": "Cümlenin üzerine bir kontrolcü eğrisi çiz. Bir geçiş bir geri almadır.",
-    "centre": "Merkezi {{region}} ile doldur. {{chord}}",
     "chanceLane": "Her notanın ne sıklıkta çaldığı. Çubuğu aşağı çek, o nota bazen susmaya başlar — ve şarkının aynı ölçüsü her zaman aynı duyulur.",
     "comp": "Bir çekimin üzerinde sürükleyerek o ölçüler için onu seç. Hiçbir şey kırpılmaz ve bir geri alma seçimi geri döndürür.",
     "deviationLane": "Her notanın velocity değeri çizdiğinden ne kadar sapabilir. Sıfırda sapmaz.",
@@ -1148,28 +1147,50 @@
   },
   "lyrics": {
     "addLine": "Bir satır ekle",
+    "changedUnder": "Başka bir yerde “{{text}}” olarak değiştirildi. Sözlerin korunur; Enter’a basınca ya da alandan çıkınca gönderilir.",
+    "checks": "Söz denetimleri",
     "confirmRemove": "Gerçekten kaldırılsın mı?",
+    "flow": "Flow ızgarası",
+    "flowClose": "Flow ızgarasını kapat",
+    "flowEmpty": "Flow ızgarasında görmek için bir dizeyi hecelere böl.",
+    "flowTitle": "Flow ızgarasını aç: her ölçünün heceleri on altılık ızgarada ve pocket",
     "import": ".txt veya .lrc söz dosyası içe aktar",
+    "lineN": "{{n}}. dize",
     "lineText": "Bu satırın sözleri",
     "newLine": "Yeni satır",
     "noTrack": "Sözünü yazmak için bir parça seçin.",
     "none": "Bu vokal için henüz söz yok.",
+    "notFitted": "Heceleri henüz notalarında değil: Böl her heceyi kendi notasına koyar.",
     "nudgeBack": "Bu satırı bir ölçü geri al",
     "nudgeOn": "Bu satırı bir ölçü ileri al",
+    "rapPick": "Yerleştirilen hecelere göre zamanlamak için bu kanaldan bir kayıt seçin",
+    "rapTitle": "Rap yap: bu kanaldaki seçili kaydın zamanlamasını yerleştirilen hecelere göre ölç (kaydedilmiş bir vokal ya da tek tuşa vurulmuş bir flow)",
+    "rapping": "Kaydın zamanlaması ölçülüyor…",
     "remove": "Bu sözleri kaldır",
     "removeLine": "Bu satırı kaldır",
     "rest": "Satır aralarında",
+    "rhymes": "Kafiyeler",
+    "rhymesTitle": "Her dizenin son sözcüğünü kafiyesine göre renklendir ve her bölümün kafiye düzenini yaz",
     "show": "Şarkı sözü",
     "snapshotClear": "Seçili kaydın sözlerini temizle",
     "snapshotSet": "Seçili kaydı bu sözlere bağla",
     "snapshots_one": "Bu sözlerle kaydedilen {{count}} alım",
     "snapshots_other": "Bu sözlerle kaydedilen {{count}} alım",
+    "spelling": "Yazım",
+    "spellingTitle": "Yazım: yanlış yazılmış bir sözcüğü bittiğinde düzelt (İngilizce sözlük)",
     "split": "Bu satırı hecelere böl",
-    "start": "Şarkı sözü ekle"
+    "splitNotes": "Her heceyi kendi notasına koy (- sözcüğü böler, _ bir notayı uzatır)",
+    "start": "Şarkı sözü ekle",
+    "stress": "Vurgu işaretleri",
+    "stressTitle": "Her sözcüğün vurgulu hecesini işaretle",
+    "takeChanged": "Yeni sözleri kullan",
+    "typingHint": "Heceler arasına -, _ bir notayı uzatır. Tab sözcüğü tamamlar; Shift+Tab ya da ✓ onu yazıldığı gibi tutar."
   },
   "menu": {
     "edit": "Düzen",
     "help": "Yardım",
+    "sheetsPdf": "Notaları PDF olarak dışa aktar…",
+    "sheetsPrint": "Notaları yazdır…",
     "track": "Parça",
     "transport": "Transport",
     "view": "Görünüm"
@@ -1266,7 +1287,9 @@
   },
   "panels": {
     "attach": "Ana pencereye geri koy",
-    "attachHint": "Bu pencereyi taşımak için sürükleyin. Düğme paneli geri koyar.",
+    "attachHint": "Bu pencereyi taşımak için sürükleyin. ⇲ paneli ana pencereye geri koyar.",
+    "close": "Bu pencereyi gizle",
+    "closeHint": "Bu pencereyi gizler. Ana penceredeki panel düğmesi onu bıraktığınız yerde yeniden açar.",
     "detach": "Kendi penceresinde aç",
     "editor": "Düzenleyici",
     "editorHint": "Seçili klibin içindeki notaları, hızları ve otomasyonu düzenleyin.",
@@ -1307,8 +1330,19 @@
       "tooManyTitle": "Sahne için çok fazla nota",
       "tooManyBody": "Bu parça {{notes}} nota çalıyor; sahne bir parçada en fazla {{most}} nota çalar. Parçayı daha kısa parçalara bölün ya da başka bir parçayı izleyin."
     },
+    "sheets": "Notalar",
+    "sheetsHint": "Herhangi bir MIDI parçası nota olarak, çalma imlecini izleyerek.",
     "settings": "Ayarlar",
     "tooNarrow": "Pencere {{region}} için fazla dar"
+  },
+  "sheets": {
+    "empty": "Henüz notaya dökülecek bir MIDI parçası yok.",
+    "emptyBody": "Bir MIDI parçasına nota koyun; notası burada, tüm parçaların tam partisyonuyla birlikte görünür.",
+    "tooMany": "Bu parça {{notes}} nota çalıyor, bir nota sayfası en çok {{most}} nota alır. Nota olarak okumak için daha kısa parçalara bölün.",
+    "tooManyShort": "{{notes}} nota: bir sayfa için fazla",
+    "loading": "Nota yazılıyor…",
+    "failed": "Bu nota yazılamadı. Notalar panelini kapatıp yeniden açın.",
+    "desk": "Tüm notalar"
   },
   "patterns": {
     "add": "Yeni pattern",
@@ -1340,7 +1374,25 @@
     "rename": "Yeniden adlandır",
     "rowEmpty": "Henüz bir şey yok",
     "search": "Pattern ara",
-    "clipGone": "Bu satırın çaldığı klip silindi. Listeden başka bir tane seç."
+    "clipGone": "Bu satırın çaldığı klip silindi. Listeden başka bir tane seç.",
+    "rowOn": "{{name}} çal",
+    "route": "{{name}} nereye çalıyor",
+    "rowGraph": "{{name}}: adımlarını grafikte göster",
+    "steps": "Adımlar",
+    "stepsOf": "{{name}} içindeki adımlar",
+    "fewerSteps": "Bir adım eksik",
+    "moreSteps": "Bir adım fazla",
+    "pastStep": "Adım {{step}}, sonun ötesinde: pattern’i buraya kadar uzat",
+    "openMelody": "{{name}} melodisi, notalar: {{notes}}. Düzenlemek için çift tıklayın veya Enter’a basın.",
+    "newRow": "Yeni enstrüman satırı",
+    "searchInstruments": "Enstrüman ara",
+    "readingInstruments": "Enstrümanlar okunuyor…",
+    "noInstruments": "Eşleşen enstrüman yok.",
+    "moreInstruments": "{{total}} içinden {{shown}} gösteriliyor. Listeyi daraltmak için yazın.",
+    "existingTracks": "Bu pattern’de olmayan kanallar",
+    "graphLane": "{{name}} için çizilecek değer",
+    "finePitch": "İnce perde",
+    "stepValue": "{{lane}} · {{voice}}, adım {{step}}"
   },
   "pack": {
     "add": "{{name}} için pakete bir one-shot ekle",
@@ -1754,9 +1806,10 @@
       "editor": "Düzenleyiciyi göster ya da gizle",
       "explorer": "Dosya Gezgini'ni göster ya da gizle",
       "mixer": "Mikseri göster ya da gizle",
-      "patterns": "Merkezi Düzenleme ile Pattern rafı arasında değiştir",
+      "patterns": "Pattern rafını göster ya da gizle",
       "room": "Odayı göster ya da gizle",
-      "stage": "Sahneyi göster ya da gizle"
+      "stage": "Sahneyi göster ya da gizle",
+      "sheets": "Notaları göster ya da gizle"
     },
     "project": {
       "new": "Yeni proje",
@@ -1775,6 +1828,18 @@
     },
     "transport": {
       "playPause": "Oynat veya duraklat"
+    },
+    "sheets": {
+      "open1": "Tam partisyonu aç (nota 1)",
+      "open2": "2. notayı aç",
+      "open3": "3. notayı aç",
+      "open4": "4. notayı aç",
+      "open5": "5. notayı aç",
+      "open6": "6. notayı aç",
+      "open7": "7. notayı aç",
+      "open8": "8. notayı aç",
+      "open9": "9. notayı aç",
+      "back": "Açık notadan dön"
     }
   },
   "snap": {
@@ -2040,11 +2105,47 @@
       "notOnTrack": "{{name}} bu parçada değil. Onu koyduğunuz parçayı seçin ya da bir adım geri gidin.",
       "showEditor": "Düzenleyici’yi gösterin: Aygıt rafı sekmesi seçili parçanın aygıtlarını tutar.",
       "dropHere": "Onu buraya, son parçanın altındaki boş alana bırakın: şarkı parçalar ve bölümler olarak bütün hâlinde gelir.",
-      "showArrangement": "Düzenlemeyi gösterin: şarkı oraya gelir.",
       "noticeHere": "İşte bu satır. Okuduktan sonra ✕ düğmesi onu kaldırır.",
       "noticeAfter": "Bütün bir şarkı geldiğinde düzenlemenin üstünde belirir. Tek bir loop hiçbir şey söylemez.",
       "flipOpen": "Aç’a basın. Cama bir loop koyup START’a basın, sonra DAW’A SÜRÜKLE yazan bir sayfayı düzenlemeye sürükleyin: klip olarak gelir.",
       "takeOpen": "Aç’a basın. Sanatçı ara alanına bir sanatçı yazın, dönemlerinden birini, sonra o dönemde bir rol seçin: Ana vokal, Ad-lib, Dublaj, Armoni veya FX."
     }
+  },
+  "trackLock": {
+    "lock": "{{track}} kilitle",
+    "hint": "Bu parçanın notalarını ve kliplerini kilitler: kilit açılana kadar hiçbir şey onları değiştiremez. Miksi serbest kalır.",
+    "refused": "{{name}} kilitli — notalarını veya kliplerini değiştirmek için kilidini aç"
+  },
+  "tray": {
+    "open": "{{sheet}} tam genişlikte oku ({{key}})",
+    "openUnkeyed": "{{sheet}} tam genişlikte oku",
+    "lock": "{{track}} kilitle: kilidi açılana kadar notaları değiştirilemez",
+    "grip": "{{track}} parçasını MIDI olarak dışarı sürükleyin ya da diğerleriyle seçmek için tıklayın",
+    "dragAll": "Tümünü sürükle",
+    "dragAllTitle": "Her notanın parçasını MIDI olarak masaüstüne ya da başka bir programa sürükleyin",
+    "balanceTitle": "Ses parçaları ile MIDI parçaları: solda yalnızca ses, sağda yalnızca MIDI, ortada ikisi de tam",
+    "print": "Yazdır",
+    "printTitle": "Tüm notaları yazdır"
+  },
+  "reader": {
+    "back": "Tüm notalara dön (Esc)",
+    "page": "Sayfa {{n}}/{{total}}",
+    "sections": "Bölümler",
+    "goTo": "{{section}}, {{bar}}. ölçüye git ve oradan çal",
+    "noNotes": "Bu parçada melodi notası için nota yok. Melodiyi çalan bir MIDI parçası seçin.",
+    "chordsOwn": "Akorlar: parçanın kendi akorları",
+    "chordsNone": "Akor sembolü yok: hiçbir parça akor çalmıyor",
+    "chordsFrom": "Akorlar: {{track}}",
+    "leadTitle": "Bu parçanın melodi notasını Notalar panelinde aç: melodi, notaların altında sözler, üstünde akorlar"
+  },
+  "pdf": {
+    "failed": "PDF hazırlanamadı: {{reason}}",
+    "making": "Notaların PDF’i hazırlanıyor…",
+    "nothing": "Henüz hiçbir MIDI parçasında nota yok, bu yüzden hazırlanacak nota yok.",
+    "printFailed": "Notalar yazdırılamadı: {{reason}}",
+    "printing": "Notalar yazdırmaya hazırlanıyor…",
+    "progress": "PDF hazırlanıyor: sayfa {{n}} / {{total}}",
+    "saved": "Notaların PDF’i kaydedildi: {{path}}",
+    "tooBig": "PDF {{size}} MB olurdu; bu, bir PDF’in olabileceği {{most}} MB’tan fazla."
   }
 }

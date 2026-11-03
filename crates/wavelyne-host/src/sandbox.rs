@@ -3112,6 +3112,7 @@ mod tests {
     /// them. ⚠ A null: a ramp through the voice, found again in its output at
     /// exactly the delay the voice declares, and nowhere else.
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn the_live_voice_declares_the_delay_its_signal_really_has() {
         const OWN: u32 = 32;
         const CALLBACK: usize = 128;

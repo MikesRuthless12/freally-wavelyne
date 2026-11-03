@@ -1071,12 +1071,17 @@
     "cliches": "常见说法：",
     "craftReport": "创作技法报告",
     "credits": "署名",
+    "creditsNone": "还没有人署名。署名来自本项目中谁写了什么，使用每位制作人在“设置 ▸ 协作”中填写的名字。",
+    "creditsRule": "词曲作者写下了至今仍在歌曲中的音符；制作人放置了它的片段或设备。读取自本项目的历史记录，署名为各位制作人自己填写的名字；没有任何核实。",
+    "creditsUnread": "无法读取本项目的历史记录，因此没有署名任何人。",
     "energy": "能量",
     "fits": "每一行都与所在小节吻合",
+    "fromBar": "从第 {{bar}} 小节起为 {{value}}",
     "holds": "一页封面,然后是这些乐谱:{{sheets}}。",
     "instruments": "乐器",
     "keyScale": "调与音阶",
     "label": "唱片公司",
+    "leftOut": "略去一条音轨：音符多于一份乐谱能排下的（{{notes}}；最多 {{most}}）",
     "lyricSheet": "歌词单",
     "made": "由 Freally Wavelyne 制作 · {{date}}",
     "matchedOnly": "与歌曲相同的部分不能导出,因此不包含。",
@@ -1086,6 +1091,7 @@
     "original": "原创作品",
     "pageCount_other": "第 {{n}} 页:{{count}}",
     "perPage": "每页音符",
+    "perTrack": "每条音轨的音符",
     "playedOn": "由{{instrument}}演奏;适合:{{suggested}}",
     "producers": "制作人",
     "prosody": "落在强拍上的重读音节",
@@ -1103,6 +1109,7 @@
     "tempo": "速度",
     "time": "总时长",
     "title": "导出为 PDF",
+    "unnamed": "未署名",
     "vocalists": "演唱",
     "writers": "词曲作者",
     "writing": "正在写入 PDF…"
@@ -1245,7 +1252,8 @@
       "drums": "鼓",
       "melody": "旋"
     },
-    "untitledSong": "未命名歌曲"
+    "untitledSong": "未命名歌曲",
+    "lead": "主旋律谱"
   },
   "shortcuts": {
     "arrangement": "打开编曲，或返回",

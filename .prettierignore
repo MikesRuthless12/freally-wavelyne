@@ -60,3 +60,7 @@ crates/wavelyne-score/tests/page/
 # A reformat would make either differ from the file it is a copy of.
 public/models/manifest.json
 src/score/test/ipc-generations.json
+# ⛔ Handscore's mock song (`src/lib/ipc-song.json` at `7949472`), byte for byte: the sheets' song
+# across pages (Phase M4, TASK-391), its sections and its stage — read by `src/sheets/*.test.ts`
+# and the stage's page-turn case.
+src/sheets/test/ipc-song.json

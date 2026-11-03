@@ -23,8 +23,14 @@ import { useTranslation } from 'react-i18next';
 import { Glyph } from '../glyphs/Glyph';
 import type { GlyphName } from '../glyphs/geometry';
 import { useCut } from '../motion/useCut';
-import { detachPanel } from '../../state/panels';
-import type { DetachableId } from '../../state/preferences';
+import { popOutPanel } from '../../state/layout';
+import type { DetachableId, SplitId } from '../../state/preferences';
+
+/**
+ * Which stored dimension sizes a region — see `SPLIT_IDS`: every split but the explorer's, which
+ * the frame's left column takes (`--explorer-width`).
+ */
+export type RegionSize = Exclude<SplitId, 'explorer'>;
 
 export function Region({
   glyph,
@@ -43,7 +49,8 @@ export function Region({
    *
    * ⚠ `undefined` inside a window that is already detached — see
    * `PanelWindow`. Every region in the application window can be sent to one,
-   * the arrangement included — ⚠ all but the stage (TASK-372, `DETACHABLE_IDS`).
+   * the arrangement included — ⚠ all but the stage and the sheets (TASK-372,
+   * TASK-390: `DETACHABLE_IDS`).
    */
   detach?: DetachableId | undefined;
   /**
@@ -57,7 +64,7 @@ export function Region({
   hint: string;
   testId: string;
   /** Which stored dimension sizes this region. Regions without one take what is left. */
-  size?: 'room' | 'editor' | 'mixer' | 'stage';
+  size?: RegionSize | undefined;
   /** Is this region showing? */
   show?: boolean;
   children: React.ReactNode;
@@ -87,7 +94,8 @@ export function Region({
         {/* ⛔ **Detach this region into its own window** — TASK-063A, FR-008.
             ⚠ In the header rather than the titlebar, because it belongs to the
             region it moves — and a producer looking for "get this out of my
-            way" looks at the thing that is in the way. */}
+            way" looks at the thing that is in the way. ⛔ Since TASK-398B a
+            panel's window becomes its remembered home (`popOutPanel`). */}
         {detach !== undefined && (
           <button
             type="button"
@@ -96,7 +104,7 @@ export function Region({
             title={t('panels.detach')}
             aria-label={t('panels.detach')}
             onClick={() => {
-              void detachPanel(detach);
+              popOutPanel(detach);
             }}
           >
             ⇱

@@ -230,6 +230,23 @@ pub struct Pattern {
     /// division of a whole note.
     #[serde(default = "sixteenth")]
     pub grid: u8,
+    /// ⛔⛔ **ITS LENGTH IN STEPS, WHEN THE PRODUCER SAID ONE** — TASK-398C
+    /// (owner, 2026-10-31: *"the same way to change the number of steps"*, FL
+    /// Studio's rack, whose row of steps is dragged longer or shorter a step at
+    /// a time).
+    ///
+    /// ⚠ **0 is "whole bars"** — [`Self::bars`] says the length, as before
+    /// this. A count of steps that is a whole number of bars is written as bars
+    /// (`wavelyne_app::patternrack`'s `SetSteps`), so this is only ever set
+    /// for a length bars cannot say: twelve sixteenths, twenty.
+    ///
+    /// ⛔ Counted at [`Self::grid`]: a step is one grid division, so a new grid
+    /// (`SetShape`) goes back to whole bars. ⚠ At most [`MAX_STEPS`], and the
+    /// rack cuts it to [`MAX_BARS`] bars of the song's metre where it draws it
+    /// (`shape_of`), for the reason [`is_valid`] gives about the metre.
+    /// `serde(default)`: a pattern from before this is in whole bars.
+    #[serde(default)]
+    pub length_steps: u16,
 }
 
 impl Pattern {
@@ -242,6 +259,7 @@ impl Pattern {
             rows: Vec::new(),
             bars: 1,
             grid: SIXTEENTH,
+            length_steps: 0,
         }
     }
 
@@ -291,6 +309,8 @@ pub fn is_valid(pattern: &Pattern) -> bool {
     // step note MIDI has. ⚠ 0 bars is a pattern from before lengths, and valid.
     if !GRIDS.contains(&pattern.grid)
         || pattern.bars > MAX_BARS
+        // ⛔ TASK-398C: a length in steps no row can draw.
+        || u32::from(pattern.length_steps) > MAX_STEPS
         || pattern
             .rows
             .iter()
@@ -325,6 +345,7 @@ mod tests {
         let read: Pattern = serde_json::from_str(&old).expect("an old pattern reads");
         assert_eq!(read.bars, 0, "an old pattern's length is not said");
         assert_eq!(read.grid, SIXTEENTH, "an old pattern is in sixteenths");
+        assert_eq!(read.length_steps, 0, "an old pattern is in whole bars");
         assert_eq!(read.rows[0], PatternRow::new(track));
         assert!(is_valid(&read));
     }
@@ -351,6 +372,11 @@ mod tests {
             is_valid(&pattern),
             "the negative control: the bounds themselves"
         );
+        // ⛔ TASK-398C: a length in steps past what a row draws.
+        pattern.length_steps = u16::try_from(MAX_STEPS + 1).unwrap_or(u16::MAX);
+        assert!(!is_valid(&pattern), "more steps than a row draws");
+        pattern.length_steps = u16::try_from(MAX_STEPS).unwrap_or(0);
+        assert!(is_valid(&pattern), "and the longest a row draws");
     }
 
     #[test]

@@ -57,9 +57,19 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { cpus } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, join } from 'node:path';
+
+import {
+  coresToUse,
+  isHeavy,
+  longestFirst,
+  nextToRun,
+  ranOneTest,
+  threadsPerBinary,
+} from './lib/test-lanes.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -70,7 +80,24 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
  * the machine full while any one binary is single-threaded, few enough that two
  * fully-parallel binaries do not fight.
  */
-const CORES = cpus().length || 4;
+// ⚠ The cores this run may use, not the machine's: see `coresToUse` (2026-11-03).
+const CORES = coresToUse(process.env, availableParallelism());
+
+/**
+ * ⚠ **Each binary's time in the last run**, so the longest start first (`longestFirst`,
+ * 2026-11-03). In cargo's target folder: `target:clean` removing it costs one run in cargo's
+ * order, nothing more.
+ */
+const TIMES = join(process.env.CARGO_TARGET_DIR ?? join(ROOT, 'target'), 'cargo-test-times.json');
+
+function readTimes() {
+  try {
+    const times = JSON.parse(readFileSync(TIMES, 'utf8'));
+    return typeof times === 'object' && times !== null ? times : {};
+  } catch {
+    return {};
+  }
+}
 
 /**
  * ⛔⛔ **FOUR LANES, AND THE FIRST NUMBER WAS THE BUG.**
@@ -86,8 +113,16 @@ const CORES = cpus().length || 4;
  * use. The two heavy binaries saturate the box on their own; the value of
  * concurrency here is the sixty-odd small ones that would otherwise each pay
  * process startup in single file.
+ *
+ * ⚠ **Six since 2026-11-03, measured** (the owner: *"optimize my ci:local and
+ * ci:linux for speed"*). On half the CPU the machine sat at 8–24 % through the
+ * lanes: the 256 binaries are nearly all single-threaded, and four lanes of them
+ * left most cores idle while the three lanes beside the factory binary held about
+ * 650 s of work each. ⚠ The cap on threads stays: a heavy binary takes half the
+ * cores (`threadsPerBinary`), not all of them, so the worst overlap is about 20
+ * threads on 16, never the 500 on 32 above.
  */
-const LANES = 4;
+const LANES = 6;
 
 /**
  * ⛔⛔ **THE BINARIES WHOSE ASSERTIONS READ A CLOCK RUN ALONE, AFTER THE LANES.**
@@ -116,6 +151,41 @@ const ALONE = [
   'a_one_shot_loads_in_milliseconds',
   'cold_start_budget',
   'undo_is_unlimited',
+  // ⚠ 2026-11-03, `ci:linux`'s first run on six lanes: it sleeps a callback's 10 ms and needs
+  // the sidecar's thread to answer within it, seven keyed requests of eight, and a starved
+  // thread delivered four. A clock the lanes can take away, so it runs alone (0.4 s).
+  'a_keyed_voice_allocates_nothing',
+  // ⚠ 2026-11-03, `ci:local`'s first run on six lanes: a heavy block offers its lanes to two
+  // spinning workers, and the calling thread renders whatever they have not taken (the audio
+  // thread never waits on them). With the workers starved of a core, it rendered every lane
+  // itself, and "a heavy block wakes the pool" and "the pool is free after a panic" read no
+  // lane on a worker. The scheduler is a clock too, so it runs alone (1.8 s).
+  'tracks_render_across_cores',
+];
+
+/**
+ * ⛔⛔ **CLOCK-READING TESTS INSIDE A SHARED BINARY, RUN ALONE THE SAME WAY** (2026-11-03).
+ *
+ * ▶ A test whose binary holds hundreds of others cannot leave the lanes with its binary; its
+ * siblings run beside it on every core either way. `ci:linux`, the same night: the solved kernel
+ * against the table read 3.8× of a 6× floor, the table's memory reads slowed by the cache
+ * pressure of the crate's own suite, and a sidecar's delay test met a late child.
+ *
+ * ⚠ **So each is `#[ignore]`d where it lives, its reason naming this list, and run here by
+ * itself after the lanes**: `<binary> --ignored --exact <test>`, its bounds untouched. ⛔ It
+ * must report one test run and passed (`ranOneTest`): a renamed test fails here rather than
+ * drop out of the run unseen.
+ */
+const ALONE_TESTS = [
+  {
+    binary: 'wavelyne_dsp',
+    test: 'sample::tests::a_read_costs_a_fraction_of_solving_its_kernel',
+  },
+  { binary: 'wavelyne_dsp', test: 'sample::tests::a_read_costs_at_most_its_capped_kernel' },
+  {
+    binary: 'wavelyne_host',
+    test: 'sandbox::tests::the_live_voice_declares_the_delay_its_signal_really_has',
+  },
 ];
 
 /** A test binary's crate-target name: `the_profile-29ea2c1b…(.exe)` → `the_profile`. */
@@ -129,7 +199,7 @@ const environment = {
   FORCE_COLOR: '1',
   // ⚠ Read by `wavelyne_dsp::testing::in_parallel`. A binary run directly, without
   // this runner, still sees no variable and takes the whole machine.
-  WAVELYNE_TEST_LANES: String(Math.max(2, Math.floor(CORES / LANES))),
+  WAVELYNE_TEST_LANES: String(threadsPerBinary(CORES)),
 };
 
 /** Build every test binary, once, and collect their paths. */
@@ -222,14 +292,14 @@ function build() {
 }
 
 /** Run one binary, capturing its output so concurrent lanes do not interleave. */
-function run(unit) {
+function run(unit, args = []) {
   return new Promise((resolve) => {
     const started = Date.now();
     const executable = unit.path;
     // ⚠ **`--test-threads` is left alone.** Each binary decides for itself, and
     // the ones that matter already parallelise their own hot loops through
     // `wavelyne_dsp::testing::in_parallel`.
-    const child = spawn(executable, [], { cwd: unit.cwd, env: environment });
+    const child = spawn(executable, args, { cwd: unit.cwd, env: environment });
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk));
     child.stderr.on('data', (chunk) => (output += chunk));
@@ -246,7 +316,25 @@ function run(unit) {
 async function main() {
   const started = Date.now();
   const built = build();
-  const queue = built.filter((unit) => !ALONE.includes(targetName(unit.path)));
+  // ⚠ The longest first, by the last run's times (`longestFirst`).
+  const lanesQueue = built.filter((unit) => !ALONE.includes(targetName(unit.path)));
+  const times = readTimes();
+  const order = longestFirst(
+    lanesQueue.map((unit) => targetName(unit.path)),
+    times,
+  );
+  // ⚠ Two binaries can share a target name (a crate's lib tests and a bin's): each name takes
+  // the next of its own, so every binary runs once.
+  const byName = new Map();
+  for (const unit of lanesQueue) {
+    const name = targetName(unit.path);
+    byName.set(name, [...(byName.get(name) ?? []), unit]);
+  }
+  const queue = order.map((name) => byName.get(name).shift());
+  if (queue.length !== lanesQueue.length || queue.some((unit) => unit === undefined)) {
+    process.stderr.write('⛔ the longest-first order lost a binary\n');
+    process.exit(1);
+  }
   const solo = built.filter((unit) => ALONE.includes(targetName(unit.path)));
   const missing = ALONE.filter((name) => !solo.some((unit) => targetName(unit.path) === name));
   if (missing.length > 0) {
@@ -263,14 +351,32 @@ async function main() {
   // milliseconds — so a lane takes the next one when it is free. Static slices
   // would leave one lane holding the two slow ones while the rest finished,
   // which is the same mistake `in_parallel` made on its first draft.
-  let next = 0;
+  // ⛔ And never more than `HEAVY_AT_ONCE` heavy binaries at once (`nextToRun`): a lane passes a
+  // heavy one over for the next light one, or waits for a heavy slot when only heavy ones are left.
+  const heavy = (unit) => isHeavy(targetName(unit.path), times);
+  const pending = [...queue];
+  let heavyRunning = 0;
+  let waiting = [];
   const lane = async () => {
     for (;;) {
-      const at = next++;
-      if (at >= queue.length) return;
-      const result = await run(queue[at]);
+      if (pending.length === 0) return;
+      const at = nextToRun(pending, heavy, heavyRunning);
+      if (at < 0) {
+        await new Promise((resolve) => waiting.push(resolve));
+        continue;
+      }
+      const [unit] = pending.splice(at, 1);
+      const isHeavyOne = heavy(unit);
+      if (isHeavyOne) heavyRunning += 1;
+      const result = await run(unit);
+      if (isHeavyOne) {
+        heavyRunning -= 1;
+        const woken = waiting;
+        waiting = [];
+        for (const wake of woken) wake();
+      }
       results.push(result);
-      const name = basename(queue[at].path);
+      const name = basename(unit.path);
       const mark = result.code === 0 ? '✓' : '✗';
       process.stdout.write(`  ${mark} ${name} · ${(result.ms / 1000).toFixed(1)}s\n`);
     }
@@ -285,6 +391,36 @@ async function main() {
     process.stdout.write(
       `  ${mark} ${basename(unit.path)} · ${(result.ms / 1000).toFixed(1)}s (alone)\n`,
     );
+  }
+
+  // ⛔ The clock-reading tests inside shared binaries, one at a time (`ALONE_TESTS`).
+  for (const { binary, test } of ALONE_TESTS) {
+    const unit = built.find((one) => targetName(one.path) === binary);
+    const result =
+      unit === undefined
+        ? { executable: binary, code: 1, output: `⛔ no test binary is ${binary}\n`, ms: 0 }
+        : await run(unit, ['--ignored', '--exact', test]);
+    if (result.code === 0 && !ranOneTest(result.output)) {
+      result.code = 1;
+      result.output += `\n⛔ ${test} did not run, once, and pass: renamed, or no longer ignored?\n`;
+    }
+    result.alone = test;
+    results.push(result);
+    const mark = result.code === 0 ? '✓' : '✗';
+    process.stdout.write(`  ${mark} ${test} · ${(result.ms / 1000).toFixed(1)}s (alone)\n`);
+  }
+
+  // ⚠ This run's times, for the next run's order. A failure to write costs only the order.
+  // ⚠ Not a test run alone: its time is one test's, never its binary's.
+  try {
+    const times = Object.fromEntries(
+      results
+        .filter((result) => result.alone === undefined)
+        .map((result) => [targetName(result.executable), result.ms]),
+    );
+    writeFileSync(TIMES, `${JSON.stringify(times, null, 2)}\n`);
+  } catch {
+    // The next run starts in cargo's order.
   }
 
   const failed = results.filter((result) => result.code !== 0);

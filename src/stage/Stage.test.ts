@@ -419,6 +419,16 @@ describe('the stage draws only when something changed', () => {
     stage.dispose();
   });
 
+  it('wears the preset it draws at on its canvas, for the release window to read (TASK-398E)', () => {
+    const { stage, canvas } = stageWithFrames();
+    expect(canvas.dataset.quality).toBe('high');
+    stage.setQuality('low');
+    expect(canvas.dataset.quality).toBe('low');
+    stage.setQuality('medium');
+    expect(canvas.dataset.quality).toBe('medium');
+    stage.dispose();
+  });
+
   it('lifts the key light’s shadow one texel off every surface, at every preset', () => {
     // ⛔ Found at TASK-024: at Low's 512-texel map a depth bias alone left
     // shadow acne, even stripes across the upright's leaning panel.

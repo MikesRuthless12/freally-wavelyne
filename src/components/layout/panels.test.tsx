@@ -20,8 +20,10 @@ import { AppFrame } from './AppFrame';
 import { PanelWindow } from './PanelWindow';
 import { resetPanelsForTest, takePanelMask, usePanels } from '../../state/panels';
 import {
+  DEFAULTS,
   DETACHABLE_IDS,
   PANEL_IDS,
+  POPPABLE_IDS,
   resetPreferencesForTest,
   usePreferences,
 } from '../../state/preferences';
@@ -44,11 +46,20 @@ vi.mock('../../lib/backend', () => ({
   }),
 }));
 
-/** Every region showing. */
+/**
+ * Every region showing, every one docked.
+ *
+ * ⚠ **Docked too, since TASK-398B**: the first-run layout puts four panels in
+ * windows of their own, and a case about the frame's regions needs them in it.
+ */
 function everythingOpen(): void {
   usePreferences.setState({
     panels: Object.fromEntries(PANEL_IDS.map((id) => [id, true])) as Record<
       (typeof PANEL_IDS)[number],
+      boolean
+    >,
+    poppedOut: Object.fromEntries(POPPABLE_IDS.map((id) => [id, false])) as Record<
+      (typeof POPPABLE_IDS)[number],
       boolean
     >,
   });
@@ -91,22 +102,11 @@ describe('detachable panels', () => {
     // to another display rather than taking it away, which is the first thing a
     // producer with two screens wants.
     frameAtFullWidth();
-    // ⛔⛔ **THE CENTRE HOLDS ONE OF TWO VIEWS, SO THIS CHECKS BOTH OF THEM.**
-    // ▶ Since 2026-09-16 the rack and the timeline replace each other, so
-    // `detach-patterns` and `detach-arrangement` are never in the document at
-    // the same moment. ⚠ Iterating once would have silently stopped covering
-    // whichever view was not showing — so the sweep runs under each.
-    for (const view of ['arrangement', 'patterns'] as const) {
-      act(() => {
-        usePreferences.getState().update({ centreView: view });
-      });
-      for (const id of DETACHABLE_IDS) {
-        // ⚠ The other centre view is not mounted right now, and that is the
-        // point of the switch rather than a gap in it.
-        if (view === 'arrangement' && id === 'patterns') continue;
-        if (view === 'patterns' && id === 'arrangement') continue;
-        expect(screen.getByTestId(`detach-${id}`), `${id} under ${view}`).toBeInTheDocument();
-      }
+    // ⛔ **One sweep, every region at once**, since TASK-398B: the rack docks
+    // above the arrangement, so both are in the document together (from
+    // 2026-09-16 the centre held one or the other, and this ran under each).
+    for (const id of DETACHABLE_IDS) {
+      expect(screen.getByTestId(`detach-${id}`), id).toBeInTheDocument();
     }
   });
 
@@ -125,11 +125,6 @@ describe('detachable panels', () => {
     // ⚠ With no backend the rack draws its reading state, which is its honest
     // first answer and is still proof that the content was called.
     frameAtFullWidth();
-    // ⚠ The rack is a CENTRE VIEW since 2026-09-16, not a region in the left
-    // column, so it has to be the view showing before it can have content.
-    act(() => {
-      usePreferences.getState().update({ centreView: 'patterns' });
-    });
     expect(
       screen.queryByTestId('pattern-rack') ?? screen.queryByTestId('pattern-rack-reading'),
       'the Pattern Rack region drew no content — `contentFor` was never called',
@@ -164,6 +159,18 @@ describe('detachable panels', () => {
     fireEvent.click(screen.getByTestId('detach-mixer'));
     const call = asked.find((entry) => entry.name === 'panel_detach');
     expect(call?.args.region).toBe('mixer');
+  });
+
+  it('⛔⛔ popping a panel out makes its window its HOME, remembered (TASK-398B)', () => {
+    // ▶ Owner, 2026-11-02: each panel *"can still be docked back in, and popped
+    // out again"*, remembered per machine — so ⇱ is a move of home, and the
+    // panel's toggle opens and hides that window from then on.
+    frameAtFullWidth();
+    fireEvent.click(screen.getByTestId('detach-mixer'));
+    expect(usePreferences.getState().poppedOut.mixer).toBe(true);
+    // ⚠ The arrangement has no toggle, so its pop-out remembers nothing.
+    fireEvent.click(screen.getByTestId('detach-arrangement'));
+    expect(Object.keys(usePreferences.getState().poppedOut)).not.toContain('arrangement');
   });
 
   it('⛔ a region that is OUT is not also drawn inside the application', async () => {
@@ -216,6 +223,33 @@ describe('detachable panels', () => {
     const call = asked.find((entry) => entry.name === 'panel_attach');
     expect(call?.args.region).toBe('editor');
     expect(asked.every((entry) => entry.name !== 'panel_destroy')).toBe(true);
+    // ⛔ TASK-398B: and it is docked now — its home is the main window, showing.
+    expect(usePreferences.getState().poppedOut.editor).toBe(false);
+    expect(usePreferences.getState().panels.editor).toBe(true);
+  });
+
+  it('⛔⛔ the window’s own ✕ HIDES it, and the panel still lives there (TASK-398B)', () => {
+    // ▶ Owner, 2026-11-02: *"the window's own close hides it again"*.
+    act(() => {
+      usePreferences.setState({ poppedOut: { ...DEFAULTS.poppedOut, mixer: true } });
+    });
+    render(<PanelWindow region="mixer" />);
+    fireEvent.click(screen.getByTestId('panel-close'));
+    expect(asked.find((entry) => entry.name === 'panel_attach')?.args.region).toBe('mixer');
+    expect(usePreferences.getState().poppedOut.mixer, '✕ docked the mixer').toBe(true);
+    // ⚠ Named for what it does, apart from the dock-in beside it.
+    expect(screen.getByTestId('panel-close')).toHaveAccessibleName(/hide/i);
+  });
+
+  it('⚠ the arrangement’s and the prompter’s windows have no ✕: their way back is the dock', () => {
+    // ⚠ Neither has a toggle to open it again, so a ✕ that hid one would hide
+    // the timeline with nothing in the main window to bring it back.
+    for (const region of ['arrangement', 'prompter'] as const) {
+      const { unmount } = render(<PanelWindow region={region} />);
+      expect(screen.queryByTestId('panel-close'), region).toBeNull();
+      expect(screen.getByTestId('panel-attach'), region).toBeInTheDocument();
+      unmount();
+    }
   });
 
   it('⚠ a detached window can be moved, because nothing else can move it', () => {
@@ -323,24 +357,16 @@ describe('detachable panels', () => {
   });
 
   /**
-   * ⛔⛔ **A DETACHED RACK IS NOT ALSO IN THE CENTRE.**
+   * ⛔⛔ **A DETACHED RACK IS NOT ALSO OVER THE ARRANGEMENT.**
    *
-   * ⚠ This is the case above — *"a region that is OUT is not also drawn
-   * inside the application"* — asked of the rack, which stopped being covered
-   * by it the moment it became a centre view. ⛔ `useShownPanels` folds `away`
-   * in for every region in `PANEL_IDS`; `centreView` knew nothing about it, so
-   * detaching the rack left one copy on the second display and one in the
-   * middle of the window, and the titlebar toggle that used to reach the second
-   * copy had already been filtered out of `PanelButtons`.
-   *
-   * ▶ The centre falls back to the arrangement, which is the only fallback
-   * that cannot leave a producer with nowhere to put a clip. See `useCentreView`.
+   * ⚠ The case above — *"a region that is OUT is not also drawn inside the
+   * application"* — asked of the rack. From 2026-09-16 the rack was a centre
+   * VIEW and this was the switch falling back to the timeline; since TASK-398B
+   * it is a panel again, so it is the same rule, and the arrangement under it
+   * is there either way.
    */
-  it('⛔⛔ falls the centre back to the arrangement when the rack is detached', async () => {
+  it('⛔⛔ a rack out in its own window is not drawn over the arrangement', async () => {
     frameAtFullWidth();
-    act(() => {
-      usePreferences.getState().update({ centreView: 'patterns' });
-    });
     expect(screen.getByTestId('region-patterns')).toBeInTheDocument();
 
     act(() => {
@@ -350,11 +376,141 @@ describe('detachable panels', () => {
     await waitFor(() => {
       expect(
         screen.queryByTestId('region-patterns'),
-        'the rack is out in its own window AND still drawn in the centre',
+        'the rack is out in its own window AND still drawn over the arrangement',
       ).toBeNull();
     });
-    // ⛔ And the centre is not empty, which is the rule the fallback protects.
+    expect(
+      screen.queryByTestId('splitter-patterns'),
+      'a splitter for a rack that is not here',
+    ).toBeNull();
     expect(screen.getByTestId('region-arrangement')).toBeInTheDocument();
+  });
+});
+
+describe('⛔⛔ the Pattern Rack docks above the arrangement (TASK-398B/C)', () => {
+  beforeEach(() => {
+    asked.length = 0;
+    resetPanelsForTest();
+    resetPreferencesForTest();
+    resetMixerForTest();
+    resetArrangementForTest();
+  });
+
+  it('⛔ both show: the rack, a splitter, then the arrangement — as FL Studio’s sits', () => {
+    // ▶ Owner, 2026-10-31: *"the pattern rack docks above the arrangement just
+    // like FL Studio's"*. From 2026-09-16 the two replaced each other.
+    frameAtFullWidth();
+    const rack = screen.getByTestId('region-patterns');
+    const splitter = screen.getByTestId('splitter-patterns');
+    const arrangement = screen.getByTestId('region-arrangement');
+    expect(rack.compareDocumentPosition(splitter)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(splitter.compareDocumentPosition(arrangement)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // ⚠ Compact: a band of its own stored height; the timeline takes the rest.
+    expect(rack).toHaveAttribute('data-size', 'patterns');
+    expect(arrangement).not.toHaveAttribute('data-size');
+  });
+
+  it('⛔ its toggle hides it there, and the arrangement stays — it has no hide', async () => {
+    frameAtFullWidth();
+    act(() => {
+      const { panels, update } = usePreferences.getState();
+      update({ panels: { ...panels, patterns: false } });
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId('region-patterns')).toBeNull();
+    });
+    expect(screen.queryByTestId('splitter-patterns')).toBeNull();
+    expect(screen.getByTestId('region-arrangement')).toBeInTheDocument();
+  });
+
+  it('⚠ with the arrangement out in its own window, the rack takes the centre’s room', () => {
+    // ⚠ A rack of fixed height over nothing would leave the centre's foot empty.
+    frameAtFullWidth();
+    act(() => {
+      usePanels.setState({ away: { ...usePanels.getState().away, arrangement: true } });
+    });
+    expect(screen.getByTestId('region-patterns')).not.toHaveAttribute('data-size');
+    expect(screen.queryByTestId('splitter-patterns')).toBeNull();
+  });
+});
+
+describe('⛔⛔ the first-run layout (TASK-398B)', () => {
+  beforeEach(() => {
+    asked.length = 0;
+    resetPanelsForTest();
+    resetPreferencesForTest();
+    resetMixerForTest();
+    resetArrangementForTest();
+  });
+
+  it('⛔ the main window opens clean: the transport, the rack and the arrangement', () => {
+    // ▶ Owner, 2026-10-31: *"right now it looks too packed in and atrocious"*.
+    frameAtFullWidth();
+    expect(screen.getByTestId('transport')).toBeInTheDocument();
+    expect(screen.getByTestId('region-patterns')).toBeInTheDocument();
+    expect(screen.getByTestId('region-arrangement')).toBeInTheDocument();
+    for (const id of ['explorer', 'editor', 'mixer', 'room', 'stage', 'sheets'] as const) {
+      expect(screen.queryByTestId(`region-${id}`), `${id} opened in the main window`).toBeNull();
+    }
+    // ⚠ And no empty left column waiting for an explorer that lives elsewhere.
+    expect(document.querySelector('.wavelyne-column')).toBeNull();
+  });
+
+  it('⛔ a panel that lives in a window is never drawn docked, whatever its flag says', () => {
+    act(() => {
+      usePreferences.setState({
+        panels: { ...DEFAULTS.panels, mixer: true, explorer: true, room: true, editor: true },
+      });
+    });
+    frameAtFullWidth();
+    for (const id of ['explorer', 'editor', 'mixer', 'room'] as const) {
+      expect(screen.queryByTestId(`region-${id}`), id).toBeNull();
+    }
+  });
+});
+
+describe('⛔⛔ the Sheets panel (TASK-390, TASK-398B)', () => {
+  beforeEach(() => {
+    asked.length = 0;
+    resetPanelsForTest();
+    resetPreferencesForTest();
+    resetMixerForTest();
+    resetArrangementForTest();
+  });
+
+  it('opens hidden, and once shown sits under the stage and over the editor, with its CONTENT', async () => {
+    expect(DEFAULTS.panels.sheets).toBe(false);
+    everythingOpen();
+    act(() => {
+      usePreferences.setState({ panels: { ...usePreferences.getState().panels, sheets: false } });
+    });
+    frameAtFullWidth();
+    expect(screen.queryByTestId('region-sheets')).toBeNull();
+    act(() => {
+      const { panels, update } = usePreferences.getState();
+      update({ panels: { ...panels, sheets: true } });
+    });
+    const region = screen.getByTestId('region-sheets');
+    expect(region).toHaveAccessibleName('Sheets');
+    // ⛔ Not a title and a button: the panel itself — ⚠ loaded when first shown (EFF#18).
+    expect(await screen.findByTestId('sheets-panel')).toBeInTheDocument();
+    // ⛔ The stage keeps its place under the arrangement (its ruler's preview);
+    // the sheets sit over the piano roll that edits what they engrave.
+    expect(screen.getByTestId('region-stage').compareDocumentPosition(region)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(region.compareDocumentPosition(screen.getByTestId('region-editor'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.getByTestId('splitter-sheets')).toBeInTheDocument();
+  });
+
+  it('⛔ has no way out to a window of its own: its clock is this window’s', () => {
+    everythingOpen();
+    frameAtFullWidth();
+    expect(screen.getByTestId('region-sheets')).toBeInTheDocument();
+    expect(screen.queryByTestId('detach-sheets')).toBeNull();
+    expect((DETACHABLE_IDS as readonly string[]).includes('sheets')).toBe(false);
   });
 });
 

@@ -38,6 +38,7 @@ import { Glyph } from '../glyphs/Glyph';
 
 import { TrackDragHandle } from './DragOut';
 import { clampTrackHeight, hexOf } from './layout';
+import { LockToggle } from './LockToggle';
 import { HardToggle } from '../hardware/HardButton';
 
 /**
@@ -231,6 +232,20 @@ export function TrackHeader({
           )}
 
           <span className="wavelyne-region-fill" aria-hidden="true" />
+
+          {/* ⛔⛔ **THE TRACK'S LOCK** — TASK-393A. On the name's line, so a
+              short row still shows it and still offers it: a locked track
+              whose edits are refused with nothing on it to say why reads as
+              the application being broken. ⚠ Not on a group or the master:
+              they hold no notes and no clips to lock. */}
+          {(track.kind === 'audio' || track.kind === 'midi') && (
+            <LockToggle
+              track={track.id}
+              name={track.name}
+              locked={track.locked === true}
+              testId={`track-lock-${track.id}`}
+            />
+          )}
 
           {/* ⛔⛔ **THE TRACK'S WAY OUT OF THE WINDOW** — TASK-367. Drag it to
               the desktop or another program, as MIDI or audio; click it to

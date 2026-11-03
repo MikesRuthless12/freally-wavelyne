@@ -326,10 +326,12 @@ pub fn placed_notes<'a>(
 /// ⚠ **[`placed_notes`] with the clip's own mute left out** — every other rule
 /// the same.
 ///
-/// ▶ For the one reader that renders the MATERIAL rather than what is heard:
-/// `clipconvert` turns a clip into audio, and a producer converting a muted
-/// clip is asking for its notes, not for a refusal that it has none. Nothing
-/// that plays, meters or exports may use this.
+/// ▶ For the readers of the MATERIAL rather than what is heard: `clipconvert`
+/// turns a clip into audio, and a producer converting a muted clip is asking
+/// for its notes, not for a refusal that it has none; and *Rap it*
+/// (`lyrics::rap_plan`) times a tapped take, which a producer mutes to rap over
+/// the beat (R4, the M4 code review). Nothing that plays, meters or exports
+/// may use this.
 pub fn notes_in_window<'a>(
     project: &'a Project,
     clip: &'a Clip,

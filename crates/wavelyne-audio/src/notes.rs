@@ -91,14 +91,24 @@ pub struct NoteEvent {
 }
 
 impl NoteEvent {
-    /// A note beginning.
+    /// A note beginning, centred and in tune.
     #[must_use]
     pub fn on(at_subtick: u64, note: u8, velocity: u8) -> Self {
+        Self::on_with(at_subtick, note, velocity, 0, 0)
+    }
+
+    /// ⛔ **A note beginning at its own pan and fine pitch** — TASK-398C, a
+    /// step's `pan` (percent) and `fine` (cents), on its note-on: see
+    /// [`Message::NoteOn`].
+    #[must_use]
+    pub fn on_with(at_subtick: u64, note: u8, velocity: u8, pan: i8, fine: i8) -> Self {
         Self {
             at_subtick,
             message: Message::NoteOn {
                 note: note.min(MAX_PITCH),
                 velocity: velocity.min(MAX_PITCH),
+                pan,
+                fine,
             },
         }
     }
@@ -370,7 +380,7 @@ impl NoteRing {
             // ⚠ **A note-on of velocity zero is a note-OFF**, and it is not an
             // edge case — see `midi::decode`. A ring that counted it as a voice
             // would leave the note sounding for ever.
-            Message::NoteOn { note, velocity } if velocity > 0 => (note, true),
+            Message::NoteOn { note, velocity, .. } if velocity > 0 => (note, true),
             Message::NoteOn { note, .. } | Message::NoteOff { note, .. } => (note, false),
             Message::AllNotesOff => {
                 self.silence();

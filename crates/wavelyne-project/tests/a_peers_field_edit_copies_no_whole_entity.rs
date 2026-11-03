@@ -130,6 +130,8 @@ fn a_note(at: usize, author: AuthorId) -> Note {
         channel: 0,
         chance: 100,
         velocity_deviation: 0,
+        pan: 0,
+        fine: 0,
         author,
     }
 }

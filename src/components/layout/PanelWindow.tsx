@@ -15,8 +15,9 @@
  * ⛔ **A titlebar of its own, because the window has no decorations.** Every
  * Wavelyne window is borderless — see `Titlebar` — so a detached panel that drew
  * no bar would be a rectangle that cannot be moved and cannot be closed. This
- * is the small version: drag anywhere, and one button that puts the region back
- * where it came from.
+ * is the small version: drag anywhere, a button that puts the region back where
+ * it came from — and, for a panel with a titlebar toggle, a ✕ that hides the
+ * window and leaves the panel living there (TASK-398B).
  *
  * ⚠ **No EULA gate here, and that is not an omission.** § F-27's *"nothing
  * works until Agree"* is enforced at the one place a panel can be opened from —
@@ -34,9 +35,8 @@ import { ErrorBoundary } from '../report/ErrorBoundary';
 import { StatusBar } from '../status/StatusBar';
 import { useStatusHints } from '../status/hints';
 import { startWindowDrag } from '../titlebar/windowDrag';
-import { regionMeta } from '../../state/layout';
-import { attachPanel } from '../../state/panels';
-import type { DetachableId } from '../../state/preferences';
+import { closePanelWindow, dockPanel, regionMeta } from '../../state/layout';
+import { isPoppable, type DetachableId } from '../../state/preferences';
 import { useEulaAccepted } from '../../state/eula';
 import { useShortcuts } from '../../lib/useShortcuts';
 
@@ -85,6 +85,8 @@ export function PanelWindow({ region }: { region: DetachableId }) {
       >
         <span className="wavelyne-panel-title">{title}</span>
         <span className="flex-1" aria-hidden="true" />
+        {/* ⛔ **Dock it back into the main window** — and since TASK-398B that is
+            its remembered home, shown there (`dockPanel`). */}
         <button
           type="button"
           className="wavelyne-region-detach"
@@ -92,11 +94,32 @@ export function PanelWindow({ region }: { region: DetachableId }) {
           title={t('panels.attach')}
           aria-label={t('panels.attach')}
           onClick={() => {
-            void attachPanel(region);
+            dockPanel(region);
           }}
         >
           ⇲
         </button>
+        {/* ⛔⛔ **THE WINDOW'S OWN CLOSE: IT HIDES, AND THE PANEL STAYS A WINDOW**
+            — TASK-398B (owner, 2026-11-02: *"the window's own close hides it
+            again"*). Its titlebar toggle opens it again where it was left.
+            ⚠ Only for a panel with a toggle: the arrangement and the prompter
+            have none, so a ✕ that hid one would leave nothing in the main
+            window to bring it back — their way home is the dock beside it. */}
+        {isPoppable(region) && (
+          <button
+            type="button"
+            className="wavelyne-region-detach"
+            data-testid="panel-close"
+            title={t('panels.close')}
+            aria-label={t('panels.close')}
+            data-hint={t('panels.closeHint')}
+            onClick={() => {
+              closePanelWindow(region);
+            }}
+          >
+            ✕
+          </button>
+        )}
       </header>
 
       {/* ⛔ CRB17: **below the bar, inside a boundary of its own**, so a panel

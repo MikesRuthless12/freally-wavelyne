@@ -232,3 +232,41 @@ describe('⛔ View ▸ Stage (TASK-372)', () => {
     expect(usePreferences.getState().panels.stage).toBe(false);
   });
 });
+
+describe('⛔ View ▸ Sheets (TASK-390) and View ▸ Pattern Rack (TASK-398B)', () => {
+  /** Opens View and presses one of its items. */
+  function view(item: string): void {
+    fireEvent.click(screen.getByTestId('view-menu-button'));
+    fireEvent.click(screen.getByTestId(item));
+  }
+
+  it('⛔ shows the Sheets, which open hidden, and hides them again', async () => {
+    const { usePreferences, resetPreferencesForTest } = await import('../../state/preferences');
+    resetPreferencesForTest();
+    render(<MenuBar />);
+    expect(usePreferences.getState().panels.sheets).toBe(false);
+    view('menu-view-sheets');
+    expect(usePreferences.getState().panels.sheets).toBe(true);
+    view('menu-view-sheets');
+    expect(usePreferences.getState().panels.sheets).toBe(false);
+  });
+
+  it('⛔ the rack is an item again — it hides and shows over the arrangement', async () => {
+    // ▶ From 2026-09-16 it was filtered out of View: it swapped the centre with
+    // the arrangement. It docks above the arrangement now (TASK-398B).
+    const { usePreferences, resetPreferencesForTest } = await import('../../state/preferences');
+    resetPreferencesForTest();
+    render(<MenuBar />);
+    view('menu-view-patterns');
+    expect(usePreferences.getState().panels.patterns).toBe(false);
+    view('menu-view-patterns');
+    expect(usePreferences.getState().panels.patterns).toBe(true);
+  });
+
+  it('⚠ the items are labelled with the panels’ own names', () => {
+    render(<MenuBar />);
+    fireEvent.click(screen.getByTestId('view-menu-button'));
+    expect(screen.getByTestId('menu-view-sheets').textContent).toBe('Sheets');
+    expect(screen.getByTestId('menu-view-patterns').textContent).toBe('Pattern Rack');
+  });
+});

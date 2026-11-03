@@ -13,7 +13,8 @@
  * ported and half do not.
  */
 
-import { PANEL_IDS, usePreferences } from '../state/preferences';
+import { panelIsShown } from '../state/layout';
+import { PANEL_IDS, usePreferences, type PanelId } from '../state/preferences';
 
 /**
  * Is this an Apple keyboard?
@@ -34,6 +35,8 @@ export type ShortcutId =
   | 'panel.room'
   // ⛔ The stage's region (TASK-372): `Mod+6`, derived from `PANEL_IDS` below.
   | 'panel.stage'
+  // ⛔ The Sheets panel (TASK-390, 2026-11-02): `Mod+7`, derived the same way.
+  | 'panel.sheets'
   | 'app.settings'
   | 'project.new'
   | 'project.open'
@@ -84,9 +87,22 @@ export type ShortcutId =
   // act on.
   | 'stage.viewNext'
   | 'stage.viewBack'
-  // ⛔ And the same two wherever the focus is, while the stage shows (the owner, 2026-10-31).
+  // ⛔ And the same two wherever the focus is, while the stage shows (the owner, 2026-10-31):
+  // `whileShown`.
   | 'stage.viewNextShown'
-  | 'stage.viewBackShown';
+  | 'stage.viewBackShown'
+  // ⛔ The Sheets panel's reader (TASK-394): 1–9 open the tray's first nine sheets while the panel
+  // shows (`whileShown`), the full score first; Esc goes back — in the panel (`scope`).
+  | 'sheets.open1'
+  | 'sheets.open2'
+  | 'sheets.open3'
+  | 'sheets.open4'
+  | 'sheets.open5'
+  | 'sheets.open6'
+  | 'sheets.open7'
+  | 'sheets.open8'
+  | 'sheets.open9'
+  | 'sheets.back';
 
 /**
  * How Settings → Shortcuts groups the table.
@@ -98,7 +114,14 @@ export type ShortcutId =
  * existing.
  */
 export type ShortcutGroup =
-  'panels' | 'application' | 'project' | 'transport' | 'arrangement' | 'editor' | 'stage';
+  | 'panels'
+  | 'application'
+  | 'project'
+  | 'transport'
+  | 'arrangement'
+  | 'editor'
+  | 'stage'
+  | 'sheets';
 
 /**
  * ⛔⛔ **A PANEL WHOSE OWN KEYS ANSWER ONLY WHILE IT HAS THE FOCUS** — TASK-377.
@@ -113,7 +136,7 @@ export type ShortcutGroup =
 export type ShortcutScope = (typeof SCOPES)[number];
 
 /** Every panel scope, as `data-shortcut-scope` names it. */
-const SCOPES = ['stage'] as const;
+const SCOPES = ['stage', 'sheets'] as const;
 
 /**
  * ⛔ **The groups that act on an editing surface** — the arrangement's tools, the editor's
@@ -149,6 +172,14 @@ export interface Shortcut {
    * there, before a window-wide surface action on the same chord.
    */
   readonly scope?: ShortcutScope;
+  /**
+   * ⛔ **Answers only while this panel shows, in the window that draws it** — wherever the focus
+   * is. The stage's views from anywhere (owner, 2026-10-31) and the reader's 1–9 (TASK-394).
+   * ⚠ Checked once, beside `scope`, in [[actionFor]] (M4's `/simplify`: each was a branch of its
+   * own in the dispatcher, and the two gated differently). While the panel is hidden the key is
+   * nobody's: nothing claims it, so nothing prevents it.
+   */
+  readonly whileShown?: PanelId;
 }
 
 /**
@@ -170,8 +201,24 @@ export const ROLL_TOGGLES = [
 /** One of the roll's view toggles. */
 export type RollToggle = (typeof ROLL_TOGGLES)[number];
 
+/**
+ * ⛔ **The reader's nine keys, in order** (TASK-394): the `n`-th opens the tray's `n`-th sheet,
+ * the full score first. ⚠ A list, so the dispatcher reads a key's number rather than its name.
+ */
+export const SHEET_KEYS = [
+  'sheets.open1',
+  'sheets.open2',
+  'sheets.open3',
+  'sheets.open4',
+  'sheets.open5',
+  'sheets.open6',
+  'sheets.open7',
+  'sheets.open8',
+  'sheets.open9',
+] as const satisfies readonly ShortcutId[];
+
 export const SHORTCUTS: readonly Shortcut[] = [
-  // ⛔ **`Mod+1…5` is derived from the region order, not transcribed from it.**
+  // ⛔ **`Mod+1…7` is derived from the region order, not transcribed from it.**
   // The digit a user presses is the region's index in `PANEL_IDS`, which is also
   // the order `PANELS` draws the titlebar row in — so the row they see and the
   // numbers they press cannot come apart. Written out by hand, reordering the
@@ -319,8 +366,21 @@ export const SHORTCUTS: readonly Shortcut[] = [
   // need shortcut keys to change views of the instruments from front, to top, to side, etc.
   // while the stage is showing"*. ▶ `V` is the arrangement's pointer outside the stage, so these
   // take `Alt`: free everywhere, and answered only while the stage panel shows (`useShortcuts`).
-  { id: 'stage.viewNextShown', chord: 'Alt+V', group: 'stage' },
-  { id: 'stage.viewBackShown', chord: 'Alt+Shift+V', group: 'stage' },
+  { id: 'stage.viewNextShown', chord: 'Alt+V', group: 'stage', whileShown: 'stage' },
+  { id: 'stage.viewBackShown', chord: 'Alt+Shift+V', group: 'stage', whileShown: 'stage' },
+
+  // ⛔⛔ **THE SHEETS' READER — TASK-394** (owner, 2026-11-02: *1–9, the first nine sheets in the
+  // tray's order, the full score first, only while the Sheets panel shows*; Handscore had 1–4).
+  // ⚠ Bare digits, free everywhere else, answered only while the panel shows (`whileShown`);
+  // a text field keeps them (`isTyping`). Esc goes back — in the panel, where there is no
+  // selection for the editor's Esc to clear (`scope`).
+  ...SHEET_KEYS.map((id, index): Shortcut => ({
+    id,
+    chord: String(index + 1),
+    group: 'sheets',
+    whileShown: 'sheets',
+  })),
+  { id: 'sheets.back', chord: 'Escape', group: 'sheets', scope: 'sheets' },
 ];
 
 /**
@@ -566,11 +626,20 @@ export function isTyping(target: EventTarget | null): boolean {
  * ⚠ Deliberately a pure function rather than a hook. The dispatcher is one
  * `useEffect` in `useShortcuts`, and everything interesting about the matching is
  * testable without rendering anything.
+ *
+ * ⛔ `shows` says which panels show in this window, for the keys that answer
+ * only then ([[Shortcut.whileShown]]) — the dispatcher's own rule; by default,
+ * whether the panel is on screen (`panelIsShown`).
  */
-export function actionFor(event: KeyboardEvent): ShortcutId | undefined {
+export function actionFor(
+  event: KeyboardEvent,
+  shows: (panel: PanelId) => boolean = panelIsShown,
+): ShortcutId | undefined {
   if (isTyping(event.target)) return undefined;
   const overrides = usePreferences.getState().shortcuts;
   const pressed = (shortcut: Shortcut) => {
+    // ⛔ A key whose panel is hidden here is nobody's.
+    if (shortcut.whileShown !== undefined && !shows(shortcut.whileShown)) return false;
     const bound = overrides[shortcut.id] ?? shortcut.chord;
     if (matchesChord(event, bound)) return true;
     // ⚠ The physical fallback, and ONLY while the chord is the one it ships

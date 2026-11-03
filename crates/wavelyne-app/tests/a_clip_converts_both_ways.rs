@@ -61,6 +61,8 @@ fn render_a_phrase() -> Vec<f32> {
             frames: beat * 2 / 3,
             note: *note,
             velocity: 100,
+            pan: 0,
+            fine: 0,
         })
         .collect();
 
@@ -585,6 +587,8 @@ fn a_pattern_becomes_a_take_beside_it() {
                 // velocity it was written at — see `ops::note`.
                 chance: 100,
                 velocity_deviation: 0,
+                pan: 0,
+                fine: 0,
                 channel: 0,
                 author: project.author(),
             },

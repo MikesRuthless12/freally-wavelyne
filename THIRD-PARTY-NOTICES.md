@@ -13,11 +13,11 @@ warning.
 Each component remains governed by its own licence, and nothing in Freally
 Wavelyne's licence restricts any right you have under theirs.
 
-**738 components ship inside Freally Wavelyne.** A further 373 are build
+**744 components ship inside Freally Wavelyne.** A further 373 are build
 tooling — marked *(build only)* below — and never reach the installed
-application. 1111 in total.
+application. 1117 in total.
 
-0BSD: 2 · Apache-2.0: 117 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 7 · BlueOak-1.0.0: 2 · BSD-2-Clause: 12 · BSD-3-Clause: 13 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 24 · LicenseRef-AllRightsReserved: 12 · MIT: 825 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 37 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 20
+0BSD: 2 · Apache-2.0: 119 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 7 · BlueOak-1.0.0: 2 · BSD-2-Clause: 12 · BSD-3-Clause: 13 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · CDLA-Permissive-2.0: 1 · ISC: 24 · LicenseRef-AllRightsReserved: 12 · MIT: 827 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 37 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 20
 
 ## Plug-in SDKs (3)
 
@@ -758,7 +758,7 @@ application. 1111 in total.
 |---|---|---|
 | lucide-react | 1.34.0 | ISC |
 
-## npm packages (387)
+## npm packages (388)
 
 | Component | Version | Licence |
 |---|---|---|
@@ -1131,6 +1131,7 @@ application. 1111 in total.
 | update-browserslist-db *(build only)* | 1.3.1 | MIT |
 | uri-js *(build only)* | 4.4.1 | BSD-2-Clause |
 | use-sync-external-store | 1.6.0 | MIT |
+| vexflow | 4.2.5 | MIT |
 | vite *(build only)* | 7.3.7 | MIT |
 | vitest *(build only)* | 4.1.12 | MIT |
 | void-elements | 3.1.0 | MIT |
@@ -1150,22 +1151,32 @@ application. 1111 in total.
 | zod *(build only)* | 3.25.76 | MIT |
 | zustand | 5.0.15 | MIT |
 
-## Artwork and assets (7)
+## Artwork and assets (12)
 
 | Component | Version | Licence |
 |---|---|---|
+| Android Open Source Project keyboard word list (LatinIME en_wordlist.combined) | as packed in src/lyrics/dictionary/en.dic | Apache-2.0 |
+| Bravura music font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
 | CMU Pronouncing Dictionary (cmudict) | 1993-2015 | BSD-2-Clause |
 | Freally Wavelyne application icon | 1 | LicenseRef-AllRightsReserved |
 | Freally Wavelyne panel glyphs and wordmark | 1 | LicenseRef-AllRightsReserved |
 | Freally Wavelyne splash animation | 1 | LicenseRef-AllRightsReserved |
 | Freally Wavelyne status strip mark | 1 | LicenseRef-AllRightsReserved |
+| Petaluma Script text font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
+| Roboto Slab text font (inside VexFlow) | vexflow 4.2.5 | Apache-2.0 |
 | The stage’s instrument and hand models | 1 | LicenseRef-AllRightsReserved |
 | The stage’s studio light | 1 | LicenseRef-AllRightsReserved |
+| word-list (Sindre Sorhus; its words by Loren Brichter) | as packed in src/lyrics/dictionary/en.dic | MIT |
 
+- **Android Open Source Project keyboard word list (LatinIME en_wordlist.combined)** — Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each is written. Modified: words with digits, spaces, hyphens or full stops and words it marks not a word left out, and the list repacked. See ATTRIBUTION.md.
+- **Bravura music font (inside VexFlow)** — Copyright (C) 2015, Steinberg Media Technologies GmbH. The notes, clefs, rests and marks on the sheets, carried inside VexFlow (its Bravura-only entry) as glyph outlines. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.
 - **CMU Pronouncing Dictionary (cmudict)** — Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved. Modified: lower case, the first pronunciation of each word only, each phoneme packed to one character (crates/wavelyne-score/data/lyrics/cmudict.txt), compiled into the lyric tools. The licence's full text, its conditions and its disclaimer are in CMUDICT-LICENSE beside it.
 - **Freally Wavelyne application icon** — Owner-supplied, generated with ChatGPT. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md.
 - **Freally Wavelyne panel glyphs and wordmark** — Drawn by arithmetic from the design tokens — the panel glyphs in src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. Nothing traced, no icon-pack glyph, no font.
 - **Freally Wavelyne splash animation** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
 - **Freally Wavelyne status strip mark** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
+- **Petaluma Script text font (inside VexFlow)** — Copyright (C) 2018, Steinberg Media Technologies GmbH. VexFlow’s handwritten-style text, loaded with every VexFlow entry. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.
+- **Roboto Slab text font (inside VexFlow)** — Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with every VexFlow entry, as glyph outlines.
 - **The stage’s instrument and hand models** — Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ATTRIBUTION.md.
 - **The stage’s studio light** — Two environment maps, one a theme (public/env/studio_dark.hdr, studio_light.hdr): a room and its softboxes rendered by Freally Handscore’s own Blender script (art/blender/studio.py). No borrowed HDRI. See ATTRIBUTION.md.
+- **word-list (Sindre Sorhus; its words by Loren Brichter)** — The words that count as spelled right in the Lyric Lane. The package is MIT; its words are dedicated to the public domain (CC0 1.0). See ATTRIBUTION.md.

@@ -1290,7 +1290,16 @@ impl Renders for Hosted {
 fn as_event(note: &wavelyne_dsp::device::TimedNote) -> Option<Event> {
     let sample_offset = note.frame;
     match note.message {
-        wavelyne_dsp::device::NoteMessage::On { note, velocity } => Some(Event::NoteOn {
+        // ⛔⛔ **A step's own fine pitch and pan are dropped here** (TASK-398C,
+        // the Pattern Rack's graph: the note's `Place`). A plugin hears that
+        // note in tune and centred. ▶ MIDI 1.0 has no per-note tuning or pan:
+        // the nearest thing, the channel's pitch-bend and CC 10, would bend and
+        // move every other note sounding on the track, and leave the next one
+        // bent until a reset no step sends. ⚠ What would carry them is CLAP's
+        // note expressions (`CLAP_NOTE_EXPRESSION_TUNING` / `_PAN`) and VST 3's
+        // `NoteExpressionValueEvent`, keyed by a note id — and
+        // `wavelyne_host::Event` has neither yet.
+        wavelyne_dsp::device::NoteMessage::On { note, velocity, .. } => Some(Event::NoteOn {
             sample_offset,
             channel: 0,
             key: note,
@@ -1370,10 +1379,7 @@ fn as_note(event: &Event) -> Option<wavelyne_dsp::device::TimedNote> {
             ..
         } if key <= MAX_KEY => Some(wavelyne_dsp::device::TimedNote {
             frame: sample_offset,
-            message: wavelyne_dsp::device::NoteMessage::On {
-                note: key,
-                velocity: unit_velocity(velocity),
-            },
+            message: wavelyne_dsp::device::NoteMessage::on(key, unit_velocity(velocity)),
         }),
         Event::NoteOff {
             sample_offset, key, ..
@@ -2758,10 +2764,7 @@ mod tests {
         let mut device = empty();
         let notes = [wavelyne_dsp::device::TimedNote {
             frame: 0,
-            message: wavelyne_dsp::device::NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: wavelyne_dsp::device::NoteMessage::on(60, 1.0),
         }];
         let mut events = Vec::with_capacity(8);
 

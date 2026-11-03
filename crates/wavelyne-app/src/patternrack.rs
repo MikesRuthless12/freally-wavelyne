@@ -59,13 +59,13 @@ use ts_rs::TS;
 
 use wavelyne_project::clip::{Clip, ClipContent};
 use wavelyne_project::id::{MidiSourceId, PatternId, TrackId};
-use wavelyne_project::op::{Edit, MidiSourceField, OpKind, Target, Value};
+use wavelyne_project::op::{Edit, MidiSourceField, NoteField, OpKind, Target, Value};
 use wavelyne_project::ops;
 use wavelyne_project::pattern::{
     self, Pattern, PatternRow, RowPlays, GRIDS, MAX_BARS, MAX_PATTERNS, MAX_ROWS, MAX_STEPS,
 };
-use wavelyne_project::source::{MidiSource, Note};
-use wavelyne_project::track::TrackKind;
+use wavelyne_project::source::{MidiSource, Note, MAX_FINE_CENTS, MAX_NOTE_PAN};
+use wavelyne_project::track::{Device, Domain, Track, TrackKind};
 use wavelyne_project::{AuthorId, Project};
 
 use crate::arrangement::{track_id, EditError};
@@ -262,6 +262,44 @@ pub struct PatternRackPattern {
     /// ⛔ **The swing its parts are laid at** — the first row's part's; the
     /// knob writes every part's (TASK-380A's rule).
     pub swing: u8,
+    /// ⛔ **The most steps it may be at its grid** — TASK-398C: what a row
+    /// draws ([`MAX_STEPS`]) and no more than [`MAX_BARS`] bars. The rack's
+    /// dimmed steps stop here, and so does its steps control.
+    pub max_steps: u32,
+    /// ⛔ **How many steps one bar is**, in the song's first metre — TASK-398C:
+    /// the dimmed steps past the end run to the next bar and one more.
+    pub bar_steps: u32,
+}
+
+/// ⛔⛔ **WHICH PER-STEP VALUE A LANE OF THE GRAPH WRITES** — TASK-398C (owner,
+/// 2026-10-31: *"with the ability to see the velocity's, etc."*).
+///
+/// ⚠ Velocity is not here: it goes through [`PatternRackEdit::Steps`]'
+/// `velocities`, the lane the rack already had, so a sweep of it is one edit
+/// exactly as before. These are the note's other values.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub enum StepLane {
+    /// Left to right, −100 to 100 (`Note::pan`).
+    Pan,
+    /// Fine pitch, −100 to 100 cents (`Note::fine`).
+    Fine,
+    /// How often it plays, 0–100 % (`Note::chance`, B5-2).
+    Chance,
+    /// How far its velocity may wander, 0–127 (`Note::velocity_deviation`, B5-3).
+    Spread,
+}
+
+/// ⛔ **One step's new value in a lane** — its note, by id, and the value.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct StepValue {
+    /// The note, by id.
+    pub note: String,
+    /// Its value in the lane's own units — held to the lane's range here.
+    pub value: i16,
 }
 
 /// A track that could become a row.
@@ -432,6 +470,31 @@ pub enum PatternRackEdit {
         /// Whole percent past straight, 0–25.
         swing: u8,
     },
+    /// ⛔⛔ **THE PATTERN'S LENGTH IN STEPS** — TASK-398C (owner, 2026-10-31:
+    /// *"the same way to change the number of steps"*): the rack's row of
+    /// steps dragged longer or shorter, or its steps control, one undo step —
+    /// every part of its rows resized with it, as [`Self::SetShape`] does.
+    ///
+    /// ⚠ A whole number of bars is written as bars (`Pattern::bars`); any
+    /// other count as `Pattern::length_steps`.
+    SetSteps {
+        /// Which pattern.
+        pattern: String,
+        /// How many steps, 1 to the pattern's `maxSteps`.
+        steps: u16,
+    },
+    /// ⛔⛔ **A LANE OF THE GRAPH, DRAWN** — TASK-398C: each step's pan, fine
+    /// pitch, chance or spread, the sweep as ONE operation on the row's part.
+    Values {
+        /// Which pattern.
+        pattern: String,
+        /// Which track's row.
+        track: String,
+        /// Which value.
+        lane: StepLane,
+        /// Each step's note and its new value.
+        values: Vec<StepValue>,
+    },
 }
 
 /// ⛔⛔ **WHETHER A TRACK CAN BE A ROW AT ALL.**
@@ -500,6 +563,8 @@ pub fn view(project: &Project, open: Option<PatternId>) -> PatternRackView {
                     .find_map(|row| row.source(project))
                     .and_then(|id| project.midi_source(id))
                     .map_or(0, |found| found.swing),
+                max_steps: shape.most,
+                bar_steps: shape.bar_steps,
             }
         })
         .collect();
@@ -721,6 +786,20 @@ pub struct Shape {
     pub step_ticks: u64,
     /// How many steps a row draws, at most [`MAX_STEPS`].
     pub steps: u32,
+    /// ⛔ **The most steps it may be at its grid** — TASK-398C: [`MAX_STEPS`],
+    /// and no more than [`MAX_BARS`] bars of the song's first metre.
+    pub most: u32,
+    /// ⛔ How many whole steps one bar is — TASK-398C, at least one.
+    pub bar_steps: u32,
+}
+
+/// ⛔ **The most steps a pattern may be at a step of `step_ticks`** — TASK-398C:
+/// what a row draws ([`MAX_STEPS`]), and no longer than [`MAX_BARS`] bars.
+fn most_steps(bar_ticks: u64, step_ticks: u64) -> u32 {
+    let in_bars = u64::from(MAX_BARS) * bar_ticks / step_ticks.max(1);
+    u32::try_from(in_bars)
+        .unwrap_or(MAX_STEPS)
+        .clamp(1, MAX_STEPS)
 }
 
 /// ⛔ **The metre a pattern's bars are counted in**: the song's first — 4/4
@@ -730,6 +809,38 @@ fn metre(project: &Project) -> (u8, u8) {
         .time_sig_map()
         .first()
         .map_or((4, 4), |mark| (mark.numerator, mark.denominator))
+}
+
+/// ⛔ **How many ticks a bar and a step of `grid` are** — the two rulers a
+/// pattern's length is measured with, the bar in [`metre`]'s. Each at least one.
+fn rulers(project: &Project, grid: u8) -> (u64, u64) {
+    let (numerator, denominator) = metre(project);
+    let ppq = u64::from(project.ppq());
+    let bar_ticks = (u64::from(numerator) * ppq * 4 / u64::from(denominator.max(1))).max(1);
+    (bar_ticks, pattern::step_ticks(grid, project.ppq()).max(1))
+}
+
+/// ⛔⛔ **A PATTERN'S LENGTH, WRITTEN THE ONE WAY** — every rack gesture that
+/// sets one (`SetShape`, `SetSteps`, a pattern made like another) writes it
+/// here, never a field of its own.
+///
+/// ▶ The length is `length_ticks` at the pattern's grid — what [`shape_of`]
+/// answers, the one reading. A file holds it in two fields, and this is the
+/// one rule for them: **a whole number of bars is `bars` alone**
+/// (`length_steps` 0, which every build reads), **any other length is its
+/// steps** (`length_steps`) with `bars` rounded up for a build from before
+/// steps. ⚠ So no gesture has to remember the sentinel, and a stale count of
+/// steps can never outlive the bars a gesture just set.
+fn set_length(project: &Project, pattern: &mut Pattern, length_ticks: u64) {
+    let (bar_ticks, step_ticks) = rulers(project, pattern.grid);
+    pattern.bars = u16::try_from(length_ticks.div_ceil(bar_ticks))
+        .unwrap_or(MAX_BARS)
+        .min(MAX_BARS);
+    pattern.length_steps = if length_ticks.is_multiple_of(bar_ticks) {
+        0
+    } else {
+        u16::try_from(length_ticks / step_ticks).unwrap_or(0)
+    };
 }
 
 /// ⛔⛔ **A PATTERN'S LENGTH AND STEP, IN TICKS** — TASK-387B.
@@ -751,14 +862,32 @@ fn metre(project: &Project) -> (u8, u8) {
 /// in part.
 #[must_use]
 pub fn shape_of(project: &Project, pattern: &Pattern) -> Shape {
-    let (numerator, denominator) = metre(project);
-    let ppq = u64::from(project.ppq());
-    let bar_ticks = (u64::from(numerator) * ppq * 4 / u64::from(denominator.max(1))).max(1);
-    let step_ticks = pattern::step_ticks(pattern.grid, project.ppq()).max(1);
+    let (bar_ticks, step_ticks) = rulers(project, pattern.grid);
     // ⛔ The most whole bars a row's steps cover — at least one.
     let fits = u16::try_from(u64::from(MAX_STEPS) * step_ticks / bar_ticks)
         .unwrap_or(MAX_BARS)
         .max(1);
+    let most = most_steps(bar_ticks, step_ticks);
+    let bar_steps = u32::try_from(bar_ticks / step_ticks)
+        .unwrap_or(MAX_STEPS)
+        .max(1);
+    // ⛔⛔ TASK-398C: **a length said in steps** — twelve sixteenths, twenty —
+    // is that many steps, cut to what a row draws and to sixteen bars.
+    if pattern.length_steps > 0 {
+        let steps = u32::from(pattern.length_steps).clamp(1, most);
+        let length_ticks = u64::from(steps) * step_ticks;
+        return Shape {
+            bars: u16::try_from(length_ticks.div_ceil(bar_ticks))
+                .unwrap_or(MAX_BARS)
+                .clamp(1, MAX_BARS),
+            bar_ticks,
+            length_ticks,
+            step_ticks,
+            steps,
+            most,
+            bar_steps,
+        };
+    }
     let bars = if pattern.bars == 0 {
         let longest = pattern
             .rows
@@ -786,6 +915,8 @@ pub fn shape_of(project: &Project, pattern: &Pattern) -> Shape {
         steps: u32::try_from(length_ticks.div_ceil(step_ticks))
             .unwrap_or(MAX_STEPS)
             .clamp(1, MAX_STEPS),
+        most,
+        bar_steps,
     }
 }
 
@@ -1137,6 +1268,15 @@ pub fn gesture(
             }
             Ok((OpKind::EditNotes, edits))
         }
+        PatternRackEdit::SetSteps { pattern, steps } => {
+            steps_length_gesture(project, pattern, *steps)
+        }
+        PatternRackEdit::Values {
+            pattern,
+            track,
+            lane,
+            values,
+        } => values_gesture(project, pattern, track, *lane, values),
     }
 }
 
@@ -1150,12 +1290,15 @@ fn new_pattern(
     let rows: Vec<PatternRow> = match like {
         Some(text) => {
             let model = a_pattern(project, text)?;
-            // ⛔ R5B-6: its bars as `shape_of` plays them — cut to what a row
-            // draws — and held to `SetShape`'s rule, which this copied past.
-            made.bars = shape_of(project, &model).bars;
+            // ⛔ R5B-6: its length as `shape_of` plays it — cut to what a row
+            // draws, a length in steps kept as the rack draws it (TASK-398C) —
+            // and held to `SetShape`'s rule, which this copied past.
             made.grid = model.grid;
+            set_length(project, &mut made, shape_of(project, &model).length_ticks);
             let (numerator, denominator) = metre(project);
-            if pattern::steps_in(made.bars, made.grid, numerator, denominator) > MAX_STEPS {
+            if made.length_steps == 0
+                && pattern::steps_in(made.bars, made.grid, numerator, denominator) > MAX_STEPS
+            {
                 return Err(format!(
                     "that is more than {MAX_STEPS} steps a row — fewer bars, or a coarser grid"
                 ));
@@ -1224,18 +1367,28 @@ fn shape_gesture(
             "that is more than {MAX_STEPS} steps a row — fewer bars, or a coarser grid"
         ));
     }
-    found.bars = bars;
+    // ⚠ TASK-398C: whole bars at the new grid — a length in steps was counted
+    // at the old one, so Bars and Step say whole bars again.
     found.grid = grid;
+    let (bar_ticks, _) = rulers(project, grid);
+    set_length(project, &mut found, u64::from(bars) * bar_ticks);
+    Ok((OpKind::EditPattern, resized(project, found)))
+}
+
+/// ⛔ **The pattern as it will be, and every part of its rows at its length** —
+/// [`shape_gesture`]'s rule and `SetSteps`', one copy. ⚠ The parts first, then
+/// the pattern; a part two rows share is resized once.
+fn resized(project: &Project, found: Pattern) -> Vec<Edit> {
     let length = shape_of(project, &found).length_ticks;
-    let mut resized: Vec<MidiSourceId> = Vec::new();
+    let mut done: Vec<MidiSourceId> = Vec::new();
     let mut edits = Vec::new();
     for row in &found.rows {
         let RowPlays::Part(part) = row.plays(project) else {
             continue;
         };
         let held = project.midi_source(part).map(|found| found.length_ticks);
-        if held != Some(length) && !resized.contains(&part) {
-            resized.push(part);
+        if held != Some(length) && !done.contains(&part) {
+            done.push(part);
             edits.push(ops::edit(
                 Target::MidiSourceField {
                     id: part,
@@ -1246,7 +1399,171 @@ fn shape_gesture(
         }
     }
     edits.extend(ops::set_pattern(found).1);
-    Ok((OpKind::EditPattern, edits))
+    edits
+}
+
+/// ⛔⛔ **THE PATTERN'S LENGTH IN STEPS** — see [`PatternRackEdit::SetSteps`].
+///
+/// ⚠ A whole number of bars is written as bars, so a pattern dragged back to
+/// sixteen sixteenths is the one-bar pattern it was, in every older build too.
+fn steps_length_gesture(
+    project: &Project,
+    pattern: &str,
+    steps: u16,
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let mut found = a_pattern(project, pattern)?;
+    let shape = shape_of(project, &found);
+    if steps == 0 || u32::from(steps) > shape.most {
+        return Err(format!(
+            "a pattern is 1 to {} steps long at this grid",
+            shape.most
+        ));
+    }
+    if u32::from(steps) == shape.steps {
+        return Err(format!("the pattern is already {steps} steps long"));
+    }
+    set_length(project, &mut found, u64::from(steps) * shape.step_ticks);
+    Ok((OpKind::EditPattern, resized(project, found)))
+}
+
+/// ⛔⛔ **A LANE OF THE GRAPH, ONE OPERATION** — see [`PatternRackEdit::Values`].
+///
+/// ⚠ Each value is held to its lane's range rather than refused: a drag past a
+/// column's end means *all the way*. ⛔ A note that is not in the row's part is
+/// refused, whole — the page can send any id it likes.
+fn values_gesture(
+    project: &Project,
+    pattern: &str,
+    track: &str,
+    lane: StepLane,
+    values: &[StepValue],
+) -> Result<(OpKind, Vec<Edit>), EditError> {
+    let found = a_pattern(project, pattern)?;
+    let id = track_id(track)?;
+    let at = the_row(&found, id)?;
+    a_midi_track(project, id)?;
+    if values.is_empty() {
+        return Err("there are no values to change".to_owned());
+    }
+    if values.len() > MAX_STEP_NOTES {
+        return Err(format!(
+            "that is more than {MAX_STEP_NOTES} steps in one go"
+        ));
+    }
+    let source = found
+        .rows
+        .get(at)
+        .and_then(|row| row.source(project))
+        .ok_or_else(|| "this row has no part yet".to_owned())?;
+    let held = project
+        .midi_source(source)
+        .ok_or_else(|| "this row's part is gone".to_owned())?;
+    let (field, lowest, highest) = lane.field();
+    let mut chosen = Vec::with_capacity(values.len());
+    for each in values {
+        let note = note_id(&each.note)?;
+        if !held.notes.contains_key(&note) {
+            return Err("that note is not in this row's part".to_owned());
+        }
+        chosen.push((note, each.value.clamp(lowest, highest)));
+    }
+    Ok(ops::set_note_field(source, field, &chosen))
+}
+
+impl StepLane {
+    /// ⛔ **The note field a lane draws, and its range** — one row a lane, so a
+    /// new lane is one line here (`ops::set_note_field` writes them all).
+    fn field(self) -> (NoteField, i16, i16) {
+        let either_side = |reach: i8| (-i16::from(reach), i16::from(reach));
+        match self {
+            Self::Pan => {
+                let (lowest, highest) = either_side(MAX_NOTE_PAN);
+                (NoteField::Pan, lowest, highest)
+            }
+            Self::Fine => {
+                let (lowest, highest) = either_side(MAX_FINE_CENTS);
+                (NoteField::Fine, lowest, highest)
+            }
+            Self::Chance => (
+                NoteField::Chance,
+                0,
+                i16::from(wavelyne_project::source::FULL_CHANCE),
+            ),
+            Self::Spread => (NoteField::VelocityDeviation, 0, 127),
+        }
+    }
+}
+
+/// ⛔⛔ **THE "+" KEY: A NEW INSTRUMENT ROW** — TASK-398C (owner, 2026-10-31:
+/// *"the same way to add patterns with the "+" button on the bottom left"*;
+/// 2026-11-02: *a NEW MIDI track with the instrument chosen in the browser,
+/// in the arrangement and the mixer like any track, and a row in the open
+/// pattern, all as one undo step*).
+///
+/// ▶ A MIDI track named `name`, `instrument` first in its chain (the browser's
+/// choice, built by the command the way `device_add` builds one), its row at
+/// the foot of `pattern` and the row's empty part — ONE operation, so one undo
+/// takes all of it away. ⚠ Through the chain's own rule (`chain::add_device`),
+/// so an effect or a note device offered here is refused in its sentence.
+///
+/// ⛔ **Answers the track it makes beside the gesture**, so the command can
+/// name it to the page ([`PatternRackNewRow`]) — never found again by reading
+/// the edits, nor by the page diffing its track list.
+///
+/// # Errors
+/// No such pattern, a full rack, a blank name, or a device that is not an
+/// instrument.
+pub fn new_row(
+    project: &Project,
+    pattern: &str,
+    name: &str,
+    instrument: Option<Device>,
+) -> Result<((OpKind, Vec<Edit>), TrackId), EditError> {
+    let mut found = a_pattern(project, pattern)?;
+    if found.rows.len() >= MAX_ROWS {
+        return Err(format!("a pattern holds up to {MAX_ROWS} rows"));
+    }
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("a new row needs a name".to_owned());
+    }
+    let mut track = Track::new(TrackKind::Midi, name);
+    if let Some(device) = instrument {
+        if device.domain != Domain::Instrument {
+            return Err("the + key takes an instrument".to_owned());
+        }
+        let (_, chained) = wavelyne_project::chain::add_device(&track, device, 0)
+            .map_err(|refusal| refusal.to_string())?;
+        track = chained
+            .into_iter()
+            .find_map(|edit| match edit.after {
+                Value::Track(next) => Some(*next),
+                _ => None,
+            })
+            .ok_or_else(|| "the instrument did not go on the new track".to_owned())?;
+    }
+    let id = track.id;
+    let mut edits = ops::add_track(track).1;
+    let part = new_part(project, &found);
+    let mut row = PatternRow::new(id);
+    row.part = Some(part.id);
+    edits.extend(ops::add_midi_source(part).1);
+    found.rows.push(row);
+    edits.extend(ops::set_pattern(found).1);
+    Ok(((OpKind::AddTrack, edits), id))
+}
+
+/// ⛔ **What `pattern_rack_new_row` answers** — the seam after the one
+/// operation, and the track it made, so the page selects that track by name
+/// (`selectStrip`) rather than by diffing its list of tracks.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PatternRackNewRow {
+    /// The new track's id.
+    pub track: String,
+    /// The seam after the change, as every committing command answers.
+    pub seam: crate::SeamState,
 }
 
 /// ⛔⛔ **STEPS, ONE OPERATION** — see [`PatternRackEdit::Steps`].
@@ -1477,7 +1794,7 @@ pub fn placements(project: &Project, pattern: &Pattern, start_tick: u64) -> Vec<
 mod tests {
     use super::*;
     use wavelyne_project::template::Template;
-    use wavelyne_project::track::{Track, TrackKind};
+    // ⚠ `Track` and `TrackKind` come with `super::*` since TASK-398C.
     use wavelyne_project::AuthorId;
 
     /// ⛔ **A session with a GROUP on it, built here rather than assumed.**
@@ -2673,6 +2990,438 @@ mod tests {
             drawn,
             vec![(0, 36), (960, 38)],
             "⛔ the drums were not behind the keys"
+        );
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    // ⛔⛔ TASK-398C — the rack polished the way FL Studio's Channel Rack is
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// The pattern as the model holds it now.
+    fn the_pattern(project: &Project, id: PatternId) -> Pattern {
+        project.pattern(id).cloned().expect("the pattern")
+    }
+
+    /// ⛔⛔ **The row of steps dragged to twelve: one edit, every part with it.**
+    #[test]
+    fn task_398c_a_pattern_is_dragged_to_twelve_steps_in_one_undo() {
+        let Rack {
+            mut project,
+            keys,
+            drums,
+            ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys, drums]);
+        let dragged = rack(
+            &mut project,
+            &PatternRackEdit::SetSteps {
+                pattern: verse.to_string(),
+                steps: 12,
+            },
+            20,
+        );
+        let held = the_pattern(&project, verse);
+        assert_eq!(held.length_steps, 12, "the length in steps was not kept");
+        let shape = shape_of(&project, &held);
+        assert_eq!((shape.steps, shape.length_ticks), (12, 12 * 240));
+        for track in [keys, drums] {
+            let part = row_of(&project, verse, track).part.expect("a part");
+            assert_eq!(
+                project.midi_source(part).map(|found| found.length_ticks),
+                Some(12 * 240),
+                "a row's part was not resized with the pattern"
+            );
+        }
+        let drawn = view(&project, Some(verse));
+        assert_eq!(drawn.patterns[0].steps, 12, "the rack draws twelve steps");
+        assert_eq!(drawn.patterns[0].length_ticks, 12 * 240);
+        // ⛔ What Place puts down and pattern mode plays is twelve steps long.
+        assert!(placements(&project, &held, 0)
+            .iter()
+            .all(|clip| clip.length_ticks == 12 * 240));
+
+        undo(&mut project, &dragged, 21);
+        let back = the_pattern(&project, verse);
+        assert_eq!((back.length_steps, back.bars), (0, 1), "one undo, one drag");
+        assert_eq!(shape_of(&project, &back).steps, 16);
+    }
+
+    /// ⛔ **A whole number of bars is written as bars** — one way to say it.
+    #[test]
+    fn task_398c_a_whole_number_of_bars_is_written_as_bars() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        rack(
+            &mut project,
+            &PatternRackEdit::SetSteps {
+                pattern: verse.to_string(),
+                steps: 32,
+            },
+            20,
+        );
+        let held = the_pattern(&project, verse);
+        assert_eq!((held.bars, held.length_steps), (2, 0));
+        assert_eq!(shape_of(&project, &held).steps, 32);
+    }
+
+    /// ⛔ **A length is written one way, by every gesture that sets one**
+    /// (ALT#13): twelve sixteenths are twelve steps with their bar rounded up
+    /// for an older build — dragged, and in a pattern made like that one —
+    /// and Bars and Step say whole bars again, the steps gone.
+    #[test]
+    fn a_patterns_length_is_written_one_way_by_every_gesture() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        rack(
+            &mut project,
+            &PatternRackEdit::SetSteps {
+                pattern: verse.to_string(),
+                steps: 12,
+            },
+            20,
+        );
+        let held = the_pattern(&project, verse);
+        assert_eq!((held.bars, held.length_steps), (1, 12));
+        rack(
+            &mut project,
+            &PatternRackEdit::AddPattern {
+                name: "Chorus".to_owned(),
+                like: Some(verse.to_string()),
+            },
+            21,
+        );
+        let chorus = project
+            .patterns()
+            .iter()
+            .find(|pattern| pattern.name == "Chorus")
+            .cloned()
+            .expect("the chorus");
+        assert_eq!((chorus.bars, chorus.length_steps), (1, 12), "made like it");
+        assert_eq!(shape_of(&project, &chorus).length_ticks, 12 * 240);
+        rack(
+            &mut project,
+            &PatternRackEdit::SetShape {
+                pattern: verse.to_string(),
+                bars: 2,
+                grid: pattern::SIXTEENTH,
+            },
+            22,
+        );
+        let held = the_pattern(&project, verse);
+        assert_eq!((held.bars, held.length_steps), (2, 0), "Bars and Step");
+        assert_eq!(shape_of(&project, &held).steps, 32);
+    }
+
+    /// ⛔ **The steps stop where a row can draw them, and at sixteen bars.**
+    #[test]
+    fn task_398c_the_steps_stop_at_the_models_caps() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        let drawn = view(&project, Some(verse));
+        assert_eq!(
+            (drawn.patterns[0].max_steps, drawn.patterns[0].bar_steps),
+            (256, 16),
+            "sixteenths in 4/4: 256 steps at most, sixteen a bar"
+        );
+        for steps in [0, 257] {
+            assert!(
+                gesture(
+                    &project,
+                    AuthorId::nil(),
+                    &PatternRackEdit::SetSteps {
+                        pattern: verse.to_string(),
+                        steps,
+                    },
+                )
+                .is_err(),
+                "{steps} steps were taken"
+            );
+        }
+        // ⚠ Quarters: sixteen bars is 64 steps, under 256 — the bars cap.
+        rack(
+            &mut project,
+            &PatternRackEdit::SetShape {
+                pattern: verse.to_string(),
+                bars: 1,
+                grid: 4,
+            },
+            21,
+        );
+        let quarters = view(&project, Some(verse));
+        assert_eq!(
+            (
+                quarters.patterns[0].max_steps,
+                quarters.patterns[0].bar_steps
+            ),
+            (64, 4)
+        );
+        assert!(gesture(
+            &project,
+            AuthorId::nil(),
+            &PatternRackEdit::SetSteps {
+                pattern: verse.to_string(),
+                steps: 65,
+            },
+        )
+        .is_err());
+        // ⚠ The negative control: just under the cap.
+        rack(
+            &mut project,
+            &PatternRackEdit::SetSteps {
+                pattern: verse.to_string(),
+                steps: 63,
+            },
+            22,
+        );
+        assert_eq!(shape_of(&project, &the_pattern(&project, verse)).steps, 63);
+    }
+
+    /// ⚠ **A new grid goes back to whole bars** — a step is one grid division.
+    #[test]
+    fn task_398c_a_new_grid_goes_back_to_whole_bars() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        rack(
+            &mut project,
+            &PatternRackEdit::SetSteps {
+                pattern: verse.to_string(),
+                steps: 12,
+            },
+            20,
+        );
+        rack(
+            &mut project,
+            &PatternRackEdit::SetShape {
+                pattern: verse.to_string(),
+                bars: 1,
+                grid: 8,
+            },
+            21,
+        );
+        let held = the_pattern(&project, verse);
+        assert_eq!((held.length_steps, held.bars, held.grid), (0, 1, 8));
+    }
+
+    /// ⛔ **A new pattern keeps the open one's length in steps.**
+    #[test]
+    fn task_398c_a_new_pattern_keeps_the_open_ones_steps() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        rack(
+            &mut project,
+            &PatternRackEdit::SetSteps {
+                pattern: verse.to_string(),
+                steps: 20,
+            },
+            20,
+        );
+        rack(
+            &mut project,
+            &PatternRackEdit::AddPattern {
+                name: "Hook".to_owned(),
+                like: Some(verse.to_string()),
+            },
+            21,
+        );
+        let hook = project
+            .patterns()
+            .iter()
+            .find(|found| found.name == "Hook")
+            .cloned()
+            .expect("the new pattern");
+        assert_eq!(shape_of(&project, &hook).steps, 20);
+        let part = hook.rows[0].part.expect("a fresh part");
+        assert_eq!(
+            project.midi_source(part).map(|found| found.length_ticks),
+            Some(20 * 240)
+        );
+    }
+
+    /// ⛔⛔ **A lane of the graph drawn: ONE operation, held to its range.**
+    #[test]
+    fn task_398c_a_lane_sweep_is_one_operation_held_to_its_range() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        rack(
+            &mut project,
+            &PatternRackEdit::Steps {
+                pattern: verse.to_string(),
+                track: keys.to_string(),
+                add: vec![step(0, 60), step(240, 60)],
+                remove: Vec::new(),
+                velocities: Vec::new(),
+            },
+            20,
+        );
+        let part = row_of(&project, verse, keys).part.expect("a part");
+        let ids: Vec<String> = project
+            .midi_source(part)
+            .expect("the part")
+            .notes_in_time_order()
+            .iter()
+            .map(|note| note.id.to_string())
+            .collect();
+        let sweep = |lane: StepLane, values: [i16; 2]| PatternRackEdit::Values {
+            pattern: verse.to_string(),
+            track: keys.to_string(),
+            lane,
+            values: ids
+                .iter()
+                .zip(values)
+                .map(|(note, value)| StepValue {
+                    note: note.clone(),
+                    value,
+                })
+                .collect(),
+        };
+        let panned = rack(&mut project, &sweep(StepLane::Pan, [-50, 300]), 21);
+        assert_eq!(panned.edits.len(), 2, "two steps, one operation");
+        rack(&mut project, &sweep(StepLane::Fine, [-200, 25]), 22);
+        rack(&mut project, &sweep(StepLane::Chance, [40, 120]), 23);
+        rack(&mut project, &sweep(StepLane::Spread, [-3, 30]), 24);
+        let read = |project: &Project| -> Vec<(i8, i8, u8, u8)> {
+            project
+                .midi_source(part)
+                .expect("the part")
+                .notes_in_time_order()
+                .iter()
+                .map(|note| (note.pan, note.fine, note.chance, note.velocity_deviation))
+                .collect()
+        };
+        assert_eq!(
+            read(&project),
+            vec![(-50, -100, 40, 0), (100, 25, 100, 30)],
+            "each value held to its lane's range"
+        );
+        let drawn = view(&project, Some(verse));
+        let notes = &drawn.patterns[0].rows[0]
+            .steps
+            .as_ref()
+            .expect("steps")
+            .notes;
+        assert_eq!(
+            (notes[0].pan, notes[0].fine),
+            (-50, -100),
+            "the steps carry what the graph draws"
+        );
+
+        // ⛔ A note that is not in this row's part is refused, whole.
+        let stray = PatternRackEdit::Values {
+            pattern: verse.to_string(),
+            track: keys.to_string(),
+            lane: StepLane::Pan,
+            values: vec![StepValue {
+                note: wavelyne_project::id::NoteId::new().to_string(),
+                value: 10,
+            }],
+        };
+        assert!(gesture(&project, AuthorId::nil(), &stray).is_err());
+        assert!(
+            gesture(&project, AuthorId::nil(), &sweep(StepLane::Pan, [-50, 100]))
+                .map(|(_, edits)| !edits.is_empty())
+                .unwrap_or(false),
+            "the negative control: the row's own notes are taken"
+        );
+    }
+
+    /// ⛔⛔ **The "+" key: a new track, its row and its part — ONE undo.**
+    #[test]
+    fn task_398c_the_plus_key_makes_a_track_a_row_and_a_part_in_one_undo() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        let before = project.tracks().len();
+        let (gesture, named) = new_row(&project, &verse.to_string(), "Instrument 1", None)
+            .unwrap_or_else(|refused| panic!("the + key was refused: {refused}"));
+        let made = landed(&mut project, gesture, 20);
+        assert_eq!(project.tracks().len(), before + 1, "no track was made");
+        let track = project
+            .tracks()
+            .iter()
+            .find(|track| track.name == "Instrument 1")
+            .map(|track| (track.id, track.kind))
+            .expect("the new track");
+        assert_eq!(named, track.0, "⛔ the answer names the track it made");
+        assert_eq!(track.1, TrackKind::Midi, "an instrument row is MIDI");
+        let row = row_of(&project, verse, track.0);
+        let part = row
+            .part
+            .expect("⛔ the new row has no part to edit or place");
+        assert_eq!(
+            project.midi_source(part).map(|found| found.length_ticks),
+            Some(BAR)
+        );
+        assert_eq!(
+            the_pattern(&project, verse)
+                .rows
+                .last()
+                .map(|last| last.track),
+            Some(track.0),
+            "the new row goes at the foot of the rack"
+        );
+
+        undo(&mut project, &made, 21);
+        assert_eq!(
+            project.tracks().len(),
+            before,
+            "the track outlived its undo"
+        );
+        assert_eq!(the_pattern(&project, verse).rows.len(), 1);
+        assert!(project.midi_source(part).is_none(), "and so did its part");
+
+        // ⚠ A blank name is a sentence, not a nameless track.
+        assert!(new_row(&project, &verse.to_string(), "   ", None).is_err());
+    }
+
+    /// ⛔⛔ **The + key's instrument is on the new track, in the same undo.**
+    #[test]
+    fn task_398c_the_plus_keys_instrument_is_on_its_track() {
+        let Rack {
+            mut project, keys, ..
+        } = a_rack();
+        let verse = a_pattern_of(&mut project, &[keys]);
+        let instrument = crate::plugins::device_from(
+            crate::plugins::stock_descriptor(crate::drumpads::TYPE_ID).expect("the drum machine"),
+        );
+        let device = instrument.id;
+        let (gesture, named) = new_row(
+            &project,
+            &verse.to_string(),
+            "Drum Machine",
+            Some(instrument),
+        )
+        .unwrap_or_else(|refused| panic!("the + key was refused: {refused}"));
+        let made = landed(&mut project, gesture, 20);
+        let track = project
+            .tracks()
+            .iter()
+            .find(|track| track.name == "Drum Machine")
+            .map(|track| (track.id, track.chain.devices.first().map(|first| first.id)))
+            .expect("the new track");
+        assert_eq!(named, track.0);
+        assert_eq!(
+            track.1,
+            Some(device),
+            "⛔ the chosen instrument is not on it"
+        );
+        assert!(row_of(&project, verse, track.0).part.is_some());
+        undo(&mut project, &made, 21);
+        assert!(
+            project.track(track.0).is_none(),
+            "one undo takes the track, its instrument and its row"
         );
     }
 }

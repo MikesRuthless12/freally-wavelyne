@@ -1,10 +1,26 @@
 # The stage: what did not come in TASK-371, and why
 
+> ✅ **The sheets' part below is done in Phase M4** (2026-11-02, TASK-391): the real engraver and
+> highlighter replaced `sheets/seam.ts`, `StageView` hands the stage its desk sheet, and the
+> page-turn case is back in `stage.equivalence.test.ts`. ⚠ This file is kept as the record of the
+> port; the files it names under *For M4* (Handscore's `build.ts` among them) have since moved or
+> gone — read `src/sheets/API.md` for what is there now. The lessons' and `StageView`'s other
+> sections still stand.
+
 Phase M3's TASK-371 carried Freally Handscore's `src/scene/` at `7949472` into `src/stage/`.
 This lists exactly what was left out, the way `src/i18n/score/left-out.json` lists M2's
 left-out keys. Everything not named here came across.
 
-## ⛔ The sheets' engraver: Phase M4
+## ✅ The sheets' engraver: came in Phase M4 (TASK-391, 2026-11-02)
+
+Steps 1–3 below are done: the paper and the stage import `PAGE_W`/`PAGE_H` from
+`src/sheets/page.ts` (no VexFlow, so three's chunk never brings it) and the types from the real
+engraver and highlighter; `sheets/seam.ts` is deleted; `StageView` hands the stage the followed
+track's sheet and the page-turn pace through the engraver's own door (`src/sheets/open.ts`,
+`desk.ts`); and the page-turn case is back in `stage.equivalence.test.ts`. What follows is the
+record of what M3 left.
+
+### What M3 left
 
 In Handscore the music desk held engraved sheets: `src/sheets/engrave.ts` engraves a part on
 **VexFlow 4.2.5**, `src/sheets/highlight.ts`' `SheetView` lights its notes as they play, and the

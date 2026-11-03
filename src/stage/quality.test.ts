@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { modelBytes, parseHands, withoutImages } from '../score/test/models';
 import { parsePiano, type PianoId } from './pianos/load';
 import {
-  AUTO_FPS,
+  AUTO_SLOW_FPS,
   AutoProbe,
   PROBE_MS,
   QUALITY,
@@ -65,7 +65,7 @@ describe('Auto', () => {
   it('keeps High on the integrated GPU measured in FL Studio and Ableton (12.4 ms)', () => {
     const probe = new AutoProbe();
     run(probe, 12.4);
-    expect(1000 / 12.4).toBeGreaterThan(AUTO_FPS);
+    expect(1000 / 12.4).toBeGreaterThan(AUTO_SLOW_FPS);
     expect(probe.quality).toBe('high');
   });
 

@@ -1071,12 +1071,17 @@
     "cliches": "흔한 표현:",
     "craftReport": "작법 보고서",
     "credits": "크레딧",
+    "creditsNone": "아직 이름이 있는 사람이 없습니다. 크레디트는 이 프로젝트에서 누가 무엇을 썼는지에서, 각 프로듀서가 설정 ▸ 협업에 적은 이름으로 만들어집니다.",
+    "creditsRule": "작가는 지금도 곡에 남아 있는 노트를 쓴 사람, 프로듀서는 클립이나 장치를 놓은 사람입니다. 이 프로젝트의 기록에서 읽었으며, 이름은 각 프로듀서가 스스로 붙인 것으로 아무도 확인하지 않습니다.",
+    "creditsUnread": "이 프로젝트의 기록을 읽을 수 없어 아무도 크레디트에 오르지 않았습니다.",
     "energy": "에너지",
     "fits": "모든 줄이 마디에 맞음",
+    "fromBar": "{{bar}}마디부터 {{value}}",
     "holds": "표지와 다음 악보: {{sheets}}.",
     "instruments": "악기",
     "keyScale": "키와 스케일",
     "label": "레코드 레이블",
+    "leftOut": "빠진 트랙: 악보 한 장에 들어가는 것보다 많은 노트({{notes}}, 최대 {{most}})",
     "lyricSheet": "가사지",
     "made": "Freally Wavelyne로 만듦 · {{date}}",
     "matchedOnly": "곡과 겹치는 부분은 내보낼 수 없으므로 빠집니다.",
@@ -1086,6 +1091,7 @@
     "original": "오리지널 곡",
     "pageCount_other": "{{n}}쪽: {{count}}",
     "perPage": "페이지별 노트",
+    "perTrack": "트랙별 노트",
     "playedOn": "{{instrument}}로 연주; 어울리는 악기: {{suggested}}",
     "producers": "프로듀서",
     "prosody": "센박에 놓인 강세 음절",
@@ -1103,6 +1109,7 @@
     "tempo": "템포",
     "time": "전체 길이",
     "title": "PDF로 내보내기",
+    "unnamed": "이름 없음",
     "vocalists": "보컬",
     "writers": "작가",
     "writing": "PDF 작성 중…"
@@ -1245,7 +1252,8 @@
       "drums": "드럼",
       "melody": "멜."
     },
-    "untitledSong": "제목 없는 곡"
+    "untitledSong": "제목 없는 곡",
+    "lead": "리드 시트"
   },
   "shortcuts": {
     "arrangement": "편곡 열기 또는 돌아가기",

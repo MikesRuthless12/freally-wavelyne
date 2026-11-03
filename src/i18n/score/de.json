@@ -1081,12 +1081,17 @@
     "cliches": "Gängige Wendungen:",
     "craftReport": "Handwerksbericht",
     "credits": "Mitwirkende",
+    "creditsNone": "Noch ist niemand genannt. Die Credits kommen daraus, wer in diesem Projekt was geschrieben hat, unter dem Namen, den jeder Produzent unter Einstellungen ▸ Zusammenarbeit angibt.",
+    "creditsRule": "Autoren haben Noten geschrieben, die noch im Song stehen; Produzenten haben seine Clips oder Geräte gesetzt. Gelesen aus dem Verlauf dieses Projekts, unter den Namen, die sich die Produzenten selbst gegeben haben; nichts prüft sie.",
+    "creditsUnread": "Der Verlauf dieses Projekts konnte nicht gelesen werden, daher wird niemand genannt.",
     "energy": "Energie",
     "fits": "Jede Zeile passt in ihren Takt",
+    "fromBar": "{{value}} ab Takt {{bar}}",
     "holds": "Ein Deckblatt, dann diese Blätter: {{sheets}}.",
     "instruments": "Instrumente",
     "keyScale": "Tonart und Tonleiter",
     "label": "Plattenlabel",
+    "leftOut": "Eine Spur ausgelassen: mehr Noten, als ein Notenblatt fasst ({{notes}}; höchstens {{most}})",
     "lyricSheet": "Textblatt",
     "made": "Mit Freally Wavelyne gemacht · {{date}}",
     "matchedOnly": "Was einem Song gleicht, lässt sich nicht exportieren und fehlt daher.",
@@ -1097,6 +1102,7 @@
     "pageCount_one": "S. {{n}}: {{count}}",
     "pageCount_other": "S. {{n}}: {{count}}",
     "perPage": "Noten pro Seite",
+    "perTrack": "Noten pro Spur",
     "playedOn": "Gespielt auf: {{instrument}}; passt zu: {{suggested}}",
     "producers": "Produzenten",
     "prosody": "Betonte Silben auf schweren Zählzeiten",
@@ -1114,6 +1120,7 @@
     "tempo": "Tempo",
     "time": "Gesamtdauer",
     "title": "Als PDF exportieren",
+    "unnamed": "Ohne Namen",
     "vocalists": "Gesang",
     "writers": "Autoren",
     "writing": "PDF wird geschrieben…"
@@ -1256,7 +1263,8 @@
       "drums": "Schlz.",
       "melody": "Mel."
     },
-    "untitledSong": "Song ohne Titel"
+    "untitledSong": "Song ohne Titel",
+    "lead": "Leadsheet"
   },
   "shortcuts": {
     "arrangement": "Arrangement öffnen oder zurück",

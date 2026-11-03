@@ -32,7 +32,7 @@
 //! for somebody to guess.
 
 use crate::device::{
-    Block, Context, DeviceSpec, NoteMessage, NoteStream, PitchSet, StockDevice, TimedNote,
+    Block, Context, DeviceSpec, NoteMessage, NoteStream, PitchSet, Place, StockDevice, TimedNote,
     MAX_BLOCK_NOTES,
 };
 use crate::devices::Params;
@@ -58,6 +58,9 @@ struct Held {
     notes: [u8; MAX_HELD],
     /// How hard each was struck.
     velocity: [f32; MAX_HELD],
+    /// ⛔ Each one's own pan and fine pitch (TASK-398C), so a note played from
+    /// what is held — an arpeggio step, a fill — is placed as its key was.
+    place: [Place; MAX_HELD],
     /// How many are held.
     count: usize,
 }
@@ -67,6 +70,7 @@ impl Default for Held {
         Self {
             notes: [0; MAX_HELD],
             velocity: [0.0; MAX_HELD],
+            place: [Place::CENTRE; MAX_HELD],
             count: 0,
         }
     }
@@ -82,12 +86,13 @@ impl Held {
     ///
     /// ⚠ Sorted on insert rather than on read: a device reads the table once
     /// per step and writes it once per event, and there are far more steps.
-    fn press(&mut self, note: u8, velocity: f32) {
+    fn press(&mut self, note: u8, velocity: f32, place: Place) {
         if let Some(at) = self.notes[..self.count]
             .iter()
             .position(|held| *held == note)
         {
             self.velocity[at] = velocity;
+            self.place[at] = place;
             return;
         }
         if self.count >= MAX_HELD {
@@ -100,9 +105,11 @@ impl Held {
         for index in (at..self.count).rev() {
             self.notes[index + 1] = self.notes[index];
             self.velocity[index + 1] = self.velocity[index];
+            self.place[index + 1] = self.place[index];
         }
         self.notes[at] = note;
         self.velocity[at] = velocity;
+        self.place[at] = place;
         self.count += 1;
     }
 
@@ -117,6 +124,7 @@ impl Held {
         for index in at..self.count - 1 {
             self.notes[index] = self.notes[index + 1];
             self.velocity[index] = self.velocity[index + 1];
+            self.place[index] = self.place[index + 1];
         }
         self.count -= 1;
     }
@@ -124,7 +132,11 @@ impl Held {
     /// Apply one event.
     fn apply(&mut self, message: NoteMessage) {
         match message {
-            NoteMessage::On { note, velocity } => self.press(note, velocity),
+            NoteMessage::On {
+                note,
+                velocity,
+                place,
+            } => self.press(note, velocity, place),
             NoteMessage::Off { note } => self.release(note),
             NoteMessage::AllOff => self.clear(),
             // ⚠ A pedal change sounds no note and lets none up.
@@ -254,20 +266,26 @@ impl Emitted {
     }
 
     /// ⛔ **Sound output `note`**, never before an Off of the same pitch in
-    /// this block. Answers the frame it went out at, or `None` if the stream
-    /// had no room — in which case nothing is recorded as held.
+    /// this block, at its own `place` (TASK-398C). Answers the frame it went
+    /// out at, or `None` if the stream had no room — in which case nothing is
+    /// recorded as held.
     fn on(
         &mut self,
         stream: &mut NoteStream<'_>,
         frame: u32,
         note: u8,
         velocity: f32,
+        place: Place,
     ) -> Option<u32> {
         let at = usize::from(note & 0x7f);
         let frame = frame.max(self.off_at[at]);
         if !stream.emit(TimedNote {
             frame,
-            message: NoteMessage::On { note, velocity },
+            message: NoteMessage::On {
+                note,
+                velocity,
+                place,
+            },
         }) {
             return None;
         }
@@ -299,7 +317,8 @@ impl Emitted {
         self.strikes[at] = self.strikes[at].saturating_add(1);
     }
 
-    /// ⛔ **Sound `note` on behalf of `input`**, after [`Self::strike`].
+    /// ⛔ **Sound `note` on behalf of `input`**, after [`Self::strike`] — at
+    /// `input`'s own place (TASK-398C): a note moved or stacked keeps it.
     fn sound(
         &mut self,
         stream: &mut NoteStream<'_>,
@@ -307,6 +326,7 @@ impl Emitted {
         input: u8,
         note: u8,
         velocity: f32,
+        place: Place,
     ) -> bool {
         let at = usize::from(input & 0x7f);
         if usize::from(self.width[at]) >= MAX_SOUNDED {
@@ -319,7 +339,7 @@ impl Emitted {
             self.to[at].copy_within(1.., 0);
             self.width[at] -= 1;
         }
-        let Some(went) = self.on(stream, frame, note, velocity) else {
+        let Some(went) = self.on(stream, frame, note, velocity, place) else {
             return false;
         };
         let width = usize::from(self.width[at]);
@@ -371,9 +391,9 @@ impl Emitted {
     }
 
     /// ⛔ **The whole of a one-to-one device's note handling**: an On becomes
-    /// `moved` (or nothing, for `None`), its Off follows whatever it became,
-    /// and anything else passes through. Answers `false` when the stream is
-    /// full.
+    /// `moved` (or nothing, for `None`) at its own place (TASK-398C), its Off
+    /// follows whatever it became, and anything else passes through. Answers
+    /// `false` when the stream is full.
     fn map(
         &mut self,
         stream: &mut NoteStream<'_>,
@@ -381,11 +401,11 @@ impl Emitted {
         moved: Option<(u32, u8, f32)>,
     ) -> bool {
         match event.message {
-            NoteMessage::On { note, .. } => {
+            NoteMessage::On { note, place, .. } => {
                 self.strike(note);
                 match moved {
                     Some((frame, pitch, velocity)) => {
-                        self.sound(stream, frame, note, pitch, velocity)
+                        self.sound(stream, frame, note, pitch, velocity, place)
                     }
                     // ⚠ Thinned or dropped: struck, so its Off is swallowed.
                     None => true,
@@ -882,8 +902,12 @@ impl StockDevice for Runner {
                     // what the control is for. ⚠ Through `emitted`, so the
                     // pattern and the chord share a pitch without either
                     // cutting the other.
-                    NoteMessage::On { note, velocity } if latch => {
-                        let _ = self.emitted.on(stream, at, note, velocity);
+                    NoteMessage::On {
+                        note,
+                        velocity,
+                        place,
+                    } if latch => {
+                        let _ = self.emitted.on(stream, at, note, velocity, place);
                     }
                     NoteMessage::Off { note } if latch => self.emitted.off(stream, at, note),
                     NoteMessage::Pressure { .. }
@@ -953,7 +977,13 @@ impl StockDevice for Runner {
                     #[allow(clippy::cast_possible_truncation)]
                     let velocity =
                         (self.held.velocity[from] * velocity_scale as f32).clamp(0.0, 1.0);
-                    if self.emitted.on(stream, at, pitch, velocity).is_some() {
+                    // ⛔ At the held key's own place (TASK-398C).
+                    let place = self.held.place[from];
+                    if self
+                        .emitted
+                        .on(stream, at, pitch, velocity, place)
+                        .is_some()
+                    {
                         self.sounding[self.sounding_count] = (pitch, (length * gate).max(1.0));
                         self.sounding_count += 1;
                     }
@@ -1088,7 +1118,11 @@ impl StockDevice for Weight {
         for index in 0..stream.input().len() {
             let event = stream.input()[index];
             let message = match event.message {
-                NoteMessage::On { note, velocity } => {
+                NoteMessage::On {
+                    note,
+                    velocity,
+                    place,
+                } => {
                     let shaped = self.shape(f64::from(velocity) * 127.0) / 127.0;
                     // ⛔ **Rounded UP into `f32`, never down.** The nearest
                     // `f32` to 1/127 is just BELOW it, so a note shaped to the
@@ -1101,7 +1135,11 @@ impl StockDevice for Weight {
                     if f64::from(velocity) < shaped {
                         velocity = velocity.next_up();
                     }
-                    NoteMessage::On { note, velocity }
+                    NoteMessage::On {
+                        note,
+                        velocity,
+                        place,
+                    }
                 }
                 // ⚠ A note-off's velocity is not a thing a producer shapes, and
                 // rewriting it would be rewriting a release nobody asked about.
@@ -1272,10 +1310,10 @@ impl StockDevice for Hold {
                 let event = input[next_event];
                 next_event += 1;
                 match event.message {
-                    NoteMessage::On { note, velocity } => {
+                    NoteMessage::On { note, .. } => {
                         if !stream.emit(TimedNote {
                             frame: at,
-                            message: NoteMessage::On { note, velocity },
+                            message: event.message,
                         }) {
                             continue;
                         }
@@ -1477,7 +1515,7 @@ impl StockDevice for Scatter {
             let thin_roll = self.pitch.unit();
 
             let moved = match event.message {
-                NoteMessage::On { note, velocity } if !(thin > 0.0 && thin_roll < thin) => {
+                NoteMessage::On { note, velocity, .. } if !(thin > 0.0 && thin_roll < thin) => {
                     let moved = f64::from(note) + (pitch_roll + pitch_bias) * pitch_amount;
                     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                     let moved = moved.round().clamp(0.0, 127.0) as u8;
@@ -1543,6 +1581,8 @@ struct Repeat {
     velocity: f32,
     /// How long it lasts, in frames.
     length: f64,
+    /// ⛔ Where the note it echoes was placed (TASK-398C).
+    place: Place,
     /// Whether it has sounded and is waiting to be let up.
     sounding: bool,
 }
@@ -1638,7 +1678,12 @@ impl StockDevice for Trail {
                 // not replace what was played. ⛔ Through `emitted`, so a repeat
                 // at the played pitch and the played note share it without
                 // either one's Off cutting the other — CRD17.
-                let NoteMessage::On { note, velocity } = event.message else {
+                let NoteMessage::On {
+                    note,
+                    velocity,
+                    place,
+                } = event.message
+                else {
                     match event.message {
                         NoteMessage::Off { note } => self.emitted.off(stream, at, note),
                         NoteMessage::AllOff => {
@@ -1652,7 +1697,7 @@ impl StockDevice for Trail {
                     }
                     continue;
                 };
-                let _ = self.emitted.on(stream, at, note, velocity);
+                let _ = self.emitted.on(stream, at, note, velocity, place);
                 for which in 1..=repeats {
                     #[allow(clippy::cast_precision_loss)]
                     let step = which as f64;
@@ -1675,6 +1720,7 @@ impl StockDevice for Trail {
                         note: pitch,
                         velocity: level as f32,
                         length,
+                        place,
                         sounding: false,
                     }) {
                         break;
@@ -1699,7 +1745,7 @@ impl StockDevice for Trail {
                 if repeat.delay <= 0.0 {
                     if self
                         .emitted
-                        .on(stream, at, repeat.note, repeat.velocity)
+                        .on(stream, at, repeat.note, repeat.velocity, repeat.place)
                         .is_some()
                     {
                         repeat.sounding = true;
@@ -1874,7 +1920,7 @@ impl StockDevice for Hone {
         let input = stream.input();
         for event in input {
             let moved = match event.message {
-                NoteMessage::On { note, velocity } => {
+                NoteMessage::On { note, velocity, .. } => {
                     Some((event.frame, self.correct(note), velocity))
                 }
                 _ => None,
@@ -2037,7 +2083,11 @@ impl StockDevice for Stack {
         let input = stream.input();
         for event in input {
             match event.message {
-                NoteMessage::On { note, velocity } => {
+                NoteMessage::On {
+                    note,
+                    velocity,
+                    place,
+                } => {
                     self.emitted.strike(note);
                     let written = self.voices(note, &mut voices);
                     for (which, pitch) in voices[..written].iter().enumerate() {
@@ -2049,7 +2099,7 @@ impl StockDevice for Stack {
                         let velocity = scaled.clamp(1.0 / 127.0, 1.0) as f32;
                         if !self
                             .emitted
-                            .sound(stream, event.frame, note, *pitch, velocity)
+                            .sound(stream, event.frame, note, *pitch, velocity, place)
                         {
                             break;
                         }
@@ -2221,7 +2271,7 @@ impl StockDevice for Hand {
             let velocity_roll = self.velocity.gaussian();
 
             let moved = match event.message {
-                NoteMessage::On { note, velocity } => {
+                NoteMessage::On { note, velocity, .. } => {
                     // ⛔ **Skewed, because a player is.** A gaussian is symmetric
                     // and a human is not: the long tail is on the early side,
                     // because the hand commits before the beat and rarely after
@@ -2389,6 +2439,7 @@ impl StockDevice for Rake {
                         NoteMessage::On {
                             note: pitch,
                             velocity,
+                            ..
                         } => Some((note.frame, pitch, velocity)),
                         _ => None,
                     };
@@ -2413,6 +2464,7 @@ impl StockDevice for Rake {
                 let NoteMessage::On {
                     note: pitch,
                     velocity,
+                    ..
                 } = note.message
                 else {
                     let _ = self.emitted.map(stream, *note, None);
@@ -2624,7 +2676,7 @@ impl StockDevice for Turn {
 
             for index in at..end {
                 let event = input[index];
-                let NoteMessage::On { note, velocity } = event.message else {
+                let NoteMessage::On { note, velocity, .. } = event.message else {
                     self.scratch[index] = (event, None);
                     continue;
                 };
@@ -2849,8 +2901,12 @@ impl StockDevice for Approach {
                 next_event += 1;
                 self.held.apply(event.message);
                 match event.message {
-                    NoteMessage::On { note, velocity } => {
-                        let _ = self.emitted.on(stream, at, note, velocity);
+                    NoteMessage::On {
+                        note,
+                        velocity,
+                        place,
+                    } => {
+                        let _ = self.emitted.on(stream, at, note, velocity, place);
                     }
                     NoteMessage::Off { note } => self.emitted.off(stream, at, note),
                     NoteMessage::AllOff => {
@@ -2912,13 +2968,20 @@ impl StockDevice for Approach {
                 }
                 let pitches = self.held.pitches();
                 #[allow(clippy::cast_possible_truncation)]
-                let pitch = pitches[(step % pitches.len() as u64) as usize];
+                let which = (step % pitches.len() as u64) as usize;
+                let pitch = pitches[which];
+                // ⛔ At the held key's own place (TASK-398C).
+                let place = self.held.place[which];
                 if let Some((note, _)) = self.sounding.take() {
                     self.emitted.off(stream, at, note);
                 }
                 #[allow(clippy::cast_possible_truncation)]
                 let velocity = (0.8 * velocity_scale).clamp(0.0, 1.0) as f32;
-                if self.emitted.on(stream, at, pitch, velocity).is_some() {
+                if self
+                    .emitted
+                    .on(stream, at, pitch, velocity, place)
+                    .is_some()
+                {
                     self.sounding = Some((pitch, step_frames * 0.8));
                 }
             }
@@ -3353,8 +3416,9 @@ impl StockDevice for Weave {
                     NoteMessage::On {
                         note,
                         velocity: hit,
+                        place,
                     } => {
-                        self.held.press(note, hit);
+                        self.held.press(note, hit, place);
                         struck = true;
                         // ⚠ The hardest note in the chord sets the level, which
                         // is what a chord's dynamic actually is.
@@ -3419,12 +3483,11 @@ impl StockDevice for Weave {
                 for voice in solved.iter().copied().take(written) {
                     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                     let pitch = voice.clamp(0, 127) as u8;
+                    // ⚠ Centred and in tune: a voicing is the chord's, and a
+                    // key's own place (TASK-398C) belongs to a note it is not.
                     if !stream.emit(TimedNote {
                         frame,
-                        message: NoteMessage::On {
-                            note: pitch,
-                            velocity,
-                        },
+                        message: NoteMessage::on(pitch, velocity),
                     }) {
                         break;
                     }
@@ -3727,7 +3790,11 @@ impl StockDevice for Tread {
             let (slot_index, deviation) = self.place(beats);
 
             match event.message {
-                NoteMessage::On { note, velocity } => {
+                NoteMessage::On {
+                    note,
+                    velocity,
+                    place,
+                } => {
                     if capturing {
                         // ⛔ **Learning, and passing the note through
                         // untouched.** A capture that also applied the groove
@@ -3766,6 +3833,7 @@ impl StockDevice for Tread {
                     let message = NoteMessage::On {
                         note,
                         velocity: scaled.clamp(1.0 / 127.0, 1.0) as f32,
+                        place,
                     };
                     // ⛔ A strike the queue has no room for is lost — but only
                     // it. This used to `break`, which dropped every event after
@@ -4346,12 +4414,10 @@ impl StockDevice for Revoice {
             for index in 0..self.voicing_count {
                 if self.due[index] <= global {
                     self.due[index] = u64::MAX;
+                    // ⚠ Centred and in tune: see `Weave`'s voicing.
                     if stream.emit(TimedNote {
                         frame: at,
-                        message: NoteMessage::On {
-                            note: self.voicing[index],
-                            velocity: self.level[index],
-                        },
+                        message: NoteMessage::on(self.voicing[index], self.level[index]),
                     }) {
                         self.sounding[index] = true;
                     }
@@ -4427,10 +4493,7 @@ impl StockDevice for Revoice {
                     }
                     if stream.emit(TimedNote {
                         frame: at,
-                        message: NoteMessage::On {
-                            note: self.voicing[index],
-                            velocity,
-                        },
+                        message: NoteMessage::on(self.voicing[index], velocity),
                     }) {
                         self.sounding[index] = true;
                     }
@@ -4734,7 +4797,7 @@ impl StockDevice for Yield {
         let input = stream.input();
         for event in input {
             let placed = match event.message {
-                NoteMessage::On { note, velocity } => {
+                NoteMessage::On { note, velocity, .. } => {
                     // ⛔ **Above `Bypass Above`, nothing moves.** A lead sitting
                     // over the whole arrangement is not competing with anything
                     // and § 2 gives a producer the control to say so.
@@ -5281,7 +5344,7 @@ mod tests {
     fn on(frame: u32, note: u8, velocity: f32) -> TimedNote {
         TimedNote {
             frame,
-            message: NoteMessage::On { note, velocity },
+            message: NoteMessage::on(note, velocity),
         }
     }
 
@@ -5419,7 +5482,7 @@ mod tests {
         let input = [on(0, 60, 100.0 / 127.0)];
         let out = run(weight.as_mut(), &input, 512, context());
         assert_eq!(out.len(), 1);
-        let NoteMessage::On { note, velocity } = out[0].message else {
+        let NoteMessage::On { note, velocity, .. } = out[0].message else {
             panic!("the note came back as something else");
         };
         assert_eq!(note, 60, "the pitch moved");
@@ -6743,10 +6806,7 @@ mod tests {
                     let note = (66.0 + dice.bipolar() * 30.0) as u8;
                     TimedNote {
                         frame: voice * 64,
-                        message: NoteMessage::On {
-                            note,
-                            velocity: 0.8,
-                        },
+                        message: NoteMessage::on(note, 0.8),
                     }
                 })
                 .collect();
@@ -6787,10 +6847,7 @@ mod tests {
         for note in 58..=62_u8 {
             let input = [TimedNote {
                 frame: 0,
-                message: NoteMessage::On {
-                    note,
-                    velocity: 1.0,
-                },
+                message: NoteMessage::on(note, 1.0),
             }];
             let out = yielded(device.as_mut(), &input, context);
             let NoteMessage::On { note: moved, .. } = out[0].message else {
@@ -6816,10 +6873,7 @@ mod tests {
         let context = watching(&sounding);
         let input = [TimedNote {
             frame: 17,
-            message: NoteMessage::On {
-                note: 79,
-                velocity: 0.5,
-            },
+            message: NoteMessage::on(79, 0.5),
         }];
         let out = yielded(device.as_mut(), &input, context);
         assert_eq!(out.len(), 1);
@@ -6839,10 +6893,7 @@ mod tests {
 
         let on = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(60, 1.0),
         }];
         let out = yielded(device.as_mut(), &on, context);
         let NoteMessage::On { note: moved, .. } = out[0].message else {
@@ -6872,10 +6923,7 @@ mod tests {
         let context = watching(&sounding);
         let input = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 64,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(64, 1.0),
         }];
 
         let mut holding = yielder();
@@ -6911,10 +6959,7 @@ mod tests {
 
         let input = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(60, 1.0),
         }];
         let crowded = [PitchSet::new(), pitches(&[60])];
         let first = yielded(device.as_mut(), &input, watching(&crowded));
@@ -6982,10 +7027,7 @@ mod tests {
         device.set_param(yielder::WATCH, 7.0);
         let input = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(60, 1.0),
         }];
         assert_eq!(yielded(device.as_mut(), &input, context), input.to_vec());
     }
@@ -7003,10 +7045,7 @@ mod tests {
             .iter()
             .map(|note| TimedNote {
                 frame: 0,
-                message: NoteMessage::On {
-                    note: *note,
-                    velocity: 1.0,
-                },
+                message: NoteMessage::on(*note, 1.0),
             })
             .collect();
         let moved = |device: &mut dyn StockDevice| -> Vec<bool> {
@@ -7078,10 +7117,7 @@ mod tests {
 
         let input = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(60, 1.0),
         }];
 
         let mut blind = yielder();
@@ -7124,10 +7160,7 @@ mod tests {
         let empty = [PitchSet::new(), PitchSet::new()];
         let input = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(60, 1.0),
         }];
         // ⚠ Both blocks are inside bar zero, so a per-bar device must not
         // re-read between them.
@@ -7183,10 +7216,7 @@ mod tests {
         let context = watching(&crowded);
         let input = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(60, 1.0),
         }];
 
         let mut device = yielder();
@@ -7237,10 +7267,7 @@ mod tests {
     fn press_on(note: u8) -> TimedNote {
         TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(note, 0.8),
         }
     }
 

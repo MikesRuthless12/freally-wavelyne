@@ -106,7 +106,7 @@ pub fn notes_from(
     for event in captured {
         let at = tick_of(event.at_subtick);
         match event.message {
-            Message::NoteOn { note, velocity } => {
+            Message::NoteOn { note, velocity, .. } => {
                 // ⛔ **A retrigger closes the first.** See the note above.
                 close(&mut sounding, &mut out, note, at, 0);
                 sounding.push((note, at, velocity, out.len()));
@@ -255,7 +255,7 @@ mod tests {
     fn on(at_ticks: u64, note: u8, velocity: u8) -> CapturedNote {
         CapturedNote {
             at_subtick: at_ticks * PER_TICK,
-            message: Message::NoteOn { note, velocity },
+            message: Message::note_on(note, velocity),
         }
     }
 
@@ -396,10 +396,7 @@ mod tests {
             &[
                 CapturedNote {
                     at_subtick: from,
-                    message: Message::NoteOn {
-                        note: 60,
-                        velocity: 100,
-                    },
+                    message: Message::note_on(60, 100),
                 },
                 CapturedNote {
                     at_subtick: from + 480 * PER_TICK,

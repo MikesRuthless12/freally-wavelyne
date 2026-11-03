@@ -161,6 +161,9 @@ const DOOR = new Set([
   'src/stage/camera/order.ts',
   // ⛔ The pianos' names (TASK-386): the stage's own name says what stands — four strings.
   'src/stage/pianos/ids.ts',
+  // ⛔ Whether the stage animates while a song plays (TASK-398F): an agent string and a media
+  // query, through `lib/paints3d.ts` — no three.
+  'src/stage/plays.ts',
 ]);
 
 /**
@@ -208,8 +211,10 @@ describe('⛔⛔ three at cold start (TASK-371)', () => {
     expect([...view.files].filter((file) => file.startsWith('src/stage/')).sort()).toEqual(
       [...DOOR].sort(),
     );
-    // The one way in: `open.ts`' dynamic import of the stage.
-    expect([...view.lazy].filter((file) => file.startsWith('src/'))).toEqual([
+    // The one way in: `open.ts`' dynamic import of the stage — and, since Phase M4 (TASK-391), the
+    // engraver's own door for the desk's sheet (`src/sheets/open.ts`), which brings no three.
+    expect([...view.lazy].filter((file) => file.startsWith('src/')).sort()).toEqual([
+      'src/sheets/engraver.ts',
       'src/stage/Stage.ts',
     ]);
   });

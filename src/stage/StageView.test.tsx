@@ -160,6 +160,9 @@ describe('a window with WebGL2', () => {
       'setView',
       'setQuality',
       'setTone',
+      // ⛔ TASK-391's: the desk's sheet (none: no song) and its pages' pace (`desk.test.tsx`).
+      'setPageTurn',
+      'setSheetBuilder',
     ];
     expect(told.filter(([name]) => name.startsWith('set') && !settings.includes(name))).toEqual([
       ['setClock', scoreClock],

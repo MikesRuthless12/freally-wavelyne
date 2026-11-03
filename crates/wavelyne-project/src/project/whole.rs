@@ -49,7 +49,7 @@
 use std::collections::BTreeSet;
 
 use super::{
-    check_chain, check_gain, check_identity, check_name, check_pan, check_tempo_map,
+    check_balance, check_chain, check_gain, check_identity, check_name, check_pan, check_tempo_map,
     check_time_sig_map, check_track, normalised_order, slots_of, ApplyError, Project, Staged,
     MAX_TEMPO, MIN_TEMPO,
 };
@@ -90,6 +90,7 @@ impl Project {
         }
         check_gain(self.master_gain_db)?;
         check_pan(self.master_pan)?;
+        check_balance(self.audio_midi_balance)?;
         check_chain(&self.master_chain, TrackId::nil())?;
 
         // ⛔ Exactly the tracks, once each — `tracks()` walks this list.
@@ -261,6 +262,9 @@ impl Project {
         }
         said.gain("the master fader", &mut self.master_gain_db);
         said.pan("the master pan", &mut self.master_pan);
+        // ⚠ TASK-393B: the balance runs −1 to +1 as a pan does, and a value
+        // that is not a number is both kinds at full.
+        said.pan("the Audio ↔ MIDI balance", &mut self.audio_midi_balance);
         said.controls("the master chain", &mut self.master_chain);
         let order = normalised_order(&self.track_order, &[], &self.tracks);
         if order != self.track_order {
@@ -426,6 +430,9 @@ impl Project {
                 clamped |= clamp_byte(&mut note.channel, 0, 15);
                 clamped |= clamp_byte(&mut note.chance, 0, crate::source::FULL_CHANCE);
                 clamped |= clamp_byte(&mut note.velocity_deviation, 0, 127);
+                // ⛔ TASK-398C: a note's pan and fine tune, inside their ends.
+                clamped |= clamp_signed(&mut note.pan, crate::source::MAX_NOTE_PAN);
+                clamped |= clamp_signed(&mut note.fine, crate::source::MAX_FINE_CENTS);
             }
             for lane in &mut source.cc_lanes {
                 if sort_points(&mut lane.points, |point| point.tick) {
@@ -546,6 +553,14 @@ fn clamp_f64(value: f64, lo: f64, hi: f64, safe: f64) -> f64 {
 
 fn clamp_byte(slot: &mut u8, lo: u8, hi: u8) -> bool {
     let next = (*slot).clamp(lo, hi);
+    let moved = next != *slot;
+    *slot = next;
+    moved
+}
+
+/// ⚠ [`clamp_byte`] for a signed one, symmetric about zero — TASK-398C.
+fn clamp_signed(slot: &mut i8, reach: i8) -> bool {
+    let next = (*slot).clamp(-reach, reach);
     let moved = next != *slot;
     *slot = next;
     moved

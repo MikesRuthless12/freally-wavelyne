@@ -214,6 +214,13 @@ pub enum Refusal {
     /// Open, an undo, a peer's edit (A1-8). The plan carries tempo, metres and
     /// markers worked out from the project as it was, and would overwrite.
     Moved,
+    /// ⛔⛔ **The track under the pointer is locked** — TASK-393A. ⚠ Said
+    /// before a file is read or copied, and it IS the model's own refusal
+    /// (`Track::lock_refusal`): the commit would refuse the clip anyway, after
+    /// the work. ⚠ Its text is the model's catalog key and the track's name
+    /// (R6), which the page translates — the one refusal here that is not a
+    /// sentence.
+    Locked(wavelyne_project::ApplyError),
 }
 
 impl Refusal {
@@ -264,6 +271,7 @@ impl Refusal {
             Self::Moved => {
                 "the project changed while the drop was being placed — drop it again".to_owned()
             }
+            Self::Locked(refusal) => refusal.to_string(),
         }
     }
 }
@@ -391,6 +399,10 @@ pub fn plan_landed(
     // clips to find out what happened.
     if let Onto::Track(id) = onto {
         let track = project.track(id).ok_or(Refusal::NoSuchTrack)?;
+        // ⛔ TASK-393A: a locked track takes nothing new, said at once.
+        if let Some(refusal) = track.lock_refusal() {
+            return Err(Refusal::Locked(refusal));
+        }
         if let Some(bad) = landings.iter().find(|one| !accepts(track.kind, one.kind())) {
             return Err(Refusal::WrongKind {
                 file: bad.kind(),
@@ -1249,6 +1261,50 @@ mod tests {
             ),
             Err(Refusal::NoSuchTrack)
         );
+    }
+
+    /// ⛔⛔ TASK-393A: **a file dropped on a locked track is refused, and the
+    /// sentence names the track** — before anything is read or copied.
+    #[test]
+    fn a_drop_on_a_locked_track_is_refused_and_named() {
+        let mut project = a_project();
+        let track = audio_track(&mut project);
+        project
+            .commit(wavelyne_project::ops::set_track_locked(track, true), 1)
+            .expect("the lock lands");
+        let before = project.clip_count();
+        let refused = plan(&project, &[wav("Kick", 1.0)], Onto::Track(track), 0);
+        let Err(refusal) = refused else {
+            panic!("⛔⛔ a file dropped on a locked track was planned: {refused:?}");
+        };
+        // ⚠ The model's own refusal, naming the track — the one `apply` gives.
+        assert!(
+            matches!(
+                &refusal,
+                Refusal::Locked(wavelyne_project::ApplyError::Locked { track: named, .. })
+                    if *named == track
+            ),
+            "{refusal:?}"
+        );
+        assert_eq!(
+            refusal.message(),
+            wavelyne_project::ApplyError::locked(track, "Audio").to_string(),
+            "the refusal is not the model's own, said by its key (R6)"
+        );
+        assert!(
+            refusal
+                .message()
+                .contains(wavelyne_project::ApplyError::LOCKED_KEY),
+            "the refusal does not say why: {}",
+            refusal.message()
+        );
+        assert_eq!(project.clip_count(), before);
+
+        // ⚠ Unlocked, the same drop lands.
+        project
+            .commit(wavelyne_project::ops::set_track_locked(track, false), 2)
+            .expect("the unlock lands");
+        assert!(plan(&project, &[wav("Kick", 1.0)], Onto::Track(track), 0).is_ok());
     }
 
     #[test]

@@ -50,6 +50,10 @@
  *
  * Elsewhere (WebView2) the stage plays on, and the page's own ring rings it.
  *
+ * ⛔ **macOS plays on too** — TASK-398F (owner, 2026-11-02: *"play on macOS, still on Linux"*):
+ * WKWebView always has a real GPU, so only the first rule is lifted there ([`stagePlays`],
+ * `plays.ts`). Its ring is still drawn by the canvas: how WebKit composites is unchanged.
+ *
  * # ⛔⛔ For everyone — TASK-386 (charter rule 6; PRD FR-104)
  *
  * - **Named for what it shows, kept current**: *"Stage: Grand Piano, following Keys"* — what
@@ -62,20 +66,39 @@
  *   wheels' readout is not — a moved wheel changes it dozens of times a second.
  * - Reduced motion cuts the camera and the hands play on (above, TASK-377).
  *
- * ⚠ **What it does not do yet**: the sheets (Phase M4).
+ * # ⛔⛔ The music desk's sheet — Phase M4, TASK-391 (`LEFT-FOR-M4.md` step 2)
+ *
+ * The stage hands its desk the followed track's sheet (`Stage.setSheetBuilder`) and the page-turn
+ * pace (`Stage.setPageTurn`, `sheets/pace.ts`: half a page in 400 ms, half that at Quick, a cut at
+ * Reduce), as Handscore's `StageView` did. ⛔ **Engraved from the song the stage plays**
+ * (`sheets/desk.ts`): its notes and ids, so the lit head is always the note the hands play; a
+ * guitar's TAB from the hands' own plan; set in the song's maps, with the Lyric Lane's words — the
+ * desk's own slot of the sheets' data, its track alone, followed for as long as the stage shows
+ * (`sheets/data.ts`' `watchDeskSheet`). ⛔ **The engraver comes through its own door**
+ * (`sheets/open.ts`): neither this module nor three's chunk brings VexFlow; it loads the first time
+ * a song stands. Engraved again for a new song, words, maps, theme, language or the finger numbers
+ * — by their revisions (`deskKey`); a fader engraves nothing — and, a sheet already standing, at
+ * an idle moment with the song still (`lib/idle.ts`), the old one standing till then.
  */
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
 import type { MidiWheels } from '../bindings/MidiWheels';
 import { ProgressBar } from '../components/arrangement/ProgressBar';
+import { whenStill } from '../lib/idle';
 import { paints3d } from '../lib/paints3d';
+import { stagePlays } from './plays';
 import { formatChord, useChords } from '../lib/shortcuts';
 import { useReducedMotion } from '../state/motion';
 import { usePreferences } from '../state/preferences';
+import { useWornTheme } from '../state/theme';
 import { scoreClock } from '../score/state/transport';
+import { useDeskSheets, watchDeskSheet } from '../sheets/data';
+import type { DeskStand } from '../sheets/desk';
+import { loadSheets } from '../sheets/open';
+import { turnMs } from '../sheets/pace';
 import { AT_REST, handed, play, type StageInput, type StageInstrument } from './input';
 import { shotOn, type Shot } from './camera/order';
 import { FRETTED_NAMES, isFretted } from './guitars/ids';
@@ -103,18 +126,6 @@ export const LOWERED_MS = 5000;
 /** How the camera moves to a view: `Stage.setView`'s `Motion`, named without three. */
 type ViewMotion = NonNullable<Parameters<Stage['setView']>[1]>;
 
-/** The theme `<html>` wears (`state/theme.ts` writes it), read where the stage asks. */
-function wornTheme(): 'dark' | 'light' {
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-}
-
-/** Told when `<html>` changes theme. */
-function onTheme(changed: () => void): () => void {
-  const watch = new MutationObserver(changed);
-  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => watch.disconnect();
-}
-
 export interface StageViewProps {
   /**
    * ⛔ What plays, on what (`input.ts`): TASK-372 builds it from the MIDI track the producer
@@ -133,6 +144,11 @@ export interface StageViewProps {
    * stands. Absent, the stage is plain *Stage*.
    */
   track?: string | undefined;
+  /**
+   * ⛔ **The followed track's id** (Phase M4, TASK-391): its words, the Lyric Lane's, under the
+   * desk's notes (`sheets/data.ts`). Absent, the desk stands bare.
+   */
+  trackId?: string | undefined;
   /**
    * ⛔ **Kept, not shown** (R1-2, the M3 review): `StagePanel` follows nothing — or a track the
    * bridge refused — and keeps its stage for the next one rather than letting a WebGL2 context go
@@ -196,6 +212,24 @@ function useKeyboardFocus() {
   return [keyboard, handlers] as const;
 }
 
+/** ⛔ What stands, as the desk reads it (`sheets/desk.ts`): a guitar's or a bass's asset and strings. */
+function deskStandOf(instrument: StageInstrument): DeskStand {
+  switch (instrument.kind) {
+    case 'piano':
+      return { kind: 'piano' };
+    case 'guitar':
+      return {
+        kind: 'guitar',
+        asset: instrument.card.asset,
+        strings: instrument.card.fretted?.tuning.length ?? 6,
+      };
+    case 'pads':
+      return { kind: 'pads' };
+    case 'kit':
+      return { kind: 'kit' };
+  }
+}
+
 /** The wheels' readout, a line each: the word for a wheel, around its value. */
 function wheelWords({ wheel, value }: WheelReading, t: TFunction): string {
   switch (wheel) {
@@ -215,6 +249,7 @@ export function StageView({
   input = AT_REST,
   live = false,
   track,
+  trackId,
   hidden = false,
 }: StageViewProps) {
   const { t, i18n } = useTranslation();
@@ -249,12 +284,14 @@ export function StageView({
   const [loaded, setLoaded] = useState(0);
   // The instrument stood once: its step is counted once.
   const stood = useRef(false);
-  const theme = useSyncExternalStore(onTheme, wornTheme, () => 'dark' as const);
+  const theme = useWornTheme();
   // ⛔ TASK-385: whether this engine is trusted to draw in 3D — asked once, as WebGL2 is: an engine
   // does not change under an open window. Where not, the stage stands still, as reduced motion
   // shows it.
   const [flat] = useState(() => !paints3d());
-  const reduced = useReducedMotion() || flat;
+  // ⛔ TASK-398F: whether it stands still — every `flat` engine but macOS's WebKit, asked once.
+  const [still] = useState(() => !stagePlays());
+  const reduced = useReducedMotion() || still;
   const [keyboardFocus, focusHandlers] = useKeyboardFocus();
   // ⛔ TASK-386: the description's parts — its view keys as mapped here, live, standing still.
   const chords = useChords();
@@ -345,10 +382,87 @@ export function StageView({
   useEffect(() => {
     stage?.setReducedMotion(reduced);
   }, [stage, reduced]);
-  // ⛔ TASK-385: standing still where the engine cannot be trusted to draw in 3D.
+  // ⛔ TASK-391: a page's half turns at the motion setting's pace (PRD FR-116).
   useEffect(() => {
-    if (stage && flat) stage.setStill(true);
-  }, [stage, flat]);
+    stage?.setPageTurn(turnMs(motion));
+  }, [stage, motion]);
+  // ⛔ TASK-391: the desk's data — the song's maps, the followed track's words — while the stage
+  // shows a followed track: the desk's own slot, its own track alone (M4's /simplify, ALT#6); ⚠ none
+  // asked of the bridge otherwise.
+  const following = !hidden && trackId !== undefined;
+  useEffect(
+    () => (following && trackId !== undefined ? watchDeskSheet(trackId) : undefined),
+    [following, trackId],
+  );
+  const deskSong = useDeskSheets((state) => state.song);
+  const deskTrack = useDeskSheets((state) => state.tracks.find((held) => held.trackId === trackId));
+  // ⛔ What the stage's desk stands now, and on which stage: a new key is a new engraving.
+  const onDesk = useRef<{ stage: Stage; key: string } | null>(null);
+  // ⛔ TASK-391: the desk's sheet — the song the stage plays, engraved behind the engraver's door.
+  useEffect(() => {
+    if (!stage) return;
+    const song = playing.song;
+    if (!song || !deskSong || trackId === undefined) {
+      onDesk.current = null;
+      stage.setSheetBuilder(null);
+      return;
+    }
+    let current = true;
+    let cancel = () => {};
+    loadSheets().then(
+      (sheets) => {
+        if (!current) return;
+        const look = sheets.paperLook(getComputedStyle(document.documentElement));
+        const stand = deskStandOf(playing.instrument);
+        const key = sheets.deskKey({
+          song: song.arrangement.id,
+          sheet: deskTrack?.revision ?? null,
+          maps: deskSong.revision,
+          name: track ?? '',
+          stand,
+          look,
+          language: i18n.language,
+          fingering: fingerNumbers,
+        });
+        const standing = onDesk.current?.stage === stage ? onDesk.current.key : null;
+        if (key === standing) return;
+        const hand = () => {
+          const words = deskTrack?.sheet?.lyrics ?? null;
+          const sheet = sheets.deskSheet(song, stand, track ?? '', words);
+          const { kind, input } = sheets.deskInput(
+            trackId,
+            sheet,
+            song,
+            stand,
+            deskSong.maps,
+            sheets.sheetWords(t),
+            look,
+            fingerNumbers,
+          );
+          onDesk.current = { stage, key };
+          stage.setSheetBuilder(
+            (height) =>
+              new Map([[kind, sheets.sheetView(input, Math.round(height / 1.414), look)]]),
+            key,
+          );
+        };
+        // ⛔ A sheet on the desk already: the new one engraved at an idle moment with the song
+        // still, the old one standing meanwhile — never a long task mid-song (EFF#4).
+        if (standing === null) hand();
+        else cancel = whenStill(hand, () => scoreClock.running);
+      },
+      (error: unknown) => console.error('the sheets could not load', error),
+    );
+    return () => {
+      current = false;
+      cancel();
+    };
+  }, [stage, playing, deskSong, deskTrack, trackId, track, theme, t, i18n.language, fingerNumbers]);
+  // ⛔ TASK-385: standing still where the engine cannot be trusted to draw in 3D (TASK-398F: but
+  // not macOS's WebKit).
+  useEffect(() => {
+    if (stage && still) stage.setStill(true);
+  }, [stage, still]);
   // ⛔ TASK-385: there, the keyboard's focus ringed by the canvas, in the worn theme's colour —
   // and nothing asked of a stage whose page rings it.
   const ringed = flat && keyboardFocus;
@@ -459,7 +573,7 @@ export function StageView({
     track === undefined
       ? t('score:stage.label')
       : t('panels.stageView.named', { instrument: instrumentName(playing.instrument, t), track });
-  const described = [keysId, live ? liveId : null, flat ? stillId : null]
+  const described = [keysId, live ? liveId : null, still ? stillId : null]
     .filter((id) => id !== null)
     .join(' ');
   return (
@@ -493,7 +607,7 @@ export function StageView({
           {t('panels.stageView.liveKeys')}
         </span>
       )}
-      {flat && (
+      {still && (
         // ⛔ TASK-385: why it stands still — how the stage is, never a change, so no live region.
         <p id={stillId} className="wavelyne-stage-still" data-testid="stage-still">
           {t('panels.stageView.still')}

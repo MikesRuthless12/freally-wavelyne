@@ -448,6 +448,7 @@ mod tests {
                 pan: 0.0,
                 pan_law: PanLaw::Balance,
                 automation: None,
+                balance: None,
             },
             &[capture],
         );

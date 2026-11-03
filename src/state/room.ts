@@ -771,15 +771,38 @@ const MAX_AUTHOR_CHARS = 64;
 
 /**
  * ⛔ **This machine's author id**, asked of Rust once — CRB5, CRB13. ⚠ `null`
- * with no engine.
+ * with no engine. The room's own, and the sheets' PDF credits'
+ * (`pdf/credits.ts`).
  */
-async function ownAuthor(): Promise<string | null> {
+export async function ownAuthor(): Promise<string | null> {
   const held = useRoom.getState().myAuthor;
   if (held !== null) return held;
   const answer = await callBackendResult<string>('session_author');
   const author = answer.value ?? null;
   if (author !== null) useRoom.setState({ myAuthor: author });
   return author;
+}
+
+/**
+ * ⛔⛔ **WHO WROTE AS `author`: THE ROOM'S MEMBER, OR NOBODY** — CRB5, CRB13.
+ * The Split Sheet's answer and the sheets' PDF credits' (`pdf/credits.ts`),
+ * one rule: author → channel → roster. This machine's own author (`own`)
+ * speaks on this machine's channel (`me`); another on the channel the binding
+ * (`channels`, `split_sheet_channels`) or an introduction Rust accepted ties it
+ * to. ⚠ **Never a guess**: an author with no channel here is nobody, and each
+ * caller says so its own way (the sheet a shortened id, the PDF no name).
+ */
+export function memberOf(
+  author: string,
+  own: string | null,
+  channels: ReadonlyMap<string, PeerId>,
+  room: Pick<RoomState, 'me' | 'members' | 'authors'> = useRoom.getState(),
+): Member | undefined {
+  const peer =
+    author === own && room.me !== null
+      ? room.me
+      : (channels.get(author) ?? room.authors.get(author));
+  return peer === undefined ? undefined : room.members.find((one) => one.id === peer);
 }
 
 /** ⛔ Starts a session if there is not one, so both halves share one room. */

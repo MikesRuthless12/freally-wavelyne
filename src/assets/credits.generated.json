@@ -1,10 +1,10 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 1111,
+    "total": 1117,
     "byLicence": {
-      "MIT": 825,
-      "Apache-2.0": 117,
+      "MIT": 827,
+      "Apache-2.0": 119,
       "BSD-3-Clause": 13,
       "0BSD": 2,
       "Unlicense": 13,
@@ -24,7 +24,8 @@
       "CDLA-Permissive-2.0": 1,
       "MIT-0": 1,
       "Python-2.0": 1,
-      "CC-BY-4.0": 1
+      "CC-BY-4.0": 1,
+      "OFL-1.1": 2
     }
   },
   "entries": [
@@ -11535,6 +11536,15 @@
     },
     {
       "kind": "npm",
+      "name": "vexflow",
+      "version": "4.2.5",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/vexflow/-/vexflow-4.2.5.tgz"
+    },
+    {
+      "kind": "npm",
       "name": "vite",
       "version": "7.3.7",
       "licence": "MIT",
@@ -11713,6 +11723,30 @@
     },
     {
       "kind": "asset",
+      "name": "Android Open Source Project keyboard word list (LatinIME en_wordlist.combined)",
+      "version": "as packed in src/lyrics/dictionary/en.dic",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "The Android Open Source Project"
+      ],
+      "url": "src/lyrics/dictionary/en.json",
+      "note": "Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each is written. Modified: words with digits, spaces, hyphens or full stops and words it marks not a word left out, and the list repacked. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "Bravura music font (inside VexFlow)",
+      "version": "vexflow 4.2.5",
+      "licence": "OFL-1.1",
+      "taken": "OFL-1.1",
+      "authors": [
+        "Steinberg Media Technologies GmbH"
+      ],
+      "url": "docs/legal/sil-ofl-1.1.md",
+      "note": "Copyright (C) 2015, Steinberg Media Technologies GmbH. The notes, clefs, rests and marks on the sheets, carried inside VexFlow (its Bravura-only entry) as glyph outlines. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md."
+    },
+    {
+      "kind": "asset",
       "name": "CMU Pronouncing Dictionary (cmudict)",
       "version": "1993-2015",
       "licence": "BSD-2-Clause",
@@ -11773,6 +11807,30 @@
     },
     {
       "kind": "asset",
+      "name": "Petaluma Script text font (inside VexFlow)",
+      "version": "vexflow 4.2.5",
+      "licence": "OFL-1.1",
+      "taken": "OFL-1.1",
+      "authors": [
+        "Steinberg Media Technologies GmbH"
+      ],
+      "url": "docs/legal/sil-ofl-1.1.md",
+      "note": "Copyright (C) 2018, Steinberg Media Technologies GmbH. VexFlow’s handwritten-style text, loaded with every VexFlow entry. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md."
+    },
+    {
+      "kind": "asset",
+      "name": "Roboto Slab text font (inside VexFlow)",
+      "version": "vexflow 4.2.5",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "The Roboto Slab Project Authors"
+      ],
+      "url": "docs/legal/sil-ofl-1.1.md",
+      "note": "Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with every VexFlow entry, as glyph outlines."
+    },
+    {
+      "kind": "asset",
       "name": "The stage’s instrument and hand models",
       "version": "1",
       "licence": "LicenseRef-AllRightsReserved",
@@ -11794,6 +11852,19 @@
       ],
       "url": "public/env/manifest.json",
       "note": "Two environment maps, one a theme (public/env/studio_dark.hdr, studio_light.hdr): a room and its softboxes rendered by Freally Handscore’s own Blender script (art/blender/studio.py). No borrowed HDRI. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "word-list (Sindre Sorhus; its words by Loren Brichter)",
+      "version": "as packed in src/lyrics/dictionary/en.dic",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Sindre Sorhus",
+        "Loren Brichter"
+      ],
+      "url": "https://github.com/sindresorhus/word-list",
+      "note": "The words that count as spelled right in the Lyric Lane. The package is MIT; its words are dedicated to the public domain (CC0 1.0). See ATTRIBUTION.md."
     }
   ]
 }

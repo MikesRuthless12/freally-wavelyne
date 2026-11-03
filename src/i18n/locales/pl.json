@@ -1072,7 +1072,6 @@
     "browserBack": "Cofa się, a z folderu ostatecznie do kategorii.",
     "browserForward": "Przechodzi do folderu, w którym byłeś ostatnio.",
     "ccLane": "Narysuj krzywą kontrolera na frazie. Jedno przeciągnięcie to jedno cofnięcie.",
-    "centre": "Wypełnij środek: {{region}}. {{chord}}",
     "chanceLane": "Jak często gra każda nuta. Przeciągnij słupek w dół, a nuta zacznie czasem milczeć — i ten sam takt utworu zawsze brzmi tak samo.",
     "comp": "Przeciągnij po ujęciu, aby wybrać je na te takty. Nic nie jest przycinane, a jedno cofnięcie odwraca wybór.",
     "deviationLane": "Jak bardzo dynamika nuty może odbiegać od narysowanej. Przy zerze nic nie odbiega.",
@@ -1166,30 +1165,52 @@
   },
   "lyrics": {
     "addLine": "Dodaj wers",
+    "changedUnder": "Zmieniono gdzie indziej na „{{text}}”. Twoje słowa zostają i zostaną wysłane po naciśnięciu Enter lub opuszczeniu pola.",
+    "checks": "Kontrola tekstu",
     "confirmRemove": "Na pewno usunąć?",
+    "flow": "Siatka flow",
+    "flowClose": "Zamknij siatkę flow",
+    "flowEmpty": "Podziel wers na sylaby, aby zobaczyć go na siatce flow.",
+    "flowTitle": "Otwórz siatkę flow: sylaby każdego taktu na siatce szesnastek i pocket",
     "import": "Importuj plik tekstu .txt lub .lrc",
+    "lineN": "wers {{n}}",
     "lineText": "Słowa tego wersu",
     "newLine": "Nowy wers",
     "noTrack": "Wybierz ścieżkę, aby napisać do niej tekst.",
     "none": "Ten wokal nie ma jeszcze tekstu.",
+    "notFitted": "Jego sylaby nie są jeszcze na nutach: Podziel kładzie każdą na jej nucie.",
     "nudgeBack": "Przesuń ten wers o takt wcześniej",
     "nudgeOn": "Przesuń ten wers o takt później",
+    "rapPick": "Wybierz jedno podejście na tej ścieżce, aby zmierzyć jego czas względem rozmieszczonych sylab",
+    "rapTitle": "Zarapuj: zmierz czas wybranego podejścia na tej ścieżce względem rozmieszczonych sylab (nagrany wokal albo flow wystukany na jednym klawiszu)",
+    "rapping": "Mierzenie czasu podejścia…",
     "remove": "Usuń ten tekst",
     "removeLine": "Usuń ten wers",
     "rest": "Między wersami",
+    "rhymes": "Rymy",
+    "rhymesTitle": "Koloruj ostatnie słowo każdego wersu według rymu i opisuj układ rymów każdej sekcji",
     "show": "Tekst piosenki",
     "snapshotClear": "Wyczyść tekst wybranego ujęcia",
     "snapshotSet": "Powiąż wybrane ujęcie z tym tekstem",
-    "snapshots_one": "{{count}} podejście nagrane do tego tekstu",
     "snapshots_few": "{{count}} podejścia nagrane do tego tekstu",
     "snapshots_many": "{{count}} podejść nagranych do tego tekstu",
+    "snapshots_one": "{{count}} podejście nagrane do tego tekstu",
     "snapshots_other": "{{count}} podejścia nagranego do tego tekstu",
+    "spelling": "Pisownia",
+    "spellingTitle": "Pisownia: poprawiaj błędnie zapisane słowo, gdy się kończy (słownik angielski)",
     "split": "Podziel ten wiersz na sylaby",
-    "start": "Dodaj tekst"
+    "splitNotes": "Połóż każdą sylabę na jej nucie (- dzieli słowo, _ przedłuża nutę)",
+    "start": "Dodaj tekst",
+    "stress": "Znaki akcentu",
+    "stressTitle": "Zaznacz akcentowaną sylabę każdego słowa",
+    "takeChanged": "Użyj nowych słów",
+    "typingHint": "- między sylabami, _ przedłuża nutę. Tab uzupełnia słowo; Shift+Tab lub ✓ zostawia je tak, jak wpisano."
   },
   "menu": {
     "edit": "Edycja",
     "help": "Pomoc",
+    "sheetsPdf": "Eksportuj nuty do PDF…",
+    "sheetsPrint": "Drukuj nuty…",
     "track": "Ścieżka",
     "transport": "Transport",
     "view": "Widok"
@@ -1288,7 +1309,9 @@
   },
   "panels": {
     "attach": "Wróć do okna głównego",
-    "attachHint": "Przeciągnij, aby przesunąć to okno. Przycisk przywraca panel.",
+    "attachHint": "Przeciągnij, aby przesunąć to okno. ⇲ przywraca panel do okna głównego.",
+    "close": "Ukryj to okno",
+    "closeHint": "Ukrywa to okno. Przycisk panelu w oknie głównym otwiera je ponownie w tym samym miejscu.",
     "detach": "Otwórz we własnym oknie",
     "editor": "Edytor",
     "editorHint": "Edytuj nuty, dynamikę i automatykę w wybranym klipie.",
@@ -1329,8 +1352,19 @@
       "tooManyTitle": "Za dużo nut dla sceny",
       "tooManyBody": "Ta ścieżka gra {{notes}} nut, a scena gra najwyżej {{most}} na jednej ścieżce. Podziel ją na krótsze ścieżki albo podążaj za inną."
     },
+    "sheets": "Nuty",
+    "sheetsHint": "Dowolna ścieżka MIDI jako nuty, podążające za głowicą odtwarzania.",
     "settings": "Ustawienia",
     "tooNarrow": "Okno jest za wąskie dla: {{region}}"
+  },
+  "sheets": {
+    "empty": "Nie ma jeszcze ścieżki MIDI do zapisania w nutach.",
+    "emptyBody": "Umieść nuty na ścieżce MIDI, a tu pojawią się jej nuty, razem z partyturą wszystkich ścieżek.",
+    "tooMany": "Ta ścieżka gra {{notes}} nut, a jedna strona nut mieści najwyżej {{most}}. Podziel ją na krótsze ścieżki, aby czytać ją jako nuty.",
+    "tooManyShort": "{{notes}} nut: za dużo na nuty",
+    "loading": "Składanie nut…",
+    "failed": "Nie udało się złożyć tych nut. Zamknij panel Nuty i otwórz go ponownie.",
+    "desk": "Wszystkie nuty"
   },
   "patterns": {
     "add": "Nowy pattern",
@@ -1362,7 +1396,25 @@
     "rename": "Zmień nazwę",
     "rowEmpty": "Jeszcze nic",
     "search": "Szukaj patternów",
-    "clipGone": "Klip, który grał ten wiersz, został usunięty. Wybierz inny z listy."
+    "clipGone": "Klip, który grał ten wiersz, został usunięty. Wybierz inny z listy.",
+    "rowOn": "Odtwarzaj {{name}}",
+    "route": "Dokąd gra {{name}}",
+    "rowGraph": "{{name}}: pokaż kroki na wykresie",
+    "steps": "Kroki",
+    "stepsOf": "Kroki w {{name}}",
+    "fewerSteps": "Jeden krok mniej",
+    "moreSteps": "Jeden krok więcej",
+    "pastStep": "Krok {{step}}, za końcem: wydłuż pattern do tego miejsca",
+    "openMelody": "Melodia {{name}}, nuty: {{notes}}. Kliknij dwukrotnie lub naciśnij Enter, aby edytować.",
+    "newRow": "Nowy wiersz instrumentu",
+    "searchInstruments": "Szukaj instrumentów",
+    "readingInstruments": "Wczytywanie instrumentów…",
+    "noInstruments": "Żaden instrument nie pasuje.",
+    "moreInstruments": "Pokazano {{shown}} z {{total}}. Pisz, aby zawęzić listę.",
+    "existingTracks": "Ścieżki spoza tego patternu",
+    "graphLane": "Wartość rysowana dla {{name}}",
+    "finePitch": "Dokładne strojenie",
+    "stepValue": "{{lane}} · {{voice}}, krok {{step}}"
   },
   "pack": {
     "add": "Dodaj one-shot z {{name}} do paczki",
@@ -1788,9 +1840,10 @@
       "editor": "Pokaż lub ukryj Edytor",
       "explorer": "Pokaż lub ukryj Eksplorator plików",
       "mixer": "Pokaż lub ukryj Mikser",
-      "patterns": "Przełącz środek między Aranżacją a Rackiem patternów",
+      "patterns": "Pokaż lub ukryj Rack patternów",
       "room": "Pokaż lub ukryj Pokój",
-      "stage": "Pokaż lub ukryj Scenę"
+      "stage": "Pokaż lub ukryj Scenę",
+      "sheets": "Pokaż lub ukryj Nuty"
     },
     "project": {
       "new": "Nowy projekt",
@@ -1809,6 +1862,18 @@
     },
     "transport": {
       "playPause": "Odtwórz lub wstrzymaj"
+    },
+    "sheets": {
+      "open1": "Otwórz partyturę (nuty 1)",
+      "open2": "Otwórz nuty 2",
+      "open3": "Otwórz nuty 3",
+      "open4": "Otwórz nuty 4",
+      "open5": "Otwórz nuty 5",
+      "open6": "Otwórz nuty 6",
+      "open7": "Otwórz nuty 7",
+      "open8": "Otwórz nuty 8",
+      "open9": "Otwórz nuty 9",
+      "back": "Wróć z otwartych nut"
     }
   },
   "snap": {
@@ -2080,11 +2145,47 @@
       "notOnTrack": "{{name}} nie ma na tej ścieżce. Wybierz ścieżkę, na której go umieszczono, albo wróć o krok.",
       "showEditor": "Pokaż Edytor: jego karta Regał urządzeń zawiera urządzenia wybranej ścieżki.",
       "dropHere": "Upuść go tutaj, na pustym miejscu pod ostatnią ścieżką: utwór wyląduje w całości, jako ścieżki i sekcje.",
-      "showArrangement": "Pokaż aranżację: tam ląduje utwór.",
       "noticeHere": "To ten wiersz. Jego ✕ usuwa go, gdy go przeczytasz.",
       "noticeAfter": "Pojawia się nad aranżacją, gdy wyląduje cały utwór. Pojedyncza pętla nic nie mówi.",
       "flipOpen": "Naciśnij Otwórz. Połóż pętlę na szybie i naciśnij START, potem przeciągnij stronę z napisem PRZECIĄGNIJ DO DAW do aranżacji: wyląduje jako klip.",
       "takeOpen": "Naciśnij Otwórz. Wpisz artystę w polu Szukaj artysty, wybierz jedną z jego epok, a potem rolę: Prowadzący, Ad-lib, Dubel, Harmonia lub FX."
     }
+  },
+  "trackLock": {
+    "lock": "Zablokuj {{track}}",
+    "hint": "Blokuje nuty i klipy tej ścieżki: nic ich nie zmieni, dopóki nie zostanie odblokowana. Jej miks pozostaje swobodny.",
+    "refused": "Ścieżka {{name}} jest zablokowana — odblokuj ją, aby zmienić jej nuty lub klipy"
+  },
+  "tray": {
+    "open": "Czytaj {{sheet}} na całą szerokość ({{key}})",
+    "openUnkeyed": "Czytaj {{sheet}} na całą szerokość",
+    "lock": "Zablokuj {{track}}: jej nut nie można zmienić, dopóki nie zostanie odblokowana",
+    "grip": "Przeciągnij {{track}} na zewnątrz jako MIDI albo kliknij, aby wybrać ją razem z innymi",
+    "dragAll": "Przeciągnij wszystko",
+    "dragAllTitle": "Przeciągnij ścieżkę każdej strony nut jako MIDI na pulpit lub do innego programu",
+    "balanceTitle": "Ścieżki audio wobec ścieżek MIDI: po lewej tylko audio, po prawej tylko MIDI, pośrodku oba w pełni",
+    "print": "Drukuj",
+    "printTitle": "Drukuj wszystkie nuty"
+  },
+  "reader": {
+    "back": "Wróć do wszystkich nut (Esc)",
+    "page": "Strona {{n}} z {{total}}",
+    "sections": "Sekcje",
+    "goTo": "Przejdź do {{section}}, takt {{bar}}, i graj od tego miejsca",
+    "noNotes": "Ta ścieżka nie ma nut na melodię z akordami. Wybierz ścieżkę MIDI, która gra melodię.",
+    "chordsOwn": "Akordy: własne ścieżki",
+    "chordsNone": "Brak symboli akordów: żadna ścieżka nie gra akordów",
+    "chordsFrom": "Akordy ze ścieżki {{track}}",
+    "leadTitle": "Otwórz melodię z akordami tej ścieżki w panelu Nuty: melodię, jej tekst pod nutami, akordy nad nimi"
+  },
+  "pdf": {
+    "failed": "Nie udało się utworzyć PDF: {{reason}}",
+    "making": "Tworzenie PDF z nutami…",
+    "nothing": "Żadna ścieżka MIDI nie zawiera jeszcze nut, więc nie ma czego zapisać w nutach.",
+    "printFailed": "Nie udało się wydrukować nut: {{reason}}",
+    "printing": "Przygotowywanie nut do druku…",
+    "progress": "Tworzenie PDF: strona {{n}} z {{total}}",
+    "saved": "PDF z nutami zapisano: {{path}}",
+    "tooBig": "PDF miałby {{size}} MB, więcej niż {{most}} MB, które może mieć PDF."
   }
 }

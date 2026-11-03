@@ -168,6 +168,15 @@ impl WindowGeometry {
         if self.width < MIN_WIDTH || self.height < MIN_HEIGHT {
             return false;
         }
+        self.is_reachable_on(displays)
+    }
+
+    /// ⛔ **Would enough of it — its titlebar strip above all — land on a display
+    /// that is there?** The half of [`Self::is_usable_on`] that is not about the
+    /// application window's own minimum size, so a panel's smaller window is
+    /// checked by the same rule (TASK-398B).
+    #[must_use]
+    pub fn is_reachable_on(&self, displays: &[DisplayBounds]) -> bool {
         // ⚠ An empty display list means "we could not ask". Refusing the
         // restore is the safe answer: the worst case is a window that opens
         // centred, which is annoying; the other worst case is invisible.
@@ -275,7 +284,11 @@ pub fn geometry_to_save(
 /// the first `update()` after a first run sends a document assembled from state
 /// read *before* Rust wrote the flag — and quietly sets it back to absent, so the
 /// splash becomes mandatory again for ever.
-const RUST_OWNED: &[&str] = &["window", "splashSeen"];
+///
+/// ⛔ `panelWindows` (TASK-398B) is where each panel's own window was left —
+/// written when it hides and on the way out, the same way and for the same
+/// reason as `window`.
+const RUST_OWNED: &[&str] = &["window", "splashSeen", PANEL_WINDOWS_KEY];
 
 /// The front end's document, with **Rust's own keys** put back.
 ///
@@ -487,6 +500,294 @@ pub fn region_of_label(label: &str) -> Option<&str> {
 #[must_use]
 pub fn is_panel_window(label: &str, main: &str) -> bool {
     label != main && label.starts_with(PANEL_PREFIX)
+}
+
+// ── ⛔⛔ TASK-398B: WHERE A PANEL'S OWN WINDOW OPENS, AND WHERE IT REOPENS ──────
+//
+// ▶ Owner, 2026-11-02: the Mixer, the Explorer, the Editor and the Room start as
+// windows of their own, and a popped-out window first opens *"beside the main
+// window, cascaded so none stacks on another; once moved, it reopens where it
+// was left"* — *"remembered per machine"*.
+//
+// ⛔ **The old rule's fear is kept.** Detaching used to be a session gesture
+// because a window restored onto an unplugged display is running, responding
+// and invisible. So a remembered place is used only while a display still holds
+// its titlebar ([`WindowGeometry::is_reachable_on`]); otherwise the window opens
+// beside the main window again. ⚠ Pure, over rectangles, like everything above:
+// `src-tauri` supplies the monitors' work areas and the main window's rectangle.
+
+/// The preferences key Rust keeps each panel window's place under — see
+/// [`RUST_OWNED`].
+pub const PANEL_WINDOWS_KEY: &str = "panelWindows";
+
+/// ⛔⛔ **THE EDITOR'S WINDOW, FIRST OPENED: 1360 × 1014 LOGICAL PIXELS.**
+///
+/// ▶ Owner, 2026-11-02: it *"FIRST opens tall enough to show the piano roll's
+/// toolbar, two octaves of notes, its automation lane and its take lanes all at
+/// once"*. ⚠ **Measured, not guessed**: each part's height was read off the real
+/// components in Chromium (WebView2's engine) at the window's own scale, and
+/// `src/components/layout/editorwindow.test.ts` holds this number to that sum —
+/// and to the stylesheet values the measurement rests on, so a change to any of
+/// them fails there and asks for the measurement again.
+///
+/// ⚠ **1360 wide** because from 1350 the automation lane's head fits one row
+/// (149 px, not 197) and the toolbar is three rows of keys (235 px, not 287) —
+/// and 1360 × 1014 fits the owner's 2560 × 1600 screen at 150 % (a 1707 × 1019
+/// work area) whole.
+pub const EDITOR_WINDOW_WIDTH: u32 = 1360;
+/// See [`EDITOR_WINDOW_WIDTH`].
+pub const EDITOR_WINDOW_HEIGHT: u32 = 1014;
+
+/// The smallest window a remembered place may have and still be reopened.
+///
+/// ⚠ A sliver is not a window anybody chose: it is a minimised window's parking
+/// spot, or a hand-edited file.
+const PANEL_MIN_WIDTH: u32 = 240;
+/// See [`PANEL_MIN_WIDTH`].
+const PANEL_MIN_HEIGHT: u32 = 160;
+
+/// ⛔ **The size a region's own window first opens at, in LOGICAL pixels.**
+///
+/// ⚠ By region, because one size suited none of them: the editor is the
+/// measured one above; the mixer is wide and short (a row of strips); the
+/// explorer and the room are a column of keys (`KEY_COLUMN_MIN` plus room to
+/// read); the rack is a compact band; the arrangement is a timeline.
+#[must_use]
+pub fn panel_window_size(region: &str) -> (u32, u32) {
+    match region {
+        "editor" => (EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_HEIGHT),
+        "mixer" => (1100, 520),
+        "explorer" => (380, 680),
+        "room" => (380, 640),
+        "patterns" => (980, 380),
+        "arrangement" => (1280, 720),
+        _ => (720, 520),
+    }
+}
+
+/// ⛔ **The distances the cascade is built from**, in physical pixels at the
+/// main window's scale.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PanelPlacement {
+    /// How far each region's window sits from the one before it, down and
+    /// across — a titlebar's height, so every one stays grabbable.
+    pub step: i32,
+    /// The gap between the main window and a window opened beside it.
+    pub gap: i32,
+    /// ⚠ How far below the main window's top a window opened OVER it starts —
+    /// its titlebar (32 px) and a margin, so the panel buttons that open and
+    /// hide these windows are never covered by one.
+    pub chrome: i32,
+}
+
+/// ⚠ **A display scale as the placement reads it**: what the windowing system
+/// said, or 1 for anything that is not a positive number — read once, here, by
+/// [`PanelPlacement::at_scale`] and [`panel_first_place`] alike.
+fn sane_scale(scale: f64) -> f64 {
+    if scale.is_finite() && scale > 0.0 {
+        scale
+    } else {
+        1.0
+    }
+}
+
+impl PanelPlacement {
+    /// The distances at a display scale (1.5 at 150 %).
+    #[must_use]
+    pub fn at_scale(scale: f64) -> Self {
+        let scale = sane_scale(scale);
+        let px = |logical: f64| -> i32 {
+            // ⚠ Bounded logical sizes at a sane scale: always well inside i32.
+            #[allow(clippy::cast_possible_truncation)]
+            let physical = (logical * scale).round() as i32;
+            physical
+        };
+        Self {
+            step: px(32.0),
+            gap: px(12.0),
+            chrome: px(40.0),
+        }
+    }
+}
+
+/// A region's place in the cascade: its position in [`DETACHABLE`], so no two
+/// regions ever share one.
+fn cascade_slot(region: &str) -> i32 {
+    let at = DETACHABLE
+        .iter()
+        .position(|each| *each == region)
+        .unwrap_or(0);
+    i32::try_from(at).unwrap_or(0)
+}
+
+/// The right edge of a rectangle, widened so the sums cannot overflow.
+fn right_of(x: i32, width: u32) -> i64 {
+    i64::from(x) + i64::from(width)
+}
+
+/// Its bottom edge, the same way.
+fn bottom_of(y: i32, height: u32) -> i64 {
+    i64::from(y) + i64::from(height)
+}
+
+/// Whether a rectangle lies wholly inside one of `areas`.
+fn fits_in_one(x: i64, y: i64, width: u32, height: u32, areas: &[DisplayBounds]) -> bool {
+    areas.iter().any(|area| {
+        x >= i64::from(area.x)
+            && y >= i64::from(area.y)
+            && x + i64::from(width) <= right_of(area.x, area.width)
+            && y + i64::from(height) <= bottom_of(area.y, area.height)
+    })
+}
+
+/// Back into `i32`, clamped — every value here started as one.
+fn narrow(value: i64) -> i32 {
+    i32::try_from(value.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).unwrap_or(0)
+}
+
+/// ⛔⛔ **WHERE A REGION'S WINDOW FIRST OPENS: BESIDE THE MAIN WINDOW, CASCADED.**
+///
+/// `main` is the main window's outer rectangle and `work` every display's work
+/// area (the screen less its taskbar), in physical pixels; `scale` is the main
+/// window's. In order:
+///
+/// 1. **to the right of the main window**, top-aligned with it, if the whole
+///    window fits on a display there (a second screen, or room left over);
+/// 2. **to its left**, the same way;
+/// 3. ⚠ **over it** — the owner's own case, a maximised main window — at the
+///    right of its display and below its titlebar, so the buttons that open and
+///    hide these windows stay in reach.
+///
+/// ⛔ **Cascaded in every case**: each region is offset by its slot in
+/// [`DETACHABLE`] times [`PanelPlacement::step`], down and away from the main
+/// window, so no two open on top of each other. ⚠ A window bigger than its
+/// display is shrunk to it, and one that would hang off an edge is pulled back
+/// on — the titlebar stays reachable whatever the screen.
+#[must_use]
+pub fn panel_first_place(
+    region: &str,
+    main: WindowGeometry,
+    work: &[DisplayBounds],
+    scale: f64,
+) -> WindowGeometry {
+    let PanelPlacement { step, gap, chrome } = PanelPlacement::at_scale(scale);
+    let (logical_w, logical_h) = panel_window_size(region);
+    let scale = sane_scale(scale);
+    let size = |logical: u32| -> u32 {
+        // ⚠ A bounded logical size at a sane scale: always well inside u32.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let physical = (f64::from(logical) * scale).round() as u32;
+        physical
+    };
+    let (width, height) = (size(logical_w), size(logical_h));
+    let offset = i64::from(cascade_slot(region)) * i64::from(step);
+    let place = |x: i64, y: i64, width: u32, height: u32| WindowGeometry {
+        x: narrow(x),
+        y: narrow(y),
+        width,
+        height,
+        maximized: false,
+    };
+
+    // 1. To the right, then 2. to the left — whole, on a display.
+    let top = i64::from(main.y) + offset;
+    let right = right_of(main.x, main.width) + i64::from(gap) + offset;
+    if fits_in_one(right, top, width, height, work) {
+        return place(right, top, width, height);
+    }
+    let left = i64::from(main.x) - i64::from(gap) - i64::from(width) - offset;
+    if fits_in_one(left, top, width, height, work) {
+        return place(left, top, width, height);
+    }
+
+    // 3. Over it: on the display that holds the main window's centre.
+    let centre_x = i64::from(main.x) + i64::from(main.width) / 2;
+    let centre_y = i64::from(main.y) + i64::from(main.height) / 2;
+    let fallback = DisplayBounds {
+        x: main.x,
+        y: main.y,
+        width: main.width,
+        height: main.height,
+    };
+    let host = work
+        .iter()
+        .copied()
+        .find(|area| {
+            centre_x >= i64::from(area.x)
+                && centre_x < right_of(area.x, area.width)
+                && centre_y >= i64::from(area.y)
+                && centre_y < bottom_of(area.y, area.height)
+        })
+        .or_else(|| work.first().copied())
+        .unwrap_or(fallback);
+    let width = width.min(host.width);
+    let height = height.min(host.height);
+    let host_right = right_of(host.x, host.width);
+    let host_bottom = bottom_of(host.y, host.height);
+    let x =
+        right_of(main.x, main.width).min(host_right) - i64::from(width) - i64::from(gap) - offset;
+    let y = i64::from(main.y).max(i64::from(host.y)) + i64::from(chrome) + offset;
+    // ⚠ Pulled back on: never off the left or the top, then never off the
+    // right or the bottom — the top-left wins, where the titlebar is.
+    let x = x.min(host_right - i64::from(width)).max(i64::from(host.x));
+    let y = y
+        .min(host_bottom - i64::from(height))
+        .max(i64::from(host.y));
+    place(x, y, width, height)
+}
+
+/// ⛔⛔ **WHERE A REGION'S WINDOW OPENS THIS TIME: WHERE IT WAS LEFT, IF A
+/// DISPLAY STILL HOLDS IT** — else [`panel_first_place`].
+///
+/// ⚠ A remembered place is checked as the application window's is
+/// ([`WindowGeometry::is_reachable_on`]): a window left on a screen that has
+/// since been unplugged opens beside the main window rather than into nothing.
+#[must_use]
+pub fn panel_place(
+    region: &str,
+    stored: Option<WindowGeometry>,
+    main: WindowGeometry,
+    work: &[DisplayBounds],
+    scale: f64,
+) -> WindowGeometry {
+    match stored {
+        Some(left)
+            if left.width >= PANEL_MIN_WIDTH
+                && left.height >= PANEL_MIN_HEIGHT
+                && left.is_reachable_on(work) =>
+        {
+            left
+        }
+        _ => panel_first_place(region, main, work, scale),
+    }
+}
+
+/// Where `region`'s window was left, if the document remembers it.
+///
+/// ⚠ Every failure is the same answer — no memory, and the window opens beside
+/// the main window.
+#[must_use]
+pub fn panel_geometry_in(document: &str, region: &str) -> Option<WindowGeometry> {
+    let value: serde_json::Value = serde_json::from_str(document).ok()?;
+    serde_json::from_value(value.get(PANEL_WINDOWS_KEY)?.get(region)?.clone()).ok()
+}
+
+/// Puts where `region`'s window is into the document, leaving every other
+/// region's place and every other key alone — the read-modify-write rule of
+/// [`merge_geometry`].
+pub fn merge_panel_geometry(
+    document: Option<&str>,
+    region: &str,
+    geometry: WindowGeometry,
+) -> Option<String> {
+    let mut held = document
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
+        .and_then(|value| value.get(PANEL_WINDOWS_KEY).cloned())
+        .filter(serde_json::Value::is_object)
+        .unwrap_or_else(|| serde_json::json!({}));
+    held.as_object_mut()?
+        .insert(region.to_owned(), serde_json::to_value(geometry).ok()?);
+    crate::prefs::merge_key(document, PANEL_WINDOWS_KEY, held)
 }
 
 #[cfg(test)]
@@ -1049,6 +1350,201 @@ mod tests {
     fn the_application_window_is_no_region_at_all() {
         assert_eq!(region_of_label("main"), None);
         assert_eq!(region_of_label("splash"), None);
+    }
+
+    // ── ⛔ TASK-398B: where a panel's window opens, and where it reopens ─────
+
+    /// The main window, maximised on the owner's 2560 × 1600 screen (its
+    /// taskbar takes 72 physical pixels at the bottom).
+    const OWNERS_WORK: DisplayBounds = DisplayBounds {
+        x: 0,
+        y: 0,
+        width: 2560,
+        height: 1528,
+    };
+
+    fn main_at(x: i32, y: i32, width: u32, height: u32) -> WindowGeometry {
+        WindowGeometry {
+            x,
+            y,
+            width,
+            height,
+            maximized: false,
+        }
+    }
+
+    /// Whether `inner` lies wholly inside `outer`.
+    fn inside(inner: WindowGeometry, outer: DisplayBounds) -> bool {
+        i64::from(inner.x) >= i64::from(outer.x)
+            && i64::from(inner.y) >= i64::from(outer.y)
+            && i64::from(inner.x) + i64::from(inner.width)
+                <= i64::from(outer.x) + i64::from(outer.width)
+            && i64::from(inner.y) + i64::from(inner.height)
+                <= i64::from(outer.y) + i64::from(outer.height)
+    }
+
+    #[test]
+    fn a_panel_opens_beside_the_main_window_when_there_is_room() {
+        // ⛔ Owner, 2026-11-02: *"beside the main window"* — here, with room for
+        // the mixer's 1100 px (and its cascade step) to the right of it.
+        let main = main_at(100, 80, 1200, 1000);
+        let placed = panel_first_place("mixer", main, &[OWNERS_WORK], 1.0);
+        assert!(
+            placed.x >= main.x + i32::try_from(main.width).unwrap_or(i32::MAX),
+            "the mixer opened over the main window though there was room beside it: {placed:?}"
+        );
+        assert!(inside(placed, OWNERS_WORK), "off the screen: {placed:?}");
+    }
+
+    #[test]
+    fn on_a_second_display_to_the_right_they_open_there() {
+        let main = main_at(0, 0, 1920, 1040);
+        let placed = panel_first_place("room", main, &[PRIMARY, SECOND], 1.0);
+        assert!(
+            inside(placed, SECOND),
+            "not on the second display: {placed:?}"
+        );
+    }
+
+    #[test]
+    fn panels_cascade_so_none_stacks_on_another() {
+        // ⛔ *"cascaded so none stacks on another"* — on a maximised main window,
+        // where every one of them has to share the same screen.
+        let main = WindowGeometry {
+            maximized: true,
+            ..main_at(-11, -11, 2582, 1550)
+        };
+        let step = PanelPlacement::at_scale(1.5).step;
+        let placed: Vec<WindowGeometry> = DETACHABLE
+            .iter()
+            .map(|region| panel_first_place(region, main, &[OWNERS_WORK], 1.5))
+            .collect();
+        for (i, a) in placed.iter().enumerate() {
+            assert!(
+                inside(*a, OWNERS_WORK),
+                "{} is off the screen: {a:?}",
+                DETACHABLE[i]
+            );
+            for (j, b) in placed.iter().enumerate().skip(i + 1) {
+                let apart = (a.x - b.x).abs().max((a.y - b.y).abs());
+                assert!(
+                    apart >= step,
+                    "{} and {} open on top of each other: {a:?} {b:?}",
+                    DETACHABLE[i],
+                    DETACHABLE[j]
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn over_a_maximised_main_window_they_leave_its_titlebar_showing() {
+        // ⚠ The titlebar holds the panel buttons that open and hide them.
+        let main = WindowGeometry {
+            maximized: true,
+            ..main_at(0, 0, 2560, 1528)
+        };
+        let chrome = PanelPlacement::at_scale(1.5).chrome;
+        for region in ["explorer", "mixer", "room"] {
+            let placed = panel_first_place(region, main, &[OWNERS_WORK], 1.5);
+            assert!(
+                placed.y >= chrome,
+                "{region} covers the main titlebar: {placed:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_panel_bigger_than_its_display_shrinks_to_it() {
+        let laptop = DisplayBounds {
+            x: 0,
+            y: 0,
+            width: 1366,
+            height: 728,
+        };
+        let main = WindowGeometry {
+            maximized: true,
+            ..main_at(0, 0, 1366, 728)
+        };
+        let placed = panel_first_place("editor", main, &[laptop], 1.0);
+        assert!(inside(placed, laptop), "{placed:?}");
+    }
+
+    /// ⛔⛔ **THE EDITOR'S WINDOW OPENS TALL ENOUGH FOR ALL OF IT, ON THE OWNER'S
+    /// SCREEN** (owner, 2026-11-02) — the toolbar, two octaves, the automation
+    /// lane and the take lanes; measured in `src/components/layout/editorwindow.test.ts`.
+    #[test]
+    fn the_editor_opens_whole_on_the_owners_screen() {
+        assert_eq!(
+            panel_window_size("editor"),
+            (EDITOR_WINDOW_WIDTH, EDITOR_WINDOW_HEIGHT)
+        );
+        let main = WindowGeometry {
+            maximized: true,
+            ..main_at(-11, -11, 2582, 1550)
+        };
+        let placed = panel_first_place("editor", main, &[OWNERS_WORK], 1.5);
+        assert_eq!(placed.height, EDITOR_WINDOW_HEIGHT * 3 / 2, "{placed:?}");
+        assert_eq!(placed.width, EDITOR_WINDOW_WIDTH * 3 / 2, "{placed:?}");
+        assert!(inside(placed, OWNERS_WORK), "{placed:?}");
+    }
+
+    #[test]
+    fn a_moved_panel_reopens_where_it_was_left() {
+        // ⛔ *"once moved, it reopens where it was left"*.
+        let main = main_at(0, 0, 1920, 1040);
+        let left = main_at(2100, 300, 700, 500);
+        assert_eq!(
+            panel_place("mixer", Some(left), main, &[PRIMARY, SECOND], 1.0),
+            left
+        );
+    }
+
+    #[test]
+    fn a_panel_left_on_an_unplugged_display_opens_beside_the_main_window_again() {
+        // ⛔ The old rule's fear (a window restored into nothing), kept.
+        let main = main_at(0, 0, 1280, 900);
+        let left = main_at(2100, 300, 700, 500);
+        let placed = panel_place("mixer", Some(left), main, &[PRIMARY], 1.0);
+        assert_eq!(placed, panel_first_place("mixer", main, &[PRIMARY], 1.0));
+        assert!(inside(placed, PRIMARY));
+    }
+
+    #[test]
+    fn a_stored_sliver_is_not_a_place_to_reopen() {
+        let main = main_at(0, 0, 1280, 900);
+        let sliver = main_at(100, 100, 40, 12);
+        assert_eq!(
+            panel_place("room", Some(sliver), main, &[PRIMARY], 1.0),
+            panel_first_place("room", main, &[PRIMARY], 1.0)
+        );
+    }
+
+    #[test]
+    fn where_each_window_was_is_kept_per_region_and_alongside_everything_else() {
+        let a = main_at(10, 20, 700, 500);
+        let b = main_at(900, 40, 400, 600);
+        let doc = r#"{"theme":"dark","window":{"x":1,"y":2,"width":1280,"height":720,"maximized":false}}"#;
+        let once = merge_panel_geometry(Some(doc), "mixer", a).expect("merged");
+        let twice = merge_panel_geometry(Some(&once), "room", b).expect("merged");
+        assert_eq!(panel_geometry_in(&twice, "mixer"), Some(a));
+        assert_eq!(panel_geometry_in(&twice, "room"), Some(b));
+        assert_eq!(panel_geometry_in(&twice, "editor"), None);
+        let value: serde_json::Value = serde_json::from_str(&twice).expect("json");
+        assert_eq!(value["theme"], "dark");
+        assert_eq!(geometry_in(&twice).map(|g| g.width), Some(1280));
+    }
+
+    #[test]
+    fn the_front_ends_write_keeps_where_the_windows_were() {
+        // ⛔ Rust's key, like `window`: a page's write must never drop it.
+        let on_disk =
+            merge_panel_geometry(Some("{}"), "mixer", main_at(5, 6, 700, 500)).expect("merged");
+        let merged = merge_preferences(r#"{"theme":"light"}"#, Some(&on_disk)).expect("merged");
+        assert_eq!(
+            panel_geometry_in(&merged, "mixer"),
+            Some(main_at(5, 6, 700, 500))
+        );
     }
 
     #[test]

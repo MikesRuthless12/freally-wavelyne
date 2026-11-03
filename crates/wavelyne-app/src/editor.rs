@@ -103,6 +103,11 @@ pub struct EditorNote {
     pub chance: u8,
     /// ⛔ **How far its velocity may wander**, 0–127 — B5-3. ⚠ 0 is *never*.
     pub velocity_deviation: u8,
+    /// ⛔ **Where it sits, left to right**, −100 to 100 — TASK-398C, drawn in
+    /// the Pattern Rack's graph (`Note::pan`).
+    pub pan: i8,
+    /// ⛔ **How far off its pitch it is tuned**, in cents — TASK-398C.
+    pub fine: i8,
 }
 
 /// ⛔ **A note as the roll draws it — and the rack's steps** (TASK-387B), from
@@ -122,6 +127,8 @@ impl From<&Note> for EditorNote {
             // question about a playhead position it does not have.
             chance: note.chance,
             velocity_deviation: note.velocity_deviation,
+            pan: note.pan,
+            fine: note.fine,
         }
     }
 }

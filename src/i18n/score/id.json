@@ -1071,12 +1071,17 @@
     "cliches": "Frasa yang lazim:",
     "craftReport": "Laporan teknik penulisan",
     "credits": "Kredit",
+    "creditsNone": "Belum ada yang disebut namanya. Kredit berasal dari siapa menulis apa di proyek ini, dengan nama yang diisi tiap produser di Pengaturan ▸ Kolaborasi.",
+    "creditsRule": "Penulis menulis not yang masih ada di lagu; produser menaruh klip atau perangkatnya. Dibaca dari riwayat proyek ini, dengan nama yang diberikan para produser untuk diri mereka; tidak ada yang memverifikasinya.",
+    "creditsUnread": "Riwayat proyek ini tidak dapat dibaca, jadi tidak ada yang dikreditkan.",
     "energy": "Energi",
     "fits": "Setiap baris pas di biramanya",
+    "fromBar": "{{value}} mulai birama {{bar}}",
     "holds": "Halaman sampul, lalu lembar ini: {{sheets}}.",
     "instruments": "Instrumen",
     "keyScale": "Kunci dan tangga nada",
     "label": "Label rekaman",
+    "leftOut": "Satu trek dilewati: notnya lebih banyak daripada yang muat di satu partitur ({{notes}}; paling banyak {{most}})",
     "lyricSheet": "Lembar lirik",
     "made": "Dibuat dengan Freally Wavelyne · {{date}}",
     "matchedOnly": "Yang menyerupai lagu tidak bisa diekspor, jadi tidak disertakan.",
@@ -1086,6 +1091,7 @@
     "original": "Komposisi asli",
     "pageCount_other": "hlm. {{n}}: {{count}}",
     "perPage": "Not per halaman",
+    "perTrack": "Not per trek",
     "playedOn": "Dimainkan pada {{instrument}}; cocok untuk: {{suggested}}",
     "producers": "Produser",
     "prosody": "Suku kata bertekanan di ketukan kuat",
@@ -1103,6 +1109,7 @@
     "tempo": "Tempo",
     "time": "Durasi total",
     "title": "Ekspor ke PDF",
+    "unnamed": "Tanpa nama",
     "vocalists": "Vokalis",
     "writers": "Penulis",
     "writing": "Menulis PDF…"
@@ -1245,7 +1252,8 @@
       "drums": "Drm.",
       "melody": "Mel."
     },
-    "untitledSong": "Lagu tanpa judul"
+    "untitledSong": "Lagu tanpa judul",
+    "lead": "Lembar melodi"
   },
   "shortcuts": {
     "arrangement": "Buka Aransemen, atau kembali",

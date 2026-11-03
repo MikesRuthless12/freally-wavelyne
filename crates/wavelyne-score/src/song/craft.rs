@@ -468,9 +468,11 @@ pub fn rapped(doc: &SongDoc, heard: &[u32]) -> Option<serde_json::Value> {
         .zip(&take.offsets)
         .filter_map(|(&tick, ms)| {
             let ms = (*ms)?;
+            // ⛔ R3: on the grid's own bar and cell — a bar's last 32nd is the next downbeat.
+            let (bar, cell) = lyric::grid_cell(tick, bar);
             Some(serde_json::json!({
-                "bar": tick / bar,
-                "cell": lyric::cell(tick, bar),
+                "bar": bar,
+                "cell": cell,
                 "ms": ms.round(),
             }))
         })

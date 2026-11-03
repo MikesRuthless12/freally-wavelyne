@@ -77,6 +77,25 @@ export function freshProfile(profile, mark, who) {
   writeFileSync(mark, `${who} made this folder and deletes it on its next run\n`);
 }
 
+/** Waits `ms`. */
+export const pause = (ms) => new Promise((settle) => setTimeout(settle, ms));
+
+/** Reads `read()` until `done` says yes or `timeout` passes; answers the last value read. */
+export async function poll(read, done, timeout = 10_000) {
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    const value = await read();
+    if (done(value) || Date.now() > deadline) return value;
+    await pause(200);
+  }
+}
+
+/** An attribute of a test id, or `null` where nothing carries it — never the locator's 30 s wait. */
+export async function attribute(win, testId, name) {
+  const target = win.getByTestId(testId).first();
+  return (await target.count()) === 0 ? null : target.getAttribute(name);
+}
+
 /** ⛔ The fixture, built and run through cargo. Answers its `expected.json`. */
 export function buildFixture(fixture) {
   console.log('▶ the fixture: cargo run -p wavelyne-app --example probe_project');

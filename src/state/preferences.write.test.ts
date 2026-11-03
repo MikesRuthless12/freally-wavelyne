@@ -67,6 +67,7 @@ vi.mock('../lib/backend', () => ({
 }));
 
 import {
+  LAYOUT_VERSION,
   flushPreferences,
   loadPreferences,
   resetPreferencesForTest,
@@ -94,8 +95,15 @@ beforeEach(async () => {
   resetPreferencesForTest();
   callBackend.mockClear();
   disk.written = [];
-  // ⚠ What this window read at startup: the light theme, English.
-  disk.text = JSON.stringify({ theme: 'light', locale: 'en', window: { x: 1 } });
+  // ⚠ What this window read at startup: the light theme, English — ⚠ on the
+  // current layout (TASK-398B), so loading it writes nothing of its own: a
+  // document from before it is moved once, and `firstrun.test.ts` holds that.
+  disk.text = JSON.stringify({
+    theme: 'light',
+    locale: 'en',
+    window: { x: 1 },
+    layoutVersion: LAYOUT_VERSION,
+  });
   await loadPreferences();
 });
 
@@ -143,7 +151,13 @@ describe('⛔ update() persists only what it changed', () => {
     await settle();
 
     const written = lastWritten();
-    expect(Object.keys(written).sort()).toEqual(['locale', 'skipSplash', 'theme', 'window']);
+    expect(Object.keys(written).sort()).toEqual([
+      'layoutVersion',
+      'locale',
+      'skipSplash',
+      'theme',
+      'window',
+    ]);
   });
 
   it('⛔⛔ sends ONLY the keys it changed — Rust merges them per key (CRS4)', async () => {
@@ -215,6 +229,7 @@ describe('⛔ #15 — a window writes the PART of a setting it changed', () => {
       panelSizes: { explorer: 300, room: 300, editor: 300, mixer: 200 },
       shortcuts: { 'project.undo': 'Mod+U', 'project.redo': 'Mod+R' },
       window: { x: 1 },
+      layoutVersion: LAYOUT_VERSION,
     });
     await loadPreferences();
   }

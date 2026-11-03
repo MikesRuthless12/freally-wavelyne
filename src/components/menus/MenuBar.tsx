@@ -174,9 +174,11 @@ export function MenuBar() {
           <>
             {/* ⚠ From `PANELS`, the table `PanelButtons` draws from, so the
                 menu and the titlebar row cannot disagree about which regions
-                there are. The rack is not a toggle: it swaps with the
-                arrangement in the centre — see `setCentreView`. */}
-            {PANELS.filter((panel) => panel.id !== 'patterns').map((panel) => (
+                there are. ⛔ The rack is a toggle again (TASK-398B: it docks
+                above the arrangement), and the Sheets are the seventh
+                (TASK-390). A panel that lives in a window of its own opens and
+                hides that window, as its titlebar button does. */}
+            {PANELS.map((panel) => (
               <MenuItem
                 key={panel.id}
                 onSelect={act(() => togglePanel(panel.id))}

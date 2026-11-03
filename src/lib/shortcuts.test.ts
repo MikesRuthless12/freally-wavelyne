@@ -322,3 +322,36 @@ describe('⛔ the stage’s own keys, while it has the focus (TASK-377)', () => 
     expect(conflictFor('V', 'arrangement.blade')).toBe('arrangement.pointer');
   });
 });
+
+/**
+ * ⛔⛔ **A KEY THAT ANSWERS ONLY WHILE ITS PANEL SHOWS** — the stage's views from anywhere (owner,
+ * 2026-10-31) and the reader's 1–9 (TASK-394), one field (`whileShown`) checked once beside `scope`
+ * (M4's `/simplify`, 2026-11-02). While the panel is hidden, or in a window that does not draw it,
+ * the key is nobody's: nothing claims it, so nothing prevents it.
+ */
+describe('⛔ the keys that answer while their panel shows', () => {
+  const shown = (panels: readonly string[]) => (panel: string) => panels.includes(panel);
+
+  it('names its panel on the entry, for the stage’s view keys and the reader’s nine', () => {
+    const gated = SHORTCUTS.filter((shortcut) => shortcut.whileShown !== undefined);
+    expect(gated.map((shortcut) => `${shortcut.id}:${shortcut.whileShown}`).sort()).toEqual(
+      [
+        'stage.viewNextShown:stage',
+        'stage.viewBackShown:stage',
+        ...Array.from({ length: 9 }, (_, at) => `sheets.open${at + 1}:sheets`),
+      ].sort(),
+    );
+  });
+
+  it('⛔ answers a digit only while the Sheets panel shows', () => {
+    const one = keydown({ key: '1', code: 'Digit1' });
+    expect(actionFor(one, shown(['sheets']))).toBe('sheets.open1');
+    expect(actionFor(one, shown([])), '⛔ a hidden panel’s key answered').toBeUndefined();
+  });
+
+  it('⛔ answers Alt+V only while the stage shows', () => {
+    const view = keydown({ key: 'v', code: 'KeyV', altKey: true });
+    expect(actionFor(view, shown(['stage']))).toBe('stage.viewNextShown');
+    expect(actionFor(view, shown(['sheets'])), '⛔ a hidden stage’s key answered').toBeUndefined();
+  });
+});

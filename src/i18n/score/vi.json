@@ -1071,12 +1071,17 @@
     "cliches": "Cụm từ quen thuộc:",
     "craftReport": "Báo cáo kỹ thuật sáng tác",
     "credits": "Ghi công",
+    "creditsNone": "Chưa ai được nêu tên. Phần ghi công lấy từ việc ai đã viết gì trong dự án này, theo tên mỗi nhà sản xuất đặt trong Cài đặt ▸ Cộng tác.",
+    "creditsRule": "Người viết đã viết những nốt vẫn còn trong bài; nhà sản xuất đã đặt các clip hoặc thiết bị của nó. Đọc từ lịch sử của dự án này, theo tên các nhà sản xuất tự đặt; không gì xác minh chúng.",
+    "creditsUnread": "Không đọc được lịch sử của dự án này, nên chưa ghi công cho ai.",
     "energy": "Năng lượng",
     "fits": "Mỗi dòng vừa ô nhịp của nó",
+    "fromBar": "{{value}} từ ô nhịp {{bar}}",
     "holds": "Một trang bìa, rồi các trang này: {{sheets}}.",
     "instruments": "Nhạc cụ",
     "keyScale": "Giọng và âm giai",
     "label": "Hãng đĩa",
+    "leftOut": "Một track bị bỏ ra: nhiều nốt hơn một bản nhạc chứa được ({{notes}}; tối đa {{most}})",
     "lyricSheet": "Trang lời bài hát",
     "made": "Làm bằng Freally Wavelyne · {{date}}",
     "matchedOnly": "Phần trùng một bài không thể xuất ra nên bị bỏ ra.",
@@ -1086,6 +1091,7 @@
     "original": "Sáng tác gốc",
     "pageCount_other": "tr. {{n}}: {{count}}",
     "perPage": "Số nốt mỗi trang",
+    "perTrack": "Số nốt mỗi track",
     "playedOn": "Chơi trên {{instrument}}; hợp với: {{suggested}}",
     "producers": "Nhà sản xuất",
     "prosody": "Âm tiết nhấn rơi vào phách mạnh",
@@ -1103,6 +1109,7 @@
     "tempo": "Nhịp độ",
     "time": "Tổng thời lượng",
     "title": "Xuất ra PDF",
+    "unnamed": "Chưa đặt tên",
     "vocalists": "Ca sĩ",
     "writers": "Người viết",
     "writing": "Đang viết PDF…"
@@ -1245,7 +1252,8 @@
       "drums": "Tr.",
       "melody": "G.đ."
     },
-    "untitledSong": "Bài hát chưa đặt tên"
+    "untitledSong": "Bài hát chưa đặt tên",
+    "lead": "Bản nhạc chính"
   },
   "shortcuts": {
     "arrangement": "Mở Phối khí, hoặc quay lại",

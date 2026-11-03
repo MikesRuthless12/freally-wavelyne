@@ -17,9 +17,12 @@ import * as THREE from 'three';
 
 import { sheetAt } from './fold';
 import { sheetPlaces, type SheetPlaces } from './poses';
-// ⛔ The engraver's page size and the highlighter's types, read through the seam until Phase M4
-// brings them (`seam.ts`, `LEFT-FOR-M4.md`): nothing on the stage engraves yet.
-import { PAGE_H, PAGE_W, type Rect, type SheetKind, type SheetView } from './seam';
+// ⛔ The engraver's page size and the highlighter's types — Phase M4's (`LEFT-FOR-M4.md` step 1).
+// ⚠ The two numbers from `page.ts`, which holds no VexFlow: the stage's chunk never brings the
+// engraver, which comes through its own door (`src/sheets/open.ts`). The types are erased.
+import type { SheetKind } from '../../sheets/engrave';
+import type { Rect, SheetView } from '../../sheets/highlight';
+import { PAGE_H, PAGE_W } from '../../sheets/page';
 
 /** A sheet of paper, in metres. */
 export const SHEET_W = 0.205;

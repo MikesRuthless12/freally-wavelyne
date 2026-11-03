@@ -1065,7 +1065,6 @@
     "browserBack": "Torna indietro, e da una cartella fino alle categorie.",
     "browserForward": "Avanza nell'ultima cartella in cui eri.",
     "ccLane": "Disegna una curva di controller sulla frase. Una passata è un annulla.",
-    "centre": "Riempi il centro con {{region}}. {{chord}}",
     "chanceLane": "Quanto spesso suona ogni nota. Abbassa una barra e quella nota inizia a tacere ogni tanto — e la stessa battuta del brano suona sempre uguale.",
     "comp": "Trascina su un take per sceglierlo in quelle battute. Niente viene tagliato e un annulla riporta indietro la scelta.",
     "deviationLane": "Di quanto la velocity di ogni nota può allontanarsi da quella che hai disegnato. A zero non si allontana.",
@@ -1157,29 +1156,51 @@
   },
   "lyrics": {
     "addLine": "Aggiungi una riga",
+    "changedUnder": "Modificata altrove in «{{text}}». Le tue parole restano e vengono inviate con Invio o uscendo dal campo.",
+    "checks": "Controlli del testo",
     "confirmRemove": "Lo togliamo?",
+    "flow": "Griglia del flow",
+    "flowClose": "Chiudere la griglia del flow",
+    "flowEmpty": "Dividi un verso in sillabe per vederlo sulla griglia del flow.",
+    "flowTitle": "Aprire la griglia del flow: le sillabe di ogni battuta sulla griglia dei sedicesimi, e il pocket",
     "import": "Importa un file di testo .txt o .lrc",
+    "lineN": "verso {{n}}",
     "lineText": "Le parole di questa riga",
     "newLine": "Riga nuova",
     "noTrack": "Scegli una traccia per scriverne il testo.",
     "none": "Per questa voce non c'è ancora un testo.",
+    "notFitted": "Le sue sillabe non sono ancora sulle sue note: Dividi mette ognuna sulla sua nota.",
     "nudgeBack": "Sposta questa riga una battuta prima",
     "nudgeOn": "Sposta questa riga una battuta dopo",
+    "rapPick": "Seleziona una ripresa di questa traccia per misurarne il tempo rispetto alle sillabe piazzate",
+    "rapTitle": "Rappalo: misura il tempo della ripresa selezionata di questa traccia rispetto alle sillabe piazzate (una voce registrata, o un flow battuto su un tasto)",
+    "rapping": "Misura del tempo della ripresa…",
     "remove": "Togli questo testo",
     "removeLine": "Togli questa riga",
     "rest": "Tra le righe",
+    "rhymes": "Rime",
+    "rhymesTitle": "Colorare l'ultima parola di ogni verso secondo la sua rima ed etichettare lo schema di rime di ogni sezione",
     "show": "Testo",
     "snapshotClear": "Rimuovi il testo dalla take selezionata",
     "snapshotSet": "Associa la take selezionata a questo testo",
-    "snapshots_one": "{{count}} take registrata su queste parole",
     "snapshots_many": "{{count}} take registrate su queste parole",
+    "snapshots_one": "{{count}} take registrata su queste parole",
     "snapshots_other": "{{count}} take registrate su queste parole",
+    "spelling": "Ortografia",
+    "spellingTitle": "Ortografia: correggere una parola scritta male quando finisce (dizionario inglese)",
     "split": "Dividi questa riga in sillabe",
-    "start": "Aggiungi il testo"
+    "splitNotes": "Mettere ogni sillaba sulla sua nota (- divide una parola, _ tiene una nota)",
+    "start": "Aggiungi il testo",
+    "stress": "Segni d'accento",
+    "stressTitle": "Segnare la sillaba accentata di ogni parola",
+    "takeChanged": "Usa le parole nuove",
+    "typingHint": "- tra le sillabe, _ tiene una nota. Tab completa una parola; Maiusc+Tab o ✓ la tiene come scritta."
   },
   "menu": {
     "edit": "Modifica",
     "help": "Aiuto",
+    "sheetsPdf": "Esporta gli spartiti in PDF…",
+    "sheetsPrint": "Stampa gli spartiti…",
     "track": "Traccia",
     "transport": "Trasporto",
     "view": "Vista"
@@ -1277,7 +1298,9 @@
   },
   "panels": {
     "attach": "Riporta nella finestra principale",
-    "attachHint": "Trascina per spostare questa finestra. Il pulsante riporta il pannello.",
+    "attachHint": "Trascina per spostare questa finestra. ⇲ riporta il pannello nella finestra principale.",
+    "close": "Nascondi questa finestra",
+    "closeHint": "Nasconde questa finestra. Il pulsante del pannello nella finestra principale la riapre dove l'hai lasciata.",
     "detach": "Apri in una finestra dedicata",
     "editor": "Editor",
     "editorHint": "Modifica note, velocity e automazioni all'interno del clip selezionato.",
@@ -1318,8 +1341,19 @@
       "tooManyTitle": "Troppe note per il palco",
       "tooManyBody": "Questa traccia suona {{notes}} note, e il palco ne suona al massimo {{most}} per traccia. Dividila in tracce più brevi, o seguine un'altra."
     },
+    "sheets": "Spartiti",
+    "sheetsHint": "Qualsiasi traccia MIDI come spartito, che segue la testina di riproduzione.",
     "settings": "Impostazioni",
     "tooNarrow": "La finestra è troppo stretta per {{region}}"
+  },
+  "sheets": {
+    "empty": "Ancora nessuna traccia MIDI da trascrivere in partitura.",
+    "emptyBody": "Metti delle note su una traccia MIDI e qui compare il suo spartito, insieme alla partitura completa di tutte le tracce.",
+    "tooMany": "Questa traccia suona {{notes}} note, e uno spartito ne contiene al massimo {{most}}. Dividila in tracce più brevi per leggerla come spartito.",
+    "tooManyShort": "{{notes}} note: troppe per uno spartito",
+    "loading": "Incisione dello spartito…",
+    "failed": "Impossibile incidere questo spartito. Chiudi il pannello Spartiti e riaprilo.",
+    "desk": "Tutti gli spartiti"
   },
   "patterns": {
     "add": "Nuovo pattern",
@@ -1351,7 +1385,25 @@
     "rename": "Rinomina",
     "rowEmpty": "Ancora niente",
     "search": "Cerca pattern",
-    "clipGone": "La clip suonata da questa riga è stata eliminata. Scegline un'altra dall'elenco."
+    "clipGone": "La clip suonata da questa riga è stata eliminata. Scegline un'altra dall'elenco.",
+    "rowOn": "Suona {{name}}",
+    "route": "Dove suona {{name}}",
+    "rowGraph": "{{name}}: mostra i suoi passi nel grafico",
+    "steps": "Passi",
+    "stepsOf": "Passi di {{name}}",
+    "fewerSteps": "Un passo in meno",
+    "moreSteps": "Un passo in più",
+    "pastStep": "Passo {{step}}, oltre la fine: allunga il pattern fin qui",
+    "openMelody": "Melodia di {{name}}, note: {{notes}}. Fai doppio clic o premi Invio per modificarla.",
+    "newRow": "Nuova riga strumento",
+    "searchInstruments": "Cerca strumenti",
+    "readingInstruments": "Lettura degli strumenti…",
+    "noInstruments": "Nessuno strumento corrisponde.",
+    "moreInstruments": "Mostrati {{shown}} di {{total}}. Scrivi per restringere l’elenco.",
+    "existingTracks": "Tracce non presenti in questo pattern",
+    "graphLane": "Valore da disegnare per {{name}}",
+    "finePitch": "Intonazione fine",
+    "stepValue": "{{lane}} · {{voice}}, passo {{step}}"
   },
   "pack": {
     "add": "Aggiungi un one-shot di {{name}} al pack",
@@ -1771,9 +1823,10 @@
       "editor": "Mostra o nascondi l'Editor",
       "explorer": "Mostra o nascondi Esplora file",
       "mixer": "Mostra o nascondi il Mixer",
-      "patterns": "Alterna il centro tra Arrangiamento e Rack dei pattern",
+      "patterns": "Mostra o nascondi il Rack dei pattern",
       "room": "Mostra o nascondi la Sala",
-      "stage": "Mostra o nascondi il Palco"
+      "stage": "Mostra o nascondi il Palco",
+      "sheets": "Mostra o nascondi gli Spartiti"
     },
     "project": {
       "new": "Nuovo progetto",
@@ -1792,6 +1845,18 @@
     },
     "transport": {
       "playPause": "Riproduci o metti in pausa"
+    },
+    "sheets": {
+      "open1": "Apri la partitura completa (spartito 1)",
+      "open2": "Apri lo spartito 2",
+      "open3": "Apri lo spartito 3",
+      "open4": "Apri lo spartito 4",
+      "open5": "Apri lo spartito 5",
+      "open6": "Apri lo spartito 6",
+      "open7": "Apri lo spartito 7",
+      "open8": "Apri lo spartito 8",
+      "open9": "Apri lo spartito 9",
+      "back": "Torna dallo spartito aperto"
     }
   },
   "snap": {
@@ -2060,11 +2125,47 @@
       "notOnTrack": "{{name}} non è su questa traccia. Seleziona la traccia su cui l’hai messo, o torna indietro di un passo.",
       "showEditor": "Mostra l’Editor: la sua scheda Rack dei dispositivi contiene i dispositivi della traccia selezionata.",
       "dropHere": "Rilascialo qui, su uno spazio vuoto sotto l’ultima traccia: il brano arriva intero, come tracce e sezioni.",
-      "showArrangement": "Mostra l’arrangiamento: il brano arriva lì.",
       "noticeHere": "È questa riga. La sua ✕ la toglie quando l’hai letta.",
       "noticeAfter": "Compare sopra l’arrangiamento quando arriva un brano intero. Un singolo loop non dice nulla.",
       "flipOpen": "Premi Apri. Metti un loop sul vetro e premi START, poi trascina una pagina con TRASCINA NELLA DAW nell’arrangiamento: arriva come clip.",
       "takeOpen": "Premi Apri. Scrivi un artista in Cerca un artista, scegli una delle sue epoche, poi un ruolo: Lead, Ad-lib, Doppia, Armonia o FX."
     }
+  },
+  "trackLock": {
+    "lock": "Blocca {{track}}",
+    "hint": "Blocca le note e le clip di questa traccia: niente può modificarle finché non viene sbloccata. Il suo mix resta libero.",
+    "refused": "La traccia {{name}} è bloccata: sbloccala per modificarne le note o le clip"
+  },
+  "tray": {
+    "open": "Leggi {{sheet}} a tutta larghezza ({{key}})",
+    "openUnkeyed": "Leggi {{sheet}} a tutta larghezza",
+    "lock": "Blocca {{track}}: le sue note non si possono cambiare finché non viene sbloccata",
+    "grip": "Trascina fuori {{track}} come MIDI, o fai clic per sceglierla insieme ad altre",
+    "dragAll": "Trascina tutto",
+    "dragAllTitle": "Trascina la traccia di ogni spartito come MIDI sul desktop o in un altro programma",
+    "balanceTitle": "Tracce audio contro tracce MIDI: a sinistra solo l'audio, a destra solo il MIDI, al centro entrambi al massimo",
+    "print": "Stampa",
+    "printTitle": "Stampa tutti gli spartiti"
+  },
+  "reader": {
+    "back": "Torna a tutti gli spartiti (Esc)",
+    "page": "Pagina {{n}} di {{total}}",
+    "sections": "Sezioni",
+    "goTo": "Vai a {{section}}, battuta {{bar}}, e suona da lì",
+    "noNotes": "Questa traccia non ha note per uno spartito guida. Scegli una traccia MIDI che suona la melodia.",
+    "chordsOwn": "Accordi: quelli della traccia",
+    "chordsNone": "Nessuna sigla di accordo: nessuna traccia suona accordi",
+    "chordsFrom": "Accordi da {{track}}",
+    "leadTitle": "Apri lo spartito guida di questa traccia nel pannello Spartiti: la melodia, il testo sotto le note, gli accordi sopra"
+  },
+  "pdf": {
+    "failed": "Impossibile creare il PDF: {{reason}}",
+    "making": "Creazione del PDF degli spartiti…",
+    "nothing": "Nessuna traccia MIDI contiene ancora note, quindi non ci sono spartiti da creare.",
+    "printFailed": "Impossibile stampare gli spartiti: {{reason}}",
+    "printing": "Preparazione degli spartiti per la stampa…",
+    "progress": "Creazione del PDF: pagina {{n}} di {{total}}",
+    "saved": "Il PDF degli spartiti è salvato: {{path}}",
+    "tooBig": "Il PDF sarebbe di {{size}} MB, più dei {{most}} MB che un PDF può avere."
   }
 }

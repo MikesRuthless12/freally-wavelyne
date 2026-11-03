@@ -13,6 +13,8 @@
 
 pub mod arrangement;
 pub mod automation;
+/// ⛔ The Audio ↔ MIDI balance, heard live and never exported — TASK-393B.
+pub mod balance;
 pub mod capture;
 pub mod click;
 /// ⛔ Flush-to-zero on the threads that render — CRD20.

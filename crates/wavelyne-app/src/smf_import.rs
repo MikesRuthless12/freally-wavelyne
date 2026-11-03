@@ -890,27 +890,33 @@ fn one_per_tick<T>(mut marks: Vec<T>, tick: impl Fn(&T) -> u64) -> Vec<T> {
 }
 
 pub mod carrier {
-    //! ⛔⛔ **PROVISIONAL — THE PRESET CARRIER, AS WAVELYNE PROPOSED IT** —
-    //! TASK-361D, ask 2 of TASK-361E (2026-10-29, ☐ answer pending).
+    //! ⛔⛔ **THE PRESET CARRIER — MIDI MASTER'S, AS ITS SESSION ANSWERED IT** —
+    //! TASK-361D → TASK-387A → TASK-398A, ask 2 of TASK-361E, answered by
+    //! MIDI Master's session on 2026-11-02 (its TASK-248, the owner's choice).
     //!
-    //! ▶ MIDI Master's session has not yet said what its drag writes for each
-    //! part's sound. Wavelyne proposed **a Sequencer-Specific meta event
-    //! (`FF 7F`) at tick 0 of each track, naming the factory preset by its
-    //! stable id and the library's tag**, with a sidecar file as the fallback.
-    //! ⛔ **Everything about that proposal is in this module and nowhere
-    //! else**, so the answer, when it comes, changes one file.
+    //! Each part's track of MIDI Master's whole-song drag carries a
+    //! Sequencer-Specific meta event (`FF 7F`) at tick 0 naming its factory
+    //! preset. ⛔ **Everything about it is in this module and nowhere else.**
     //!
     //! # The payload, version 1
     //!
     //! ```text
-    //! 7D 'F' 'P' 'R'   the tag — 0x7D is the MMA's non-commercial id, the range
-    //!                  MIDI Master's own session blob (`7D 'F' 'M' 'M'`) uses,
-    //!                  and "FPR" (Freally PReset) keeps it apart from that blob
-    //! 01               the version; a reader refuses one it does not know
-    //! <library> ' ' <preset>
-    //!                  UTF-8: the library's tag (`shared-v25`), one space, and
-    //!                  the preset's id
+    //! 7D 'F' 'M' 'M' 'P'   the tag — 0x7D is the MMA's non-commercial id; MIDI
+    //!                      Master's conductor carries its session blob under
+    //!                      `7D 'F' 'M' 'M'` and a version byte, so the FIFTH
+    //!                      byte tells the two apart: 'P' is a preset
+    //! 01                   the version; a reader refuses one it does not know
+    //! {"preset":"<address>","library":"shared-vNN"}
+    //!                      UTF-8 JSON. `<address>` is
+    //!                      `freally_library::library::format_id`; `library` is
+    //!                      the shared tag the plugin was built from. ⛔ Keys a
+    //!                      reader does not know — the `"recipe"` a rebuilt kit
+    //!                      or patch adds (MIDI Master's Phase 6.7) — are read
+    //!                      past, as MIDI Master asked
     //! ```
+    //!
+    //! ▶ Wavelyne had proposed `7D 'F' 'P' 'R'` and a space-separated text
+    //! (2026-10-29). Nothing ever wrote it, and it is now refused.
     //!
     //! # The preset's id
     //!
@@ -918,7 +924,7 @@ pub mod carrier {
     //! `instrument.genre.variation.articulation.tone`, five indices into the
     //! taxonomy's own lists, which MIDI Master keeps append-only because a
     //! saved session stores them. ⚠ Wavelyne's own `factory.<instrument>` is
-    //! read too, in case that is the form MIDI Master's session chooses.
+    //! still read (a hand-made file may name it).
     //!
     //! ⛔⛔ **What Wavelyne builds exactly: every preset the library has at
     //! this tag** — TASK-361I (owner, 2026-10-29: *"Yes, every variant, in
@@ -940,18 +946,21 @@ pub mod carrier {
     //! another folder; and the format requires every other reader to skip it,
     //! so the file stays an ordinary `.mid` in every other DAW.
 
+    use serde::Deserialize;
+
     use super::Sound;
 
-    /// ⚠ PROVISIONAL. The four bytes every carrier starts with.
-    pub const TAG: [u8; 4] = [0x7D, b'F', b'P', b'R'];
+    /// The five bytes every preset carrier starts with: `7D 'F' 'M' 'M' 'P'`.
+    pub const TAG: [u8; 5] = [0x7D, b'F', b'M', b'M', b'P'];
 
-    /// ⚠ PROVISIONAL. The carrier's version.
+    /// The carrier's version.
     pub const VERSION: u8 = 1;
 
     /// ⛔ **The longest carrier text read**, in bytes — a bound against a
-    /// hostile file, not a product limit. A tag and five small numbers are
-    /// a few dozen bytes.
-    pub const MAX_TEXT: usize = 256;
+    /// hostile file, not a product limit. MIDI Master's session (2026-11-02):
+    /// a kit's recipe or a matched patch stays well under 16 KiB, and its
+    /// writer is held under this by a test of its own.
+    pub const MAX_TEXT: usize = 64 * 1024;
 
     /// What one carrier says.
     #[derive(Clone, Debug, PartialEq, Eq)]
@@ -962,26 +971,33 @@ pub mod carrier {
         pub preset: String,
     }
 
-    /// ⚠ PROVISIONAL. **The payload a writer puts in the `FF 7F` event** — the
-    /// reference for MIDI Master's side, and what the tests write.
+    /// The JSON's two keys this build reads; ⛔ any other key is read past.
+    #[derive(Deserialize)]
+    struct Payload {
+        preset: String,
+        library: String,
+    }
+
+    /// **The payload MIDI Master's writer puts in the `FF 7F` event** — the
+    /// reference the drop's own tests write. ⚠ `serde_json` escapes what JSON
+    /// needs, so any id round-trips.
     #[must_use]
     pub fn encode(library: &str, preset: &str) -> Vec<u8> {
         let mut out = TAG.to_vec();
         out.push(VERSION);
-        out.extend_from_slice(library.as_bytes());
-        out.push(b' ');
-        out.extend_from_slice(preset.as_bytes());
+        let json = serde_json::json!({ "preset": preset, "library": library });
+        out.extend_from_slice(json.to_string().as_bytes());
         out
     }
 
-    /// ⚠ PROVISIONAL. **Reads one `FF 7F` payload**, or `None` when it is not
-    /// a carrier this build understands.
+    /// **Reads one `FF 7F` payload**, or `None` when it is not a preset
+    /// carrier this build understands.
     ///
     /// ⛔ **Strict, because a wrong sound is worse than the default one.** The
-    /// tag, the version, valid UTF-8, exactly one space between two non-empty
-    /// fields, and nothing over [`MAX_TEXT`]: anything else is somebody
-    /// else's data, or a later version of this one, and is skipped as the
-    /// format requires.
+    /// tag, the version, nothing over [`MAX_TEXT`], a JSON object with
+    /// `preset` and `library` both non-empty strings: anything else is
+    /// somebody else's data (the conductor's session blob among them), or a
+    /// later version of this one, and is skipped as the format requires.
     #[must_use]
     pub fn decode(payload: &[u8]) -> Option<Carried> {
         let rest = payload.strip_prefix(TAG.as_slice())?;
@@ -989,18 +1005,20 @@ pub mod carrier {
         if version != VERSION || text.len() > MAX_TEXT {
             return None;
         }
-        let text = std::str::from_utf8(text).ok()?;
-        let (library, preset) = text.split_once(' ')?;
-        if library.is_empty() || preset.is_empty() || preset.contains(' ') {
+        // ⛔ An object, never an array: serde reads a struct from a sequence in
+        // field order too, so `["12.0.0.0.0","shared-v25"]` would pass for one.
+        let value: serde_json::Value = serde_json::from_slice(text).ok()?;
+        if !value.is_object() {
             return None;
         }
-        Some(Carried {
-            library: library.to_owned(),
-            preset: preset.to_owned(),
-        })
+        let Payload { preset, library } = serde_json::from_value(value).ok()?;
+        if library.is_empty() || preset.is_empty() {
+            return None;
+        }
+        Some(Carried { library, preset })
     }
 
-    /// ⚠ PROVISIONAL. **What a carried preset lands on in this build.**
+    /// **What a carried preset lands on in this build.**
     ///
     /// - Any preset of an instrument the factory has — its signature or any
     ///   genre, variation, articulation and tone — from this build's library
@@ -1109,6 +1127,75 @@ mod tests {
         );
     }
 
+    /// ⛔⛔ **MIDI Master's own carrier, written byte by byte from its answer**
+    /// (its session, 2026-11-02, its TASK-248) — never through [`carrier::encode`],
+    /// so this reader is held to what MIDI Master writes, not to itself:
+    /// `FF 7F` data `7D 'F' 'M' 'M' 'P'`, version `01`, then UTF-8 JSON.
+    fn as_midi_master_writes(json: &str) -> Vec<u8> {
+        let mut out = vec![0x7D, b'F', b'M', b'M', b'P', 0x01];
+        out.extend_from_slice(json.as_bytes());
+        out
+    }
+
+    #[test]
+    fn reads_the_carrier_midi_master_writes() {
+        let payload = as_midi_master_writes(r#"{"preset":"12.0.0.0.0","library":"shared-v25"}"#);
+        assert_eq!(
+            carrier::decode(&payload),
+            Some(carrier::Carried {
+                library: "shared-v25".to_owned(),
+                preset: "12.0.0.0.0".to_owned(),
+            })
+        );
+        // ⛔ Keys in any order, and keys this build does not know — the
+        // `"recipe"` a rebuilt kit or patch will add (its Phase 6.7) — read
+        // past, as MIDI Master asked.
+        let later = as_midi_master_writes(
+            r#"{"library":"shared-v26","recipe":{"layers":[1,2,3],"name":"x"},"preset":"3.1.0.2.0"}"#,
+        );
+        assert_eq!(
+            carrier::decode(&later),
+            Some(carrier::Carried {
+                library: "shared-v26".to_owned(),
+                preset: "3.1.0.2.0".to_owned(),
+            })
+        );
+    }
+
+    #[test]
+    fn refuses_what_is_not_a_preset_carrier() {
+        // ⛔ The conductor's session blob, `7D 'F' 'M' 'M'` and then its
+        // version: told apart from a preset by the fifth byte.
+        let mut session = vec![0x7D, b'F', b'M', b'M', 0x01];
+        session.extend_from_slice(br#"{"preset":"12.0.0.0.0","library":"shared-v25"}"#);
+        assert_eq!(carrier::decode(&session), None);
+        // ⚠ Wavelyne's own provisional proposal (`7D 'F' 'P' 'R'`), which
+        // nothing writes: refused, not guessed at.
+        let mut proposed = vec![0x7D, b'F', b'P', b'R', 0x01];
+        proposed.extend_from_slice(b"shared-v25 12.0.0.0.0");
+        assert_eq!(carrier::decode(&proposed), None);
+        for json in [
+            r#"{"library":"shared-v25"}"#,
+            r#"{"preset":"12.0.0.0.0"}"#,
+            r#"{"preset":"","library":"shared-v25"}"#,
+            r#"{"preset":12,"library":"shared-v25"}"#,
+            r#"["12.0.0.0.0","shared-v25"]"#,
+            "shared-v25 12.0.0.0.0",
+            "{",
+        ] {
+            assert_eq!(
+                carrier::decode(&as_midi_master_writes(json)),
+                None,
+                "{json}"
+            );
+        }
+        // ⚠ Nor a version this build does not know.
+        let mut version_two =
+            as_midi_master_writes(r#"{"preset":"1.0.0.0.0","library":"shared-v25"}"#);
+        version_two[5] = 2;
+        assert_eq!(carrier::decode(&version_two), None);
+    }
+
     #[test]
     fn somebody_elses_payload_is_not_a_carrier() {
         // ⛔ The format requires a reader to skip what it does not recognise —
@@ -1118,7 +1205,7 @@ mod tests {
         assert_eq!(carrier::decode(&session), None);
         // ⚠ A version this build does not know is refused, not guessed at.
         let mut later = carrier::encode("shared-v25", "12.0.0.0.0");
-        later[4] = 2;
+        later[carrier::TAG.len()] = 2;
         assert_eq!(carrier::decode(&later), None);
         // ⚠ Nor half a carrier, nor an over-long one.
         assert_eq!(carrier::decode(&carrier::TAG), None);

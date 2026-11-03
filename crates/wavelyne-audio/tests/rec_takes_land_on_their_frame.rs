@@ -148,13 +148,7 @@ impl Rig {
 
     /// A key pressed by hand, heard at the top of the next block.
     fn press(&self, note: u8) {
-        assert!(self.live.push(
-            0,
-            Message::NoteOn {
-                note,
-                velocity: 100
-            }
-        ));
+        assert!(self.live.push(0, Message::note_on(note, 100)));
     }
 
     /// The MIDI take's note-ons: where each landed, in subticks, by pitch.

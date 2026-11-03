@@ -1058,7 +1058,6 @@
     "browserBack": "Goes back, and from a folder eventually back to the categories.",
     "browserForward": "Goes forward into the folder you were last in.",
     "ccLane": "Draw a controller curve across the phrase. One sweep is one press of undo.",
-    "centre": "Fill the centre with the {{region}}. {{chord}}",
     "chanceLane": "How often each note plays. Drag a bar down and that note starts sometimes staying silent — and the same bar of the song always sounds the same.",
     "comp": "Drag across a take to choose it for those bars. Nothing is trimmed and one press of undo takes the choice back.",
     "deviationLane": "How far each note's velocity may wander from the one you drew. Nothing wanders at zero.",
@@ -1148,28 +1147,50 @@
   },
   "lyrics": {
     "addLine": "Add a line",
+    "changedUnder": "Changed elsewhere to “{{text}}”. Your words are kept, and sent on Enter or when you leave the field.",
+    "checks": "Lyric checks",
     "confirmRemove": "Remove them?",
+    "flow": "Flow grid",
+    "flowClose": "Close the flow grid",
+    "flowEmpty": "Split a line into syllables to see it on the flow grid.",
+    "flowTitle": "Open the flow grid: each bar's syllables on the sixteenth grid, and the pocket",
     "import": "Import a .txt or .lrc lyric file",
+    "lineN": "line {{n}}",
     "lineText": "The words of this line",
     "newLine": "New line",
     "noTrack": "Select a track to write words for it.",
     "none": "No words for this vocal yet.",
+    "notFitted": "Its syllables are not on its notes yet: Split puts each one on its note.",
     "nudgeBack": "Move this line a bar earlier",
     "nudgeOn": "Move this line a bar later",
+    "rapPick": "Select one take on this track to time it against the placed syllables",
+    "rapTitle": "Rap it: time the selected take on this track against the placed syllables (a recorded vocal, or a flow tapped on one key)",
+    "rapping": "Timing the take…",
     "remove": "Remove these lyrics",
     "removeLine": "Remove this line",
     "rest": "Between lines",
+    "rhymes": "Rhymes",
+    "rhymesTitle": "Colour each line's last word by its rhyme and label each section's rhyme scheme",
     "show": "Lyrics",
     "snapshotClear": "Clear the selected take's words",
     "snapshotSet": "Point the selected take at these words",
     "snapshots_one": "{{count}} take cut against these words",
     "snapshots_other": "{{count}} takes cut against these words",
+    "spelling": "Spelling",
+    "spellingTitle": "Spelling: correct a misspelled word as it ends (the English dictionary)",
     "split": "Split this line into syllables",
-    "start": "Add lyrics"
+    "splitNotes": "Put each syllable on its note (- splits a word, _ holds a note)",
+    "start": "Add lyrics",
+    "stress": "Stress marks",
+    "stressTitle": "Mark the stressed syllable of each word",
+    "takeChanged": "Use the new words",
+    "typingHint": "- between syllables, _ holds a note. Tab completes a word; Shift+Tab or ✓ keeps it as typed."
   },
   "menu": {
     "edit": "Edit",
     "help": "Help",
+    "sheetsPdf": "Export sheets as PDF…",
+    "sheetsPrint": "Print sheets…",
     "track": "Track",
     "transport": "Transport",
     "view": "View"
@@ -1266,7 +1287,9 @@
   },
   "panels": {
     "attach": "Put back in the main window",
-    "attachHint": "Drag to move this window. The button puts the panel back.",
+    "attachHint": "Drag to move this window. ⇲ puts the panel back in the main window.",
+    "close": "Hide this window",
+    "closeHint": "Hide this window. The panel's button in the main window opens it again where you left it.",
     "detach": "Open in its own window",
     "editor": "Editor",
     "editorHint": "Edit the notes, velocities and automation inside the selected clip.",
@@ -1307,8 +1330,19 @@
       "tooManyTitle": "Too many notes for the stage",
       "tooManyBody": "This track plays {{notes}} notes, and the stage plays up to {{most}} on one track. Split it into shorter tracks, or follow another."
     },
+    "sheets": "Sheets",
+    "sheetsHint": "Any MIDI track as sheet music, following the playhead.",
     "settings": "Settings",
     "tooNarrow": "The window is too narrow for {{region}}"
+  },
+  "sheets": {
+    "empty": "No MIDI track to engrave yet.",
+    "emptyBody": "Put notes on a MIDI track and its sheet appears here, with the full score of every track.",
+    "tooMany": "This track plays {{notes}} notes, and a sheet sets up to {{most}}. Split it into shorter tracks to read it as a sheet.",
+    "tooManyShort": "{{notes}} notes: too many for a sheet",
+    "loading": "Engraving the sheet…",
+    "failed": "This sheet could not be engraved. Close the Sheets panel and open it again.",
+    "desk": "Every sheet"
   },
   "patterns": {
     "add": "New pattern",
@@ -1340,7 +1374,25 @@
     "rename": "Rename",
     "rowEmpty": "Nothing yet",
     "search": "Search patterns",
-    "clipGone": "The clip this row played was deleted. Choose another from the list."
+    "clipGone": "The clip this row played was deleted. Choose another from the list.",
+    "rowOn": "Play {{name}}",
+    "route": "Where {{name}} plays into",
+    "rowGraph": "{{name}}: show its steps in the graph",
+    "steps": "Steps",
+    "stepsOf": "Steps in {{name}}",
+    "fewerSteps": "One step fewer",
+    "moreSteps": "One step more",
+    "pastStep": "Step {{step}}, past the end: lengthen the pattern to here",
+    "openMelody": "Melody of {{name}}, notes: {{notes}}. Double-click or press Enter to edit it.",
+    "newRow": "New instrument row",
+    "searchInstruments": "Search instruments",
+    "readingInstruments": "Reading the instruments…",
+    "noInstruments": "No instrument matches.",
+    "moreInstruments": "Showing {{shown}} of {{total}}. Type to narrow the list.",
+    "existingTracks": "Tracks not in this pattern",
+    "graphLane": "Value to draw for {{name}}",
+    "finePitch": "Fine pitch",
+    "stepValue": "{{lane}} · {{voice}}, step {{step}}"
   },
   "pack": {
     "add": "Add a one-shot of {{name}} to the pack",
@@ -1754,9 +1806,10 @@
       "editor": "Show or hide the Editor",
       "explorer": "Show or hide the File Explorer",
       "mixer": "Show or hide the Mixer",
-      "patterns": "Switch the centre between the Arrangement and the Pattern Rack",
+      "patterns": "Show or hide the Pattern Rack",
       "room": "Show or hide the Room",
-      "stage": "Show or hide the Stage"
+      "stage": "Show or hide the Stage",
+      "sheets": "Show or hide the Sheets"
     },
     "project": {
       "new": "New project",
@@ -1775,6 +1828,18 @@
     },
     "transport": {
       "playPause": "Play or pause"
+    },
+    "sheets": {
+      "open1": "Open the full score (sheet 1)",
+      "open2": "Open sheet 2",
+      "open3": "Open sheet 3",
+      "open4": "Open sheet 4",
+      "open5": "Open sheet 5",
+      "open6": "Open sheet 6",
+      "open7": "Open sheet 7",
+      "open8": "Open sheet 8",
+      "open9": "Open sheet 9",
+      "back": "Back from the open sheet"
     }
   },
   "snap": {
@@ -2040,11 +2105,47 @@
       "notOnTrack": "{{name}} is not on this track. Select the track you put it on, or go back a step.",
       "showEditor": "Show the Editor: its Device rack tab holds the selected track's devices.",
       "dropHere": "Drop it on empty ground here, below the last track: the song lands whole, as tracks and sections.",
-      "showArrangement": "Show the arrangement: the song lands there.",
       "noticeHere": "This line is it. Its ✕ puts it away once you have read it.",
       "noticeAfter": "It appears above the arrangement once a whole song lands. A single loop says nothing.",
       "flipOpen": "Press Open. Put a loop on the glass and press START, then drag a page marked DRAG TO DAW onto the arrangement: it lands as a clip.",
       "takeOpen": "Press Open. Type an artist in Search an artist, choose one of their eras, then a role on it: Lead, Ad-lib, Double, Harmony or FX."
     }
+  },
+  "trackLock": {
+    "lock": "Lock {{track}}",
+    "hint": "Lock this track's notes and clips: nothing can change them until it is unlocked. Its mix stays free.",
+    "refused": "{{name}} is locked — unlock it to change its notes or clips"
+  },
+  "tray": {
+    "open": "Read {{sheet}} full width ({{key}})",
+    "openUnkeyed": "Read {{sheet}} full width",
+    "lock": "Lock {{track}}: its notes can't be changed until it is unlocked",
+    "grip": "Drag {{track}} out as MIDI, or click to pick it to go with others",
+    "dragAll": "Drag all",
+    "dragAllTitle": "Drag every sheet's track out as MIDI, onto the desktop or into another program",
+    "balanceTitle": "Audio tracks against MIDI tracks: left plays only the audio, right only the MIDI, the middle both at full",
+    "print": "Print",
+    "printTitle": "Print every sheet"
+  },
+  "reader": {
+    "back": "Back to every sheet (Esc)",
+    "page": "Page {{n}} of {{total}}",
+    "sections": "Sections",
+    "goTo": "Go to {{section}}, bar {{bar}}, and play from there",
+    "noNotes": "This track has no notes to set as a lead sheet. Choose a MIDI track that plays the melody.",
+    "chordsOwn": "Chords: the track's own",
+    "chordsNone": "No chord symbols: no track strikes chords",
+    "chordsFrom": "Chords from {{track}}",
+    "leadTitle": "Open this track's lead sheet in the Sheets panel: the melody, its words under the notes, the chords over them"
+  },
+  "pdf": {
+    "failed": "The PDF could not be made: {{reason}}",
+    "making": "Making the PDF of the sheets…",
+    "nothing": "No MIDI track holds a note yet, so there are no sheets to make.",
+    "printFailed": "The sheets could not be printed: {{reason}}",
+    "printing": "Getting the sheets ready to print…",
+    "progress": "Making the PDF: page {{n}} of {{total}}",
+    "saved": "The sheets’ PDF is saved: {{path}}",
+    "tooBig": "The PDF would be {{size}} MB, more than the {{most}} MB a PDF can be."
   }
 }

@@ -248,6 +248,31 @@ pub fn set_master_pan(pan: f32) -> Gesture {
     )
 }
 
+/// ⛔⛔ **Moves the Audio ↔ MIDI balance** — TASK-393B: −1 only the audio
+/// tracks, 0 both at full, +1 only the MIDI tracks.
+///
+/// ⚠ [`OpKind::Mix`] on a continuous target, so a slider drag is one undo
+/// press, the way the master fader's is. ⚠ Clamped to its travel here, so a
+/// page that overshoots lands on the end; a value that is not a number is not
+/// clamped into one — `apply` refuses it.
+#[must_use]
+pub fn set_audio_midi_balance(balance: f32) -> Gesture {
+    let balance = if balance.is_finite() {
+        balance.clamp(-1.0, 1.0)
+    } else {
+        balance
+    };
+    (
+        OpKind::Mix,
+        vec![edit(
+            Target::ProjectField {
+                field: ProjectField::AudioMidiBalance,
+            },
+            Value::Real(f64::from(balance)),
+        )],
+    )
+}
+
 /// Replaces the master chain.
 #[must_use]
 pub fn set_master_chain(chain: DeviceChain) -> Gesture {
@@ -522,6 +547,25 @@ pub fn set_track_flag(id: TrackId, field: TrackField, on: bool) -> Gesture {
     (
         OpKind::Mix,
         vec![edit(Target::TrackField { id, field }, Value::Bool(on))],
+    )
+}
+
+/// ⛔⛔ **Locks a track, or unlocks it** — TASK-393A. See
+/// [`crate::track::Track::locked`].
+///
+/// ⚠ [`OpKind::EditTrack`], not `Mix`: a lock is a decision about what may be
+/// edited, one press of undo each, and the Undo menu says *Edit track*.
+#[must_use]
+pub fn set_track_locked(id: TrackId, locked: bool) -> Gesture {
+    (
+        OpKind::EditTrack,
+        vec![edit(
+            Target::TrackField {
+                id,
+                field: TrackField::Locked,
+            },
+            Value::Bool(locked),
+        )],
     )
 }
 
@@ -2595,22 +2639,7 @@ pub fn transpose_notes(source: MidiSourceId, pitches: &[(NoteId, u8)]) -> Gestur
 /// Sets velocities inside a pattern.
 #[must_use]
 pub fn set_velocities(source: MidiSourceId, velocities: &[(NoteId, u8)]) -> Gesture {
-    (
-        OpKind::EditNotes,
-        velocities
-            .iter()
-            .map(|(id, velocity)| {
-                edit(
-                    Target::NoteField {
-                        source,
-                        id: *id,
-                        field: NoteField::Velocity,
-                    },
-                    Value::Int(i64::from(*velocity)),
-                )
-            })
-            .collect(),
-    )
+    set_note_field(source, NoteField::Velocity, velocities)
 }
 
 /// ⛔ **How often each of these notes plays**, 0–100 — B5-2.
@@ -2621,39 +2650,52 @@ pub fn set_velocities(source: MidiSourceId, velocities: &[(NoteId, u8)]) -> Gest
 /// and the velocity of one note do not contend.
 #[must_use]
 pub fn set_chances(source: MidiSourceId, chances: &[(NoteId, u8)]) -> Gesture {
-    (
-        OpKind::EditNotes,
-        chances
-            .iter()
-            .map(|(id, chance)| {
-                edit(
-                    Target::NoteField {
-                        source,
-                        id: *id,
-                        field: NoteField::Chance,
-                    },
-                    Value::Int(i64::from(*chance)),
-                )
-            })
-            .collect(),
-    )
+    set_note_field(source, NoteField::Chance, chances)
 }
 
 /// ⛔ **How far each of these notes' velocity may wander**, 0–127 — B5-3.
 #[must_use]
 pub fn set_velocity_deviations(source: MidiSourceId, spreads: &[(NoteId, u8)]) -> Gesture {
+    set_note_field(source, NoteField::VelocityDeviation, spreads)
+}
+
+/// ⛔ **Where each of these notes sits, left to right**, −100 to 100 —
+/// TASK-398C, the Pattern Rack's graph. ⚠ One operation for the whole sweep,
+/// as [`set_chances`] is; the grain is [`NoteField`], one target per note.
+#[must_use]
+pub fn set_note_pans(source: MidiSourceId, pans: &[(NoteId, i8)]) -> Gesture {
+    set_note_field(source, NoteField::Pan, pans)
+}
+
+/// ⛔ **How far off its pitch each of these notes is tuned**, −100 to 100
+/// cents — TASK-398C, the graph's *Fine pitch*. One operation, as above.
+#[must_use]
+pub fn set_note_fines(source: MidiSourceId, cents: &[(NoteId, i8)]) -> Gesture {
+    set_note_field(source, NoteField::Fine, cents)
+}
+
+/// ⛔ **One whole-number field of several notes, as ONE operation** — the edit
+/// loop every setter above is (velocity, chance, spread, pan, fine), and the
+/// Pattern Rack's graph's one door (`patternrack`'s lanes).
+///
+/// ⚠ For a field whose value is a number (`Value::Int`); a note's start and
+/// length are ticks and have their own builders. ⚠ Nothing is held to a range
+/// here: `Project::apply` refuses a value the field cannot hold, and a caller
+/// that means *"all the way"* clamps first (the rack's lanes do).
+#[must_use]
+pub fn set_note_field<T: Copy + Into<i64>>(
+    source: MidiSourceId,
+    field: NoteField,
+    values: &[(NoteId, T)],
+) -> Gesture {
     (
         OpKind::EditNotes,
-        spreads
+        values
             .iter()
-            .map(|(id, spread)| {
+            .map(|&(id, value)| {
                 edit(
-                    Target::NoteField {
-                        source,
-                        id: *id,
-                        field: NoteField::VelocityDeviation,
-                    },
-                    Value::Int(i64::from(*spread)),
+                    Target::NoteField { source, id, field },
+                    Value::Int(value.into()),
                 )
             })
             .collect(),
@@ -2679,6 +2721,8 @@ pub fn note(author: AuthorId, start_tick: u64, length_ticks: u64, pitch: u8, vel
         // the doors.
         chance: crate::source::FULL_CHANCE,
         velocity_deviation: 0,
+        pan: 0,
+        fine: 0,
         author,
     }
 }

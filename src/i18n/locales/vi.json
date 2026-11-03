@@ -1051,7 +1051,6 @@
     "browserBack": "Lùi lại, và từ một thư mục cuối cùng về danh mục.",
     "browserForward": "Tiến vào thư mục bạn ở gần nhất.",
     "ccLane": "Vẽ đường cong bộ điều khiển trên câu nhạc. Một lượt kéo là một lần hoàn tác.",
-    "centre": "Đặt {{region}} vào vùng giữa. {{chord}}",
     "chanceLane": "Mỗi nốt vang lên thường xuyên đến mức nào. Kéo cột xuống và nốt đó bắt đầu đôi khi im lặng — cùng một ô nhịp của bài luôn nghe như nhau.",
     "comp": "Kéo qua một bản thu để chọn nó cho những ô nhịp đó. Không có gì bị cắt và một lần hoàn tác sẽ trả lại lựa chọn.",
     "deviationLane": "Velocity của mỗi nốt có thể lệch bao xa so với giá trị bạn vẽ. Bằng không thì không lệch.",
@@ -1139,27 +1138,49 @@
   },
   "lyrics": {
     "addLine": "Thêm một dòng",
+    "changedUnder": "Đã được đổi ở nơi khác thành “{{text}}”. Chữ của bạn vẫn được giữ, và được gửi khi nhấn Enter hoặc rời khỏi ô.",
+    "checks": "Kiểm tra lời",
     "confirmRemove": "Bỏ thật chứ?",
+    "flow": "Lưới flow",
+    "flowClose": "Đóng lưới flow",
+    "flowEmpty": "Tách một dòng thành âm tiết để xem nó trên lưới flow.",
+    "flowTitle": "Mở lưới flow: âm tiết của mỗi ô nhịp trên lưới móc kép, và độ pocket",
     "import": "Nhập tệp lời .txt hoặc .lrc",
+    "lineN": "dòng {{n}}",
     "lineText": "Chữ của dòng này",
     "newLine": "Dòng mới",
     "noTrack": "Chọn một track để viết lời cho nó.",
     "none": "Giọng hát này chưa có lời.",
+    "notFitted": "Các âm tiết chưa nằm trên nốt của chúng: Tách đặt mỗi âm tiết lên nốt của nó.",
     "nudgeBack": "Đẩy dòng này sớm một ô nhịp",
     "nudgeOn": "Đẩy dòng này muộn một ô nhịp",
+    "rapPick": "Chọn một bản thu trên track này để canh thời gian so với các âm tiết đã đặt",
+    "rapTitle": "Rap đi: canh thời gian bản thu đã chọn trên track này so với các âm tiết đã đặt (giọng hát đã thu, hoặc flow gõ trên một phím)",
+    "rapping": "Đang canh thời gian bản thu…",
     "remove": "Bỏ lời này",
     "removeLine": "Bỏ dòng này",
     "rest": "Giữa các dòng",
+    "rhymes": "Vần",
+    "rhymesTitle": "Tô màu từ cuối của mỗi dòng theo vần và ghi sơ đồ vần của mỗi đoạn",
     "show": "Lời bài hát",
     "snapshotClear": "Xóa lời của bản thu đã chọn",
     "snapshotSet": "Gán bản thu đã chọn cho lời này",
     "snapshots_other": "{{count}} bản thu theo lời này",
+    "spelling": "Chính tả",
+    "spellingTitle": "Chính tả: sửa từ viết sai khi gõ xong từ (từ điển tiếng Anh)",
     "split": "Tách dòng này thành các âm tiết",
-    "start": "Thêm lời"
+    "splitNotes": "Đặt mỗi âm tiết lên nốt của nó (- tách từ, _ ngân một nốt)",
+    "start": "Thêm lời",
+    "stress": "Dấu trọng âm",
+    "stressTitle": "Đánh dấu âm tiết nhấn của mỗi từ",
+    "takeChanged": "Dùng chữ mới",
+    "typingHint": "- giữa các âm tiết, _ ngân một nốt. Tab hoàn tất một từ; Shift+Tab hoặc ✓ giữ nguyên như đã gõ."
   },
   "menu": {
     "edit": "Chỉnh sửa",
     "help": "Trợ giúp",
+    "sheetsPdf": "Xuất bản nhạc ra PDF…",
+    "sheetsPrint": "In bản nhạc…",
     "track": "Track",
     "transport": "Transport",
     "view": "Xem"
@@ -1255,7 +1276,9 @@
   },
   "panels": {
     "attach": "Đưa về cửa sổ chính",
-    "attachHint": "Kéo để di chuyển cửa sổ này. Nút sẽ đưa bảng về chỗ cũ.",
+    "attachHint": "Kéo để di chuyển cửa sổ này. ⇲ đưa bảng về cửa sổ chính.",
+    "close": "Ẩn cửa sổ này",
+    "closeHint": "Ẩn cửa sổ này. Nút của bảng trong cửa sổ chính sẽ mở lại nó ở đúng chỗ cũ.",
     "detach": "Mở trong cửa sổ riêng",
     "editor": "Trình chỉnh sửa",
     "editorHint": "Sửa nốt, lực gõ và tự động hoá bên trong clip đang chọn.",
@@ -1296,8 +1319,19 @@
       "tooManyTitle": "Quá nhiều nốt cho sân khấu",
       "tooManyBody": "Track này chơi {{notes}} nốt, còn sân khấu chơi tối đa {{most}} nốt trên một track. Hãy chia nó thành các track ngắn hơn, hoặc theo dõi một track khác."
     },
+    "sheets": "Bản nhạc",
+    "sheetsHint": "Bất kỳ track MIDI nào dưới dạng bản nhạc, chạy theo đầu phát.",
     "settings": "Cài đặt",
     "tooNarrow": "Cửa sổ quá hẹp cho {{region}}"
+  },
+  "sheets": {
+    "empty": "Chưa có track MIDI nào để ghi thành bản nhạc.",
+    "emptyBody": "Đặt nốt lên một track MIDI và bản nhạc của nó hiện ở đây, cùng tổng phổ của mọi track.",
+    "tooMany": "Track này chơi {{notes}} nốt, còn một bản nhạc chứa tối đa {{most}} nốt. Hãy chia thành các track ngắn hơn để đọc như bản nhạc.",
+    "tooManyShort": "{{notes}} nốt: quá nhiều cho một bản nhạc",
+    "loading": "Đang ghi bản nhạc…",
+    "failed": "Không ghi được bản nhạc này. Hãy đóng bảng Bản nhạc rồi mở lại.",
+    "desk": "Tất cả bản nhạc"
   },
   "patterns": {
     "add": "Pattern mới",
@@ -1329,7 +1363,25 @@
     "rename": "Đổi tên",
     "rowEmpty": "Chưa có gì",
     "search": "Tìm pattern",
-    "clipGone": "Đoạn mà hàng này phát đã bị xóa. Hãy chọn đoạn khác trong danh sách."
+    "clipGone": "Đoạn mà hàng này phát đã bị xóa. Hãy chọn đoạn khác trong danh sách.",
+    "rowOn": "Phát {{name}}",
+    "route": "Nơi {{name}} phát vào",
+    "rowGraph": "{{name}}: hiện các bước trên đồ thị",
+    "steps": "Số bước",
+    "stepsOf": "Số bước trong {{name}}",
+    "fewerSteps": "Bớt một bước",
+    "moreSteps": "Thêm một bước",
+    "pastStep": "Bước {{step}}, quá điểm kết thúc: kéo dài pattern đến đây",
+    "openMelody": "Giai điệu của {{name}}, nốt: {{notes}}. Nhấp đúp hoặc nhấn Enter để sửa.",
+    "newRow": "Hàng nhạc cụ mới",
+    "searchInstruments": "Tìm nhạc cụ",
+    "readingInstruments": "Đang đọc các nhạc cụ…",
+    "noInstruments": "Không có nhạc cụ nào khớp.",
+    "moreInstruments": "Đang hiện {{shown}} trên {{total}}. Gõ để thu hẹp danh sách.",
+    "existingTracks": "Các track không có trong pattern này",
+    "graphLane": "Giá trị vẽ cho {{name}}",
+    "finePitch": "Cao độ tinh chỉnh",
+    "stepValue": "{{lane}} · {{voice}}, bước {{step}}"
   },
   "pack": {
     "add": "Thêm một one-shot của {{name}} vào gói",
@@ -1737,9 +1789,10 @@
       "editor": "Hiện hoặc ẩn Trình chỉnh sửa",
       "explorer": "Hiện hoặc ẩn Trình duyệt tệp",
       "mixer": "Hiện hoặc ẩn Bàn trộn",
-      "patterns": "Chuyển vùng giữa Bố cục và Giá pattern",
+      "patterns": "Hiện hoặc ẩn Giá pattern",
       "room": "Hiện hoặc ẩn Phòng",
-      "stage": "Hiện hoặc ẩn Sân khấu"
+      "stage": "Hiện hoặc ẩn Sân khấu",
+      "sheets": "Hiện hoặc ẩn Bản nhạc"
     },
     "project": {
       "new": "Dự án mới",
@@ -1758,6 +1811,18 @@
     },
     "transport": {
       "playPause": "Phát hoặc tạm dừng"
+    },
+    "sheets": {
+      "open1": "Mở tổng phổ (bản nhạc 1)",
+      "open2": "Mở bản nhạc 2",
+      "open3": "Mở bản nhạc 3",
+      "open4": "Mở bản nhạc 4",
+      "open5": "Mở bản nhạc 5",
+      "open6": "Mở bản nhạc 6",
+      "open7": "Mở bản nhạc 7",
+      "open8": "Mở bản nhạc 8",
+      "open9": "Mở bản nhạc 9",
+      "back": "Quay lại từ bản nhạc đang mở"
     }
   },
   "snap": {
@@ -2020,11 +2085,47 @@
       "notOnTrack": "{{name}} không có trên track này. Chọn track bạn đã đặt nó lên, hoặc lùi lại một bước.",
       "showEditor": "Hiện Trình chỉnh sửa: tab Giá thiết bị trong đó chứa các thiết bị của track đang chọn.",
       "dropHere": "Thả nó vào vùng trống ở đây, bên dưới track cuối cùng: bài hát đến trọn vẹn, thành các track và đoạn.",
-      "showArrangement": "Hiện bố cục: bài hát sẽ đến đó.",
       "noticeHere": "Chính là dòng này. Nút ✕ của nó cất dòng đi khi bạn đã đọc xong.",
       "noticeAfter": "Dòng này hiện phía trên bố cục khi một bài hát trọn vẹn đến. Một loop đơn lẻ không báo gì.",
       "flipOpen": "Nhấn Mở. Đặt một loop lên mặt kính và nhấn START, rồi kéo một trang có nhãn KÉO VÀO DAW vào bố cục: nó đến dưới dạng clip.",
       "takeOpen": "Nhấn Mở. Gõ tên nghệ sĩ vào Tìm nghệ sĩ, chọn một trong các thời kỳ của họ, rồi một vai trò: Giọng chính, Ad-lib, Double, Hòa âm hoặc FX."
     }
+  },
+  "trackLock": {
+    "lock": "Khóa {{track}}",
+    "hint": "Khóa nốt và clip của track này: không gì có thể thay đổi chúng cho đến khi mở khóa. Phần mix vẫn tự do.",
+    "refused": "{{name}} đang bị khóa — hãy mở khóa để thay đổi nốt hoặc clip của nó"
+  },
+  "tray": {
+    "open": "Đọc {{sheet}} toàn chiều rộng ({{key}})",
+    "openUnkeyed": "Đọc {{sheet}} toàn chiều rộng",
+    "lock": "Khóa {{track}}: không thể đổi nốt của nó cho đến khi mở khóa",
+    "grip": "Kéo {{track}} ra ngoài dưới dạng MIDI, hoặc bấm để chọn cùng các track khác",
+    "dragAll": "Kéo tất cả",
+    "dragAllTitle": "Kéo track của mọi bản nhạc dưới dạng MIDI ra màn hình nền hoặc vào chương trình khác",
+    "balanceTitle": "Track âm thanh so với track MIDI: bên trái chỉ âm thanh, bên phải chỉ MIDI, ở giữa cả hai đều tối đa",
+    "print": "In",
+    "printTitle": "In tất cả bản nhạc"
+  },
+  "reader": {
+    "back": "Quay lại tất cả bản nhạc (Esc)",
+    "page": "Trang {{n}}/{{total}}",
+    "sections": "Các đoạn",
+    "goTo": "Đến {{section}}, ô nhịp {{bar}}, và phát từ đó",
+    "noNotes": "Track này không có nốt để làm bản nhạc chính. Hãy chọn một track MIDI chơi giai điệu.",
+    "chordsOwn": "Hợp âm: của chính track",
+    "chordsNone": "Không có ký hiệu hợp âm: không track nào chơi hợp âm",
+    "chordsFrom": "Hợp âm từ {{track}}",
+    "leadTitle": "Mở bản nhạc chính của track này trong bảng Bản nhạc: giai điệu, lời dưới nốt, hợp âm phía trên"
+  },
+  "pdf": {
+    "failed": "Không tạo được PDF: {{reason}}",
+    "making": "Đang tạo PDF bản nhạc…",
+    "nothing": "Chưa có track MIDI nào chứa nốt, nên chưa có bản nhạc nào để tạo.",
+    "printFailed": "Không in được bản nhạc: {{reason}}",
+    "printing": "Đang chuẩn bị bản nhạc để in…",
+    "progress": "Đang tạo PDF: trang {{n}} trên {{total}}",
+    "saved": "Đã lưu PDF bản nhạc: {{path}}",
+    "tooBig": "PDF sẽ nặng {{size}} MB, quá mức {{most}} MB mà một PDF được phép."
   }
 }

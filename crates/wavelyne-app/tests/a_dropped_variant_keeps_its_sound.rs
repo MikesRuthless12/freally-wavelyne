@@ -215,10 +215,7 @@ fn play(device: &mut dyn StockDevice, key: u8) -> Vec<f64> {
     let mut out = Vec::new();
     let on = [TimedNote {
         frame: 0,
-        message: NoteMessage::On {
-            note: key,
-            velocity: 0.8,
-        },
+        message: NoteMessage::on(key, 0.8),
     }];
     for index in 0..94 {
         scratch.fill(0.0);

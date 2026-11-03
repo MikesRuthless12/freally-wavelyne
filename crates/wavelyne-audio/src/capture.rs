@@ -562,10 +562,7 @@ mod tests {
     }
 
     fn on(note: u8) -> Message {
-        Message::NoteOn {
-            note,
-            velocity: 100,
-        }
+        Message::note_on(note, 100)
     }
 
     #[test]

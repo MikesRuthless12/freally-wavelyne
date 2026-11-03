@@ -1058,7 +1058,6 @@
     "browserBack": "Geht zurück, aus einem Ordner schließlich zu den Kategorien.",
     "browserForward": "Geht vorwärts in den zuletzt geöffneten Ordner.",
     "ccLane": "Zeichne eine Controller-Kurve über die Phrase. Ein Zug ist ein Undo.",
-    "centre": "Die Mitte mit {{region}} füllen. {{chord}}",
     "chanceLane": "Wie oft jede Note klingt. Zieh einen Balken herunter, und die Note schweigt manchmal — derselbe Takt des Songs klingt dabei immer gleich.",
     "comp": "Ziehe über einen Take, um ihn für diese Takte zu wählen. Nichts wird beschnitten, und ein Undo nimmt die Wahl zurück.",
     "deviationLane": "Wie weit die Anschlagstärke einer Note von der gezeichneten abweichen darf. Bei null weicht nichts ab.",
@@ -1148,28 +1147,50 @@
   },
   "lyrics": {
     "addLine": "Zeile hinzufügen",
+    "changedUnder": "Anderswo geändert zu „{{text}}“. Dein Text bleibt und wird mit Enter oder beim Verlassen des Felds gesendet.",
+    "checks": "Textprüfungen",
     "confirmRemove": "Wirklich entfernen?",
+    "flow": "Flow-Raster",
+    "flowClose": "Flow-Raster schließen",
+    "flowEmpty": "Teile eine Zeile in Silben, um sie im Flow-Raster zu sehen.",
+    "flowTitle": "Das Flow-Raster öffnen: die Silben jedes Takts auf dem Sechzehntelraster und der Pocket",
     "import": "Songtextdatei (.txt oder .lrc) importieren",
+    "lineN": "Zeile {{n}}",
     "lineText": "Der Text dieser Zeile",
     "newLine": "Neue Zeile",
     "noTrack": "Wähle eine Spur, um Text dafür zu schreiben.",
     "none": "Für diesen Gesang gibt es noch keinen Text.",
+    "notFitted": "Ihre Silben liegen noch nicht auf ihren Noten: Teilen legt jede auf ihre Note.",
     "nudgeBack": "Diese Zeile einen Takt früher setzen",
     "nudgeOn": "Diese Zeile einen Takt später setzen",
+    "rapPick": "Wähle einen Take dieser Spur, um ihn gegen die gesetzten Silben zu timen",
+    "rapTitle": "Rap it: den gewählten Take dieser Spur gegen die gesetzten Silben timen (ein aufgenommener Gesang oder ein auf einer Taste getippter Flow)",
+    "rapping": "Der Take wird getimt…",
     "remove": "Diesen Text entfernen",
     "removeLine": "Diese Zeile entfernen",
     "rest": "Zwischen den Zeilen",
+    "rhymes": "Reime",
+    "rhymesTitle": "Das letzte Wort jeder Zeile nach seinem Reim färben und das Reimschema jedes Abschnitts anzeigen",
     "show": "Songtext",
     "snapshotClear": "Den Text des gewählten Takes löschen",
     "snapshotSet": "Den gewählten Take auf diesen Text setzen",
     "snapshots_one": "{{count}} Take zu diesem Text aufgenommen",
     "snapshots_other": "{{count}} Takes zu diesem Text aufgenommen",
+    "spelling": "Rechtschreibung",
+    "spellingTitle": "Rechtschreibung: ein falsch geschriebenes Wort am Wortende korrigieren (englisches Wörterbuch)",
     "split": "Diese Zeile in Silben teilen",
-    "start": "Songtext hinzufügen"
+    "splitNotes": "Jede Silbe auf ihre Note legen (- teilt ein Wort, _ hält eine Note)",
+    "start": "Songtext hinzufügen",
+    "stress": "Betonungszeichen",
+    "stressTitle": "Die betonte Silbe jedes Wortes markieren",
+    "takeChanged": "Neuen Text übernehmen",
+    "typingHint": "- zwischen Silben, _ hält eine Note. Tab vervollständigt ein Wort; Umschalt+Tab oder ✓ behält es wie getippt."
   },
   "menu": {
     "edit": "Bearbeiten",
     "help": "Hilfe",
+    "sheetsPdf": "Noten als PDF exportieren…",
+    "sheetsPrint": "Noten drucken…",
     "track": "Spur",
     "transport": "Transport",
     "view": "Ansicht"
@@ -1266,7 +1287,9 @@
   },
   "panels": {
     "attach": "Zurück ins Hauptfenster",
-    "attachHint": "Ziehen, um dieses Fenster zu bewegen. Die Schaltfläche holt das Bedienfeld zurück.",
+    "attachHint": "Ziehen, um dieses Fenster zu bewegen. ⇲ holt das Bedienfeld ins Hauptfenster zurück.",
+    "close": "Dieses Fenster ausblenden",
+    "closeHint": "Dieses Fenster ausblenden. Die Schaltfläche des Bedienfelds im Hauptfenster öffnet es wieder an derselben Stelle.",
     "detach": "In eigenem Fenster öffnen",
     "editor": "Editor",
     "editorHint": "Noten, Anschlagstärken und Automation im ausgewählten Clip bearbeiten.",
@@ -1307,8 +1330,19 @@
       "tooManyTitle": "Zu viele Noten für die Bühne",
       "tooManyBody": "Diese Spur spielt {{notes}} Noten, die Bühne spielt höchstens {{most}} pro Spur. Teile sie in kürzere Spuren auf oder folge einer anderen."
     },
+    "sheets": "Noten",
+    "sheetsHint": "Jede MIDI-Spur als Notenblatt, das dem Abspielkopf folgt.",
     "settings": "Einstellungen",
     "tooNarrow": "Das Fenster ist zu schmal für {{region}}"
+  },
+  "sheets": {
+    "empty": "Noch keine MIDI-Spur für den Notensatz.",
+    "emptyBody": "Setze Noten auf eine MIDI-Spur, dann erscheint hier ihr Notenblatt, dazu die Partitur aller Spuren.",
+    "tooMany": "Diese Spur spielt {{notes}} Noten, ein Notenblatt setzt bis zu {{most}}. Teile sie in kürzere Spuren, um sie als Notenblatt zu lesen.",
+    "tooManyShort": "{{notes}} Noten: zu viele für ein Notenblatt",
+    "loading": "Das Notenblatt wird gesetzt…",
+    "failed": "Dieses Notenblatt konnte nicht gesetzt werden. Schließe „Noten“ und öffne es erneut.",
+    "desk": "Alle Notenblätter"
   },
   "patterns": {
     "add": "Neues Pattern",
@@ -1340,7 +1374,25 @@
     "rename": "Umbenennen",
     "rowEmpty": "Noch nichts",
     "search": "Patterns durchsuchen",
-    "clipGone": "Der Clip, den diese Zeile gespielt hat, wurde gelöscht. Wähle einen anderen aus der Liste."
+    "clipGone": "Der Clip, den diese Zeile gespielt hat, wurde gelöscht. Wähle einen anderen aus der Liste.",
+    "rowOn": "{{name}} spielen",
+    "route": "Wohin {{name}} spielt",
+    "rowGraph": "{{name}}: Schritte im Graphen zeigen",
+    "steps": "Schritte",
+    "stepsOf": "Schritte in {{name}}",
+    "fewerSteps": "Ein Schritt weniger",
+    "moreSteps": "Ein Schritt mehr",
+    "pastStep": "Schritt {{step}}, hinter dem Ende: Pattern bis hierher verlängern",
+    "openMelody": "Melodie von {{name}}, Noten: {{notes}}. Doppelklick oder Enter zum Bearbeiten.",
+    "newRow": "Neue Instrumentenzeile",
+    "searchInstruments": "Instrumente suchen",
+    "readingInstruments": "Instrumente werden gelesen…",
+    "noInstruments": "Kein Instrument passt.",
+    "moreInstruments": "{{shown}} von {{total}} angezeigt. Tippen, um die Liste einzugrenzen.",
+    "existingTracks": "Spuren, die nicht in diesem Pattern sind",
+    "graphLane": "Wert, der für {{name}} gezeichnet wird",
+    "finePitch": "Feinstimmung",
+    "stepValue": "{{lane}} · {{voice}}, Schritt {{step}}"
   },
   "pack": {
     "add": "Einen One-Shot von {{name}} zum Paket hinzufügen",
@@ -1754,9 +1806,10 @@
       "editor": "Editor ein- oder ausblenden",
       "explorer": "Dateibrowser ein- oder ausblenden",
       "mixer": "Mischpult ein- oder ausblenden",
-      "patterns": "Mitte zwischen Arrangement und Pattern-Rack umschalten",
+      "patterns": "Pattern-Rack ein- oder ausblenden",
       "room": "Raum ein- oder ausblenden",
-      "stage": "Bühne ein- oder ausblenden"
+      "stage": "Bühne ein- oder ausblenden",
+      "sheets": "Noten ein- oder ausblenden"
     },
     "project": {
       "new": "Neues Projekt",
@@ -1775,6 +1828,18 @@
     },
     "transport": {
       "playPause": "Wiedergabe oder Pause"
+    },
+    "sheets": {
+      "open1": "Partitur öffnen (Blatt 1)",
+      "open2": "Notenblatt 2 öffnen",
+      "open3": "Notenblatt 3 öffnen",
+      "open4": "Notenblatt 4 öffnen",
+      "open5": "Notenblatt 5 öffnen",
+      "open6": "Notenblatt 6 öffnen",
+      "open7": "Notenblatt 7 öffnen",
+      "open8": "Notenblatt 8 öffnen",
+      "open9": "Notenblatt 9 öffnen",
+      "back": "Zurück vom offenen Notenblatt"
     }
   },
   "snap": {
@@ -2040,11 +2105,47 @@
       "notOnTrack": "{{name}} liegt nicht auf dieser Spur. Wähle die Spur, auf die du es gelegt hast, oder geh einen Schritt zurück.",
       "showEditor": "Blende den Editor ein: Sein Tab „Geräte-Rack“ zeigt die Geräte der ausgewählten Spur.",
       "dropHere": "Lass ihn hier auf freier Fläche unter der letzten Spur fallen: Der Song landet komplett, als Spuren und Abschnitte.",
-      "showArrangement": "Blende das Arrangement ein: Dort landet der Song.",
       "noticeHere": "Diese Zeile ist es. Ihr ✕ räumt sie weg, sobald du sie gelesen hast.",
       "noticeAfter": "Sie erscheint über dem Arrangement, sobald ein ganzer Song landet. Ein einzelner Loop sagt nichts.",
       "flipOpen": "Drücke „Öffnen“. Leg einen Loop auf die Glasplatte und drücke START, dann zieh eine Seite mit IN DIE DAW ZIEHEN ins Arrangement: Sie landet als Clip.",
       "takeOpen": "Drücke „Öffnen“. Tippe einen Künstler in „Künstler suchen“, wähle eine seiner Ären und dann eine Rolle darauf: Lead, Ad-lib, Double, Harmonie oder FX."
     }
+  },
+  "trackLock": {
+    "lock": "{{track}} sperren",
+    "hint": "Sperrt die Noten und Clips dieser Spur: Nichts kann sie ändern, bis sie entsperrt wird. Ihr Mix bleibt frei.",
+    "refused": "{{name}} ist gesperrt – entsperre die Spur, um ihre Noten oder Clips zu ändern"
+  },
+  "tray": {
+    "open": "{{sheet}} in voller Breite lesen ({{key}})",
+    "openUnkeyed": "{{sheet}} in voller Breite lesen",
+    "lock": "{{track}} sperren: Ihre Noten bleiben unverändert, bis sie entsperrt wird",
+    "grip": "{{track}} als MIDI hinausziehen oder klicken, um sie mit anderen auszuwählen",
+    "dragAll": "Alle ziehen",
+    "dragAllTitle": "Die Spur jedes Notenblatts als MIDI hinausziehen, auf den Desktop oder in ein anderes Programm",
+    "balanceTitle": "Audiospuren gegen MIDI-Spuren: links nur Audio, rechts nur MIDI, in der Mitte beide voll",
+    "print": "Drucken",
+    "printTitle": "Alle Notenblätter drucken"
+  },
+  "reader": {
+    "back": "Zurück zu allen Notenblättern (Esc)",
+    "page": "Seite {{n}} von {{total}}",
+    "sections": "Abschnitte",
+    "goTo": "Zu {{section}}, Takt {{bar}}, springen und von dort spielen",
+    "noNotes": "Diese Spur hat keine Noten für ein Leadsheet. Wähle eine MIDI-Spur, die die Melodie spielt.",
+    "chordsOwn": "Akkorde: die eigenen der Spur",
+    "chordsNone": "Keine Akkordsymbole: keine Spur spielt Akkorde",
+    "chordsFrom": "Akkorde aus {{track}}",
+    "leadTitle": "Das Leadsheet dieser Spur in „Noten“ öffnen: die Melodie, ihr Text unter den Noten, die Akkorde darüber"
+  },
+  "pdf": {
+    "failed": "Das PDF konnte nicht erstellt werden: {{reason}}",
+    "making": "PDF der Noten wird erstellt…",
+    "nothing": "Noch hält keine MIDI-Spur eine Note, also gibt es keine Noten zu erstellen.",
+    "printFailed": "Die Noten konnten nicht gedruckt werden: {{reason}}",
+    "printing": "Die Noten werden für den Druck vorbereitet…",
+    "progress": "PDF wird erstellt: Seite {{n}} von {{total}}",
+    "saved": "Das PDF der Noten ist gespeichert: {{path}}",
+    "tooBig": "Das PDF wäre {{size}} MB groß, mehr als die {{most}} MB, die ein PDF haben darf."
   }
 }

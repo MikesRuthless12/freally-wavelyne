@@ -218,6 +218,14 @@ pub enum NodeKind {
         /// ⚠ `None` is the ordinary case — a fader nobody has automated — and
         /// it takes the cheap path: one multiply by a constant.
         automation: Option<u32>,
+        /// ⛔⛔ **Which side of the Audio ↔ MIDI balance this node carries** —
+        /// TASK-393B: set on a track's balance stage alone, where its signal
+        /// leaves its devices (`Mixer::to_graph`), and `None` for every fader
+        /// and send. ⚠ The block's glide for that side ([`Moment::balance`])
+        /// multiplies it, sample by sample while it moves; a plan nobody
+        /// attached a [`crate::balance::Balance`] to — every export — plays it
+        /// at unity.
+        balance: Option<crate::balance::Side>,
     },
     /// Sums its inputs. A bus.
     Sum,
@@ -641,14 +649,23 @@ fn velocity_of(wire: u8) -> f32 {
 /// note. ⚠ The sustain pedal's lift is
 /// [`wavelyne_dsp::device::NoteMessage::ChangePedal`], and every other
 /// controller is still DROPPED rather than mapped onto something.
+///
+/// ⛔ **A note-on keeps its own pan and fine pitch** — TASK-398C, the Pattern
+/// Rack's graph: percent and cents here, `Place` on the device's side
+/// (`Place::from_note`, the one conversion).
 fn note_message(message: crate::midi::Message) -> Option<wavelyne_dsp::device::NoteMessage> {
     match message {
-        crate::midi::Message::NoteOn { note, velocity } => {
-            Some(wavelyne_dsp::device::NoteMessage::On {
-                note,
-                velocity: velocity_of(velocity),
-            })
-        }
+        crate::midi::Message::NoteOn {
+            note,
+            velocity,
+            pan,
+            fine,
+        } => Some(wavelyne_dsp::device::NoteMessage::on_with(
+            note,
+            velocity_of(velocity),
+            pan,
+            fine,
+        )),
         crate::midi::Message::NoteOff { note, .. } => {
             Some(wavelyne_dsp::device::NoteMessage::Off { note })
         }
@@ -1523,6 +1540,10 @@ impl GraphBuilder {
             // it on the first block — see `set_sample_rate` and `set_tempo`.
             sample_rate: 48_000.0,
             tempo_bpm: 120.0,
+            // ⛔ TASK-393B: no balance until the live publish attaches one, and
+            // both sides at full — what an export plays.
+            balance: None,
+            balance_now: [1.0, 1.0],
             // ⚠ Stopped until the callback says otherwise, which is the safe
             // direction — see `RenderPlan::set_rolling`.
             rolling: false,
@@ -1996,6 +2017,10 @@ pub(crate) struct Moment {
     seconds: f64,
     sample_rate: f64,
     tempo_bpm: f64,
+    /// ⛔ **This block's Audio ↔ MIDI glide** — TASK-393B, `[audio, midi]`,
+    /// each `(from, to)`. See [`crate::balance::glide`]. ⚠ Worked out once per
+    /// block on the calling thread and copied to every lane with the rest.
+    balance: crate::balance::Glide,
 }
 
 /// ⛔ **The plan's note buses, as one step borrows them** — TASK-088C. A lane's
@@ -2657,6 +2682,15 @@ pub struct RenderPlan {
     sample_rate: f64,
     /// The session tempo at the start of this block.
     tempo_bpm: f64,
+    /// ⛔⛔ **WHERE THE PRODUCER HAS THE AUDIO ↔ MIDI SLIDER** — TASK-393B, or
+    /// `None`: every plan but the live stream's, which plays every side at
+    /// unity. See [`Self::set_balance`].
+    balance: Option<Arc<crate::balance::Balance>>,
+    /// ⛔ **Where each side's multiplier stands**, `[audio, midi]`, gliding
+    /// toward the slider a block at a time. ⚠ Handed on at a swap
+    /// ([`crate::schedule::Handover::take_over`]), so a rebuild mid-glide goes
+    /// on from where it was rather than jumping.
+    balance_now: [f32; 2],
 }
 
 impl RenderPlan {
@@ -2778,6 +2812,17 @@ impl RenderPlan {
     /// it rather than a number somebody typed twice.
     pub fn set_tempo(&mut self, tempo_bpm: f64) {
         self.tempo_bpm = tempo_bpm;
+    }
+
+    /// ⛔⛔ **GIVES THE PLAN THE AUDIO ↔ MIDI SLIDER** — TASK-393B. Off the
+    /// audio thread, by the live publish alone, beside the streams.
+    ///
+    /// ⚠ Shared and outliving the plan, as the streams are: the seam moves it
+    /// and the next block hears it, with no rebuild. ⛔ **An export never calls
+    /// this**, so a bounce, a stem or a freeze plays every side at unity — the
+    /// slider is a listening aid (see [`crate::balance`]).
+    pub fn set_balance(&mut self, balance: Arc<crate::balance::Balance>) {
+        self.balance = Some(balance);
     }
 
     /// What is in the rack, in slot order. ⚠ For a gate, not the audio thread.
@@ -3197,7 +3242,21 @@ impl RenderPlan {
         // this is a memset of one `usize` per bus and usually of nothing.
         self.note_bus_len.fill(0);
 
-        let moment = self.moment();
+        // ⛔⛔ TASK-393B: **the Audio ↔ MIDI glide for this block** — each side
+        // moved toward the slider by at most a block's share of the glide.
+        // ⚠ One atomic load and a few multiplies; nothing allocated. A plan
+        // with no balance keeps both at full and costs nothing.
+        let balance = match self.balance.as_deref() {
+            Some(balance) => crate::balance::glide(
+                &mut self.balance_now,
+                crate::balance::gains(balance.get()),
+                frames,
+                self.sample_rate,
+            ),
+            None => crate::balance::UNITY,
+        };
+        let mut moment = self.moment();
+        moment.balance = balance;
         let Self {
             trunk,
             lanes,
@@ -3458,6 +3517,8 @@ impl RenderPlan {
             seconds: self.seconds,
             sample_rate: self.sample_rate,
             tempo_bpm: self.tempo_bpm,
+            // ⚠ Unity until `process` works out this block's glide.
+            balance: crate::balance::UNITY,
         }
     }
 
@@ -3955,14 +4016,12 @@ impl<'a> Stage<'a> {
                         for index in from_input..merged {
                             let note = self.kit.timed[index];
                             let message = match note.message {
-                                wavelyne_dsp::device::NoteMessage::On { note, velocity } => {
-                                    crate::midi::Message::NoteOn {
-                                        note,
-                                        // ⚠ Back to 0–127, which is what a
-                                        // clip stores — see `wire_velocity`.
-                                        velocity: wire_velocity(velocity),
-                                    }
-                                }
+                                // ⚠ Back to 0–127, which is what a clip stores
+                                // — see `wire_velocity`. A take records a key
+                                // as it was played: centred and in tune.
+                                wavelyne_dsp::device::NoteMessage::On {
+                                    note, velocity, ..
+                                } => crate::midi::Message::note_on(note, wire_velocity(velocity)),
                                 wavelyne_dsp::device::NoteMessage::Off { note } => {
                                     crate::midi::Message::NoteOff { note, velocity: 0 }
                                 }
@@ -4289,6 +4348,7 @@ impl<'a> Stage<'a> {
                     pan,
                     pan_law,
                     automation,
+                    balance,
                 } = kind
                 {
                     // ⛔ **PER-CHANNEL PAN, and it did not exist until the
@@ -4308,15 +4368,34 @@ impl<'a> Stage<'a> {
                     // ⚠ The fader and the pan, per lane — the part of the
                     // multiplier that does not move within a block.
                     let mut held = [0.0_f32; CHANNELS];
+                    // ⛔⛔ TASK-393B: **the Audio ↔ MIDI balance on this side**.
+                    // ⚠ Still, it folds into the held multiplier and costs
+                    // nothing; moving, it is a second pass below — a ramp
+                    // sample by sample, so a drag never clicks.
+                    let (from, to) =
+                        balance.map_or((1.0, 1.0), |side| self.moment.balance[side.index()]);
+                    let still = (to - from).abs() <= f32::EPSILON;
                     for (lane, slot) in held.iter_mut().enumerate() {
                         #[allow(clippy::cast_possible_truncation)]
                         let side = sides[lane.min(sides.len() - 1)] as f32;
-                        *slot = gain * side;
+                        *slot = gain * side * if still { to } else { 1.0 };
                     }
+                    // ⛔⛔ R5, the M4 code review (398.2, 2026-11-02): **a
+                    // multiplier of exactly 1.0 on every lane is no pass at
+                    // all.** ▶ The Audio ↔ MIDI balance stage sits on every
+                    // track, and at the slider's centre — where it nearly
+                    // always is — it multiplied every sample of every block
+                    // by 1.0; so does a 0 dB fader at centre on the balance
+                    // law. ⚠ The sum above is already the answer, to the bit
+                    // (`x * 1.0 == x`). A balance gliding still makes its one
+                    // pass below.
+                    let unity = held.iter().all(|held| held.to_bits() == 1.0_f32.to_bits());
                     match automation.and_then(|at| self.curves.get(at as usize)) {
+                        None if unity => {}
                         // ⚠ The ordinary path: one multiply per sample by a
                         // number that is not moving.
                         None => {
+                            tally_gain_pass();
                             for (lane, held) in held.iter().enumerate() {
                                 let to = out_base + lane * lane_stride;
                                 for sample in &mut self.buffers[to..to + frames] {
@@ -4325,6 +4404,7 @@ impl<'a> Stage<'a> {
                             }
                         }
                         Some(curve) if curve.is_flat() => {
+                            tally_gain_pass();
                             let value = curve.at(0);
                             for (lane, held) in held.iter().enumerate() {
                                 let to = out_base + lane * lane_stride;
@@ -4349,6 +4429,7 @@ impl<'a> Stage<'a> {
                         // lane from the first breakpoint was the same answer
                         // twice, with a division and a walk each time.
                         Some(curve) => {
+                            tally_gain_pass();
                             let span = self.moment.span_to.saturating_sub(self.moment.span_from);
                             let mut cursor = 0;
                             for frame in 0..frames {
@@ -4359,6 +4440,23 @@ impl<'a> Stage<'a> {
                                     self.buffers[out_base + lane * lane_stride + frame] *=
                                         held * value;
                                 }
+                            }
+                        }
+                    }
+                    // ⛔ TASK-393B: the glide, frame by frame — the last frame
+                    // lands on `to`, where the next block starts from.
+                    if !still {
+                        tally_gain_pass();
+                        #[allow(clippy::cast_precision_loss)]
+                        let step = (to - from) / frames.max(1) as f32;
+                        for lane in 0..CHANNELS {
+                            let at = out_base + lane * lane_stride;
+                            for (frame, sample) in
+                                self.buffers[at..at + frames].iter_mut().enumerate()
+                            {
+                                #[allow(clippy::cast_precision_loss)]
+                                let along = step.mul_add((frame + 1) as f32, from);
+                                *sample *= along;
                             }
                         }
                     }
@@ -4426,6 +4524,9 @@ impl crate::schedule::Handover for RenderPlan {
         // rebuilt plan is weighed like the last block of the one it replaces —
         // per frame (R3-4), so it holds whatever length that block was.
         self.lane_ns_per_frame = old.lane_ns_per_frame;
+        // ⛔ TASK-393B: the Audio ↔ MIDI glide goes on from where it stood, so a
+        // rebuild in the middle of a slider drag never jumps.
+        self.balance_now = old.balance_now;
         // ⛔⛔ **AND THE COMPENSATION LINES TAKE OVER WHAT THEY WERE HOLDING**
         // — R1 (review item 4). ▶ ST1 carried the devices and not the `Delay`
         // lines levelled against them, so every swap started the lines empty:
@@ -4460,6 +4561,21 @@ impl crate::schedule::Handover for RenderPlan {
             }
         }
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// ⚠ **Every multiply pass a `Gain` makes over its buffer, counted** — R5's
+    /// gate (`tests::a_still_unity_stage_makes_no_multiply_pass`). Nothing
+    /// outside this crate's own tests.
+    static GAIN_PASSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Counts one multiply pass of a `Gain` — nothing outside this crate's tests.
+#[inline]
+fn tally_gain_pass() {
+    #[cfg(test)]
+    GAIN_PASSES.with(|passes| passes.set(passes.get() + 1));
 }
 
 #[cfg(test)]
@@ -4519,6 +4635,40 @@ mod tests {
         assert_eq!(
             note_message(crate::midi::Message::ChannelPressure { value: 127 }),
             Some(NoteMessage::Channel(Expression::Pressure { amount: 1.0 }))
+        );
+    }
+
+    /// ⛔⛔ **A NOTE'S OWN FINE PITCH AND PAN REACH A DEVICE ON ITS STRIKE** —
+    /// TASK-398C. Cents become semitones and percent becomes `-1.0 ..= 1.0`,
+    /// once; never the whole track's wheel, and never a message of its own.
+    #[test]
+    fn a_notes_own_pan_and_fine_pitch_reach_a_device_on_its_strike() {
+        use wavelyne_dsp::device::{NoteMessage, Place};
+        let struck = |pan: i8, fine: i8| {
+            note_message(crate::midi::Message::NoteOn {
+                note: 38,
+                velocity: 127,
+                pan,
+                fine,
+            })
+        };
+        let on = |pan: f32, fine: f32| {
+            Some(NoteMessage::On {
+                note: 38,
+                velocity: 1.0,
+                place: Place { pan, fine },
+            })
+        };
+        assert_eq!(struck(100, -50), on(1.0, -0.5));
+        assert_eq!(
+            struck(i8::MIN, 0),
+            on(-1.0, 0.0),
+            "past hard left is hard left"
+        );
+        assert_eq!(
+            note_message(crate::midi::Message::note_on(38, 127)),
+            Some(NoteMessage::on(38, 1.0)),
+            "a key is struck centred and in tune"
         );
     }
 
@@ -4637,6 +4787,7 @@ mod tests {
                 pan: 0.0,
                 pan_law: PanLaw::Balance,
                 automation: None,
+                balance: None,
             },
             &[capture],
         );
@@ -4724,6 +4875,83 @@ mod tests {
         assert_eq!(output, input);
     }
 
+    /// One block of `[0.25, -0.5, 0.75, -1.0]` through `plan`: how many
+    /// multiply passes its `Gain`s made, and what came out.
+    fn passes_through(plan: &mut RenderPlan) -> (usize, [f32; 4]) {
+        let input = [0.25_f32, -0.5, 0.75, -1.0];
+        let mut output = [0.0_f32; 4];
+        GAIN_PASSES.with(|passes| passes.set(0));
+        plan.process(
+            &input,
+            1,
+            &mut output,
+            1,
+            4,
+            &crate::meter::Meters::new(0),
+            &crate::taps::Taps::none(),
+        );
+        (GAIN_PASSES.with(std::cell::Cell::get), output)
+    }
+
+    /// Capture ch0 → a track's Audio ↔ MIDI balance stage → emit ch0.
+    fn balance_stage(side: crate::balance::Side) -> RenderPlan {
+        let mut builder = GraphBuilder::new();
+        let capture = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+        let stage = builder.add(
+            NodeKind::Gain {
+                gain: 1.0,
+                pan: 0.0,
+                pan_law: PanLaw::Balance,
+                automation: None,
+                balance: Some(side),
+            },
+            &[capture],
+        );
+        builder.add(NodeKind::Emit { channel: 0 }, &[stage]);
+        builder.build(4).expect("builds")
+    }
+
+    /// ⛔⛔ **A STILL, UNITY STAGE HANDS ITS SUM ON WITHOUT A MULTIPLY PASS** —
+    /// R5, the M4 code review (398.2, 2026-11-02). ▶ The Audio ↔ MIDI balance
+    /// stage sits on every track, and at the slider's centre — where it
+    /// nearly always is — it multiplied every sample of every block by 1.0;
+    /// so did a 0 dB fader at centre on the balance law. ⚠ The bits are the
+    /// same either way: what this counts is the pass.
+    #[test]
+    fn a_still_unity_stage_makes_no_multiply_pass() {
+        use crate::balance::{Balance, Side};
+        let input = [0.25_f32, -0.5, 0.75, -1.0];
+        // No balance attached — every export — and the live slider at centre.
+        let mut export = balance_stage(Side::Midi);
+        assert_eq!(
+            passes_through(&mut export),
+            (0, input),
+            "⛔⛔ a unity balance stage multiplied every sample by 1.0"
+        );
+        let mut live = balance_stage(Side::Audio);
+        live.set_balance(Arc::new(Balance::new()));
+        assert_eq!(passes_through(&mut live), (0, input));
+        // A 0 dB fader at centre on the balance law, too.
+        let mut fader = passthrough(1.0).build(4).expect("builds");
+        assert_eq!(passes_through(&mut fader), (0, input));
+
+        // ⚠ The control: a stage that changes the signal still makes its
+        // pass, and the count sees it.
+        let mut half = passthrough(0.5).build(4).expect("builds");
+        let (passes, output) = passes_through(&mut half);
+        assert!(passes >= 1, "the count saw no pass at all");
+        assert!((output[0] - 0.125).abs() < 1e-6, "{output:?}");
+        // And a slider moved off the centre glides — one pass, never the
+        // multiply by 1.0 before it.
+        let mut moved = balance_stage(Side::Audio);
+        let balance = Arc::new(Balance::new());
+        balance.set(0.5);
+        moved.set_balance(balance);
+        let (passes, output) = passes_through(&mut moved);
+        assert_eq!(passes, 1, "the glide is the one pass");
+        assert!(output[3] > -1.0 && output[3] < 0.0, "{output:?}");
+    }
+
     #[test]
     fn a_bus_sums_its_inputs() {
         let mut builder = GraphBuilder::new();
@@ -4764,6 +4992,7 @@ mod tests {
                 pan: 0.0,
                 pan_law: PanLaw::Balance,
                 automation: None,
+                balance: None,
             },
             &[source],
         );
@@ -4773,6 +5002,7 @@ mod tests {
                 pan: 0.0,
                 pan_law: PanLaw::Balance,
                 automation: None,
+                balance: None,
             },
             &[a],
         );
@@ -4802,6 +5032,7 @@ mod tests {
                     pan: 0.0,
                     pan_law: PanLaw::Balance,
                     automation: None,
+                    balance: None,
                 },
                 &[previous],
             );
@@ -4954,6 +5185,7 @@ mod tests {
                     pan: 0.0,
                     pan_law: PanLaw::Balance,
                     automation: None,
+                    balance: None,
                 },
                 &[source],
             ));

@@ -380,6 +380,7 @@ export function StagePanel() {
           input={input ?? undefined}
           live={live}
           track={tracks.find((followed) => followed.trackId === trackId)?.name}
+          trackId={trackId ?? undefined}
           hidden={!standing}
         />
       )}

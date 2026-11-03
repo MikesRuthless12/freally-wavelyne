@@ -22,7 +22,7 @@ import '../../i18n';
 
 import type { AudioStatus } from '../../bindings/AudioStatus';
 import { useAudioStatus } from '../../state/audio';
-import { resetTransportForTest } from '../../state/transport';
+import { resetTransportForTest, useTransport } from '../../state/transport';
 
 import { TransportBar } from './TransportBar';
 
@@ -305,6 +305,39 @@ describe('the transport', () => {
     expect(lit()).toBe(downbeat);
     // ⚠ The `M` survived all of it.
     expect(dots).toHaveTextContent('M');
+  });
+
+  /**
+   * ⛔ **398.2 T6 — a take not placed because its track is locked says so in the producer's
+   * language.** The recorder's `placementProblem` is the one refusal that is not an error
+   * answered: it arrives keyed as every lock refusal does. ⚠ Watched failing: the raw JSON.
+   */
+  it('⛔ says a keyed placement problem in the producer’s language, a plain one as it is', () => {
+    const take = {
+      armed: true,
+      writing: false,
+      lastTake: null,
+      lastFrames: 0,
+      truncatedBy: null,
+      dropped: 0,
+      recordFromTick: 0,
+      finishing: false,
+      placedOn: null,
+      placementProblem: '{"key":"trackLock.refused","args":{"name":"Bass"}}',
+    };
+    act(() => {
+      useTransport.setState({ record: take });
+    });
+    render(<TransportBar />);
+    seed();
+    const unplaced = screen.getByTestId('transport-unplaced');
+    expect(unplaced).toHaveTextContent('Bass is locked — unlock it to change its notes or clips');
+    expect(unplaced.textContent).not.toContain('{');
+
+    act(() => {
+      useTransport.setState({ record: { ...take, placementProblem: 'the take folder is gone' } });
+    });
+    expect(screen.getByTestId('transport-unplaced')).toHaveTextContent('the take folder is gone');
   });
 
   it('⛔ counts the seconds down before the vocal starts', async () => {

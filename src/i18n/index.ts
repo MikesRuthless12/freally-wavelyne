@@ -10,6 +10,8 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import { sayRefusalsWith } from '../lib/refusal';
+
 import { DEFAULT_LOCALE, LOCALE_CODES, directionOf } from './locales';
 
 /** One namespace's catalogues, as `import.meta.glob` hands them over. */
@@ -157,5 +159,10 @@ void i18n.use(initReactI18next).init({
 
 applyDocumentLocale(i18n.language);
 i18n.on('languageChanged', applyDocumentLocale);
+
+// ⛔ A refusal that carries a catalogue key is said in the producer's language (398.2 T6,
+// `lib/refusal.ts`): handed over from here so `lib/backend.ts`, the splash window's too, never
+// imports the catalogues. ⚠ `replace`, not the options: a refusal's values are values only.
+sayRefusalsWith((key, values) => (i18n.exists(key) ? i18n.t(key, { replace: values }) : null));
 
 export default i18n;

@@ -81,13 +81,7 @@ fn blocks(seconds: f64) -> usize {
 fn released_c4(type_id: &str, pedal: bool) -> Vec<f64> {
     let mut device = build(type_id);
     let mut events = vec![
-        (
-            0,
-            NoteMessage::On {
-                note: 60,
-                velocity: 0.8,
-            },
-        ),
+        (0, NoteMessage::on(60, 0.8)),
         (blocks(0.5), NoteMessage::Off { note: 60 }),
     ];
     if pedal {
@@ -143,6 +137,8 @@ fn a_render_of_a_ringing_piano_ends_on_silence() {
         frames: second / 2,
         note: 60,
         velocity: 100,
+        pan: 0,
+        fine: 0,
     }];
     let rendered = render_sequence(device.as_mut(), &notes, second, second, RATE);
     let samples = &rendered.samples;

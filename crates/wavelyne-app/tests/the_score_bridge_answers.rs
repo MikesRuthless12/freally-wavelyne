@@ -129,10 +129,11 @@ fn a_command_not_answered_is_refused_with_its_fate() {
         generate["error"],
         json!({ "key": keys::UNKNOWN_COMMAND, "args": { "command": "generate", "fate": "never" } })
     );
-    // ⚠ An *m4* row: by M2's end the grade and the intake answer, so no
-    // `m2-later` row is left unanswered to be the example.
-    let words = ask_with(&mut session, &still(), body("words_get").as_bytes());
-    assert_eq!(words["error"]["args"]["fate"], "m4");
+    // ⚠ An *m5* row: by M2's end the grade and the intake answer, and by M4's
+    // the sheets and the Lyric Lane's words (`words_get`), so no `m2-later` or
+    // `m4` row is left unanswered to be the example.
+    let lessons = ask_with(&mut session, &still(), body("lessons_enter").as_bytes());
+    assert_eq!(lessons["error"]["args"]["fate"], "m5");
     let stage = ask_with(&mut session, &still(), body("instruments_list").as_bytes());
     assert_eq!(stage["error"]["args"]["fate"], "m3");
     let nobody = ask_with(&mut session, &still(), body("make_coffee").as_bytes());

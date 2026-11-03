@@ -153,6 +153,13 @@ pub struct SequencedNote {
     pub note: u8,
     /// MIDI velocity, 1–127.
     pub velocity: u8,
+    /// ⛔ **Its own pan**, −100 (hard left) to 100, zero the middle — TASK-398C,
+    /// a note's `pan` (the Pattern Rack's graph). ⚠ Zero for a `.mid`, which
+    /// has nowhere to keep one per note.
+    pub pan: i8,
+    /// ⛔ **Its own fine pitch, in cents**, −100 to 100, zero in tune —
+    /// TASK-398C, a note's `fine`.
+    pub fine: i8,
 }
 
 /// ⛔⛔ **RENDER A SEQUENCE OF NOTES THROUGH A DEVICE.**
@@ -222,10 +229,14 @@ pub fn render_sequence(
                 input.push(TimedNote {
                     #[allow(clippy::cast_possible_truncation)]
                     frame: (note.frame - at) as u32,
-                    message: NoteMessage::On {
-                        note: note.note,
-                        velocity: f32::from(note.velocity) / 127.0,
-                    },
+                    // ⛔ TASK-398C: struck with its own pan and fine pitch,
+                    // as the arrangement strikes it.
+                    message: NoteMessage::on_with(
+                        note.note,
+                        f32::from(note.velocity) / 127.0,
+                        note.pan,
+                        note.fine,
+                    ),
                 });
             }
             let off = note.frame.saturating_add(note.frames.max(1));
@@ -464,12 +475,9 @@ pub fn render_device(
         if at == 0 {
             input.push(TimedNote {
                 frame: 0,
-                message: NoteMessage::On {
-                    note: audition.note,
-                    // ⚠ The registry stores MIDI velocity because that is what
-                    // a spec is written in; the device wants `0.0 ..= 1.0`.
-                    velocity: f32::from(audition.velocity) / 127.0,
-                },
+                // ⚠ The registry stores MIDI velocity because that is what a
+                // spec is written in; the device wants `0.0 ..= 1.0`.
+                message: NoteMessage::on(audition.note, f32::from(audition.velocity) / 127.0),
             });
         }
         if release >= at && release < at + take {

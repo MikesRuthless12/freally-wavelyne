@@ -109,10 +109,7 @@ impl ForeignDevice for Generator {
         if let Some(frame) = self.pending.take() {
             events_out.push(TimedNote {
                 frame,
-                message: NoteMessage::On {
-                    note: PITCH,
-                    velocity: 1.0,
-                },
+                message: NoteMessage::on(PITCH, 1.0),
             });
             self.late = self.previous;
         }
@@ -696,10 +693,7 @@ impl ForeignDevice for Chord {
         self.made = true;
         events_out.push(TimedNote {
             frame: MADE_AT,
-            message: NoteMessage::On {
-                note: PITCH,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(PITCH, 1.0),
         });
     }
 
@@ -858,10 +852,7 @@ impl ForeignDevice for Emitting {
         }
         let note = |frame| TimedNote {
             frame,
-            message: NoteMessage::On {
-                note: PITCH,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(PITCH, 1.0),
         };
         if self.behind {
             if let Some(frame) = self.pending.take() {

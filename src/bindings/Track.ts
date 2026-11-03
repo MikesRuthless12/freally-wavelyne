@@ -111,6 +111,29 @@ monitor: boolean,
  */
 frozen: boolean, 
 /**
+ * ⛔⛔ **LOCKED: ITS NOTES AND CLIPS CANNOT BE CHANGED** — TASK-393A (owner,
+ * 2026-11-02, TASK-390: the sheet tray chip's *Lock* "locks the track").
+ *
+ * ▶ While it is on, every edit that would change what this track plays —
+ * a note in the piano roll or the drum grid, a step in the rack, a clip
+ * placed, moved, trimmed, split, pasted, converted or deleted, a take
+ * recorded into it, a file dropped on it — is refused where it starts:
+ * this machine's own gestures, undos and redos (`Project::commit`,
+ * `History`), naming the track ([`crate::project::ApplyError::Locked`]).
+ * ⛔⛔ A peer's operation is admitted (R1, the M4 code review): it was
+ * asked on the peer's machine, whose own UI refuses it once the lock
+ * arrives, so every machine converges. ⚠ And a take that started while
+ * the track was unlocked lands at Stop (R2).
+ * ⚠ The lock itself, the name, the colour, the fader, the pan, mute and
+ * solo, the devices and the routing stay free: it guards the music, not
+ * the mix.
+ *
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens unlocked —
+ * and a track field ([`crate::op::TrackField::Locked`]), so it is saved,
+ * undone and carried to a room's peers like the mute is.
+ */
+locked: boolean, 
+/**
  * ⛔ **This track's notes are a DRUM KIT** — TASK-057, FR-021.
  *
  * ⛔ **It is a property of the TRACK, not of a pattern.** A choke group

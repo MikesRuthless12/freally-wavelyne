@@ -189,11 +189,11 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-amp"
-version = "0.9.0"
+version = "0.10.0"
 
 [[package]]
 name = "wavelyne-drumsynth"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "libm",
  "serde",
@@ -203,7 +203,7 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-dsp"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "freally-library",
  "wavelyne-amp",

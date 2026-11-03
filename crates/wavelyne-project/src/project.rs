@@ -477,6 +477,100 @@ pub enum ApplyError {
     /// could otherwise never be overruled.
     #[error("a battle must name the producer who opens it as its host")]
     NotTheHost,
+    /// ⛔⛔ **A locked track's notes and clips stay as they are** — TASK-393A.
+    ///
+    /// ▶ Owner, 2026-11-02: a locked track's notes can't be edited anywhere
+    /// until it is unlocked — and each refusal is said, never silent.
+    ///
+    /// ⛔⛔ **SAID AS A CATALOG KEY AND THE TRACK'S NAME, NEVER AN ENGLISH
+    /// SENTENCE** — R6, the M4 code review (398.2, 2026-11-02). ▶ Every
+    /// refusal reaches the page as this text (`error.to_string()` at the
+    /// seam), and the English sentence was shown untranslated in seventeen
+    /// languages. ⚠ So the text IS the score bridge's `{ key, args }`:
+    /// `{"key":"trackLock.refused","args":{"name":"<the track>"}}`, which the
+    /// page says from its catalogs — *"{{name}} is locked — unlock it to
+    /// change its notes or clips"*. See [`ApplyError::LOCKED_KEY`].
+    #[error("{}", lock_refused(name))]
+    Locked {
+        /// Which track.
+        track: TrackId,
+        /// What the producer calls it, for the sentence.
+        name: String,
+    },
+}
+
+impl ApplyError {
+    /// ⛔ **The catalog key a lock's refusal is said by** — R6. See
+    /// [`Self::Locked`]; its one placeholder is `name`.
+    pub const LOCKED_KEY: &'static str = "trackLock.refused";
+
+    /// ⛔ **The one refusal a locked track's notes and clips meet** — TASK-393A.
+    ///
+    /// ▶ The model's own check (`Staged::check_lock`) and its two fail-fast
+    /// previews — a file dropped on the track, record pressed with it armed —
+    /// all build it here (`Track::lock_refusal` for a whole track), so the
+    /// sentence a producer reads cannot drift between them.
+    #[must_use]
+    pub fn locked(track: TrackId, name: &str) -> Self {
+        Self::Locked {
+            track,
+            name: name.to_owned(),
+        }
+    }
+}
+
+/// ⛔ **What a lock's refusal says: its key and the track's name** — R6. See
+/// [`ApplyError::Locked`].
+///
+/// ⚠ A struct rather than `json!`, so the key comes first whatever map the
+/// workspace's `serde_json` keeps; the name is escaped as any JSON string is.
+fn lock_refused(name: &str) -> String {
+    #[derive(Serialize)]
+    struct Said<'a> {
+        key: &'static str,
+        args: Args<'a>,
+    }
+    #[derive(Serialize)]
+    struct Args<'a> {
+        name: &'a str,
+    }
+    serde_json::to_string(&Said {
+        key: ApplyError::LOCKED_KEY,
+        args: Args { name },
+    })
+    // ⚠ Strings into a string cannot fail; English rather than nothing if
+    // they ever did.
+    .unwrap_or_else(|_| format!("{name} is locked — unlock it to change its notes or clips"))
+}
+
+/// ⛔⛔ **WHETHER AN OPERATION IS ASKED A TRACK'S LOCK** — R1 and R2, the M4
+/// code review (398.2, 2026-11-02).
+///
+/// ▶ TASK-393A asked every operation, a peer's included, against THIS
+/// machine's locks. ⚠ So a peer's note edit made before it heard of the lock
+/// landed there and was refused here — not overwritten, refused, so no
+/// last-writer-wins could ever mend it: the room split for good, the
+/// divergence CRB5/S1 removed for battles. ⛔ **The lock is enforced where an
+/// edit STARTS** — this machine's own gestures and its own undo and redo of
+/// them — and an operation that started somewhere else is admitted, so every
+/// machine converges; each peer's own UI refuses its producer once the lock
+/// reaches it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum LockRule {
+    /// ⛔ This machine's own gesture, undo or redo: a locked track's notes and
+    /// clips are refused, as [`ApplyError::Locked`].
+    Enforced,
+    /// ⛔⛔ **A take this machine recorded onto this track, which was unlocked
+    /// when Record was pressed** — R2. ▶ Locking it mid-take (its header, its
+    /// strip, the tray chip, or a peer) refused the whole take at Stop: a
+    /// performance lost to a lock. ✅ It lands on this track; every other
+    /// track's lock is still asked.
+    TakeOn(TrackId),
+    /// ⛔ An operation that started somewhere else — a peer's, admitted by
+    /// `Sync::admit` — or one this project already took and now replays (a
+    /// journal recovery, Session Rewind): never asked, so a replay lands
+    /// exactly what was admitted.
+    Admitted,
 }
 
 /// ⛔⛔ **WHAT ONE COMMIT RECORDED, AND WHAT THE ROOM IS TOLD** — F1, final
@@ -622,6 +716,16 @@ pub struct Project {
     master_gain_db: f32,
     #[serde(default)]
     master_pan: f32,
+    /// ⛔⛔ **THE AUDIO ↔ MIDI BALANCE** — TASK-393B, see
+    /// [`crate::op::ProjectField::AudioMidiBalance`]. −1 only the audio
+    /// tracks, 0 both at full, +1 only the MIDI tracks.
+    ///
+    /// ⚠ `serde(default)`, so a `.wavelyne` written before it opens with both
+    /// at full — which is what it sounded like — and no schema bump (FR-010).
+    /// ⛔ Always written, never skipped: see [`Self::battle`] for why a key this
+    /// build owns must be in what `Project::new` serialises.
+    #[serde(default)]
+    audio_midi_balance: f32,
     /// ⛔ **How far the timeline runs** — TASK-045A, owner's requirement.
     ///
     /// ⚠ `serde(default)` because it arrives in schema 1 after the first
@@ -824,6 +928,8 @@ impl Project {
             settings: ProjectSettings::default(),
             master_gain_db: 0.0,
             master_pan: 0.0,
+            // ⚠ TASK-393B: both kinds at full.
+            audio_midi_balance: 0.0,
             // ⚠ Read from the tempo map that was just built, not from a
             // constant: five minutes is five minutes at whatever tempo the
             // project opens at. See `length`.
@@ -1248,6 +1354,9 @@ impl Project {
             settings: self.settings.clone(),
             master_gain_db: self.master_gain_db,
             master_pan: self.master_pan,
+            // ⚠ Read by nothing that plays the copy — the engine takes the
+            // session's — and carried so the copy says what the song says.
+            audio_midi_balance: self.audio_midi_balance,
             length_ticks: self.length_ticks,
             // ⚠ Nobody's log: nothing is ever committed to this copy.
             log: OperationLog::new(AuthorId::nil()),
@@ -1426,6 +1535,14 @@ impl Project {
         self.master_pan
     }
 
+    /// ⛔ **The Audio ↔ MIDI balance** — TASK-393B: −1 only the audio tracks,
+    /// 0 both at full, +1 only the MIDI tracks. See
+    /// [`crate::op::ProjectField::AudioMidiBalance`].
+    #[must_use]
+    pub const fn audio_midi_balance(&self) -> f32 {
+        self.audio_midi_balance
+    }
+
     /// The clip-launcher scenes. ⚠ Empty until TASK-177.
     #[must_use]
     pub fn scenes(&self) -> &[Scene] {
@@ -1521,8 +1638,14 @@ impl Project {
     ///
     /// This does **not** append to the log — see [`crate::log::OperationLog::append`]
     /// for why the two are separate.
+    ///
+    /// ⛔⛔ **A TRACK'S LOCK IS NOT ASKED HERE** — R1 ([`LockRule::Admitted`]).
+    /// Everything that comes through this door started somewhere else — a
+    /// peer's operation, a journal replay, Session Rewind — and was asked the
+    /// lock where it started; this machine's own gestures, undo and redo are
+    /// asked it in [`Self::commit`] and `History`.
     pub fn apply(&mut self, operation: &Operation) -> Result<Operation, ApplyError> {
-        self.check_operation(operation)?;
+        self.check_operation(operation, LockRule::Admitted)?;
         // ⚠ **Copied WITHOUT its `before`s.** Every one is about to be replaced
         // by what was really displaced, and a whole clone would first copy the
         // builder's guess at each — for a whole-track edit, a whole track — only
@@ -1544,8 +1667,15 @@ impl Project {
     /// operation, apply it and never look at it again, so there is nothing to
     /// keep a copy for. A caller outside the crate hands over a reference and
     /// keeps its own.
-    pub(crate) fn apply_owned(&mut self, operation: Operation) -> Result<Operation, ApplyError> {
-        self.check_operation(&operation)?;
+    ///
+    /// ⛔ R1: both callers are this machine's own — a gesture and an undo or
+    /// redo — so they say how a track's lock is asked ([`LockRule`]).
+    pub(crate) fn apply_owned(
+        &mut self,
+        operation: Operation,
+        rule: LockRule,
+    ) -> Result<Operation, ApplyError> {
+        self.check_operation(&operation, rule)?;
         Ok(self.write_all(operation))
     }
 
@@ -1559,8 +1689,12 @@ impl Project {
     ///
     /// ⚠ **Named `check_operation`, not `validate`**: [`Self::validate`] is the
     /// whole-state check a file and a snapshot go through — CRPA14.
-    fn check_operation(&self, operation: &Operation) -> Result<(), ApplyError> {
-        Self::check_through(Staged::new(self).removing(&operation.edits), operation)
+    fn check_operation(&self, operation: &Operation, rule: LockRule) -> Result<(), ApplyError> {
+        Self::check_through(
+            Staged::new(self).removing(&operation.edits),
+            operation,
+            rule,
+        )
     }
 
     /// ⛔⛔ **A PEER'S REMOVAL, ASKED BEFORE THE MEND WALKS THE PROJECT FOR IT**
@@ -1575,12 +1709,31 @@ impl Project {
     fn check_before_the_walk(&self, operation: &Operation) -> Result<(), ApplyError> {
         let mut staged = Staged::new(self);
         staged.mending = true;
-        Self::check_through(staged, operation)
+        // ⚠ A peer's, so no lock is asked of it (R1).
+        Self::check_through(staged, operation, LockRule::Admitted)
     }
 
     /// Every edit of `operation` checked against `staged`, each then absorbed
     /// — [`Self::check_operation`]'s walk.
-    fn check_through(mut staged: Staged<'_>, operation: &Operation) -> Result<(), ApplyError> {
+    fn check_through(
+        mut staged: Staged<'_>,
+        operation: &Operation,
+        rule: LockRule,
+    ) -> Result<(), ApplyError> {
+        // ⛔⛔ R1: a track's lock is asked where an edit starts — never of an
+        // operation that started somewhere else (`LockRule`).
+        let locks = match rule {
+            LockRule::Admitted => false,
+            LockRule::Enforced => true,
+            LockRule::TakeOn(track) => {
+                staged.passing = Some(track);
+                true
+            }
+        };
+        // ⛔ TASK-393A: which tracks a lock could guard — see `Staged::check_lock`.
+        if locks {
+            staged.locking(&operation.edits);
+        }
         for edit in &operation.edits {
             // ⛔⛔ **A BATTLE NAMES ITS OWN WRITER AS HOST** — CRB5.
             //
@@ -1603,6 +1756,11 @@ impl Project {
                         return Err(ApplyError::NotTheHost);
                     }
                 }
+            }
+            // ⛔⛔ TASK-393A: a locked track's notes and clips, refused and
+            // named, before anything else is asked of the edit.
+            if locks {
+                staged.check_lock(edit)?;
             }
             staged.check(edit)?;
             staged.absorb(edit);
@@ -1678,7 +1836,28 @@ impl Project {
         timestamp: i64,
     ) -> Result<Option<Committed>, ApplyError> {
         let author = self.log.author();
-        self.stamp_and_record(author, gesture, timestamp)
+        self.stamp_and_record(author, gesture, timestamp, LockRule::Enforced)
+    }
+
+    /// ⛔⛔ **[`Self::commit_sending`], FOR A TAKE THAT STARTED WHILE `track`
+    /// WAS UNLOCKED** — R2, the M4 code review (398.2, 2026-11-02).
+    ///
+    /// ▶ Record is refused at the press on a locked track
+    /// (`wavelyne_app::mixer::record_refusal`), but a lock that arrived
+    /// mid-take — from the track's header, its strip, the tray chip, or a
+    /// peer — refused the whole take when it landed at Stop: a performance
+    /// lost to a lock. ✅ The take lands on `track` ([`LockRule::TakeOn`]);
+    /// ⚠ every other track's lock is still asked, so its landing can reach
+    /// nothing else that is locked. Its caller says which track Record was
+    /// pressed on (`Session::commit_take`).
+    pub fn commit_take(
+        &mut self,
+        gesture: (OpKind, Vec<Edit>),
+        timestamp: i64,
+        track: TrackId,
+    ) -> Result<Option<Committed>, ApplyError> {
+        let author = self.log.author();
+        self.stamp_and_record(author, gesture, timestamp, LockRule::TakeOn(track))
     }
 
     /// ⛔⛔ **WHETHER [`Self::commit`] WOULD RECORD NOTHING OF THESE EDITS** —
@@ -1737,16 +1916,18 @@ impl Project {
         timestamp: i64,
     ) -> Result<Option<Operation>, ApplyError> {
         Ok(self
-            .stamp_and_record(author, gesture, timestamp)?
+            .stamp_and_record(author, gesture, timestamp, LockRule::Enforced)?
             .map(Committed::into_recorded))
     }
 
     /// The body of every commit: stamp, apply, record. See [`Self::commit`].
+    /// ⛔ `rule` says how a track's lock is asked — R1/R2, see [`LockRule`].
     fn stamp_and_record(
         &mut self,
         author: AuthorId,
         gesture: (OpKind, Vec<Edit>),
         timestamp: i64,
+        rule: LockRule,
     ) -> Result<Option<Committed>, ApplyError> {
         let (kind, edits) = gesture;
         if edits.is_empty() {
@@ -1756,7 +1937,7 @@ impl Project {
         let lamport = self.log.next_stamp();
         let operation = Operation::new(author, lamport, kind, edits, timestamp);
 
-        let applied = self.apply_owned(operation)?;
+        let applied = self.apply_owned(operation, rule)?;
         // ⚠ Emptiness is judged **after** apply, because a builder leaves
         // `before` absent and only the reconciliation knows whether the value
         // actually moved.
@@ -2078,6 +2259,7 @@ impl Project {
             ProjectField::LoopEnabled => Value::Bool(self.loop_span.enabled),
             ProjectField::MasterGainDb => Value::Real(f64::from(self.master_gain_db)),
             ProjectField::MasterPan => Value::Real(f64::from(self.master_pan)),
+            ProjectField::AudioMidiBalance => Value::Real(f64::from(self.audio_midi_balance)),
             ProjectField::Length => Value::Ticks(self.length_ticks()),
             ProjectField::TempoMap => Value::TempoMap(self.tempo_map.clone()),
             ProjectField::TimeSigMap => Value::TimeSigMap(self.time_sig_map.clone()),
@@ -2695,6 +2877,13 @@ impl Project {
                 }
                 Value::Real(f64::from(previous))
             }
+            ProjectField::AudioMidiBalance => {
+                let previous = self.audio_midi_balance;
+                if let Some(balance) = after.as_real() {
+                    self.audio_midi_balance = balance as f32;
+                }
+                Value::Real(f64::from(previous))
+            }
             ProjectField::Length => {
                 // ⚠ `length_ticks()` rather than the field, so an undo of the
                 // first ever length drag restores the default the project was
@@ -3215,6 +3404,27 @@ struct Staged<'a> {
     /// peer's removal is asked before the mend walks the project
     /// (`Project::check_before_the_walk`).
     mending: bool,
+    /// ⛔ **The tracks an edit of this operation locks** — read off the edits
+    /// once, by [`Self::locking`]; half of [`Self::lockable`].
+    locked_here: BTreeSet<TrackId>,
+    /// ⛔⛔ **THE TRACKS A LOCK COULD GUARD IN THIS OPERATION** — TASK-393A:
+    /// every track locked in the project, and every track an edit of this
+    /// operation locks ([`Self::lockable`]). ⚠ Listed only when an edit a lock
+    /// guards first asks (EFF#16): a fader frame, a knob turn or a rename never
+    /// walks the tracks. Empty — every session that never locks a track — and
+    /// no edit is asked anything more (`Self::check_lock`).
+    lockable: std::cell::OnceCell<BTreeSet<TrackId>>,
+    /// ⛔ **A track's lock as the earlier edits of this operation leave it** —
+    /// a lock or an unlock, field or whole, before the edit it guards.
+    locks: BTreeMap<TrackId, bool>,
+    /// ⛔⛔ **The track a take lands on past its lock** — R2,
+    /// [`LockRule::TakeOn`]. ⚠ Only that one: every other is asked as ever.
+    passing: Option<TrackId>,
+    /// ⛔ **Which of [`Self::lockable`] play each pattern** — their clips' notes
+    /// and their rack rows' parts. ⚠ Listed once, at the first note edit that
+    /// asks, from the project as the operation found it: a clip cannot be put
+    /// on or taken off a locked track by this operation without being refused.
+    played_by: std::cell::OnceCell<BTreeMap<MidiSourceId, Vec<TrackId>>>,
 }
 
 impl<'a> Staged<'a> {
@@ -3233,6 +3443,202 @@ impl<'a> Staged<'a> {
             lists: StagedLists::default(),
             ceiling: std::cell::OnceCell::new(),
             players: std::cell::RefCell::default(),
+            locked_here: BTreeSet::new(),
+            lockable: std::cell::OnceCell::new(),
+            locks: BTreeMap::new(),
+            passing: None,
+            played_by: std::cell::OnceCell::new(),
+        }
+    }
+
+    /// ⛔⛔ **WHICH TRACKS AN EDIT OF `edits` LOCKS** — TASK-393A. See
+    /// [`Self::lockable`]. ⚠ A walk of the edits, once per operation; the
+    /// project's tracks are walked only if an edit a lock guards asks.
+    fn locking(&mut self, edits: &[Edit]) {
+        for edit in edits {
+            match (&edit.target, &edit.after) {
+                (
+                    Target::TrackField {
+                        id,
+                        field: TrackField::Locked,
+                    },
+                    Value::Bool(true),
+                ) => {
+                    self.locked_here.insert(*id);
+                }
+                (Target::Track { id }, Value::Track(track)) if track.locked => {
+                    self.locked_here.insert(*id);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// ⛔ **The tracks a lock could guard in this operation**: every track
+    /// locked in the project and every one an edit of it locks — listed once,
+    /// at the first edit a lock guards (see the field).
+    fn lockable(&self) -> &BTreeSet<TrackId> {
+        self.lockable.get_or_init(|| {
+            self.project
+                .tracks
+                .values()
+                .filter(|track| track.locked)
+                .map(|track| track.id)
+                .chain(self.locked_here.iter().copied())
+                .collect()
+        })
+    }
+
+    /// Whether `track` is locked once the edits before this one land.
+    fn is_locked(&self, track: TrackId) -> bool {
+        self.locks.get(&track).copied().unwrap_or_else(|| {
+            self.project
+                .tracks
+                .get(&track)
+                .is_some_and(|held| held.locked)
+        })
+    }
+
+    /// ⛔ **Whether `track`'s lock guards it from this operation** — locked
+    /// once the edits before this one land, and not the track a take lands on
+    /// past its lock (R2, [`Self::passing`]).
+    fn guards(&self, track: TrackId) -> bool {
+        self.passing != Some(track) && self.lockable().contains(&track) && self.is_locked(track)
+    }
+
+    /// ⛔ **The refusal for `track`, if it is locked.**
+    fn refuse_if_locked(&self, track: TrackId) -> Result<(), ApplyError> {
+        if !self.guards(track) {
+            return Ok(());
+        }
+        Err(ApplyError::locked(
+            track,
+            self.project
+                .tracks
+                .get(&track)
+                .map_or("a track", |held| held.name.as_str()),
+        ))
+    }
+
+    /// ⛔ **The refusal for a pattern's notes, if a locked track plays them** —
+    /// through a clip on it, or as its rack row's part.
+    fn refuse_if_plays_locked(&self, source: MidiSourceId) -> Result<(), ApplyError> {
+        if self.lockable().is_empty() {
+            return Ok(());
+        }
+        let played_by = self.played_by.get_or_init(|| {
+            let mut played_by: BTreeMap<MidiSourceId, Vec<TrackId>> = BTreeMap::new();
+            let project = self.project;
+            for track in self.lockable() {
+                for clip in project.clips_on(*track) {
+                    if let Some(source) = clip.content.midi_source() {
+                        played_by.entry(source).or_default().push(*track);
+                    }
+                }
+            }
+            for row in project.patterns.iter().flat_map(|pattern| &pattern.rows) {
+                if !self.lockable().contains(&row.track) {
+                    continue;
+                }
+                let clip_source = row
+                    .clip
+                    .and_then(|clip| project.clips.get(&clip))
+                    .and_then(|clip| clip.content.midi_source());
+                for source in row.part.into_iter().chain(clip_source) {
+                    played_by.entry(source).or_default().push(row.track);
+                }
+            }
+            played_by
+        });
+        for track in played_by.get(&source).into_iter().flatten() {
+            self.refuse_if_locked(*track)?;
+        }
+        Ok(())
+    }
+
+    /// ⛔⛔ **A LOCKED TRACK'S NOTES AND CLIPS STAY AS THEY ARE** — TASK-393A
+    /// (owner, 2026-11-02). The one place this machine's own gestures, undos
+    /// and redos are asked it — ⛔⛔ and never a peer's operation or a replay
+    /// of what was admitted (R1, [`LockRule`]).
+    ///
+    /// ⚠ **What it guards**: a clip on a locked track — written whole, moved
+    /// off it or onto it, or any field of it; a pattern's notes, controller
+    /// lanes and fields when a locked track plays them; a locked track's rows
+    /// in the Pattern Rack; and the locked track's own removal. ⚠ **What it
+    /// leaves free**: the lock itself, the track's name, colour, fader, pan,
+    /// mute, solo, knobs, devices and routing — every other track field and
+    /// whole-track write — and every other track.
+    fn check_lock(&self, edit: &Edit) -> Result<(), ApplyError> {
+        // ⚠ Only the arms below ask [`Self::lockable`] — every other edit (a
+        // fader, a knob, a rename) passes without the tracks being walked.
+        match (&edit.target, &edit.after) {
+            (Target::Track { id }, Value::Absent) => self.refuse_if_locked(*id),
+            (Target::Clip { id }, after) => {
+                if let Some(track) = self.clip_track(*id) {
+                    self.refuse_if_locked(track)?;
+                }
+                match after {
+                    Value::Clip(clip) => self.refuse_if_locked(clip.track_id),
+                    _ => Ok(()),
+                }
+            }
+            (Target::ClipField { id, .. }, _) => match self.clip_track(*id) {
+                Some(track) => self.refuse_if_locked(track),
+                None => Ok(()),
+            },
+            (
+                Target::MidiSource { id: source }
+                | Target::MidiSourceField { id: source, .. }
+                | Target::Note { source, .. }
+                | Target::NoteField { source, .. }
+                | Target::CcLane { source, .. },
+                _,
+            ) => self.refuse_if_plays_locked(*source),
+            (Target::Pattern { id }, after) => self.check_locked_rows(*id, after),
+            _ => Ok(()),
+        }
+    }
+
+    /// The track a clip sits on once the edits before this one land.
+    fn clip_track(&self, id: ClipId) -> Option<TrackId> {
+        match self.clips.get(&id) {
+            Some(staged) => staged.as_ref().map(|clip| clip.track_id),
+            None => self.project.clips.get(&id).map(|clip| clip.track_id),
+        }
+    }
+
+    /// ⛔ **A locked track's rows in a pattern, exactly as they were** — added,
+    /// taken out or changed, each is its part's notes changing. ⚠ Compared as a
+    /// set, so the rows' order — the producer's drawing order — stays free.
+    fn check_locked_rows(&self, id: crate::id::PatternId, after: &Value) -> Result<(), ApplyError> {
+        if self.lockable().is_empty() {
+            return Ok(());
+        }
+        let locked = |row: &&crate::pattern::PatternRow| self.guards(row.track);
+        let before: Vec<&crate::pattern::PatternRow> = self
+            .project
+            .patterns
+            .iter()
+            .find(|pattern| pattern.id == id)
+            .into_iter()
+            .flat_map(|pattern| &pattern.rows)
+            .filter(locked)
+            .collect();
+        let mut left: Vec<&crate::pattern::PatternRow> = match after {
+            Value::Pattern(pattern) => pattern.rows.iter().filter(locked).collect(),
+            _ => Vec::new(),
+        };
+        for row in before {
+            match left.iter().position(|kept| *kept == row) {
+                Some(at) => {
+                    left.swap_remove(at);
+                }
+                None => return self.refuse_if_locked(row.track),
+            }
+        }
+        match left.first() {
+            Some(row) => self.refuse_if_locked(row.track),
+            None => Ok(()),
         }
     }
 
@@ -3601,6 +4007,9 @@ impl<'a> Staged<'a> {
         match (&edit.target, &edit.after) {
             (Target::Track { id }, after) => {
                 self.tracks.insert(*id, !after.is_absent());
+                // ⛔ TASK-393A: a whole write carries the lock; a removal has none.
+                self.locks
+                    .insert(*id, matches!(after, Value::Track(track) if track.locked));
                 // ⛔ CRAPP5: the control counts a later `DeviceParam` reads —
                 // and R3-1/R3-5: the kinds and the slots.
                 let devices: Vec<StagedDevice> = match after {
@@ -3757,6 +4166,16 @@ impl<'a> Staged<'a> {
             (Target::Lyrics { id }, after) => {
                 let real = self.project.lyrics.iter().any(|held| held.id == *id);
                 self.lists.lyrics.stage(*id, real, !after.is_absent());
+            }
+            // ⛔ TASK-393A: a lock or an unlock guards the edits after it.
+            (
+                Target::TrackField {
+                    id,
+                    field: TrackField::Locked,
+                },
+                Value::Bool(on),
+            ) => {
+                self.locks.insert(*id, *on);
             }
             // ⚠ Everything else changes no identity and is read whole from the
             // project, so there is nothing to carry between edits.
@@ -5218,6 +5637,20 @@ fn check_pan(pan: f32) -> Result<(), ApplyError> {
     }
 }
 
+/// ⛔ **The Audio ↔ MIDI balance** — TASK-393B: a number, −1 to +1.
+/// ⚠ `pub(crate)` for the file's own check (`whole.rs`).
+pub(crate) fn check_balance(balance: f32) -> Result<(), ApplyError> {
+    check_finite("the Audio ↔ MIDI balance", f64::from(balance))?;
+    if (-1.0..=1.0).contains(&balance) {
+        Ok(())
+    } else {
+        Err(ApplyError::OutOfRange {
+            what: "the Audio ↔ MIDI balance".to_owned(),
+            detail: format!("{balance}, and the range is -1.0..=1.0"),
+        })
+    }
+}
+
 /// ⛔ **One of the strip's seven knobs, against its own travel** — ±18 dB for
 /// the EQ, 0 to 1 for the rest. ⚠ Checked in `f64` before the narrowing, so a
 /// value past `f32`'s range is refused rather than becoming an infinity.
@@ -5310,6 +5743,20 @@ fn check_note(note: &Note) -> Result<(), ApplyError> {
             detail: format!("{}, and the range is 0..=127", note.velocity_deviation),
         });
     }
+    // ⛔ TASK-398C's two arms: a pan and a fine tune past their ends would
+    // arrive from a peer or a file, and a missing arm refuses nothing.
+    if note.pan.unsigned_abs() > crate::source::MAX_NOTE_PAN.unsigned_abs() {
+        return Err(ApplyError::OutOfRange {
+            what: "a note's pan".to_owned(),
+            detail: format!("{}, and the range is -100..=100", note.pan),
+        });
+    }
+    if note.fine.unsigned_abs() > crate::source::MAX_FINE_CENTS.unsigned_abs() {
+        return Err(ApplyError::OutOfRange {
+            what: "a note's fine tune".to_owned(),
+            detail: format!("{} cents, and the range is -100..=100", note.fine),
+        });
+    }
     Ok(())
 }
 
@@ -5321,6 +5768,9 @@ fn check_project_field(field: ProjectField, value: &Value) -> Result<(), ApplyEr
         // the rest of it with nothing in any log. See `check_finite`.
         (ProjectField::MasterGainDb, Value::Real(gain)) => check_gain(*gain as f32),
         (ProjectField::MasterPan, Value::Real(pan)) => check_pan(*pan as f32),
+        // ⛔ TASK-393B: −1 to +1, and a number — a `NaN` balance would silence
+        // half the session with nothing in any log.
+        (ProjectField::AudioMidiBalance, Value::Real(balance)) => check_balance(*balance as f32),
         (ProjectField::Tempo, Value::Real(bpm)) => {
             check_finite("a tempo", *bpm)?;
             if (MIN_TEMPO..=MAX_TEMPO).contains(bpm) {
@@ -5397,7 +5847,8 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
             | TrackField::Armed
             | TrackField::Monitor
             | TrackField::Frozen
-            | TrackField::DrumKit,
+            | TrackField::DrumKit
+            | TrackField::Locked,
             Value::Bool(_),
         ) => Ok(()),
         (TrackField::Comp, Value::Comp(regions)) => check_comp(regions),
@@ -5533,6 +5984,18 @@ fn check_note_field(note: &Note, field: NoteField, value: &Value) -> Result<(), 
                     detail: format!("{spread}, and the range is 0..=127"),
                 })?;
         }
+        (NoteField::Pan, Value::Int(pan)) => {
+            candidate.pan = i8::try_from(*pan).map_err(|_| ApplyError::OutOfRange {
+                what: "a note's pan".to_owned(),
+                detail: format!("{pan}, and the range is -100..=100"),
+            })?;
+        }
+        (NoteField::Fine, Value::Int(cents)) => {
+            candidate.fine = i8::try_from(*cents).map_err(|_| ApplyError::OutOfRange {
+                what: "a note's fine tune".to_owned(),
+                detail: format!("{cents} cents, and the range is -100..=100"),
+            })?;
+        }
         (field, value) => return Err(wrong(&format!("{field:?}"), value)),
     }
     // ⚠ Checked as a whole note rather than field by field, so a length change
@@ -5601,6 +6064,7 @@ fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Val
         TrackField::Monitor => flag(&mut track.monitor, after),
         TrackField::Frozen => flag(&mut track.frozen, after),
         TrackField::DrumKit => flag(&mut track.drum_kit, after),
+        TrackField::Locked => flag(&mut track.locked, after),
         TrackField::Comp => {
             let previous = std::mem::take(&mut track.comp);
             if let Value::Comp(regions) = after {
@@ -5705,6 +6169,8 @@ fn write_note_field(note: &mut Note, field: NoteField, after: &Value) -> Value {
         NoteField::Channel => byte(&mut note.channel, after),
         NoteField::Chance => byte(&mut note.chance, after),
         NoteField::VelocityDeviation => byte(&mut note.velocity_deviation, after),
+        NoteField::Pan => signed_byte(&mut note.pan, after),
+        NoteField::Fine => signed_byte(&mut note.fine, after),
     }
 }
 
@@ -5732,6 +6198,7 @@ fn read_track_field(track: &Track, field: TrackField) -> Value {
         TrackField::Monitor => Value::Bool(track.monitor),
         TrackField::Frozen => Value::Bool(track.frozen),
         TrackField::DrumKit => Value::Bool(track.drum_kit),
+        TrackField::Locked => Value::Bool(track.locked),
         TrackField::Comp => Value::Comp(track.comp.clone()),
         TrackField::DrumMap => Value::DrumMap(track.drum_map.clone().map(Box::new)),
         TrackField::CompCrossfade => Value::Ticks(track.comp_crossfade_ticks),
@@ -5769,6 +6236,8 @@ fn read_note_field(note: &Note, field: NoteField) -> Value {
         NoteField::Channel => Value::Int(i64::from(note.channel)),
         NoteField::Chance => Value::Int(i64::from(note.chance)),
         NoteField::VelocityDeviation => Value::Int(i64::from(note.velocity_deviation)),
+        NoteField::Pan => Value::Int(i64::from(note.pan)),
+        NoteField::Fine => Value::Int(i64::from(note.fine)),
     }
 }
 
@@ -5997,6 +6466,17 @@ fn byte(slot: &mut u8, after: &Value) -> Value {
     Value::Int(i64::from(previous))
 }
 
+/// ⚠ [`byte`] for a signed one — a note's pan and fine tune (TASK-398C).
+fn signed_byte(slot: &mut i8, after: &Value) -> Value {
+    let previous = *slot;
+    if let Some(value) = after.as_int() {
+        if let Ok(value) = i8::try_from(value) {
+            *slot = value;
+        }
+    }
+    Value::Int(i64::from(previous))
+}
+
 /// ⛔ **How Takeover resolves a clip to its track** — TASK-112.
 ///
 /// ⚠ A trait implementation rather than a method the validator calls directly,
@@ -6018,8 +6498,11 @@ impl crate::takeover::TrackLookup for Project {
     }
 
     /// ⛔ S1 — the check `apply` makes, asked before `Sync` records anything.
+    ///
+    /// ⛔⛔ R1: a peer's operation is never asked this machine's locks — it
+    /// was asked them where it started ([`LockRule::Admitted`]).
     fn admissible(&self, operation: &Operation) -> Result<(), ApplyError> {
-        self.check_operation(operation)
+        self.check_operation(operation, LockRule::Admitted)
     }
 
     /// ⛔ F2-6 — see [`Project::mend_slots`].

@@ -138,6 +138,7 @@ import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import {
+  attribute,
   auditionHeard,
   auditionsSince,
   audioKept,
@@ -168,7 +169,9 @@ import {
   openPanel,
   openPanelCard,
   parkPointer,
+  pause,
   percentile,
+  poll,
   placedAt,
   pressable,
   processStart,
@@ -441,27 +444,10 @@ const { results, check } = checker();
 let section = 'the start';
 
 const shot = (name) => join(SHOTS, `${name}.png`);
-const pause = (ms) => new Promise((settle) => setTimeout(settle, ms));
 const pct = (fraction) => `${(fraction * 100).toFixed(2)} %`;
 const one = (value) => (value === null || value === undefined ? '—' : value.toFixed(1));
 const base = (url) => decodeURIComponent(url.split('?')[0].split('/').pop() ?? url);
 const same = (a, b) => a.length === b.length && a.every((value, at) => value === b[at]);
-
-/** Reads `read()` until `done` says yes or `timeout` passes; answers the last value read. */
-async function poll(read, done, timeout = 10_000) {
-  const deadline = Date.now() + timeout;
-  for (;;) {
-    const value = await read();
-    if (done(value) || Date.now() > deadline) return value;
-    await pause(200);
-  }
-}
-
-/** An attribute of a test id, or `null` where nothing carries it — never the locator's 30 s wait. */
-async function attribute(win, testId, name) {
-  const target = win.getByTestId(testId).first();
-  return (await target.count()) === 0 ? null : target.getAttribute(name);
-}
 
 /** A test id's text, trimmed, or `''` where nothing carries it. */
 async function textOf(win, testId) {

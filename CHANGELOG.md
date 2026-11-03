@@ -8,15 +8,136 @@ the version numbers follow the ladder published on the docs site.
 before then exist so the ladder is verifiable; their artifacts are built and
 verified but not published.
 
-## [Unreleased]
+## [0.10.0] — 2026-11-02
+
+**The sheets — there are no downloads yet.** Any MIDI track now reads as
+engraved sheet music in a Sheets panel of its own, with TAB for guitars and
+basses, sticking for drums and the Lyric Lane's words under the notes, and the
+whole song exports as a PDF or prints. Beside it come a lyric editor with a
+dictionary, rhymes, stress and flow, a lock on every track, an Audio ↔ MIDI
+balance, a Pattern Rack polished the way FL Studio's is, and a main window that
+opens clean.
 
 ### Added
 
+- **The Sheets panel.** View ▸ Sheets (Ctrl+7), or its own key in the titlebar,
+  shows a panel under the stage that engraves any MIDI track as sheet music: a
+  treble, bass or grand staff chosen from the track's range, the time signature
+  and the key changing where the project's do, a rehearsal mark at each section
+  marker, multi-bar rests for silent bars, and pages like paper with the
+  project's name and *Page n of N*. A sheet is a view of its track: you edit the
+  notes in the piano roll and the sheet follows. Two hundred bars engrave in
+  about a quarter of a second, and nothing of the engraver loads until a sheet
+  is first shown.
+- **TAB and drum sheets.** A guitar's track is set in treble clef an octave down
+  over six-line TAB, with chord diagrams and strum arrows; a bass over
+  four-line TAB, or five lines on a 5-string. The frets are the ones the stage's
+  hands play. A drum track writes R, L, RF or LF under every hit.
+- **Lyrics under the notes.** The Lyric Lane's words are set under their notes,
+  and a syllable held with `_` draws its extender line.
+- **The tray and the desk.** Along the top of the Sheets panel, the full score's
+  chip comes first, then a chip for each MIDI track that holds notes, in the
+  arrangement's order. Each chip opens its sheet, mutes and soloes its track as
+  the mixer does, locks it, and on Windows and macOS has a grip that drags the
+  track's MIDI out of Wavelyne; the full score's grip, *Drag all*, drags every
+  sheet's track. Under the tray, the desk shows every sheet's first page: click
+  one to read it.
+- **The reader.** While the Sheets panel shows, 1 to 9 open the first nine
+  sheets full width, 1 being the full score, and the same key again or Esc goes
+  back. The pages turn by themselves as the song plays, the notes lit are always
+  the ones sounding (a muted track lights nothing), and a section list jumps to
+  each section. Every key can be changed in Settings ▸ Shortcuts.
+- **The sheets as a PDF, or printed.** File ▸ Export sheets as PDF…, or the
+  tray's PDF key, saves one A4 PDF where you choose: a cover, the credits, every
+  track's sheet and the full score. The cover gives the key, the tempo and the
+  time signature (each change with its bar), the bars and the notes, in all and
+  per track. The credits name the writers and producers from the project's own
+  history, under the names set in Settings ▸ Collaboration ▸ *Your name in a
+  room*. File ▸ Print sheets…, or the Print key, sends the same pages to your
+  system's print dialog, on white A4 in either theme.
+- **The stage's music desk shows the sheet** of the track the stage follows,
+  turning its own pages and lighting the note the hands play.
+- **Lyrics with a dictionary.** The Lyric Lane's line editor completes words
+  from a 327,000-word English dictionary with Tab, and Shift+Tab or ✓ keeps a
+  word as you typed it, on this computer. A **Spelling** switch corrects a
+  misspelled word as it ends, and Backspace right after puts it back. It is on
+  by default in English and off in other languages.
+- **Syllables on their notes.** `-` splits a word into syllables and `_` holds
+  one over the next note, and *Split* puts each syllable on its note. Each line
+  shows how it fits its notes (4/4, +2, −1), and a line longer than its notes
+  says so rather than being split.
+- **Stress, rhymes and flow.** *Stress marks* marks each word's stressed
+  syllable, and the prompter sets it bold. *Rhymes* colours line ends by rhyme,
+  letters each line in its section's scheme (AABB, ABAB…) and flags stock
+  phrases as common. The *Flow grid* lays each bar's syllables on sixteenths
+  with the count, the pocket and the prosody, and *Rap it* times a recorded take
+  you select against the placed syllables, marking each early or late.
+- **Lead sheet.** A key in the Lyric Lane opens the track's melody, its words
+  and the chord symbols in the Sheets panel's reader.
+- **Lock a track.** A padlock on each audio and MIDI track's header, its mixer
+  strip and its sheet chip. While a track is locked, every change to its notes
+  and clips is refused with a sentence naming it, wherever it comes from: the
+  piano roll, the drum grid, the rack, the arrangement, a dropped file, Record
+  or undo; a take already recording when the lock comes still lands. Its mix
+  stays free. The lock is saved with the project and is one undo step, and in a
+  room it reaches everyone, whose own changes to the track are refused from
+  then on.
+- **The Audio ↔ MIDI balance.** A slider in the Sheets tray blends the
+  project's audio tracks against its MIDI tracks: left plays only the audio,
+  right only the MIDI, the middle both at full. It glides without clicks, is
+  saved with the project and never moves a fader; exports, stems and freezes
+  ignore it. Double-click centres it.
+- **Each step's pan and fine pitch are heard** on the Drum Machine, the
+  One-Shot Sampler, the Multisampler and the Percussion Sampler, playing and in
+  exports. The Modelled Synth, which plays the library's instruments, the
+  Section Player and the Layer Rack don't play them yet, and a plugin hears
+  every step centred and in tune.
 - **Step the stage's view from anywhere.** While the stage shows, Alt+V moves to
   its next view and Alt+Shift+V back, wherever you are working.
 - **The drummer wears real shoes.** Laced hi-tops, black canvas on a white rubber
   sole and toe cap, white laces through metal eyelets up to a bow, over white
   socks, where a plain dark shoe was lost against the rug.
+
+### Changed
+
+- **The main window opens clean:** the transport, the Pattern Rack docked
+  above the arrangement with a splitter between them, and the arrangement. The
+  rack's titlebar key, View ▸ Pattern Rack and Ctrl+2 show and hide it; it no
+  longer takes the arrangement's place, and the titlebar's Arrangement key is
+  gone.
+- **The Mixer, the File Explorer, the Editor and the Room live in windows of
+  their own,** hidden until their titlebar key, View item or Ctrl+number opens
+  them. A window's ✕ hides it, its ⇲ docks the panel into the main window, and
+  a docked panel's ⇱ pops it out again; where each panel lives is remembered on
+  this computer. A panel window first opens beside the main window and then
+  reopens where you left it. The Editor's window first opens big enough for the
+  piano roll's toolbar, two octaves, the automation lane and two take lanes. An
+  install from before 0.10.0 moves to this layout once, keeping its panel sizes,
+  and the walkthrough brings the File Explorer and the Editor into the main
+  window while it points at them.
+- **The Pattern Rack, polished the way FL Studio's is.** Each row is one line:
+  its light (the track's mute), its pan and volume knobs (the track's own mixer
+  pan and fader), where it plays into, its name and S, with Edit, Place, Move
+  up and Remove as small keys at its end. Steps come in groups of four, shaded
+  in turn, each lit as bright as its velocity. The steps past the pattern's end
+  are dimmed: press or drag across them, drag the grip on the last step, or use
+  − and + beside *Steps* to change the length, up to 256 steps and 16 bars. A
+  melody written in the piano roll off the step grid shows in its row as a
+  small piano roll; double-click it to open it. Click a row's name for a graph
+  of each step's velocity, pan, fine pitch, chance and velocity range, drawn or
+  typed, each sweep one undo step. The **+** at the bottom left adds a new
+  instrument row: a new MIDI track with the instrument you choose from the
+  browser's shelves, in one undo step.
+- **The stage's Auto quality judges by its slowest frames** rather than its
+  average, so it lowers the detail only where the machine really stutters, and
+  no longer lowers it on a steady 52 frames a second.
+- **The stage plays on macOS.** A Mac draws 3D on a real graphics card, so the
+  stage plays along with the song there as it does on Windows. On Linux it
+  still stands still, drawing a frame for each change, and says why.
+- **Freally MIDI Master's whole-song drag can carry each part's sound.**
+  Wavelyne now reads the preset each part carries when a song is dragged in
+  from MIDI Master. MIDI Master starts writing it in a coming release; until
+  then a dropped song's parts play their instruments' main sounds, as before.
 
 ### Fixed
 

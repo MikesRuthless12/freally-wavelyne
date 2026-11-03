@@ -59,6 +59,15 @@ markers: Array<Marker>,
  */
 settings: ProjectSettings, 
 /**
+ * ⛔⛔ **THE AUDIO ↔ MIDI BALANCE** — TASK-393B: −1 only the audio tracks,
+ * 0 both at full, +1 only the MIDI tracks. What the sheet tray's slider
+ * draws; it moves through [`ArrangementEdit::SetAudioMidiBalance`].
+ *
+ * ⚠ Always sent; optional on the page's side, as `locked` is — absent
+ * reads both at full.
+ */
+audioMidiBalance?: number, 
+/**
  * How long the whole timeline lasts, in seconds, for the readout.
  */
 lengthSeconds: number, 

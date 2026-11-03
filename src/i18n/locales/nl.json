@@ -1058,7 +1058,6 @@
     "browserBack": "Gaat terug, en vanuit een map uiteindelijk naar de categorieën.",
     "browserForward": "Gaat vooruit naar de map waar je het laatst was.",
     "ccLane": "Teken een controllercurve over de frase. Eén veeg is één keer ongedaan maken.",
-    "centre": "Het midden vullen met {{region}}. {{chord}}",
     "chanceLane": "Hoe vaak elke noot klinkt. Trek een balk omlaag en die noot zwijgt soms — en dezelfde maat van het nummer klinkt altijd hetzelfde.",
     "comp": "Sleep over een take om die voor die maten te kiezen. Er wordt niets bijgesneden en één keer ongedaan maken draait de keuze terug.",
     "deviationLane": "Hoe ver de aanslag van een noot mag afwijken van wat je tekende. Bij nul wijkt er niets af.",
@@ -1148,28 +1147,50 @@
   },
   "lyrics": {
     "addLine": "Een regel toevoegen",
+    "changedUnder": "Elders gewijzigd in ‘{{text}}’. Je woorden blijven staan en worden verstuurd met Enter of als je het veld verlaat.",
+    "checks": "Tekstcontroles",
     "confirmRemove": "Echt verwijderen?",
+    "flow": "Flowraster",
+    "flowClose": "Flowraster sluiten",
+    "flowEmpty": "Splits een regel in lettergrepen om hem op het flowraster te zien.",
+    "flowTitle": "Het flowraster openen: de lettergrepen van elke maat op het zestiendenraster, en de pocket",
     "import": "Een .txt- of .lrc-tekstbestand importeren",
+    "lineN": "regel {{n}}",
     "lineText": "De woorden van deze regel",
     "newLine": "Nieuwe regel",
     "noTrack": "Kies een spoor om er tekst voor te schrijven.",
     "none": "Nog geen tekst voor deze zangpartij.",
+    "notFitted": "De lettergrepen staan nog niet op hun noten: Splitsen zet elke op zijn noot.",
     "nudgeBack": "Deze regel een maat eerder zetten",
     "nudgeOn": "Deze regel een maat later zetten",
+    "rapPick": "Kies één take van dit spoor om hem tegen de geplaatste lettergrepen te timen",
+    "rapTitle": "Rap het: de gekozen take van dit spoor timen tegen de geplaatste lettergrepen (een opgenomen zangpartij, of een flow getikt op één toets)",
+    "rapping": "De take wordt getimed…",
     "remove": "Deze tekst verwijderen",
     "removeLine": "Deze regel verwijderen",
     "rest": "Tussen de regels",
+    "rhymes": "Rijmen",
+    "rhymesTitle": "Het laatste woord van elke regel kleuren naar zijn rijm en het rijmschema van elke sectie tonen",
     "show": "Songtekst",
     "snapshotClear": "De tekst van de geselecteerde take wissen",
     "snapshotSet": "De geselecteerde take aan deze tekst koppelen",
     "snapshots_one": "{{count}} take opgenomen op deze tekst",
     "snapshots_other": "{{count}} takes opgenomen op deze tekst",
+    "spelling": "Spelling controleren",
+    "spellingTitle": "Spelling: een verkeerd gespeld woord verbeteren zodra het af is (Engels woordenboek)",
     "split": "Deze regel in lettergrepen splitsen",
-    "start": "Songtekst toevoegen"
+    "splitNotes": "Elke lettergreep op zijn noot zetten (- splitst een woord, _ houdt een noot aan)",
+    "start": "Songtekst toevoegen",
+    "stress": "Klemtoontekens",
+    "stressTitle": "De beklemtoonde lettergreep van elk woord markeren",
+    "takeChanged": "Nieuwe woorden gebruiken",
+    "typingHint": "- tussen lettergrepen, _ houdt een noot aan. Tab vult een woord aan; Shift+Tab of ✓ houdt het zoals getypt."
   },
   "menu": {
     "edit": "Bewerken",
     "help": "Help",
+    "sheetsPdf": "Bladmuziek exporteren als PDF…",
+    "sheetsPrint": "Bladmuziek afdrukken…",
     "track": "Track",
     "transport": "Transport",
     "view": "Beeld"
@@ -1266,7 +1287,9 @@
   },
   "panels": {
     "attach": "Terug naar het hoofdvenster",
-    "attachHint": "Sleep om dit venster te verplaatsen. De knop zet het paneel terug.",
+    "attachHint": "Sleep om dit venster te verplaatsen. ⇲ zet het paneel terug in het hoofdvenster.",
+    "close": "Dit venster verbergen",
+    "closeHint": "Verbergt dit venster. De knop van het paneel in het hoofdvenster opent het weer op dezelfde plek.",
     "detach": "In een eigen venster openen",
     "editor": "Editor",
     "editorHint": "Bewerk de noten, aanslagsterktes en automatisering in de geselecteerde clip.",
@@ -1307,8 +1330,19 @@
       "tooManyTitle": "Te veel noten voor het podium",
       "tooManyBody": "Deze track speelt {{notes}} noten, en het podium speelt er hoogstens {{most}} per track. Verdeel hem in kortere tracks, of volg een andere."
     },
+    "sheets": "Bladmuziek",
+    "sheetsHint": "Elke MIDI-track als bladmuziek, die de afspeelkop volgt.",
     "settings": "Instellingen",
     "tooNarrow": "Het venster is te smal voor {{region}}"
+  },
+  "sheets": {
+    "empty": "Nog geen MIDI-track om als bladmuziek te zetten.",
+    "emptyBody": "Zet noten op een MIDI-track en de bladmuziek ervan verschijnt hier, met de partituur van alle tracks.",
+    "tooMany": "Deze track speelt {{notes}} noten, en een blad zet er hoogstens {{most}}. Splits hem in kortere tracks om hem als bladmuziek te lezen.",
+    "tooManyShort": "{{notes}} noten: te veel voor een blad",
+    "loading": "Bladmuziek wordt gezet…",
+    "failed": "Deze bladmuziek kon niet worden gezet. Sluit het paneel Bladmuziek en open het opnieuw.",
+    "desk": "Alle bladen"
   },
   "patterns": {
     "add": "Nieuw patroon",
@@ -1340,7 +1374,25 @@
     "rename": "Hernoemen",
     "rowEmpty": "Nog niets",
     "search": "Patronen zoeken",
-    "clipGone": "De clip die deze rij speelde is verwijderd. Kies een andere uit de lijst."
+    "clipGone": "De clip die deze rij speelde is verwijderd. Kies een andere uit de lijst.",
+    "rowOn": "{{name}} laten spelen",
+    "route": "Waar {{name}} naartoe speelt",
+    "rowGraph": "{{name}}: stappen in de grafiek tonen",
+    "steps": "Stappen",
+    "stepsOf": "Stappen in {{name}}",
+    "fewerSteps": "Eén stap minder",
+    "moreSteps": "Eén stap meer",
+    "pastStep": "Stap {{step}}, voorbij het einde: patroon tot hier verlengen",
+    "openMelody": "Melodie van {{name}}, noten: {{notes}}. Dubbelklik of druk op Enter om te bewerken.",
+    "newRow": "Nieuwe instrumentrij",
+    "searchInstruments": "Instrumenten zoeken",
+    "readingInstruments": "Instrumenten worden gelezen…",
+    "noInstruments": "Geen instrument komt overeen.",
+    "moreInstruments": "{{shown}} van {{total}} getoond. Typ om de lijst te verkleinen.",
+    "existingTracks": "Sporen die niet in dit patroon zitten",
+    "graphLane": "Waarde die voor {{name}} getekend wordt",
+    "finePitch": "Fijnstemming",
+    "stepValue": "{{lane}} · {{voice}}, stap {{step}}"
   },
   "pack": {
     "add": "Een one-shot van {{name}} aan het pakket toevoegen",
@@ -1754,9 +1806,10 @@
       "editor": "Editor tonen of verbergen",
       "explorer": "Bestandsverkenner tonen of verbergen",
       "mixer": "Mengpaneel tonen of verbergen",
-      "patterns": "Schakel het midden tussen Arrangement en Patroonrek",
+      "patterns": "Patroonrek tonen of verbergen",
       "room": "Ruimte tonen of verbergen",
-      "stage": "Podium tonen of verbergen"
+      "stage": "Podium tonen of verbergen",
+      "sheets": "Bladmuziek tonen of verbergen"
     },
     "project": {
       "new": "Nieuw project",
@@ -1775,6 +1828,18 @@
     },
     "transport": {
       "playPause": "Afspelen of pauzeren"
+    },
+    "sheets": {
+      "open1": "Partituur openen (blad 1)",
+      "open2": "Blad 2 openen",
+      "open3": "Blad 3 openen",
+      "open4": "Blad 4 openen",
+      "open5": "Blad 5 openen",
+      "open6": "Blad 6 openen",
+      "open7": "Blad 7 openen",
+      "open8": "Blad 8 openen",
+      "open9": "Blad 9 openen",
+      "back": "Terug van het geopende blad"
     }
   },
   "snap": {
@@ -2040,11 +2105,47 @@
       "notOnTrack": "{{name}} staat niet op deze track. Selecteer de track waarop je hem zette, of ga een stap terug.",
       "showEditor": "Toon de Editor: het tabblad Apparatenrek daarin bevat de apparaten van de geselecteerde track.",
       "dropHere": "Laat hem hier los, op lege grond onder de laatste track: het nummer landt in zijn geheel, als tracks en secties.",
-      "showArrangement": "Toon het arrangement: daar landt het nummer.",
       "noticeHere": "Dit is de regel. Het ✕ ervan haalt hem weg zodra je hem hebt gelezen.",
       "noticeAfter": "Hij verschijnt boven het arrangement zodra een heel nummer landt. Een enkele loop zegt niets.",
       "flipOpen": "Druk op Openen. Leg een loop op de glasplaat en druk op START, en sleep dan een pagina met NAAR DE DAW SLEPEN naar het arrangement: hij landt als clip.",
       "takeOpen": "Druk op Openen. Typ een artiest in Zoek een artiest, kies een van zijn tijdperken en dan een rol: Lead, Ad-lib, Dubbel, Harmonie of FX."
     }
+  },
+  "trackLock": {
+    "lock": "{{track}} vergrendelen",
+    "hint": "Vergrendel de noten en clips van dit spoor: niets kan ze wijzigen tot het ontgrendeld is. De mix blijft vrij.",
+    "refused": "{{name}} is vergrendeld — ontgrendel het spoor om de noten of clips te wijzigen"
+  },
+  "tray": {
+    "open": "{{sheet}} op volle breedte lezen ({{key}})",
+    "openUnkeyed": "{{sheet}} op volle breedte lezen",
+    "lock": "{{track}} vergrendelen: de noten kunnen niet veranderen tot hij ontgrendeld is",
+    "grip": "Sleep {{track}} naar buiten als MIDI, of klik om hem met andere te kiezen",
+    "dragAll": "Alles slepen",
+    "dragAllTitle": "Sleep de track van elk blad als MIDI naar het bureaublad of een ander programma",
+    "balanceTitle": "Audiotracks tegenover MIDI-tracks: links alleen de audio, rechts alleen de MIDI, in het midden beide vol",
+    "print": "Afdrukken",
+    "printTitle": "Alle bladen afdrukken"
+  },
+  "reader": {
+    "back": "Terug naar alle bladen (Esc)",
+    "page": "Pagina {{n}} van {{total}}",
+    "sections": "Secties",
+    "goTo": "Naar {{section}}, maat {{bar}}, en vanaf daar spelen",
+    "noNotes": "Deze track heeft geen noten voor een leadsheet. Kies een MIDI-track die de melodie speelt.",
+    "chordsOwn": "Akkoorden: die van de track zelf",
+    "chordsNone": "Geen akkoordsymbolen: geen track speelt akkoorden",
+    "chordsFrom": "Akkoorden van {{track}}",
+    "leadTitle": "Open de leadsheet van deze track in het paneel Bladmuziek: de melodie, de tekst onder de noten, de akkoorden erboven"
+  },
+  "pdf": {
+    "failed": "De PDF kon niet worden gemaakt: {{reason}}",
+    "making": "De PDF van de bladmuziek wordt gemaakt…",
+    "nothing": "Nog geen enkele MIDI-track bevat een noot, dus er is geen bladmuziek te maken.",
+    "printFailed": "De bladmuziek kon niet worden afgedrukt: {{reason}}",
+    "printing": "De bladmuziek wordt klaargezet om af te drukken…",
+    "progress": "PDF wordt gemaakt: pagina {{n}} van {{total}}",
+    "saved": "De PDF van de bladmuziek is bewaard: {{path}}",
+    "tooBig": "De PDF zou {{size}} MB worden, meer dan de {{most}} MB die een PDF mag zijn."
   }
 }

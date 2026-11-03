@@ -72,29 +72,52 @@ import type { ThemeChoice } from './theme';
 // view, beside the arrangement and the mixer"*). Handscore's 3D stage, following
 // one MIDI track; `Mod+6`. ⚠ Appended, so `Mod+1…5` keep their regions — and
 // **not detachable**: see `DETACHABLE_IDS`.
-export const PANEL_IDS = ['explorer', 'patterns', 'editor', 'mixer', 'room', 'stage'] as const;
+//
+// ⛔⛔ **`sheets` IS THE SEVENTH, APPENDED** — Phase M4, TASK-390's answer
+// (owner, 2026-11-02: *"a Sheets panel of its own, like the Stage … a titlebar
+// button, View ▸ Sheets, a `Mod+` number, hidden by default"*); `Mod+7`. ⚠ Not
+// detachable either, for the stage's reason: the sheets turn their pages on the
+// application window's clock.
+export const PANEL_IDS = [
+  'explorer',
+  'patterns',
+  'editor',
+  'mixer',
+  'room',
+  'stage',
+  'sheets',
+] as const;
 
 /** One of Wavelyne's togglable regions. */
 export type PanelId = (typeof PANEL_IDS)[number];
 
 /**
- * ⛔⛔ **WHAT FILLS THE CENTRE: THE TIMELINE, OR THE RACK.**
+ * ⛔⛔ **WHERE THE LAYOUT IS AT, SO AN OLD INSTALL MOVES TO THE NEW ONE ONCE** —
+ * TASK-398B.
  *
- * ▶ Owner, 2026-09-16: *"ensure that the patterns and the arrangement view
- * replace each other and that they have toggles like the other buttons at the
- * top right"*. So this is a SWITCH, not two flags — exactly one of the two is
- * on screen, always.
+ * ▶ Owner, 2026-10-31: *"right now it looks too packed in and atrocious"*; his
+ * answer, 2026-11-02: the Mixer, the Explorer, the Editor and the Room start in
+ * windows of their own, hidden until toggled, and the rack docks above the
+ * arrangement. ⚠ **A stored value beats a default**, and his own install had
+ * every region docked and showing — so without a move he would never see the
+ * layout he asked for.
  *
- * ⛔ **That is what keeps the arrangement's old rule intact.** `DETACHABLE_IDS`
- * records why the timeline has no show/hide button: *"hiding it would leave a
- * DAW with nowhere to put a clip"*. A switch never leaves the centre empty —
- * the timeline is one press away and the lit button says which view you are in
- * — so the concern that rule protects against cannot happen here.
+ * ⛔ **Version 2 is that layout.** A document below it (or with none: every
+ * document before M4) is read with `DEFAULTS.panels` and `DEFAULTS.poppedOut`
+ * in place of its own — sizes, theme and every other key kept — and
+ * `loadPreferences` writes the version with them, so it happens once. ⚠ A
+ * version above it (a later build's) is never moved backwards.
+ *
+ * ⛔ **A key of the DOCUMENT, not a `Preferences` field.** Nothing but the move
+ * reads it, and `preferences.read.test.ts` holds every field to a reader.
  */
-export const CENTRE_VIEWS = ['arrangement', 'patterns'] as const;
+export const LAYOUT_VERSION = 2;
 
-/** Which of the two the centre is showing. */
-export type CentreView = (typeof CENTRE_VIEWS)[number];
+/** Whether `raw` was written before the current layout — see [`LAYOUT_VERSION`]. */
+function layoutMoved(raw: unknown): boolean {
+  const version = isRecord(raw) ? raw.layoutVersion : undefined;
+  return !(typeof version === 'number' && version >= LAYOUT_VERSION);
+}
 
 /**
  * ⛔⛔ **THE REGIONS THAT CAN BE MOVED INTO A WINDOW OF THEIR OWN, WHICH IS NOT
@@ -140,6 +163,10 @@ export type CentreView = (typeof CENTRE_VIEWS)[number];
  * draws no score view"*), the arrangement's hover preview draws the stage that
  * window holds, and `window.rs`' `DETACHABLE` would need a seventh bit. So the
  * region machinery does not give it for free, and it stays in.
+ *
+ * ⛔ **And `sheets` is not in it, for the same reason** (TASK-390, 2026-11-02):
+ * the reader turns its pages and lights the sounding note on the application
+ * window's clock, which a detached window does not have.
  */
 export const DETACHABLE_IDS = [
   'explorer',
@@ -154,22 +181,69 @@ export const DETACHABLE_IDS = [
 /** One of Wavelyne's regions that can live in its own window. */
 export type DetachableId = (typeof DETACHABLE_IDS)[number];
 
-/** ⛔ Whether `id` can be a window of its own — every region but the stage (see above). */
+/** ⛔ Whether `id` can be a window of its own — every region but the stage and the sheets. */
 export function isDetachable(id: string): id is DetachableId {
   return (DETACHABLE_IDS as readonly string[]).includes(id);
 }
 
 /**
- * The five resizable boundaries, and the region each one sizes.
+ * ⛔⛔ **THE PANELS THAT CAN LIVE IN A WINDOW OF THEIR OWN — AND WHOSE HOME IS
+ * REMEMBERED** — TASK-398B.
  *
- * ⚠ **The Pattern Rack has none.** It is not a region beside the others but one
- * of the two views that fill the centre — see [`CENTRE_VIEWS`] — so it takes
- * whatever room the arrangement would have had.
+ * ▶ Owner, 2026-11-02: the Mixer, the Explorer, the Editor and the Room *"start
+ * as their own windows"*, each toggle opens its window, the window's own close
+ * hides it, and each *"can still be docked back in, and popped out again"* —
+ * remembered per machine. So a panel's HOME (docked, or its own window) is a
+ * preference: `Preferences.poppedOut`.
+ *
+ * ⚠ **`PANEL_IDS` that are also `DETACHABLE_IDS`**, in `PANEL_IDS`' order: the
+ * five with a titlebar toggle that can be a window. The arrangement and the
+ * prompter detach too but have no toggle, so where they are stays the session
+ * gesture it always was; the stage and the sheets are never windows.
+ */
+export const POPPABLE_IDS = [
+  'explorer',
+  'patterns',
+  'editor',
+  'mixer',
+  'room',
+] as const satisfies readonly (PanelId & DetachableId)[];
+
+/** A panel that can live in a window of its own. */
+export type PoppableId = (typeof POPPABLE_IDS)[number];
+
+/** ⛔ Whether `id` is a panel that can live in a window of its own — see [`POPPABLE_IDS`]. */
+export function isPoppable(id: string): id is PoppableId {
+  return (POPPABLE_IDS as readonly string[]).includes(id);
+}
+
+/**
+ * The resizable boundaries, and the region each one sizes.
  *
  * ⛔ **`stage` is the fifth** (TASK-372): a band under the arrangement, as tall
  * as its splitter leaves it.
+ *
+ * ⛔⛔ **`patterns` is the sixth** (TASK-398B/C, owner 2026-10-31: *"the pattern
+ * rack docks above the arrangement just like FL Studio's"*). ▶ Until then the
+ * rack and the timeline replaced each other in the centre (`CENTRE_VIEWS`, owner
+ * 2026-09-16), so the rack had no size of its own. Now both show, the rack a
+ * compact band over the timeline with a splitter between them, and the
+ * timeline takes what is left — it still has no hide.
+ *
+ * ⛔ **`sheets` is the seventh** (TASK-390): the Sheets panel's band, between
+ * the stage and the editor — see `AppFrame`.
+ *
+ * ⚠ Appended, so a stored size keeps its region.
  */
-export const SPLIT_IDS = ['explorer', 'room', 'editor', 'mixer', 'stage'] as const;
+export const SPLIT_IDS = [
+  'explorer',
+  'room',
+  'editor',
+  'mixer',
+  'stage',
+  'patterns',
+  'sheets',
+] as const;
 
 /** One of the resizable boundaries. */
 export type SplitId = (typeof SPLIT_IDS)[number];
@@ -214,12 +288,18 @@ export interface Preferences {
    */
   readonly theme: ThemeChoice;
   /**
-   * ⛔ **Which view fills the centre** — see {@link CENTRE_VIEWS}.
+   * ⛔⛔ **WHICH PANELS LIVE IN A WINDOW OF THEIR OWN** — TASK-398B, see
+   * [`POPPABLE_IDS`].
    *
-   * ⚠ Remembered, because a producer who works in the rack should not be put
-   * back on the timeline by every relaunch.
+   * ⚠ **Where a panel lives, never whether its window is open.** A panel that
+   * lives in a window is shown and hidden by its window (Rust's answer, the
+   * panel mask — `state/panels.ts`), and every launch opens with those windows
+   * hidden: the owner's *"the main window opens clean"*. `panels` below is what
+   * a DOCKED panel shows by.
+   *
+   * ⛔ Per machine, as the rest of the layout (owner, 2026-11-02).
    */
-  readonly centreView: CentreView;
+  readonly poppedOut: Readonly<Record<PoppableId, boolean>>;
   /**
    * The interface language, or `null` to follow the operating system.
    *
@@ -228,7 +308,10 @@ export interface Preferences {
    * that day, which is the opposite of what following the OS means.
    */
   readonly locale: string | null;
-  /** Which regions are showing. */
+  /**
+   * Which regions are showing — ⚠ docked, in the main window. A panel that
+   * lives in a window of its own (`poppedOut`) shows by its window instead.
+   */
   readonly panels: Readonly<Record<PanelId, boolean>>;
   /**
    * ⛔ **The defaults a bounce starts from** — TASK-097A.
@@ -457,6 +540,18 @@ export interface Preferences {
    * producer at this desk, not about the song.
    */
   readonly tutorialFinished: boolean;
+  /**
+   * ⛔⛔ **THE LYRIC LANE'S SPELLING SWITCH** — TASK-395 (owner, 2026-11-02: *"ON
+   * by default when the app's language is English and OFF otherwise; the
+   * producer's choice is remembered per machine"*). `null` until the producer
+   * flips it, so the default keeps following the language
+   * (`lyrics/words.ts`' `spellingDefault`).
+   *
+   * ⚠ **A preference, not a file of its own** (M4's `/simplify`, 2026-11-02): it
+   * had its own `lyrics.json` and two bridge commands, with no cross-window
+   * sync — a detached window's lane never heard a flip.
+   */
+  readonly lyricSpelling: boolean | null;
 }
 
 /**
@@ -724,28 +819,37 @@ export const DEFAULTS: Preferences = {
   // ⚠ `system` is the default and it is a real choice: it follows the machine,
   // which is what somebody who has never opened Settings expects.
   theme: 'system',
-  // ⛔ **The timeline, on a fresh install.** It is what a DAW opens on, and
-  // the rack is a place you go rather than a place you start.
-  centreView: 'arrangement',
+  // ⛔⛔ **THE FOUR WINDOWS THE OWNER NAMED** — TASK-398B (2026-11-02): *"the
+  // Mixer, the Explorer, the Editor (piano roll) and the Room"* start as
+  // windows of their own; the rack stays docked, above the arrangement.
+  poppedOut: { explorer: true, patterns: false, editor: true, mixer: true, room: true },
   locale: null,
-  // ⚠ **Every region opens showing, the rack included.** ▶ It was `false` for
-  // one CI run on a width argument — a fifth region takes room from the
-  // arrangement — and `panel-buttons.spec`'s *"every region opens showing, so
-  // every button opens lit"* is the product's own rule, stated as a gate. ⛔ A
-  // feature the owner asked for by name is not one to hide behind a button they
-  // have to find; `Region` already collapses below the design width, which is
-  // the mechanism that answers the width argument.
+  // ⛔⛔ **THE MAIN WINDOW OPENS CLEAN** — TASK-398B. ▶ Owner, 2026-10-31:
+  // *"right now it looks too packed in and atrocious"*; 2026-11-02: *"Hidden
+  // until toggled. The main window opens clean"*. So the transport, the rack
+  // and the arrangement show, and nothing else does.
   //
-  // ⚠ `room` opens showing, and it is not empty when it does — it carries
-  // § 8.7's "Nobody else is here" state. A panel that defaults to hidden is a
-  // feature most users never find.
+  // ▶ **This reverses the old default**, which was *"every region opens
+  // showing"* (a panel that defaults to hidden is a feature most users never
+  // find). ⚠ Each one is still found as it was — its titlebar button, View, its
+  // `Mod+` number — and those are lit while it shows.
   //
-  // ⛔⛔ **`stage` opens HIDDEN, and that is the one exception** (TASK-372). It is
-  // the one region that costs the cold start something to show: three.js and 29
-  // MB of models load the first time it opens (TASK-371's door, `stage/open.ts`),
-  // and Wavelyne opens in under 3 s. ⚠ It is found as the others are — the
-  // titlebar's row, View, `Mod+6` — and once opened it stays opened.
-  panels: { explorer: true, patterns: true, editor: true, mixer: true, room: true, stage: false },
+  // ⚠ The four that live in windows are `false` here, and it is not read while
+  // they do: their windows say whether they show. It is what they show by if
+  // they are docked back in — and docking one in shows it (`dockPanel`).
+  //
+  // ⛔ `stage` opens hidden as before (TASK-372): three.js and 29 MB of models
+  // load the first time it opens, and Wavelyne opens in under 3 s. `sheets`
+  // opens hidden by the owner's word (TASK-390: *"hidden by default"*).
+  panels: {
+    explorer: false,
+    patterns: true,
+    editor: false,
+    mixer: false,
+    room: false,
+    stage: false,
+    sheets: false,
+  },
   // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
   // written once on each side rather than shared, because this side needs a
   // value before the backend has been asked.
@@ -776,7 +880,19 @@ export const DEFAULTS: Preferences = {
   // majority of a 720 px window.
   // ⚠ The stage's 320 is a keyboard's width of hands at a laptop's width: a
   // grand seen from the front is wide, not tall.
-  panelSizes: { explorer: 320, room: 300, editor: 260, mixer: 160, stage: 320 },
+  // ⛔ The rack's 220 is compact on purpose (TASK-398B/C, FL Studio's Channel
+  // Rack): its chooser, a handful of one-line rows and its "+" — the
+  // arrangement under it keeps the room. The sheets' 320 is a system of staves
+  // and its tray, as the stage's band is.
+  panelSizes: {
+    explorer: 320,
+    room: 300,
+    editor: 260,
+    mixer: 160,
+    stage: 320,
+    patterns: 220,
+    sheets: 320,
+  },
   // ⚠ The splash plays by default. Whether the setting above is honoured is
   // decided in Rust, which also owns the `splashSeen` record it depends on —
   // see the note on `skipSplash`.
@@ -822,6 +938,8 @@ export const DEFAULTS: Preferences = {
   updateLastChecked: null,
   // ⚠ **Not yet**, which is what a fresh install is.
   tutorialFinished: false,
+  // ⚠ **No choice made**: the language decides. See the field.
+  lyricSpelling: null,
 };
 
 /** Where the document lives when there is no Rust side — `vite dev`, Playwright. */
@@ -932,24 +1050,28 @@ export function parsePreferences(raw: unknown): Preferences {
   const source = isRecord(raw) ? raw : {};
   const theme = source.theme;
   const locale = source.locale;
+  const moved = layoutMoved(source);
   return {
     // ⛔ An unrecognised value falls back to `system`. A hand-edited
     // `"theme": "midnight"` must not reach `applyTheme`, which would write it
     // straight onto `<html>` and match no selector at all — an application with
     // no colours.
     theme: theme === 'light' || theme === 'dark' || theme === 'system' ? theme : DEFAULTS.theme,
-    // ⚠ Checked against the shipped list, like `theme` and `locale` above: a
-    // hand-edited value must fall back rather than leave the centre drawing
-    // neither view.
-    centreView: CENTRE_VIEWS.includes(source.centreView as CentreView)
-      ? (source.centreView as CentreView)
-      : DEFAULTS.centreView,
+    // ⛔⛔ **WHERE EACH PANEL LIVES, AND WHETHER IT SHOWS — MOVED ONCE** (TASK-398B,
+    // see [`LAYOUT_VERSION`]). A document from before the owner's new layout
+    // is read with the new layout's two maps in place of its own; every other
+    // key below is read as it always was. ⚠ A document that once carried
+    // `centreView` (the rack/arrangement switch, retired with this) simply has
+    // it ignored, as `readFlags` drops a key it does not know.
+    poppedOut: moved
+      ? DEFAULTS.poppedOut
+      : readFlags(source.poppedOut, POPPABLE_IDS, DEFAULTS.poppedOut),
     // ⚠ Checked against the shipped list rather than merely being a string. A
     // hand-edited `"locale": "klingon"` would otherwise be handed to i18next,
     // which falls back to English — leaving Settings showing a language the
     // application is not in.
     locale: typeof locale === 'string' && LOCALE_CODES.includes(locale) ? locale : null,
-    panels: readFlags(source.panels, PANEL_IDS, DEFAULTS.panels),
+    panels: moved ? DEFAULTS.panels : readFlags(source.panels, PANEL_IDS, DEFAULTS.panels),
     // ⛔ **Shape-checked here, VALUE-checked in Rust.** This side only has to
     // know it is an object with the right fields; whether 12 345 Hz is a rate
     // the engine will open is the encoder's question, and
@@ -1012,6 +1134,9 @@ export function parsePreferences(raw: unknown): Preferences {
     // ⚠ **`=== true`**: a hand-edited `"tutorialFinished": "yes"` is not a yes,
     // and the safe direction is the one that leaves the ✓ off.
     tutorialFinished: source.tutorialFinished === true,
+    // ⚠ A yes or a no; anything else — a missing key, a hand-edited `"no"` — is
+    // no choice made, and the language decides.
+    lyricSpelling: typeof source.lyricSpelling === 'boolean' ? source.lyricSpelling : null,
   };
 }
 
@@ -1157,9 +1282,17 @@ let writeTimer: ReturnType<typeof setTimeout> | undefined;
 let pending: Record<string, unknown> = {};
 
 /**
- * ⚠ **The keys a write has taken and not yet stored**, so a re-read racing it
- * does not put their old values back on screen — see [[rereadPreferences]] —
- * and a flush while its read is out is carried by it rather than overwritten.
+ * ⚠ **The keys a write has taken and Rust has not yet answered for**, so a
+ * re-read racing it does not put their old values back on screen — see
+ * [[rereadPreferences]] — and a flush while its read is out is carried by it
+ * rather than overwritten.
+ *
+ * ⛔ **Kept until `preferences_write` ANSWERS, not until it is sent** — fix-dock,
+ * M4's release window (2026-11-02). Rust answers reads and writes in the order
+ * they were asked, so a re-read asked while the write was reading is answered
+ * with the document from before it; forgotten on sending, nothing was laid over
+ * that, and the main window's own ⇱ went back to docked until the next
+ * `prefs` counter (`preferences.crossing.test.ts`).
  */
 let landing: Record<string, unknown> = {};
 
@@ -1276,10 +1409,12 @@ function documentOf(text: string | undefined): Record<string, unknown> | undefin
  * one key at a time under one lock, so two windows writing at the same instant
  * both keep their keys — the race [[write]] could only narrow. ⚠ The browser
  * build has no second writer and keeps the whole document.
+ *
+ * ⚠ Settles when Rust has answered — see [[landing]] for who waits on it.
  */
-function store(next: Record<string, unknown>, patch: Record<string, unknown>): void {
+async function store(next: Record<string, unknown>, patch: Record<string, unknown>): Promise<void> {
   if (hasBackend()) {
-    void callBackend('preferences_write', { document: JSON.stringify(patch) });
+    await callBackend('preferences_write', { document: JSON.stringify(patch) });
     return;
   }
   const text = JSON.stringify(next, null, 2);
@@ -1315,7 +1450,10 @@ function write(): Promise<void> {
       // ⚠ `landing`, read AFTER the await: a flush while the read was out
       // added its keys to it — see [[flushPreferences]]. ⛔ #15: part by part.
       document = patched(base, landing);
-      store(document, landing);
+      const sent = store(document, landing);
+      reading = false;
+      // ⛔ And `landing` stands until Rust has it — see its note (fix-dock).
+      await sent;
     } finally {
       reading = false;
       landing = {};
@@ -1359,7 +1497,7 @@ export function flushPreferences(): void {
   const patch = laterPatch(landing, pending);
   document = patched(document, patch);
   pending = {};
-  store(document, patch);
+  void store(document, patch);
 }
 
 /**
@@ -1471,7 +1609,22 @@ export async function rereadPreferences(): Promise<void> {
 export async function loadPreferences(): Promise<void> {
   const text = await readStored();
   if (text !== undefined) document = documentOf(text) ?? {};
-  usePreferences.setState({ ...parsePreferences(document), loaded: true });
+  const read = parsePreferences(document);
+  usePreferences.setState({ ...read, loaded: true });
+  // ⛔⛔ **THE LAYOUT'S ONE MOVE IS WRITTEN ON THE LAUNCH THAT MAKES IT** —
+  // TASK-398B, see [`LAYOUT_VERSION`]. Unwritten, the next launch would move
+  // the producer's own changes away again. ⚠ A first run too: its document has
+  // no version either, and its first toggle must not be undone at the next
+  // launch. ⚠ The patch names only the version and the two maps, so a size, a
+  // theme or Rust's `window` is never rewritten by it.
+  if (layoutMoved(document)) {
+    pending = laterPatch(pending, {
+      layoutVersion: LAYOUT_VERSION,
+      panels: read.panels,
+      poppedOut: read.poppedOut,
+    });
+    scheduleWrite();
+  }
 }
 
 /**

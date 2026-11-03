@@ -28,7 +28,7 @@
 use std::sync::Arc;
 
 use crate::contour::{EnvRun, Envelope as Contour, Shape, Strike as Struck};
-use crate::device::Expression;
+use crate::device::{Expression, Place};
 use crate::envelope::AdsrSettings;
 use crate::filter::{Band, Svf};
 use crate::sample::{read_scaled_pair_wrapped, SampleData, Wrap};
@@ -115,7 +115,8 @@ pub struct Voice {
     /// keeps a note still opening from being stolen.
     attack_frames: u64,
     /// ⛔ **The balance**, left and right — `level::balance_gains`, unity at
-    /// centre (TASK-380's drum pad).
+    /// centre (TASK-380's drum pad), times the shaping's level. ⚠ The note's
+    /// own pan (TASK-398C) is in it, from the strike.
     pan: (f64, f64),
     /// ⛔ **Where a one-shot's trim begins and ends**, in source frames. ⚠ The
     /// end is infinite for a voice untrimmed: the arena's end is its end.
@@ -651,6 +652,13 @@ pub struct Strike {
     /// than from the strike. See `Voice::hold` for what counting from the
     /// strike did.
     pub hold_s: Option<f64>,
+    /// ⛔⛔ **ITS NOTE'S OWN PAN AND FINE PITCH** — TASK-398C, from its
+    /// `NoteMessage::On`. ⚠ The pan is ADDED to the shaping's (a pad already
+    /// left and a step a little further left is further left: the note's place
+    /// INSIDE the field the pad sets), and the fine pitch multiplies `step` at
+    /// the strike, so the pitch envelope and the wheel move it like the rest.
+    /// [`Place::CENTRE`] for a device that places nothing.
+    pub place: Place,
 }
 
 /// ⛔⛔ **WHAT A DRUM PAD ASKS OF A VOICE BEYOND A STRIKE** — TASK-380.
@@ -750,6 +758,22 @@ pub struct Pool {
     /// `1.0` at rest. ⚠ The pool's, not a voice's: the wheel is the whole
     /// track's.
     bend: f64,
+}
+
+/// ⛔ **The furthest a note's own fine pitch reaches either side**, in
+/// semitones. ⚠ A step's is a semitone at most; MPE's own ceiling is four
+/// octaves, and past it a read head is skipping whole cycles of what it reads.
+const MAX_FINE: f32 = 48.0;
+
+/// ⛔ **A note's own fine pitch as a ratio of rates** — TASK-398C, `1.0` in
+/// tune. ⚠ One that is not a number is in tune, like the wheel's refusal: a
+/// read head at a NaN rate reads nothing for ever.
+fn fine_ratio(semitones: f32) -> f64 {
+    if semitones.is_finite() {
+        (f64::from(semitones.clamp(-MAX_FINE, MAX_FINE)) / 12.0).exp2()
+    } else {
+        1.0
+    }
 }
 
 impl Pool {
@@ -983,6 +1007,8 @@ impl Pool {
         self.clock = self.clock.wrapping_add(1);
         let clock = self.clock;
         let rate = self.sample_rate;
+        // ⛔ TASK-398C: the note's own fine pitch, on the rate it is struck at.
+        let step = strike.step * fine_ratio(strike.place.fine);
         let Some(voice) = self.voices.get_mut(index) else {
             return;
         };
@@ -996,12 +1022,12 @@ impl Pool {
         // one-pole reaches about 95 % in three time constants, so the glide is
         // scaled to put the audible end of the sweep at the dialled time rather
         // than a third of the way through it.
-        voice.step_target = strike.step;
+        voice.step_target = step;
         if strike.pitch_env_semitones.abs() > 1e-9 && strike.pitch_env_s > 0.0 {
-            voice.step = strike.step * (strike.pitch_env_semitones / 12.0).exp2();
+            voice.step = step * (strike.pitch_env_semitones / 12.0).exp2();
             voice.step_glide = (3.0 / (strike.pitch_env_s * rate)).clamp(0.0, 1.0);
         } else {
-            voice.step = strike.step;
+            voice.step = step;
             voice.step_glide = 0.0;
         }
         voice.note = strike.note;
@@ -1039,8 +1065,10 @@ impl Pool {
         voice.since = 0;
         voice.level = 0.0;
         // ⛔ TASK-380's drum pad: the balance, the trim, reverse, the fades and
-        // the filter's own fall.
-        let (pan_left, pan_right) = crate::level::balance_gains(shaping.pan);
+        // the filter's own fall. ⛔ TASK-398C: the balance moved by the note's
+        // own pan — see `Strike::place`.
+        let (pan_left, pan_right) =
+            crate::level::balance_gains(shaping.pan + f64::from(strike.place.pan));
         let level = shaping.level.max(0.0);
         voice.pan = (pan_left * level, pan_right * level);
         voice.trim_from = voice.position;
@@ -1226,6 +1254,7 @@ mod tests {
             filter: None,
             choke: 0,
             hold_s: None,
+            place: Place::CENTRE,
         }
     }
 
@@ -1253,7 +1282,11 @@ mod tests {
                 .filter(|voice| voice.is_active() && voice.fade_step == 0.0)
                 .count()
         };
-        assert_eq!(full(&pool), BENT_VOICES * 2, "⛔⛔ the wheel at rest faded a voice");
+        assert_eq!(
+            full(&pool),
+            BENT_VOICES * 2,
+            "⛔⛔ the wheel at rest faded a voice"
+        );
         pool.set_bend(2.0_f64.powf(2.0 / 12.0));
         assert_eq!(
             full(&pool),

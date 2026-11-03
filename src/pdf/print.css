@@ -1,0 +1,63 @@
+/* ⛔⛔ **THE SHEETS PRINTED: THEIR PAGES AND NOTHING ELSE OF THE WINDOW** — Phase M4, TASK-396.
+ *
+ * `print.ts` lays the book out in `.wavelyne-print-sheets`, one `.wavelyne-print-page` per A4
+ * page, and marks the document `.wavelyne-printing` while the print is up.
+ *
+ * - On screen the holder is never shown: the producer's window does not change while a print
+ *   is made.
+ * - On paper, while printing, every other child of `<body>` is gone — the arrangement, the
+ *   panels, the dialogs, the cursor's ring — and the page is white whatever the theme: paper
+ *   is paper. ⚠ The window's own `height: 100%; overflow: hidden` would cut the print to its
+ *   first page; it is let go here.
+ * - Each page fills an A4 sheet with no margin of the printer's: the pages carry their own
+ *   margins, drawn and engraved. ⚠ A hair under 297 mm, so a rounding never spills a blank page.
+ */
+
+.wavelyne-print-sheets {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html.wavelyne-printing,
+  html.wavelyne-printing body {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  html.wavelyne-printing body > :not(.wavelyne-print-sheets) {
+    display: none !important;
+  }
+
+  html.wavelyne-printing .wavelyne-print-sheets {
+    display: block;
+  }
+
+  .wavelyne-print-page {
+    width: 210mm;
+    height: 296.5mm;
+    overflow: hidden;
+    break-inside: avoid;
+    break-after: page;
+  }
+
+  .wavelyne-print-page:last-child {
+    break-after: auto;
+  }
+
+  .wavelyne-print-page > svg,
+  .wavelyne-print-page > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

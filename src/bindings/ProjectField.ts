@@ -3,4 +3,4 @@
 /**
  * A field of the project itself.
  */
-export type ProjectField = "name" | "tempo" | "loopStart" | "loopEnd" | "loopEnabled" | "masterGainDb" | "masterPan" | "length" | "tempoMap" | "timeSigMap" | "markers" | "settings" | "masterChain" | "trackOrder";
+export type ProjectField = "name" | "tempo" | "loopStart" | "loopEnd" | "loopEnabled" | "masterGainDb" | "masterPan" | "length" | "audioMidiBalance" | "tempoMap" | "timeSigMap" | "markers" | "settings" | "masterChain" | "trackOrder";

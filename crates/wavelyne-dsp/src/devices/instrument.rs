@@ -26,7 +26,7 @@
 use std::sync::Arc;
 
 use crate::contour::{decode_drawn, Drawn, Envelope, Starting, Trigger};
-use crate::device::{Block, Context, DeviceSpec, NoteMessage, StockDevice};
+use crate::device::{Block, Context, DeviceSpec, NoteMessage, Place, StockDevice};
 use crate::devices::{sampler, Params, Smoothed, Wheels};
 use crate::envelope::AdsrSettings;
 use crate::filter::Band;
@@ -1072,7 +1072,15 @@ impl StockDevice for Crucible {
                 rendered = at;
             }
             match note.message {
-                NoteMessage::On { note, velocity } => self.strike(note, velocity, bpm),
+                // ⛔⛔ **A step's own fine pitch and pan (TASK-398C) are NOT
+                // HEARD here.** The shared synth's `SynthEngine::note_on(note,
+                // velocity)` takes neither, and its voices are its own — a
+                // per-voice pan or tuning needs an upstream API (say
+                // `note_on_with(note, velocity, pan, cents)`), not a patch in
+                // this crate. ⚠ The voice layer (`crate::voicelayer`) has a
+                // pitch and a pan per voice, but plays only while an envelope
+                // is on.
+                NoteMessage::On { note, velocity, .. } => self.strike(note, velocity, bpm),
                 NoteMessage::Off { note } => {
                     if let Some(engine) = self.engine.as_mut() {
                         engine.note_off(note);
@@ -1227,8 +1235,9 @@ impl Flint {
         }
     }
 
-    /// ⛔ **How this device wants a note struck.**
-    fn strike(&self, note: u8, velocity: f32) -> Option<sampler::Strike> {
+    /// ⛔ **How this device wants a note struck** — where its note says
+    /// (TASK-398C).
+    fn strike(&self, note: u8, velocity: f32, place: Place) -> Option<sampler::Strike> {
         let data = self.rack.get(0)?;
         #[allow(clippy::cast_precision_loss)]
         let frames = data.frames() as f64;
@@ -1304,6 +1313,7 @@ impl Flint {
             choke: 0,
             // ⚠ A melodic sampler holds until its note-off.
             hold_s: None,
+            place,
         })
     }
 }
@@ -1383,8 +1393,14 @@ impl StockDevice for Flint {
             // on a hi-hat is a flam.
             while next < block.notes.len() && block.notes[next].frame as usize <= frame {
                 match block.notes[next].message {
-                    NoteMessage::On { note, velocity } => {
-                        if let Some(strike) = self.strike(note, velocity) {
+                    // ⛔ TASK-398C: struck where its note says — its own pan
+                    // and fine pitch (`sampler::Strike::place`).
+                    NoteMessage::On {
+                        note,
+                        velocity,
+                        place,
+                    } => {
+                        if let Some(strike) = self.strike(note, velocity, place) {
                             self.pool.note_on(&strike);
                         }
                     }
@@ -1477,10 +1493,79 @@ pub(crate) struct Hammer {
     oversampler: Oversampler,
     /// One block of scratch for the drive, sized at `prepare`.
     scratch: Vec<f64>,
+    /// ⛔⛔ **WHERE THE HIT IS, AFTER THE DRIVE** — TASK-398C, its note's own
+    /// pan. ▶ `Hammer` drives one sound in mono and pans it after, so the
+    /// distortion does not wander across the image; a voice's own balance
+    /// would be summed back to mono at the drive's door and lost. ⚠ One hit
+    /// at a time (CRD18), so the hit's pan IS the device's, moved: `Pan` plus
+    /// this.
+    hit_pan: HitPan,
+    /// The hit's pan at each frame of a block its glide runs in, for the pass
+    /// after the drive — and only then (see `process`). Sized at `prepare`.
+    pans: Vec<f64>,
     /// Output, smoothed.
     output: Smoothed,
     /// The rate it was prepared at.
     sample_rate: f64,
+}
+
+/// ⛔ **A hit's pan, gliding when a retrigger moves it** — TASK-398C.
+///
+/// ▶ **Over the steal fade, and a smoothstep**, as the fade itself is: the
+/// hit it replaces fades out over the same five milliseconds, and a pan that
+/// jumped would step that tail's whole level off one side — the click CRD18
+/// took away. ⚠ A hit struck into silence is placed at once: there is no tail
+/// to move, and gliding would sound its first five milliseconds on the wrong
+/// side.
+#[derive(Clone, Copy, Debug, Default)]
+struct HitPan {
+    /// Where it is.
+    now: f64,
+    /// Where the glide began.
+    from: f64,
+    /// Where it is going.
+    to: f64,
+    /// Frames into the glide.
+    at: usize,
+    /// How many frames it takes. ⚠ Zero until `prepare`: every move lands.
+    frames: usize,
+}
+
+impl HitPan {
+    /// Whether a glide is under way.
+    const fn gliding(&self) -> bool {
+        self.at < self.frames
+    }
+
+    /// A hit at `place`, gliding there unless `silent`.
+    fn strike(&mut self, place: f64, silent: bool) {
+        if silent || self.frames == 0 {
+            self.now = place;
+            self.from = place;
+            self.to = place;
+            self.at = self.frames;
+        } else {
+            self.from = self.now;
+            self.to = place;
+            self.at = 0;
+        }
+    }
+
+    /// One frame on, and where it is.
+    fn advance(&mut self) -> f64 {
+        if self.gliding() {
+            self.at += 1;
+            #[allow(clippy::cast_precision_loss)]
+            let t = self.at as f64 / self.frames as f64;
+            let eased = t * t * 2.0f64.mul_add(-t, 3.0);
+            self.now = if self.at == self.frames {
+                self.to
+            } else {
+                (self.to - self.from).mul_add(eased, self.from)
+            };
+        }
+        self.now
+    }
 }
 
 impl Hammer {
@@ -1497,6 +1582,8 @@ impl Hammer {
             shaper: Shaper::new(Curve::Tanh),
             oversampler: Oversampler::new(HAMMER_OVERSAMPLE, 1),
             scratch: Vec::new(),
+            hit_pan: HitPan::default(),
+            pans: Vec::new(),
             // ⛔ SD13: per SAMPLE, in seconds — see `Crucible::process`.
             output: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
@@ -1514,6 +1601,14 @@ impl StockDevice for Hammer {
         self.pool.prepare(2, sample_rate);
         self.oversampler = Oversampler::new(HAMMER_OVERSAMPLE, max_block.max(1));
         self.scratch = vec![0.0; max_block.max(1)];
+        self.pans = vec![0.0; max_block.max(1)];
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let glide = (sampler::STEAL_FADE * sample_rate).round().max(1.0) as usize;
+        self.hit_pan = HitPan {
+            frames: glide,
+            at: glide,
+            ..HitPan::default()
+        };
         self.shaper.reset();
         self.output.prepare(sample_rate);
         self.output
@@ -1554,11 +1649,12 @@ impl StockDevice for Hammer {
         self.pool.reset();
         self.oversampler.reset();
         self.shaper.reset();
+        self.hit_pan.strike(0.0, true);
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
         let frames = block.frames();
-        if frames == 0 || self.scratch.len() < frames {
+        if frames == 0 || self.scratch.len() < frames || self.pans.len() < frames {
             return;
         }
         self.output
@@ -1566,7 +1662,13 @@ impl StockDevice for Hammer {
 
         let drive = level::from_db(self.params.get(hammer::DRIVE));
         let driven = self.params.get(hammer::DRIVE) > 0.0;
-        let (pan_left, pan_right) = level::balance_gains(self.params.get(hammer::PAN) / 100.0);
+        let pan = self.params.get(hammer::PAN) / 100.0;
+        // ⛔ **Where the hit stood when the block began** — EFF#14 of the M4
+        // review: a block no glide or strike moves it in is panned ONCE, as it
+        // was before a hit had a pan of its own; `moved` turns on the per-frame
+        // pass only from the frame something moved it.
+        let resting = self.hit_pan.now;
+        let mut moved = false;
 
         // ⛔ **Mono to the drive, then panned.** A drum sampler's pad is one
         // sound; driving the two channels independently would make the
@@ -1575,7 +1677,11 @@ impl StockDevice for Hammer {
         for frame in 0..frames {
             while next < block.notes.len() && block.notes[next].frame as usize <= frame {
                 match block.notes[next].message {
-                    NoteMessage::On { note, velocity } => {
+                    NoteMessage::On {
+                        note,
+                        velocity,
+                        place,
+                    } => {
                         if let Some(data) = self.rack.get(0) {
                             #[allow(clippy::cast_precision_loss)]
                             let length = data.frames() as f64;
@@ -1646,6 +1752,9 @@ impl StockDevice for Hammer {
                                     })
                                 },
                                 choke: 0,
+                                // ⛔ TASK-398C: its own fine pitch on the voice;
+                                // its pan after the drive (`hit_pan`, below).
+                                place: Place { pan: 0.0, ..place },
                             };
                             // ⛔⛔ **CRD18: ONE PAD, ONE VOICE — A RETRIGGER
                             // REPLACES THE HIT.** The second hit used to take
@@ -1656,6 +1765,18 @@ impl StockDevice for Hammer {
                             // summed 6 dB up for as long as it lasted. Every
                             // hit still sounding now fades out under the new
                             // one, over the pool's steal fade.
+                            //
+                            // ⛔ TASK-398C: the hit's own pan — placed at once
+                            // into silence, else gliding with the tail it
+                            // replaces (asked BEFORE that tail is faded). ⚠
+                            // One that is not a number is the middle.
+                            let silent = self.pool.sounding() == 0;
+                            let hit = if place.pan.is_finite() {
+                                f64::from(place.pan.clamp(-1.0, 1.0))
+                            } else {
+                                0.0
+                            };
+                            self.hit_pan.strike(hit, silent);
                             self.pool.fade_all();
                             // ⛔ **Held, then released** — a drum does not stop
                             // when the key does, so the voice releases itself
@@ -1688,6 +1809,15 @@ impl StockDevice for Hammer {
             }
             let (left, right) = self.pool.render();
             self.scratch[frame] = (left + right) * 0.5 * drive;
+            // ⚠ The frames before the first move are where it rested.
+            #[allow(clippy::float_cmp)]
+            if !moved && (self.hit_pan.gliding() || self.hit_pan.now != resting) {
+                self.pans[..frame].fill(resting);
+                moved = true;
+            }
+            if moved {
+                self.pans[frame] = self.hit_pan.advance();
+            }
         }
 
         if driven {
@@ -1703,9 +1833,16 @@ impl StockDevice for Hammer {
             });
         }
 
+        // ⛔ TASK-398C: the hit's own pan moves the device's — added, a place
+        // inside the field `Pan` sets, and clamped by the law. ⚠ A hit with no
+        // pan is `+ 0.0`: the device's pan, to the bit.
         let [out_left, out_right] = &mut block.lanes;
+        let (mut pan_left, mut pan_right) = level::balance_gains(pan + resting);
         for frame in 0..frames {
             let gain = self.output.advance();
+            if moved {
+                (pan_left, pan_right) = level::balance_gains(pan + self.pans[frame]);
+            }
             out_left[frame] = self.scratch[frame] * pan_left * gain;
             out_right[frame] = self.scratch[frame] * pan_right * gain;
         }
@@ -2441,7 +2578,8 @@ impl Armory {
         zone * ARMORY_ROUND_ROBINS + taken
     }
 
-    /// ⛔ **How this device wants one layer of a note struck.**
+    /// ⛔ **How this device wants one layer of a note struck** — where its
+    /// note says (TASK-398C).
     fn strike(
         &self,
         slot: usize,
@@ -2449,6 +2587,7 @@ impl Armory {
         note: u8,
         velocity: f32,
         gain: f64,
+        place: Place,
     ) -> Option<sampler::Strike> {
         let data = self.rack.get(slot)?;
         #[allow(clippy::cast_precision_loss)]
@@ -2519,6 +2658,7 @@ impl Armory {
             choke: 0,
             // ⚠ A multisample holds until its note-off.
             hold_s: None,
+            place,
         })
     }
 }
@@ -2605,7 +2745,11 @@ impl StockDevice for Armory {
                     // panicked on the audio thread. A transposing note device
                     // or a corrupt file is all it takes.
                     NoteMessage::On { note, .. } if usize::from(note) >= ARMORY_AXIS => {}
-                    NoteMessage::On { note, velocity } => {
+                    NoteMessage::On {
+                        note,
+                        velocity,
+                        place,
+                    } => {
                         // ⛔ **One index, no search.** § 2's *"branch-free and
                         // O(1)"* — the arithmetic that decided this was done
                         // when the panel moved.
@@ -2622,14 +2766,16 @@ impl StockDevice for Armory {
                         let lower = (1.0 - upper * upper).max(0.0).sqrt();
                         let primary = usize::from(cell.a);
                         let slot = self.next_alternate(primary);
-                        if let Some(strike) = self.strike(slot, primary, note, velocity, lower) {
+                        if let Some(strike) =
+                            self.strike(slot, primary, note, velocity, lower, place)
+                        {
                             self.pool.note_on(&strike);
                         }
                         if cell.b != cell.a && upper > 1e-6 {
                             let secondary = usize::from(cell.b);
                             let slot = self.next_alternate(secondary);
                             if let Some(strike) =
-                                self.strike(slot, secondary, note, velocity, upper)
+                                self.strike(slot, secondary, note, velocity, upper, place)
                             {
                                 self.pool.note_on(&strike);
                             }
@@ -3111,7 +3257,9 @@ impl StockDevice for Muster {
                     rendered = at;
                 }
                 match note.message {
-                    NoteMessage::On { note, velocity } => engine.note_on(note, velocity),
+                    // ⚠ Its own pan and fine pitch (TASK-398C) are not heard:
+                    // see `Crucible::process` for what it would take.
+                    NoteMessage::On { note, velocity, .. } => engine.note_on(note, velocity),
                     NoteMessage::Off { note } => engine.note_off(note),
                     NoteMessage::AllOff => engine.all_notes_off(),
                     NoteMessage::ChangePedal => engine.change_pedal(),
@@ -3431,7 +3579,9 @@ impl StockDevice for Quiver {
                     continue;
                 };
                 match note.message {
-                    NoteMessage::On { note, velocity } => {
+                    // ⚠ Its own pan and fine pitch (TASK-398C) are not heard:
+                    // see `Crucible::process` for what it would take.
+                    NoteMessage::On { note, velocity, .. } => {
                         if gain > 0.0 {
                             #[allow(clippy::cast_possible_truncation)]
                             let velocity = (f64::from(velocity) * gain) as f32;
@@ -3659,10 +3809,7 @@ mod tests {
             device.as_mut(),
             &[TimedNote {
                 frame: 0,
-                message: NoteMessage::On {
-                    note: 60,
-                    velocity: 0.8,
-                },
+                message: NoteMessage::on(60, 0.8),
             }],
             16_384,
         );
@@ -3681,10 +3828,7 @@ mod tests {
             device.as_mut(),
             &[TimedNote {
                 frame: 200,
-                message: NoteMessage::On {
-                    note: 64,
-                    velocity: 1.0,
-                },
+                message: NoteMessage::on(64, 1.0),
             }],
             2_048,
         );
@@ -3710,10 +3854,7 @@ mod tests {
             device.as_mut(),
             &[TimedNote {
                 frame: 0,
-                message: NoteMessage::On {
-                    note: 60,
-                    velocity: 1.0,
-                },
+                message: NoteMessage::on(60, 1.0),
             }],
             8_192,
         );
@@ -3770,10 +3911,7 @@ mod tests {
             device.as_mut(),
             &[TimedNote {
                 frame: 0,
-                message: NoteMessage::On {
-                    note: 60,
-                    velocity: 1.0,
-                },
+                message: NoteMessage::on(60, 1.0),
             }],
             48_000,
         );
@@ -3801,10 +3939,7 @@ mod tests {
                 device.as_mut(),
                 &[TimedNote {
                     frame: 0,
-                    message: NoteMessage::On {
-                        note: 60,
-                        velocity: 1.0,
-                    },
+                    message: NoteMessage::on(60, 1.0),
                 }],
                 16_384,
             );
@@ -3853,7 +3988,7 @@ mod tests {
     fn hit(note: u8, velocity: f32) -> TimedNote {
         TimedNote {
             frame: 0,
-            message: NoteMessage::On { note, velocity },
+            message: NoteMessage::on(note, velocity),
         }
     }
 
@@ -4014,10 +4149,7 @@ mod tests {
         // never arrive, and the gate would be measuring one hit.
         let retrigger = TimedNote {
             frame: 200,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 1.0,
-            },
+            message: NoteMessage::on(60, 1.0),
         };
         let both = play(pad().as_mut(), &[hit(60, 1.0), retrigger], 8_192);
         let alone = play(pad().as_mut(), &[retrigger], 8_192);
@@ -5198,7 +5330,7 @@ mod tests {
         device.set_param(armory::START, 100.0);
         device.load_sample(0, Some(half_rate_source(96_000)));
         let strike = device
-            .strike(0, 0, 60, 1.0, 1.0)
+            .strike(0, 0, 60, 1.0, 1.0, Place::CENTRE)
             .expect("a zone with a sample in it");
         assert!(
             (strike.start - 2_400.0).abs() < 1e-6,
@@ -5589,10 +5721,7 @@ mod tests {
     fn the_pitch_wheel_bends_every_pitched_instrument() {
         let held = |note: u8| TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(note, 0.8),
         };
         /// An instrument, the note it plays, and how it is set.
         type Case = (&'static str, u8, Vec<(usize, f64)>);
@@ -5653,10 +5782,7 @@ mod tests {
         let mut device = instrument("flint", &[]);
         let struck = [TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: 60,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(60, 0.8),
         }];
         let before = play(device.as_mut(), &struck, 36_000);
         let during = play(device.as_mut(), &[bend(-2.0)], 36_000);
@@ -5696,10 +5822,7 @@ mod tests {
             },
             TimedNote {
                 frame: 30,
-                message: NoteMessage::On {
-                    note: 60,
-                    velocity: 0.8,
-                },
+                message: NoteMessage::on(60, 0.8),
             },
         ];
         for type_id in [
@@ -5801,10 +5924,7 @@ mod tests {
     fn struck(note: u8) -> TimedNote {
         TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(note, 0.8),
         }
     }
 

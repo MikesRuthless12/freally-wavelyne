@@ -21,6 +21,7 @@
  * changes immediately and `CutSweep` renders nothing.
  */
 
+import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 
 import { cutDurationMs } from '../components/motion/useCut';
@@ -84,6 +85,29 @@ function wear(theme: 'light' | 'dark'): void {
       root.removeAttribute('data-theme-switching');
     }),
   );
+}
+
+/** The theme `<html>` wears now, as `wear` put it there. */
+function wornTheme(): 'light' | 'dark' {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+/** Tells `changed` whenever `<html>` changes theme; answers the way to stop. */
+function onWornTheme(changed: () => void): () => void {
+  const watch = new MutationObserver(changed);
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return () => {
+    watch.disconnect();
+  };
+}
+
+/**
+ * ⛔ **The theme `<html>` wears, followed** — for what paints its own colours and must be painted
+ * again in the other theme (the stage's scene, the sheets' pages). ⚠ The worn theme, never the
+ * choice: `system` is already resolved on the attribute. Dark with no document.
+ */
+export function useWornTheme(): 'light' | 'dark' {
+  return useSyncExternalStore(onWornTheme, wornTheme, () => 'dark');
 }
 
 /**

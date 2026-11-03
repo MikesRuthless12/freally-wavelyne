@@ -49,7 +49,7 @@ import { displayName } from '../../lib/room/cursor';
 import { callBackend } from '../../lib/backend';
 import { useArrangement } from '../../state/arrangement';
 import { useProject } from '../../state/project';
-import { useRoom } from '../../state/room';
+import { memberOf, useRoom } from '../../state/room';
 
 import type { SplitSheet as Sheet } from '../../bindings/SplitSheet';
 
@@ -136,10 +136,9 @@ export function SplitSheet() {
     // ⛔⛔ **THIS PRODUCER'S OWN ROW IS THEIR OWN NAME** — CRB13, RC review of
     // 2026-09-24. ▶ The binding only ever holds OTHER channels, so the row for
     // the work done at this machine printed as a hex id in a document people
-    // sign. `myAuthor` is the answer Rust gives for this machine.
-    const peer =
-      author === myAuthor && me !== null ? me : (channels.get(author) ?? introduced.get(author));
-    const member = peer === undefined ? undefined : members.find((one) => one.id === peer);
+    // sign. `myAuthor` is the answer Rust gives for this machine. ⚠ The rule is
+    // the room's one (`memberOf`), the sheets' PDF credits' too.
+    const member = memberOf(author, myAuthor, channels, { me, members, authors: introduced });
     return member === undefined ? author.slice(0, 8) : displayName(member);
   };
 

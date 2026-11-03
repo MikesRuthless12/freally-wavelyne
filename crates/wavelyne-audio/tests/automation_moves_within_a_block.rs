@@ -34,6 +34,7 @@ fn plan(curve: Option<Curve>) -> wavelyne_audio::graph::RenderPlan {
             pan: 0.0,
             pan_law: PanLaw::Balance,
             automation: at,
+            balance: None,
         },
         &[capture],
     );

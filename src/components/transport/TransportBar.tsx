@@ -45,6 +45,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { refusalText } from '../../lib/refusal';
 import { useAudioStatus } from '../../state/audio';
 import { useTransportPhase } from '../../state/meters';
 import { detachPanel } from '../../state/panels';
@@ -374,7 +375,8 @@ export function TransportBar() {
           role="alert"
           data-testid="transport-unplaced"
         >
-          {t('transport.notPlaced', { reason: take.placementProblem })}
+          {/* ⛔ A keyed refusal (a locked track's) said in the producer's language (398.2 T6). */}
+          {t('transport.notPlaced', { reason: refusalText(take.placementProblem) })}
         </output>
       )}
 

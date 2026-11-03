@@ -60,8 +60,25 @@ beforeEach(() => {
   } as never);
   usePreferences.setState({
     panels: { room: false, explorer: false, mixer: false, editor: false },
+    // ⚠ **Docked**, since TASK-398B: the first-run layout puts these four in
+    // windows of their own, and the main window's width collapses only what is
+    // drawn in it — `popped.test.ts` holds the windows' half.
+    poppedOut: { explorer: false, patterns: false, editor: false, mixer: false, room: false },
   } as never);
   useViewport.setState({ width: 1920 } as never);
+});
+
+describe('⛔ a panel in a window of its own (TASK-398B)', () => {
+  it('is never "too narrow" for the main window', () => {
+    // ⚠ The main window's width says nothing about a panel that is not in it.
+    useViewport.setState({ width: A_REAL_LAPTOP });
+    usePreferences.setState({
+      poppedOut: { explorer: true, patterns: false, editor: false, mixer: false, room: true },
+    } as never);
+    expect(collapsedAt(A_REAL_LAPTOP)).toContain('room');
+    expect(collapsedFor()).not.toContain('room');
+    expect(collapsedFor()).not.toContain('explorer');
+  });
 });
 
 describe('the width a real laptop actually reports', () => {

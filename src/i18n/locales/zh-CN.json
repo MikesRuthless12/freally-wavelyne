@@ -1051,7 +1051,6 @@
     "browserBack": "后退；从文件夹最终回到分类。",
     "browserForward": "前进到你最后所在的文件夹。",
     "ccLane": "在乐句上绘制控制器曲线。一次划动就是一次撤销。",
-    "centre": "在中间区显示{{region}}。{{chord}}",
     "chanceLane": "每个音符演奏的频率。把柱子往下拖，这个音符就会偶尔不响——而歌曲的同一小节始终听起来一样。",
     "comp": "在某条录音上拖动即可为这些小节选中它。不会裁剪任何内容，一次撤销即可收回选择。",
     "deviationLane": "每个音符的力度可以偏离你画出的值多远。为零时不偏离。",
@@ -1139,27 +1138,49 @@
   },
   "lyrics": {
     "addLine": "添加一行",
+    "changedUnder": "已在别处改为“{{text}}”。你输入的词会保留，按 Enter 或离开输入框时发送。",
+    "checks": "歌词检查",
     "confirmRemove": "真的删除？",
+    "flow": "Flow 网格",
+    "flowClose": "关闭 Flow 网格",
+    "flowEmpty": "把一行拆成音节，即可在 Flow 网格上看到它。",
+    "flowTitle": "打开 Flow 网格:每小节的音节排在十六分音符网格上，并显示律动偏差",
     "import": "导入 .txt 或 .lrc 歌词文件",
+    "lineN": "第 {{n}} 行",
     "lineText": "这一行的词",
     "newLine": "新的一行",
     "noTrack": "选一条轨道来给它写词。",
     "none": "这条人声还没有歌词。",
+    "notFitted": "它的音节还没有落在音符上:「拆分」会把每个音节放到它的音符上。",
     "nudgeBack": "把这一行往前挪一小节",
     "nudgeOn": "把这一行往后挪一小节",
+    "rapPick": "在这条轨道上选择一段录音，与已放好的音节对时",
+    "rapTitle": "说唱一遍:把这条轨道上所选的录音与已放好的音节对时(录好的人声，或在一个键上敲出的 flow)",
+    "rapping": "正在为录音对时…",
     "remove": "删除这段歌词",
     "removeLine": "删除这一行",
     "rest": "行与行之间",
+    "rhymes": "押韵",
+    "rhymesTitle": "按押韵类型为每行最后一个词着色，并标出每个段落的韵式",
     "show": "歌词",
     "snapshotClear": "清除所选录音的歌词",
     "snapshotSet": "将所选录音关联到这段歌词",
     "snapshots_other": "按这段歌词录下的 {{count}} 条 take",
+    "spelling": "拼写",
+    "spellingTitle": "拼写:在单词输完时更正拼错的单词(英语词典)",
     "split": "将该行拆分为音节",
-    "start": "添加歌词"
+    "splitNotes": "把每个音节放到它的音符上(- 拆分单词，_ 延长一个音符)",
+    "start": "添加歌词",
+    "stress": "重音标记",
+    "stressTitle": "标出每个单词的重读音节",
+    "takeChanged": "使用新词",
+    "typingHint": "音节之间用 -，_ 延长一个音符。Tab 补全单词；Shift+Tab 或 ✓ 按原样保留。"
   },
   "menu": {
     "edit": "编辑",
     "help": "帮助",
+    "sheetsPdf": "将乐谱导出为 PDF…",
+    "sheetsPrint": "打印乐谱…",
     "track": "音轨",
     "transport": "走带",
     "view": "视图"
@@ -1255,7 +1276,9 @@
   },
   "panels": {
     "attach": "放回主窗口",
-    "attachHint": "拖动可移动此窗口。按钮会将面板放回原处。",
+    "attachHint": "拖动可移动此窗口。⇲ 会将面板放回主窗口。",
+    "close": "隐藏此窗口",
+    "closeHint": "隐藏此窗口。主窗口中该面板的按钮会在原处重新打开它。",
     "detach": "在独立窗口中打开",
     "editor": "编辑器",
     "editorHint": "编辑所选片段内的音符、力度和自动化。",
@@ -1296,8 +1319,19 @@
       "tooManyTitle": "音符太多，舞台无法演奏",
       "tooManyBody": "此音轨有 {{notes}} 个音符，而舞台每条音轨最多演奏 {{most}} 个。请把它拆分成更短的音轨，或跟随另一条音轨。"
     },
+    "sheets": "乐谱",
+    "sheetsHint": "将任意 MIDI 音轨显示为乐谱，跟随播放头。",
     "settings": "设置",
     "tooNarrow": "窗口太窄，放不下 {{region}}"
+  },
+  "sheets": {
+    "empty": "还没有可以排成乐谱的 MIDI 音轨。",
+    "emptyBody": "在 MIDI 音轨上放入音符，它的乐谱就会出现在这里，还有所有音轨的总谱。",
+    "tooMany": "这条音轨演奏 {{notes}} 个音符，一份乐谱最多排 {{most}} 个。请把它拆成更短的音轨，才能作为乐谱阅读。",
+    "tooManyShort": "{{notes}} 个音符：乐谱排不下",
+    "loading": "正在排谱…",
+    "failed": "无法排出这份乐谱。请关闭乐谱面板后重新打开。",
+    "desk": "所有乐谱"
   },
   "patterns": {
     "add": "新建样式",
@@ -1329,7 +1363,25 @@
     "rename": "重命名",
     "rowEmpty": "还没有内容",
     "search": "搜索样式",
-    "clipGone": "这一行演奏的片段已被删除。请从列表中另选一个。"
+    "clipGone": "这一行演奏的片段已被删除。请从列表中另选一个。",
+    "rowOn": "播放 {{name}}",
+    "route": "{{name}} 的输出目标",
+    "rowGraph": "{{name}}：在图表中显示其步进",
+    "steps": "步数",
+    "stepsOf": "{{name}} 的步数",
+    "fewerSteps": "减少一步",
+    "moreSteps": "增加一步",
+    "pastStep": "第 {{step}} 步，在结尾之后：把样式延长到这里",
+    "openMelody": "{{name}} 的旋律，音符：{{notes}}。双击或按 Enter 编辑。",
+    "newRow": "新的乐器行",
+    "searchInstruments": "搜索乐器",
+    "readingInstruments": "正在读取乐器…",
+    "noInstruments": "没有匹配的乐器。",
+    "moreInstruments": "显示 {{total}} 个中的 {{shown}} 个。输入以缩小列表。",
+    "existingTracks": "不在此样式中的轨道",
+    "graphLane": "为 {{name}} 绘制的值",
+    "finePitch": "微调音高",
+    "stepValue": "{{lane}} · {{voice}}，第 {{step}} 步"
   },
   "pack": {
     "add": "将 {{name}} 的一个单发采样加入采样包",
@@ -1737,9 +1789,10 @@
       "editor": "显示或隐藏编辑器",
       "explorer": "显示或隐藏文件浏览器",
       "mixer": "显示或隐藏混音台",
-      "patterns": "在编曲与样式机架之间切换中间区",
+      "patterns": "显示或隐藏样式机架",
       "room": "显示或隐藏房间",
-      "stage": "显示或隐藏舞台"
+      "stage": "显示或隐藏舞台",
+      "sheets": "显示或隐藏乐谱"
     },
     "project": {
       "new": "新建项目",
@@ -1758,6 +1811,18 @@
     },
     "transport": {
       "playPause": "播放或暂停"
+    },
+    "sheets": {
+      "open1": "打开总谱（乐谱 1）",
+      "open2": "打开乐谱 2",
+      "open3": "打开乐谱 3",
+      "open4": "打开乐谱 4",
+      "open5": "打开乐谱 5",
+      "open6": "打开乐谱 6",
+      "open7": "打开乐谱 7",
+      "open8": "打开乐谱 8",
+      "open9": "打开乐谱 9",
+      "back": "从打开的乐谱返回"
     }
   },
   "snap": {
@@ -2020,11 +2085,47 @@
       "notOnTrack": "{{name}} 不在这条音轨上。选择你放它的那条音轨，或返回上一步。",
       "showEditor": "显示编辑器：它的“设备架”标签页装着所选音轨的设备。",
       "dropHere": "把它放到这里最后一条音轨下方的空白处：整首歌会完整落下，成为音轨和段落。",
-      "showArrangement": "显示编曲：歌曲会落在那里。",
       "noticeHere": "就是这一行。读完后点它的 ✕ 即可收起。",
       "noticeAfter": "整首歌落下后，它会出现在编曲上方。单个循环不会显示任何内容。",
       "flipOpen": "按“打开”。把一个循环放到玻璃上并按 START，然后把标有“拖到 DAW”的一页拖到编曲中：它会作为片段落下。",
       "takeOpen": "按“打开”。在“搜索艺人”中输入一位艺人，选择其一个时期，再选该时期上的一个角色：主唱、即兴、叠唱、和声或 FX。"
     }
+  },
+  "trackLock": {
+    "lock": "锁定 {{track}}",
+    "hint": "锁定此轨道的音符和片段：解锁之前任何操作都无法更改它们。混音仍可自由调整。",
+    "refused": "{{name}} 已锁定——解锁后才能更改它的音符或片段"
+  },
+  "tray": {
+    "open": "全宽阅读{{sheet}}（{{key}}）",
+    "openUnkeyed": "全宽阅读{{sheet}}",
+    "lock": "锁定{{track}}：解锁前无法更改它的音符",
+    "grip": "把{{track}}作为 MIDI 拖出，或点击将它与其他音轨一起选中",
+    "dragAll": "全部拖出",
+    "dragAllTitle": "把每份乐谱的音轨作为 MIDI 拖到桌面或其他程序",
+    "balanceTitle": "音频音轨与 MIDI 音轨：左边只有音频，右边只有 MIDI，中间两者都是满音量",
+    "print": "打印",
+    "printTitle": "打印所有乐谱"
+  },
+  "reader": {
+    "back": "返回所有乐谱 (Esc)",
+    "page": "第 {{n}} 页，共 {{total}} 页",
+    "sections": "段落",
+    "goTo": "跳到{{section}}（第 {{bar}} 小节）并从那里播放",
+    "noNotes": "这条音轨没有可排成主旋律谱的音符。请选择演奏旋律的 MIDI 音轨。",
+    "chordsOwn": "和弦：音轨自己的",
+    "chordsNone": "没有和弦记号：没有音轨演奏和弦",
+    "chordsFrom": "和弦来自{{track}}",
+    "leadTitle": "在乐谱面板中打开这条音轨的主旋律谱：旋律、音符下的歌词、上方的和弦"
+  },
+  "pdf": {
+    "failed": "无法生成 PDF：{{reason}}",
+    "making": "正在生成乐谱的 PDF…",
+    "nothing": "还没有任何 MIDI 音轨含有音符，所以没有可生成的乐谱。",
+    "printFailed": "无法打印乐谱：{{reason}}",
+    "printing": "正在准备打印乐谱…",
+    "progress": "正在生成 PDF：第 {{n}} 页，共 {{total}} 页",
+    "saved": "乐谱的 PDF 已保存：{{path}}",
+    "tooBig": "PDF 将达到 {{size}} MB，超过了 PDF 最多 {{most}} MB 的限制。"
   }
 }

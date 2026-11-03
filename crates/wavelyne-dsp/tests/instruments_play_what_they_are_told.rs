@@ -32,7 +32,7 @@ use ts_rs as _;
 
 use std::sync::Arc;
 
-use wavelyne_dsp::device::{Block, Context, NoteMessage, StockDevice, TimedNote, CHANNELS};
+use wavelyne_dsp::device::{Block, Context, NoteMessage, Place, StockDevice, TimedNote, CHANNELS};
 use wavelyne_dsp::level;
 use wavelyne_dsp::registry;
 use wavelyne_dsp::sample::SampleData;
@@ -95,7 +95,7 @@ fn play(device: &mut dyn StockDevice, script: &[(usize, NoteMessage)], frames: u
 
 /// A note-on.
 const fn on(note: u8, velocity: f32) -> NoteMessage {
-    NoteMessage::On { note, velocity }
+    NoteMessage::on(note, velocity)
 }
 
 /// ⛔ **A control by its id**, so a panel reordering cannot point a test at the
@@ -632,4 +632,153 @@ fn a_reset_synth_is_silent_at_once() {
             peak(&after)
         );
     }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ⛔⛔ TASK-398C — a note's own pan and fine pitch, heard by the samplers
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// A note struck at its own place: pan `-1.0 ..= 1.0`, fine pitch in
+/// semitones.
+const fn placed(note: u8, velocity: f32, pan: f32, fine: f32) -> NoteMessage {
+    NoteMessage::On {
+        note,
+        velocity,
+        place: Place { pan, fine },
+    }
+}
+
+/// The worst gap between two renders.
+fn worst_gap(a: &[f64], b: &[f64]) -> f64 {
+    a.iter()
+        .zip(b)
+        .map(|(x, y)| (x - y).abs())
+        .fold(0.0_f64, f64::max)
+}
+
+/// A `Flint` over a 440 Hz tone, opening at once.
+fn flint_tone() -> Box<dyn StockDevice> {
+    let mut device = built("flint");
+    device.load_sample(0, Some(tone(440.0, 4 * 48_000)));
+    set(device.as_mut(), "attack", 0.0);
+    device
+}
+
+/// A `Hammer` over a 440 Hz tone, held a second.
+fn hammer_tone() -> Box<dyn StockDevice> {
+    let mut device = built("hammer");
+    device.load_sample(0, Some(tone(440.0, 4 * 48_000)));
+    set(device.as_mut(), "attack", 0.0);
+    set(device.as_mut(), "hold", 1_000.0);
+    set(device.as_mut(), "decay", 1_000.0);
+    device
+}
+
+#[test]
+fn a_samplers_note_a_semitone_sharp_is_the_key_above() {
+    // ⛔⛔ **TASK-398C: a step's fine pitch, heard.** `Flint` and `Hammer`
+    // tune by the key, so +100 cents on 60 is 61 — the one ratio, read once.
+    for (type_id, build) in [
+        ("flint", flint_tone as fn() -> Box<dyn StockDevice>),
+        ("hammer", hammer_tone),
+    ] {
+        let above = play(build().as_mut(), &[(0, on(61, 1.0))], 4_800);
+        let fined = play(build().as_mut(), &[(0, placed(60, 1.0, 0.0, 1.0))], 4_800);
+        let plain = play(build().as_mut(), &[(0, on(60, 1.0))], 4_800);
+        assert!(peak(&above) > 0.1, "{type_id} was silent");
+        let gap = worst_gap(&above, &fined);
+        assert!(
+            gap < 1e-6,
+            "⛔ {type_id}: 60 a semitone sharp is not 61 (out by {gap:.3e})"
+        );
+        // ⚠ The negative control: the note in tune is not the key above.
+        assert!(
+            worst_gap(&above, &plain) > 0.1,
+            "{type_id}: 60 and 61 sounded alike, so this proves nothing"
+        );
+    }
+}
+
+#[test]
+fn a_samplers_note_panned_hard_left_is_silent_on_the_right() {
+    // ⛔⛔ **TASK-398C: a step's pan, heard** — a balance inside the field the
+    // instrument already sets, so hard left takes the right away and leaves
+    // the left as it was.
+    let armory = || {
+        let mut device = built("armory");
+        let clip = dc(0.5, 48_000);
+        for slot in 0..device.spec().samples.len() {
+            device.load_sample(slot, Some(Arc::clone(&clip)));
+        }
+        set(device.as_mut(), "attack", 0.0);
+        device
+    };
+    for (type_id, build) in [
+        ("flint", flint_tone as fn() -> Box<dyn StockDevice>),
+        ("armory", armory),
+    ] {
+        let (centre_left, centre_right) =
+            play_stereo(build().as_mut(), &[(0, on(60, 1.0))], 4_800, PERIOD);
+        let (left, right) = play_stereo(
+            build().as_mut(),
+            &[(0, placed(60, 1.0, -1.0, 0.0))],
+            4_800,
+            PERIOD,
+        );
+        assert!(
+            peak(&centre_right) > 0.1,
+            "{type_id} was silent on the right"
+        );
+        assert!(
+            peak(&right) < 1e-9,
+            "⛔ {type_id}: a note panned hard left sounds on the right at {:.4}",
+            peak(&right)
+        );
+        assert!(
+            worst_gap(&left, &centre_left) < 1e-12,
+            "⛔ {type_id}: hard left moved the left side too"
+        );
+    }
+}
+
+#[test]
+fn a_hammer_hit_panned_hard_left_is_silent_on_the_right() {
+    // ⛔⛔ **TASK-398C: `Hammer` drives one sound in mono and pans after**, so
+    // a hit's pan is the device's own pan, moved by the hit — gliding over the
+    // steal fade, so a retrigger panned elsewhere moves the fading tail with no
+    // step. ⚠ After the glide, hard left is silent on the right.
+    let (centre_left, centre_right) =
+        play_stereo(hammer_tone().as_mut(), &[(0, on(60, 1.0))], 4_800, PERIOD);
+    let (left, right) = play_stereo(
+        hammer_tone().as_mut(),
+        &[(0, placed(60, 1.0, -1.0, 0.0))],
+        4_800,
+        PERIOD,
+    );
+    assert!(
+        peak(&centre_right[480..]) > 0.1,
+        "hammer was silent on the right"
+    );
+    assert!(
+        peak(&right[480..]) < 1e-9,
+        "⛔ a hammer hit panned hard left sounds on the right at {:.4}",
+        peak(&right[480..])
+    );
+    assert!(
+        worst_gap(&left[480..], &centre_left[480..]) < 1e-9,
+        "⛔ hard left moved the left side too"
+    );
+    // ⚠ A retrigger panned across clicks no more than one that is not: the
+    // fading tail glides with the pan rather than jumping sides (a jump would
+    // step the right side by the tail's whole level).
+    let retrigger = |second: NoteMessage| {
+        let script = [(0, on(60, 1.0)), (2_400, second)];
+        play_stereo(hammer_tone().as_mut(), &script, 4_800, PERIOD).1
+    };
+    let moved = worst_click_db(&retrigger(placed(60, 1.0, -1.0, 0.0))[2_300..2_900]);
+    let still = worst_click_db(&retrigger(on(60, 1.0))[2_300..2_900]);
+    assert!(
+        moved <= still + 1.0,
+        "⛔ panning a retrigger stepped by {moved:.1} dBFS against {still:.1} unpanned"
+    );
 }

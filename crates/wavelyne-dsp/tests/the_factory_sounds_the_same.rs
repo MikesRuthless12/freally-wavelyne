@@ -116,10 +116,7 @@ impl Take {
 
     /// The events, each at the top of its block, and how many blocks to render.
     fn events(self, root: u8) -> (Vec<(usize, NoteMessage)>, usize) {
-        let on = |note: u8| NoteMessage::On {
-            note,
-            velocity: VELOCITY,
-        };
+        let on = |note: u8| NoteMessage::on(note, VELOCITY);
         match self {
             Self::Note => (vec![(0, on(root))], blocks(0.5)),
             Self::Chord => (

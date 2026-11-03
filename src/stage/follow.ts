@@ -44,7 +44,8 @@ import type {
   StageTooMany,
 } from '../score/lib/bridge-types';
 import { invoke } from '../score/lib/ipc';
-import { followTransport, scoreClock, useScoreTransport } from '../score/state/transport';
+import { shareScoreClock } from '../score/state/clockFeed';
+import { useScoreTransport } from '../score/state/transport';
 import type { PartKind } from '../bindings/score';
 import type { BassStrings, FrettedId, GuitarPart } from './guitars/ids';
 import type { StageInput, StageInstrument, StageSong } from './input';
@@ -341,7 +342,8 @@ let stopFeeds: (() => void) | null = null;
 export function watchStage(): () => void {
   watchers += 1;
   if (watchers === 1) {
-    const stopClock = followTransport(scoreClock);
+    // ⛔ A share of the one clock feed: the sheets' watches take theirs of the same (EFF#2).
+    const stopClock = shareScoreClock();
     const stopFollow = useScoreTransport.subscribe((state, before) => {
       if (state.state?.arrangementId !== before.state?.arrangementId) void refreshStage();
     });

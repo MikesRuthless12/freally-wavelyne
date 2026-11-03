@@ -49,7 +49,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::contour::Envelope as Contour;
-use crate::device::{Block, DeviceSpec, NoteMessage, StockDevice};
+use crate::device::{Block, DeviceSpec, NoteMessage, Place, StockDevice};
 use crate::devices::sampler::{self, FilterKind, Shaping, VoiceFilter};
 use crate::devices::{Params, Smoothed, Wheels};
 use crate::drumkits::{self, Kit};
@@ -800,7 +800,13 @@ impl DrumMachine {
     /// off centre stays on the native road. ⚠ A wheel moved while a hit rings
     /// still bends the copy that hit started on: a voice does not change its
     /// sound mid-note (R2-1's real-bend overrun, TASK-384C, is the owner's).
-    fn strike(&mut self, note: u8, velocity: f32) {
+    ///
+    /// ⛔⛔ **And a hit with its own pan and fine pitch is placed by them** —
+    /// TASK-398C, the Pattern Rack's graph (FL Studio's per-step pan and
+    /// pitch): the pan inside the pad's own, and a step tuned off its pitch
+    /// read from the sound as recorded, its tuning folded into the one ratio
+    /// like the wheel's (`sampler::Strike::place`).
+    fn strike(&mut self, note: u8, velocity: f32, place: Place) {
         // ⚠ A note past the 128 a byte of MIDI holds has no turn, and no pad.
         let Some(&turn) = self.turns.get(usize::from(note)) else {
             return;
@@ -820,9 +826,10 @@ impl DrumMachine {
         let take = turn % drumkits::ROBINS;
         let layer_of = drumkits::layer_of(velocity);
         let rate = self.sample_rate;
-        // ⛔ F2-11: the native road is for a hit the wheel leaves alone.
+        // ⛔ F2-11: the native road is for a hit the wheel leaves alone — ⛔
+        // and its own fine pitch too (TASK-398C).
         #[allow(clippy::float_cmp)]
-        let at_rest = self.wheels.bend == 0.0;
+        let at_rest = self.wheels.bend == 0.0 && place.fine == 0.0;
         let Some(pad) = self.pad_for(note) else {
             // ⛔ Off the grid: the kit's own sound for the note, as it is, in
             // the kit's own choke group — past the pads' (R2-10).
@@ -834,7 +841,7 @@ impl DrumMachine {
                 } else {
                     OFF_GRID_CHOKE.saturating_add(sound.choke)
                 };
-                let strike = plain_strike(data, OFF_GRID, note, velocity, rate, choke);
+                let strike = plain_strike(data, OFF_GRID, note, velocity, rate, choke, place);
                 let shaping = Shaping {
                     envelope: Some(AmpJson::default().contour()),
                     ..Shaping::PLAIN
@@ -855,7 +862,7 @@ impl DrumMachine {
                     None => return,
                 },
             };
-            let strike = plain_strike(data, pad, note, velocity, rate, choke);
+            let strike = plain_strike(data, pad, note, velocity, rate, choke, place);
             let shaping = Shaping {
                 envelope: Some(AmpJson::default().contour()),
                 level,
@@ -921,7 +928,7 @@ impl DrumMachine {
                 pitch_env_s: shaped.pitch.1,
                 start,
                 filter: shaped.filter,
-                ..plain_strike(data, pad, note, velocity, rate, choke)
+                ..plain_strike(data, pad, note, velocity, rate, choke, place)
             };
             let shaping = Shaping {
                 envelope: Some(shaped.envelope),
@@ -956,7 +963,7 @@ fn take_of(sound: &drumkits::Sound, layer: usize, take: usize, natively: bool) -
 }
 
 /// A one-shot of `data` at its own pitch, from its top — what a shaped layer
-/// tunes, starts and filters from.
+/// tunes, starts and filters from — placed where its note says.
 fn plain_strike(
     data: &Arc<SampleData>,
     slot: usize,
@@ -964,6 +971,7 @@ fn plain_strike(
     velocity: f32,
     rate: f64,
     choke: u8,
+    place: Place,
 ) -> sampler::Strike {
     sampler::Strike {
         data: Arc::clone(data),
@@ -982,6 +990,7 @@ fn plain_strike(
         filter: None,
         choke,
         hold_s: None,
+        place,
     }
 }
 
@@ -1087,7 +1096,11 @@ impl StockDevice for DrumMachine {
         for frame in 0..frames {
             while next < block.notes.len() && block.notes[next].frame as usize <= frame {
                 match block.notes[next].message {
-                    NoteMessage::On { note, velocity } => self.strike(note, velocity),
+                    NoteMessage::On {
+                        note,
+                        velocity,
+                        place,
+                    } => self.strike(note, velocity, place),
                     // ⚠ **A pad honours its note-off**, into its envelope's
                     // release — four seconds by default, so the sample's own
                     // decay is what is heard and a staccato part is not cut.

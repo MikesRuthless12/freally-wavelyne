@@ -218,6 +218,7 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
                 pan: 0.0,
                 pan_law: PanLaw::Balance,
                 automation: None,
+                balance: None,
             },
             &[capture],
         ));
@@ -229,6 +230,7 @@ fn session(tracks: usize, frames: usize) -> Box<RenderPlan> {
             pan: 0.0,
             pan_law: PanLaw::Balance,
             automation: None,
+            balance: None,
         },
         &[bus],
     );
@@ -284,6 +286,7 @@ fn playing_session(
                 pan: 0.0,
                 pan_law: PanLaw::Balance,
                 automation: None,
+                balance: None,
             },
             &[player],
         ));
@@ -295,6 +298,7 @@ fn playing_session(
             pan: 0.0,
             pan_law: PanLaw::Balance,
             automation: None,
+            balance: None,
         },
         &[bus],
     );
@@ -546,6 +550,72 @@ fn a_deferred_swap_allocates_nothing_either() {
     let (swapped, counted) = armed(|| audio.take_pending());
     assert!(!swapped, "it swapped with nowhere to retire to");
     assert!(counted.is_clean(), "a deferral allocated {counted:?}");
+}
+
+/// ⛔⛔ **THE AUDIO ↔ MIDI BALANCE GLIDING, AND A SWAP MID-GLIDE, ALLOCATE
+/// NOTHING** — TASK-393B. The slider is read once a block from an atomic, each
+/// side glides frame by frame, and a rebuilt plan takes over where the glide
+/// stood: all of it on the audio thread, all of it under the counter.
+#[test]
+fn the_audio_midi_balance_gliding_allocates_nothing() {
+    use wavelyne_audio::balance::{Balance, Side};
+
+    /// A plan of an audio track and a MIDI track, each on its own side.
+    fn balanced(slider: &std::sync::Arc<Balance>) -> Box<RenderPlan> {
+        let mut builder = GraphBuilder::new();
+        let mut faders = Vec::new();
+        for side in [Side::Audio, Side::Midi] {
+            let capture = builder.add(NodeKind::Capture { channel: 0 }, &[]);
+            faders.push(builder.add(
+                NodeKind::Gain {
+                    gain: 0.7,
+                    pan: 0.0,
+                    pan_law: PanLaw::Balance,
+                    automation: None,
+                    balance: Some(side),
+                },
+                &[capture],
+            ));
+        }
+        let bus = builder.add(NodeKind::Sum, &faders);
+        builder.add(NodeKind::Emit { channel: 0 }, &[bus]);
+        builder.add(NodeKind::Emit { channel: 1 }, &[bus]);
+        match builder.build(128) {
+            Ok(mut plan) => {
+                plan.set_balance(std::sync::Arc::clone(slider));
+                Box::new(plan)
+            }
+            Err(error) => panic!("the balanced graph does not build: {error:?}"),
+        }
+    }
+
+    let slider = std::sync::Arc::new(Balance::new());
+    let (scheduler, mut audio): (_, AudioSide<RenderPlan>) = schedule::channel();
+    scheduler.publish(balanced(&slider));
+    audio.take_pending();
+    let input = vec![0.2_f32; 128 * 2];
+    let mut output = vec![0.0_f32; 128 * 2];
+    let meters = Meters::new(0);
+    let taps = wavelyne_audio::taps::Taps::none();
+    audio.render(&input, 2, &mut output, 2, 128, &meters, &taps);
+
+    // ⚠ The slider moves and the replacement is built — on this thread,
+    // before the window, as the seam does.
+    slider.set(-1.0);
+    scheduler.publish(balanced(&slider));
+
+    let (_, counted) = armed(|| {
+        audio.render(&input, 2, &mut output, 2, 128, &meters, &taps);
+        let swapped = audio.take_pending();
+        audio.render(&input, 2, &mut output, 2, 128, &meters, &taps);
+        swapped
+    });
+    assert!(
+        counted.is_clean(),
+        "the balance's glide allocated {} and freed {} — Build Philosophy §3",
+        counted.allocations,
+        counted.deallocations
+    );
 }
 
 #[test]
@@ -969,6 +1039,7 @@ fn reading_automation_allocates_nothing() {
             pan: 0.0,
             pan_law: PanLaw::Balance,
             automation: Some(at),
+            balance: None,
         },
         &[capture],
     );
@@ -1461,10 +1532,7 @@ fn no_stock_device_allocates_while_it_is_processing() {
         .iter()
         .map(|note| TimedNote {
             frame: 0,
-            message: NoteMessage::On {
-                note: *note,
-                velocity: 0.8,
-            },
+            message: NoteMessage::on(*note, 0.8),
         })
         .collect();
     // ⛔⛔ **AND THE TRACK'S WHEELS, MOVED ONLY WHILE THE COUNTER IS ARMED** —
@@ -1477,9 +1545,23 @@ fn no_stock_device_allocates_while_it_is_processing() {
         frame,
         message: NoteMessage::Channel(expression),
     };
-    let played: Vec<TimedNote> = chord
+    // ⛔⛔ **AND NOTES STRUCK AT THEIR OWN PAN AND FINE PITCH** — TASK-398C,
+    // the Pattern Rack's graph: two beside the chord, and two retriggers
+    // mid-block — so a sampler's placed voice and `Hammer`'s hit pan, gliding
+    // across the block, are all under the counter.
+    let placed = |frame: u32, note: u8, pan: i8, fine: i8| TimedNote {
+        frame,
+        message: NoteMessage::on_with(note, 0.8, pan, fine),
+    };
+    let mut played: Vec<TimedNote> = chord
         .iter()
         .copied()
+        .chain([
+            placed(0, 61, 0, 50),
+            placed(0, 37, -75, 0),
+            placed(192, 64, 100, 0),
+            placed(320, 67, 0, -100),
+        ])
         .chain([
             wheels(
                 64,
@@ -1499,6 +1581,8 @@ fn no_stock_device_allocates_while_it_is_processing() {
             ),
         ])
         .collect();
+    // ⚠ In time order, as a block's notes are.
+    played.sort_by_key(|note| note.frame);
     let context = Context {
         sample_rate: 48_000.0,
         tempo_bpm: 120.0,
@@ -1677,10 +1761,7 @@ fn the_drum_machine_with_every_pad_layered_allocates_nothing() {
         .enumerate()
         .map(|(at, note)| TimedNote {
             frame: u32::try_from(at * 3).unwrap_or(0),
-            message: NoteMessage::On {
-                note,
-                velocity: 0.4 + 0.03 * f32::from(note % 16),
-            },
+            message: NoteMessage::on(note, 0.4 + 0.03 * f32::from(note % 16)),
         })
         .collect();
     let context = Context {
@@ -2345,13 +2426,15 @@ fn every_note_device_plays_its_notes_without_allocating() {
 
     let on = |frame: u32, note: u8| TimedNote {
         frame,
-        message: NoteMessage::On {
-            note,
-            velocity: 0.8,
-        },
+        message: NoteMessage::on(note, 0.8),
     };
     let played = [
-        on(0, 60),
+        // ⛔ A note struck at its own pan and fine pitch (TASK-398C) — which
+        // every note device passes on, moves or voices.
+        TimedNote {
+            frame: 0,
+            message: NoteMessage::on_with(60, 0.8, -50, 25),
+        },
         on(0, 64),
         on(0, 67),
         on(100, 72),
@@ -2569,14 +2652,7 @@ fn a_live_note_from_either_door_allocates_nothing() {
                 live.push_from(Door::Port, 1, message);
             }
         }
-        live.push_from(
-            Door::Screen,
-            1,
-            Message::NoteOn {
-                note: 64,
-                velocity: 90,
-            },
-        );
+        live.push_from(Door::Screen, 1, Message::note_on(64, 90));
         live.clear_door(Door::Screen);
         live.push_from(
             Door::Screen,

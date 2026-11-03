@@ -46,6 +46,14 @@ pub enum Message {
         note: u8,
         /// 1–127. ⚠ A note-on of velocity 0 is a note-*off*; see [`decode`].
         velocity: u8,
+        /// ⛔ **Its own pan, in percent** — −100 hard left to 100 hard right,
+        /// zero the middle: TASK-398C, a note's `pan` (the Pattern Rack's
+        /// graph). ⚠ The arrangement's alone: MIDI 1.0 has nowhere on a
+        /// note-on to put one, so [`decode`] strikes every key centred.
+        pan: i8,
+        /// ⛔ **Its own fine pitch, in cents** — −100 to 100, zero in tune:
+        /// TASK-398C, a note's `fine`. ⚠ Zero from every cable, like `pan`.
+        fine: i8,
     },
     /// A key came up.
     NoteOff {
@@ -91,6 +99,19 @@ pub enum Message {
     /// ⚠ It is also what [`crate::notes`] sends on a seek: a note that was on
     /// when the playhead moved has no *off* coming.
     AllNotesOff,
+}
+
+impl Message {
+    /// ⛔ **A key, as a cable strikes it**: centred and in tune.
+    #[must_use]
+    pub const fn note_on(note: u8, velocity: u8) -> Self {
+        Self::NoteOn {
+            note,
+            velocity,
+            pan: 0,
+            fine: 0,
+        }
+    }
 }
 
 /// One event, and where in the block it belongs.
@@ -164,10 +185,7 @@ pub fn decode(data: &[u8], filter: &Filter) -> Result<Message, Rejected> {
                     velocity: 0,
                 })
             } else {
-                Ok(Message::NoteOn {
-                    note: note & 0x7F,
-                    velocity,
-                })
+                Ok(Message::note_on(note & 0x7F, velocity))
             }
         }
         0xB0 => {
@@ -366,7 +384,8 @@ pub struct EventQueue {
 ///
 /// Layout: `[frame:24][kind:8][payload:32]`, the payload `a << 8 | b` for a
 /// note or a controller, and a pitch bend's [`bend_bits`] — its wheel and its
-/// range — instead.
+/// range — instead. ⛔ A note-on's own pan and fine pitch (TASK-398C) ride
+/// above its note, a byte each, two's complement so the sign crosses.
 ///
 /// ⚠ **`pub(crate)` because the SCHEDULER packs the same messages.**
 /// [`crate::notes`] carries a clip's notes to the callback and they are the same
@@ -376,7 +395,18 @@ pub struct EventQueue {
 pub(crate) fn pack(event: Event) -> u64 {
     let (kind, payload) = match event.message {
         Message::NoteOff { note, velocity } => (0_u64, u64::from(note) << 8 | u64::from(velocity)),
-        Message::NoteOn { note, velocity } => (1, u64::from(note) << 8 | u64::from(velocity)),
+        Message::NoteOn {
+            note,
+            velocity,
+            pan,
+            fine,
+        } => (
+            1,
+            u64::from(fine.cast_unsigned()) << 24
+                | u64::from(pan.cast_unsigned()) << 16
+                | u64::from(note) << 8
+                | u64::from(velocity),
+        ),
         Message::Control { controller, value } => {
             (2, u64::from(controller) << 8 | u64::from(value))
         }
@@ -399,6 +429,12 @@ pub(crate) fn unpack(word: u64) -> Event {
         1 => Message::NoteOn {
             note: a,
             velocity: b,
+            pan: u8::try_from((payload >> 16) & 0xFF)
+                .unwrap_or(0)
+                .cast_signed(),
+            fine: u8::try_from((payload >> 24) & 0xFF)
+                .unwrap_or(0)
+                .cast_signed(),
         },
         2 => Message::Control {
             controller: a,
@@ -827,10 +863,7 @@ mod tests {
         let filter = Filter::default();
         assert_eq!(
             decode(&[0x90, 60, 100], &filter),
-            Ok(Message::NoteOn {
-                note: 60,
-                velocity: 100
-            })
+            Ok(Message::note_on(60, 100))
         );
     }
 
@@ -1047,10 +1080,7 @@ mod tests {
         assert!(queue.is_empty());
         assert!(queue.push(Event {
             frame: 0,
-            message: Message::NoteOn {
-                note: 60,
-                velocity: 100,
-            },
+            message: Message::note_on(60, 100),
         }));
     }
 
@@ -1060,10 +1090,7 @@ mod tests {
         let events = [
             Event {
                 frame: 12,
-                message: Message::NoteOn {
-                    note: 60,
-                    velocity: 100,
-                },
+                message: Message::note_on(60, 100),
             },
             Event {
                 frame: 300,
@@ -1111,10 +1138,7 @@ mod tests {
         let queue = EventQueue::new(4);
         queue.push(Event {
             frame: 8_191,
-            message: Message::NoteOn {
-                note: 1,
-                velocity: 1,
-            },
+            message: Message::note_on(1, 1),
         });
         let mut out = [Event {
             frame: 0,
@@ -1125,6 +1149,38 @@ mod tests {
         }; 1];
         queue.drain(&mut out);
         assert_eq!(out[0].frame, 8_191);
+    }
+
+    #[test]
+    fn a_notes_own_pan_and_fine_pitch_cross_a_word_exactly() {
+        // ⛔ TASK-398C: the scheduler's ring carries `pack`'s words, so a
+        // note-on's pan and fine pitch must come back as they went in — the
+        // sign above all: a note tuned flat or panned left that came back
+        // sharp or right would be the opposite of what the graph shows.
+        let cases = [
+            (127, 127, -100, -100),
+            (0, 1, 100, 1),
+            (64, 100, i8::MIN, i8::MAX),
+            (36, 90, -1, i8::MIN),
+            (42, 64, 0, 0),
+        ];
+        for (note, velocity, pan, fine) in cases {
+            let event = Event {
+                frame: 4_095,
+                message: Message::NoteOn {
+                    note,
+                    velocity,
+                    pan,
+                    fine,
+                },
+            };
+            assert_eq!(unpack(pack(event)), event, "{event:?} did not cross");
+        }
+        // ⚠ And a cable's key is centred and in tune: `decode` makes no other.
+        assert_eq!(
+            decode(&[0x90, 60, 100], &Filter::default()),
+            Ok(Message::note_on(60, 100))
+        );
     }
 
     #[test]
@@ -1227,10 +1283,7 @@ mod tests {
         let queue = EventQueue::new(2);
         let event = Event {
             frame: 0,
-            message: Message::NoteOn {
-                note: 60,
-                velocity: 1,
-            },
+            message: Message::note_on(60, 1),
         };
         assert!(queue.push(event));
         assert!(queue.push(event));

@@ -19,6 +19,10 @@
  * how a dead backend looks like a slow one.
  */
 
+import type { InvokeArgs } from '@tauri-apps/api/core';
+
+import { refusalText } from './refusal';
+
 /**
  * Is there a Rust side to talk to?
  *
@@ -53,6 +57,12 @@ export async function callBackend<T>(
   }
 }
 
+/** What `callBackendResult` answers: the value, or the reason it failed (neither with no backend). */
+export interface BackendResult<T> {
+  readonly value?: T;
+  readonly error?: string;
+}
+
 /**
  * Calls a command whose **failure text is part of the product**.
  *
@@ -71,11 +81,22 @@ export async function callBackend<T>(
  * ⛔ Use this **only** where the message is shown to a human. Anything that
  * merely logs it should use `callBackend` — a second error path nobody reads is
  * how the two drift.
+ *
+ * ⚠ `args` is an object of arguments — or raw bytes sent as the request's
+ * body (the sheets' PDF to `sheets_pdf_save`, nothing riding beside it), as
+ * Tauri's own `InvokeArgs` takes them. A type import, so nothing of Tauri
+ * loads with it. (The object form is the last overload, so a test's mock of it
+ * is typed as every caller but the PDF's calls it.)
  */
-export async function callBackendResult<T>(
+export function callBackendResult<T>(command: string, body: Uint8Array): Promise<BackendResult<T>>;
+export function callBackendResult<T>(
   command: string,
   args?: Record<string, unknown>,
-): Promise<{ readonly value?: T; readonly error?: string }> {
+): Promise<BackendResult<T>>;
+export async function callBackendResult<T>(
+  command: string,
+  args?: InvokeArgs,
+): Promise<BackendResult<T>> {
   if (!hasBackend()) return {};
   try {
     const { invoke } = await import('@tauri-apps/api/core');
@@ -84,7 +105,9 @@ export async function callBackendResult<T>(
     // ⚠ Tauri rejects with whatever the command's `Err` serialised to, which
     // for Wavelyne is always a `String`. Anything else is still shown rather than
     // hidden — an unreadable reason beats a silent button.
-    return { error: typeof reason === 'string' ? reason : String(reason) };
+    // ⛔ And a refusal carrying a catalogue key is said in the producer's
+    // language, here, for every surface that shows one (398.2 T6, `refusal.ts`).
+    return { error: refusalText(typeof reason === 'string' ? reason : String(reason)) };
   }
 }
 

@@ -80,10 +80,7 @@ impl ForeignDevice for Emitter {
         for (at, key) in self.keys.iter().enumerate() {
             events_out.push(TimedNote {
                 frame: at as u32,
-                message: NoteMessage::On {
-                    note: *key,
-                    velocity: 1.0,
-                },
+                message: NoteMessage::on(*key, 1.0),
             });
         }
     }

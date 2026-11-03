@@ -121,6 +121,39 @@
   height: var(--stage-height);
 }
 
+/* ⛔⛔ **The Pattern Rack's band ABOVE the arrangement** (TASK-398B/C, owner
+ * 2026-10-31: *"the pattern rack docks above the arrangement just like FL
+ * Studio's"*): compact, as tall as its splitter leaves it, and the timeline
+ * under it keeps the rest. ⚠ With the timeline out in its own window the frame
+ * drops the size and the rack takes the room (`AppFrame`). */
+.wavelyne-region[data-size='patterns'] {
+  flex: none;
+  height: var(--patterns-height);
+}
+
+/* ⛔ The Sheets panel's band (TASK-390), between the stage and the editor. */
+.wavelyne-region[data-size='sheets'] {
+  flex: none;
+  height: var(--sheets-height);
+}
+
+/* ⚠ **The Sheets panel's own box, until TASK-393 fills it**: the panel's body,
+ * and the sentence it says while there is nothing to engrave. The tray and the
+ * reader bring their own rules. */
+.wavelyne-sheets-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.wavelyne-sheets-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-2);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
 /* ⚠ **The header paints nothing.** It sits at the top of the chassis, where
  * the kit's green seam and the light it leaks are drawn; a header with a face
  * of its own would cover the one signature every panel carries. It is not
@@ -445,6 +478,25 @@
   text-transform: uppercase;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ⛔ TASK-393A: the strip's name and its lock on one line — the name takes what
+ * the lock leaves, and still ends in an ellipsis rather than pushing it out. */
+.wavelyne-strip-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+
+.wavelyne-strip-head .wavelyne-strip-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wavelyne-strip-head .wavelyne-strip-button {
+  flex: none;
 }
 
 /* Flipcopy's level row: the long fader, its LED meter beside it. */

@@ -139,6 +139,8 @@ fn write_melody(path: &Path) -> Result<PathBuf, String> {
             frames: beat * 2 / 3,
             note: *note,
             velocity: 100,
+            pan: 0,
+            fine: 0,
         })
         .collect();
     let rendered = wavelyne_dsp::audition::render_sequence(

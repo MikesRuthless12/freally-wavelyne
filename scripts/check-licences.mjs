@@ -135,6 +135,12 @@ const NPM_ONLY = {
   'CC-BY-4.0': 'Attribution only. Used by documentation and data files, never by code that links.',
   'Python-2.0': 'The PSF licence. Permissive, and reached only through build tooling.',
   WTFPL: 'A public-domain dedication with a rude name. Permissive.',
+  // ⛔ Fonts only (owner, 2026-11-02, TASK-390, PRD Q9): the Bravura music font
+  // inside VexFlow, named as a DATA row below. ⚠ A code package under OFL
+  // would pass here too, so a new one is a question for the owner, not a row.
+  'OFL-1.1':
+    'The SIL Open Font License 1.1, accepted for fonts only: bundling and embedding are allowed, ' +
+    'in free or sold software, and the font is never sold on its own.',
   'LicenseRef-AllRightsReserved':
     "Wavelyne's own crates and the front-end package. Not third party.",
 };
@@ -606,6 +612,68 @@ const DATA = [
       'case, the first pronunciation of each word only, each phoneme packed to one character ' +
       '(crates/wavelyne-score/data/lyrics/cmudict.txt), compiled into the lyric tools. The ' +
       "licence's full text, its conditions and its disclaimer are in CMUDICT-LICENSE beside it.",
+  },
+  // ⛔ Phase M4 (TASK-395): the Lyric Lane's dictionary, Handscore's `en.dic`
+  // byte for byte, bundled as data no lockfile names.
+  {
+    kind: 'asset',
+    name: 'Android Open Source Project keyboard word list (LatinIME en_wordlist.combined)',
+    version: 'as packed in src/lyrics/dictionary/en.dic',
+    licence: 'Apache-2.0',
+    authors: ['The Android Open Source Project'],
+    url: 'src/lyrics/dictionary/en.json',
+    note:
+      'Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each ' +
+      'is written. Modified: words with digits, spaces, hyphens or full stops and words it marks ' +
+      'not a word left out, and the list repacked. See ATTRIBUTION.md.',
+  },
+  {
+    kind: 'asset',
+    name: 'word-list (Sindre Sorhus; its words by Loren Brichter)',
+    version: 'as packed in src/lyrics/dictionary/en.dic',
+    licence: 'MIT',
+    authors: ['Sindre Sorhus', 'Loren Brichter'],
+    url: 'https://github.com/sindresorhus/word-list',
+    note:
+      'The words that count as spelled right in the Lyric Lane. The package is MIT; its words are ' +
+      'dedicated to the public domain (CC0 1.0). See ATTRIBUTION.md.',
+  },
+  // ⛔ Phase M4 (TASK-391): VexFlow's npm licence is MIT, and the music font
+  // it embeds is not — so the font is named here, where no lockfile names it.
+  {
+    kind: 'asset',
+    name: 'Bravura music font (inside VexFlow)',
+    version: 'vexflow 4.2.5',
+    licence: 'OFL-1.1',
+    authors: ['Steinberg Media Technologies GmbH'],
+    url: 'docs/legal/sil-ofl-1.1.md',
+    note:
+      'Copyright (C) 2015, Steinberg Media Technologies GmbH. The notes, clefs, rests and marks on ' +
+      'the sheets, carried inside VexFlow (its Bravura-only entry) as glyph outlines. SIL Open Font ' +
+      'License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.',
+  },
+  {
+    kind: 'asset',
+    name: 'Petaluma Script text font (inside VexFlow)',
+    version: 'vexflow 4.2.5',
+    licence: 'OFL-1.1',
+    authors: ['Steinberg Media Technologies GmbH'],
+    url: 'docs/legal/sil-ofl-1.1.md',
+    note:
+      'Copyright (C) 2018, Steinberg Media Technologies GmbH. VexFlow’s handwritten-style text, ' +
+      'loaded with every VexFlow entry. SIL Open Font License 1.1, accepted for fonts only ' +
+      '(TASK-390); its full text is in sil-ofl-1.1.md.',
+  },
+  {
+    kind: 'asset',
+    name: 'Roboto Slab text font (inside VexFlow)',
+    version: 'vexflow 4.2.5',
+    licence: 'Apache-2.0',
+    authors: ['The Roboto Slab Project Authors'],
+    url: 'docs/legal/sil-ofl-1.1.md',
+    note:
+      'Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with ' +
+      'every VexFlow entry, as glyph outlines.',
   },
 ];
 

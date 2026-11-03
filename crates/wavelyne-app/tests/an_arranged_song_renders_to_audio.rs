@@ -55,6 +55,8 @@ fn note(start_tick: u64, length_ticks: u64, pitch: u8) -> Note {
         // velocity it was written at — see `ops::note`.
         chance: 100,
         velocity_deviation: 0,
+        pan: 0,
+        fine: 0,
         channel: 0,
         author: AuthorId::nil(),
     }
@@ -1237,5 +1239,66 @@ fn an_export_of_a_ringing_piano_ends_on_silence() {
         end < before * 0.1,
         "⛔ the export ended on a ringing piano: the last 20 ms at {end:.2e} against \
          {before:.2e} a quarter-second earlier"
+    );
+}
+
+// ── ⛔⛔ TASK-398C — a step's own pan, heard in the export ────────────────────
+
+/// ⛔⛔ **A DRUM STEP PANNED HARD LEFT IS EXPORTED ON THE LEFT.**
+///
+/// ▶ The Pattern Rack's graph draws each step's pan, and the owner asked for
+/// it HEARD (2026-11-02). The whole road, as an export takes it: the note's
+/// `pan` in the project, the scheduler's note-on carrying it, the ring, the
+/// graph's conversion, the drum machine's voice, the strip and the master. ⚠ Against the same step centred, so a silent right side proves the
+/// pan and not a silent render.
+#[test]
+fn a_drum_step_panned_hard_left_is_exported_on_the_left() {
+    let render = |pan: i8| -> Vec<f32> {
+        let mut project = Project::new(AuthorId::nil(), "Panned Kit", 0);
+        let track = Track::new(TrackKind::Midi, "Kit");
+        let id = track.id;
+        commit(&mut project, ops::add_track(track), 1);
+        let mut source = MidiSource::empty("Kit", 3_840);
+        let mut snare = note(0, 480, 38);
+        snare.pan = pan;
+        source.notes.insert(snare.id, snare);
+        let source_id = source.id;
+        commit(&mut project, ops::add_midi_source(source), 2);
+        commit(
+            &mut project,
+            ops::place_pattern(id, source_id, 0, 3_840, "Kit"),
+            3,
+        );
+        let mut machine = grand_piano();
+        machine.kind = DeviceKind::Stock {
+            type_id: "bench".to_owned(),
+        };
+        with_device(&mut project, id, machine, 4);
+        let mut rig = Rig::wired(project);
+        match rig.mix() {
+            Ok(mix) => mix,
+            Err(error) => panic!("the mix did not render: {error}"),
+        }
+    };
+    let side = |mix: &[f32], lane: usize| -> f32 {
+        mix.chunks(2)
+            .map(|frame| frame[lane].abs())
+            .fold(0.0_f32, f32::max)
+    };
+    let centred = render(0);
+    let panned = render(-100);
+    assert!(
+        side(&centred, 1) > 0.01,
+        "the centred snare was silent on the right"
+    );
+    assert!(
+        side(&panned, 0) > 0.01,
+        "the panned snare was silent on the left"
+    );
+    assert!(
+        side(&panned, 1) < side(&centred, 1) * 1e-3,
+        "⛔ a step panned hard left was exported on the right at {:.4} (centred: {:.4})",
+        side(&panned, 1),
+        side(&centred, 1)
     );
 }

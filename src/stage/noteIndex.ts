@@ -7,27 +7,15 @@
  */
 
 import type { Arrangement, HandPlan } from '../bindings/score';
+import { lastAtOrBefore } from '../lib/sorted';
 import { msPerTick } from '../score/state/transport';
 import { HIGHEST, LOWEST, RESTRIKE_GAP_MS, pressAt, type KeyNote } from './pianos/keys';
 
+/** The one binary search (`src/lib/sorted.ts`), where the stage's modules have always found it. */
+export { lastAtOrBefore };
+
 export interface IndexedNote extends KeyNote {
   pitch: number;
-}
-
-/**
- * The index of the last of `items` (sorted by `at`) at or before `t`, or −1
- * when none is.
- */
-export function lastAtOrBefore<T>(items: readonly T[], t: number, at: (item: T) => number): number {
-  if (items.length === 0 || at(items[0]!) > t) return -1;
-  let lo = 0;
-  let hi = items.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (at(items[mid]!) <= t) lo = mid;
-    else hi = mid - 1;
-  }
-  return lo;
 }
 
 /**

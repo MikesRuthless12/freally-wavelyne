@@ -1154,7 +1154,17 @@ impl Playback {
                             // ⛔ **B5-3.** ⚠ `struck_at`, not `velocity`: the
                             // deviation is decided from the same coordinate, so a
                             // bounce is reproducible and two peers hear one take.
-                            events.push(NoteEvent::on(on, pitch, note.struck_at(on, note_pass)));
+                            // ⛔⛔ **TASK-398C: and the step's own pan and fine
+                            // pitch, ON its strike** — the Pattern Rack's graph
+                            // draws them and the owner asked for them HEARD
+                            // (2026-11-02).
+                            events.push(NoteEvent::on_with(
+                                on,
+                                pitch,
+                                note.struck_at(on, note_pass),
+                                note.pan,
+                                note.fine,
+                            ));
                         }
                         // ⛔ R5B-2: a strike whose OFF is in a later window is
                         // remembered until that OFF goes out.
@@ -3224,6 +3234,72 @@ mod tests {
             1,
             "the kick's note-off was dropped when its lane was muted — a stuck voice: {:?}",
             &events[..taken]
+        );
+    }
+
+    /// ⛔⛔ **TASK-398C — A STEP'S OWN FINE PITCH AND PAN GO OUT ON ITS
+    /// STRIKE.** The Pattern Rack's graph draws them and the owner asked for
+    /// them HEARD (2026-11-02): the note-on carries them, so the instrument
+    /// strikes the note with them. ⚠ A plain note is exactly what it always
+    /// was, and a note its chance silences sends nothing.
+    #[test]
+    fn a_steps_own_pan_and_fine_pitch_go_out_on_its_strike() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let mut project = Project::new(AuthorId::nil(), "Rack", 0);
+        let track = Track::new(TrackKind::Midi, "Hats");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Beat", 7_680);
+        let mut panned = ops::note(AuthorId::nil(), 0, 240, 42, 100);
+        panned.pan = -100;
+        panned.fine = 50;
+        // ⚠ The negative control: a plain note sends nothing of its own.
+        let plain = ops::note(AuthorId::nil(), 960, 240, 42, 100);
+        // ⚠ Never plays: its expression is never sent either.
+        let mut silenced = ops::note(AuthorId::nil(), 1_920, 240, 46, 100);
+        silenced.pan = 100;
+        silenced.fine = -25;
+        silenced.chance = 0;
+        // ⚠ Pan alone: the fine pitch in tune is not sent.
+        let mut placed = ops::note(AuthorId::nil(), 2_880, 240, 38, 100);
+        placed.pan = 30;
+        for note in [panned, plain, silenced, placed] {
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 2)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::place_pattern(id, source_id, 0, 7_680, "Beat"), 3)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let notes = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&notes, 0);
+        worker.plan_notes(&project, &notes, 0, 3_840 * PER);
+
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let ring = notes.ring(slot).expect("has a ring");
+        let mut events = [NoteEvent::off(0, 0); 32];
+        let taken = ring.drain_until(u64::MAX, &mut events);
+        assert_eq!(
+            &events[..taken],
+            &[
+                NoteEvent::on_with(0, 42, 100, -100, 50),
+                NoteEvent::off(240 * PER, 42),
+                NoteEvent::on(960 * PER, 42, 100),
+                NoteEvent::off(1_200 * PER, 42),
+                NoteEvent::on_with(2_880 * PER, 38, 100, 30, 0),
+                NoteEvent::off(3_120 * PER, 38),
+            ],
+            "⛔ a step's own pan and fine pitch did not go out on its strike"
         );
     }
 

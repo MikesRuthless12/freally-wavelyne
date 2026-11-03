@@ -15,7 +15,7 @@ import '../../i18n';
 
 import type { LyricView } from '../../bindings/LyricView';
 import { resetArrangementForTest, useArrangement } from '../../state/arrangement';
-import { resetLyricsForTest } from '../../state/lyrics';
+import { refreshLyrics, resetLyricsForTest } from '../../state/lyrics';
 import { resetMetersForTest } from '../../state/meters';
 import { useMixer } from '../../state/seam';
 import { FIXTURE_BAR, FIXTURE_PPQ } from '../../test/arrangement';
@@ -146,6 +146,133 @@ describe('the line editor', () => {
     fireEvent.blur(field);
     await settle();
     expect(edits()).toEqual([{ kind: 'setLine', line: 0, text: 'cold iron under floors' }]);
+  });
+});
+
+/**
+ * ⛔⛔ **398.2 T1 — A CHANGE FROM ELSEWHERE THREW AWAY WHAT WAS BEING TYPED.**
+ *
+ * ▶ The editor was keyed by the line's words, so a peer's edit, an Undo from the menu or an
+ * import remounted it mid-typing: the draft was gone, and never sent (an unmount is no blur).
+ * ⚠ Watched failing: the field showed the other words, and no notice said so.
+ */
+describe('a line changed from elsewhere while it is typed', () => {
+  /** The lane open on line 0, the producer's own words typed and not sent. */
+  async function typing(): Promise<HTMLElement> {
+    render(<LyricLane />);
+    await settle();
+    fireEvent.click(screen.getByTestId('lyric-block-0'));
+    await settle();
+    const field = screen.getByTestId('lyric-line-text');
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: 'cold iron under floors' } });
+    return field;
+  }
+
+  /** Somebody else's edit to line 0 (a peer, an Undo from the menu, an import), read back. */
+  async function changedElsewhere(text: string): Promise<void> {
+    const was = views[TRACK_A]!;
+    const lines = was.lyrics!.lines.map((line, index) => (index === 0 ? { ...line, text } : line));
+    views = { ...views, [TRACK_A]: { ...was, lyrics: { ...was.lyrics!, lines } } };
+    await act(async () => {
+      await refreshLyrics(TRACK_A);
+    });
+    await settle();
+  }
+
+  it('⛔⛔ keeps the draft, says the line changed and to what, and sends it only when asked', async () => {
+    const field = await typing();
+    await changedElsewhere('cold iron over doors');
+
+    expect(screen.getByTestId('lyric-line-text'), 'the editor was thrown away').toBe(field);
+    expect(field).toHaveValue('cold iron under floors');
+    expect(screen.getByTestId('lyric-changed').textContent).toContain('cold iron over doors');
+    expect(edits(), 'the draft was sent without being asked').toEqual([]);
+
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await settle();
+    expect(edits()).toEqual([{ kind: 'setLine', line: 0, text: 'cold iron under floors' }]);
+    expect(screen.queryByTestId('lyric-changed'), 'the notice outlived the answer').toBeNull();
+  });
+
+  it('⛔ takes the new words with one press, and sends nothing for them', async () => {
+    const field = await typing();
+    await changedElsewhere('cold iron over doors');
+
+    fireEvent.click(screen.getByTestId('lyric-take-changed'));
+    expect(field).toHaveValue('cold iron over doors');
+    expect(screen.queryByTestId('lyric-changed')).toBeNull();
+    fireEvent.blur(field);
+    await settle();
+    expect(edits(), 'the words already on the sheet were sent back to it').toEqual([]);
+  });
+
+  /**
+   * ⛔ Kept over a change, the draft must still go to ITS line: a line a peer adds above moves
+   * the typed one's index, and an editor left on the old index would keep the draft over
+   * somebody else's words, and send it there. ⚠ Watched failing: with the editor keyed by the
+   * line's words it was thrown away; keyed by the index alone, the draft was sent as line 1 —
+   * the peer's new line.
+   */
+  it('⛔ follows its line to its new place in the list, the draft with it', async () => {
+    render(<LyricLane />);
+    await settle();
+    fireEvent.click(screen.getByTestId('lyric-block-1'));
+    await settle();
+    const field = screen.getByTestId('lyric-line-text');
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: 'the second line, rewritten' } });
+
+    const was = views[TRACK_A]!;
+    const [first, second] = was.lyrics!.lines;
+    const between = {
+      startTick: FIXTURE_BAR,
+      endTick: FIXTURE_BAR * 2,
+      text: 'a peer’s bridge',
+      syllables: [],
+    };
+    const lines = [first!, between, second!];
+    views = { ...views, [TRACK_A]: { ...was, lyrics: { ...was.lyrics!, lines } } };
+    await act(async () => {
+      await refreshLyrics(TRACK_A);
+    });
+    await settle();
+
+    expect(screen.getByTestId('lyric-line-text'), 'the editor was thrown away').toBe(field);
+    expect(field).toHaveValue('the second line, rewritten');
+    expect(screen.queryByTestId('lyric-changed'), 'its own line was said changed').toBeNull();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await settle();
+    expect(edits(), 'the draft went over the peer’s line').toEqual([
+      { kind: 'setLine', line: 2, text: 'the second line, rewritten' },
+    ]);
+  });
+
+  it('⚠ closes when its line is removed elsewhere, sending nothing', async () => {
+    await typing();
+    const was = views[TRACK_A]!;
+    const lines = was.lyrics!.lines.slice(1);
+    views = { ...views, [TRACK_A]: { ...was, lyrics: { ...was.lyrics!, lines } } };
+    await act(async () => {
+      await refreshLyrics(TRACK_A);
+    });
+    await settle();
+    expect(screen.queryByTestId('lyric-line-text')).toBeNull();
+    expect(edits()).toEqual([]);
+  });
+
+  it('with nothing typed, simply shows the new words', async () => {
+    render(<LyricLane />);
+    await settle();
+    fireEvent.click(screen.getByTestId('lyric-block-0'));
+    await settle();
+    await changedElsewhere('cold iron over doors');
+
+    expect(screen.getByTestId('lyric-line-text')).toHaveValue('cold iron over doors');
+    expect(screen.queryByTestId('lyric-changed')).toBeNull();
+    fireEvent.blur(screen.getByTestId('lyric-line-text'));
+    await settle();
+    expect(edits()).toEqual([]);
   });
 });
 

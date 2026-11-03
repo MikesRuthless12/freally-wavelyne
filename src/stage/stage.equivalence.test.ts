@@ -5,22 +5,29 @@
  * and at every frame the keys, their names, the hands and the sheets'
  * highlights are exactly those of the same frames with the camera never
  * moving. The camera, the lid and the paper move; the music does not notice.
+ * And over a song's page turns (FR-116): every half turned, lit and shown as
+ * the still camera sees it.
  *
- * ⚠ **Phase M3 (TASK-371)**: Handscore's last case here — a song's real pages
- * turning (FR-116) under the moving camera — engraves them with VexFlow, which
- * is Phase M4's, and comes with it (`LEFT-FOR-M4.md`). Every other case is
- * Handscore's, its sheets the recording stand-ins it always used.
+ * ⛔ **Phase M4 (TASK-391)**: Handscore's last case — a song's real pages turning
+ * under the moving camera, engraved with VexFlow — came back with the engraver
+ * (`LEFT-FOR-M4.md` step 3). The rest are Handscore's, their sheets the
+ * recording stand-ins they always used.
  */
 
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import PASSAGES from '../../crates/wavelyne-score/tests/page/ipc-fixtures.json';
+import SONG from '../sheets/test/ipc-song.json';
 import type { StageSong } from './input';
 import { VisualClock } from '../score/state/transport';
+import type { SheetKind } from '../sheets/engrave';
+import { engraveSvg } from '../sheets/engraver';
+import { SheetView, TURN_MS } from '../sheets/highlight';
+import { trackOf, tracksOf, WORDS } from '../sheets/test/tracks';
+import { scoreInput, trackInput } from '../sheets/track';
 import { Stage } from './Stage';
 import type { Shot } from './camera/shots';
-import type { SheetKind, SheetView } from './sheets/seam';
 import type * as ThreeModule from 'three';
 import type * as PianoLoadModule from './pianos/load';
 import type * as HandRigModule from './hands/rig';
@@ -141,14 +148,60 @@ const MOVE_MS = 1400;
 /** Every pair, each way: the moves the moving run makes, one after another. */
 const ROUTE: Shot[] = ['top', 'side', 'front', 'side', 'top', 'front'];
 
-/**
- * How long half a page takes to turn — Handscore's `TURN_MS` (`sheets/highlight.ts`, Phase M4's).
- * ⚠ The recording sheets below never turn a page; the stage is only told the pace, as it was.
- */
-const TURN_MS = 400;
+/** What a run plays and the sheets on its desk, and what each frame reads of them. */
+interface Setup {
+  loaded: StageSong;
+  views: Map<SheetKind, SheetView>;
+  read: () => unknown;
+}
 
-/** A stage playing the sixteenths, its frames driven by hand; and what each frame shows. */
-async function run(moving: boolean): Promise<{ frames: string[]; seen: Set<string> }> {
+/**
+ * The fixture song at 600 BPM, its score and melody engraved with its sections (PRD
+ * FR-116): their pages turn many times over the run, each half over `TURN_MS`.
+ */
+function turningPages(): Setup {
+  const fixture = SONG as unknown as {
+    doc: { song: { sections: { type: string; startBar: number; bars: number }[] } };
+    stage: StageSong;
+  };
+  const { arrangement, handPlan } = structuredClone(fixture.stage);
+  arrangement.bpm = 600;
+  const sections = fixture.doc.song.sections.map((s) => ({
+    startBar: s.startBar,
+    bars: s.bars,
+    label: s.type,
+  }));
+  const views = new Map<SheetKind, SheetView>();
+  // Each part a track, the sections its markers: the sheets as the app sets them (`track.ts`).
+  const { tracks, maps } = tracksOf(arrangement, 'Song', sections);
+  const colours = { paper: '#fff', ink: '#000' };
+  for (const kind of ['score', 'melody'] as const) {
+    const { engraved } = engraveSvg(
+      kind === 'score'
+        ? scoreInput(tracks, maps, WORDS, colours)
+        : trackInput(trackOf(tracks, kind), maps, WORDS, colours),
+    );
+    const page = () => Object.assign(document.createElement('canvas'), { width: 181, height: 256 });
+    views.set(
+      kind,
+      new SheetView(page, 181, engraved, { highlight: '#000', halo: '#000', playhead: '#000' }),
+    );
+  }
+  return {
+    loaded: { arrangement, handPlan },
+    views,
+    read: () => [...views.values()].map((v) => [v.shown(), v.turning, v.highlighted()]),
+  };
+}
+
+/**
+ * A stage playing the sixteenths (or `setup`'s song and sheets), its frames driven by hand;
+ * and what each frame shows.
+ */
+async function run(
+  moving: boolean,
+  setup?: () => Setup,
+): Promise<{ frames: string[]; seen: Set<string> }> {
   const canvas = document.createElement('canvas');
   const stage = new Stage(canvas);
   stage.resize(1280, 800);
@@ -163,14 +216,18 @@ async function run(moving: boolean): Promise<{ frames: string[]; seen: Set<strin
   // The hands, waited for (the stage asks for them as it is made).
   for (let i = 0; i < 200 && !internals.hands.ready; i++)
     await new Promise((r) => setTimeout(r, 5));
-  const loaded = sixteenths();
+  const given = setup?.();
+  const loaded = given?.loaded ?? sixteenths();
   stage.setSong(loaded);
   const views = new Map<SheetKind, ReturnType<typeof sheet>>([
     ['score', sheet()],
     ['melody', sheet()],
     ['chords', sheet()],
   ]);
-  stage.setSheetBuilder(() => views as unknown as Map<SheetKind, SheetView>, 'fixed');
+  stage.setSheetBuilder(
+    () => given?.views ?? (views as unknown as Map<SheetKind, SheetView>),
+    'fixed',
+  );
   stage.setPageTurn(TURN_MS);
   const clock = new VisualClock();
   clock.report(
@@ -206,7 +263,7 @@ async function run(moving: boolean): Promise<{ frames: string[]; seen: Set<strin
             .join(','),
         );
     });
-    const lit = [...views.values()].map((v) => v.shown);
+    const lit = given ? given.read() : [...views.values()].map((v) => v.shown);
     frames.push(JSON.stringify([keys, names, stage.handsState.frame, bones, lit]));
     seen.add(
       `${stage.viewState.shot}:${stage.viewState.lay.toFixed(2)}:${stage.viewState.fan.toFixed(2)}`,
@@ -328,6 +385,24 @@ describe('the views and the music', () => {
     expect(first, `frame ${first} differs`).toBe(-1);
     // And the music moved under it: keys went down and came up, the hands played.
     expect(new Set(still.frames).size).toBeGreaterThan(100);
+    vi.unstubAllGlobals();
+  }, 180_000);
+
+  it('turn every page exactly as a still camera sees it turn (PRD FR-116)', async () => {
+    vi.stubGlobal('requestAnimationFrame', () => 0);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    const still = await run(false, turningPages);
+    const moving = await run(true, turningPages);
+    expect(moving.frames.length).toBe(still.frames.length);
+    const first = moving.frames.findIndex((frame, i) => frame !== still.frames[i]);
+    expect(first, `frame ${first} differs`).toBe(-1);
+    // The pages did turn under the moving camera: halves turning, more than one page shown.
+    const sheets = still.frames.map(
+      (f) => (JSON.parse(f) as unknown[])[4] as [number[], boolean, number[]][],
+    );
+    expect(sheets.filter((s) => s.some(([, turning]) => turning)).length).toBeGreaterThan(20);
+    const shown = new Set(sheets.flatMap((s) => s.map(([pages]) => pages.join(','))));
+    expect(shown.size).toBeGreaterThan(4);
     vi.unstubAllGlobals();
   }, 180_000);
 });

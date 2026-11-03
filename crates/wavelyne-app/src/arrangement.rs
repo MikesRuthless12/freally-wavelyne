@@ -89,6 +89,15 @@ pub struct ArrangementTrack {
     /// ⛔ **Its notes are a drum kit** — TASK-057. What the routing rule reads
     /// to decide that a clip here opens the drum grid rather than the roll.
     pub drum_kit: bool,
+    /// ⛔⛔ **Locked: its notes and clips cannot be changed** — TASK-393A. What
+    /// the header's lock, the mixer strip's and the sheet tray's chip all draw;
+    /// `wavelyne_project`'s `Project::apply` is what refuses.
+    ///
+    /// ⚠ Always sent. Optional on the page's side, as [`ArrangementView::clip_revision`]
+    /// is, so a row a test or an older answer built without it reads unlocked.
+    #[serde(default)]
+    #[ts(as = "Option<bool>", optional)]
+    pub locked: bool,
     /// ⛔ **Its comp** — which take lane plays where — TASK-059.
     ///
     /// ⚠ The list the take lanes draw from and the swipe writes back. It is
@@ -204,6 +213,15 @@ pub struct ArrangementView {
     pub markers: Vec<Marker>,
     /// The grid the arrangement snaps to, and whether the metronome is on.
     pub settings: ProjectSettings,
+    /// ⛔⛔ **THE AUDIO ↔ MIDI BALANCE** — TASK-393B: −1 only the audio tracks,
+    /// 0 both at full, +1 only the MIDI tracks. What the sheet tray's slider
+    /// draws; it moves through [`ArrangementEdit::SetAudioMidiBalance`].
+    ///
+    /// ⚠ Always sent; optional on the page's side, as `locked` is — absent
+    /// reads both at full.
+    #[serde(default)]
+    #[ts(as = "Option<f32>", optional)]
+    pub audio_midi_balance: f32,
     /// How long the whole timeline lasts, in seconds, for the readout.
     pub length_seconds: f64,
     /// ⛔⛔ **WHICH CLIPS THIS ANSWER IS ABOUT** — TASK-368A, M1's reviews of
@@ -539,6 +557,26 @@ pub enum ArrangementEdit {
         /// Which group, or nothing.
         parent: Option<String>,
     },
+    /// ⛔⛔ **Locks a track, or unlocks it** — TASK-393A (owner, 2026-11-02:
+    /// the sheet tray chip's *Lock* locks the track). One undo step, saved
+    /// with the project and carried to a room's peers like the colour is.
+    /// ⚠ The header's lock, the mixer strip's and the tray's chip all send
+    /// this one door.
+    SetTrackLocked {
+        /// Which track.
+        track: String,
+        /// Whether its notes and clips are locked.
+        locked: bool,
+    },
+    /// ⛔⛔ **Moves the Audio ↔ MIDI balance** — TASK-393B: −1 only the audio
+    /// tracks, 0 both at full, +1 only the MIDI tracks. ⚠ Clamped to its
+    /// travel; a value that is not a number is refused. A drag is one undo
+    /// step, the way the master fader's is, and nothing is written into any
+    /// track's own fader.
+    SetAudioMidiBalance {
+        /// Where the slider is.
+        balance: f32,
+    },
     /// ⛔ Drags the end of the timeline. The ceiling is two hours.
     SetLength {
         /// How far it runs now.
@@ -859,6 +897,21 @@ pub fn gesture(
             }
             Ok(fold)
         }
+        ArrangementEdit::SetTrackLocked { track, locked } => {
+            let id = track_id(track)?;
+            if project.track(id).is_none() {
+                return Err("there is no such track".to_owned());
+            }
+            Ok(ops::set_track_locked(id, *locked))
+        }
+        ArrangementEdit::SetAudioMidiBalance { balance } => {
+            // ⚠ Refused here, in the producer's words, before `apply` refuses
+            // it in the model's.
+            if !balance.is_finite() {
+                return Err("the Audio ↔ MIDI balance has to be a number".to_owned());
+            }
+            Ok(ops::set_audio_midi_balance(*balance))
+        }
         ArrangementEdit::SetLength { ticks } => Ok(ops::set_length(*ticks)),
         ArrangementEdit::SetLoop {
             start,
@@ -973,6 +1026,7 @@ pub fn view_at(project: &Project, clip_revision: String) -> ArrangementView {
             // `Project::clip_count_on`.
             clip_count: project.clip_count_on(track.id) as u32,
             drum_kit: track.drum_kit,
+            locked: track.locked,
             comp: track.comp.clone(),
         })
         .collect();
@@ -990,6 +1044,7 @@ pub fn view_at(project: &Project, clip_revision: String) -> ArrangementView {
         loop_span: project.loop_span(),
         markers: project.markers().to_vec(),
         settings: project.settings().clone(),
+        audio_midi_balance: project.audio_midi_balance(),
         length_seconds: project.seconds_at(project.timeline_end_tick()),
         clip_revision,
         battle: project.battle().map(|arena| BattleView {
@@ -1448,6 +1503,129 @@ mod tests {
             Some(None),
             "⛔⛔ the pattern still plays a clip the arrangement deleted"
         );
+    }
+
+    /// ⛔⛔ TASK-393A: **the lock goes through the arrangement's one door, the
+    /// row says it, and the arrangement's own clip edits are refused with the
+    /// model's sentence** — a move, a trim, a delete — until it is unlocked.
+    #[test]
+    fn a_locked_track_refuses_the_arrangements_clip_edits_and_says_why() {
+        let (mut project, track, clip, _) = session();
+        run(
+            &mut project,
+            &ArrangementEdit::SetTrackLocked {
+                track: track.to_string(),
+                locked: true,
+            },
+            4,
+        );
+        let row = view(&project)
+            .tracks
+            .into_iter()
+            .find(|row| row.id == track.to_string())
+            .expect("the row is drawn");
+        assert!(row.locked, "the row does not say the track is locked");
+
+        for edit in [
+            ArrangementEdit::MoveClips {
+                moves: vec![ClipLanding {
+                    clip: clip.to_string(),
+                    track: track.to_string(),
+                    start_tick: BAR,
+                }],
+            },
+            ArrangementEdit::TrimClip {
+                clip: clip.to_string(),
+                start_tick: 0,
+                length_ticks: BAR / 2,
+                content_offset_ticks: 0,
+            },
+            ArrangementEdit::RemoveClips {
+                clips: vec![clip.to_string()],
+            },
+        ] {
+            let planned = gesture(&project, &edit).expect("the edit plans");
+            let refused = project.commit(planned, 5).map(|_| ());
+            let said = refused.map_err(|error| error.to_string());
+            // ⚠ The model's refusal, said by its catalog key and the track's
+            // name, which the page translates (R6, the M4 code review).
+            assert_eq!(
+                said,
+                Err(wavelyne_project::ApplyError::locked(track, "Drums").to_string()),
+                "⛔⛔ {edit:?} on a locked track: {said:?}"
+            );
+        }
+
+        run(
+            &mut project,
+            &ArrangementEdit::SetTrackLocked {
+                track: track.to_string(),
+                locked: false,
+            },
+            6,
+        );
+        run(
+            &mut project,
+            &ArrangementEdit::RemoveClips {
+                clips: vec![clip.to_string()],
+            },
+            7,
+        );
+        assert!(
+            project.clip(clip).is_none(),
+            "unlocked, the delete did not land"
+        );
+        // ⚠ And a track that is not there is said, not committed.
+        assert!(gesture(
+            &project,
+            &ArrangementEdit::SetTrackLocked {
+                track: TrackId::new().to_string(),
+                locked: true,
+            }
+        )
+        .is_err());
+    }
+
+    /// ⛔⛔ TASK-393B: **the balance goes through the arrangement's one door,
+    /// clamped, the view says it, and a value that is not a number is refused
+    /// with a sentence.**
+    #[test]
+    fn the_audio_midi_balance_is_an_arrangement_edit_the_view_reads_back() {
+        let (mut project, _, _, _) = session();
+        assert!(view(&project).audio_midi_balance == 0.0);
+        run(
+            &mut project,
+            &ArrangementEdit::SetAudioMidiBalance { balance: -0.75 },
+            4,
+        );
+        assert!((view(&project).audio_midi_balance + 0.75).abs() < f32::EPSILON);
+        run(
+            &mut project,
+            &ArrangementEdit::SetAudioMidiBalance { balance: 3.0 },
+            5,
+        );
+        assert!((view(&project).audio_midi_balance - 1.0).abs() < f32::EPSILON);
+        let refused = gesture(
+            &project,
+            &ArrangementEdit::SetAudioMidiBalance { balance: f32::NAN },
+        );
+        assert!(
+            refused.as_ref().is_err_and(|said| said.contains("number")),
+            "a balance that is not a number: {refused:?}"
+        );
+        // ⚠ The wire shape the tray sends.
+        let sent: ArrangementEdit =
+            serde_json::from_str(r#"{"do":"setAudioMidiBalance","balance":0.5}"#)
+                .expect("the tray's edit parses");
+        assert_eq!(sent, ArrangementEdit::SetAudioMidiBalance { balance: 0.5 });
+        let locked: ArrangementEdit = serde_json::from_str(
+            r#"{"do":"setTrackLocked","track":"11111111-1111-4111-8111-111111111111","locked":true}"#,
+        )
+        .expect("the chip's edit parses");
+        assert!(matches!(
+            locked,
+            ArrangementEdit::SetTrackLocked { locked: true, .. }
+        ));
     }
 
     // ───────────────────────────────────────────────────────────────────

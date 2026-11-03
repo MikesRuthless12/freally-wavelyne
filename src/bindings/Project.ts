@@ -100,6 +100,17 @@ battle: Arena | null, settings: ProjectSettings,
  */
 masterGainDb: number, masterPan: number, 
 /**
+ * ⛔⛔ **THE AUDIO ↔ MIDI BALANCE** — TASK-393B, see
+ * [`crate::op::ProjectField::AudioMidiBalance`]. −1 only the audio
+ * tracks, 0 both at full, +1 only the MIDI tracks.
+ *
+ * ⚠ `serde(default)`, so a `.wavelyne` written before it opens with both
+ * at full — which is what it sounded like — and no schema bump (FR-010).
+ * ⛔ Always written, never skipped: see [`Self::battle`] for why a key this
+ * build owns must be in what `Project::new` serialises.
+ */
+audioMidiBalance: number, 
+/**
  * ⛔ **How far the timeline runs** — TASK-045A, owner's requirement.
  *
  * ⚠ `serde(default)` because it arrives in schema 1 after the first

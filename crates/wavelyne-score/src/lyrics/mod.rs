@@ -208,61 +208,148 @@ pub fn fit_lines(
     let mut out = Fit::default();
     for (index, line) in text.lines().take(most).enumerate() {
         let index = index as u16;
-        let wanted = tokens(line);
         let here: Vec<&Onset> = onsets
             .iter()
             .filter(|o| o.tick / bar == u32::from(index))
             .collect();
-        let asks = wanted.len() as u16;
-        let has = here.len() as u16;
-        let status = if index >= bars {
-            LineStatus::NoBar
-        } else if asks > has {
-            LineStatus::Long { by: asks - has }
-        } else if asks < has {
-            LineStatus::Free { notes: has - asks }
-        } else {
-            LineStatus::Fits
-        };
-        out.lines.push(LineFit {
-            bar: index,
-            syllables: asks,
-            notes: has,
-            status,
-        });
-        if index >= bars {
-            continue;
-        }
-        for (token, onset) in wanted.iter().zip(&here) {
-            match token {
-                Token::Syllable {
-                    text,
-                    word_start,
-                    hyphen,
-                } => {
-                    // A word's next syllable after a rest of a beat or more: the word is broken.
-                    if let Some(before) = out.placed.last() {
-                        if !word_start && before.hyphen && onset.tick >= before.end_tick + beat {
-                            let word = word_of(&out.placed, text);
-                            out.broken.push(BrokenWord { line: index, word });
-                        }
+        fit_line(&mut out, index, tokens(line), &here, beat, index >= bars);
+    }
+    out
+}
+
+/// One line of words that covers its own ticks, `from` to `to` (exclusive) — a line of
+/// Wavelyne's Lyric Lane, which is not a bar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Span<'a> {
+    /// The line as typed, its marks in it.
+    pub text: &'a str,
+    /// Where it starts.
+    pub from: u32,
+    /// Where it ends: ⚠ exclusive, as a lyric line's end is.
+    pub to: u32,
+}
+
+/// ⛔ **[`fit_lines`]' rule, a line to its own span rather than to a bar** (Wavelyne's Lyric
+/// Lane, TASK-395): each line's syllables take the onsets its span covers, in order — the top
+/// note where notes stack — `_` holding one over the next, and what does not fit is said, as
+/// [`fit_lines`] says it. ⚠ A [`LineFit`]'s `bar` is the line's index here, and a line is never
+/// [`LineStatus::NoBar`]: a span covers whatever notes it covers, none included. A word a rest
+/// of a beat or more parts is broken across lines too, as across bars.
+pub fn fit_spans(lines: &[Span<'_>], notes: &[PlayedNote], time_sig: (u8, u8)) -> Fit {
+    let beat = crate::model::beat_ticks(time_sig);
+    let onsets = onsets(notes);
+    let mut out = Fit::default();
+    for (index, line) in lines.iter().take(usize::from(u16::MAX)).enumerate() {
+        let index = index as u16;
+        // ⚠ The onsets are in time order: the span's are one run of them.
+        let first = onsets.partition_point(|o| o.tick < line.from);
+        let last = onsets.partition_point(|o| o.tick < line.to).max(first);
+        let here: Vec<&Onset> = onsets[first..last].iter().collect();
+        fit_line(&mut out, index, tokens(line.text), &here, beat, false);
+    }
+    out
+}
+
+/// ⛔ **One line's words onto `here`, its onsets** — the one rule [`fit_lines`] and
+/// [`fit_spans`] share: the count, then each syllable on its onset and each hold lengthening
+/// the syllable before it.
+fn fit_line(
+    out: &mut Fit,
+    index: u16,
+    wanted: Vec<Token>,
+    here: &[&Onset],
+    beat: u32,
+    no_bar: bool,
+) {
+    let asks = wanted.len() as u16;
+    let has = here.len() as u16;
+    let status = if no_bar {
+        LineStatus::NoBar
+    } else if asks > has {
+        LineStatus::Long { by: asks - has }
+    } else if asks < has {
+        LineStatus::Free { notes: has - asks }
+    } else {
+        LineStatus::Fits
+    };
+    out.lines.push(LineFit {
+        bar: index,
+        syllables: asks,
+        notes: has,
+        status,
+    });
+    if no_bar {
+        return;
+    }
+    for (token, onset) in wanted.iter().zip(here) {
+        match token {
+            Token::Syllable {
+                text,
+                word_start,
+                hyphen,
+            } => {
+                // A word's next syllable after a rest of a beat or more: the word is broken.
+                if let Some(before) = out.placed.last() {
+                    if !word_start && before.hyphen && onset.tick >= before.end_tick + beat {
+                        let word = word_of(&out.placed, text);
+                        out.broken.push(BrokenWord { line: index, word });
                     }
-                    out.placed.push(Placed {
-                        text: text.clone(),
-                        note_id: onset.note_id,
-                        tick: onset.tick,
-                        end_tick: onset.end,
-                        word_start: *word_start,
-                        hyphen: *hyphen,
-                        held: false,
-                        line: index,
-                    });
                 }
-                Token::Hold => {
-                    if let Some(last) = out.placed.last_mut() {
-                        last.end_tick = onset.end;
-                        last.held = true;
-                    }
+                out.placed.push(Placed {
+                    text: text.clone(),
+                    note_id: onset.note_id,
+                    tick: onset.tick,
+                    end_tick: onset.end,
+                    word_start: *word_start,
+                    hyphen: *hyphen,
+                    held: false,
+                    line: index,
+                });
+            }
+            Token::Hold => {
+                if let Some(last) = out.placed.last_mut() {
+                    last.end_tick = onset.end;
+                    last.held = true;
+                }
+            }
+        }
+    }
+}
+
+/// One sung syllable of a typed line, read from its marks alone — no notes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Marked {
+    /// The syllable as typed, its marks taken off.
+    pub text: String,
+    /// It begins a word.
+    pub word_start: bool,
+    /// Another syllable of its word follows (a hyphen after it).
+    pub hyphen: bool,
+    /// How many notes more it is held over (`_` after it).
+    pub holds: u16,
+}
+
+/// ⛔ **A typed line's syllables, as [`fit_lines`] reads them** — `-` between a word's
+/// syllables, `_` holding the one before over a note more — for what needs the words' shape
+/// without their notes (the Lyric Lane's stresses, TASK-395). ⚠ A hold before any syllable (a
+/// line opening `_ry`) holds nothing here, as it holds nothing when fitted to a line of its own.
+pub fn marked(line: &str) -> Vec<Marked> {
+    let mut out: Vec<Marked> = Vec::new();
+    for token in tokens(line) {
+        match token {
+            Token::Syllable {
+                text,
+                word_start,
+                hyphen,
+            } => out.push(Marked {
+                text,
+                word_start,
+                hyphen,
+                holds: 0,
+            }),
+            Token::Hold => {
+                if let Some(last) = out.last_mut() {
+                    last.holds = last.holds.saturating_add(1);
                 }
             }
         }
@@ -339,5 +426,111 @@ mod tests {
         );
         // A full stop is the words' own; a lone `_` is a hold.
         assert_eq!(tokens("so. _").len(), 2);
+    }
+
+    fn note(id: u32, start_tick: u32, len_ticks: u32, pitch: u8) -> PlayedNote {
+        PlayedNote::new(id, start_tick, len_ticks, pitch, 100)
+    }
+
+    #[test]
+    fn a_line_with_its_own_span_takes_the_onsets_it_covers() {
+        // Five quarter notes; a chord on the third, its top note the one sung.
+        let notes = [
+            note(1, 0, 960, 60),
+            note(2, 960, 960, 62),
+            note(3, 1920, 960, 64),
+            note(4, 1920, 960, 67),
+            note(5, 2880, 960, 65),
+            note(6, 5000, 480, 60),
+        ];
+        let lines = [
+            Span {
+                text: "Hel-lo dark_",
+                from: 0,
+                to: 3840,
+            },
+            Span {
+                text: "my old friend",
+                from: 4800,
+                to: 7680,
+            },
+        ];
+        let fit = fit_spans(&lines, &notes, (4, 4));
+        let at: Vec<(&str, u32, u32, bool)> = fit
+            .placed
+            .iter()
+            .map(|p| (p.text.as_str(), p.note_id, p.tick, p.held))
+            .collect();
+        assert_eq!(
+            at,
+            vec![
+                ("Hel", 1, 0, false),
+                ("lo", 2, 960, false),
+                // ⛔ The top note of the chord, and held over the next.
+                ("dark", 4, 1920, true),
+                ("my", 6, 5000, false),
+            ]
+        );
+        assert_eq!(
+            fit.placed[2].end_tick, 3840,
+            "held to the end of the note it is held over"
+        );
+        assert_eq!(fit.lines[0].status, LineStatus::Fits);
+        assert_eq!(fit.lines[0].bar, 0, "a span's `bar` is its line");
+        assert_eq!(fit.lines[1].status, LineStatus::Long { by: 2 });
+        assert_eq!((fit.lines[1].syllables, fit.lines[1].notes), (3, 1));
+        // ⚠ A note past every span is no line's.
+        assert_eq!(fit.lines.len(), 2);
+    }
+
+    #[test]
+    fn a_span_with_notes_left_over_leaves_them_free_and_a_rest_breaks_a_word() {
+        let notes = [
+            note(1, 0, 480, 60),
+            note(2, 2880, 480, 62),
+            note(3, 3360, 480, 64),
+        ];
+        let fit = fit_spans(
+            &[Span {
+                text: "Ma-ry",
+                from: 0,
+                to: 3840,
+            }],
+            &notes,
+            (4, 4),
+        );
+        assert_eq!(fit.lines[0].status, LineStatus::Free { notes: 1 });
+        assert_eq!(
+            fit.broken,
+            vec![BrokenWord {
+                line: 0,
+                word: "Mary".into()
+            }],
+            "a rest of more than a beat parts Ma- and -ry"
+        );
+        assert!(!fit.fits());
+    }
+
+    #[test]
+    fn a_line_reads_into_its_marked_syllables() {
+        let read = marked("Ma-ry had a lamb__ /");
+        let shape: Vec<(&str, bool, bool, u16)> = read
+            .iter()
+            .map(|m| (m.text.as_str(), m.word_start, m.hyphen, m.holds))
+            .collect();
+        assert_eq!(
+            shape,
+            vec![
+                ("Ma", true, true, 0),
+                ("ry", false, false, 0),
+                ("had", true, false, 0),
+                ("a", true, false, 0),
+                ("lamb", true, false, 2),
+            ]
+        );
+        assert!(
+            marked("_ /").is_empty(),
+            "a hold with nothing before it holds nothing"
+        );
     }
 }

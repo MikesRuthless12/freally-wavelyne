@@ -1,7 +1,7 @@
 {
   "name": "freally-wavelyne",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "description": "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI.",
   "license": "LicenseRef-AllRightsReserved",
@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check . --cache --cache-strategy content",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -60,6 +60,7 @@
     "react-dom": "^19.0.0",
     "react-i18next": "^16.0.0",
     "three": "^0.186.1",
+    "vexflow": "4.2.5",
     "zustand": "^5.0.0"
   },
   "devDependencies": {

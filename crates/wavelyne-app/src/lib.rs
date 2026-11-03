@@ -84,6 +84,8 @@ pub mod score;
 pub mod session;
 /// ⛔ The Discord session card — TASK-121.
 pub mod sessioncard;
+/// ⛔ The sheets' PDF, saved where the producer chooses and nowhere else — TASK-396.
+pub mod sheetpdf;
 /// ⛔ A whole song dropped onto the arrangement, and each part's sound — TASK-361C/D.
 pub mod smf_import;
 /// ⛔ The producer's stars and saved sounds, for the instrument browser — TASK-382.

@@ -139,6 +139,36 @@
       "tasks": ["TASK-387B", "TASK-380A"]
     },
     {
+      "id": "patterns.rows",
+      "name": "Compact rack rows, one line each: the on/off light, pan and volume knobs that are the track's own mixer strip, where it plays into (master or a group), its name, S; steps in groups of four shaded in turn, each lit as bright as its velocity",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.add-row",
+      "name": "The \"+\" key at the rack's bottom left: a new MIDI track with an instrument chosen from the browser's shelves, its row and part in the open pattern, one undo step; or a track already in the song as a row",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.step-count",
+      "name": "The number of steps from the rack itself: dimmed steps past the end to drag the length out or in, a grip at the last step, and the bar's Steps control, each one edit; held to 256 steps and sixteen bars",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.midi-preview",
+      "name": "The MIDI in the pattern: a row whose part holds a melody its steps cannot draw shows it as a small piano roll; a double-click or Enter opens it in the editor",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.step-graph",
+      "name": "The graph under the selected row: each step's velocity, pan, fine pitch, chance and velocity range drawn and edited (a sweep is one undo step, every column a slider), the pan and fine pitch heard by the sampler-based stock instruments",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
       "id": "clips.drawn",
       "name": "Clips drawn from their own content: a waveform, the notes",
       "specs": [],
@@ -1429,6 +1459,120 @@
       "tasks": ["TASK-018", "TASK-018A"]
     },
     {
+      "id": "layout.first-run",
+      "name": "The main window opens clean: the transport, the Pattern Rack and the arrangement docked; the Mixer, the File Explorer, the Editor and the Room live in windows of their own, hidden until toggled; the Stage and the Sheets hidden; an install from before 0.10.0 moved to it once, its panel sizes kept",
+      "specs": [],
+      "tasks": ["TASK-398B"]
+    },
+    {
+      "id": "layout.popped-windows",
+      "name": "A panel in a window of its own: its titlebar button, View item and Mod+number open and hide the window (lit while it shows), the window's ✕ hides it, ⇲ docks it back in showing, ⇱ pops it out again — where each lives remembered per machine; a window first opens beside the main window, cascaded, and reopens where it was left (beside the main window again if that display is gone)",
+      "specs": [],
+      "tasks": ["TASK-398B"]
+    },
+    {
+      "id": "layout.rack-above-arrangement",
+      "name": "The Pattern Rack docked above the arrangement, both showing, a splitter between them; its toggle (button, View, Mod+2) shows and hides it there, the arrangement never hidden; popped out, the rack is not drawn over the arrangement",
+      "specs": [],
+      "tasks": ["TASK-398B", "TASK-398C"]
+    },
+    {
+      "id": "layout.editor-window-size",
+      "name": "The Editor's own window first opens 1360 × 1014 — the piano roll's toolbar, two octaves of notes, its automation lane and two take lanes at once (measured from the real components); docked, it keeps 260 px and scrolls",
+      "specs": [],
+      "tasks": ["TASK-398B"]
+    },
+    {
+      "id": "layout.walkthrough-lends",
+      "name": "The walkthrough docks the Explorer and the Editor into the main window while it runs, so its rings reach their rows and cards, and puts each back in its own window, shown or hidden as it was, when it closes or finishes",
+      "specs": [],
+      "tasks": ["TASK-398B", "TASK-361G"]
+    },
+    {
+      "id": "sheets.panel",
+      "name": "The Sheets panel: its titlebar button and glyph, View ▸ Sheets and Mod+7 (rebindable), hidden by default, docked under the Stage and over the Editor, never a window of its own",
+      "specs": [],
+      "tasks": ["TASK-390", "TASK-398B"]
+    },
+    {
+      "id": "sheets.engrave",
+      "name": "Any MIDI track engraved as a sheet, every track that holds a note in the arrangement's order: treble, bass or grand staff from its range; the time signature and the key from the project's maps, changing where they change (a 4/4 → 7/8 → 3/4 song bar for bar); ties, triplets and rests; a rehearsal mark at each marker; a multi-measure rest for every run of silent bars; its words from the Lyric Lane under its notes; pages like paper, the project's name at the top and page n of N; the full score of every track and a lead sheet with chord symbols",
+      "specs": [],
+      "tasks": ["TASK-391"]
+    },
+    {
+      "id": "sheets.tab",
+      "name": "A guitar's track as the treble clef 8vb over a six-line TAB, a bass's as the bass clef over a four-line TAB (five on the 5-string): every number the stage's own fretting plan, chord diagrams where the chord changes, strum arrows, slides and hammer-ons, the slap's T and P",
+      "specs": [],
+      "tasks": ["TASK-392"]
+    },
+    {
+      "id": "sheets.drums",
+      "name": "A drum track's sheet: each piece on its line or space with its head, the hands stems up and the feet stems down, R / L / RF / LF under every hit from the kit's own plan, rimshots, cross-sticks, ghost notes and accents marked",
+      "specs": [],
+      "tasks": ["TASK-392"]
+    },
+    {
+      "id": "export.pdf",
+      "name": "File ▸ Export sheets as PDF… (and the tray's PDF key): one A4 PDF of the cover (the project's name, key, tempo, time signature, bars, its notes and each track's, a track past the bound said), the credits (writers and producers from the Ledger's authorship by the names producers gave, the unnamed counted, nothing invented), every MIDI track's sheet in the arrangement's order and the full score; saved where the operating system's own dialog says, named from the project, cancel saying nothing; a busy line page by page; a refusal or failure said; the file read back with every page",
+      "specs": [],
+      "tasks": ["TASK-396"]
+    },
+    {
+      "id": "export.print",
+      "name": "File ▸ Print sheets… (and the tray's Print key): the same pages as the PDF, the staves as vectors, through the webview's own print dialog, nothing else of the window on the paper, white in both themes; nothing to print or a failure said",
+      "specs": [],
+      "tasks": ["TASK-396"]
+    },
+    {
+      "id": "sheets.tray",
+      "name": "The sheet tray, the Sheets panel's top band and never over the view: the full score's chip first, then a chip per MIDI track that holds notes in the arrangement's order, scrolling sideways when full, each numbered as its key; each track's chip with M and S (the track's own mixer mute and solo, Ctrl-click soloing beside the others), Lock (the track's lock) and its name opening its sheet; a track past the bound naming why; the Audio ↔ MIDI slider; the PDF and Print keys; no re-roll; empty, no MIDI track to engrave",
+      "specs": [],
+      "tasks": ["TASK-393"]
+    },
+    {
+      "id": "sheets.drag",
+      "name": "A chip's drag grip drags that track's MIDI out of the window, to the desktop or another program (Wavelyne's drag-out): a click picks the track to go with others, lit green; Drag all, the full score's grip, drags every sheet's track; no grip where the build has no drag source",
+      "specs": [],
+      "tasks": ["TASK-393"]
+    },
+    {
+      "id": "sheets.reader",
+      "name": "The reader: click a sheet (its chip or its card on the desk) or press 1–9 — the tray's first nine sheets, the full score first, only while the Sheets panel shows — to open it full width inside the panel, read only, page n of N; the same number again, Esc or its back key goes back to the desk",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "sheets.page-turns",
+      "name": "The reader's pages turn by themselves while the song plays: it follows the playhead's line onto the next page, gliding, a cut under reduced motion, and says which page it is on",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "sheets.highlights",
+      "name": "The highlight is always the sounding note: every frame the reader lights the notes sounding at the playhead (the stage's rule, the mixer's own solo and mute), on a track's sheet, a lead sheet and the full score — each track's own note, never another's with the same id",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "sheets.navigator",
+      "name": "The reader's section navigator: the sheet's rehearsal marks as a list of buttons, the playhead's section marked; one pressed moves the playhead to its section, every sheet turning with it",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "perf.engrave",
+      "name": "Sheets within their budget: 200 bars engraved, four sheets engraved within 150 ms on the release build, a page turned without a slow frame; the engraver loaded only when a sheet is first wanted, never at cold start; nothing of it on the audio thread",
+      "specs": [],
+      "tasks": ["TASK-397"]
+    },
+    {
+      "id": "stage.desk.sheets",
+      "name": "The stage's music desk stands the followed track's sheet — its heads the notes the hands play, a guitar's TAB from their plan, the track's words under it — lit at the sounding note, its pages turning by themselves at the motion setting's pace (a cut at Reduce)",
+      "specs": [],
+      "tasks": ["TASK-391"]
+    },
+    {
       "id": "shell.motion",
       "name": "The modal and panel motion: the cut",
       "specs": [],
@@ -1621,6 +1765,18 @@
       "tasks": ["TASK-028", "TASK-147", "TASK-343", "TASK-384A"]
     },
     {
+      "id": "perf.frames",
+      "name": "The stage's frames while the busiest song plays: the median and the 5th percentile against PRD § 7, its share of the main thread, its draw calls and triangles",
+      "specs": [],
+      "tasks": ["TASK-384"]
+    },
+    {
+      "id": "perf.audio",
+      "name": "The audio thread with the stage open and the busiest song playing: its mean and peak share of the block, no late block, no xrun",
+      "specs": [],
+      "tasks": ["TASK-384"]
+    },
+    {
       "id": "perf.timeline-fps",
       "name": "200 tracks × 2,000 clips at 60 fps",
       "specs": [],
@@ -1634,9 +1790,9 @@
     },
     {
       "id": "arrange.drop-song",
-      "name": "A whole song dropped from MIDI Master's Song Mode lands as tracks, its tempo map and its sections, in one undo, and the notice says what landed",
+      "name": "A whole song dropped from MIDI Master's Song Mode lands as tracks, its tempo map and its sections, in one undo, and the notice says what landed; each part's preset read from MIDI Master's carrier (FF 7F at tick 0, 7D 'F' 'M' 'M' 'P', version 1, JSON preset and library) and landed on that preset",
       "specs": [],
-      "tasks": ["TASK-361C"]
+      "tasks": ["TASK-361C", "TASK-361D", "TASK-398A"]
     },
     {
       "id": "arrange.drop-song-sound",
@@ -1963,6 +2119,18 @@
       "tasks": ["TASK-387E"]
     },
     {
+      "id": "stage.quality.auto",
+      "name": "Auto chooses the stage's quality by its slowest frames: High kept while its 5th percentile holds 50 fps, a preset dropped only where the machine stutters, a steady 52 fps kept; the producer's own choice untouched",
+      "specs": [],
+      "tasks": ["TASK-398E"]
+    },
+    {
+      "id": "stage.webkit.still",
+      "name": "The stage plays on macOS and stands still on Linux: WKWebView animates while a song plays, WebKitGTK draws a frame per change and says why",
+      "specs": [],
+      "tasks": ["TASK-398F"]
+    },
+    {
       "id": "stage.view.front",
       "name": "The stage's Front shot, every stand's first: the camera cut to it as the stage opens, and a 1.4 s glide back to it from any other (a cut under reduced motion, the hands playing on)",
       "specs": [],
@@ -2051,6 +2219,54 @@
       "name": "The samplers get their files (TASK-380D): Add samples… on Flint's, Armory's, Hammer's and Filings' faces and in the drum machine's one-shots panel, a drum pack's one-shot put on a pad, a slot emptied — each one undo step, decoded off the audio thread, and heard",
       "specs": [],
       "tasks": ["TASK-380D"]
+    },
+    {
+      "id": "lyrics.lane",
+      "name": "One lyrics feature in the Lyric Lane (TASK-395): - splits syllables and _ holds one over a note, the split puts each syllable on its note of the linked track (ticks the truth), the fit check on each line (fits, n too many, n free, a word a rest breaks), stress marks in the lane and the prompter, each behind its toggle",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.dictionary",
+      "name": "The lyrics dictionary in the lane's line editor (TASK-395): 327,362 English words, loaded when an editor first opens; Tab completes, a word is corrected as it ends with the Spelling switch on (on in English, off otherwise, remembered per machine), a Backspace right after puts it back, the strip's suggestions; a line changed elsewhere while it is being typed keeps the draft, says what it became and offers the new words",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.words",
+      "name": "The producer's own words (TASK-395): Shift+Tab or the ✓ keeps a word as typed in words.json in this machine's data folder, never corrected again and known to completion",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.rhyme",
+      "name": "Rhymes and schemes in the lane (TASK-395): each line's last word coloured by its rhyme with an earlier line of its section (a marker's), each line's scheme letter and its section's scheme, stock phrases flagged common",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.flow",
+      "name": "The flow grid (TASK-395): the lane's stored syllables on the sixteenth grid bar by bar, line ends in their rhyme's colour, the syllables counted, the last beat marked, the pocket and the prosody; Rap it times the selected take on the track (a recorded vocal's onsets, or a flow tapped on one key) against the placed syllables, each cell early or late; Esc puts it away",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.lead-sheet",
+      "name": "The Lyric Lane's Lead sheet key: the Sheets panel shown and its reader on the lane's track as a lead sheet — its melody, the lane's words under the notes (a `_` hold drawn as its extender), the chord symbols over them, its own or the first other track's that strikes chords, said which; a track with no notes says why",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "tracks.lock",
+      "name": "The track lock (TASK-393A): the padlock on a track's header, its mixer strip and its sheet chip locks the track — saved with the project, one undo step, reaching every peer in a room, where each person's own changes are refused from then on (a peer's operation is always admitted, so no room splits); while locked every change made here to its notes and clips (piano roll, drum grid, rack steps and rows, arrangement place/move/trim/split/delete/copy/transpose, a drop, Record, an undo) is refused with a sentence naming the track, in the producer's language; a take already recording when the lock comes still lands; and its name, colour, fader, pan, mute and solo stay free; unlocked, they land again",
+      "specs": [],
+      "tasks": ["TASK-393A"]
+    },
+    {
+      "id": "sheets.audio-midi",
+      "name": "The Audio ↔ MIDI balance (TASK-393B): the sheet tray's slider blends the project's audio tracks against its MIDI tracks — left only the audio, right only the MIDI, the centre both at full — heard at once and gliding without a click, saved with the project, a drag one undo step, never written into a track's fader, and ignored by every export",
+      "specs": [],
+      "tasks": ["TASK-393B"]
     }
   ]
 }

@@ -89,6 +89,9 @@ export function fixtureNote(over: Partial<EditorNote> = {}): EditorNote {
     velocity: 100,
     chance: 100,
     velocityDeviation: 0,
+    // ⚠ TASK-398C: centred and in tune, as every note before them was.
+    pan: 0,
+    fine: 0,
     ...over,
   };
 }

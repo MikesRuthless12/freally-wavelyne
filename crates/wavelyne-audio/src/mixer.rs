@@ -515,6 +515,13 @@ pub struct Channel {
     pub device_latency: u32,
     /// Extra destinations.
     pub sends: Vec<Send>,
+    /// ⛔⛔ **WHICH SIDE OF THE AUDIO ↔ MIDI BALANCE THIS TRACK IS ON** —
+    /// TASK-393B, or `None` for a bus and the master, which the slider never
+    /// touches. ⚠ The projection says which (`wavelyne_app::mixer`); how far
+    /// the slider is lives outside the mixer, in the live plan's
+    /// [`crate::balance::Balance`], so an export built from this mixer plays
+    /// every side at unity.
+    pub balance: Option<crate::balance::Side>,
 }
 
 impl Channel {
@@ -547,6 +554,8 @@ impl Channel {
             chain: Vec::new(),
             device_latency: 0,
             sends: Vec::new(),
+            // ⚠ On neither side until the projection says which.
+            balance: None,
         }
     }
 
@@ -1678,6 +1687,29 @@ impl Mixer {
                     stock_latency = stock_latency.saturating_add(latency);
                 }
             }
+            // ⛔⛔ **THE AUDIO ↔ MIDI BALANCE — ONE STAGE, WHERE THE STRIP LEAVES
+            // ITS DEVICES** (TASK-393B; the altitude review of M4, item 7).
+            //
+            // ▶ It was a second multiplier on the fader, so every tap between
+            // the devices and the fader had to opt in by hand: the pre-fader
+            // send did, the side-chain key (`pre`, below) did not — a MIDI
+            // track the slider silenced went on ducking its key target. ⚠ Here,
+            // the fader, both kinds of send and the key all hear one decision,
+            // and the next tap point gets it for nothing. A unity `Gain` the
+            // plan glides (see `crate::balance`); a plan with no `Balance`
+            // attached — every export — plays it at unity, to the bit.
+            if channel.balance.is_some() {
+                pre_node = builder.add(
+                    NodeKind::Gain {
+                        gain: 1.0,
+                        pan: 0.0,
+                        pan_law: PanLaw::Balance,
+                        automation: None,
+                        balance: channel.balance,
+                    },
+                    &[pre_node],
+                );
+            }
             // ⛔ **The fader is where this channel is metered.** The meter slot is
             // the channel's own index, so every strip has one — not just the
             // master. Metering the device buffer instead was the Phase Gate 2
@@ -1724,6 +1756,8 @@ impl Mixer {
                         PanLaw::Balance
                     },
                     automation: curve,
+                    // ⚠ The balance is the stage before it (above).
+                    balance: None,
                 },
                 &[pre_node],
                 if input_meter.is_some() {
@@ -1756,6 +1790,8 @@ impl Mixer {
                         pan: 0.0,
                         pan_law: PanLaw::Balance,
                         automation: None,
+                        // ⚠ Either tap is past the balance stage (above).
+                        balance: None,
                     },
                     &[source],
                 );

@@ -336,13 +336,7 @@ fn holding_a_key_by_hand() -> Playing {
         Err(error) => panic!("the plan did not build: {error:?}"),
     };
     let live = Arc::new(LiveNotes::new(4));
-    assert!(live.push(
-        channel,
-        Message::NoteOn {
-            note: 67,
-            velocity: 110
-        }
-    ));
+    assert!(live.push(channel, Message::note_on(67, 110)));
     plan.set_live(live);
     let bank = Arc::new(NoteBank::new(1));
     plan.set_notes(Arc::clone(&bank));

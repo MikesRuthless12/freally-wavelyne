@@ -344,6 +344,45 @@ export const GLYPHS = {
   ],
 
   /**
+   * ⛔ **The sheets** — Phase M4, TASK-390: a page of music, its corner turned
+   * down, a staff across it and a note on the staff. The Sheets panel's region,
+   * where a MIDI track is engraved and read.
+   *
+   * ⚠ **A page, not a folder and not a list.** `fileExplorer` is a box with a
+   * tab and strokes inside; `lyrics` is three lines of words. The turned corner
+   * is what reads as paper at 16 px, and the filled head and its stem are what
+   * read as music — two lines alone would be `lyrics` again.
+   */
+  sheets: [
+    {
+      kind: 'polyline',
+      points: [
+        [4.5, 2.5],
+        [14, 2.5],
+        [19.5, 8],
+        [19.5, 21.5],
+        [4.5, 21.5],
+      ],
+      closed: true,
+    },
+    // The corner, turned down.
+    {
+      kind: 'polyline',
+      points: [
+        [14, 2.5],
+        [14, 8],
+        [19.5, 8],
+      ],
+    },
+    // Two lines of the staff.
+    { kind: 'line', x1: 7, y1: 12.5, x2: 17, y2: 12.5 },
+    { kind: 'line', x1: 7, y1: 17, x2: 17, y2: 17 },
+    // ⚠ Filled: a note's head is a solid shape, which § F-34 allows.
+    { kind: 'circle', cx: 10, cy: 17, r: 1.6, fill: true },
+    { kind: 'line', x1: 11.6, y1: 17, x2: 11.6, y2: 7.5 },
+  ],
+
+  /**
    * ⛔ **The TOOL glyph, and the thirteenth** — a pencil lying at 45°, its
    * barrel a parallelogram, its tip a filled triangle and a rule under it.
    *

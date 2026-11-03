@@ -40,45 +40,152 @@
   inline-size: 100%;
 }
 
+/* ⛔ TASK-398C: **the rows scroll sideways together**, so a step stays under
+   the step above it at any width; each row is as wide as its steps need. */
 .wavelyne-pattern-rows {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-1);
+  gap: 2px;
+  overflow-x: auto;
 }
 
-/* ⛔ **The row: a name, a device count, what it plays, and its two buttons.**
-
-   ⚠ `minmax(0, 1fr)` on the name rather than `auto`, or a long track name
-   pushes the buttons off the end of a narrow panel instead of being truncated —
-   the failure `e2e/scaling.spec.ts` sweeps for at 150 %. */
+/* ⛔⛔ **THE ROW, ON ONE LINE** — TASK-398C (owner, 2026-10-31: *"it needs to
+   look better and more polished like FL Studio's"*). Three columns: its head
+   (the light, the knobs, where it plays into, its name, S), its steps, and its
+   tools. ⚠ `max-content` for the steps, so a row is as wide as its steps and
+   the list scrolls rather than squeezing a step under its neighbour's. */
 .wavelyne-pattern-row {
   display: grid;
-  /* ⚠ Seven columns since 2026-09-16: the strip was inserted after the name.
-   * A six-column template with seven children puts the last one on a second
-   * row, which reads as a broken layout rather than a missing rule. */
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr) auto minmax(0, 1.2fr) auto auto auto;
-  align-items: center;
+  grid-template-columns: auto minmax(max-content, 1fr) auto;
+  align-items: start;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
+  min-inline-size: max-content;
+  padding: 2px var(--space-2);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
 }
 
+/* ⛔ The head: every control the row's track has, at the hit-target floor. */
+.wavelyne-pattern-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--hit-target-min);
+}
+
+/* ⛔ A knob in a row: the hardware set's floor, its readout shown only while it
+   is held or focused — under the cap, over the row below, so the row stays one
+   line. ⚠ Always in the accessibility tree: it is the knob's description. */
+.wavelyne-pattern-knob {
+  position: relative;
+  display: inline-flex;
+}
+
+.wavelyne-pattern-knob .wavelyne-knob-wrap {
+  gap: 0;
+}
+
+.wavelyne-pattern-knob .wavelyne-knob-readout {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 100%;
+  inset-inline-start: 50%;
+  padding: 0 var(--space-1);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.wavelyne-pattern-knob .wavelyne-knob-readout[data-dragging='true'],
+.wavelyne-pattern-knob:focus-within .wavelyne-knob-readout {
+  opacity: 1;
+}
+
+/* ⛔ Where the row plays into: the master, or a group. */
+.wavelyne-pattern-route {
+  inline-size: 5.5rem;
+}
+
 /* ⚠ **Designed truncation, and `scaling.spec.ts` knows the difference.** A
    producer's track name is arbitrary and has to be cut somewhere; the product's
-   own words are on the `MUST_FIT` list instead. */
+   own words are on the `MUST_FIT` list instead. ⛔ TASK-398C: one width, so
+   every row's steps start at the same place. */
 .wavelyne-pattern-row-name {
+  inline-size: 7rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* ⛔ TASK-398C: **the name selects the row** — its graph opens under it. A
+   toggle in the fleet's look: gray, white under the pointer, Freally green
+   when its graph is open, with the on rule's own `:hover` (TASK-340). */
+button.wavelyne-pattern-row-name {
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--color-text-2);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+}
+
+button.wavelyne-pattern-row-name:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+button.wavelyne-pattern-row-name[aria-pressed='true'],
+button.wavelyne-pattern-row-name[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+button.wavelyne-pattern-row-name:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* ⛔ What the row plays, in the row: its steps, its melody or its strip. */
+.wavelyne-pattern-row-body {
+  display: grid;
+  align-self: center;
+  min-inline-size: 0;
+}
+
+/* ⛔ The row's tools, small, at its end: never a command key a row. */
+.wavelyne-pattern-row-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-block-size: var(--hit-target-min);
+}
+
+.wavelyne-pattern-plays {
+  inline-size: 6rem;
+}
+
+.wavelyne-pattern-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--hit-target-min);
+  padding: 0;
+}
+
 /* ⚠ The mono face for the digit, for the reason every readout here uses it: a
-   number that changes must not make the label beside it dance. */
+   number that changes must not make the label beside it dance. ⛔ TASK-398C:
+   the digit alone, its label its title and its accessible name. */
 .wavelyne-pattern-row-devices {
+  min-inline-size: 1.5ch;
+  text-align: center;
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   color: var(--color-text-2);
@@ -96,11 +203,118 @@
   border-inline-start: 3px dashed var(--color-primary-ink);
 }
 
-.wavelyne-pattern-add {
+/* ⛔⛔ **THE "+" AT THE BOTTOM LEFT** — TASK-398C. ⚠ Its chooser opens IN the
+   rack, under the key, rather than floating over it: the rack is a short panel
+   docked above the arrangement, and a popup would be cut off by its edge. */
+.wavelyne-pattern-foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
+}
+
+.wavelyne-pattern-plus-wrap {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.wavelyne-pattern-plus {
+  inline-size: var(--hit-target-min);
+  block-size: var(--hit-target-min);
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-pattern-plus:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.wavelyne-pattern-plus:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.wavelyne-pattern-plus:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-pattern-plus-box {
+  display: grid;
+  gap: var(--space-1);
+  inline-size: 22rem;
+  max-inline-size: 100%;
+  padding: var(--space-2);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-pattern-plus-head {
+  margin: 0;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  color: var(--color-text-2);
+}
+
+.wavelyne-pattern-plus-note {
+  margin: 0;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+.wavelyne-pattern-plus-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* ⚠ A ceiling: a library of 1,648 instruments is narrowed by typing. */
+  max-block-size: 12rem;
+  overflow-y: auto;
+}
+
+.wavelyne-pattern-plus-list .wavelyne-combobox-option {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wavelyne-pattern-plus-list .wavelyne-combobox-option:hover,
+.wavelyne-pattern-plus-list .wavelyne-combobox-option:focus-visible {
+  background: var(--color-surface);
+}
+
+.wavelyne-pattern-plus-family {
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+/* ⛔ TASK-398C: the bar's Steps control — one fewer, the count, one more. */
+.wavelyne-pattern-stepcount {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.wavelyne-pattern-stepcount-field {
+  inline-size: 3.5rem;
+  min-block-size: var(--hit-target-min);
+  padding: 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: var(--color-text);
+  text-align: center;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
 }
 
 /* ⛔⛔ **THE ROW'S STRIP** -- owner, 2026-09-16: the rack should read like
@@ -255,7 +469,6 @@
  * its own `:hover`; `cursor: pointer`, so the fleet cursor's ring grows) —
  * one look for one control, not a second copy of it. */
 .wavelyne-pattern-steps {
-  grid-column: 1 / -1;
   display: grid;
   gap: var(--space-1);
   min-inline-size: 0;
@@ -310,9 +523,155 @@
   gap: var(--space-1);
   align-items: center;
   /* ⚠ A sound's name, or a note and its name — in rem, never pixels (§8). */
-  inline-size: 8.25rem;
+  inline-size: 7rem;
   font-size: var(--text-micro);
   color: var(--color-text-2);
+}
+
+/* ⛔⛔ **THE STEPS, IN COLUMNS EVERY ROW SHARES** — TASK-398C. ⚠ A grid of
+   `--rack-shown` columns (the pattern's steps and the dimmed ones past them),
+   so a step, its graph bar and the melody above it line up exactly. */
+.wavelyne-pattern-steps .wavelyne-drums-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--rack-shown, 16), minmax(1.125rem, 1fr));
+  gap: 2px;
+  overflow: visible;
+}
+
+.wavelyne-pattern-steps .wavelyne-drums-cell {
+  flex: none;
+  height: 1.25rem;
+}
+
+/* ⛔ **Groups of four, shaded in turn** — the eye finds the beat. */
+.wavelyne-pattern-steps .wavelyne-drums-cell[data-group='b'],
+.wavelyne-pattern-graph .wavelyne-drums-vel[data-group='b'] {
+  background: color-mix(in srgb, var(--color-surface-2), var(--color-text) 9%);
+}
+
+/* ⛔ **The steps past the pattern's end, dimmed** — pressed or dragged, they
+   draw the length out. ⚠ Not toggles: no green, only the length. */
+.wavelyne-pattern-steps .wavelyne-drums-cell[data-past='true'],
+.wavelyne-pattern-graph .wavelyne-drums-vel[data-past='true'] {
+  border-style: dashed;
+  opacity: 0.4;
+}
+
+/* ⛔⛔ **A LIT STEP IS AS BRIGHT AS ITS VELOCITY** — the lime mixed into the
+   step by `--rack-lit` (30 % for the quietest, all of it at 127), the green ink
+   its edge; with the on rule's own `:hover` (TASK-340). ⚠ After the groups'
+   shade, which it must outrank. */
+.wavelyne-pattern-steps .wavelyne-drums-cell[data-on='true'],
+.wavelyne-pattern-steps .wavelyne-drums-cell[data-on='true']:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) var(--rack-lit, 100%),
+    var(--color-surface-2)
+  );
+  border-color: var(--color-primary-ink);
+}
+
+/* ⚠ The brightness says the velocity, so the grid's ink bar is not drawn here;
+   its notch for a hit played off its step stays. */
+.wavelyne-pattern-steps .wavelyne-drums-hit {
+  background: none;
+}
+
+/* ⛔ **The end of the pattern, to drag** — a grip on the last step's edge, in
+   the system's own resize cursor (a cursor that means something stays the
+   system's). */
+.wavelyne-pattern-grip {
+  position: absolute;
+  z-index: 1;
+  inset-block: -3px;
+  inset-inline-end: -4px;
+  inline-size: 5px;
+  cursor: ew-resize;
+  touch-action: none;
+  background: var(--color-text-2);
+  border-radius: 2px;
+}
+
+.wavelyne-pattern-grip:hover {
+  background: var(--color-text);
+}
+
+/* ⛔ A kit's first line carries its fold; the lines under it keep its room. */
+.wavelyne-pattern-fold-gap {
+  flex: none;
+  inline-size: 1rem;
+}
+
+.wavelyne-pattern-melody {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ⛔⛔ **THE MIDI IN THE PATTERN** — TASK-398C: a melody (or a kit folded
+   shut), drawn as its notes across the pattern's steps; a double-click opens
+   it. */
+.wavelyne-pattern-preview {
+  position: relative;
+  block-size: 1.25rem;
+  cursor: pointer;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-pattern-preview:hover {
+  border-color: var(--color-text);
+}
+
+.wavelyne-pattern-preview:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-pattern-preview-field {
+  position: absolute;
+  inset: 3px 2px;
+}
+
+.wavelyne-pattern-preview-note {
+  position: absolute;
+  height: 2px;
+  min-width: 2px;
+  transform: translateY(-50%);
+  border-radius: 1px;
+  background: var(--color-primary);
+}
+
+/* ⛔⛔ **THE GRAPH UNDER THE SELECTED ROW** — TASK-398C: the velocity lane
+   grown into one for each value a step carries, chosen above it. */
+.wavelyne-pattern-graph {
+  block-size: 3.5rem;
+}
+
+.wavelyne-pattern-graph-head {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.wavelyne-pattern-lane {
+  inline-size: 6.5rem;
+}
+
+/* ⚠ Pan and fine pitch stand from the middle: their zero, drawn. */
+.wavelyne-pattern-graph[data-lane='pan'] .wavelyne-drums-vel::before,
+.wavelyne-pattern-graph[data-lane='fine'] .wavelyne-drums-vel::before {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  content: '';
+  border-top: 1px solid var(--color-border);
+}
+
+.wavelyne-pattern-graph .wavelyne-drums-vel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
 }
 
 /* ⛔ The melodic row's step note: the grid's small select, a note name wide. */

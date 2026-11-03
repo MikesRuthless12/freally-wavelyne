@@ -6,7 +6,9 @@ import { modelBytes, withoutImages } from '../../score/test/glb';
 import { pianoAndPlayer } from '../../score/test/pianos';
 import { OVERLAP, SHEET_H, SHEET_W, SheetsLayer, uploadRects } from './paper';
 import { sheetPlaces } from './poses';
-import { PAGE_H, PAGE_W, type SheetKind, type SheetView } from './seam';
+import type { SheetKind } from '../../sheets/engrave';
+import type { SheetView } from '../../sheets/highlight';
+import { PAGE_H, PAGE_W } from '../../sheets/page';
 
 const KINDS: SheetKind[] = ['score', 'chords', 'melody', 'counter', 'bass'];
 

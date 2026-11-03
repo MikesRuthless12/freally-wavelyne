@@ -1101,12 +1101,17 @@
     "cliches": "Często spotykane zwroty:",
     "craftReport": "Raport warsztatowy",
     "credits": "Twórcy",
+    "creditsNone": "Nikt nie ma jeszcze nazwy. Napisy pochodzą z tego, kto co napisał w tym projekcie, pod nazwą, którą każdy producent podaje w Ustawienia ▸ Współpraca.",
+    "creditsRule": "Autorzy napisali nuty, które wciąż są w utworze; producenci umieścili jego klipy lub urządzenia. Odczytane z historii tego projektu, pod nazwami, które producenci sami sobie nadali; nic ich nie weryfikuje.",
+    "creditsUnread": "Nie udało się odczytać historii tego projektu, więc nikt nie jest wymieniony.",
     "energy": "Energia",
     "fits": "Każdy wiersz mieści się w swoim takcie",
+    "fromBar": "{{value}} od taktu {{bar}}",
     "holds": "Strona tytułowa, a potem te arkusze: {{sheets}}.",
     "instruments": "Instrumenty",
     "keyScale": "Tonacja i skala",
     "label": "Wytwórnia",
+    "leftOut": "Pominięta ścieżka: więcej nut, niż mieści jedna strona ({{notes}}; najwyżej {{most}})",
     "lyricSheet": "Arkusz tekstu",
     "made": "Zrobione w Freally Wavelyne · {{date}}",
     "matchedOnly": "To, co przypomina utwór, nie może zostać wyeksportowane, więc jest pominięte.",
@@ -1119,6 +1124,7 @@
     "pageCount_one": "s. {{n}}: {{count}}",
     "pageCount_other": "s. {{n}}: {{count}}",
     "perPage": "Nuty na stronę",
+    "perTrack": "Nuty na ścieżkę",
     "playedOn": "Grane na: {{instrument}}; pasuje: {{suggested}}",
     "producers": "Producenci",
     "prosody": "Akcentowane sylaby na mocnych częściach taktu",
@@ -1136,6 +1142,7 @@
     "tempo": "Tempo",
     "time": "Łączny czas",
     "title": "Eksportuj do PDF",
+    "unnamed": "Bez nazwy",
     "vocalists": "Wokaliści",
     "writers": "Autorzy",
     "writing": "Zapisywanie PDF…"
@@ -1278,7 +1285,8 @@
       "drums": "Perk.",
       "melody": "Mel."
     },
-    "untitledSong": "Utwór bez tytułu"
+    "untitledSong": "Utwór bez tytułu",
+    "lead": "Melodia z akordami"
   },
   "shortcuts": {
     "arrangement": "Otwórz aranżację albo wróć",

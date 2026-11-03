@@ -65,6 +65,8 @@ function viewFor(open: unknown): PatternRackView {
       stepTicks: 240,
       steps: 16,
       swing: 0,
+      maxSteps: 256,
+      barSteps: 16,
     })),
     tracks: [{ id: 'track-keys', name: 'Keys', kind: 'midi' }],
     maxRows: 512,

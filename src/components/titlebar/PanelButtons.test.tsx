@@ -8,15 +8,32 @@
  * and the actual layout disagree, with no way for the user to tell which is
  * lying. So the assertions here drive the *store* and check the *buttons*,
  * never the other way round.
+ *
+ * ⛔⛔ **Since TASK-398B the state has two homes.** A docked panel is lit while
+ * the frame draws it; a panel that lives in a window of its own is lit while
+ * that window shows — Rust's answer, the panel mask — and pressing it opens or
+ * hides the window.
  */
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
+const asked: { name: string; args: Record<string, unknown> }[] = [];
+
+vi.mock('../../lib/backend', () => ({
+  hasBackend: () => true,
+  callBackend: vi.fn((name: string, args: Record<string, unknown> = {}) => {
+    asked.push({ name, args });
+    return Promise.resolve(undefined);
+  }),
+  callBackendResult: vi.fn(() => Promise.resolve({ value: undefined, error: undefined })),
+}));
+
 import i18n from '../../i18n';
-import { PANELS, togglePanel } from '../../state/layout';
+import { PANELS, togglePanel, useViewport } from '../../state/layout';
+import { resetPanelsForTest, usePanels } from '../../state/panels';
 import {
   DEFAULTS,
   resetPreferencesForTest,
@@ -26,40 +43,35 @@ import {
 
 import { PanelButtons } from './PanelButtons';
 
-// ⚠ `arrangement` is a button in this row without being a `PanelId`: it is a
-// centre VIEW, not a hideable region. See `CENTRE_VIEWS`.
-const pressedOf = (id: PanelId | 'arrangement'): string | null =>
+const pressedOf = (id: PanelId): string | null =>
   screen.getByTestId(`panel-button-${id}`).getAttribute('aria-pressed');
 
 beforeEach(async () => {
+  asked.length = 0;
   resetPreferencesForTest();
+  resetPanelsForTest();
+  useViewport.getState().setWidth(1920);
   await i18n.changeLanguage('en');
 });
 
 describe('the panel button row', () => {
-  it('draws one button per region, in the shortcut order', () => {
+  it('draws one button per panel, in the shortcut order, then Settings', () => {
     render(<PanelButtons />);
     const buttons = screen.getAllByRole('button');
-    // ⛔⛔ **THE ROW IS THE CENTRE'S TWO VIEWS, THEN THE HIDEABLE REGIONS,
-    // THEN SETTINGS.** ▶ Owner, 2026-09-16: the rack stopped being a region
-    // you hide and became one of two views that replace each other in the
-    // centre, so it is drawn by the pair at the front rather than by `PANELS`.
+    // ⛔⛔ **EVERY PANEL, THE RACK AMONG THEM, AND NO ARRANGEMENT BUTTON** —
+    // TASK-398B/C. ▶ From 2026-09-16 the row began with a radio pair that
+    // swapped the centre between the arrangement and the rack; the rack docks
+    // above the arrangement now, so it is a toggle like the rest, and the
+    // timeline has no hide to toggle.
     //
-    // ⚠ Settings is a modal rather than a region and shares the row because
-    // it is the last thing a user reaches for. Its `aria-pressed` means "the
-    // modal is open".
-    //
-    // ⚠ The remaining regions keep their order, and `Mod+1…5` with it — that
-    // is the whole reason the numbers are learnable, so a reorder should be a
-    // decision rather than a diff nobody noticed.
-    const hideable = PANELS.filter((panel) => panel.id !== 'patterns');
-    expect(buttons).toHaveLength(hideable.length + 3);
+    // ⚠ The order is `Mod+1…7` — that is the whole reason the numbers are
+    // learnable, so a reorder should be a decision rather than a diff nobody
+    // noticed.
     expect(buttons.map((button) => button.getAttribute('data-testid'))).toEqual([
-      'panel-button-arrangement',
-      'panel-button-patterns',
-      ...hideable.map((panel) => `panel-button-${panel.id}`),
+      ...PANELS.map((panel) => `panel-button-${panel.id}`),
       'panel-button-settings',
     ]);
+    expect(screen.queryByTestId('panel-button-arrangement')).toBeNull();
   });
 
   it('names the region and its shortcut in the accessible name', () => {
@@ -75,15 +87,44 @@ describe('the panel button row', () => {
     expect(explorer.getAttribute('title')).toBe(label);
   });
 
-  it('reports each region’s real visibility through aria-pressed', () => {
+  it('⛔ the Sheets have a button of their own: its glyph, its name, Mod+7 (TASK-390)', () => {
     render(<PanelButtons />);
-    for (const panel of PANELS.filter((one) => one.id !== 'patterns')) {
-      expect(pressedOf(panel.id), panel.id).toBe(String(DEFAULTS.panels[panel.id]));
+    const sheets = screen.getByTestId('panel-button-sheets');
+    expect(sheets.getAttribute('aria-label')).toMatch(/^Sheets · (Ctrl\+7|⌘7)$/);
+    expect(sheets.querySelector('[data-glyph="sheets"]')).not.toBeNull();
+    // ⚠ Hidden by default, so unlit.
+    expect(pressedOf('sheets')).toBe('false');
+    expect(sheets.getAttribute('data-hint')).toBe('Show or hide Sheets. Ctrl+7');
+  });
+
+  it('⛔ the first run lights the rack and nothing else', () => {
+    // ▶ The main window opens clean (TASK-398B): the rack docked, the four
+    // windows hidden until toggled, the stage and the sheets hidden.
+    render(<PanelButtons />);
+    for (const panel of PANELS) {
+      expect(pressedOf(panel.id), panel.id).toBe(String(panel.id === 'patterns'));
     }
-    // ⛔ **The two view buttons report the CENTRE, not a panel flag.** Exactly
-    // one is lit, always — there is no state in which the centre is empty.
-    expect(pressedOf('arrangement')).toBe(String(DEFAULTS.centreView === 'arrangement'));
-    expect(pressedOf('patterns')).toBe(String(DEFAULTS.centreView === 'patterns'));
+  });
+
+  it('⛔⛔ a panel in its own window is lit while the window shows, from Rust’s answer', () => {
+    render(<PanelButtons />);
+    expect(pressedOf('mixer')).toBe('false');
+    act(() => {
+      usePanels.setState((state) => ({ away: { ...state.away, mixer: true } }));
+    });
+    expect(pressedOf('mixer')).toBe('true');
+    // ⚠ Its window's own ✕ hid it: the mask says so, and the button goes out.
+    act(() => {
+      usePanels.setState((state) => ({ away: { ...state.away, mixer: false } }));
+    });
+    expect(pressedOf('mixer')).toBe('false');
+  });
+
+  it('⛔ pressing a window’s button opens its window — never a docked copy', () => {
+    render(<PanelButtons />);
+    fireEvent.click(screen.getByTestId('panel-button-room'));
+    expect(asked.find((call) => call.name === 'panel_detach')?.args).toEqual({ region: 'room' });
+    expect(usePreferences.getState().panels.room).toBe(DEFAULTS.panels.room);
   });
 
   it('follows the region when something else changes it', () => {
@@ -92,35 +133,35 @@ describe('the panel button row', () => {
     // row has to have noticed. A button holding its own copy passes every other
     // test in this file and fails this one.
     render(<PanelButtons />);
-    expect(pressedOf('mixer')).toBe('true');
+    expect(pressedOf('patterns')).toBe('true');
 
     // ⚠ `act` because the change comes from outside React. `fireEvent` wraps
     // itself; a bare store call does not, and React 19 batches the re-render
     // until the next act boundary — so without this the assertion reads the
     // previous frame and the test fails for a reason that is not the product's.
     act(() => {
-      togglePanel('mixer');
+      togglePanel('patterns');
     });
-    expect(pressedOf('mixer')).toBe('false');
+    expect(pressedOf('patterns')).toBe('false');
 
     act(() => {
       usePreferences
         .getState()
-        .update({ panels: { ...DEFAULTS.panels, mixer: true, room: false } });
+        .update({ panels: { ...DEFAULTS.panels, patterns: true, stage: true } });
     });
-    expect(pressedOf('mixer')).toBe('true');
-    expect(pressedOf('room')).toBe('false');
+    expect(pressedOf('patterns')).toBe('true');
+    expect(pressedOf('stage')).toBe('true');
   });
 
-  it('shows and hides the region when pressed', () => {
+  it('shows and hides a docked region when pressed', () => {
     render(<PanelButtons />);
-    fireEvent.click(screen.getByTestId('panel-button-room'));
-    expect(usePreferences.getState().panels.room).toBe(false);
-    expect(pressedOf('room')).toBe('false');
+    fireEvent.click(screen.getByTestId('panel-button-patterns'));
+    expect(usePreferences.getState().panels.patterns).toBe(false);
+    expect(pressedOf('patterns')).toBe('false');
 
-    fireEvent.click(screen.getByTestId('panel-button-room'));
-    expect(usePreferences.getState().panels.room).toBe(true);
-    expect(pressedOf('room')).toBe('true');
+    fireEvent.click(screen.getByTestId('panel-button-patterns'));
+    expect(usePreferences.getState().panels.patterns).toBe(true);
+    expect(pressedOf('patterns')).toBe('true');
   });
 
   it('translates the region names', async () => {
@@ -137,8 +178,8 @@ describe('the panel button row', () => {
 
   it('groups the row and names the group', () => {
     render(<PanelButtons />);
-    // Without this a screen-reader user meets five unrelated toggles somewhere
-    // in a banner rather than one row of panel switches.
+    // Without this a screen-reader user meets unrelated toggles somewhere in a
+    // banner rather than one row of panel switches.
     expect(screen.getByRole('group', { name: 'Panels' })).toBeInTheDocument();
   });
 });

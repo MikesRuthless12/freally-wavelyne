@@ -11,9 +11,10 @@
 //! plans the one operation that is committed. Nothing here is handed a song
 //! already in pieces.
 //!
-//! ⚠ **The preset carrier is PROVISIONAL** (`smf_import::carrier`): MIDI
-//! Master's session has not yet answered what its drag writes. These tests pin
-//! the receiving side as Wavelyne proposed it.
+//! ⛔ **The preset carrier is MIDI Master's** (`smf_import::carrier`, answered
+//! by its session on 2026-11-02, TASK-398A): an `FF 7F` at tick 0 of each part
+//! tagged `7D 'F' 'M' 'M' 'P'`, version 1, and JSON naming the preset and the
+//! library. These tests write it with `carrier::encode`, which is that form.
 
 use wavelyne_app::drop::{self, DropLanded, Landing, Onto};
 use wavelyne_app::session::Session;
@@ -565,7 +566,7 @@ fn a_song_dropped_on_a_midi_track_is_one_clip_there() {
     );
 }
 
-// ── TASK-361D, the receiving half (PROVISIONAL carrier) ─────────────────────
+// ── TASK-361D / TASK-398A, the receiving half (MIDI Master's carrier) ──────────
 
 #[test]
 fn a_part_carrying_its_preset_lands_on_crucible_with_that_preset() {

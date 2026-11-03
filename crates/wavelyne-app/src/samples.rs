@@ -1077,10 +1077,7 @@ mod tests {
             let notes = if block_at == 0 {
                 vec![TimedNote {
                     frame: 0,
-                    message: NoteMessage::On {
-                        note,
-                        velocity: 1.0,
-                    },
+                    message: NoteMessage::on(note, 1.0),
                 }]
             } else {
                 Vec::new()

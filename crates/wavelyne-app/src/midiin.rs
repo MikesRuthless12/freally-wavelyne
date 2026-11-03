@@ -846,10 +846,7 @@ impl Keys {
                     self.holders[at].store(0, Ordering::Relaxed);
                 }
             }
-            let message = Message::NoteOn {
-                note: out,
-                velocity: velocity.clamp(1, 127),
-            };
+            let message = Message::note_on(out, velocity.clamp(1, 127));
             if self.send(channel, message) != Sent::Queued {
                 continue;
             }
@@ -1309,7 +1306,7 @@ impl Hearing {
             return;
         };
         match message {
-            Message::NoteOn { note, velocity } => {
+            Message::NoteOn { note, velocity, .. } => {
                 self.notes.fetch_add(1, Ordering::Relaxed);
                 // ⛔ TASK-380C: counted as struck, before anything shapes it.
                 self.struck.store(
@@ -2207,7 +2204,7 @@ mod tests {
     }
 
     const fn on(note: u8, velocity: u8) -> Message {
-        Message::NoteOn { note, velocity }
+        Message::note_on(note, velocity)
     }
 
     const fn off(note: u8) -> Message {

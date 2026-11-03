@@ -128,7 +128,7 @@ use wavelyne_score::padmap::Layout;
 use wavelyne_score::parts::number;
 use wavelyne_score::song::MAX_BARS;
 use wavelyne_score::sticking::kit::KitOptions;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::registry::Reading;
@@ -155,7 +155,7 @@ const DRUM_NOTES: std::ops::RangeInclusive<u8> = 0..=127;
 const _: () = assert!(wavelyne_project::project::PPQ == PPQ);
 
 /// One note a clip plays: `(on, off, pitch, velocity)`, in project ticks.
-type Placed = (u64, u64, u8, u8);
+pub(super) type Placed = (u64, u64, u8, u8);
 
 /// What the stage reads besides the four parts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -256,6 +256,70 @@ fn span_of<'n>(project: &Project, notes: impl Iterator<Item = &'n Placed>) -> Sp
         ticks: u32::try_from(bars * bar).unwrap_or(u32::MAX),
         signature,
     }
+}
+
+/// ⛔⛔ **PAST THE STAGE'S BOUND: HOW MANY, AND THE MOST** — R1-5 (the M3
+/// review): what `stage_get` and `sheets_get` answer as `tooMany`, nothing
+/// planned.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub(super) struct TooMany {
+    /// How many notes the track plays.
+    notes: usize,
+    /// The most what stands plays ([`Stand::most`]).
+    most: usize,
+}
+
+/// ⛔⛔ **ONE TRACK AS ITS SONG** — the middle of the pipeline `stage_get`
+/// ([`follow`]) and `sheets_get` both run, one copy: `track`'s `notes` as what
+/// `stand` plays — a melodic track one part in slot `part` (rule 1), a drum
+/// track the drums and no part (rule 2) — in a song from the first bar to its
+/// last note's (rule 4), named `id`.
+///
+/// ⛔ **Refused BEFORE anything is planned past the stage's bound** (R1-5:
+/// [`Stand::most`]) — the plan runs under the session's lock, and every edit
+/// to the track asks again.
+pub(super) fn song_of(
+    project: &Project,
+    track: &Track,
+    stand: Stand,
+    part: PartKind,
+    notes: Vec<Placed>,
+    id: u64,
+) -> Result<Arrangement, TooMany> {
+    let most = stand.most();
+    if notes.len() > most {
+        return Err(TooMany {
+            notes: notes.len(),
+            most,
+        });
+    }
+    let span = span_of(project, notes.iter());
+    let (parts, drums) = match stand {
+        Stand::Pads | Stand::Kit => (Vec::new(), Some(drums_of(track, notes, span.ticks))),
+        Stand::Piano(_) | Stand::Fretted(_) => {
+            (vec![part_of(track, part, notes, span.ticks)], None)
+        }
+    };
+    Ok(arrangement_of(project, id, &span, parts, drums))
+}
+
+/// ⛔ **A guitar's or a bass's hands: the line moved onto the neck, then the
+/// fretted planner's plan** (Handscore's FR-058, FR-059, FR-067) — a string, a
+/// fret and a finger a note, the strums and the picking, the slides,
+/// hammer-ons and pull-offs. The stage's plan and the sheet's TAB, one call.
+pub(super) fn fretted_plan(
+    arrangement: &mut Arrangement,
+    instrument: InstrumentId,
+    playing: Playing,
+) -> HandPlan {
+    let assignment = PartAssignment {
+        instrument,
+        plays: vec![playing.part],
+        backing: false,
+        strings: playing.strings,
+    };
+    on_the_neck(arrangement, &assignment);
+    hands::plan_for(arrangement, &assignment)
 }
 
 /// `track`'s `notes` as the part in slot `kind` (rule 1), under its own name.
@@ -522,12 +586,12 @@ fn through_the_amp(track: &Track) -> Option<InstrumentId> {
 
 /// ⛔ **How what stands plays the track**: as which part, on how many strings.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-struct Playing {
+pub(super) struct Playing {
     /// The part's slot: a piano's the Melody (rule 1: the kind is a slot), a
     /// guitar's Chords, Melody or Counter, a bass's the Bass.
-    part: PartKind,
+    pub(super) part: PartKind,
     /// A guitar's or a bass's strings as it stands (6, 4 or 5); 0 for the rest.
-    strings: u8,
+    pub(super) strings: u8,
     /// ⛔ A left-handed drummer at the kit (TASK-376): the kit's plan mirrored.
     /// ⚠ `false` for every other stand — a guitarist's hand is the page's to
     /// mirror, and the pads' fingers are the controller's — so asking it of
@@ -543,11 +607,25 @@ struct Playing {
 /// strings, the hand, and the pad controller (`stage_get`'s `plays`,
 /// `strings`, `leftHanded`, `padLayout` and `padFingers`).
 #[derive(Clone, Copy, Debug)]
-struct Asked {
+pub(super) struct Asked {
     plays: Option<PartKind>,
     strings: u8,
     left_handed: bool,
     pads: (Layout, PadFingers),
+}
+
+impl Asked {
+    /// ⛔ **Nothing asked** — how a sheet reads its track (`sheets_get`): the
+    /// stage's own part for it, a bass guitar on its own four strings
+    /// (Handscore's default), a right hand, the common pads.
+    pub(super) fn nothing() -> Self {
+        Self {
+            plays: None,
+            strings: chosen_strings(None).unwrap_or(4),
+            left_handed: false,
+            pads: COMMON_PADS,
+        }
+    }
 }
 
 /// ⛔ **How `stand` plays `notes`** — the producer's `plays`, `strings` and
@@ -557,7 +635,7 @@ struct Asked {
 ///   where it is a bass guitar (four or five), the upright on its four.
 /// - A guitar plays the part asked for, else [`chords_or_line`], on its six.
 /// - ⛔ The kit is played by the hand asked for (TASK-376).
-fn playing(stand: Stand, asked: Asked, notes: &[Placed]) -> Playing {
+pub(super) fn playing(stand: Stand, asked: Asked, notes: &[Placed]) -> Playing {
     let Stand::Fretted(instrument) = stand else {
         return Playing {
             part: PartKind::Melody,
@@ -677,7 +755,7 @@ impl Stand {
 
     /// The notes it plays: a piano's keys — and a guitar's or a bass's, which
     /// [`on_the_neck`] moves a line onto — or every voice drums can be sent.
-    const fn keys(self) -> std::ops::RangeInclusive<u8> {
+    pub(super) const fn keys(self) -> std::ops::RangeInclusive<u8> {
         match self {
             Self::Piano(_) | Self::Fretted(_) => PIANO,
             Self::Pads | Self::Kit => DRUM_NOTES,
@@ -819,40 +897,18 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
     if asked.known.as_deref() == Some(named.as_str()) {
         return Ok(json!({ "revision": named, "song": null }));
     }
-    // ⛔⛔ R1-5 (the M3 review): past the stage's bound, refused BEFORE anything
-    // is planned — the plan runs under the session's lock, and every edit to
-    // the followed track asks again. Named like a song, so the page holds it.
-    let most = stand.most();
-    if notes.len() > most {
-        return Ok(json!({
-            "revision": named,
-            "song": null,
-            "tooMany": { "notes": notes.len(), "most": most },
-        }));
-    }
-    let span = span_of(project, notes.iter());
-    let (parts, drums) = match stand {
-        Stand::Pads | Stand::Kit => (Vec::new(), Some(drums_of(track, notes, span.ticks))),
-        Stand::Piano(_) | Stand::Fretted(_) => {
-            (vec![part_of(track, playing.part, notes, span.ticks)], None)
+    // ⛔⛔ R1-5 (the M3 review): past the stage's bound, nothing planned
+    // ([`song_of`]). Named like a song, so the page holds it.
+    let mut arrangement = match song_of(project, track, stand, playing.part, notes, revision) {
+        Ok(arrangement) => arrangement,
+        Err(too_many) => {
+            return Ok(json!({ "revision": named, "song": null, "tooMany": too_many }));
         }
     };
-    let mut arrangement = arrangement_of(project, revision, &span, parts, drums);
     let hand_plan = match stand {
         Stand::Piano(model) => hands::plan(&arrangement, InstrumentId::Piano(model)),
-        // ⛔ The fretting and the picking hand, by the fretted planner (Handscore's
-        // FR-058, FR-059, FR-067): a string, a fret and a finger a note, the
-        // strums and the picking, the slides, hammer-ons and pull-offs.
-        Stand::Fretted(instrument) => {
-            let assignment = PartAssignment {
-                instrument,
-                plays: vec![playing.part],
-                backing: false,
-                strings: playing.strings,
-            };
-            on_the_neck(&mut arrangement, &assignment);
-            hands::plan_for(&arrangement, &assignment)
-        }
+        // ⛔ The fretting and the picking hand, by the fretted planner.
+        Stand::Fretted(instrument) => fretted_plan(&mut arrangement, instrument, playing),
         // ⛔ The finger-drummer, by the pads' finger planner (PRD FR-139): every
         // hit a pad, a hand and a finger, on the controller's layout (TASK-376).
         Stand::Pads => {
@@ -898,20 +954,38 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
 /// ⚠ `DefaultHasher::new()` is SipHash with fixed keys: the same input is the
 /// same id within a build, which is all the page compares it within.
 fn revision_of(project: &Project, track: &Track, stand: (Stand, Playing), notes: &[Placed]) -> u64 {
+    // ⛔ The pads are planned on the controller's layout and fingers (TASK-380C):
+    // they ride in `Playing`, hashed with the stand, so another layout is
+    // another song.
+    let mut hash = revision_hasher(project, track, stand, notes);
+    (track.muted, track.soloed).hash(&mut hash);
+    hash.finish()
+}
+
+/// ⛔⛔ **THE ONE REVISION HASHER** — what every plan of one track is made from,
+/// `stage_get`'s ([`revision_of`]) and `sheets_get`'s alike: the track, how it
+/// is read (`reading`), its notes, its name, and the opening tempo, metre and
+/// key the plan reads. Each caller adds what only its answer prints (the
+/// stage its mute and solo, a sheet its words) and finishes it. ⚠ So an input
+/// the plan comes to read is added here once, and neither answer goes stale
+/// while the other moves.
+pub(super) fn revision_hasher(
+    project: &Project,
+    track: &Track,
+    reading: impl Hash,
+    notes: &[Placed],
+) -> DefaultHasher {
     let mut hash = DefaultHasher::new();
     track.id.hash(&mut hash);
-    stand.hash(&mut hash);
-    // ⛔ The pads are planned on the controller's layout and fingers (TASK-380C):
-    // they ride in `Playing`, hashed with the stand above, so another layout
-    // is another song.
+    reading.hash(&mut hash);
     notes.hash(&mut hash);
-    (track.muted, track.soloed, &track.name).hash(&mut hash);
+    track.name.hash(&mut hash);
     bpm_of(project.tempo()).to_bits().hash(&mut hash);
     let signature = signature_at(0, project.time_sig_map());
     (signature.numerator, signature.denominator).hash(&mut hash);
     let scale = project.settings().scale;
     (scale.root, scale.kind as u8).hash(&mut hash);
-    hash.finish()
+    hash
 }
 
 /// `notes` as the stage's notes: those starting inside the `song` ticks, each
@@ -963,7 +1037,11 @@ fn bpm_of(tempo: f64) -> f32 {
 
 /// Every note the track's clips play, as `(on, off, pitch, velocity)` in project
 /// ticks: inside `keys`, sorted by `(on, pitch)`, one a pitch a moment.
-fn notes_on(project: &Project, track: &Track, keys: &std::ops::RangeInclusive<u8>) -> Vec<Placed> {
+pub(super) fn notes_on(
+    project: &Project,
+    track: &Track,
+    keys: &std::ops::RangeInclusive<u8>,
+) -> Vec<Placed> {
     let mut notes: Vec<Placed> = project
         .clips_on(track.id)
         .into_iter()
@@ -983,11 +1061,39 @@ fn notes_on(project: &Project, track: &Track, keys: &std::ops::RangeInclusive<u8
     notes
 }
 
+/// ⛔⛔ **A TRACK'S NOTES AS ITS SHEET READS AND NUMBERS THEM** — what it is
+/// read as ([`stand_of`], nothing chosen), its notes inside those keys
+/// ([`notes_on`]), in its song (rule 4) and numbered from 0 as [`number`]
+/// numbers the one part or the drums. ⚠ The Lyric Lane's checks read this, so
+/// the lane and `sheets_get` count — and number — one track's notes alike.
+pub(super) fn numbered_notes(project: &Project, track: &Track) -> Vec<PlayedNote> {
+    let notes = notes_on(project, track, &stand_of(track, None).keys());
+    let span = span_of(project, notes.iter());
+    let mut notes = played(notes, span.ticks);
+    for (id, note) in notes.iter_mut().enumerate() {
+        note.id = u32::try_from(id).unwrap_or(u32::MAX);
+    }
+    notes
+}
+
+/// ⛔ **Whether the track's clips play any note inside `keys`** — [`notes_on`]'s
+/// question, stopped at the first note: nothing collected, nothing sorted.
+pub(super) fn holds_a_note(
+    project: &Project,
+    track: &Track,
+    keys: &std::ops::RangeInclusive<u8>,
+) -> bool {
+    project
+        .clips_on(track.id)
+        .into_iter()
+        .any(|clip| placed_notes(project, clip).any(|placed| keys.contains(&placed.pitch)))
+}
+
 /// ⛔ **The project's scale as the shared engine's** (`engine::pattern::Scale`,
 /// which `src/bindings/score.ts` spells `natural_minor` …). ⚠ Wavelyne's
 /// natural minor is the engine's `NaturalMinor`, and its blues — the minor
 /// pentatonic with the flattened fifth — the engine's `Blues`.
-const fn scale_of(kind: ScaleKind) -> Scale {
+pub(super) const fn scale_of(kind: ScaleKind) -> Scale {
     match kind {
         ScaleKind::Major => Scale::Major,
         ScaleKind::Minor => Scale::NaturalMinor,

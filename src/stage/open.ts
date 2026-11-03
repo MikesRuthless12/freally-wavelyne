@@ -12,21 +12,11 @@
  * failed (the chunk could not be read) is not kept, so the next opening tries again.
  */
 
+import { loadOnce } from '../lib/loadOnce';
 import type * as StageModuleType from './Stage';
 
 /** What the door opens onto: the stage's module. */
 export type StageModule = typeof StageModuleType;
 
-let loading: Promise<StageModule> | null = null;
-
-/** The stage's module, loaded the first time it is asked for. */
-export function loadStage(): Promise<StageModule> {
-  if (loading === null) {
-    const pending = import('./Stage');
-    loading = pending;
-    pending.catch(() => {
-      if (loading === pending) loading = null;
-    });
-  }
-  return loading;
-}
+/** The stage's module, loaded the first time it is asked for (`lib/loadOnce.ts`). */
+export const loadStage: () => Promise<StageModule> = loadOnce(() => import('./Stage'));

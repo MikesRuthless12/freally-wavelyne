@@ -562,21 +562,30 @@ fn named(name: &str) -> (Option<SectionKind>, bool) {
     (kind, drop)
 }
 
+/// ⛔ **The markers that open sections** — rule 2's reading, the one the
+/// grade and the Lyric Lane's checks (`score::lyrics`) both take: a NAMED
+/// marker, its name trimmed — one with no name opens nothing — in time order,
+/// ⚠ stably, so two markers on one tick keep their order.
+pub(super) fn section_marks(markers: &[Marker]) -> Vec<(u64, &str)> {
+    let mut sorted: Vec<&Marker> = markers.iter().collect();
+    sorted.sort_by_key(|marker| marker.tick);
+    sorted
+        .into_iter()
+        .filter_map(|marker| {
+            let name = marker.name.trim();
+            (!name.is_empty()).then_some((marker.tick, name))
+        })
+        .collect()
+}
+
 /// ⛔ **The sections the markers open** — rule 2 — and the bars before the
 /// first, in a song `song_bars` long of `bar` ticks a bar.
 fn sections_of(markers: &[Marker], bar: u64, song_bars: u32) -> (u32, Vec<SectionRead>) {
     let bar = bar.max(1);
-    let mut sorted: Vec<&Marker> = markers.iter().collect();
-    // ⚠ Stable, so two markers on one tick keep their order.
-    sorted.sort_by_key(|marker| marker.tick);
     let mut opens: Vec<(u32, &str)> = Vec::new();
-    for marker in sorted {
-        let name = marker.name.trim();
-        if name.is_empty() {
-            continue;
-        }
+    for (tick, name) in section_marks(markers) {
         // The bar line nearest the marker; half a bar rounds later.
-        let Ok(at) = u32::try_from(marker.tick.saturating_add(bar / 2) / bar) else {
+        let Ok(at) = u32::try_from(tick.saturating_add(bar / 2) / bar) else {
             continue;
         };
         if at >= song_bars || opens.last().is_some_and(|&(last, _)| last == at) {

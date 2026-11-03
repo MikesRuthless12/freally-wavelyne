@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { pieces, syllablesFor } from './syllables';
+import { holds, pieces, syllablesFor } from './syllables';
 
 describe('marking a line into syllables', () => {
   it('drops the hyphen and keeps the space', () => {
@@ -57,6 +57,29 @@ describe('marking a line into syllables', () => {
     // once for ever.
     expect(syllablesFor('Hel-lo world', 500, 500)).toEqual([]);
     expect(syllablesFor('Hel-lo world', 500, 100)).toEqual([]);
+  });
+
+  it('⛔ reads `_` as a hold: the mark goes, the syllable stays one, the space rides on it', () => {
+    // TASK-395: `_` holds the syllable before it over one more note. It is
+    // markup like the hyphen, so it never reaches a singer, and the space after
+    // it must ride on the held syllable or the next word runs into it.
+    expect(pieces('Ma-ry had a lamb_ that')).toEqual(['Ma', 'ry ', 'had ', 'a ', 'lamb ', 'that']);
+    expect(pieces('lamb__ that').join('')).toBe('lamb that');
+    expect(holds('Ma-ry had a lamb__ that')).toEqual([0, 0, 0, 0, 2, 0]);
+  });
+
+  it('⛔ drops a rapper’s bar line at the end, as the fit does', () => {
+    expect(pieces('flow on the beat /')).toEqual(['flow ', 'on ', 'the ', 'beat']);
+  });
+
+  it('⛔ gives a held syllable the time of the notes it holds when spread evenly', () => {
+    // Three syllables, the last held over one more: four slots across the line.
+    const out = syllablesFor('Hel-lo dark_', 0, 4_000);
+    expect(out).toEqual([
+      { tick: 0, text: 'Hel' },
+      { tick: 1_000, text: 'lo ' },
+      { tick: 2_000, text: 'dark' },
+    ]);
   });
 
   it('survives the markup a producer actually types', () => {

@@ -81,6 +81,9 @@ because it says what each component is **for**, which a generated list cannot.
 | Tailwind CSS | MIT |
 | Zustand, i18next, react-i18next | MIT |
 | **three.js** (`three` 0.186) — the stage's renderer, its glTF and HDR loaders and its post-processing, Phase M3 (TASK-371) | MIT — Copyright © 2010-2026 three.js authors. ⚠ **Loaded only when the stage first opens** (`src/stage/open.ts`), never at cold start. `@types/three` and what it brings (`@dimforge/rapier3d-compat`, Apache-2.0; `@tweenjs/tween.js`, `fflate`, `meshoptimizer`, MIT) are type-checking only and never ship |
+| **VexFlow** (`vexflow` 4.2.5) — engraving the sheets: staves, TAB and drum sheets, Phase M4 (TASK-391, TASK-392) | MIT — Copyright © 2010 Mohit Muthanna Cheppudira and the VexFlow contributors. ⚠ **Loaded only when a sheet is first engraved** (the Sheets panel or the stage's music desk), never at cold start |
+| **Bravura**, the music font inside VexFlow — the notes, clefs, rests and marks on the sheets — and **Petaluma Script**, VexFlow's handwritten-style text | **SIL Open Font License 1.1** — Copyright © 2015 and © 2018, Steinberg Media Technologies GmbH. ✅ Accepted **for fonts only** by the owner, 2026-11-02 (TASK-390, PRD Q9): OFL allows bundling and embedding in software, sold or free; a font is never sold on its own and keeps its name. ⚠ The sheets load VexFlow's **Bravura-only entry** (`vexflow/bravura`), so Gonville, Leland and Petaluma never ship. The licence's full text: [`docs/legal/sil-ofl-1.1.md`](docs/legal/sil-ofl-1.1.md). Named in the generated notices as data rows (`scripts/check-licences.mjs`) |
+| **Roboto Slab**, VexFlow's serif text | Apache-2.0 — Copyright © 2018, The Roboto Slab Project Authors |
 | lucide-react | ISC |
 | Playwright, @axe-core/playwright | Apache-2.0 / MPL-2.0 |
 | serde, serde_json, rmp-serde | MIT / Apache-2.0 |
@@ -96,6 +99,32 @@ because it says what each component is **for**, which a generated list cannot.
 | ~~Opus~~, ~~VP8 / libvpx~~, ~~PeerJS~~, ~~nokhwa~~ | ⛔⛔ **NONE OF THESE IS A DEPENDENCY AND NONE EVER WAS** — struck 2026-09-10. ▶ Owner's decision of 2026-09-09: *"use the webview WebRTC, don't add Rust codecs."* Opus, VP8, `RTCPeerConnection` and the camera all come from the **operating system's webview**, which is already linked. ⚠ `peerjs` is in neither `package.json` nor `package-lock.json`; `src/lib/room/peer.ts` uses raw `RTCPeerConnection` deliberately, because the broker-free path is the feature. ✅ **Zero new licence exposure**, and `scripts/check-licences.mjs` is what proves it: 927 components, unchanged across the whole media half |
 | `webview2-com` (Windows) and `webkit2gtk` (Linux) — the camera and microphone permission handler, TASK-109A | MIT / Apache-2.0 and MIT respectively. ⚠ **Neither is a new node in the graph**: `wry` already pulls both, and naming them in `src-tauri/Cargo.toml` changed the component count by **nothing**. ⛔ They are not optional — an embedded webview leaves `getUserMedia` hanging with no dialog and no error unless the host answers the request, measured against the shipped binary on 2026-09-10 |
 
+## Word lists — the lyrics (Phase M4, TASK-395)
+
+The Lyric Lane's English dictionary (`src/lyrics/dictionary/en.dic`, Freally
+Handscore's at `7949472`, byte for byte) is made from two lists, repacked a word
+a line:
+
+- **The Android Open Source Project's keyboard word list** (LatinIME,
+  `en_wordlist.combined`) — Copyright (C) The Android Open Source Project,
+  licensed under the Apache License, Version 2.0
+  (http://www.apache.org/licenses/LICENSE-2.0). It gives the words and how often
+  each is written. Modified: words with digits, spaces, hyphens or full stops
+  and words it marks not a word left out, and the list repacked.
+- **word-list** by Sindre Sorhus — MIT License
+  (https://github.com/sindresorhus/word-list), its words by Loren Brichter,
+  dedicated to the public domain (CC0 1.0). It adds the words that count as
+  spelled right.
+
+The lane's stresses and rhymes and the flow grid's syllables
+(`crates/wavelyne-score/data/lyrics/cmudict.txt`) read **the CMU Pronouncing
+Dictionary** — Copyright (C) 1993-2015 Carnegie Mellon University, under the
+BSD 2-clause licence. Modified: lower case, the first pronunciation of each word
+only, each phoneme packed to one character. Its notice, its conditions and its
+disclaimer, as the licence asks, are in
+[`crates/wavelyne-score/data/lyrics/CMUDICT-LICENSE`](crates/wavelyne-score/data/lyrics/CMUDICT-LICENSE),
+and the generated notices carry its row (`scripts/check-licences.mjs`).
+
 ## ⚠ Open licence questions — each blocks the task named
 
 | # | Component | Question | Blocks |
@@ -108,8 +137,9 @@ because it says what each component is **for**, which a generated list cannot.
 
 ## What is deliberately absent
 
-- ⛔ **No fonts are shipped.** Wavelyne uses the operating system's own typefaces
-  (§ F-24), so there is no font licence anywhere in this project.
+- ⛔ **No text fonts are shipped.** Wavelyne uses the operating system's own
+  typefaces (§ F-24). ⚠ The one font in the product is a **music** font,
+  Bravura, inside VexFlow (Phase M4), under SIL OFL 1.1 (above).
 - ⛔ **No AI or ML component**, no model file, no inference runtime. ⚠ The
   stage's `.glb` "models" (`public/models/`) are 3D meshes of instruments and
   hands, drawn by three.js — not machine-learning models.

@@ -1312,6 +1312,20 @@ export async function setTrackParent(track: string, parent: string | null): Prom
   await edit({ do: 'setTrackParent', track, parent });
 }
 
+/**
+ * ⛔⛔ **Locks a track, or unlocks it** — TASK-393A (owner, 2026-11-02: the
+ * sheet tray chip's *Lock* locks the track).
+ *
+ * ⚠ One door for the header's lock, the mixer strip's and the tray's chip,
+ * and one truth they all draw: the track row's `locked`. While it is on, the
+ * model refuses every change to the track's notes and clips — the piano roll,
+ * the drum grid, the rack, the arrangement, a drop, a take, a peer — and the
+ * refusal is a sentence on the arrangement's bar, never silence.
+ */
+export function setTrackLocked(track: string, locked: boolean): Promise<boolean> {
+  return edit({ do: 'setTrackLocked', track, locked });
+}
+
 // ── What the room hands this window ─────────────────────────────────────────
 
 /*

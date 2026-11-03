@@ -1065,7 +1065,6 @@
     "browserBack": "Vuelve atrás, y desde una carpeta hasta las categorías.",
     "browserForward": "Avanza a la última carpeta en la que estuviste.",
     "ccLane": "Dibuja una curva de controlador sobre la frase. Un barrido es un deshacer.",
-    "centre": "Llenar el centro con {{region}}. {{chord}}",
     "chanceLane": "Con qué frecuencia suena cada nota. Baja una barra y esa nota empieza a callar a veces, y el mismo compás de la canción suena siempre igual.",
     "comp": "Arrastra sobre una toma para elegirla en esos compases. Nada se recorta y un deshacer revierte la elección.",
     "deviationLane": "Cuánto puede alejarse la velocidad de cada nota de la que dibujaste. En cero no se aleja nada.",
@@ -1157,29 +1156,51 @@
   },
   "lyrics": {
     "addLine": "Añadir una línea",
+    "changedUnder": "Cambiada en otro lugar a «{{text}}». Tus palabras se conservan y se envían con Enter o al salir del campo.",
+    "checks": "Revisiones de la letra",
     "confirmRemove": "¿La quitamos?",
+    "flow": "Cuadrícula de flow",
+    "flowClose": "Cerrar la cuadrícula de flow",
+    "flowEmpty": "Divide un verso en sílabas para verlo en la cuadrícula de flow.",
+    "flowTitle": "Abrir la cuadrícula de flow: las sílabas de cada compás en la cuadrícula de semicorcheas, y el pocket",
     "import": "Importar un archivo de letra .txt o .lrc",
+    "lineN": "verso {{n}}",
     "lineText": "Las palabras de esta línea",
     "newLine": "Línea nueva",
     "noTrack": "Elige una pista para escribirle la letra.",
     "none": "Todavía no hay letra para esta voz.",
+    "notFitted": "Sus sílabas aún no están en sus notas: Dividir pone cada una en su nota.",
     "nudgeBack": "Mover esta línea un compás antes",
     "nudgeOn": "Mover esta línea un compás después",
+    "rapPick": "Selecciona una toma de esta pista para medir su tiempo frente a las sílabas colocadas",
+    "rapTitle": "Rapéalo: medir el tiempo de la toma seleccionada de esta pista frente a las sílabas colocadas (una voz grabada o un flow tecleado en una tecla)",
+    "rapping": "Midiendo el tiempo de la toma…",
     "remove": "Quitar esta letra",
     "removeLine": "Quitar esta línea",
     "rest": "Entre líneas",
+    "rhymes": "Rimas",
+    "rhymesTitle": "Colorear la última palabra de cada verso según su rima y rotular el esquema de rima de cada sección",
     "show": "Letra",
     "snapshotClear": "Borrar las palabras de la toma seleccionada",
     "snapshotSet": "Asignar estas palabras a la toma seleccionada",
-    "snapshots_one": "{{count}} toma grabada con esta letra",
     "snapshots_many": "{{count}} tomas grabadas con esta letra",
+    "snapshots_one": "{{count}} toma grabada con esta letra",
     "snapshots_other": "{{count}} tomas grabadas con esta letra",
+    "spelling": "Ortografía",
+    "spellingTitle": "Ortografía: corregir una palabra mal escrita al terminarla (diccionario inglés)",
     "split": "Dividir esta línea en sílabas",
-    "start": "Añadir letra"
+    "splitNotes": "Poner cada sílaba en su nota (- divide una palabra, _ sostiene una nota)",
+    "start": "Añadir letra",
+    "stress": "Marcas de acento",
+    "stressTitle": "Marcar la sílaba tónica de cada palabra",
+    "takeChanged": "Usar las palabras nuevas",
+    "typingHint": "- entre sílabas, _ sostiene una nota. Tab completa una palabra; Mayús+Tab o ✓ la conserva tal cual."
   },
   "menu": {
     "edit": "Editar",
     "help": "Ayuda",
+    "sheetsPdf": "Exportar partituras como PDF…",
+    "sheetsPrint": "Imprimir partituras…",
     "track": "Pista",
     "transport": "Transporte",
     "view": "Ver"
@@ -1277,7 +1298,9 @@
   },
   "panels": {
     "attach": "Devolver a la ventana principal",
-    "attachHint": "Arrastra para mover esta ventana. El botón devuelve el panel.",
+    "attachHint": "Arrastra para mover esta ventana. ⇲ devuelve el panel a la ventana principal.",
+    "close": "Ocultar esta ventana",
+    "closeHint": "Oculta esta ventana. El botón del panel en la ventana principal la vuelve a abrir donde la dejaste.",
     "detach": "Abrir en su propia ventana",
     "editor": "Editor",
     "editorHint": "Edita las notas, las velocidades y la automatización dentro del clip seleccionado.",
@@ -1318,8 +1341,19 @@
       "tooManyTitle": "Demasiadas notas para el escenario",
       "tooManyBody": "Esta pista toca {{notes}} notas, y el escenario toca como máximo {{most}} por pista. Divídela en pistas más cortas, o sigue otra."
     },
+    "sheets": "Partituras",
+    "sheetsHint": "Cualquier pista MIDI como partitura, siguiendo el cabezal de reproducción.",
     "settings": "Ajustes",
     "tooNarrow": "La ventana es demasiado estrecha para {{region}}"
+  },
+  "sheets": {
+    "empty": "Aún no hay ninguna pista MIDI para escribir en partitura.",
+    "emptyBody": "Pon notas en una pista MIDI y su partitura aparecerá aquí, junto con la partitura completa de todas las pistas.",
+    "tooMany": "Esta pista toca {{notes}} notas, y una partitura admite hasta {{most}}. Divídela en pistas más cortas para leerla como partitura.",
+    "tooManyShort": "{{notes}} notas: demasiadas para una partitura",
+    "loading": "Escribiendo la partitura…",
+    "failed": "No se pudo escribir esta partitura. Cierra el panel Partituras y vuelve a abrirlo.",
+    "desk": "Todas las partituras"
   },
   "patterns": {
     "add": "Nuevo patrón",
@@ -1351,7 +1385,25 @@
     "rename": "Renombrar",
     "rowEmpty": "Nada aún",
     "search": "Buscar patrones",
-    "clipGone": "Se eliminó el clip que tocaba esta fila. Elige otro de la lista."
+    "clipGone": "Se eliminó el clip que tocaba esta fila. Elige otro de la lista.",
+    "rowOn": "Reproducir {{name}}",
+    "route": "Adónde envía {{name}}",
+    "rowGraph": "{{name}}: mostrar sus pasos en el gráfico",
+    "steps": "Pasos",
+    "stepsOf": "Pasos de {{name}}",
+    "fewerSteps": "Un paso menos",
+    "moreSteps": "Un paso más",
+    "pastStep": "Paso {{step}}, tras el final: alargar el patrón hasta aquí",
+    "openMelody": "Melodía de {{name}}, notas: {{notes}}. Haz doble clic o pulsa Intro para editarla.",
+    "newRow": "Nueva fila de instrumento",
+    "searchInstruments": "Buscar instrumentos",
+    "readingInstruments": "Leyendo los instrumentos…",
+    "noInstruments": "Ningún instrumento coincide.",
+    "moreInstruments": "Se muestran {{shown}} de {{total}}. Escribe para acotar la lista.",
+    "existingTracks": "Pistas que no están en este patrón",
+    "graphLane": "Valor que se dibuja para {{name}}",
+    "finePitch": "Afinación fina",
+    "stepValue": "{{lane}} · {{voice}}, paso {{step}}"
   },
   "pack": {
     "add": "Añadir un one-shot de {{name}} al pack",
@@ -1771,9 +1823,10 @@
       "editor": "Mostrar u ocultar el Editor",
       "explorer": "Mostrar u ocultar el Explorador de archivos",
       "mixer": "Mostrar u ocultar el Mezclador",
-      "patterns": "Alternar el centro entre el Arreglo y el Rack de patrones",
+      "patterns": "Mostrar u ocultar el Rack de patrones",
       "room": "Mostrar u ocultar la Sala",
-      "stage": "Mostrar u ocultar el Escenario"
+      "stage": "Mostrar u ocultar el Escenario",
+      "sheets": "Mostrar u ocultar las Partituras"
     },
     "project": {
       "new": "Proyecto nuevo",
@@ -1792,6 +1845,18 @@
     },
     "transport": {
       "playPause": "Reproducir o pausar"
+    },
+    "sheets": {
+      "open1": "Abrir la partitura completa (partitura 1)",
+      "open2": "Abrir la partitura 2",
+      "open3": "Abrir la partitura 3",
+      "open4": "Abrir la partitura 4",
+      "open5": "Abrir la partitura 5",
+      "open6": "Abrir la partitura 6",
+      "open7": "Abrir la partitura 7",
+      "open8": "Abrir la partitura 8",
+      "open9": "Abrir la partitura 9",
+      "back": "Volver de la partitura abierta"
     }
   },
   "snap": {
@@ -2060,11 +2125,47 @@
       "notOnTrack": "{{name}} no está en esta pista. Selecciona la pista donde lo pusiste o vuelve un paso atrás.",
       "showEditor": "Muestra el Editor: su pestaña Rack de dispositivos tiene los dispositivos de la pista seleccionada.",
       "dropHere": "Suéltalo aquí, en terreno vacío bajo la última pista: el tema llega entero, como pistas y secciones.",
-      "showArrangement": "Muestra el arreglo: el tema llega ahí.",
       "noticeHere": "Es esta línea. Su ✕ la quita cuando la hayas leído.",
       "noticeAfter": "Aparece sobre el arreglo cuando llega un tema entero. Un solo loop no dice nada.",
       "flipOpen": "Pulsa Abrir. Pon un loop en el cristal y pulsa START; luego arrastra una página marcada ARRASTRAR A LA DAW al arreglo: llega como clip.",
       "takeOpen": "Pulsa Abrir. Escribe un artista en Busca un artista, elige una de sus épocas y luego un rol en ella: Principal, Ad-lib, Doble, Armonía o FX."
     }
+  },
+  "trackLock": {
+    "lock": "Bloquear {{track}}",
+    "hint": "Bloquea las notas y los clips de esta pista: nada puede cambiarlos hasta que se desbloquee. Su mezcla sigue libre.",
+    "refused": "La pista {{name}} está bloqueada: desbloquéala para cambiar sus notas o clips"
+  },
+  "tray": {
+    "open": "Leer {{sheet}} a todo lo ancho ({{key}})",
+    "openUnkeyed": "Leer {{sheet}} a todo lo ancho",
+    "lock": "Bloquear {{track}}: sus notas no se pueden cambiar hasta desbloquearla",
+    "grip": "Arrastra {{track}} fuera como MIDI, o haz clic para elegirla junto con otras",
+    "dragAll": "Arrastrar todo",
+    "dragAllTitle": "Arrastra la pista de cada partitura como MIDI al escritorio o a otro programa",
+    "balanceTitle": "Pistas de audio frente a pistas MIDI: a la izquierda solo el audio, a la derecha solo el MIDI, en el centro ambos al máximo",
+    "print": "Imprimir",
+    "printTitle": "Imprimir todas las partituras"
+  },
+  "reader": {
+    "back": "Volver a todas las partituras (Esc)",
+    "page": "Página {{n}} de {{total}}",
+    "sections": "Secciones",
+    "goTo": "Ir a {{section}}, compás {{bar}}, y tocar desde ahí",
+    "noNotes": "Esta pista no tiene notas para una partitura guía. Elige una pista MIDI que toque la melodía.",
+    "chordsOwn": "Acordes: los de la propia pista",
+    "chordsNone": "Sin cifrado de acordes: ninguna pista toca acordes",
+    "chordsFrom": "Acordes de {{track}}",
+    "leadTitle": "Abrir la partitura guía de esta pista en el panel Partituras: la melodía, su letra bajo las notas y los acordes encima"
+  },
+  "pdf": {
+    "failed": "No se pudo crear el PDF: {{reason}}",
+    "making": "Creando el PDF de las partituras…",
+    "nothing": "Ninguna pista MIDI tiene notas todavía, así que no hay partituras que crear.",
+    "printFailed": "No se pudieron imprimir las partituras: {{reason}}",
+    "printing": "Preparando las partituras para imprimir…",
+    "progress": "Creando el PDF: página {{n}} de {{total}}",
+    "saved": "El PDF de las partituras está guardado: {{path}}",
+    "tooBig": "El PDF ocuparía {{size}} MB, más de los {{most}} MB que puede ocupar un PDF."
   }
 }

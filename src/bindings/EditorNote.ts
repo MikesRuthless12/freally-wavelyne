@@ -31,4 +31,13 @@ chance: number,
 /**
  * ⛔ **How far its velocity may wander**, 0–127 — B5-3. ⚠ 0 is *never*.
  */
-velocityDeviation: number, };
+velocityDeviation: number, 
+/**
+ * ⛔ **Where it sits, left to right**, −100 to 100 — TASK-398C, drawn in
+ * the Pattern Rack's graph (`Note::pan`).
+ */
+pan: number, 
+/**
+ * ⛔ **How far off its pitch it is tuned**, in cents — TASK-398C.
+ */
+fine: number, };

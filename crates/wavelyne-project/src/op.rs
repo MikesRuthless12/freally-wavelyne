@@ -211,6 +211,18 @@ pub enum ProjectField {
     /// The ceiling on it is two hours and lives in [`crate::length`], which is
     /// the one place that decides — see `Project::apply`.
     Length,
+    /// ⛔⛔ **THE AUDIO ↔ MIDI BALANCE** — TASK-393B (owner, 2026-11-02,
+    /// TASK-390): the sheet tray's slider, which blends the project's audio
+    /// tracks against its MIDI tracks. −1 is only the audio, 0 both at full,
+    /// +1 only the MIDI.
+    ///
+    /// ⚠ **A project field, beside the master fader**, for the master's reason:
+    /// it belongs to the whole session and to no track — and it is NEVER written
+    /// into a track's own fader. ⚠ Dragged, so it coalesces as the master fader
+    /// does ([`Target::is_continuous`]): a drag is one undo press. ⚠ A listening
+    /// aid: the engine hears it live and an export does not
+    /// (`wavelyne_audio::balance`).
+    AudioMidiBalance,
 
     // ── The compound fields ─────────────────────────────────────────────
     //
@@ -285,6 +297,10 @@ pub enum TrackField {
     CompCrossfade,
     /// ⛔ How it follows its automation — TASK-058.
     AutomationMode,
+    /// ⛔⛔ **Locked: its notes and clips cannot be changed** — TASK-393A. See
+    /// [`crate::track::Track::locked`]. ⚠ A click, not a drag: one undo press
+    /// per press, never coalesced.
+    Locked,
     // ── ⛔ The strip's own seven effects — Flipcopy's knob grid ─────────────
     //
     // ⚠ **One field per KNOB, not one for the grid.** Last-writer-wins is per
@@ -335,7 +351,8 @@ impl TrackField {
             | Self::DrumMap
             | Self::Comp
             | Self::CompCrossfade
-            | Self::AutomationMode => None,
+            | Self::AutomationMode
+            | Self::Locked => None,
         }
     }
 }
@@ -401,6 +418,10 @@ pub enum NoteField {
     Chance,
     /// ⛔ **How far its velocity may wander**, 0–127 — B5-3.
     VelocityDeviation,
+    /// ⛔ **Where it sits, left to right**, −100 to 100 — TASK-398C.
+    Pan,
+    /// ⛔ **How far off its pitch it is tuned**, −100 to 100 cents — TASK-398C.
+    Fine,
 }
 
 /// One scalar field of a pattern.
@@ -771,7 +792,11 @@ impl Target {
                     ..
                 }
                 | Self::ProjectField {
-                    field: ProjectField::MasterGainDb | ProjectField::MasterPan,
+                    field: ProjectField::MasterGainDb
+                        | ProjectField::MasterPan
+                        // ⛔ TASK-393B: the tray's slider is dragged, as the
+                        // master fader is.
+                        | ProjectField::AudioMidiBalance,
                 }
         )
     }

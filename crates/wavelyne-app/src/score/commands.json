@@ -320,18 +320,22 @@
     },
     {
       "name": "lyrics_set",
-      "fate": "m4",
-      "reason": "Lyrics under the notes and the dictionary's kept words (TASK-395)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne's own lyrics_edit types the words (TASK-395): the Lyric Lane is the one home of the words (owner, 2026-11-02), and Handscore's lyrics box did not come."
     },
     {
       "name": "words_get",
       "fate": "m4",
-      "reason": "Lyrics under the notes and the dictionary's kept words (TASK-395)."
+      "answered": true,
+      "mutates": false,
+      "reason": "The producer's own words (TASK-395): words.json in this machine's data folder, which completion and correction read. Changes nothing a project holds."
     },
     {
       "name": "words_add",
       "fate": "m4",
-      "reason": "Lyrics under the notes and the dictionary's kept words (TASK-395)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Keeps a word as typed in words.json in this machine's data folder (TASK-395): never corrected again, offered by completion. Changes nothing a project holds."
     },
     {
       "name": "history_get",
@@ -450,23 +454,23 @@
     },
     {
       "name": "credits_get",
-      "fate": "m4",
-      "reason": "The PDF and its credits (TASK-396)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne’s own (TASK-396): the PDF’s credits are the Ledger’s, read through the Split Sheet’s split_sheet, split_sheet_channels and session_author. Handscore’s typed credits do not come."
     },
     {
       "name": "credits_set",
-      "fate": "m4",
-      "reason": "The PDF and its credits (TASK-396)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne’s own (TASK-396): nothing is typed in. The PDF credits only what the Ledger derives from the operation log (§ F-03), each name as its producer gave it in Settings ▸ Collaboration."
     },
     {
       "name": "pdf_chunk",
-      "fate": "m4",
-      "reason": "The PDF and its credits (TASK-396)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne’s own sheets_pdf_save (TASK-396) takes the whole PDF as the request’s raw body: no pieces to gather."
     },
     {
       "name": "export_pdf",
-      "fate": "m4",
-      "reason": "The PDF and its credits (TASK-396)."
+      "fate": "wavelyne",
+      "reason": "Wavelyne’s own sheets_pdf_save (TASK-396): the operating system’s save dialog, the file named from the project, no path from the page; sheets_print prints the same pages."
     },
     {
       "name": "lessons_enter",
@@ -897,6 +901,22 @@
       "mutates": false,
       "handscore": false,
       "reason": "Wavelyne's own (TASK-372): one MIDI track as the song the stage follows, with the hands' plan made for it and what stands. Handscore's stage held one song and never asked for a track."
+    },
+    {
+      "name": "sheets_get",
+      "fate": "m4",
+      "answered": true,
+      "mutates": false,
+      "handscore": false,
+      "reason": "Wavelyne's own (TASK-391, TASK-392): any MIDI track as its sheet reads it, its fretting plan or its sticking with it, and the song's tempo, metre and key maps and its markers. Handscore's sheets read its one song."
+    },
+    {
+      "name": "lyrics_craft",
+      "fate": "m4",
+      "answered": true,
+      "mutates": false,
+      "handscore": false,
+      "reason": "Wavelyne's own (TASK-395): the Lyric Lane's checks on a track's lyric sheet, its fit to the track's notes, its stresses, rhymes, schemes, flow grid and pocket. Handscore read its one song's words box."
     }
   ]
 }

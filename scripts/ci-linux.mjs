@@ -269,11 +269,15 @@ set -euo pipefail
 sudo chown runner:runner /work
 
 echo "── syncing the working tree into the volume ─────────────────────────────"
+# The one-shots are excluded too (2026-11-03): they are gitignored build output,
+# and the Windows clips copied over the container's own every run made its bake
+# (scripts/bake-oneshots.mjs) re-render all of them, 5.5 minutes, each time.
 rsync -a --delete \
   --exclude '/target' --exclude '/node_modules' \
   --exclude '/src-tauri/target' --exclude '/playwright-report' \
   --exclude '/test-results' --exclude '/dist' \
   --exclude '/packaging/secrets' \
+  --exclude '/src-tauri/assets/oneshots' \
   /src/ /work/
 
 # The updater's private key never lands in the volume, which outlives every
@@ -494,6 +498,11 @@ async function main() {
     // the owner's watcher waits for this leg's own last line (TASK-336).
     '-e',
     'WAVELYNE_CI_LEG=container',
+    // ⚠ The cores the container may use (2026-11-03). `--cpus` is a quota, which
+    // no core count inside can see, so `cargo-test-parallel.mjs` sized its lanes
+    // for every core of the VM and ran several threads per core it had.
+    '-e',
+    `WAVELYNE_CI_CORES=${CPUS}`,
     // ⛔ The image's ENTRYPOINT registers a GitHub Actions runner. That is the
     // OTHER use of this image; here it is overridden away entirely, which is
     // what keeps this script incapable of talking to GitHub at all.

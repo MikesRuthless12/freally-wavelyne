@@ -14,11 +14,55 @@
  * ⛔ **And Backing's** (PRD FR-063, Open Question 18; `core::hands::played`): with a
  * guitar playing one part and Backing off, the parts it does not play are silent —
  * muted, as the plugin mutes them — so they are never lit.
+ *
+ * ⛔⛔ **One rule over any lines of notes** (Phase M4's `/simplify`, ALT#11): [`soundingOf`] and
+ * [`litTicks`] are the rule itself; the stage's arrangement ([`soundingAt`]) and the Sheets
+ * reader's tracks (`components/sheets/sounding.ts`) each adapt into them, never a second copy.
  */
 
-import type { Arrangement, ArrangementPart, PartAssignment, PartKind } from '../bindings/score';
+import type {
+  Arrangement,
+  ArrangementPart,
+  PartAssignment,
+  PartKind,
+  PlayedNote,
+} from '../bindings/score';
+import { lastAtOrBefore } from '../lib/sorted';
 import { heard } from '../score/lib/mix';
 import { PPQ } from '../score/state/transport';
+
+/** ⛔ How long a note is lit: its own length (a tick at least) — a drum hit's a sixteenth at least. */
+export const litTicks = (note: Pick<PlayedNote, 'lenTicks'>, drums: boolean): number =>
+  drums ? Math.max(PPQ / 4, note.lenTicks) : Math.max(1, note.lenTicks);
+
+/** One line of notes asked what sounds: a part, a drum kit, a sheet's track. */
+export interface SoundingLine {
+  /** Its notes, by their start. */
+  readonly notes: readonly PlayedNote[];
+  /** Drum hits: each lit a sixteenth at least ([`litTicks`]). */
+  readonly drums: boolean;
+  /**
+   * The longest any of its notes is lit, where it is known: a tick looks back from the last note
+   * started only that far. Unknown, every note started is looked at.
+   */
+  readonly longest?: number;
+}
+
+/**
+ * ⛔⛔ **The ids sounding at `tick`** on `lines` (each a heard one): every note from its start up
+ * to, not including, its end ([`litTicks`]). A search, never a walk of what is still to come.
+ */
+export function soundingOf(lines: Iterable<SoundingLine>, tick: number): Set<number> {
+  const ids = new Set<number>();
+  for (const { notes, drums, longest } of lines) {
+    for (let i = lastAtOrBefore(notes, tick, (n) => n.startTick); i >= 0; i--) {
+      const note = notes[i]!;
+      if (longest !== undefined && note.startTick <= tick - longest) break;
+      if (tick < note.startTick + litTicks(note, drums)) ids.add(note.id);
+    }
+  }
+  return ids;
+}
 
 /** A part's sounding state: muted (its own, or another's solo), on, or absent. */
 export function partState(
@@ -68,20 +112,11 @@ export function soundingAt(
   plays?: Plays | null,
 ): Set<number> {
   const parts = soundingParts(arrangement, plays);
-  const ids = new Set<number>();
-  for (const part of arrangement.parts) {
-    if (!parts.has(part.kind)) continue;
-    for (const note of part.notes) {
-      if (note.startTick > tick) break;
-      if (tick < note.startTick + Math.max(1, note.lenTicks)) ids.add(note.id);
-    }
-  }
+  const lines: SoundingLine[] = arrangement.parts
+    .filter((part) => parts.has(part.kind))
+    .map((part) => ({ notes: part.notes, drums: false }));
   const drums = arrangement.drums;
-  if (drums && heard(arrangement.parts, drums, drums.solo)) {
-    for (const note of drums.notes) {
-      if (note.startTick > tick) break;
-      if (tick < note.startTick + Math.max(PPQ / 4, note.lenTicks)) ids.add(note.id);
-    }
-  }
-  return ids;
+  if (drums && heard(arrangement.parts, drums, drums.solo))
+    lines.push({ notes: drums.notes, drums: true });
+  return soundingOf(lines, tick);
 }

@@ -1091,12 +1091,17 @@
     "cliches": "Frases comunes:",
     "craftReport": "Informe de oficio",
     "credits": "Créditos",
+    "creditsNone": "Todavía no hay nadie con nombre. Los créditos salen de quién escribió qué en este proyecto, con el nombre que cada productor pone en Ajustes ▸ Colaboración.",
+    "creditsRule": "Los compositores escribieron notas que siguen en la canción; los productores colocaron sus clips o sus dispositivos. Leído del historial de este proyecto, con los nombres que cada productor se dio; nada los verifica.",
+    "creditsUnread": "No se pudo leer el historial de este proyecto, así que no se acredita a nadie.",
     "energy": "Energía",
     "fits": "Cada línea cabe en su compás",
+    "fromBar": "{{value}} desde el compás {{bar}}",
     "holds": "Una portada y luego estas hojas: {{sheets}}.",
     "instruments": "Instrumentos",
     "keyScale": "Tonalidad y escala",
     "label": "Sello discográfico",
+    "leftOut": "Una pista omitida: más notas de las que admite una partitura ({{notes}}; como máximo {{most}})",
     "lyricSheet": "Hoja de letra",
     "made": "Hecho con Freally Wavelyne · {{date}}",
     "matchedOnly": "Lo que coincide con una canción no se puede exportar, así que queda fuera.",
@@ -1108,6 +1113,7 @@
     "pageCount_one": "pág. {{n}}: {{count}}",
     "pageCount_other": "pág. {{n}}: {{count}}",
     "perPage": "Notas por página",
+    "perTrack": "Notas por pista",
     "playedOn": "Tocada en {{instrument}}; le van: {{suggested}}",
     "producers": "Productores",
     "prosody": "Sílabas tónicas en tiempos fuertes",
@@ -1125,6 +1131,7 @@
     "tempo": "Tempo",
     "time": "Duración total",
     "title": "Exportar a PDF",
+    "unnamed": "Sin nombre",
     "vocalists": "Vocalistas",
     "writers": "Compositores",
     "writing": "Escribiendo el PDF…"
@@ -1267,7 +1274,8 @@
       "drums": "Bat.",
       "melody": "Mel."
     },
-    "untitledSong": "Canción sin título"
+    "untitledSong": "Canción sin título",
+    "lead": "Partitura guía"
   },
   "shortcuts": {
     "arrangement": "Abrir el arreglo, o volver",

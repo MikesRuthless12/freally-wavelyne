@@ -176,7 +176,7 @@ impl Rig {
             }
             Voice::String(engine) => {
                 for note in notes {
-                    if let NoteMessage::On { note, velocity } = note.message {
+                    if let NoteMessage::On { note, velocity, .. } = note.message {
                         engine.note_on(note, velocity);
                     }
                 }
@@ -205,7 +205,7 @@ impl Rig {
             .iter()
             .map(|&note| TimedNote {
                 frame: 0,
-                message: NoteMessage::On { note, velocity },
+                message: NoteMessage::on(note, velocity),
             })
             .collect();
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
