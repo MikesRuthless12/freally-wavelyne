@@ -72,6 +72,21 @@ pub enum AutomationTarget {
     Heat,
     /// The strip's pitch mod.
     PitchMod,
+    /// ⛔ The strip's Granular — TASK-423, appended, so every saved lane keeps
+    /// its order.
+    Granular,
+    /// The strip compressor's switch: under half a lane is off.
+    CompressorOn,
+    /// The strip compressor's threshold.
+    CompressorThresholdDb,
+    /// Its ratio.
+    CompressorRatio,
+    /// Its attack.
+    CompressorAttackMs,
+    /// Its release.
+    CompressorReleaseMs,
+    /// Its makeup.
+    CompressorMakeupDb,
 }
 
 impl AutomationTarget {
@@ -87,6 +102,13 @@ impl AutomationTarget {
             Self::Echo => Some(StripFxField::Echo),
             Self::Heat => Some(StripFxField::Heat),
             Self::PitchMod => Some(StripFxField::PitchMod),
+            Self::Granular => Some(StripFxField::Granular),
+            Self::CompressorOn => Some(StripFxField::CompressorOn),
+            Self::CompressorThresholdDb => Some(StripFxField::CompressorThresholdDb),
+            Self::CompressorRatio => Some(StripFxField::CompressorRatio),
+            Self::CompressorAttackMs => Some(StripFxField::CompressorAttackMs),
+            Self::CompressorReleaseMs => Some(StripFxField::CompressorReleaseMs),
+            Self::CompressorMakeupDb => Some(StripFxField::CompressorMakeupDb),
             Self::Volume | Self::Pan | Self::Mute | Self::Send { .. } | Self::Device { .. } => None,
         }
     }
@@ -103,6 +125,13 @@ impl AutomationTarget {
             StripFxField::Echo => Self::Echo,
             StripFxField::Heat => Self::Heat,
             StripFxField::PitchMod => Self::PitchMod,
+            StripFxField::Granular => Self::Granular,
+            StripFxField::CompressorOn => Self::CompressorOn,
+            StripFxField::CompressorThresholdDb => Self::CompressorThresholdDb,
+            StripFxField::CompressorRatio => Self::CompressorRatio,
+            StripFxField::CompressorAttackMs => Self::CompressorAttackMs,
+            StripFxField::CompressorReleaseMs => Self::CompressorReleaseMs,
+            StripFxField::CompressorMakeupDb => Self::CompressorMakeupDb,
         }
     }
 }

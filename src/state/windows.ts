@@ -24,7 +24,7 @@
 import { refreshOpenDevicePanel } from '../components/devices/openPanel';
 import { openEditorFor } from '../components/editors/routing';
 
-import { readAttention, type Attention } from './across';
+import { readAttention, type Attention, type OpenedClip } from './across';
 import { closeAudioEditor } from './audioEditor';
 import { watchConverting } from './convert';
 import { watchExporting } from './exporting';
@@ -79,6 +79,8 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   // ⚠ What this window last acted on. Module-local to the closure, because
   // every window has its own and nothing renders them.
   let seenAttention = -1;
+  // ⚠ The attention this window last read, to tell a lyric ask from a look moved.
+  let readBefore: Attention | undefined;
   let seenPanels = -1;
   let seenPrefs = -1;
   // ⚠ The seam counter a re-read is already in flight for, or `-1` for none.
@@ -168,7 +170,16 @@ export function connectWindows(region: DetachableId | undefined): () => void {
     if (attention !== seenAttention) {
       seenAttention = attention;
       void readAttention().then((held) => {
-        if (held !== undefined) apply(held, region);
+        if (held === undefined) return;
+        const before = readBefore;
+        readBefore = held;
+        // ⛔⛔ **A lesson's ask for the Lyric Lane moves this counter too** (425.2, F2R6:
+        // `state/lyricLane.ts`), and is no look moved: applied again, the clip went back through
+        // the routing rule and raised a detached editor over the lesson. ⚠ Only a move that
+        // carries a new ask and nothing else is passed over — the same clip shared again is the
+        // producer bringing the editor forward, as it always was.
+        if (before !== undefined && onlyAnAsk(before, held)) return;
+        apply(held, region);
       });
     }
   });
@@ -189,6 +200,28 @@ export function connectWindows(region: DetachableId | undefined): () => void {
  */
 async function followTheProject(): Promise<void> {
   await Promise.allSettled([refreshOpenEditors(), refreshOpenDevicePanel()]);
+}
+
+/**
+ * ⛔ **Whether the attention moved only by a lyric ask** — a new ask, the same selection and the
+ * same clip (F2R6; see where it is asked).
+ */
+function onlyAnAsk(before: Attention, now: Attention): boolean {
+  return (
+    askOf(now) !== askOf(before) &&
+    now.selected === before.selected &&
+    sameClip(now.clip, before.clip)
+  );
+}
+
+/** The lyric ask's count an attention carries — `undefined` from a Rust that keeps none. */
+function askOf(attention: Attention): number | undefined {
+  return (attention as { readonly lyricLane?: { readonly asked?: number } }).lyricLane?.asked;
+}
+
+function sameClip(a: OpenedClip | null, b: OpenedClip | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.id === b.id && a.content === b.content && a.drumKit === b.drumKit && a.track === b.track;
 }
 
 /**

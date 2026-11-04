@@ -396,6 +396,7 @@ fn notes_inside_a_whole_pattern_are_counted() {
         notes,
         cc_lanes: Vec::new(),
         swing: 0,
+        classic: None,
     };
 
     let log = vec![op(
@@ -453,6 +454,7 @@ fn the_two_records_of_authorship_agree() {
         notes: hers,
         cc_lanes: Vec::new(),
         swing: 0,
+        classic: None,
     };
     let kai_source = MidiSource {
         id: MidiSourceId::new(),
@@ -461,6 +463,7 @@ fn the_two_records_of_authorship_agree() {
         notes: his,
         cc_lanes: Vec::new(),
         swing: 0,
+        classic: None,
     };
 
     let log = vec![

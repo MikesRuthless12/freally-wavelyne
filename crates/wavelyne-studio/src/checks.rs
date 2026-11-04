@@ -168,88 +168,269 @@ impl Default for CarCheck {
 }
 
 /// **Offline.** The phone check of a printed master at `sample_rate` (the samples both channels
-/// have).
+/// have). [`Checker`] over the whole buffer at once.
 pub fn phone(left: &[f32], right: &[f32], sample_rate: f32) -> PhoneCheck {
-    let master = Master::of(left, right);
-    if master.is_silent() {
-        return PhoneCheck::default();
-    }
-    let spectra = master.spectra();
-    let energy = |bins: &[f32], (lo, hi): (f32, f32)| {
-        analysis::band_energy_db(bins, sample_rate, FRAME, lo, hi)
-    };
-    let mix = energy(&spectra.both, MIX_HZ);
-
-    let fundamentals = energy(&spectra.both, BASS_FUNDAMENTALS_HZ);
-    let bass_through_harmonics_db = energy(&spectra.both, BASS_HARMONICS_HZ) - fundamentals;
-    let bass_lost = fundamentals - mix > FUNDAMENTALS_STRONG_DB
-        && bass_through_harmonics_db < -HARMONICS_UNDER_MAX_DB;
-
-    let correlation = analysis::correlation(left, right);
-    let mono_loss_db = analysis::power_db(master.stereo_power())
-        - analysis::power_db(analysis::mean_square(&master.mid));
-    let folds_badly = correlation <= 0.0 || mono_loss_db > MONO_LOSS_MAX_DB;
-
-    let low_end_side_db = energy(&spectra.side, LOW_END_HZ) - energy(&spectra.mid, LOW_END_HZ);
-    let low_end_wide = energy(&spectra.both, LOW_END_HZ) - mix > LOW_END_PRESENT_DB
-        && low_end_side_db > LOW_END_SIDE_MAX_DB;
-
-    PhoneCheck {
-        passed: !(bass_lost || folds_badly || low_end_wide),
-        bass_through_harmonics_db,
-        correlation,
-        mono_loss_db,
-        low_end_side_db,
-        notes: notes(&[
-            (bass_lost, CheckNote::AddBassHarmonics),
-            (folds_badly, CheckNote::FixPhase),
-            (low_end_wide, CheckNote::NarrowLowEnd),
-        ]),
-    }
+    let mut checker = Checker::new(sample_rate);
+    checker.push(left, right);
+    checker.finish().phone
 }
 
 /// **Offline.** The car check of a printed master at `sample_rate` (the samples both channels
-/// have).
+/// have). [`Checker`] over the whole buffer at once.
 pub fn car(left: &[f32], right: &[f32], sample_rate: f32) -> CarCheck {
-    let master = Master::of(left, right);
-    if master.is_silent() {
-        return CarCheck::default();
+    let mut checker = Checker::new(sample_rate);
+    checker.push(left, right);
+    checker.finish().car
+}
+
+/// Both checks of one master.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(
+    feature = "model",
+    derive(serde::Serialize, serde::Deserialize, ts_rs::TS)
+)]
+#[cfg_attr(feature = "model", serde(rename_all = "camelCase", default))]
+#[cfg_attr(feature = "model", ts(export_to = "ipc-types.ts"))]
+pub struct Checks {
+    /// As a phone's small speaker plays it.
+    pub phone: PhoneCheck,
+    /// As a car's cabin plays it.
+    pub car: CarCheck,
+}
+
+/// **Offline, streamed** (Wavelyne's Phase M6, TASK-418): both checks of a master as it is
+/// written, in pieces of any length — its spectra, its channels' correlation and its mean squares
+/// summed as they go, so a master of any length is checked holding one frame of it, never the
+/// whole. [`phone`] and [`car`] are this over one whole buffer: the same frames, the same sums,
+/// in the same order, so the two give the same bits. ⚠ Allocates in `new` (a frame's window
+/// and the spectra's sums); never on the audio thread.
+#[derive(Clone, Debug)]
+pub struct Checker {
+    sample_rate: f32,
+    spectrum: Spectrum,
+    /// The last [`FRAME`] mid `(L + R) / 2` and side `(L − R) / 2` samples, twice over, so the
+    /// newest frame is always one contiguous window: `[at..at + FRAME]`, oldest first.
+    mid: Vec<f32>,
+    side: Vec<f32>,
+    at: usize,
+    /// Samples pushed.
+    count: usize,
+    /// Each bin's power summed over the frames so far, the mid's and the side's.
+    mid_power: Vec<f64>,
+    side_power: Vec<f64>,
+    frames: f64,
+    /// The sums of squares, the mid's and the side's.
+    mid_squares: f64,
+    side_squares: f64,
+    /// The channels' correlation's sums: `Σ l·r`, `Σ l²`, `Σ r²`.
+    lr: f64,
+    ll: f64,
+    rr: f64,
+}
+
+impl Checker {
+    /// A master at `sample_rate`, from its first sample.
+    pub fn new(sample_rate: f32) -> Self {
+        let spectrum = Spectrum::new(FRAME);
+        let bins = spectrum.bins();
+        Self {
+            sample_rate,
+            spectrum,
+            mid: vec![0.0; 2 * FRAME],
+            side: vec![0.0; 2 * FRAME],
+            at: 0,
+            count: 0,
+            mid_power: vec![0.0; bins],
+            side_power: vec![0.0; bins],
+            frames: 0.0,
+            mid_squares: 0.0,
+            side_squares: 0.0,
+            lr: 0.0,
+            ll: 0.0,
+            rr: 0.0,
+        }
     }
-    let mut levels = [FLOOR_DB; BANDS];
-    analysis::bands(&master.spectra().both, sample_rate, FRAME, &mut levels);
-    // Each band as (its centre in Hz, in octaves, its level).
-    let top = sample_rate * NYQUIST_SHARE;
-    let points: Vec<(f32, f64, f64)> = levels
-        .iter()
-        .enumerate()
-        .map(|(i, &db)| (analysis::band_centre_hz(i), db))
-        .filter(|&(hz, _)| hz < top)
-        .map(|(hz, db)| (hz, f64::from(hz).log2(), f64::from(db)))
-        .collect();
-    let inside = |hz: f32, (lo, hi): (f32, f32)| (lo..=hi).contains(&hz);
-    let line = Line::fit(
-        points
+
+    /// The next stretch of the master, any length (the samples both channels have). Every whole
+    /// frame, half a frame on from the last, is analysed as it completes.
+    pub fn push(&mut self, left: &[f32], right: &[f32]) {
+        for (&l, &r) in left.iter().zip(right) {
+            let (mid, side) = (0.5 * (l + r), 0.5 * (l - r));
+            self.mid[self.at] = mid;
+            self.mid[self.at + FRAME] = mid;
+            self.side[self.at] = side;
+            self.side[self.at + FRAME] = side;
+            self.at = (self.at + 1) % FRAME;
+            self.count += 1;
+            self.mid_squares += f64::from(mid).powi(2);
+            self.side_squares += f64::from(side).powi(2);
+            let (l, r) = (f64::from(l), f64::from(r));
+            self.lr += l * r;
+            self.ll += l * l;
+            self.rr += r * r;
+            if self.count >= FRAME && (self.count - FRAME).is_multiple_of(HOP) {
+                self.frame(FRAME);
+            }
+        }
+    }
+
+    /// The newest `len` samples analysed as one frame (zero-padded before them when `len` is
+    /// under a frame) and added to the sums.
+    fn frame(&mut self, len: usize) {
+        let end = self.at + FRAME;
+        add(
+            &mut self.mid_power,
+            self.spectrum.power(&self.mid[end - len..end]),
+        );
+        add(
+            &mut self.side_power,
+            self.spectrum.power(&self.side[end - len..end]),
+        );
+        self.frames += 1.0;
+    }
+
+    /// The mean of the squares summed in `sum` (0 for none).
+    fn mean(&self, sum: f64) -> f64 {
+        if self.count == 0 {
+            return 0.0;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let n = self.count as f64;
+        sum / n
+    }
+
+    /// The channels' average power: the mean of `(l² + r²) / 2`, which is the mid's plus the
+    /// side's.
+    fn stereo_power(&self) -> f64 {
+        self.mean(self.mid_squares) + self.mean(self.side_squares)
+    }
+
+    /// The channels' correlation, −1 to +1 (0 when either is silent) — `analysis::correlation`'s
+    /// arithmetic over the sums.
+    fn correlation(&self) -> f32 {
+        let norm = (self.ll * self.rr).sqrt();
+        if norm > 0.0 && norm.is_finite() {
+            #[allow(clippy::cast_possible_truncation)]
+            let c = (self.lr / norm).clamp(-1.0, 1.0) as f32;
+            c
+        } else {
+            0.0
+        }
+    }
+
+    /// Both checks of the whole master: a master shorter than a frame is the one frame it fills;
+    /// a silent one passes both with neutral readings.
+    pub fn finish(mut self) -> Checks {
+        if analysis::power_db(self.stereo_power()) < SILENCE_DB {
+            return Checks::default();
+        }
+        if self.count < FRAME {
+            self.frame(self.count);
+        }
+        let spectra = self.spectra();
+        Checks {
+            phone: self.phone_of(&spectra),
+            car: self.car_of(&spectra),
+        }
+    }
+
+    /// The sums as dB a bin: the mid's, the side's, and the channels' average (their sum:
+    /// `|M|² + |S|² = (|L|² + |R|²) / 2`, bin by bin).
+    fn spectra(&self) -> Spectra {
+        let frames = self.frames;
+        let db = |power: &[f64]| -> Vec<f32> {
+            power
+                .iter()
+                .map(|&p| analysis::power_db(p / frames))
+                .collect()
+        };
+        Spectra {
+            both: self
+                .mid_power
+                .iter()
+                .zip(&self.side_power)
+                .map(|(m, s)| analysis::power_db((m + s) / frames))
+                .collect(),
+            mid: db(&self.mid_power),
+            side: db(&self.side_power),
+        }
+    }
+
+    fn phone_of(&self, spectra: &Spectra) -> PhoneCheck {
+        let sample_rate = self.sample_rate;
+        let energy = |bins: &[f32], (lo, hi): (f32, f32)| {
+            analysis::band_energy_db(bins, sample_rate, FRAME, lo, hi)
+        };
+        let mix = energy(&spectra.both, MIX_HZ);
+
+        let fundamentals = energy(&spectra.both, BASS_FUNDAMENTALS_HZ);
+        let bass_through_harmonics_db = energy(&spectra.both, BASS_HARMONICS_HZ) - fundamentals;
+        let bass_lost = fundamentals - mix > FUNDAMENTALS_STRONG_DB
+            && bass_through_harmonics_db < -HARMONICS_UNDER_MAX_DB;
+
+        let correlation = self.correlation();
+        let mono_loss_db = analysis::power_db(self.stereo_power())
+            - analysis::power_db(self.mean(self.mid_squares));
+        let folds_badly = correlation <= 0.0 || mono_loss_db > MONO_LOSS_MAX_DB;
+
+        let low_end_side_db = energy(&spectra.side, LOW_END_HZ) - energy(&spectra.mid, LOW_END_HZ);
+        let low_end_wide = energy(&spectra.both, LOW_END_HZ) - mix > LOW_END_PRESENT_DB
+            && low_end_side_db > LOW_END_SIDE_MAX_DB;
+
+        PhoneCheck {
+            passed: !(bass_lost || folds_badly || low_end_wide),
+            bass_through_harmonics_db,
+            correlation,
+            mono_loss_db,
+            low_end_side_db,
+            notes: notes(&[
+                (bass_lost, CheckNote::AddBassHarmonics),
+                (folds_badly, CheckNote::FixPhase),
+                (low_end_wide, CheckNote::NarrowLowEnd),
+            ]),
+        }
+    }
+
+    fn car_of(&self, spectra: &Spectra) -> CarCheck {
+        let sample_rate = self.sample_rate;
+        let mut levels = [FLOOR_DB; BANDS];
+        analysis::bands(&spectra.both, sample_rate, FRAME, &mut levels);
+        // Each band as (its centre in Hz, in octaves, its level).
+        let top = sample_rate * NYQUIST_SHARE;
+        let points: Vec<(f32, f64, f64)> = levels
             .iter()
-            .filter(|p| inside(p.0, SLOPE_HZ) && !inside(p.0, BOOM_HZ) && !inside(p.0, LOW_MIDS_HZ))
-            .map(|p| (p.1, p.2)),
-    );
-    let buildup = |region: (f32, f32)| {
-        line.mean_excess(
+            .enumerate()
+            .map(|(i, &db)| (analysis::band_centre_hz(i), db))
+            .filter(|&(hz, _)| hz < top)
+            .map(|(hz, db)| (hz, f64::from(hz).log2(), f64::from(db)))
+            .collect();
+        let inside = |hz: f32, (lo, hi): (f32, f32)| (lo..=hi).contains(&hz);
+        let line = Line::fit(
             points
                 .iter()
-                .filter(|p| inside(p.0, region))
+                .filter(|p| {
+                    inside(p.0, SLOPE_HZ) && !inside(p.0, BOOM_HZ) && !inside(p.0, LOW_MIDS_HZ)
+                })
                 .map(|p| (p.1, p.2)),
-        )
-    };
-    let buildup_80_150_db = buildup(BOOM_HZ);
-    let buildup_200_400_db = buildup(LOW_MIDS_HZ);
-    let boom = buildup_80_150_db > BUILDUP_MAX_DB;
-    let mud = buildup_200_400_db > BUILDUP_MAX_DB;
-    CarCheck {
-        passed: !(boom || mud),
-        buildup_80_150_db,
-        buildup_200_400_db,
-        notes: notes(&[(boom, CheckNote::CutBoom), (mud, CheckNote::CutLowMids)]),
+        );
+        let buildup = |region: (f32, f32)| {
+            line.mean_excess(
+                points
+                    .iter()
+                    .filter(|p| inside(p.0, region))
+                    .map(|p| (p.1, p.2)),
+            )
+        };
+        let buildup_80_150_db = buildup(BOOM_HZ);
+        let buildup_200_400_db = buildup(LOW_MIDS_HZ);
+        let boom = buildup_80_150_db > BUILDUP_MAX_DB;
+        let mud = buildup_200_400_db > BUILDUP_MAX_DB;
+        CarCheck {
+            passed: !(boom || mud),
+            buildup_80_150_db,
+            buildup_200_400_db,
+            notes: notes(&[(boom, CheckNote::CutBoom), (mud, CheckNote::CutLowMids)]),
+        }
     }
 }
 
@@ -266,70 +447,12 @@ fn notes(found: &[(bool, CheckNote)]) -> [Option<CheckNote>; 4] {
     notes
 }
 
-/// A master as its mid `(L + R) / 2` and side `(L − R) / 2`.
-struct Master {
-    mid: Vec<f32>,
-    side: Vec<f32>,
-}
-
 /// A master's spectra averaged over its frames, dB a bin: the mid's, the side's, and the channels'
-/// average (their sum: `|M|² + |S|² = (|L|² + |R|²) / 2`, bin by bin).
+/// average.
 struct Spectra {
     mid: Vec<f32>,
     side: Vec<f32>,
     both: Vec<f32>,
-}
-
-impl Master {
-    fn of(left: &[f32], right: &[f32]) -> Self {
-        let (mid, side) = left
-            .iter()
-            .zip(right)
-            .map(|(&l, &r)| (0.5 * (l + r), 0.5 * (l - r)))
-            .unzip();
-        Self { mid, side }
-    }
-
-    /// The channels' average power: the mean of `(l² + r²) / 2`, which is the mid's plus the
-    /// side's.
-    fn stereo_power(&self) -> f64 {
-        analysis::mean_square(&self.mid) + analysis::mean_square(&self.side)
-    }
-
-    fn is_silent(&self) -> bool {
-        analysis::power_db(self.stereo_power()) < SILENCE_DB
-    }
-
-    /// Every whole frame, half a frame apart (a master shorter than a frame: the one frame it
-    /// fills).
-    fn spectra(&self) -> Spectra {
-        let mut spectrum = Spectrum::new(FRAME);
-        let bins = spectrum.bins();
-        let (mut mid, mut side) = (vec![0.0f64; bins], vec![0.0f64; bins]);
-        let len = self.mid.len();
-        let mut frames = 0.0f64;
-        for start in (0..=len.saturating_sub(FRAME)).step_by(HOP) {
-            let end = (start + FRAME).min(len);
-            add(&mut mid, spectrum.power(&self.mid[start..end]));
-            add(&mut side, spectrum.power(&self.side[start..end]));
-            frames += 1.0;
-        }
-        let db = |power: &[f64]| -> Vec<f32> {
-            power
-                .iter()
-                .map(|&p| analysis::power_db(p / frames))
-                .collect()
-        };
-        Spectra {
-            both: mid
-                .iter()
-                .zip(&side)
-                .map(|(m, s)| analysis::power_db((m + s) / frames))
-                .collect(),
-            mid: db(&mid),
-            side: db(&side),
-        }
-    }
 }
 
 fn add(sum: &mut [f64], power: &[f64]) {
@@ -444,7 +567,7 @@ impl Processor for PhoneSpeaker {
     }
 }
 
-fn phone_sections(sample_rate: f32) -> [Design; 4] {
+pub(crate) fn phone_sections(sample_rate: f32) -> [Design; 4] {
     let [q1, q2] = BUTTERWORTH_4_Q;
     let (bump_hz, bump_q, bump_db) = PHONE_BUMP;
     [
@@ -463,7 +586,7 @@ fn phone_sections(sample_rate: f32) -> [Design; 4] {
 
 /// The gain that gives pink noise its level back through `sections`: their power response's mean
 /// over log-frequency (1/24-octave steps from 20 Hz to 20 kHz, or to just under Nyquist), inverted.
-fn pink_makeup(sections: &[Design], sample_rate: f32) -> f32 {
+pub(crate) fn pink_makeup(sections: &[Design], sample_rate: f32) -> f32 {
     let top = 20_000f32.min(sample_rate * 0.49);
     let (mut sum, mut count) = (0.0f64, 0.0f64);
     for step in 0..=240u8 {
@@ -532,6 +655,12 @@ impl Processor for CarCabin {
 }
 
 fn cabin_filters(sample_rate: f32) -> [Stereo; 3] {
+    cabin_sections(sample_rate).map(Stereo::new)
+}
+
+/// The car cabin's three sections at `sample_rate` — shared with the monitor's lens
+/// (`crate::lens`), so *hear it as a car* is this cabin and no second one.
+pub(crate) fn cabin_sections(sample_rate: f32) -> [Design; 3] {
     let (low_hz, low_db) = CABIN_LOW_SHELF;
     let (bump_hz, bump_q, bump_db) = CABIN_BUMP;
     let (high_hz, high_db) = CABIN_HIGH_SHELF;
@@ -546,7 +675,6 @@ fn cabin_filters(sample_rate: f32) -> [Stereo; 3] {
             sample_rate,
         ),
     ]
-    .map(Stereo::new)
 }
 
 #[cfg(test)]
@@ -740,5 +868,37 @@ mod tests {
             .chain(&r[48_000..])
             .all(|y| y.abs() < 1e-20));
         cabin.process(&mut [], &mut []);
+    }
+
+    /// ⛔ Wavelyne's Phase M6 (TASK-418): a master checked as it is written, in pieces of any
+    /// length, gives exactly the checks of the whole buffer — a long one (many frames) and one
+    /// shorter than a frame (the one frame it fills) alike.
+    #[test]
+    fn a_master_checked_in_pieces_is_checked_as_the_whole() {
+        let bass = bass_mix(1, 3.3);
+        let noise = pink(5, bass.len());
+        let left: Vec<f32> = bass.iter().zip(&noise).map(|(b, n)| b + n).collect();
+        let right: Vec<f32> = bass.iter().zip(&noise).map(|(b, n)| b - 0.5 * n).collect();
+        for len in [left.len(), FRAME - 7] {
+            let (left, right) = (&left[..len], &right[..len]);
+            let mut checker = Checker::new(RATE);
+            let mut at = 0;
+            for piece in [1, 4_095, 4_096, 4_097, 333, 20_000].iter().cycle() {
+                let end = (at + piece).min(len);
+                checker.push(&left[at..end], &right[at..end]);
+                at = end;
+                if at == len {
+                    break;
+                }
+            }
+            let checks = checker.finish();
+            assert_eq!(checks.phone, phone(left, right, RATE), "{len} samples");
+            assert_eq!(checks.car, car(left, right, RATE), "{len} samples");
+        }
+        assert_eq!(
+            Checker::new(RATE).finish(),
+            Checks::default(),
+            "nothing pushed is silence"
+        );
     }
 }

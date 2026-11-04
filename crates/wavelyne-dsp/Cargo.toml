@@ -50,6 +50,14 @@ freally-library.workspace = true
 # dependencies of its own and forbids `unsafe`.
 wavelyne-amp.workspace = true
 
+# ⛔ **The doubler's and the ducker's DSP: Freally Handscore's studio,
+# `wavelyne-studio`** (Phase M1's TASK-317 brought it in; Phase M6's TASK-415
+# and TASK-416 made the two devices of it). `devices::doubler` and
+# `devices::ducker` are thin hosts over its `Doubler` and `Ducker` and author
+# no DSP, so never two of the same. ⚠ No dependencies of its own with its
+# `model` feature off (the default here), and it forbids `unsafe`.
+wavelyne-studio.workspace = true
+
 # ⛔ **The drum machine's own kits: Freally Handscore's drum synthesizer,
 # `wavelyne-drumsynth`** (Phase M1's TASK-318 brought it in; TASK-380 made its
 # four electronic kits the drum machine's). `drumkits` renders a kit from its

@@ -598,11 +598,15 @@ pub struct DeviceCard {
     /// and so whether the card offers *Sidechain from*.
     ///
     /// ⚠ **The running plugin's own answer** — its layout as it loaded — so
-    /// `None` until it is loaded, and for every stock device: the scan's
-    /// description of a plugin carries no buses, and guessing from a name would
-    /// put a picker on a reverb that cannot hear a key. Filled by the
-    /// application, which holds the running plugins (`main.rs`'s
-    /// `device_rack`).
+    /// `None` until it is loaded: the scan's description of a plugin carries no
+    /// buses, and guessing from a name would put a picker on a reverb that
+    /// cannot hear a key. Filled by the application, which holds the running
+    /// plugins (`main.rs`'s `device_rack`).
+    ///
+    /// ⛔ **And `Some(true)` for a stock device with a side-chain input** —
+    /// TASK-416, `Wavelyne Ducker`: the roster's own answer
+    /// (`wavelyne_dsp::registry::takes_key`, pinned to the device's), filled
+    /// here. Every other stock device carries `None`, as before.
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sidechain: Option<bool>,
@@ -711,6 +715,18 @@ pub struct RackView {
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key_from: Option<TrackId>,
+    /// ⛔⛔ **The key the track names is a track that is gone** — TASK-416.
+    ///
+    /// ▶ The key is kept by the source's id, so deleting the source leaves the
+    /// track naming a track the project no longer has (and an undo of the
+    /// deletion brings the key back with it). The engine hears no key — a
+    /// ducker passes the sound untouched — and the card SAYS why, rather than
+    /// showing *None* as though nobody had ever chosen one. ⚠ `Some(true)`
+    /// only then; absent otherwise, including for a key dropped for closing a
+    /// loop, which is not gone.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_gone: Option<bool>,
 }
 
 /// ⚠ Past this many devices the rack draws collapsed.
@@ -772,7 +788,18 @@ pub fn rack(project: &Project, track: TrackId, index: &PluginIndex, sample_rate:
         groups,
         drops,
         key_from: crate::mixer::wired_key(project, track),
+        key_gone: found
+            .input
+            .key_from
+            .is_some_and(|source| project.track(source).is_none())
+            .then_some(true),
     }
+}
+
+/// ⛔ **Whether `kind` is a stock device with a side-chain input** — TASK-416:
+/// the roster's answer, read without building one.
+fn takes_key(kind: &DeviceKind) -> bool {
+    matches!(kind, DeviceKind::Stock { type_id } if wavelyne_dsp::registry::takes_key(type_id))
 }
 
 /// One device, as a card.
@@ -815,9 +842,9 @@ pub fn card(device: &Device, index: &PluginIndex, sample_rate: u32) -> DeviceCar
         missing,
         found_by_name,
         has_editor,
-        // ⚠ The running plugin's answer, filled by the application — see the
-        // field.
-        sidechain: None,
+        // ⚠ A hosted plugin's is the running plugin's answer, filled by the
+        // application; a stock device's is the roster's — see the field.
+        sidechain: takes_key(&device.kind).then_some(true),
     }
 }
 
@@ -1849,6 +1876,98 @@ mod tests {
             Some(beat_id),
             "a key that closes no loop is not shown"
         );
+    }
+
+    /// ⛔⛔ **WAVELYNE DUCKER'S CARD OFFERS *SIDECHAIN FROM* — AND SAYS WHEN ITS
+    /// KEY IS GONE** — TASK-416.
+    ///
+    /// ▶ The key is the track's, chosen by name and kept by id: a rename of
+    /// the key track leaves it named; deleting the key track leaves the bass
+    /// naming a track that is not there, and the rack says so (`key_gone`)
+    /// rather than drawing *None* as though nobody had chosen; an undo of the
+    /// deletion brings the key back. ⚠ Only a device with a side-chain input
+    /// offers the picker: the ducker does, the doubler beside it does not.
+    #[test]
+    fn the_duckers_card_offers_its_key_and_says_when_it_is_gone() {
+        use wavelyne_project::id::AuthorId;
+        use wavelyne_project::ops;
+        use wavelyne_project::track::Track;
+
+        let stock = |type_id: &str| Device {
+            kind: DeviceKind::Stock {
+                type_id: type_id.to_owned(),
+            },
+            ..hosted("Stock", "stock", 0)
+        };
+        let mut project = Project::new(AuthorId::nil(), "Keys", 0);
+        let kick = Track::new(TrackKind::Audio, "Kick");
+        let mut bass = Track::new(TrackKind::Audio, "Bass");
+        let (kick_id, bass_id) = (kick.id, bass.id);
+        bass.chain.devices = vec![stock("ducker"), stock("doubler")];
+        bass.input.key_from = Some(kick_id);
+        for (at, track) in [kick, bass].into_iter().enumerate() {
+            project
+                .commit(ops::add_track(track), i64::try_from(at).unwrap_or(0))
+                .expect("the track is valid")
+                .expect("and it changed something");
+        }
+        let view = |project: &Project| rack(project, bass_id, &index_of(vec![]), 48_000);
+
+        let keyed = view(&project);
+        assert_eq!(
+            keyed.cards[0].sidechain,
+            Some(true),
+            "⛔ the ducker's card does not offer Sidechain from"
+        );
+        assert_eq!(
+            keyed.cards[1].sidechain, None,
+            "the doubler cannot hear a key and its card offers one"
+        );
+        assert_eq!(keyed.key_from, Some(kick_id));
+        assert_eq!(keyed.key_gone, None);
+
+        // ⚠ A rename: the key is the same track under its new name.
+        project
+            .commit(ops::rename_track(kick_id, "Kick (808)"), 5)
+            .expect("valid")
+            .expect("changed");
+        assert_eq!(
+            view(&project).key_from,
+            Some(kick_id),
+            "⛔ renaming the key track lost the key"
+        );
+
+        // ⛔ The key track deleted: no key wired, and the rack says it is gone.
+        let removal = project
+            .commit(ops::remove_track(&project, kick_id), 6)
+            .expect("valid")
+            .expect("changed");
+        let gone = view(&project);
+        assert_eq!(
+            gone.key_from, None,
+            "a key to a deleted track reads as wired"
+        );
+        assert_eq!(
+            gone.key_gone,
+            Some(true),
+            "⛔ the ducker's key track is gone and the rack does not say so"
+        );
+        assert_eq!(
+            gone.cards[0].sidechain,
+            Some(true),
+            "the picker left with the key, so the producer cannot choose again"
+        );
+
+        // ⚠ And an undo of the deletion brings the key back with the track.
+        let inverse = removal.undoing(AuthorId::nil(), removal.lamport + 1_000, 7);
+        project.apply(&inverse).expect("the undo applies");
+        let back = view(&project);
+        assert_eq!(
+            back.key_from,
+            Some(kick_id),
+            "the undo did not bring the key back"
+        );
+        assert_eq!(back.key_gone, None);
     }
 
     #[test]

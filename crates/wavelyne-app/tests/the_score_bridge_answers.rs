@@ -27,13 +27,18 @@ use wavelyne_project::{ops, AuthorId};
 use serde_json::{json, Value};
 
 // ⚠ Workspace dependencies this test does not use.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -129,11 +134,14 @@ fn a_command_not_answered_is_refused_with_its_fate() {
         generate["error"],
         json!({ "key": keys::UNKNOWN_COMMAND, "args": { "command": "generate", "fate": "never" } })
     );
-    // ⚠ An *m5* row: by M2's end the grade and the intake answer, and by M4's
-    // the sheets and the Lyric Lane's words (`words_get`), so no `m2-later` or
-    // `m4` row is left unanswered to be the example.
-    let lessons = ask_with(&mut session, &still(), body("lessons_enter").as_bytes());
-    assert_eq!(lessons["error"]["args"]["fate"], "m5");
+    // ⚠ An *wavelyne* row: by M2's end the grade and the intake answer, by
+    // M4's the sheets and the Lyric Lane's words (`words_get`), and by M5's
+    // every lesson's command (the flow takes last, 2026-11-04), so no
+    // `m2-later`, `m4` or `m5` row is left unanswered to be the example. A
+    // working song's title is the lesson project's own name, renamed by
+    // Wavelyne's own rename.
+    let title = ask_with(&mut session, &still(), body("song_title_set").as_bytes());
+    assert_eq!(title["error"]["args"]["fate"], "wavelyne");
     let stage = ask_with(&mut session, &still(), body("instruments_list").as_bytes());
     assert_eq!(stage["error"]["args"]["fate"], "m3");
     let nobody = ask_with(&mut session, &still(), body("make_coffee").as_bytes());

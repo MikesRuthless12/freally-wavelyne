@@ -33,14 +33,19 @@ use wavelyne_project::track::{Device, DeviceKind, Domain, PluginIdentity, Track,
 use wavelyne_project::{ops, AuthorId, NoteId};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
 use serde_json as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -594,10 +599,13 @@ fn the_companion_export_renders_through_the_door_that_takes_the_plugins() {
         .filter(|line| !line.trim_start().starts_with("//"))
         .collect::<Vec<_>>()
         .join("\n");
-    let hosted = code.matches("bounce::render_hosted(").count();
+    // ⚠ Since TASK-422 every file of the export is written as it renders:
+    // `render_streaming` is the same door, streamed, and takes the plugins too.
+    let hosted = code.matches("bounce::render_hosted(").count()
+        + code.matches("bounce::render_streaming(").count();
     assert!(
         hosted >= 2,
-        "the companion export no longer renders through `render_hosted` ({hosted} calls), so \
+        "the companion export no longer renders through `render_hosted` or `render_streaming` ({hosted} calls), so \
          this gate checks nothing"
     );
     assert!(

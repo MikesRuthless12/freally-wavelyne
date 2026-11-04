@@ -112,11 +112,38 @@ impl DelayLine {
     /// is audible as a loud burst of the wrong material.
     #[must_use]
     pub fn read(&self, delay: f64) -> f64 {
+        let (whole, at) = self.lagrange_point(delay);
+        lagrange5(&self.taps(whole), at)
+    }
+
+    /// ⛔⛔ **[`Self::read`], THE SAME BITS, ITS SIX WEIGHTS KEPT IN `kernel`
+    /// WHILE THE FRACTION HOLDS** — TASK-424.
+    ///
+    /// ▶ Each read solves six Lagrange weights — thirty multiplies and thirty
+    /// divides — and a line read at a length that does not move (every FDN
+    /// tank at a Modulation of zero: the strip's Room, `Coil`, `Vault`,
+    /// `Baffle`) asks for the same six every frame. Sixteen lines of the
+    /// strip's Room were 64 µs of its 170 a block (TASK-424's profile). ⛔
+    /// **Bit for bit `read`**: the weights are solved by the same arithmetic in
+    /// the same order and summed as `read` sums them
+    /// (`a_kept_lagrange_read_is_the_solved_one_to_the_bit`); a moving read
+    /// solves them every frame, as before.
+    #[must_use]
+    pub fn read_kept(&self, delay: f64, kernel: &mut LagrangeKernel) -> f64 {
+        let (whole, at) = self.lagrange_point(delay);
+        kernel.solve(at);
+        weighted_sum(&kernel.weights, &self.taps(whole))
+    }
+
+    /// ⛔ **Where [`Self::read`] reads `delay` from** — clamped to the line:
+    /// the whole samples back, and the point among the six taps
+    /// (`2.0 ..= 3.0`, the kernel's centre segment).
+    fn lagrange_point(&self, delay: f64) -> (usize, f64) {
         let delay = delay.clamp(0.0, self.max_delay());
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let whole = delay.floor() as usize;
         let fraction = delay - delay.floor();
-        lagrange5(&self.taps(whole), fraction + 2.0)
+        (whole, fraction + 2.0)
     }
 
     /// ⛔ **[`Self::read`] at a whole-sample delay, without the kernel.**
@@ -160,9 +187,35 @@ impl DelayLine {
     /// ⚠ The delay is clamped so the kernel cannot reach past the write head
     /// on one side or off the end of the line on the other. A read that wrapped
     /// would be a burst of the wrong audio, at full level, once per buffer.
+    ///
+    /// ⚠ Its weights solved afresh for every read: [`Self::read_sinc_kept`]
+    /// with a kernel of its own (425.1 — the two were the same loop written
+    /// twice). A head that reads again keeps its kernel and skips the solving.
     #[must_use]
     pub fn read_sinc(&self, delay: f64) -> f64 {
-        const HALF: i64 = 16;
+        self.read_sinc_kept(delay, &mut SincKernel::new())
+    }
+
+    /// ⛔⛔ **[`Self::read_sinc`], THE SAME BITS, ITS WEIGHTS KEPT IN `kernel`
+    /// WHILE THE FRACTION HOLDS** — TASK-424.
+    ///
+    /// ▶ Each of `read_sinc`'s 32 taps solves a `sin` and a Kaiser window (a
+    /// Bessel series), so one read is about a thousand transcendental steps —
+    /// and `Relay` reads twice a frame, a channel: 611 µs of a 2,667 µs block
+    /// on the reference laptop, a quarter of the audio thread's whole period
+    /// for one delay (TASK-424's profile; TASK-411 measured it 300× the
+    /// studio's delay). ⚠ Every weight is a function of the read's FRACTION
+    /// alone, and a delay that is not gliding reads the same fraction frame
+    /// after frame — so the weights are solved when the fraction changes and
+    /// reused while it holds. ⛔ **Bit for bit `read_sinc`** — which is this
+    /// read with a kernel solved afresh, the weights multiplied in the order
+    /// it always took them (`sample · sinc · window`) and summed in the same
+    /// order: a kept kernel reads what a fresh one does
+    /// (`a_kept_sinc_read_is_the_solved_one_to_the_bit`). A gliding delay
+    /// solves them every frame, as before.
+    #[must_use]
+    pub fn read_sinc_kept(&self, delay: f64, kernel: &mut SincKernel) -> f64 {
+        const HALF: i64 = SincKernel::HALF;
         #[allow(clippy::cast_precision_loss)]
         let lowest = (HALF - 1) as f64;
         #[allow(clippy::cast_precision_loss)]
@@ -174,20 +227,17 @@ impl DelayLine {
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let whole = delay.floor() as i64;
         let fraction = delay - delay.floor();
+        kernel.solve(fraction);
 
         let mut sum = 0.0;
-        for tap in -(HALF - 1)..=HALF {
+        for (at, tap) in (-(HALF - 1)..=HALF).enumerate() {
             let back = whole + tap;
             if back < 0 {
                 continue;
             }
             #[allow(clippy::cast_sign_loss)]
             let index = (self.cursor + self.buffer.len() - back as usize - 1) & self.mask;
-            #[allow(clippy::cast_precision_loss)]
-            let distance = tap as f64 - fraction;
-            #[allow(clippy::cast_precision_loss)]
-            let half = HALF as f64;
-            sum += self.buffer[index] * sinc(distance) * kaiser(distance, half);
+            sum += self.buffer[index] * kernel.sinc[at] * kernel.window[at];
         }
         sum
     }
@@ -206,23 +256,124 @@ impl DelayLine {
     }
 }
 
+/// ⛔ **[`DelayLine::read_sinc_kept`]'s weights, for the fraction they were
+/// solved at** — TASK-424. One per read head: a device that reads two
+/// different fractions a frame keeps two, or each read solves again.
+///
+/// ⚠ Sized once (two arrays of 32), so a device holds it inline and the audio
+/// thread never allocates for it.
+#[derive(Clone, Debug)]
+pub struct SincKernel {
+    /// The fraction the weights are for, as its bits; `None` until the first
+    /// read.
+    fraction: Option<u64>,
+    /// `sinc(tap − fraction)`, taps −15 ..= 16.
+    sinc: [f64; 32],
+    /// `kaiser(tap − fraction, 16)`, the same taps.
+    window: [f64; 32],
+}
+
+impl SincKernel {
+    /// The kernel's half-width: taps reach `HALF − 1` back and `HALF` ahead.
+    const HALF: i64 = 16;
+
+    /// A kernel with no weights solved yet.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            fraction: None,
+            sinc: [0.0; 32],
+            window: [0.0; 32],
+        }
+    }
+
+    /// ⛔ The weights for `fraction` — solved, or kept when they already
+    /// are.
+    fn solve(&mut self, fraction: f64) {
+        if self.fraction == Some(fraction.to_bits()) {
+            return;
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let half = Self::HALF as f64;
+        for (at, tap) in (-(Self::HALF - 1)..=Self::HALF).enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let distance = tap as f64 - fraction;
+            self.sinc[at] = sinc(distance);
+            self.window[at] = kaiser(distance, half);
+        }
+        self.fraction = Some(fraction.to_bits());
+    }
+}
+
+impl Default for SincKernel {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// ⛔ **[`DelayLine::read_kept`]'s six weights, for the point they were solved
+/// at** — TASK-424. One per read head; sized inline, never allocated.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct LagrangeKernel {
+    /// The point the weights are for, as its bits; `None` until the first
+    /// read.
+    at: Option<u64>,
+    /// The weights, tap 0 to 5.
+    weights: [f64; 6],
+}
+
+impl LagrangeKernel {
+    /// A kernel with no weights solved yet.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            at: None,
+            weights: [0.0; 6],
+        }
+    }
+
+    /// ⛔ The weights for `x` — [`lagrange5`]'s own ([`lagrange_weights`]) —
+    /// or kept when they already are.
+    fn solve(&mut self, x: f64) {
+        if self.at == Some(x.to_bits()) {
+            return;
+        }
+        self.weights = lagrange_weights(x);
+        self.at = Some(x.to_bits());
+    }
+}
+
 /// Fifth-order Lagrange interpolation of six equally spaced points at `x`.
 ///
 /// `x` is in samples from `taps[0]`; the useful range is `2.0 ..= 3.0`, which
 /// is the centre segment where the kernel is best conditioned.
 fn lagrange5(taps: &[f64; 6], x: f64) -> f64 {
-    let mut sum = 0.0;
-    for (i, tap) in taps.iter().enumerate() {
-        let mut weight = 1.0;
+    weighted_sum(&lagrange_weights(x), taps)
+}
+
+/// ⛔ **Fifth-order Lagrange's six weights at `x`**, tap 0 to 5 — the one
+/// place they are solved, for [`lagrange5`] and for a kept kernel
+/// ([`LagrangeKernel`]), so the two can never drift apart (425.1).
+fn lagrange_weights(x: f64) -> [f64; 6] {
+    let mut weights = [1.0; 6];
+    for (i, weight) in weights.iter_mut().enumerate() {
         #[allow(clippy::cast_precision_loss)]
         let xi = i as f64;
         for j in 0..6 {
             if j != i {
                 #[allow(clippy::cast_precision_loss)]
                 let xj = j as f64;
-                weight *= (x - xj) / (xi - xj);
+                *weight *= (x - xj) / (xi - xj);
             }
         }
+    }
+    weights
+}
+
+/// `Σ weight · tap`, summed from tap 0.
+fn weighted_sum(weights: &[f64; 6], taps: &[f64; 6]) -> f64 {
+    let mut sum = 0.0;
+    for (weight, tap) in weights.iter().zip(taps) {
         sum += weight * tap;
     }
     sum
@@ -877,6 +1028,88 @@ mod tests {
                 (lagrange - sinc).abs() < 1e-9,
                 "at {delay}: {lagrange} vs {sinc}"
             );
+        }
+    }
+
+    /// ⛔⛔ TASK-424: **the kept kernel reads what the solved one reads, to the
+    /// bit** — a held delay (the weights kept), a gliding one (solved every
+    /// read), one kernel shared by two lines at the same fraction, whole
+    /// samples, both clamps, and a line too short for the sinc head.
+    #[test]
+    fn a_kept_sinc_read_is_the_solved_one_to_the_bit() {
+        let mut lines = [DelayLine::new(4_096), DelayLine::new(4_096)];
+        let mut kernel = SincKernel::new();
+        let mut seed = 0x2545_f491_u32;
+        for n in 0..12_000_u32 {
+            for (at, line) in lines.iter_mut().enumerate() {
+                seed ^= seed << 13;
+                seed ^= seed >> 17;
+                seed ^= seed << 5;
+                let noise = f64::from(seed) / f64::from(u32::MAX) - 0.5;
+                #[allow(clippy::cast_precision_loss)]
+                let tone =
+                    (core::f64::consts::TAU * 1_234.5 * f64::from(n) / RATE + at as f64).sin();
+                line.write(0.6 * tone + 0.2 * noise);
+            }
+            // A held read for a while, then a glide, then held again, then the
+            // ends of the line.
+            let delay = match n {
+                0..3_000 => 375.257,
+                3_000..6_000 => 375.257 + f64::from(n - 3_000) * 0.013_7,
+                6_000..9_000 => 16.0,
+                9_000..10_000 => 3.25,
+                10_000..11_000 => 1.0e9,
+                _ => f64::from(n % 97) + 0.5,
+            };
+            for line in &lines {
+                let solved = line.read_sinc(delay);
+                let kept = line.read_sinc_kept(delay, &mut kernel);
+                assert_eq!(
+                    kept.to_bits(),
+                    solved.to_bits(),
+                    "frame {n}, delay {delay}: {kept} kept against {solved} solved"
+                );
+            }
+        }
+        let short = DelayLine::new(8);
+        assert_eq!(
+            short.read_sinc_kept(3.5, &mut kernel).to_bits(),
+            short.read_sinc(3.5).to_bits()
+        );
+    }
+
+    /// ⛔⛔ TASK-424: **the kept Lagrange read is `read`, to the bit** — a held
+    /// length (the weights kept), a moving one (solved every read), whole
+    /// samples, one kernel shared by two lines, and both clamps.
+    #[test]
+    fn a_kept_lagrange_read_is_the_solved_one_to_the_bit() {
+        let mut lines = [DelayLine::new(2_048), DelayLine::new(2_048)];
+        let mut kernel = LagrangeKernel::new();
+        let mut seed = 0x1234_5678_u32;
+        for n in 0..9_000_u32 {
+            for line in &mut lines {
+                seed ^= seed << 13;
+                seed ^= seed >> 17;
+                seed ^= seed << 5;
+                line.write(f64::from(seed) / f64::from(u32::MAX) - 0.5);
+            }
+            let delay = match n {
+                0..2_000 => 1_187.375,
+                2_000..4_000 => 600.25 + 3.0 * (f64::from(n) * 0.01).sin(),
+                4_000..5_000 => 37.0,
+                5_000..6_000 => -4.0,
+                6_000..7_000 => 1.0e9,
+                _ => f64::from(n % 211) * 0.37,
+            };
+            for line in &lines {
+                let solved = line.read(delay);
+                let kept = line.read_kept(delay, &mut kernel);
+                assert_eq!(
+                    kept.to_bits(),
+                    solved.to_bits(),
+                    "frame {n}, delay {delay}: {kept} kept against {solved} solved"
+                );
+            }
         }
     }
 

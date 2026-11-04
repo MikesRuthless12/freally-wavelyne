@@ -24,9 +24,12 @@
 // a Tauri command is how you find out what the front end asked for.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// ⛔⛔ The Final check window's commands — Phase M6, TASK-417–419, TASK-422.
+mod finalcheck;
 mod hosting;
 mod room;
 mod score;
+mod suggest;
 // ⛔⛔ **THE NATIVE macOS SPLASH — TASK-134A.** It replaces the webview splash on
 // macOS alone, which is what let `macos-private-api` go. Windows and Linux keep
 // the webview one: two implementations of one screen is a real cost and it is
@@ -1041,6 +1044,9 @@ struct Health {
     sample_rate: u32,
     /// ⚠ How many inputs it has, so the picker cannot offer one it lacks.
     input_channels: u16,
+    /// ⛔ TASK-405: what the input device is called, for live listening to name
+    /// the input a lesson hears (`None`: no input opened).
+    input_device: Option<String>,
 }
 
 /// Opens the device on a thread of its own and leaves it running.
@@ -1054,10 +1060,16 @@ fn start_audio() -> Audio {
     // ⛔ Built once and never rebuilt: the device thread reopens the stream on
     // every interface change, and a bank rebuilt there would strand the reader
     // that is already holding this one.
-    let taps = Arc::new(wavelyne_audio::taps::Taps::new());
+    // ⛔ TASK-414: and the live device faces' bank, the product's one
+    // (`FaceBank::global`) — only the live stream's taps carry it.
+    let taps = Arc::new(
+        wavelyne_audio::taps::Taps::new().with_faces(wavelyne_audio::faces::FaceBank::global()),
+    );
     let masking = Arc::new(std::sync::Mutex::new(None));
     let loudness = Arc::new(std::sync::Mutex::new(None));
     let controls = Arc::new(Controls::default());
+    // ⛔ A lesson's keys are stamped with where this transport is (TASK-401).
+    wavelyne_app::score::lessons::keys::attach_clock(Arc::clone(&controls));
     // ⛔ **The interface sounds' switch, as this machine left it** — read out
     // of the stored document before anything can ask for a sound; every later
     // change arrives through `preferences_write`.
@@ -1065,6 +1077,32 @@ fn start_audio() -> Audio {
         store::read_document(store::PREFERENCES_FILE).as_deref(),
     ));
     let health = Arc::new(Mutex::new(Health::default()));
+    // ⛔⛔ TASK-405: **live listening, on this engine's input** — the lessons
+    // and Handscore's `listen_*` commands hear through it. ⚠ What is open is
+    // asked of the device thread's health each time (a reopen changes it), and
+    // a device that is not running has no input to hear.
+    let health_for_listening = Arc::clone(&health);
+    wavelyne_app::score::listen::attach(Arc::new(wavelyne_app::score::listen::Listening::new(
+        Arc::clone(&controls),
+        // ⚠ The four facts read under the lock, not the whole health cloned
+        // out of it; a poisoned lock answers no input at all.
+        move || {
+            health_for_listening
+                .lock()
+                .map(|health| wavelyne_app::score::listen::InputInfo {
+                    device: health.input_device.clone().filter(|_| health.running),
+                    channels: if health.running {
+                        health.input_channels
+                    } else {
+                        0
+                    },
+                    rate: health.sample_rate,
+                    output: health.device.clone(),
+                })
+                .unwrap_or_default()
+        },
+        store::data_dir(),
+    )));
     let mixer = Arc::new(Mutex::new(Mixer::new()));
     let projection = Arc::new(Mutex::new(wavelyne_app::mixer::Projection::new()));
     let peaks = Arc::new(Mutex::new(wavelyne_explorer::index::PeakCache::new()));
@@ -1283,6 +1321,7 @@ fn start_audio() -> Audio {
                     Ok(engine) => {
                         if let Ok(mut guard) = health_for_thread.lock() {
                             guard.input_channels = engine.input_channels();
+                            guard.input_device = engine.input_name().map(str::to_owned);
                             guard.running = true;
                             guard.failure = None;
                             guard.device = Some(engine.device_name().to_owned());
@@ -4764,15 +4803,17 @@ fn mixer_set_pan(
     commit_and_reproject(&audio, &project, gesture)
 }
 
-/// ⛔⛔ **Turns one of a strip's seven knobs** — Low, Mid, High, Room, Echo,
-/// Heat or Pitch Mod, Freally Flipcopy's grid. See
+/// ⛔⛔ **Turns one of a strip's knobs** — Low, Mid, High, Room, Echo, Heat or
+/// Pitch Mod (Freally Flipcopy's grid), Granular, or the strip compressor's
+/// switch and settings (Freally Handscore's, TASK-423). See
 /// `wavelyne_project::track::StripFx`.
 ///
-/// ⚠ **`track` is required**: the master has no knobs — Flipcopy's master strip
-/// has only its fader — so there is no `None` here the way there is for the
-/// pan. ⚠ `field` arrives as the knob's wire name (`eqLowDb` … `pitchMod`) and
-/// anything else is refused before this body runs; a value past the knob's
-/// travel, or not a number, is refused by `apply`, as a pan is.
+/// ⚠ **`track` `None` is the master**, and the master has ONE knob, Granular
+/// (Handscore's master had it after the sum); any other field asked of it is
+/// refused here. ⚠ `field` arrives as the knob's wire name (`eqLowDb` …
+/// `compressorMakeupDb`) and anything else is refused before this body runs; a
+/// value past the knob's travel, or not a number, is refused by `apply`, as a
+/// pan is.
 /// ⚠ **`async`, for the reason `mixer_set_pan` is** — a knob drag calls this
 /// out of `onpointermove`, 60 to 120 times a second, and the page sends it
 /// through `sendLatest`.
@@ -4780,11 +4821,22 @@ fn mixer_set_pan(
 fn mixer_set_fx(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
-    track: String,
+    track: Option<String>,
     field: wavelyne_project::track::StripFxField,
     value: f32,
 ) -> Result<wavelyne_app::SeamState, String> {
-    let gesture = wavelyne_project::ops::set_track_fx(parse_track(&track)?, field, value);
+    let gesture = match track {
+        Some(text) => wavelyne_project::ops::set_track_fx(parse_track(&text)?, field, value),
+        None if field == wavelyne_project::track::StripFxField::Granular => {
+            wavelyne_project::ops::set_master_granular(value)
+        }
+        None => {
+            return Err(format!(
+                "the master's only knob is its granular, so {} cannot be turned on it",
+                field.what()
+            ))
+        }
+    };
     commit_and_reproject(&audio, &project, gesture)
 }
 
@@ -5290,6 +5342,99 @@ fn audio_editor_transients(
     })?
 }
 
+/// ⛔⛔ **A SPAN OF AN AUDIO CLIP MOVED IN PITCH, FORMANTS KEPT** — TASK-412,
+/// FR-120. One undoable operation.
+///
+/// ⚠ **The moved audio is made BEFORE the move is committed**, outside the
+/// session's lock and with the bar (`wavelyne_app::rendition`): so the move is
+/// heard the moment it is in the project, and undo, save and every other
+/// command go on while it is made. The gesture is planned again under the lock
+/// at the commit, so an edit made to the clip while it rendered is kept; should
+/// that change the rendition, the background worker makes the new one.
+#[tauri::command(async)]
+#[allow(clippy::too_many_arguments)]
+fn audio_pitch_move(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    clip: String,
+    from_tick: u64,
+    to_tick: u64,
+    semitones: i32,
+    cents: i32,
+) -> Result<wavelyne_app::SeamState, String> {
+    // ⚠ The bar is cleared on every path out, refusals included — the rule
+    // `clip_to_midi` states.
+    let span = (from_tick, to_tick, semitones, cents);
+    let answer = audio_pitch_move_inner(&app, &audio, &project, &clip, span);
+    publish_converted(&app);
+    answer
+}
+
+/// [`audio_pitch_move`]'s work: plan, make the moved audio, commit.
+fn audio_pitch_move_inner(
+    app: &tauri::AppHandle,
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+    clip: &str,
+    (from_tick, to_tick, semitones, cents): (u64, u64, i32, i32),
+) -> Result<wavelyne_app::SeamState, String> {
+    let planned = |project: &wavelyne_project::Project| {
+        wavelyne_app::editor::pitch_move_gesture(
+            project, clip, from_tick, to_tick, semitones, cents,
+        )
+    };
+    let (_, plan) = with_session(project, |session| planned(session.project()))??;
+    if let Some(plan) = plan {
+        make_rendition(app, &plan)?;
+    }
+    commit_planned(audio, project, |session| {
+        planned(session.project()).map(|(gesture, _)| gesture)
+    })
+}
+
+/// ⛔⛔ **A CLIP'S RENDITION, MADE NOW WITH THE BAR** — TASK-413: what the audio
+/// editor asks for once *Stretch* is chosen or its bars change, so the stretch
+/// is heard at once rather than when the background worker reaches it.
+/// Answers whether there was anything to make.
+#[tauri::command(async)]
+fn audio_clip_render(
+    app: tauri::AppHandle,
+    project: tauri::State<'_, Project>,
+    clip: String,
+) -> Result<bool, String> {
+    let plan = with_session(&project, |session| {
+        wavelyne_app::editor::rendition_of(session.project(), &clip)
+    })??;
+    let answer = plan.map_or(Ok(false), |plan| make_rendition(&app, &plan).map(|()| true));
+    publish_converted(&app);
+    answer
+}
+
+/// ⛔ **Makes one rendition on this thread, the bar following it** — on the
+/// meter snapshot, as every conversion's does (see [`publish_converting`]).
+/// ⛔ Never inside `with_session`: it reads a whole file and runs the studio's
+/// offline processors over it.
+fn make_rendition(
+    app: &tauri::AppHandle,
+    plan: &wavelyne_app::rendition::Plan,
+) -> Result<(), String> {
+    let mut shown: Option<(wavelyne_app::clipconvert::Step, u64)> = None;
+    wavelyne_app::rendition::shared()
+        .ensure(plan, &mut |step, done| {
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let permille = (done.clamp(0.0, 1.0) * 1_000.0).round() as u64;
+            // ⚠ Only when the figure moved: the processors report often.
+            if shown != Some((step, permille)) {
+                shown = Some((step, permille));
+                let mut progress = wavelyne_app::clipconvert::Converting::start(step, 1_000);
+                progress.reached(permille);
+                publish_converting(app, &progress);
+            }
+        })
+        .map(|_| ())
+}
+
 /// What a MIDI clip draws. ⚠ One outline per pattern, however many clips share
 /// it — which is what makes a pattern a pattern.
 #[tauri::command]
@@ -5366,11 +5511,32 @@ fn set_attention(
         .attention
         .lock()
         .map_err(|_| "the session is in an unknown state after an earlier failure".to_owned())?;
-    *held = wavelyne_app::editor::Attention { selected, clip };
+    // ⚠ The selection and the clip only: a lesson's lyric ask stays (F2R6).
+    held.look(selected, clip);
     if let Ok(mut signals) = project.signals.lock() {
         signals.attention = signals.attention.wrapping_add(1);
     }
     Ok(())
+}
+
+/// ⛔⛔ **A LESSON'S ASK FOR THE LYRIC LANE, FOR EVERY WINDOW** — 425.2 (F2R6).
+///
+/// ▶ A making step asks for the lane (`src/state/lyricLane.ts`), and the ask
+/// was the asking window's store alone — so with the arrangement popped out,
+/// the lane never showed. ⚠ Kept beside the attention and carried on its
+/// counter, as a look moved is (`wavelyne_app::editor::LyricLaneAsk`). Answers
+/// the ask's number, so the asking window knows its own when it comes back.
+#[tauri::command]
+fn lyric_lane_ask(project: tauri::State<'_, Project>, flow: bool) -> Result<u32, String> {
+    let mut held = project
+        .attention
+        .lock()
+        .map_err(|_| "the session is in an unknown state after an earlier failure".to_owned())?;
+    let asked = held.ask_lyric_lane(flow);
+    if let Ok(mut signals) = project.signals.lock() {
+        signals.attention = signals.attention.wrapping_add(1);
+    }
+    Ok(asked)
 }
 
 /// ⛔ **Where the producer is looking**, for a window that saw the counter move.
@@ -5408,11 +5574,11 @@ fn panel_region(window: tauri::WebviewWindow) -> Option<String> {
 /// own size (`window::panel_window_size`; the editor's is measured), placed by
 /// `window::panel_place` from the main window's rectangle and the displays' work
 /// areas — and, once moved, where it was left (`panelWindows`, saved when it
-/// hides and on the way out). ⚠ **The old rule's fear is kept**: whether a
-/// panel's window is OPEN is still a session fact (every launch opens clean),
-/// and a remembered place is used only while a display still holds its
-/// titlebar, so a window left on an unplugged screen opens beside the main
-/// window instead of into nothing.
+/// hides and on the way out). ⚠ **The old rule's fear is kept**: a remembered
+/// place is used only while a display still holds its titlebar, so a window
+/// left on an unplugged screen opens beside the main window instead of into
+/// nothing — which matters more since TASK-408A, when the windows open at quit
+/// come back at launch through here ([`panels_reopen`]).
 /// ⛔ **`(async)`, AND IT DEADLOCKS WITHOUT IT.**
 ///
 /// ⛔ **Building a webview window waits on the event loop; a synchronous
@@ -5425,6 +5591,10 @@ fn panel_region(window: tauri::WebviewWindow) -> Option<String> {
 fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     if !is_detachable(&region) {
         return Err("that is not a region".to_owned());
+    }
+    // ⛔ 425.2 (HR9): never a panel for an application on its way out.
+    if !main_window_up(&app) {
+        return Err(CLOSING.to_owned());
     }
     let label = panel_label(&region);
 
@@ -5459,6 +5629,12 @@ fn panel_detach(app: tauri::AppHandle, region: String) -> Result<(), String> {
         .visible(false)
         .build()
         .map_err(|error| error.to_string())?;
+    // ⛔ 425.2 (HR9): built while the main window's close began (a reopening at
+    // launch, a detach in flight) — it goes now, or it outlives the application.
+    if !main_window_up(&app) {
+        let _ = window.destroy();
+        return Err(CLOSING.to_owned());
+    }
     place_panel_window(&app, &window, &region);
     window.show().map_err(|error| error.to_string())?;
     window.set_focus().map_err(|error| error.to_string())?;
@@ -5547,6 +5723,96 @@ fn panel_attach(app: tauri::AppHandle, region: String) -> Result<(), String> {
     held.hide().map_err(|error| error.to_string())?;
     broadcast_panels(&app);
     Ok(())
+}
+
+/// ⛔⛔ **THE PANEL WINDOWS ASKED TO REOPEN, HELD UNTIL THE MAIN WINDOW IS UP** —
+/// TASK-408A. Filled by [`panels_reopen`], emptied by [`hand_over`]; the rule
+/// itself is `wavelyne_app::window::Reopening`'s, where it is tested.
+static REOPENING: std::sync::Mutex<wavelyne_app::window::Reopening> =
+    std::sync::Mutex::new(wavelyne_app::window::Reopening::new());
+
+/// ⛔⛔ **REOPENS THE PANEL WINDOWS THAT WERE OPEN WHEN WAVELYNE LAST CLOSED** —
+/// TASK-408A (owner, 2026-11-04: *"reopened as left"*).
+///
+/// ⚠ **The page names them** (`src/state/reopen.ts`: its record, only panels
+/// whose home is a window, after the agreement) **and this decides when**: at
+/// once if the main window is up, else at the hand-over — never under the
+/// splash, though the page asks from the hidden main window while it plays.
+/// Each opens through [`panel_detach`]: where it was left, or beside the main
+/// window if that place is on no screen any more. ⚠ No sound: Rust plays none,
+/// and the page asks without a move.
+#[tauri::command]
+fn panels_reopen(app: tauri::AppHandle, regions: Vec<String>) {
+    let now = REOPENING
+        .lock()
+        .map(|mut held| held.ask(&regions))
+        .unwrap_or_default();
+    reopen_panels(&app, now);
+}
+
+/// Opens each of `regions`' windows, one after another, **off this thread**:
+/// building a webview window waits on the event loop, and [`hand_over`] runs
+/// on it (see `panel_detach`'s `(async)`).
+fn reopen_panels(app: &tauri::AppHandle, regions: Vec<&'static str>) {
+    if regions.is_empty() {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for region in regions {
+            // ⚠ One that fails is left for the next launch: its record still
+            // says open, and the others still come back.
+            let _ = panel_detach(app.clone(), region.to_owned());
+        }
+    });
+}
+
+/// ⛔⛔ **THE PANEL WINDOWS GO WITH THE APPLICATION** — TASK-408A.
+///
+/// ▶ A panel window is hidden, never destroyed (TASK-063A) — so it outlives the
+/// main window's close unless something ends it: `tauri-runtime-wry` asks to
+/// exit only when its LAST window is destroyed, and a hidden mixer is still a
+/// window. A process left so would hold the single-instance lock, and the next
+/// launch would only ask it to raise a main window it no longer has (found
+/// reading the runtime, 2026-11-04; to be seen on the shipped binary). So the
+/// main window's close takes them with it.
+///
+/// ⚠ **Destroyed, not closed**: a close asks `CloseRequested`, which hides a
+/// panel and tells every window so — and which windows were showing at the
+/// quit is what the next launch reopens (`Preferences.openWindows`). Their
+/// places were saved just before ([`save_open_panel_geometry`]).
+fn close_panel_windows(app: &tauri::AppHandle) {
+    for (label, held) in app.webview_windows() {
+        if is_panel_window(&label, MAIN_WINDOW) {
+            let _ = held.destroy();
+        }
+    }
+}
+
+/// What a panel asked for while the application closes is told.
+const CLOSING: &str = "Wavelyne is closing";
+
+/// ⛔ **The main window's close has begun** — set by its `CloseRequested`, which
+/// nothing cancels (425.2, HR9). See [`main_window_up`].
+static MAIN_CLOSING: AtomicBool = AtomicBool::new(false);
+
+/// ⛔ **Whether the main window is up and staying** — there, and its close not
+/// begun (425.2, HR9).
+fn main_window_up(app: &tauri::AppHandle) -> bool {
+    !MAIN_CLOSING.load(Ordering::Acquire) && app.get_webview_window(MAIN_WINDOW).is_some()
+}
+
+/// ⛔⛔ **WHETHER A WINDOW'S CLOSE ONLY HIDES IT** — 425.2's review (HR9).
+///
+/// ▶ A panel window's close hides it (TASK-063A), and the main window's close
+/// destroys the panels there are ([`close_panel_windows`]) — but one BUILT after
+/// that close began (one reopening at launch, a detach in flight) outlived it,
+/// and its ✕ only hid it: an invisible process holding the single-instance
+/// lock, which every later launch only asked to raise a main window it no
+/// longer had. ⛔ A panel's close hides it while the main window is up and
+/// staying (`main_up`); otherwise it closes, and the application with it.
+fn a_close_hides(label: &str, main_up: bool) -> bool {
+    main_up && is_panel_window(label, MAIN_WINDOW)
 }
 
 /// ⛔ **The session's own timeline** — TASK-063, FR-024, § F-10.
@@ -6449,7 +6715,13 @@ fn room_diagnose(
 /// ⚠ **Text, not base64.** The manifest is already UTF-8 JSON, so a snapshot
 /// crosses the data channel as itself — see `Session::snapshot`.
 #[tauri::command(async)]
-fn room_snapshot(project: tauri::State<'_, Project>) -> Result<String, String> {
+fn room_snapshot(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+) -> Result<String, String> {
+    // ⛔ Phase M5: a room shares the producer's project, never a lesson's.
+    score::leave_lesson(&app, &audio, &project);
     let bytes = with_session(&project, |session: &mut wavelyne_app::session::Session| {
         session.snapshot()
     })?;
@@ -6473,6 +6745,8 @@ fn room_adopt_snapshot(
     project: tauri::State<'_, Project>,
     snapshot: String,
 ) -> Result<wavelyne_app::Admitted, String> {
+    // ⛔ Phase M5: a lesson's parked project back first — never replaced unseen.
+    score::leave_lesson(&app, &audio, &project);
     // ⚠ **Told where it may look before it adopts.** The session does the search
     // itself so no caller can forget it, but the library is the application's to
     // know — including the folders Wavelyne ships, which a fresh read of the stored
@@ -7514,12 +7788,10 @@ fn clips_to_audio_inner(
             continue;
         }
         // ⚠ Named after the TRACK the notes came from, which is the name a
-        // producer already has for that part.
-        let name = copy
-            .track(from_track)
-            .map_or_else(|| "Bounce".to_owned(), |track| track.name.clone());
-        let track =
-            wavelyne_project::track::Track::new(wavelyne_project::track::TrackKind::Audio, name);
+        // producer already has for that part — ⛔ and marked with the classic
+        // any clip of it bounced here is (425.2's last batch, AR12''), before
+        // any clip is planned: see `convert::bounce_lane`.
+        let track = wavelyne_project::convert::bounce_lane(&copy, from_track, &wanted);
         let onto = track.id;
         let gesture = wavelyne_project::ops::add_track(track);
         edits.extend(gesture.1.clone());
@@ -8675,6 +8947,8 @@ fn project_new(
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
 ) -> Result<wavelyne_app::SeamState, String> {
+    // ⛔ Phase M5: a lesson's parked project back first — never replaced unseen.
+    score::leave_lesson(&app, &audio, &project);
     let template = session::read_template();
     // ⛔ IT1: `start_over` rather than a fresh `Session` assigned over this one,
     // which put the seam's serial back to zero — below what every window had
@@ -8709,6 +8983,9 @@ fn project_open(
         // ⚠ Without this the check in `project_reveal` was circular: open any
         // path, and a successful open put it in the very list that check reads.
         Some(text) => {
+            // ⛔ Phase M5: a lesson's parked project back first, so the record
+            // `knows` reads — and the open that follows — is the producer's own.
+            score::leave_lesson(&app, &audio, &project);
             let candidate = std::path::PathBuf::from(text);
             if !with_session(&project, |session| session.knows(&candidate))? {
                 return Err(
@@ -8734,6 +9011,16 @@ fn project_open(
             // ⛔ H1, review item 9: edits that arrived while the dialog was up
             // were never offered a Save — opening now would drop them unasked.
             still_over(over, dialog_over(&project)?, true)?;
+            // ⛔ Phase M5: a lesson's parked project back only NOW, a file
+            // chosen (425.2's review, 2026-11-04). It was left before the
+            // picker, so *File ▸ Open…* cancelled in a lesson swapped the
+            // producer's project back under a page still showing the lesson —
+            // nothing is read back on a cancel — and Play then played the
+            // producer's song under the lesson's notes. ⚠ The check above was
+            // about the lesson's scratch, then: the parked project cannot change
+            // while it is parked. Held by
+            // `tests/a_lesson_is_left_only_for_what_replaces_it.rs`.
+            score::leave_lesson(&app, &audio, &project);
             chosen
         }
     };
@@ -8762,6 +9049,8 @@ fn project_open_read_only(
     project: tauri::State<'_, Project>,
     path: String,
 ) -> Result<wavelyne_app::SeamState, String> {
+    // ⛔ Phase M5: as `project_open`.
+    score::leave_lesson(&app, &audio, &project);
     let chosen = std::path::PathBuf::from(path);
     // ⛔ Same rule as `project_open`. ⚠ `Session::open` records the path
     // **before** it reads, so a file refused for being from a newer Wavelyne is
@@ -8867,7 +9156,16 @@ fn project_save_as(
 /// up, and a session that queued every operation on the chance somebody might
 /// join would be a slow leak for every producer working alone.
 #[tauri::command]
-fn sync_sharing(project: tauri::State<'_, Project>, sharing: bool) -> Result<(), String> {
+fn sync_sharing(
+    app: tauri::AppHandle,
+    audio: tauri::State<'_, Audio>,
+    project: tauri::State<'_, Project>,
+    sharing: bool,
+) -> Result<(), String> {
+    // ⛔ Phase M5: a lesson waits while a room is shared.
+    if sharing {
+        score::leave_lesson(&app, &audio, &project);
+    }
     with_session(&project, |session| {
         session.set_sharing(sharing);
     })
@@ -9108,12 +9406,18 @@ fn project_recovery_offer(
 }
 
 /// Takes the recovery. ⚠ The `.wavelyne` on disk is untouched until a save.
+///
+/// ⛔ 425.2 (AR11): **the producer's project back from a lesson first.** The
+/// recovery is the parked session's — its journal offered it — and the
+/// lesson's scratch in the window has none: *Accept* did nothing, and said so
+/// nowhere.
 #[tauri::command]
 fn project_recovery_accept(
     app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
 ) -> Result<wavelyne_app::SeamState, String> {
+    score::leave_lesson(&app, &audio, &project);
     with_session(&project, |session| {
         session.accept_recovery();
     })?;
@@ -9124,12 +9428,15 @@ fn project_recovery_accept(
     seam_state(&audio, &project)
 }
 
-/// Throws the recovery away. ⛔ Discard means discard.
+/// Throws the recovery away. ⛔ Discard means discard — ⛔ the producer's
+/// project back from a lesson first, whose recovery it is (425.2, AR11).
 #[tauri::command]
 fn project_recovery_discard(
+    app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
 ) -> Result<wavelyne_app::SeamState, String> {
+    score::leave_lesson(&app, &audio, &project);
     with_session(&project, |session| {
         session.discard_recovery();
     })?;
@@ -9428,10 +9735,14 @@ fn device_rack(
     })?;
     // ⛔ TASK-361H: whether each RUNNING plugin has a side-chain input, which
     // only the plugin itself knows — its layout, as it loaded. ⚠ The map's
-    // lock once for the whole rack; a card not running here stays `None`.
+    // lock once for the whole rack; a card not running here stays `None`. ⛔
+    // TASK-416: a stock device's answer (`Wavelyne Ducker`'s `Some(true)`) is
+    // the roster's, already on its card — kept, never overwritten with `None`.
     if let Ok(voices) = audio.voices.lock() {
         for card in &mut rack.cards {
-            card.sidechain = voices.get(&card.id).map(|hosted| hosted.takes_key());
+            if let Some(hosted) = voices.get(&card.id) {
+                card.sidechain = Some(hosted.takes_key());
+            }
         }
     }
     Ok(rack)
@@ -11607,28 +11918,17 @@ const DRAG_FROM_A_STANDALONE: bool = false;
 /// ⛔ **Whether this build can start an OS file drag at all** — asked by the
 /// page before it draws a single handle. A handle that looks draggable and
 /// drops nothing is worse than no handle.
+///
+/// ✅ **Linux too, from `shared-v27`** (TASK-400B, 2026-11-04). A1-10 (review of
+/// 2026-10-30) refused a drag out on Linux while `freally-drag` spooled into the
+/// shared `/tmp`, where every user on the machine could read a producer's stems
+/// and plant a folder where the spool would look. MIDI Master's answer to
+/// Wavelyne's ask 12 spools under `$XDG_CACHE_HOME` (else `~/.cache`), each
+/// level `0700` and refused unless this user owns it, so the refusal went.
+/// `a_drag_out_spools_where_only_this_user_can_read` holds the reason.
 #[tauri::command]
 fn drag_supported() -> bool {
-    drag_allowed_on(std::env::consts::OS) && freally_drag::supported_in(DRAG_FROM_A_STANDALONE)
-}
-
-/// ⛔ **What a drag out says on a system it is not offered on** — the
-/// producer's sentence, with the door that does the same job.
-const NO_DRAG_HERE: &str = "Dragging out isn't available on Linux yet — use Export instead";
-
-/// ⛔⛔ **WHETHER THIS PRODUCT OFFERS A DRAG OUT ON `os`** —
-/// `std::env::consts::OS`'s word for it (A1-10, review of 2026-10-30).
-///
-/// ⛔ **Not on Linux, yet.** `freally-drag` at `shared-v25` says Linux is
-/// supported, and spools a drag's files into the shared `/tmp`, where every
-/// user on the machine can read a producer's stems and parts — and plant a
-/// folder of their own where the spool will look. ▶ MIDI Master's roadmap
-/// (its item 12, written 2026-10-30) tells that session *"Until then
-/// Wavelyne refuses drag-out on Linux"*; this is the refusal. ⚠ Asked by
-/// [`drag_supported`], so the page draws no handle, and again at the top of
-/// [`drag_prepare`], so a page that asks anyway is told why.
-fn drag_allowed_on(os: &str) -> bool {
-    os != "linux"
+    freally_drag::supported_in(DRAG_FROM_A_STANDALONE)
 }
 
 /// ⛔⛔ **Render what is being picked up, into the spool, on a thread of its
@@ -11653,9 +11953,6 @@ fn drag_prepare(
 ) -> Result<(), String> {
     use wavelyne_app::dragout::{self, Subject};
 
-    if !drag_allowed_on(std::env::consts::OS) {
-        return Err(NO_DRAG_HERE.to_owned());
-    }
     let subject = if whole {
         Subject::Arrangement
     } else {
@@ -12005,16 +12302,39 @@ mod drag_spool {
 
     // ── Closeout 369.2 ────────────────────────────────────────────────────
 
-    /// ⛔⛔ **A1-10 — NO DRAG OUT ON LINUX UNTIL ITS SPOOL IS THE PRODUCER'S
-    /// OWN.** `freally-drag` at `shared-v25` spools into the shared `/tmp`.
+    /// ⛔⛔ **A1-10 — A DRAG OUT SPOOLS WHERE ONLY THIS USER CAN READ.** Until
+    /// `shared-v27` the drag spooled into the shared `/tmp` on Linux, and
+    /// Wavelyne refused a drag out there; the refusal is gone because the
+    /// spool moved, so this holds the spool itself (TASK-400B).
     #[test]
-    fn a_drag_out_is_refused_on_linux_and_offered_elsewhere() {
+    fn a_drag_out_spools_where_only_this_user_can_read() {
+        let root = freally_drag::spool_root(super::DRAG_PRODUCT).expect("a plain product name");
+        assert!(root.ends_with(std::path::Path::new(super::DRAG_PRODUCT).join("drag")));
+        #[cfg(all(unix, not(target_os = "macos")))]
+        {
+            let shared = std::path::Path::new("/tmp");
+            assert!(
+                !root.starts_with(shared) && !root.starts_with(std::env::temp_dir()),
+                "⛔ a drag out spools into {root:?}, which every user on the machine can read"
+            );
+            let user_cache = std::env::var_os("XDG_CACHE_HOME")
+                .map(std::path::PathBuf::from)
+                .filter(|path| path.is_absolute())
+                .or_else(|| {
+                    std::env::var_os("HOME")
+                        .map(|home| std::path::PathBuf::from(home).join(".cache"))
+                })
+                .expect("a home folder");
+            assert!(
+                root.starts_with(&user_cache),
+                "⛔ a drag out spools into {root:?}, not under the user's own cache {user_cache:?}"
+            );
+        }
+        #[cfg(not(all(unix, not(target_os = "macos"))))]
         assert!(
-            !super::drag_allowed_on("linux"),
-            "⛔ a drag out is offered on Linux, into a spool every user can read"
+            root.starts_with(std::env::temp_dir()),
+            "Windows' %TEMP% and macOS' $TMPDIR are the user's own"
         );
-        assert!(super::drag_allowed_on("windows"));
-        assert!(super::drag_allowed_on("macos"));
     }
 
     /// The mixer and projection a session would hold for `project`.
@@ -12941,6 +13261,15 @@ fn hand_over(app: &tauri::AppHandle) {
 
     let _ = window.show();
     let _ = window.set_focus();
+
+    // ⛔⛔ TASK-408A: and the panel windows that were open when Wavelyne last
+    // closed, now that the main window is up — never under the splash. See
+    // [`panels_reopen`].
+    let now = REOPENING
+        .lock()
+        .map(|mut held| held.hand_over())
+        .unwrap_or_default();
+    reopen_panels(app, now);
 }
 
 /// Brings the running Wavelyne to the front, because a second one just tried to start.
@@ -13095,9 +13424,19 @@ const fn bounds(position: PhysicalPosition<i32>, size: PhysicalSize<u32>) -> Dis
 }
 
 /// What the window is doing right now, ready to be stored.
+///
+/// ⛔⛔ **THE SIZE IS THE INNER SIZE — THE ONE `set_size` PUTS BACK** (the
+/// closeout's release-window probe, 425.5b). ▶ It was `outer_size()`: the
+/// frame Windows keeps around even a borderless window (its resize border)
+/// came with it, and [`restore_geometry`] and `place_panel_window` restore
+/// through `set_size`, which sets the INNER size — so every window reopened at
+/// launch grew by its frame, every launch (the Mixer 1100×521 → 1115×529 →
+/// 1130×538). ⚠ The position stays the outer one: `set_position` places the
+/// outer corner, and positions came back exact.
+/// `tests/a_window_comes_back_its_own_size.rs` holds the pair.
 fn current_geometry(window: &WebviewWindow) -> Option<WindowGeometry> {
     let position = window.outer_position().ok()?;
-    let size = window.outer_size().ok()?;
+    let size = window.inner_size().ok()?;
     Some(WindowGeometry {
         x: position.x,
         y: position.y,
@@ -13356,6 +13695,65 @@ fn allowed_origin(headers: &tauri::http::HeaderMap) -> &'static str {
         .unwrap_or(APP)
 }
 
+/// How often the faces' desk is swept for windows that stopped asking.
+const FACES_SWEEP: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// ⛔ The sweep's own label on the faces' desk: a space, which no webview's
+/// label may hold — so it is never a window's, and it asks for nothing.
+const FACES_SWEEPER: &str = "faces sweep";
+
+/// ⛔⛔ **A WINDOW THAT STOPPED ASKING LETS ITS FACES GO, WITH NOBODY ELSE
+/// ASKING** — 425.2's review (F1R6).
+///
+/// ▶ The desk lets a window's faces go once it has not polled for
+/// `faceview::WINDOW_PATIENCE` — but it only looks when a window polls. A
+/// window that closed or crashed while the only one drawing faces left up to
+/// sixteen shown, and the audio thread copying into every one of them, for as
+/// long as no other window drew one. ⛔ Swept every [`FACES_SWEEP`] by a poll of
+/// its own that asks for nothing.
+fn sweep_faces(desk: &wavelyne_audio::faceview::FaceDesk<'_>, now: std::time::Instant) {
+    let _ = desk.serve(FACES_SWEEPER, "", now);
+}
+
+/// ⛔ **One answer for the `meter:` scheme's bytes** — the meter snapshot's and,
+/// since TASK-414, a window's live device faces': the same three headers, so a
+/// path added to the scheme cannot forget one.
+fn meter_response(
+    headers: &tauri::http::HeaderMap,
+    body: Vec<u8>,
+) -> tauri::http::Response<Vec<u8>> {
+    tauri::http::Response::builder()
+        // ⛔ **`Access-Control-Allow-Origin`, or the meters never
+        // arrive.** The snapshot is served from a *different origin*
+        // than the page — `meter://localhost` against `tauri://localhost`,
+        // and `http://meter.localhost` against `http://tauri.localhost`
+        // on Windows. Tauri does not add CORS headers to a
+        // user-registered scheme; its own built-in `asset:` and `tauri:`
+        // protocols set this by hand for exactly this reason.
+        //
+        // ⚠ **The app's own origin, not `*`.** The wildcard worked and
+        // was not exploitable — the scheme is a webview interception,
+        // not a socket, so there is nothing off-machine to reach it —
+        // but a header copied to a future protocol that *does* serve
+        // something worth reading would be. See `allowed_origin`.
+        //
+        // ⚠ The CSP already allows the scheme — **CSP is not CORS.**
+        // Without this the browser issues the GET (so the bank is still
+        // drained sixty times a second), then discards the response,
+        // `fetch` rejects, and every meter in the mixer sits at −∞ for
+        // the whole session. Found at Phase Gate 2; no test could see it,
+        // because the layout gate decodes a literal buffer and Playwright
+        // short-circuits on `hasBackend()`.
+        .header("Access-Control-Allow-Origin", allowed_origin(headers))
+        .header("Content-Type", "application/octet-stream")
+        // ⚠ A meter must never be cached. A cached meter is a meter
+        // showing the past, which is the failure this path exists to
+        // avoid.
+        .header("Cache-Control", "no-store")
+        .body(body)
+        .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
+}
+
 fn main() {
     install_panic_hook();
 
@@ -13374,6 +13772,26 @@ fn main() {
     // ⚠ Cloned for the protocol handler, which is a `move` closure that outlives
     // this scope. The audio thread writes into these atomics; nothing here does.
     let controls_for_protocol = Arc::clone(&audio.controls);
+    // ⛔⛔ TASK-414: **the live device faces, served on the meter's own path**
+    // (`meter://localhost/faces?d=…`, `wavelyne_audio::faceview`). The request
+    // is the watch: a window lists the faces it draws and the desk shows their
+    // union, letting a face go when no window asks. ⚠ Beside the fanout for the
+    // same reason: its lock is the poll's, never the audio thread's.
+    let faces_for_protocol = Arc::new(wavelyne_audio::faceview::FaceDesk::new(
+        wavelyne_audio::faces::FaceBank::global(),
+    ));
+    // ⛔ 425.2 (F1R6): and swept, so a window that stopped asking lets its faces
+    // go with nobody else asking — see `sweep_faces`. ⚠ A thread that would not
+    // start leaves the faces to the next poll, as before.
+    let faces_for_sweep = Arc::clone(&faces_for_protocol);
+    drop(
+        std::thread::Builder::new()
+            .name("wavelyne-faces-sweep".to_owned())
+            .spawn(move || loop {
+                std::thread::sleep(FACES_SWEEP);
+                sweep_faces(&faces_for_sweep, std::time::Instant::now());
+            }),
+    );
 
     // ⛔ **The session is built before the window**, so the recovery offer is
     // ready the moment the front end asks for it. A producer whose machine died
@@ -13488,6 +13906,17 @@ fn main() {
         // ⚠ The layout is mirrored by hand in `src/lib/meterBridge.ts`, and both
         // sides assert the same literal buffer. See `meter.rs`.
         .register_uri_scheme_protocol("meter", move |context, request| {
+            // ⛔⛔ TASK-414: **a window's live device faces** — bytes, as the
+            // meters are, never through `invoke`. ⚠ It drains nothing the meters
+            // read, so it is served apart and returns before them.
+            if request.uri().path() == "/faces" {
+                let body = faces_for_protocol.serve(
+                    context.webview_label(),
+                    request.uri().query().unwrap_or(""),
+                    std::time::Instant::now(),
+                );
+                return meter_response(request.headers(), body);
+            }
             let mut body = vec![0_u8; meters_for_protocol.snapshot_len()];
             // ⛔ **The playhead rides with the meters** — TASK-045A. It is the
             // only path in the product that reads the engine sixty times a
@@ -13530,39 +13959,7 @@ fn main() {
                 )
                 .unwrap_or(0);
             body.truncate(written);
-            tauri::http::Response::builder()
-                // ⛔ **`Access-Control-Allow-Origin`, or the meters never
-                // arrive.** The snapshot is served from a *different origin*
-                // than the page — `meter://localhost` against `tauri://localhost`,
-                // and `http://meter.localhost` against `http://tauri.localhost`
-                // on Windows. Tauri does not add CORS headers to a
-                // user-registered scheme; its own built-in `asset:` and `tauri:`
-                // protocols set this by hand for exactly this reason.
-                //
-                // ⚠ **The app's own origin, not `*`.** The wildcard worked and
-                // was not exploitable — the scheme is a webview interception,
-                // not a socket, so there is nothing off-machine to reach it —
-                // but a header copied to a future protocol that *does* serve
-                // something worth reading would be. See `allowed_origin`.
-                //
-                // ⚠ The CSP already allows the scheme — **CSP is not CORS.**
-                // Without this the browser issues the GET (so the bank is still
-                // drained sixty times a second), then discards the response,
-                // `fetch` rejects, and every meter in the mixer sits at −∞ for
-                // the whole session. Found at Phase Gate 2; no test could see it,
-                // because the layout gate decodes a literal buffer and Playwright
-                // short-circuits on `hasBackend()`.
-                .header(
-                    "Access-Control-Allow-Origin",
-                    allowed_origin(request.headers()),
-                )
-                .header("Content-Type", "application/octet-stream")
-                // ⚠ A meter must never be cached. A cached meter is a meter
-                // showing the past, which is the failure this path exists to
-                // avoid.
-                .header("Cache-Control", "no-store")
-                .body(body)
-                .unwrap_or_else(|_| tauri::http::Response::new(Vec::new()))
+            meter_response(request.headers(), body)
         })
         .invoke_handler(tauri::generate_handler![
             plugins_state,
@@ -13746,13 +14143,19 @@ fn main() {
             audio_editor_edit,
             audio_editor_window,
             audio_editor_transients,
+            audio_pitch_move,
+            audio_clip_render,
             arrangement_peaks,
             arrangement_shadows,
             panel_detach,
             panel_attach,
+            // ⛔ TASK-408A: the windows open at quit, reopened at launch.
+            panels_reopen,
             panel_region,
             set_attention,
             attention,
+            // ⛔ A lesson's ask for the Lyric Lane, for every window (425.2, F2R6).
+            lyric_lane_ask,
             session_moments,
             session_rewind,
             session_branch,
@@ -13808,6 +14211,25 @@ fn main() {
             loudness_state,
             // ⛔ The companion export — stems and MIDI any DAW opens, TASK-125.
             export_companion,
+            // ⛔ The Final check window — a master for each destination, the
+            // speakers and *hear it as*, the Loudness Staircase and the Spec
+            // Gate (Phase M6, TASK-417–419).
+            finalcheck::finalcheck_open,
+            finalcheck::finalcheck_destinations,
+            finalcheck::finalcheck_masters,
+            finalcheck::finalcheck_hear_as,
+            finalcheck::finalcheck_staircase,
+            finalcheck::finalcheck_spec_targets_save,
+            finalcheck::finalcheck_spec_targets_reset,
+            finalcheck::finalcheck_spec_check,
+            finalcheck::finalcheck_report_save,
+            // ⛔ A suggestion on every card and the strip, and *Mix it for me*
+            // (Phase M6, TASK-420).
+            finalcheck::finalcheck_mix_it,
+            suggest::device_suggest,
+            suggest::device_apply_suggestion,
+            suggest::strip_suggest,
+            suggest::strip_apply_suggestion,
             // ⛔ Drags out of the DAW — a track, several or the arrangement, as
             // MIDI or audio, through `freally-drag` (TASK-367).
             drag_supported,
@@ -13839,6 +14261,29 @@ fn main() {
             // workers reach their state through the handle; the playback worker
             // needs the *project*, which is managed by now.
             start_playback(app.handle().clone());
+            // ⛔⛔ **The rendition worker asks whether a clip still needs one
+            // before it starts it** (425.2, ER10b), and skips one edited past —
+            // a move dragged again, undone, a room peer's stream of moves,
+            // another project opened. The answer is what Play plays — pattern
+            // mode's copy and the song — under the session's lock and then
+            // `listening`, the playback planner's order; it is asked on the
+            // worker's thread with no rendition lock held. ⚠ A session that
+            // cannot answer keeps the job.
+            let asking = app.handle().clone();
+            wavelyne_app::rendition::shared().needed_by(move |key| {
+                let audio = asking.state::<Audio>();
+                let project = asking.state::<Project>();
+                with_session(&project, |session| {
+                    let listening = audio.listening.lock();
+                    let heard = match &listening {
+                        Ok(listening) => listening.heard(session.project()),
+                        Err(_) => session.project(),
+                    };
+                    wavelyne_app::rendition::needs(heard, key)
+                        || wavelyne_app::rendition::needs(session.project(), key)
+                })
+                .unwrap_or(true)
+            });
             // ⛔ A sampler's files, decoded off every lock (R4-1).
             start_sample_worker(app.handle().clone());
             // ⛔ The radar's analysis thread. It idles until the panel is opened.
@@ -14013,7 +14458,12 @@ fn main() {
                 // ⛔ TASK-398B: on the way out, where each panel window that is
                 // showing was left — the application closing them is no hide.
                 if window.label() == MAIN_WINDOW {
+                    // ⛔ 425.2 (HR9): from here a panel's close is a close.
+                    MAIN_CLOSING.store(true, Ordering::Release);
                     save_open_panel_geometry(&window.app_handle().clone());
+                    // ⛔ TASK-408A: and they go with it, so the application
+                    // ends — see `close_panel_windows`.
+                    close_panel_windows(&window.app_handle().clone());
                 }
 
                 // ⛔ **CLOSING A DETACHED PANEL HIDES IT** — TASK-063A, owner's
@@ -14025,7 +14475,9 @@ fn main() {
                 // could not tell "the producer closed a panel" from "the
                 // application is exiting" would be an application that cannot
                 // be quit.
-                if is_panel_window(window.label(), MAIN_WINDOW) {
+                // ⛔ 425.2 (HR9): only while the main window is up and staying
+                // — see `a_close_hides`.
+                if a_close_hides(window.label(), main_window_up(window.app_handle())) {
                     api.prevent_close();
                     // ⛔ TASK-398B: where it was left, so its toggle reopens it
                     // there — this launch and the next.
@@ -14078,9 +14530,20 @@ fn main() {
                     <tauri::AppHandle as tauri::Manager<_>>::try_state::<Project>(app)
                 {
                     let _ = with_session(&project, |session| {
+                        // ⛔ Phase M5: the producer's project back from a
+                        // lesson first — its journal is the one flushed, and
+                        // what the next launch offers back.
+                        score::BRIDGE.leave_lesson(session);
                         session.flush(wavelyne_project::journal::FlushReason::Closing);
                     });
                 }
+                // ⛔ 425.2 (AR10): Read Aloud's voice ends with the application
+                // — espeak-ng speaks until it is done, minutes of a lesson's
+                // text, and nothing on the way out stopped it. ⛔ AFTER the
+                // flush (the last batch, AR10''): stopping it can take a second
+                // on Linux, and a quit the system cuts short in that second
+                // lost the session's last seconds.
+                wavelyne_app::score::stop_speaking();
             }
         });
 }
@@ -14520,6 +14983,57 @@ mod tests {
             one_dialog(|| Some(3)),
             Some(3),
             "a dialog that panicked left every later dialog refused"
+        );
+    }
+
+    /// ⛔⛔ **A PANEL'S CLOSE HIDES IT ONLY WHILE THE MAIN WINDOW STAYS** —
+    /// 425.2's review (HR9): a panel built after the main window's close began
+    /// outlived it, and its ✕ only hid it — a process with no window holding
+    /// the single-instance lock.
+    #[test]
+    fn a_panel_outliving_the_main_window_really_closes() {
+        let panel = wavelyne_app::window::panel_label("mixer");
+        assert!(
+            a_close_hides(&panel, true),
+            "a panel's close hides it (TASK-063A)"
+        );
+        assert!(
+            !a_close_hides(&panel, false),
+            "⛔ with the main window gone or going, a panel's ✕ only hid it"
+        );
+        assert!(!a_close_hides(MAIN_WINDOW, true), "the main window closes");
+        assert!(!a_close_hides(MAIN_WINDOW, false), "the main window closes");
+    }
+
+    /// ⛔⛔ **A WINDOW THAT STOPS POLLING LETS ITS FACES GO WITH NO OTHER POLL**
+    /// — 425.2's review (F1R6): the desk looked only when a window polled, so
+    /// the last window drawing faces, closed, left them shown for good.
+    #[test]
+    fn a_window_that_stops_polling_lets_its_faces_go_unasked() {
+        use wavelyne_audio::faceview::{FaceDesk, WINDOW_PATIENCE};
+        let bank = wavelyne_audio::faces::FaceBank::new();
+        let desk = FaceDesk::new(&bank);
+        let start = std::time::Instant::now();
+        let _ = desk.serve(
+            "panel-mixer",
+            "d=00112233-4455-6677-8899-aabbccddeeff",
+            start,
+        );
+        assert_eq!(bank.shown(), 1);
+        sweep_faces(&desk, start + std::time::Duration::from_millis(500));
+        assert_eq!(
+            bank.shown(),
+            1,
+            "a window inside its patience keeps its faces"
+        );
+        sweep_faces(
+            &desk,
+            start + WINDOW_PATIENCE + std::time::Duration::from_millis(1),
+        );
+        assert_eq!(
+            bank.shown(),
+            0,
+            "⛔ a window that stopped polling kept its faces shown, the audio thread copying into them"
         );
     }
 }

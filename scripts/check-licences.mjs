@@ -217,8 +217,7 @@ const fail = (detail) => problems.push(detail);
  * so `MIT AND GPL-3.0` came back `{ ok: true, taken: 'MIT' }`.
  *
  * ⚠ Conjunctions are already in this graph: `(MIT OR Apache-2.0) AND
- * Unicode-3.0`, `Apache-2.0 AND MIT`, and `deny.toml`'s clarification of `ring`
- * as `MIT AND ISC AND OpenSSL`.
+ * Unicode-3.0`, `Apache-2.0 AND MIT`, and `ring`'s own `Apache-2.0 AND ISC`.
  *
  * The grammar handled is the one crates.io and npm actually use: `OR`, `AND`,
  * one level of parentheses, `WITH` exceptions, and Cargo's pre-SPDX `/` — which

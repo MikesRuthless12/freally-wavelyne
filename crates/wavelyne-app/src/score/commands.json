@@ -208,23 +208,31 @@
     },
     {
       "name": "fixtures_list",
-      "fate": "m3",
-      "reason": "The stage's built-in passages, if TASK-370 keeps them beside following a track."
+      "fate": "m5",
+      "answered": true,
+      "mutates": false,
+      "reason": "Handscore's built-in passages (TASK-408)."
     },
     {
       "name": "fixture_load",
-      "fate": "m3",
-      "reason": "The stage's built-in passages, if TASK-370 keeps them beside following a track."
+      "fate": "m5",
+      "answered": true,
+      "mutates": true,
+      "reason": "A passage opened as lesson material, or as tracks in the producer's own project (TASK-408)."
     },
     {
       "name": "classics_list",
       "fate": "m5",
-      "reason": "The public-domain classics to learn (TASK-401)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Handscore's 62 public-domain classics and their cards (TASK-408)."
     },
     {
       "name": "classic_load",
       "fate": "m5",
-      "reason": "The public-domain classics to learn (TASK-401)."
+      "answered": true,
+      "mutates": true,
+      "reason": "A classic opened as lesson material in the scratch project, or as tracks in the producer's own project (one undoable Operation); the melody check says only its chords may be dragged out; Re-Dream is left out (TASK-408)."
     },
     {
       "name": "arrangement_get",
@@ -475,122 +483,170 @@
     {
       "name": "lessons_enter",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": true,
+      "reason": "The producer's project parked in memory, untouched, and a scratch project of the lesson's own in its place; the course map, and on first run what came over from Handscore (TASK-401, TASK-407)."
     },
     {
       "name": "lessons_exit",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": true,
+      "reason": "The producer's project put back exactly: its unsaved changes and its undo history (TASK-401)."
     },
     {
       "name": "lessons_day",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "A Day as the page plays it: its steps and the exercises they play (TASK-401)."
     },
     {
       "name": "lessons_show",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": true,
+      "reason": "The Day's exercise realized as a MIDI track on the course's instrument in the lesson's scratch project, played by Wavelyne's transport, the stage following it: watch, wait, timed, perform or ask (TASK-401)."
     },
     {
       "name": "lessons_preview",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": true,
+      "reason": "Show me: the step's exercise on the stage through the transport, looped and slowed as asked, grading nothing (TASK-403)."
     },
     {
       "name": "lessons_preview_end",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": true,
+      "reason": "Show me ended: the step's own exercise back on the scratch's track, the transport still (TASK-403)."
     },
     {
       "name": "lessons_wait_status",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Wait mode: the next keys from Wavelyne's MIDI input, a wrong key marked, the run judged at its end (TASK-401, TASK-406)."
     },
     {
       "name": "lessons_take_status",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "A take on Wavelyne's transport: counting in (the scratch's bar 1) or playing (TASK-401)."
     },
     {
       "name": "lessons_take_stop",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "A take judged from Wavelyne's MIDI input on its transport: the summary naming the bar, the beat and the fix, the streak, the ladder, the review schedule, the Day passed (TASK-401, TASK-406)."
     },
     {
       "name": "lessons_place_set",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "The learner's place, so Continue resumes exactly (lessons.json, TASK-401, TASK-407)."
     },
     {
       "name": "lessons_clock_add",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Time practised, by Day (lessons.json, TASK-407)."
     },
     {
       "name": "lessons_read_aloud_set",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Read Aloud's switch, voice and pace (lessons.json; the speaking is TASK-404's)."
     },
     {
       "name": "lessons_course",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Another course on the map, kept as the one open last (TASK-401)."
     },
     {
       "name": "lessons_ask_status",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": true,
+      "reason": "An ear drill asked question by question on the scratch's track, answered on Wavelyne's MIDI input (TASK-401)."
     },
     {
       "name": "lessons_make_start",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": true,
+      "reason": "A making step opens Wavelyne's own tools in the lesson's scratch project: the working song or the step's baked start through the drop path (sections as markers), the mixer's loop, or the notebook page (TASK-402)."
     },
     {
       "name": "lessons_make_check",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "A making step's targets checked on the scratch project's arrangement, mixer and lyrics, a target marked intended passing (TASK-402, TASK-406)."
     },
     {
       "name": "lessons_intended",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "A creative target marked intended, or unmarked (TASK-406)."
     },
     {
       "name": "lessons_notebook",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "A notebook page read or written, kept with the portfolio (TASK-402, TASK-407)."
     },
     {
       "name": "lessons_chart",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "The Nashville chart of a chart step's song, read from its baked start (TASK-402)."
     },
     {
       "name": "lessons_flow_take_start",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Rap & Flow's flow take (TASK-402, TASK-405; the lessons-integration gaps, 2026-11-04): the working song rolled from the bar before its first placed syllable and the lesson's ears opened for syllables — heard through Wavelyne's own input, nothing recorded; refused unless the song is in the scratch and Rap & Flow's Listen is on. Not the Lyric Lane's Rap it, which times a take recorded on the sheet's own track — a lesson's words hang on its MIDI melody."
     },
     {
       "name": "lessons_flow_take_status",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Rap & Flow's flow take under way (TASK-405): the onsets heard so far, as ticks of the song, never a sound."
     },
     {
       "name": "lessons_flow_take_stop",
       "fate": "m5",
-      "reason": "The lesson engine, its courses and its day player (TASK-401 to TASK-403)."
+      "answered": true,
+      "mutates": false,
+      "reason": "Rap & Flow's flow take ended (TASK-405): settling for its last syllables, then timed against the placed syllables (song::craft::rapped, the pocket_against Rap it uses) and its onsets kept for the step's pocket target, once."
     },
     {
       "name": "tts_speak",
       "fate": "m5",
-      "reason": "A lesson's read-aloud."
+      "answered": true,
+      "mutates": false,
+      "reason": "Read Aloud's voice where the web view has none (TASK-404): the user's own Speech Dispatcher or espeak-ng on Linux, never bundled and no voice model shipped; refused elsewhere, where the page speaks through speechSynthesis."
     },
     {
       "name": "tts_stop",
       "fate": "m5",
-      "reason": "A lesson's read-aloud."
+      "answered": true,
+      "mutates": false,
+      "reason": "Read Aloud's voice stopped (TASK-404): what the user's Speech Dispatcher is saying."
     },
     {
       "name": "mixer_meters",
@@ -829,28 +885,36 @@
     },
     {
       "name": "song_title_set",
-      "fate": "m5",
-      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+      "fate": "wavelyne",
+      "reason": "The working song's title is the lesson project's own name in Wavelyne (TASK-402, TASK-407): renamed as any project is, by Wavelyne's own rename (ops::rename_project, one Operation on the lesson's project), read back as the title a version keeps (grade::song_doc) and brought back with it (song_version_restore). The lessons page never asks for it."
     },
     {
       "name": "song_versions",
       "fate": "m5",
-      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+      "answered": true,
+      "mutates": false,
+      "reason": "The working song's named versions, from the portfolio (TASK-407)."
     },
     {
       "name": "song_version_keep",
       "fate": "m5",
-      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+      "answered": true,
+      "mutates": false,
+      "reason": "The working song kept under a name in the portfolio (TASK-407)."
     },
     {
       "name": "song_version_diff",
       "fate": "m5",
-      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+      "answered": true,
+      "mutates": false,
+      "reason": "What changed since a version: words, sections, each part's notes (TASK-407)."
     },
     {
       "name": "song_version_restore",
       "fate": "m5",
-      "reason": "The songwriting course's title and named versions (Handscore's lesson mode)."
+      "answered": true,
+      "mutates": true,
+      "reason": "A version brought back into the scratch project, its words and title with it (TASK-407)."
     },
     {
       "name": "song_craft",
@@ -862,37 +926,59 @@
     {
       "name": "listen_status",
       "fate": "m5",
-      "reason": "Live listening through Wavelyne's recording input."
+      "answered": true,
+      "mutates": false,
+      "reason": "Live listening through Wavelyne's recording input (TASK-405): the light (the engine's listening tap open, exactly), the input's meter and silence, the tuner, the calibration and the chord heard, polled; asking keeps the input open, and nobody asking closes it within 3 s."
     },
     {
       "name": "listen_devices",
       "fate": "m5",
-      "reason": "Live listening through Wavelyne's recording input."
+      "answered": true,
+      "mutates": false,
+      "reason": "The input Wavelyne records from (TASK-405): the open device, its lanes as mono inputs and stereo pairs, and the settings; a device with no input answers none and names the device that needs one. The device itself is chosen in Settings ▸ Audio."
     },
     {
       "name": "listen_set",
       "fate": "m5",
-      "reason": "Live listening through Wavelyne's recording input."
+      "answered": true,
+      "mutates": false,
+      "reason": "The lane listened to, A4 (415–466 Hz), the tuner's strings and each course's Listen switch, kept in listen.json in this machine's data folder (numbers and names, never a sound). Changes nothing a project holds."
     },
     {
       "name": "listen_open",
       "fate": "m5",
-      "reason": "Live listening through Wavelyne's recording input."
+      "answered": true,
+      "mutates": false,
+      "reason": "The input opened for the Listen dialog, a lesson, the tuner or a calibration (TASK-405): the engine's tap copies the chosen lane and a worker hears it off the audio thread; a lesson's input is never taken by the dialog. Changes nothing a project holds."
     },
     {
       "name": "listen_close",
       "fate": "m5",
-      "reason": "Live listening through Wavelyne's recording input."
+      "answered": true,
+      "mutates": false,
+      "reason": "The input closed — whoever's, or one purpose's own: the light off, nothing more heard, and what was heard let go (TASK-405)."
     },
     {
       "name": "listen_calibrate",
       "fate": "m5",
-      "reason": "Live listening through Wavelyne's recording input."
+      "answered": true,
+      "mutates": false,
+      "reason": "A latency calibration (TASK-405): eight clicks sounded by the tap into the output, the metronome quiet, and found again in the input — looped back, or played along with. Followed by listen_status."
     },
     {
       "name": "listen_calibrate_keep",
       "fate": "m5",
-      "reason": "Live listening through Wavelyne's recording input."
+      "answered": true,
+      "mutates": false,
+      "reason": "The latency measured kept for its input alone in listen.json, and taken off every detection from then on (TASK-405)."
+    },
+    {
+      "name": "listen_monitor",
+      "fate": "m5",
+      "answered": true,
+      "mutates": true,
+      "handscore": false,
+      "reason": "Wavelyne's own (TASK-405, the owner's answer to TASK-400): the lesson bar's Monitor switch, off by default and remembered per course — the lesson's instrument track monitoring the input as one Operation on the lesson's project (never the producer's), the guitar's and the bass's through the stock amp. Handscore had no monitoring."
     },
     {
       "name": "stage_get",
@@ -917,6 +1003,14 @@
       "mutates": false,
       "handscore": false,
       "reason": "Wavelyne's own (TASK-395): the Lyric Lane's checks on a track's lyric sheet, its fit to the track's notes, its stresses, rhymes, schemes, flow grid and pocket. Handscore read its one song's words box."
+    },
+    {
+      "name": "lessons_notebook_pages",
+      "fate": "m5",
+      "answered": true,
+      "mutates": false,
+      "handscore": false,
+      "reason": "Wavelyne's own (TASK-407; the lessons-integration gaps, 2026-11-04): every notebook page the portfolio keeps — its course, Day, step and first line — for History to open any of them on its own Day. Handscore's History listed the open Day's pages only."
     }
   ]
 }

@@ -132,6 +132,17 @@ describe('dispatching', () => {
     expect(actionFor(third)).toBe('panel.mixer');
   });
 
+  it('⛔ the panels appended since keep the numbers before them: the Stage 6, the Sheets 7, the Lessons 8', () => {
+    // ⚠ Appended, never inserted (TASK-372, TASK-390, TASK-401): `Mod+1…5` are
+    // still the five above, and each new panel took the next number.
+    const panelChord = (digit: number) =>
+      actionFor(keydown({ key: String(digit), code: `Digit${digit}`, ...primary(true) }));
+    expect(panelChord(6)).toBe('panel.stage');
+    expect(panelChord(7)).toBe('panel.sheets');
+    expect(panelChord(8)).toBe('panel.lessons');
+    expect(chordFor('panel.lessons')).toBe('Mod+8');
+  });
+
   it('⛔ answers to a bare Home and a bare End, for the arrangement', () => {
     // ⛔ Owner's requirement at Phase Gate 4: a producer who zoomed in on
     // bar 40 needs a way back to bar 1. ⚠ And it is in THIS table — a local
@@ -154,7 +165,8 @@ describe('dispatching', () => {
   });
 
   it('claims nothing for an unbound chord', () => {
-    expect(actionFor(keydown({ key: '9', code: 'Digit9', ...primary(true) }))).toBeUndefined();
+    // ⚠ `Mod+0`: the panels take `Mod+1…9` since the Final check window (Phase M6).
+    expect(actionFor(keydown({ key: '0', code: 'Digit0', ...primary(true) }))).toBeUndefined();
   });
 
   it('stays out of the way while somebody is typing', () => {

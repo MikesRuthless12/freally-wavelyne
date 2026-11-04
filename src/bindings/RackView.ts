@@ -54,4 +54,16 @@ drops: Array<DomainDrops>,
  * `mixer::wired_key`). A card that named it would promise a key the
  * plugin never hears.
  */
-keyFrom?: TrackId, };
+keyFrom?: TrackId, 
+/**
+ * ⛔⛔ **The key the track names is a track that is gone** — TASK-416.
+ *
+ * ▶ The key is kept by the source's id, so deleting the source leaves the
+ * track naming a track the project no longer has (and an undo of the
+ * deletion brings the key back with it). The engine hears no key — a
+ * ducker passes the sound untouched — and the card SAYS why, rather than
+ * showing *None* as though nobody had ever chosen one. ⚠ `Some(true)`
+ * only then; absent otherwise, including for a key dropped for closing a
+ * loop, which is not gone.
+ */
+keyGone?: boolean, };

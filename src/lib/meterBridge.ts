@@ -39,7 +39,7 @@ export const METER_MAGIC = 0x524d4554;
  * it: a stale handler from a previous build would otherwise decode plausible
  * numbers and draw them as meters.
  */
-export const METER_LAYOUT_VERSION = 10;
+export const METER_LAYOUT_VERSION = 11;
 
 /** Bytes before the first channel. */
 // ⚠ 60 since layout 4, which added the three cross-window counters; 76 since
@@ -68,6 +68,14 @@ export interface ChannelReading {
    * is worth telling anybody about.
    */
   readonly frames: number;
+  /**
+   * ⛔ **The most the strip's compressor took off since the last read**, in
+   * decibels, zero or more — TASK-423, the strip's gain-reduction light. Layout
+   * 11: the flags word's bits 8–23, in hundredths of a decibel. ⚠ Always set
+   * by [[decodeSnapshot]]; optional only so a reading made by hand (a test, a
+   * drawing's resting state) need not name a compressor it has not got.
+   */
+  readonly reduction?: number;
 }
 
 /**
@@ -204,6 +212,10 @@ export const CONVERT_HEARING = 2;
 export const CONVERT_RENDERING = 3;
 /** Writing the result where the project can find it. */
 export const CONVERT_WRITING = 4;
+/** ⛔ Moving a span of an audio clip's pitch, formants kept — TASK-412. */
+export const CONVERT_SHIFTING = 5;
+/** ⛔ Stretching an audio clip without moving its pitch — TASK-413. */
+export const CONVERT_STRETCHING = 6;
 
 /**
  * ⛔ **Where the playhead actually reached** — TASK-045A.
@@ -341,11 +353,15 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
   const channels: ChannelReading[] = [];
   for (let index = 0; index < count; index += 1) {
     const at = METER_HEADER_BYTES + index * METER_CHANNEL_BYTES;
+    // ⚠ Layout 11: bit 0 the clip latch, bits 8–23 the strip compressor's
+    // reduction in hundredths of a decibel (TASK-423) — one word, read once.
+    const flags = view.getUint32(at + 12, true);
     channels.push({
       peak: view.getFloat32(at, true),
       rms: view.getFloat32(at + 4, true),
       frames: view.getUint32(at + 8, true),
-      clipped: (view.getUint32(at + 12, true) & 1) === 1,
+      clipped: (flags & 1) === 1,
+      reduction: ((flags >>> 8) & 0xffff) / 100,
     });
   }
 
@@ -366,8 +382,18 @@ export function decodeSnapshot(buffer: ArrayBuffer): MeterSnapshot | null {
  * Tauri's shim and `backend.ts` documents at length why those stay dynamic.
  */
 function snapshotUrl(): string {
+  return meterSchemeUrl('/snapshot');
+}
+
+/**
+ * ⛔ **A path on the meter's scheme, spelled for this platform** — the one
+ * place that knows Windows' `http://meter.localhost` from everyone else's
+ * `meter://localhost`. TASK-414's live faces (`faceBridge.ts`) read from the
+ * same scheme, so they ask here rather than spell it a second time.
+ */
+export function meterSchemeUrl(path: string): string {
   const windows = typeof navigator !== 'undefined' && /Windows/i.test(navigator.userAgent ?? '');
-  return windows ? 'http://meter.localhost/snapshot' : 'meter://localhost/snapshot';
+  return windows ? `http://meter.localhost${path}` : `meter://localhost${path}`;
 }
 
 /**

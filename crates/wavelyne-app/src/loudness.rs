@@ -27,14 +27,11 @@
 //! shipped app is worse than one that needs a rebuild to change. **The cost is
 //! stated: changing a platform's target needs a rebuild.**
 
-use wavelyne_dsp::analysis::loudness::{LoudnessRange, TruePeak};
-use wavelyne_dsp::level::{LoudnessMeter, SILENCE_DB};
+use wavelyne_studio::loudness::LoudnessMeter;
+use wavelyne_studio::util::FLOOR_DB;
 
 /// ⛔ The table itself. See the module header for why this is `include_str!`.
 const TARGETS_JSON: &str = include_str!("../../../data/loudness-targets.json");
-
-/// ⚠ How many 100 ms blocks make the short-term window. BS.1770-4: 3 seconds.
-const SHORT_TERM_BLOCKS: usize = 30;
 
 /// One platform's published target.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
@@ -53,6 +50,78 @@ pub struct LoudnessTarget {
     /// rule. Most of these are playback normalisation a listener can switch off;
     /// two are real delivery specifications. The note is the difference.
     pub note: String,
+    /// ⛔⛔ **How close a master made for this row must land on `lufs`, in LU** —
+    /// TASK-417. `null` in an older table: [`DEFAULT_TOLERANCE_LU`].
+    #[serde(default)]
+    pub tolerance: Option<f64>,
+    /// ⛔⛔ **Whether `lufs` is the service's OWN published figure** — TASK-417.
+    /// `false` is a working default Wavelyne chose because the service
+    /// publishes none, and the note says where it came from.
+    #[serde(default)]
+    pub published: bool,
+    /// ⛔⛔ **The file a master for this destination is written as** — TASK-417.
+    /// `null`: a row the masters cannot be made for.
+    #[serde(default)]
+    pub master: Option<MasterFormat>,
+    /// ⛔ **The pages the numbers were read from** — TASK-417.
+    #[serde(default)]
+    pub sources: Vec<String>,
+    /// ⛔ **The day they were read**, `YYYY-MM-DD` — TASK-417.
+    #[serde(default)]
+    pub checked: Option<String>,
+    /// ⚠ Whether the Mixer's loudness panel lists it: `false` for a destination
+    /// that is not a service normalising on playback (a CD, a club), where
+    /// *"what the service would do"* has no answer.
+    #[serde(default = "shown")]
+    pub panel: bool,
+}
+
+/// [`LoudnessTarget::panel`]'s default: a row is a service the panel lists.
+const fn shown() -> bool {
+    true
+}
+
+/// ⛔ How close a master lands when its row does not say — TASK-417.
+pub const DEFAULT_TOLERANCE_LU: f64 = 0.5;
+
+/// ⛔ The ceiling a master is limited under when its row names none, dBTP — the
+/// figure the services that publish one ask for (TASK-417).
+pub const DEFAULT_CEILING_DBTP: f64 = -1.0;
+
+impl LoudnessTarget {
+    /// ⛔ **The ceiling a master for this row is limited under**, dBTP: its own,
+    /// or [`DEFAULT_CEILING_DBTP`], held to what the True-Peak Limiter can hold.
+    /// ⚠ One rule for every master made for a row (TASK-417) — and for *Mix it
+    /// for me*'s (TASK-420), so the two land under the same ceiling.
+    #[must_use]
+    pub fn ceiling_dbtp(&self) -> f64 {
+        self.true_peak
+            .unwrap_or(DEFAULT_CEILING_DBTP)
+            .clamp(-3.0, -0.1)
+    }
+
+    /// How close a master for this row must land on `lufs`, LU: its own
+    /// tolerance, or [`DEFAULT_TOLERANCE_LU`].
+    #[must_use]
+    pub fn tolerance_lu(&self) -> f64 {
+        self.tolerance.unwrap_or(DEFAULT_TOLERANCE_LU).max(0.0)
+    }
+}
+
+/// ⛔⛔ **THE FILE ONE DESTINATION'S MASTER IS WRITTEN AS** — TASK-417.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, ts_rs::TS)]
+#[ts(export, export_to = "../../../src/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct MasterFormat {
+    /// `wav`, `aiff`, `flac` — an export format's token.
+    pub format: String,
+    /// Hz.
+    pub sample_rate: u32,
+    /// Bits: 16, 24, or 32 for float.
+    pub depth: u16,
+    /// Whether it is dithered on the way down to `depth`.
+    #[serde(default)]
+    pub dither: bool,
 }
 
 /// The file, as parsed.
@@ -131,7 +200,7 @@ impl LoudnessView {
         // `the_compiled_in_table_parses_and_is_not_empty`, and both other
         // callers name the error; this one cannot return a `Result`, so it says
         // nothing rather than inventing a table.
-        let (targets, updated) = table().unwrap_or_else(|_| (Vec::new(), String::new()));
+        let (targets, updated) = panel_table().unwrap_or_else(|_| (Vec::new(), String::new()));
         Self {
             on: false,
             complete: true,
@@ -155,14 +224,18 @@ impl LoudnessView {
 
 /// ⛔ **The running master measurement.**
 pub struct LoudnessRun {
+    /// ⛔⛔ **THE STUDIO'S METER, SINCE TASK-411** (*never two of the same*):
+    /// momentary, short-term, integrated, the range and both channels' true
+    /// peak, by BS.1770-5 and EBU Tech 3341/3342 — the same meter every master
+    /// and the Spec Gate print through. ▶ Measured against the meter this panel
+    /// had (`level::LoudnessMeter`, `analysis::loudness`'s true peak and range)
+    /// on every synthesisable Tech 3341 and 3342 case at 48 and 44.1 kHz, both
+    /// landed within 0.03 LU; this one read a true peak nearer the 16×
+    /// reference, cost a seventh of the time a block and holds no growing list
+    /// (an hour's integrated reading took 1.8 ms on the old one, nothing here),
+    /// and its range is read every 100 ms as Tech 3342 asks rather than once a
+    /// panel tick. `wavelyne-dsp/tests/never_two_of_the_same.rs`.
     meter: LoudnessMeter,
-    /// ⛔ The LEFT channel's true peak. ⚠ One detector per channel: a true-peak
-    /// detector is an oversampling filter with memory, and feeding it the two
-    /// channels in turn would put a splice between them every chunk.
-    peak: TruePeak,
-    /// ⛔ The RIGHT channel's — IPA3. See `peak`.
-    peak_right: TruePeak,
-    range: LoudnessRange,
     targets: Vec<LoudnessTarget>,
     updated: String,
     /// ⛔⛔ **`None` until the first tick, and that is not a nicety.**
@@ -208,12 +281,10 @@ impl LoudnessRun {
     /// better answer than a crash report. The unit test below parses it, so the
     /// mistake is normally caught long before this.
     pub fn new(sample_rate: f64, window: usize) -> Result<Self, String> {
-        let (targets, updated) = table()?;
+        let (targets, updated) = panel_table()?;
         Ok(Self {
-            meter: LoudnessMeter::new(sample_rate),
-            peak: TruePeak::new(window),
-            peak_right: TruePeak::new(window),
-            range: LoudnessRange::new(),
+            #[allow(clippy::cast_possible_truncation)]
+            meter: LoudnessMeter::new(sample_rate as f32),
             targets,
             updated,
             cursor: None,
@@ -276,7 +347,6 @@ impl LoudnessRun {
                 written
             }
         };
-        let mut advanced = false;
         // ⚠ `read_since` answers `None` only for a slot past the bank, which does
         // not change between passes — so the loop ends on the empty read below.
         while let Some(read) = taps.read_since(slot, &mut self.window, at) {
@@ -305,38 +375,27 @@ impl LoudnessRun {
             };
             self.lost = self.lost.saturating_add((filled - count) as u64);
             self.heard = true;
-            advanced = true;
 
             for at in 0..count {
                 let (mid, side) = (self.window[skip + at], self.side[at]);
                 self.left[at] = mid + side;
                 self.right[at] = mid - side;
-                // ⚠ Widened BEFORE the sum, so the meter's two channels are the
-                // exact `f64` of what the graph rendered on each side.
-                let (mid, side) = (f64::from(mid), f64::from(side));
-                self.meter.push([mid + side, mid - side]);
             }
-            self.peak.push(&self.left[..count]);
-            self.peak_right.push(&self.right[..count]);
-        }
-        // ⛔ **Once per TICK, not once per drained chunk.** EBU Tech 3342 builds
-        // the range from short-term readings taken at a regular cadence; taking
-        // one per chunk would sample it at whatever rate the drain happened to
-        // divide into, which is a function of buffer sizes rather than of time.
-        // ⚠ The tick is wall-clock and uniform. The chunking is not.
-        if advanced {
-            self.range
-                .push_short_term(self.meter.window_lufs(SHORT_TERM_BLOCKS));
+            // ⛔ Both channels, the two sides' true peaks with them (IPA3: a
+            // ceiling is breached by either). ⚠ The range needs no tick of its
+            // own: the meter reads a short-term value every 100 ms of audio, as
+            // EBU Tech 3342 asks, whatever the panel's cadence.
+            self.meter.push(&self.left[..count], &self.right[..count]);
         }
     }
 
     /// ⛔ **The panel's view, with the platform table applied.**
     #[must_use]
     pub fn view(&self, on: bool) -> LoudnessView {
-        let integrated = self.reading(self.meter.integrated_lufs());
+        let integrated = self.reading(self.meter.integrated());
         let true_peak = if self.heard {
             // ⛔ The louder channel's — IPA3. A ceiling is breached by either.
-            Some(self.peak.peak_dbtp().max(self.peak_right.peak_dbtp()))
+            Some(f64::from(self.meter.true_peak_db()))
         } else {
             None
         };
@@ -357,10 +416,10 @@ impl LoudnessRun {
             on,
             complete: self.lost == 0,
             integrated_lufs: integrated,
-            short_term_lufs: self.reading(self.meter.window_lufs(SHORT_TERM_BLOCKS)),
-            momentary_lufs: self.reading(self.meter.window_lufs(4)),
+            short_term_lufs: self.reading(self.meter.short_term()),
+            momentary_lufs: self.reading(self.meter.momentary()),
             lra: if self.heard {
-                Some(self.range.lra())
+                Some(f64::from(self.meter.range()))
             } else {
                 None
             },
@@ -370,11 +429,12 @@ impl LoudnessRun {
         }
     }
 
-    /// ⚠ `SILENCE_DB` is the meter's "nothing here" and must not reach the panel
-    /// as a number: a producer shown −200.00 LUFS would read it as a measurement.
-    fn reading(&self, lufs: f64) -> Option<f64> {
-        if self.heard && lufs > SILENCE_DB {
-            Some(lufs)
+    /// ⚠ `FLOOR_DB` is the meter's "nothing here" (silence, or a reading not
+    /// yet measurable) and must not reach the panel as a number: a producer
+    /// shown −120.00 LUFS would read it as a measurement.
+    fn reading(&self, lufs: f32) -> Option<f64> {
+        if self.heard && lufs > FLOOR_DB {
+            Some(f64::from(lufs))
         } else {
             None
         }
@@ -408,16 +468,28 @@ fn paired(filled: usize, side: Option<wavelyne_dsp::ring::ReadResult>) -> Option
 /// # Errors
 /// Names the parse failure when the compiled-in file is malformed.
 pub fn targets() -> Result<Vec<LoudnessTarget>, String> {
-    Ok(table()?.0)
+    Ok(table_and_date()?.0)
 }
 
-/// ⛔ **The one place the compiled-in table is parsed.**
+/// The rows the Mixer's loudness panel lists: the services — see
+/// [`LoudnessTarget::panel`].
+fn panel_table() -> Result<(Vec<LoudnessTarget>, String), String> {
+    let (mut targets, updated) = table_and_date()?;
+    targets.retain(|target| target.panel);
+    Ok((targets, updated))
+}
+
+/// ⛔ **The whole table and the day it was last brought up to date** — every
+/// row, the destinations a master can be made for among them (TASK-417).
 ///
-/// ⚠ It was parsed in three — `LoudnessRun::new`, `targets` and
-/// `LoudnessView::off` — and the third swallowed the error into an empty table
-/// where the other two named it. Three answers to "what does this file say" is
-/// two too many.
-fn table() -> Result<(Vec<LoudnessTarget>, String), String> {
+/// ⛔ **The one place the compiled-in table is parsed.** ⚠ It was parsed in
+/// three — `LoudnessRun::new`, `targets` and `LoudnessView::off` — and the third
+/// swallowed the error into an empty table where the other two named it. Three
+/// answers to "what does this file say" is two too many.
+///
+/// # Errors
+/// Names the parse failure when the compiled-in file is malformed.
+pub fn table_and_date() -> Result<(Vec<LoudnessTarget>, String), String> {
     let file: TargetsFile = serde_json::from_str(TARGETS_JSON)
         .map_err(|error| format!("the platform table could not be read: {error}"))?;
     Ok((file.targets, file.updated))
@@ -748,11 +820,8 @@ mod tests {
             "hard left read {left} LUFS and hard right {right} LUFS"
         );
 
-        let mut reference = LoudnessMeter::new(48_000.0);
-        for &sample in &sound {
-            reference.push([f64::from(sample), 0.0]);
-        }
-        let truth = reference.integrated_lufs();
+        let truth =
+            f64::from(wavelyne_studio::loudness::measure(&sound, &silence, 48_000.0).integrated);
         assert!(
             (left - truth).abs() < 0.1,
             "the meter read {left} LUFS for a tone a two-channel measurement puts at {truth}"
@@ -779,8 +848,8 @@ mod tests {
 
     #[test]
     fn nothing_measured_reads_as_nothing_rather_than_minus_two_hundred() {
-        // ⛔ `SILENCE_DB` must never reach the panel as a figure — a producer
-        // shown "−200.00 LUFS" would read it as a measurement of their master.
+        // ⛔ `FLOOR_DB` must never reach the panel as a figure — a producer
+        // shown "−120.00 LUFS" would read it as a measurement of their master.
         let run = LoudnessRun::new(48_000.0, 512).expect("the table parses");
         let view = run.view(false);
         assert_eq!(view.integrated_lufs, None);

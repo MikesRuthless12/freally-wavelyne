@@ -91,6 +91,27 @@
 //! float mode (`crate::denormal`). `tests/tracks_render_across_cores.rs` holds
 //! it at every block length. With no pool the lanes render inline — the
 //! one-thread path is the same code, not a second implementation.
+//!
+//! ## ⛔⛔ Waves: a lane that reads lanes (TASK-424)
+//!
+//! ▶ **A keyed track and every bus rendered on the calling thread**, one after
+//! another, because each reads another channel. The busiest studio (a ducker
+//! keyed by the drums on eight strips, two returns, a master chain) had three
+//! lanes of twenty channels and took 530 % of the period on the pool.
+//!
+//! ⛔ **A channel whose every outside input is an export of a lane found
+//! before it is a lane too** ([`GraphBuilder::lanes`], found in passes): it
+//! IMPORTS those exports, copied into its own buffers before its first step.
+//! It waits for the lanes it reads — the block starts with the lanes that
+//! wait for none on the queue, and as each comes home the calling thread
+//! releases the lanes waiting for it ([`release`]: their imports gathered,
+//! then out) — so a bus renders once its children are home, and a track
+//! keyed by the kick once the kick is. ⚠ **A keyed device splits its track**
+//! ([`GraphBuilder::add_stock_device`]): what comes before it is a lane
+//! beside the key's, only the device and after it wait. A channel that reads
+//! the trunk stays on the trunk, as before. ⛔ **The same bits**: an import is
+//! the export's block, copied; `tests/tracks_render_across_cores.rs` holds the
+//! keyed halves and the buses to the one pass.
 
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -102,6 +123,23 @@ use std::sync::Arc;
 /// the mixer's own [`crate::mixer`] ids are what survives a rebuild.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct NodeId(pub u32);
+
+/// ⛔⛔ **A TRACK'S KEY, OFFERED TO A STOCK DEVICE'S SIDE CHAIN** — TASK-416.
+///
+/// ⚠ What [`GraphBuilder::add_stock_device`] needs to level the key with the
+/// signal: both arrival times, measured the same way — how many frames after
+/// the moment they were played each reaches the device.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Sidechain {
+    /// ⛔ The key: the source track's strip after its devices and before its
+    /// fader (`Channel::key_from`), already rendered.
+    pub node: NodeId,
+    /// How late the key arrives, in frames — the source's own latency.
+    pub late: u32,
+    /// How late the signal arrives at the device, in frames — what reaches the
+    /// strip's sum and the devices before this one.
+    pub signal_late: u32,
+}
 
 /// Which scratch buffer a step reads or writes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -164,7 +202,15 @@ pub const MAX_BLOCK_FRAMES: usize = 8_192;
 /// thread is waiting for. A track needs three or four (its inputs, its sum,
 /// its chain); one that needs more stays on the trunk, where the plan's own
 /// scratch was sized for it.
-pub const LANE_BUFFERS: usize = 8;
+///
+/// ⛔ **Sixteen since TASK-424**, when a bus became a lane: a return fed by
+/// nine strips sums nine imports at once, and keeps a buffer or two for its
+/// chain. ⚠ A worker's scratch is 16 × 2 × 8,192 `f32`s, a megabyte, once.
+pub const LANE_BUFFERS: usize = 16;
+
+/// ⛔ **The lane tags a keyed device's split takes** — TASK-424, see
+/// [`GraphBuilder::add_stock_device`]: above every channel index a mixer gives.
+const SPLIT_TAGS: u32 = 1 << 31;
 
 /// What one node does with its inputs.
 ///
@@ -555,6 +601,13 @@ pub struct GraphBuilder {
     lane_of: Vec<Option<u32>>,
     /// The channel the next node belongs to.
     lane: Option<u32>,
+    /// ⛔ How many channels a keyed device has split in two — TASK-424; see
+    /// [`Self::add_stock_device`].
+    splits: u32,
+    /// ⛔ **Each strip's rack slot and its channel's meter slot** — TASK-423:
+    /// the strip compressor's reduction is read after every block and folded
+    /// into the strip's meter (`Meters::reduce`), its light.
+    strip_meters: Vec<(u32, u32)>,
 }
 
 /// ⛔⛔ **HOW THIS BLOCK MAPS ONTO THE TIMELINE, IN ONE PLACE.**
@@ -924,6 +977,16 @@ impl GraphBuilder {
     ///
     /// ⛔ `key` is ST1's: with one, a device the running plan already has is
     /// carried rather than built — see [`Self::carrying`].
+    ///
+    /// ⛔⛔ **`sidechain` is the track's key** — TASK-416, `Wavelyne Ducker`:
+    /// another track's audio, routed to the device only if it HAS a side-chain
+    /// input (`StockDevice::takes_key`, which the rack read as it built it),
+    /// and **levelled here by the one rule** (`pdc::level`) — a late key holds
+    /// the signal back, a late signal holds the key back. ⚠ What the signal is
+    /// held back by is real delay on this strip, so it is in the latency this
+    /// answers, and every other track is levelled to it in turn. A device with
+    /// no side-chain input is placed as if no key were named: nothing routed,
+    /// nothing held back.
     #[allow(clippy::too_many_arguments)]
     pub fn add_stock_device(
         &mut self,
@@ -936,12 +999,34 @@ impl GraphBuilder {
         max_block: usize,
         channel: u32,
         key: Option<crate::rack::DeviceKey>,
+        sidechain: Option<Sidechain>,
     ) -> Option<(NodeId, u32)> {
         let (slot, latency) =
             self.rack_device(type_id, params, state, samples, sample_rate, max_block, key)?;
+        let kind = NodeKind::Device { slot, channel };
+        let keyed = sidechain.filter(|_| self.rack.takes_key(slot as usize));
+        let Some(sidechain) = keyed else {
+            return Some((self.add(kind, &[input]), latency));
+        };
+        // ⛔⛔ TASK-424: **the keyed device and what follows it are a lane of
+        // their own.** Everything the strip does before its key is needed —
+        // its instrument, its devices up to this one — reads nothing of
+        // another track's, so it renders beside the key's track rather than
+        // after it; only this device on waits for the key. ⚠ A tag of its
+        // own, past every channel's index, from here to the next channel's
+        // `set_lane`: the delays that level the two (below) are on this side.
+        if self.lane.is_some() {
+            self.splits = self.splits.saturating_add(1);
+            self.lane = Some(SPLIT_TAGS | self.splits);
+        }
+        let mut owed = [sidechain.signal_late, sidechain.late];
+        crate::pdc::level(&mut owed);
+        let [signal_owed, key_owed] = owed;
+        let signal = self.delayed(input, signal_owed);
+        let key = self.delayed(sidechain.node, key_owed);
         Some((
-            self.add(NodeKind::Device { slot, channel }, &[input]),
-            latency,
+            self.add(kind, &[signal, key]),
+            latency.saturating_add(signal_owed),
         ))
     }
 
@@ -1093,8 +1178,18 @@ impl GraphBuilder {
             max_block,
             Some(key),
             settle,
-            || Some(wavelyne_dsp::strip::StripFx::boxed(sample_rate, max_block)),
+            // ⛔ TASK-423: the channel salts the strip's Granular, so two strips
+            // scatter their grains their own ways, as Handscore's did.
+            || {
+                Some(wavelyne_dsp::strip::StripFx::boxed_for(
+                    sample_rate,
+                    max_block,
+                    u64::from(channel),
+                ))
+            },
         )?;
+        // ⛔ TASK-423: the strip's light reads its compressor after each block.
+        self.strip_meters.push((slot, channel));
         Some((
             self.add(NodeKind::Device { slot, channel }, &[input]),
             latency,
@@ -1462,9 +1557,24 @@ impl GraphBuilder {
         // ⛔ **The trunk is the one-pass order with each lane folded into its
         // imports**, numbered by the same scan: an import is a node with no
         // inputs here, because its inputs are its lane's.
+        // ⛔ TASK-424: **an export only another lane reads is not imported**
+        // — the trunk imports what it reads or meters.
+        let mut trunk_reads = vec![false; count];
+        for (index, node) in self.nodes.iter().enumerate() {
+            if in_lane[index].is_none() {
+                for input in &node.inputs {
+                    trunk_reads[input.0 as usize] = true;
+                }
+            }
+        }
         let on_trunk: Vec<bool> = in_lane
             .iter()
-            .map(|at| at.is_none_or(|(_, export)| export.is_some()))
+            .enumerate()
+            .map(|(index, at)| {
+                at.is_none_or(|(_, export)| {
+                    export.is_some() && (self.nodes[index].meter.is_some() || trunk_reads[index])
+                })
+            })
             .collect();
         let trunk_order: Vec<NodeId> = order
             .iter()
@@ -1491,13 +1601,34 @@ impl GraphBuilder {
         let lanes: Vec<Option<Box<Lane>>> = laned
             .iter()
             .enumerate()
-            .map(|(at, laned)| Some(Box::new(self.lane(at, laned, &curves, frames))))
+            .map(|(at, one)| Some(Box::new(self.lane(at, one, &laned, &curves, frames))))
             .collect();
+        // ⛔ TASK-424: how many lanes each waits for, and which wait for it.
+        let mut lane_waits: Vec<u32> = Vec::with_capacity(laned.len());
+        let mut lane_dependents: Vec<Vec<u32>> = vec![Vec::new(); laned.len()];
+        for (at, one) in laned.iter().enumerate() {
+            let mut before: Vec<u32> = one.imports.iter().map(|(lane, _)| *lane).collect();
+            before.sort_unstable();
+            before.dedup();
+            lane_waits.push(u32::try_from(before.len()).unwrap_or(u32::MAX));
+            for lane in before {
+                if let Some(waiting) = lane_dependents.get_mut(lane as usize) {
+                    waiting.push(u32::try_from(at).unwrap_or(u32::MAX));
+                }
+            }
+        }
 
         Ok(RenderPlan {
+            strip_meters: std::mem::take(&mut self.strip_meters).into_boxed_slice(),
             steps: steps.into_boxed_slice(),
             trunk: trunk.into_boxed_slice(),
             lanes: lanes.into_boxed_slice(),
+            lane_pending: vec![0; lane_waits.len()].into_boxed_slice(),
+            lane_waits: lane_waits.into_boxed_slice(),
+            lane_dependents: lane_dependents
+                .into_iter()
+                .map(Vec::into_boxed_slice)
+                .collect(),
             buffer_count,
             max_frames: frames,
             // ⚠ Given to the plan after it is built, by whoever owns the
@@ -1615,8 +1746,13 @@ impl GraphBuilder {
     /// A channel [`Self::set_lane`] tagged is a lane when all of these hold, and
     /// renders on the trunk, in the one pass, when any does not:
     ///
-    /// - **It is closed**: every input of every one of its nodes is its own. A
-    ///   bus reads its children, a keyed device reads another track's strip.
+    /// - **It reads nothing of the trunk's**: every input of every one of its
+    ///   nodes is its own — or, ⛔ since TASK-424, **an export of a lane
+    ///   before it**. A bus reads its children and a keyed device another
+    ///   track's strip: when those are lanes, so is the reader, rendered once
+    ///   they are home (its IMPORTS, copied into its own buffers). Lanes are
+    ///   found in the one-pass order, so a lane's imports are always lanes
+    ///   with a smaller index.
     /// - **It holds a stock device** — an instrument with a device, or an
     ///   effect. A hand-off is not free, and a track of a player and a fader
     ///   costs less than one.
@@ -1651,55 +1787,116 @@ impl GraphBuilder {
             }
         }
         let mut member = vec![false; count];
-        let mut lanes = Vec::new();
-        for members in groups {
-            for node in &members {
-                member[node.0 as usize] = true;
-            }
-            if self.renders_apart(&members, &member) {
-                let exports: Vec<NodeId> = members
+        // ⛔ TASK-424: which lane each node already found is in, so a later
+        // channel may read it.
+        let mut lane_of: Vec<Option<u32>> = vec![None; count];
+        let mut lanes: Vec<Laned> = Vec::new();
+        // ⛔ TASK-424: **passes until one finds nothing new.** A channel is
+        // grouped where its first node runs, which can be before a channel
+        // it reads (a return's input runs first; the sends it sums come off
+        // the strips' faders): it is offered again once they are lanes.
+        let mut waiting = groups;
+        loop {
+            let found = lanes.len();
+            let mut again: Vec<Vec<NodeId>> = Vec::new();
+            for members in waiting {
+                for node in &members {
+                    member[node.0 as usize] = true;
+                }
+                let fits = if self.renders_apart(&members, &member, &lane_of) {
+                    let exports: Vec<NodeId> = members
+                        .iter()
+                        .copied()
+                        .filter(|node| {
+                            let at = node.0 as usize;
+                            self.nodes[at].meter.is_some()
+                                || consumers[at].iter().any(|&reader| !member[reader as usize])
+                        })
+                        .collect();
+                    // ⛔ What it reads of the lanes before it, each once, in the
+                    // order it first reads them.
+                    let mut imports: Vec<NodeId> = Vec::new();
+                    for node in &members {
+                        for input in &self.nodes[node.0 as usize].inputs {
+                            if !member[input.0 as usize] && !imports.contains(input) {
+                                imports.push(*input);
+                            }
+                        }
+                    }
+                    let mut kept = vec![false; count];
+                    for node in &exports {
+                        kept[node.0 as usize] = true;
+                    }
+                    // ⚠ Numbered with its imports first, as nodes with nothing to
+                    // run: each holds a buffer from the top of the lane until its
+                    // last reader in it. ⚠ Inside the scan's world only while it
+                    // scans — an import is never a member, so it is let go again
+                    // at once.
+                    for node in &imports {
+                        member[node.0 as usize] = true;
+                    }
+                    let order: Vec<NodeId> =
+                        imports.iter().chain(members.iter()).copied().collect();
+                    let (assigned, buffers) = scan(&self.nodes, &order, &member, &kept);
+                    for node in &imports {
+                        member[node.0 as usize] = false;
+                    }
+                    (buffers <= LANE_BUFFERS).then_some((exports, imports, assigned, buffers))
+                } else {
+                    None
+                };
+                for node in &members {
+                    member[node.0 as usize] = false;
+                }
+                let Some((exports, imports, assigned, buffers)) = fits else {
+                    again.push(members);
+                    continue;
+                };
+                let at = u32::try_from(lanes.len()).unwrap_or(u32::MAX);
+                let imports = imports
                     .iter()
-                    .copied()
-                    .filter(|node| {
-                        let at = node.0 as usize;
-                        self.nodes[at].meter.is_some()
-                            || consumers[at].iter().any(|&reader| !member[reader as usize])
-                    })
+                    .map(|node| (lane_of[node.0 as usize].unwrap_or(u32::MAX), *node))
                     .collect();
-                let mut kept = vec![false; count];
-                for node in &exports {
-                    kept[node.0 as usize] = true;
+                for node in &members {
+                    lane_of[node.0 as usize] = Some(at);
                 }
-                let (assigned, buffers) = scan(&self.nodes, &members, &member, &kept);
-                if buffers <= LANE_BUFFERS {
-                    lanes.push(Laned {
-                        members: members.clone(),
-                        exports,
-                        assigned,
-                        buffers,
-                    });
-                }
+                lanes.push(Laned {
+                    members,
+                    exports,
+                    imports,
+                    assigned,
+                    buffers,
+                });
             }
-            for node in &members {
-                member[node.0 as usize] = false;
+            waiting = again;
+            if lanes.len() == found || waiting.is_empty() {
+                break;
             }
         }
         lanes
     }
 
     /// ⚠ The rules [`Self::lanes`] lists, over one channel's nodes.
-    fn renders_apart(&self, members: &[NodeId], member: &[bool]) -> bool {
+    fn renders_apart(&self, members: &[NodeId], member: &[bool], lane_of: &[Option<u32>]) -> bool {
         let foreign = |slot: u32| self.rack.is_foreign(slot as usize);
         let mut heavy = false;
         for node in members {
             let spec = &self.nodes[node.0 as usize];
-            if spec.inputs.iter().any(|input| !member[input.0 as usize]) {
+            // ⛔ Its own, or a lane's before it (TASK-424) — never the trunk's.
+            if spec
+                .inputs
+                .iter()
+                .any(|input| !member[input.0 as usize] && lane_of[input.0 as usize].is_none())
+            {
                 return false;
             }
             match spec.kind {
                 NodeKind::Capture { .. } | NodeKind::Emit { .. } => return false,
                 NodeKind::Device { slot, .. } => {
-                    if spec.inputs.len() != 1 || foreign(slot) {
+                    // ⚠ One input, or two for a stock device with a side chain
+                    // (TASK-424): its key, from a lane before it.
+                    let keyed = spec.inputs.len() == 2 && self.rack.takes_key(slot as usize);
+                    if !(spec.inputs.len() == 1 || keyed) || foreign(slot) {
                         return false;
                     }
                     heavy = true;
@@ -1742,15 +1939,31 @@ impl GraphBuilder {
         &self,
         index: usize,
         laned: &Laned,
+        every: &[Laned],
         curves: &Arc<[crate::automation::Curve]>,
         frames: usize,
     ) -> Lane {
         let Laned {
             members,
             exports,
+            imports,
             assigned,
             buffers,
         } = laned;
+        // ⛔ TASK-424: each import, as the lane before it numbers it and as
+        // this one does.
+        let imports: Box<[LaneImport]> = imports
+            .iter()
+            .map(|&(lane, node)| LaneImport {
+                lane,
+                export: every
+                    .get(lane as usize)
+                    .and_then(|from| from.exports.iter().position(|export| *export == node))
+                    .and_then(|export| u32::try_from(export).ok())
+                    .unwrap_or(u32::MAX),
+                buffer: assigned[node.0 as usize],
+            })
+            .collect();
         // ⚠ Each rack slot once, however many nodes name it.
         let mut lent: Vec<u32> = Vec::new();
         let mut local_of: std::collections::HashMap<u32, u32> = std::collections::HashMap::new();
@@ -1829,6 +2042,8 @@ impl GraphBuilder {
             banks: Banks::default(),
             storage: vec![0.0_f32; exports.len() * CHANNELS * frames].into_boxed_slice(),
             exports,
+            inbox: vec![0.0_f32; imports.len() * CHANNELS * frames].into_boxed_slice(),
+            imports,
             max_frames: frames,
             moment: Moment::default(),
             frames: 0,
@@ -1972,6 +2187,9 @@ fn scan(
 struct Laned {
     members: Vec<NodeId>,
     exports: Vec<NodeId>,
+    /// ⛔ TASK-424: what it reads of the lanes before it — each lane's index
+    /// and the node, an export of that lane.
+    imports: Vec<(u32, NodeId)>,
     assigned: Vec<BufferId>,
     buffers: usize,
 }
@@ -1993,6 +2211,19 @@ enum Work {
         /// The meter slot it feeds, which the lane itself never writes.
         meter: Option<u32>,
     },
+}
+
+/// ⛔ **One block a lane reads of a lane before it** — TASK-424: that lane's
+/// export, copied into the inbox and from there into the buffer this lane
+/// numbered it, before its first step.
+#[derive(Clone, Copy, Debug)]
+struct LaneImport {
+    /// Which lane it comes from — always one with a smaller index.
+    lane: u32,
+    /// Which of that lane's exports.
+    export: u32,
+    /// The buffer it is read from here.
+    buffer: BufferId,
 }
 
 /// ⛔⛔ **WHERE ONE BLOCK IS, AS EVERY STEP READS IT** — TASK-384A.
@@ -2021,6 +2252,11 @@ pub(crate) struct Moment {
     /// each `(from, to)`. See [`crate::balance::glide`]. ⚠ Worked out once per
     /// block on the calling thread and copied to every lane with the rest.
     balance: crate::balance::Glide,
+    /// ⛔⛔ **The live device faces' bank, or none** — TASK-414. The live
+    /// stream's taps carry it (`Taps::with_faces`); every other render's do
+    /// not. ⚠ A `'static` reference, so a lane carries it to a worker as it
+    /// carries the rest of the moment: copied, never counted.
+    faces: Option<&'static crate::faces::FaceBank>,
 }
 
 /// ⛔ **The plan's note buses, as one step borrows them** — TASK-088C. A lane's
@@ -2097,6 +2333,13 @@ pub(crate) struct Lane {
     exports: Box<[BufferId]>,
     /// ⛔ Each export's block, `CHANNELS` planar lanes of `max_frames`.
     storage: Box<[f32]>,
+    /// ⛔ TASK-424: what it reads of the lanes before it — see
+    /// [`LaneImport`].
+    imports: Box<[LaneImport]>,
+    /// ⛔ Each import's block, `CHANNELS` planar lanes of `max_frames`, copied
+    /// in on the calling thread ([`gather`]) once every lane it reads is home,
+    /// before it is sent.
+    inbox: Box<[f32]>,
     max_frames: usize,
     /// ⚠ This block's, stamped by the plan before it is sent.
     moment: Moment,
@@ -2186,6 +2429,8 @@ impl Lane {
             overflows,
             exports,
             storage,
+            imports,
+            inbox,
             max_frames,
             rendered,
             cost,
@@ -2213,6 +2458,15 @@ impl Lane {
             output: &mut [],
             output_channels: 0,
         };
+        // ⛔ TASK-424: what it reads of the lanes before it, from its inbox
+        // into the buffers it numbered them.
+        for (at, import) in imports.iter().enumerate() {
+            for lane in 0..CHANNELS {
+                let to = import.buffer.0 as usize * cap * CHANNELS + lane * cap;
+                let from = (at * CHANNELS + lane) * *max_frames;
+                stage.buffers[to..to + frames].copy_from_slice(&inbox[from..from + frames]);
+            }
+        }
         for step in steps.iter() {
             stage.run(step.kind, &step.inputs, step.output, frames);
         }
@@ -2229,6 +2483,15 @@ impl Lane {
         *cost = u64::try_from(started.elapsed().as_nanos()).unwrap_or(u64::MAX);
     }
 
+    /// ⚠ This block's `frames` of export `export`'s lane `side`, as
+    /// [`Self::render`] stored it — or `None` for an export it does not have.
+    /// What the trunk ([`Self::export_into`]) and a later lane ([`gather`])
+    /// both read.
+    fn exported(&self, export: usize, side: usize, frames: usize) -> Option<&[f32]> {
+        let from = (export * CHANNELS + side) * self.max_frames;
+        self.storage.get(from..from + frames)
+    }
+
     /// ⚠ Export `export` into the trunk's `buffers` at `output` — the import.
     fn export_into(
         &self,
@@ -2240,8 +2503,7 @@ impl Lane {
     ) {
         for lane in 0..CHANNELS {
             let to = output.0 as usize * cap * CHANNELS + lane * cap;
-            let from = (export * CHANNELS + lane) * self.max_frames;
-            match self.storage.get(from..from + frames) {
+            match self.exported(export, lane, frames) {
                 Some(block) => buffers[to..to + frames].copy_from_slice(block),
                 None => buffers[to..to + frames].fill(0.0),
             }
@@ -2521,6 +2783,15 @@ pub struct RenderPlan {
     /// while a lane is on a worker, inside [`Self::process`]: between blocks
     /// every one is home.
     lanes: Box<[Option<Box<Lane>>]>,
+    /// ⛔ TASK-424: **how many lanes each lane imports from** — the lanes that
+    /// must be home before it can go.
+    lane_waits: Box<[u32]>,
+    /// ⛔ TASK-424: **the lanes that import from each lane**, released as it
+    /// comes home.
+    lane_dependents: Box<[Box<[u32]>]>,
+    /// ⛔ TASK-424: this block's count of lanes each lane still waits for —
+    /// set from [`Self::lane_waits`] at the top of every block.
+    lane_pending: Box<[u32]>,
     /// ⛔ **Where a lane renders when it renders here** — the one-thread path,
     /// and the calling thread helping the pool. As many buffers as the widest
     /// lane uses.
@@ -2585,6 +2856,9 @@ pub struct RenderPlan {
     /// there belongs to the pass that is not happening, and what ends there is
     /// released by the wrap.
     span_wraps: bool,
+    /// ⛔ **Each strip's rack slot and its meter slot** — TASK-423. See
+    /// [`GraphBuilder::add_strip`].
+    strip_meters: Box<[(u32, u32)]>,
     /// ⛔ The automation curves, indexed by `NodeKind::Gain::automation`.
     ///
     /// ⚠ Shared with every lane — read-only, and a kilobyte a curve.
@@ -3257,9 +3531,14 @@ impl RenderPlan {
         };
         let mut moment = self.moment();
         moment.balance = balance;
+        // ⛔ TASK-414: the shown faces, for this block and every lane in it.
+        moment.faces = taps.faces();
         let Self {
             trunk,
             lanes,
+            lane_waits,
+            lane_dependents,
+            lane_pending,
             scratch,
             lane_scratch,
             kit,
@@ -3276,6 +3555,7 @@ impl RenderPlan {
             pool,
             max_frames,
             lane_ns_per_frame,
+            strip_meters,
             ..
         } = self;
         let cap = *max_frames;
@@ -3313,6 +3593,8 @@ impl RenderPlan {
             lane.span = Some(Arc::clone(span_ahead));
             lane.rendered = false;
         }
+        // ⛔ TASK-424: each lane waits for the lanes it imports from.
+        lane_pending.copy_from_slice(&lane_waits[..]);
         let mut away = 0_usize;
         // ⛔⛔ **EVERYTHING BETWEEN THE CLAIM AND THE LANES COMING HOME RUNS
         // CAUGHT** — S3-1, the M3 review of 2026-10-31.
@@ -3329,8 +3611,18 @@ impl RenderPlan {
         // ([`render_here`]). `catch_unwind` costs nothing on the way through
         // and allocates nothing (`tests/audio_thread.rs`).
         let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut waves = Waves {
+                dependents: &lane_dependents[..],
+                pending: &mut lane_pending[..],
+                frames,
+            };
             if let Some(pool) = pool {
-                for slot in lanes.iter_mut() {
+                // ⛔ TASK-424: only the lanes that wait for none go out now;
+                // each of the rest goes as the last lane it reads comes home.
+                for (at, slot) in lanes.iter_mut().enumerate() {
+                    if waves.pending.get(at).is_some_and(|&pending| pending != 0) {
+                        continue;
+                    }
                     if let Some(lane) = slot.take() {
                         match pool.send(lane) {
                             Ok(()) => away += 1,
@@ -3343,17 +3635,27 @@ impl RenderPlan {
                 // ⛔⛔ **THE CALLING THREAD IS A WORKER TOO**, until the queue
                 // is empty — so a worker that is late to wake, or descheduled,
                 // only ever holds the one lane it is rendering.
-                while let Some(mut lane) = pool.take_job() {
-                    render_here(&mut lane, kit, lane_scratch, cap);
-                    away -= 1;
-                    home(lanes, lane);
-                }
-            }
-            // ⛔ **The one-thread path**: whatever is still here renders here,
-            // in order — every lane when there is no pool.
-            for lane in lanes.iter_mut().flatten() {
-                if !lane.rendered {
-                    render_here(lane, kit, lane_scratch, cap);
+                drive(
+                    lanes,
+                    &mut waves,
+                    pool,
+                    &mut away,
+                    Want::Queue,
+                    kit,
+                    lane_scratch,
+                    cap,
+                );
+            } else {
+                // ⛔ **The one-thread path**: every lane renders here, in
+                // order — each after the lanes it reads (TASK-424: always
+                // before it), its imports gathered first.
+                for at in 0..lanes.len() {
+                    gather(lanes, at, frames);
+                    if let Some(lane) = lanes.get_mut(at).and_then(Option::as_mut) {
+                        if !lane.rendered {
+                            render_here(lane, kit, lane_scratch, cap);
+                        }
+                    }
                 }
             }
 
@@ -3394,9 +3696,19 @@ impl RenderPlan {
                     } => {
                         let at = *lane as usize;
                         // ⛔ **A bus waits for its own inputs, never for the
-                        // rest**: this lane, and only while it is away.
+                        // rest**: this lane, until it is home and rendered —
+                        // helping the pool while it waits (TASK-424).
                         if let Some(pool) = pool {
-                            wait(lanes, pool, &mut away, Some(at));
+                            drive(
+                                lanes,
+                                &mut waves,
+                                pool,
+                                &mut away,
+                                Want::Lane(at),
+                                &mut *stage.kit,
+                                lane_scratch,
+                                cap,
+                            );
                         }
                         match lanes.get(at).and_then(Option::as_ref) {
                             Some(lane) => lane.export_into(
@@ -3454,13 +3766,41 @@ impl RenderPlan {
         // too (S3-1): a lane still on the queue comes back as it went, and the
         // wait collects every lane a worker holds.
         if let Some(pool) = pool {
+            let mut waves = Waves {
+                dependents: &lane_dependents[..],
+                pending: &mut lane_pending[..],
+                frames,
+            };
             if ran.is_err() {
                 while let Some(lane) = pool.take_job() {
                     away = away.saturating_sub(1);
                     home(lanes, lane);
                 }
+                // ⚠ Only home: a lane still waiting stays unrendered.
+                drive(
+                    lanes,
+                    &mut waves,
+                    pool,
+                    &mut away,
+                    Want::Home,
+                    kit,
+                    lane_scratch,
+                    cap,
+                );
+            } else {
+                // ⛔ TASK-424: and rendered — a lane nothing on the trunk
+                // imports still renders this block.
+                drive(
+                    lanes,
+                    &mut waves,
+                    pool,
+                    &mut away,
+                    Want::All,
+                    kit,
+                    lane_scratch,
+                    cap,
+                );
             }
-            wait(lanes, pool, &mut away, None);
         }
         let mut panicked = None;
         let mut lane_ns = 0_u64;
@@ -3472,6 +3812,16 @@ impl RenderPlan {
             note_overflows.fetch_add(lane.overflows.swap(0, Ordering::Relaxed), Ordering::Relaxed);
             if let Some(payload) = lane.panic.take() {
                 panicked.get_or_insert(payload);
+            }
+        }
+        // ⛔⛔ TASK-423: **each strip compressor's reduction, onto its strip's
+        // meter** — every device is home in the rack now. ⚠ A read of a
+        // number the device kept and one relaxed `fetch_max`; a strip whose
+        // compressor is off answers `None` and lights nothing.
+        for &(slot, meter) in strip_meters.iter() {
+            if let Some(reduction) = rack.reduction_db(slot as usize) {
+                #[allow(clippy::cast_possible_truncation)]
+                meters.reduce(meter as usize, (-reduction) as f32);
             }
         }
         // ⛔ R3-4: per frame — `frames` is at least one here.
@@ -3519,6 +3869,8 @@ impl RenderPlan {
             tempo_bpm: self.tempo_bpm,
             // ⚠ Unity until `process` works out this block's glide.
             balance: crate::balance::UNITY,
+            // ⚠ None until `process` reads this block's taps.
+            faces: None,
         }
     }
 
@@ -3579,7 +3931,37 @@ fn render_here(lane: &mut Lane, kit: &mut Kit, scratch: &mut [f32], cap: usize) 
     }
 }
 
-/// ⛔⛔ **WAIT FOR LANE `want`, OR FOR EVERY LANE** — TASK-384A.
+/// ⛔ **The waves of one block** — TASK-424: which lanes wait for which, and
+/// how many each still waits for.
+struct Waves<'a> {
+    dependents: &'a [Box<[u32]>],
+    pending: &'a mut [u32],
+    /// The block's frames.
+    frames: usize,
+}
+
+/// ⛔ **What [`drive`] waits for.**
+#[derive(Clone, Copy, Debug)]
+enum Want {
+    /// The queue empty — the calling thread helps until nothing is waiting
+    /// to be taken.
+    Queue,
+    /// This lane home and rendered — an import.
+    Lane(usize),
+    /// Every lane home and rendered — the end of a block.
+    All,
+    /// Every lane home, rendered or not — after a panic (S3-1).
+    Home,
+}
+
+/// ⛔⛔ **THE CALLING THREAD, DRIVING THE POOL UNTIL `want`** — TASK-384A's
+/// wait, and since TASK-424 the waves'.
+///
+/// - A lane a worker finished comes home, and the lanes waiting for it are
+///   released ([`release`]): their imports gathered, then onto the queue.
+/// - A lane on the queue that no worker has taken yet is taken and rendered
+///   here — the calling thread is a worker too.
+/// - A lane released while the queue was full renders here.
 ///
 /// ▶ **A bounded spin, then a yield, never a sleep.** A lane comes back in
 /// microseconds; parking the audio thread would put a wake-up's latency on the
@@ -3588,26 +3970,73 @@ fn render_here(lane: &mut Lane, kit: &mut Kit, scratch: &mut [f32], cap: usize) 
 /// over its budget does, and never short — a block that left a lane out would
 /// play its track a block behind for ever after. Counted, see
 /// [`crate::pool::RenderPool::late_waits`].
-fn wait(
+#[allow(clippy::too_many_arguments)]
+fn drive(
     lanes: &mut [Option<Box<Lane>>],
+    waves: &mut Waves<'_>,
     pool: &crate::pool::RenderPool,
     away: &mut usize,
-    want: Option<usize>,
+    want: Want,
+    kit: &mut Kit,
+    scratch: &mut [f32],
+    cap: usize,
 ) {
     /// About 20–50 µs of `spin_loop` before the first yield.
     const SPINS: u32 = 1 << 11;
     let mut spins = 0_u32;
     let mut late = false;
+    let rendered = |slot: &Option<Box<Lane>>| slot.as_ref().is_some_and(|lane| lane.rendered);
     loop {
-        // ⚠ Nothing away is everything home; a lane this plan has no place
-        // for is never coming.
-        if *away == 0 || want.is_some_and(|at| lanes.get(at).is_none_or(Option::is_some)) {
+        let met = match want {
+            Want::Queue => false,
+            // ⚠ A lane this plan has no place for is never coming.
+            Want::Lane(at) => lanes.get(at).is_none_or(rendered),
+            Want::All => *away == 0 && lanes.iter().all(rendered),
+            Want::Home => *away == 0,
+        };
+        if met {
             break;
         }
         if let Some(lane) = pool.take_done() {
-            *away -= 1;
+            *away = away.saturating_sub(1);
+            let at = lane.index as usize;
             home(lanes, lane);
+            if !matches!(want, Want::Home) {
+                release(lanes, waves, at, pool, away);
+            }
+            spins = 0;
             continue;
+        }
+        if !matches!(want, Want::Home) {
+            if let Some(mut lane) = pool.take_job() {
+                render_here(&mut lane, kit, scratch, cap);
+                *away = away.saturating_sub(1);
+                let at = lane.index as usize;
+                home(lanes, lane);
+                release(lanes, waves, at, pool, away);
+                spins = 0;
+                continue;
+            }
+            if matches!(want, Want::Queue) {
+                break;
+            }
+            // ⚠ A lane released while the queue was full.
+            let ready = (0..lanes.len()).find(|&at| {
+                waves.pending.get(at).is_some_and(|&pending| pending == 0)
+                    && lanes[at].as_ref().is_some_and(|lane| !lane.rendered)
+            });
+            if let Some(at) = ready {
+                if let Some(lane) = lanes.get_mut(at).and_then(Option::as_mut) {
+                    render_here(lane, kit, scratch, cap);
+                }
+                release(lanes, waves, at, pool, away);
+                spins = 0;
+                continue;
+            }
+            // ⚠ Nothing away and nothing ready: nothing more is coming.
+            if *away == 0 {
+                break;
+            }
         }
         if spins < SPINS {
             spins += 1;
@@ -3619,6 +4048,72 @@ fn wait(
     }
     if late {
         pool.note_late();
+    }
+}
+
+/// ⛔ **Lane `at` is home and rendered** — TASK-424: each lane that reads it
+/// waits for one lane fewer, and one that waits for none now gathers its
+/// imports and goes onto the queue (or stays to render here, the queue full).
+fn release(
+    lanes: &mut [Option<Box<Lane>>],
+    waves: &mut Waves<'_>,
+    at: usize,
+    pool: &crate::pool::RenderPool,
+    away: &mut usize,
+) {
+    let Some(waiting) = waves.dependents.get(at) else {
+        return;
+    };
+    for &next in waiting.iter() {
+        let next = next as usize;
+        let Some(pending) = waves.pending.get_mut(next) else {
+            continue;
+        };
+        *pending = pending.saturating_sub(1);
+        if *pending != 0 {
+            continue;
+        }
+        gather(lanes, next, waves.frames);
+        if let Some(slot) = lanes.get_mut(next) {
+            if let Some(lane) = slot.take() {
+                match pool.send(lane) {
+                    Ok(()) => {
+                        *away += 1;
+                        pool.wake(1);
+                    }
+                    Err(lane) => *slot = Some(lane),
+                }
+            }
+        }
+    }
+}
+
+/// ⛔ **Lane `at`'s imports, copied into its inbox** from the lanes before it
+/// — TASK-424. ⚠ Every lane it reads is home and has rendered this block, so
+/// their exports are this block's. On the calling thread; copies only.
+fn gather(lanes: &mut [Option<Box<Lane>>], at: usize, frames: usize) {
+    if at >= lanes.len() {
+        return;
+    }
+    let (before, rest) = lanes.split_at_mut(at);
+    let Some(Some(lane)) = rest.first_mut() else {
+        return;
+    };
+    let Lane {
+        imports,
+        inbox,
+        max_frames,
+        ..
+    } = &mut **lane;
+    for (slot, import) in imports.iter().enumerate() {
+        let from = before.get(import.lane as usize).and_then(Option::as_ref);
+        for side in 0..CHANNELS {
+            let to = (slot * CHANNELS + side) * *max_frames;
+            match from.and_then(|source| source.exported(import.export as usize, side, frames)) {
+                Some(block) => inbox[to..to + frames].copy_from_slice(block),
+                None => inbox[to..to + frames].fill(0.0),
+            }
+        }
     }
 }
 
@@ -4318,12 +4813,16 @@ impl<'a> Stage<'a> {
                                     &mut self.kit.device[..frames * CHANNELS],
                                     &self.kit.key[..frames * CHANNELS],
                                     context,
+                                    self.moment.faces,
                                 );
                             }
-                            _ => self.rack.process(
+                            // ⛔ TASK-414: a shown card's sound is copied
+                            // around its device; a hidden one costs a load.
+                            _ => self.rack.process_shown(
                                 slot as usize,
                                 &mut self.kit.device[..frames * CHANNELS],
                                 context,
+                                self.moment.faces,
                             ),
                         }
                         self.narrow_device(output, frames);

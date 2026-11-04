@@ -22,6 +22,7 @@ import { loadBuildInfo } from './state/build';
 import { countInFor } from './state/countIn';
 import { panelRegion } from './state/panels';
 import { loadPreferences, usePreferences } from './state/preferences';
+import { rememberOpenWindows } from './state/reopen';
 import { checkAtLaunch } from './state/updates';
 import { applyTheme } from './state/theme';
 import { applyMotion, reducedMotion } from './state/motion';
@@ -127,6 +128,13 @@ void loadPreferences().then(async () => {
   // feed would ask the bridge twice for every change. They run for the
   // window's life, so nothing stops them.
   if (region === undefined) mountScore();
+
+  // ⛔⛔ **THE PANEL WINDOWS OPEN AT QUIT, REOPENED AS LEFT** — TASK-408A
+  // (owner, 2026-11-04). The application window keeps the record of which are
+  // open and, once per launch, asks Rust to bring them back — which waits for
+  // the main window to be up, so none opens under the splash. ⚠ Only here: a
+  // panel's own window hears the same mask and must not write it twice.
+  if (region === undefined) rememberOpenWindows();
 
   root.render(
     <StrictMode>

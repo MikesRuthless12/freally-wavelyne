@@ -27,6 +27,8 @@ import {
   CONVERT_NONE,
   CONVERT_READING,
   CONVERT_RENDERING,
+  CONVERT_SHIFTING,
+  CONVERT_STRETCHING,
   CONVERT_WRITING,
 } from '../lib/meterBridge';
 import type { MeterSnapshot } from '../lib/meterBridge';
@@ -72,6 +74,11 @@ function stepOf(code: number): Step | null {
       return 'rendering';
     case CONVERT_WRITING:
       return 'writing';
+    // ⛔ A clip's rendition — TASK-412's pitch move, TASK-413's stretch.
+    case CONVERT_SHIFTING:
+      return 'shifting';
+    case CONVERT_STRETCHING:
+      return 'stretching';
     default:
       return null;
   }

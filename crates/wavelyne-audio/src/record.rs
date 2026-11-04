@@ -139,28 +139,7 @@ impl SampleRing {
     /// Returns how many were taken. Anything that did not fit is counted in
     /// [`Self::dropped`] — ⚠ never blocked on, and never silently forgotten.
     pub fn push(&self, samples: &[f32]) -> usize {
-        self.note_burst(samples.len());
-        let write = self.write.load(Ordering::Relaxed);
-        let read = self.read.load(Ordering::Acquire);
-        let free = self.capacity() - write.wrapping_sub(read);
-        let taken = samples.len().min(free);
-
-        for (offset, sample) in samples.iter().take(taken).enumerate() {
-            self.slots[write.wrapping_add(offset) & self.mask]
-                .store(sample.to_bits(), Ordering::Relaxed);
-        }
-        // ⛔ `Release` **after** the samples are in, so a reader that sees the
-        // new cursor is guaranteed to see the samples behind it. Publishing the
-        // cursor first would let the writer thread read slots that have not been
-        // written yet — a burst of whatever was there last, in the take.
-        self.write
-            .store(write.wrapping_add(taken), Ordering::Release);
-
-        if taken < samples.len() {
-            self.dropped
-                .fetch_add((samples.len() - taken) as u64, Ordering::Relaxed);
-        }
-        taken
+        self.push_with(samples.len(), |offset| samples[offset])
     }
 
     /// ⛔⛔ **Pushes WHOLE FRAMES of `channels` interleaved lanes** — R1 (review
@@ -203,6 +182,37 @@ impl SampleRing {
         if samples > 0 {
             self.dropped.fetch_add(samples as u64, Ordering::Relaxed);
         }
+    }
+
+    /// ⛔ **Pushes `count` samples, each made by `sample` from its index** — the
+    /// listening tap's call (TASK-405), which mixes a stereo pair to one lane as
+    /// it goes rather than through a temporary the audio thread would have to
+    /// allocate. ⛔ **The audio thread. Allocates nothing, never blocks.**
+    ///
+    /// Returns how many were taken; anything that did not fit is counted in
+    /// [`Self::dropped`], exactly as [`Self::push`] counts it — which is this,
+    /// over a slice.
+    pub fn push_with(&self, count: usize, mut sample: impl FnMut(usize) -> f32) -> usize {
+        self.note_burst(count);
+        let write = self.write.load(Ordering::Relaxed);
+        let read = self.read.load(Ordering::Acquire);
+        let free = self.capacity() - write.wrapping_sub(read);
+        let taken = count.min(free);
+        for offset in 0..taken {
+            self.slots[write.wrapping_add(offset) & self.mask]
+                .store(sample(offset).to_bits(), Ordering::Relaxed);
+        }
+        // ⛔ `Release` **after** the samples are in, so a reader that sees the
+        // new cursor is guaranteed to see the samples behind it. Publishing the
+        // cursor first would let the writer thread read slots that have not been
+        // written yet — a burst of whatever was there last, in the take.
+        self.write
+            .store(write.wrapping_add(taken), Ordering::Release);
+        if taken < count {
+            self.dropped
+                .fetch_add((count - taken) as u64, Ordering::Relaxed);
+        }
+        taken
     }
 
     /// Throws away everything waiting. ⚠ Between takes, never during one.

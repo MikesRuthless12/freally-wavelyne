@@ -57,6 +57,23 @@ export class BridgeRefusal extends Error {
  */
 export const UNAVAILABLE = 'bridge.unavailable';
 
+/**
+ * ⛔ **A failed `command`, as a store keeps it** — Wavelyne's (Phase M5): the
+ * bridge's own refusal, or [`UNAVAILABLE`] naming the command when the road
+ * itself failed. Handscore said a refusal in its session's toast (`said`),
+ * which did not come; the lessons, listening and the classics keep it instead
+ * (`problem`) for their panel to say. ⚠ One place, so they say it alike.
+ *
+ * ⛔ **The command is named when the bridge did not name it** (425.2, BR11): a key no catalogue
+ * holds is said as *could not do {{command}}* (`problem`'s fallback), and a refusal carrying no
+ * `command` read *could not do : *. ⚠ The bridge's own `command` wins.
+ */
+export function refusalOf(error: unknown, command: string): BridgeError {
+  if (!(error instanceof BridgeRefusal)) return { key: UNAVAILABLE, args: { command } };
+  const { refusal } = error;
+  return { ...refusal, args: { command, ...refusal.args } };
+}
+
 /** What the `score` command answers: the bridge's own response, Handscore's shape. */
 type Answer = { id: number; ok: unknown } | { id: number; error: BridgeError };
 

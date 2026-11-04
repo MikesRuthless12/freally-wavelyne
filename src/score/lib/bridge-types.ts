@@ -15,20 +15,32 @@
 
 import type {
   Arrangement,
+  Chart,
+  Clocks,
   FretEvent,
   FrettedSpec,
   Grade,
   HandPlan,
+  Hands,
   InstrumentId,
   KitPlan,
+  ListenKind,
   MatchReport,
+  OpenString,
   PartKind,
+  Place,
   PlayedNote,
+  ReadAloud,
   Scale,
   SectionKind,
+  SongDoc,
+  Strings,
   StrokeEvent,
+  Summary,
+  Tool,
   View,
 } from '../../bindings/score';
+import type { BridgeError } from './ipc';
 import type { LyricTrack } from '../../bindings/LyricTrack';
 import type { Marker } from '../../bindings/Marker';
 import type { TempoMark } from '../../bindings/TempoMark';
@@ -375,4 +387,537 @@ export interface TrackSheet {
   /** Its words: the Lyric Lane's newest sheet linked to it (`Project::lyrics_for`, what the lane
    * draws); `null` with none. */
   lyrics: LyricTrack | null;
+}
+
+/*
+ * ⛔⛔ **THE LESSONS' REPLIES** — Phase M5, TASK-401 to TASK-408 (the page's half).
+ *
+ * ▶ Carried from Freally Handscore's `src/lib/bridge-types.ts` at `7949472`, **field for field**:
+ * the bridge's `lessons_*`, `listen_*`, `classics_list`/`classic_load`, `fixtures_list`/
+ * `fixture_load` and `song_version*` answers, which Wavelyne's bridge gives in Handscore's shapes
+ * (`crates/wavelyne-app/src/score/`). ⚠ `Loaded` above is Wavelyne's (its plan and match may be
+ * `null`), so `Told` extends that one. ⚠ Handscore's lesson-side `SongCraft` did not come: the
+ * `song_craft` command is the hit-readiness grade here (TASK-364, `SongCraft` above), and the
+ * lyric lane's checks are Wavelyne's own (`lyrics_craft`).
+ */
+
+/** One of the passages the hands play (`fixtures_list`). */
+export interface FixtureInfo {
+  id: string;
+  /** Its English name; the catalogs name it by `id`. */
+  name: string;
+  /** Its length, and its notes as `[start, length, pitch]` (ticks) — what its card draws. */
+  loopTicks: number;
+  notes: [number, number, number][];
+  /** It is the song on stage. */
+  current: boolean;
+}
+
+/** One of the public-domain classics to learn (`classics_list`; Handscore's PRD FR-037). */
+export interface ClassicInfo {
+  id: string;
+  title: string;
+  /** The composer or "Traditional", with the first publication. */
+  credit: string;
+  /** The year the tune was first published. */
+  year: number;
+  parts: PartKind[];
+  bars: number;
+  bpm: number;
+  /** Its length, and its notes as `[start, length, pitch]` (ticks) — what its card draws. */
+  loopTicks: number;
+  notes: [number, number, number][];
+  /** It is the song on stage. */
+  current: boolean;
+}
+
+/** How a song came on stage: made again, the same one changed, a project reopened — `null` when only asked for. */
+export type Staged = 'new' | 'changed' | 'reopened' | null;
+
+/** What the bridge tells the page with every lesson song: each part's rack, whether an edit can be taken back or done again, and how it came. */
+export interface Told extends Loaded {
+  /** Each part's rack — and the drums'. */
+  racks: Partial<Record<PartKind | 'drums', { slot: number; dreams: number }>>;
+  undo: boolean;
+  redo: boolean;
+  staged: Staged;
+}
+
+/**
+ * ⛔⛔ **`classic_load` / `fixture_load`'s answer** (TASK-408) — `open_song` in
+ * `crates/wavelyne-app/src/score/lessons/classics.rs`, field for field. ⚠ Wavelyne's, NOT
+ * Handscore's: Handscore answered a bare `Told`, and a page that took this answer for one handed
+ * the wrapper to `useSong.setLoaded` — `.arrangement` undefined, a throw, and nothing after the
+ * load ran (the closeout's release-window probe, 425.5b).
+ */
+export interface SongOpened {
+  /**
+   * The stage's reading of the track it follows — the melody's, else the first it made — with the
+   * melody check as its `match`; `null` when it made no track. ⚠ Its `arrangement` is `null` when
+   * the stage reads nothing on that track (`stage_get`'s `song: null`).
+   */
+  loaded:
+    | (Omit<Told, 'arrangement'> & {
+        arrangement: Arrangement | null;
+        trackId: string;
+        /** What the stage stands for it (`stage_get`'s `instrument`); `null`, the track's own. */
+        stand: string | null;
+        revision: string | null;
+      })
+    | null;
+  /** ⛔ The melody check: `locked` names each part that may not leave Wavelyne (FR-118). */
+  match: MatchReport;
+  /** The tracks it made, in the project's order. */
+  tracks: { id: string; name: string }[];
+  /** Whether it went into the lesson's scratch project (a lesson open) or the producer's own. */
+  asLesson: boolean;
+}
+
+/** A course on the picker (Handscore's PRD FR-122): the course it follows, its Days, how many passed. */
+export interface CourseCard {
+  id: string;
+  after: [string, number] | null;
+  days: number;
+  passed: number;
+  /** What it listens for with Listen on (FR-164); `null`: it does not listen. */
+  listens?: ListenKind | null;
+}
+
+/** The course map (`lessons_enter`, `lessons_course`; FR-095, FR-100, FR-122). */
+export interface CourseView {
+  /** The course this map is of. */
+  course: string;
+  courses: CourseCard[];
+  sections: { id: string; first: number; last: number }[];
+  days: { day: number; title: string; minutes: number; review: boolean; checkpoint: boolean }[];
+  passed: number[];
+  place: Place | null;
+  /** The place's step text, for Continue's few words. */
+  placeText: string;
+  clocks: Clocks;
+  readAloud: ReadAloud;
+  /** Listen switched on for this course on this computer (FR-164). */
+  listen?: boolean;
+  /**
+   * ⛔ Wavelyne's: the lesson bar's Monitor switch kept for this course on this computer — off by
+   * default (TASK-400's answer).
+   */
+  monitor?: boolean;
+}
+
+/** What a making step starts from, or the song a chart step charts (FR-126, FR-127). */
+export interface StartView {
+  style: string;
+  seed: string;
+  song: boolean;
+  bars: number | null;
+}
+
+/** One step of a Day (`lessons_day`). */
+export interface StepView {
+  kind:
+    | 'read'
+    | 'watch'
+    | 'try'
+    | 'timed'
+    | 'perform'
+    | 'review'
+    | 'break'
+    | 'free'
+    | 'ask'
+    | 'make'
+    | 'chart';
+  text: string | null;
+  /** The item it plays, `day-NNN/<id>`. */
+  exercise: string | null;
+  view: View | null;
+  slow: boolean;
+  memory: boolean;
+  /** Correct takes in a row that pass it (0: nothing checked). */
+  reps: number;
+  seconds: number | null;
+  /** A making step's item, tool, targets and timer (minutes). */
+  item: string | null;
+  tool: Tool | null;
+  targets: string[];
+  minutes: number | null;
+  start: StartView | null;
+  /** A making step already passed, and its targets marked intended. */
+  made: boolean;
+  intended: string[];
+}
+
+/** An exercise a Day's steps play. */
+export interface ExerciseView {
+  item: string;
+  tempo: number;
+  meter: [number, number];
+  hands: Hands;
+  bars: number;
+  ladder: { from: number; to: number; step: number; at: number } | null;
+  lead: boolean;
+  /** Each bar's first note shown while the guides are hidden (an ear drill's given). */
+  given: boolean;
+  /** What it is heard by with Listen on (FR-164); `null`: played on the keys only. */
+  listens?: ListenKind | null;
+}
+
+/** A Day as the page plays it (`lessons_day`). */
+export interface DayView {
+  course: string;
+  day: number;
+  title: string;
+  minutes: number;
+  review: boolean;
+  checkpoint: boolean;
+  steps: StepView[];
+  exercises: ExerciseView[];
+}
+
+/** How an exercise comes on stage (`lessons_show`). */
+export type LessonMode = 'watch' | 'wait' | 'timed' | 'perform' | 'ask';
+
+/** `lessons_show`'s answer: the song on stage, and the run's tempo and count. */
+export interface LessonShown {
+  loaded: Told;
+  bpm: number;
+  reps: number;
+  streak: number;
+  /** Wait: the keys to play first, and whether they are a given note (lit with the guides
+   * hidden). */
+  next: number[] | null;
+  given?: boolean;
+  /** Timed and Perform: the count-in, in ticks. */
+  countIn: number;
+  /** The exercise's length, in ticks. */
+  length: number;
+  /** An ear drill's questions. */
+  questions?: number;
+  /** What the run listens for (FR-164): `null`, played on the keys. */
+  listen?: ListenKind | null;
+  /** Listen on, but its input could not be opened (`listen.failed`): the run is on the keys. */
+  listenFailed?: BridgeError | null;
+}
+
+/** A step's mark on Show me's timeline: a chord symbol or a dynamic as written, a breath, where
+ * the ritardando starts. */
+export interface PreviewMark {
+  tick: number;
+  kind: 'symbol' | 'dynamic' | 'breathe' | 'rit';
+  text: string | null;
+}
+
+/** `lessons_preview`: the step's exercise on stage, demonstrated, nothing judged. */
+export interface PreviewShown {
+  /** `null`: only the stretch looped changed, the stage as it was. */
+  loaded: Told | null;
+  bpm: number;
+  /** The exercise's length, in ticks. */
+  length: number;
+  /** The first bar's number: 0 for an upbeat, else 1. */
+  firstBar: number;
+  /** Each bar's first tick, from `firstBar`. */
+  barTicks: number[];
+  marks: PreviewMark[];
+  /** The stretch looped, `[from, to)` in ticks; `null`, the whole exercise. */
+  loop: [number, number] | null;
+}
+
+/** `lessons_take_stop` of a take heard, the first time (FR-164): its last notes are still on
+ * their way — ask again after this many milliseconds. */
+export interface Settling {
+  settling: number;
+}
+
+/** A take or a Wait run judged (FR-097, FR-099). */
+export interface LessonOutcome {
+  summary: Summary;
+  correct: boolean;
+  streak: number;
+  reps: number;
+  passed: boolean;
+  eased: boolean;
+  bpm: number;
+  dayPassed: boolean;
+}
+
+/** `lessons_wait_status`. */
+export interface WaitStatus {
+  next: number[] | null;
+  wrong: number | null;
+  done: boolean;
+  /** The next note is a given one (shown with the guides hidden). */
+  given?: boolean;
+  outcome?: LessonOutcome;
+}
+
+/** `lessons_ask_status` (FR-125): the stage asking question `q`, the learner answering. */
+export interface AskStatus {
+  state: 'idle' | 'asking' | 'answering' | 'done';
+  q?: number;
+  of?: number;
+  /** The given note to light, if any. */
+  next?: number[] | null;
+  wrong?: number | null;
+  /** The stage's new song (the next question, or a rhythm's silent bars). */
+  loaded?: Told | null;
+  outcome?: LessonOutcome;
+}
+
+/** One target checked (`lessons_make_check`, FR-127): found, and marked intended. */
+export interface FoundView {
+  target: string;
+  pass: boolean;
+  /** Its sentence: `lessons.found.<key>`. */
+  key: string;
+  args: Record<string, string>;
+  /** The args that are catalog words themselves (`lessons.word.*`). */
+  words: string[];
+  intended: boolean;
+}
+
+/** `lessons_make_check`. */
+export interface MakeChecked {
+  found: FoundView[];
+  passed: boolean;
+  dayPassed: boolean;
+}
+
+/** What every song command answers (Handscore's `bridge/song.rs`): the learner's working song,
+ * and whether a step can be taken back or done again. */
+export interface SongView {
+  /** The song (its versions' songs stay with the bridge). */
+  doc: SongDoc | null;
+  /** Its named versions, oldest first (FR-129). */
+  versions?: string[];
+  canUndo: boolean;
+  canRedo: boolean;
+  /** The song on stage, changed by the command — `null` when it is not on stage. */
+  stage: Told | null;
+  /** The whole song's rack while it stands (FR-120): the one shown (0 the take) and how many Dreams. */
+  rack?: { slot: number; dreams: number } | null;
+  /** Its hit-readiness (FR-121), graded afresh with every change; `null` with no sections. */
+  grade?: Grade | null;
+}
+
+/** `lessons_make_start`: a song tool's song view, the Mixer's loop on stage (`kept` when the
+ * same loop stays), or the notebook's page. */
+export type MakeStarted = Partial<SongView> & {
+  loaded?: Told | null;
+  kept?: boolean;
+  text?: string;
+};
+
+/** The Nashville chart of a lesson's song (`lessons_chart`, FR-126). */
+export type NumberChartView = Chart;
+
+/** A take rapped over the learner's song, timed against its placed syllables (FR-161). */
+export interface RappedTake {
+  /** The pocket it was rapped in: the mean offset from the grid (ms, late positive) and the
+   * mean distance from it. */
+  lean: number;
+  off: number;
+  /** Onsets heard, syllables an onset was heard for, and syllables placed. */
+  heard: number;
+  matched: number;
+  syllables: number;
+  /** Each heard syllable's offset from where it is placed (ms, late positive), in its flow
+   * grid cell: its bar (from 0) and its sixteenth. */
+  cells: { bar: number; cell: number; ms: number }[];
+}
+
+/**
+ * ⛔ Wavelyne's `lessons_notebook_pages` (TASK-407): one notebook page the portfolio keeps — its
+ * course, its Day and its step, and its first words (the first line written, at most 80
+ * characters). The bridge sends every page, in the courses' order, then by Day, then by step.
+ */
+export interface NotebookPage {
+  course: string;
+  day: number;
+  step: string;
+  preview: string;
+}
+
+/** `lessons_flow_take_start`: the count-in (ticks) and the song on stage. */
+export interface FlowTakeStarted {
+  countIn: number;
+  stage: Told | null;
+}
+
+/** `lessons_flow_take_status`: the syllables heard so far. */
+export interface FlowTakeStatus {
+  state: 'idle' | 'rapping';
+  heard: number;
+}
+
+/** `lessons_flow_take_stop`: settling first, then the take timed (`null`: a song with nothing to
+ * time it against). */
+export type FlowTakeStopped = Settling | { rapped: RappedTake | null };
+
+/** `lessons_take_status`. */
+export interface TakeStatus {
+  state: 'idle' | 'counting' | 'playing';
+  beatsLeft?: number;
+  tick?: number;
+  length?: number;
+}
+
+/** What the input is open for (`listen::Purpose`, FR-157). */
+export type ListenPurpose = 'dialog' | 'lesson' | 'tuner' | 'calibrate';
+
+/** Whose open strings the tuner names (`null`: only the note). */
+export type TunerStrings = Strings;
+/** The open string a tuner reading is nearest: whose, which (from 0, the lowest), its note, and
+ * how far the pitch is from it (whole cents). */
+export type { OpenString };
+
+/** The tuner's reading (FR-163): the pitch, its note and how far from it (whole cents, positive
+ * is sharp), how clear (0–255), and the nearest open string. */
+export interface TunerReading {
+  hz: number;
+  midi: number;
+  cents: number;
+  clarity: number;
+  string: OpenString | null;
+}
+
+/** How a latency is measured (FR-162): a click looped back, or played along with. */
+export type CalibrationMethod = 'loop' | 'playAlong';
+
+/** A latency calibration as `listen_status` follows it (FR-162): its state and way, the clicks
+ * sounded and found so far (of eight), and — measured — the latency and its spread (ms). */
+export interface CalibrationStatus {
+  state: 'idle' | 'running' | 'done' | 'refused';
+  method: CalibrationMethod | null;
+  sent: number;
+  found: number;
+  of: number;
+  ms: number | null;
+  spreadMs: number | null;
+}
+
+/** The chord the Listen dialog heard last (FR-159): its root (a pitch class, 0 = C) and its
+ * quality. */
+export interface ChordHeard {
+  root: number;
+  quality: 'maj' | 'min' | '7' | 'maj7' | 'm7' | 'dim' | 'aug' | 'sus2' | 'sus4' | '5';
+}
+
+/** One input's latency, kept with the listening settings (FR-162). */
+export interface KeptLatency {
+  ms: number;
+  spreadMs: number;
+  method: CalibrationMethod;
+  /** The day it was measured (days since 1970 in the learner's time zone). */
+  day: number;
+}
+
+/**
+ * `listen_status` (and `listen_open`, `listen_close`, FR-157, FR-165): the light — on exactly
+ * while the bridge's input is open — the meter since the last ask, and the silence.
+ * ⛔ **No audio is ever saved** (TASK-405): these are readings, never samples.
+ */
+export interface ListenStatus {
+  open: boolean;
+  purpose: ListenPurpose | null;
+  kind: ListenKind | null;
+  /** The input's peak since the last ask, linear (0: nothing at all); read in dBFS as the
+   * mixer's meters are. */
+  peak: number;
+  /** Whether it clipped since the last ask. */
+  clip: boolean;
+  /** How long it has been exact zeros (ms): a privacy setting, nothing routed. */
+  silentMs: number;
+  tuner: TunerReading | null;
+  /** The input open, as its latency is kept. */
+  input: string | null;
+  latencyMs: number | null;
+  calibration: CalibrationStatus;
+  /** The chord heard last while the Listen dialog listens (`null`: none, or unsure). */
+  chord: ChordHeard | null;
+}
+
+/** No calibration asked (FR-162: eight clicks). */
+export const NO_CALIBRATION: CalibrationStatus = {
+  state: 'idle',
+  method: null,
+  sent: 0,
+  found: 0,
+  of: 8,
+  ms: null,
+  spreadMs: null,
+};
+
+/** The status of an input that is closed. */
+export const CLOSED: ListenStatus = {
+  open: false,
+  purpose: null,
+  kind: null,
+  peak: 0,
+  clip: false,
+  silentMs: 0,
+  tuner: null,
+  input: null,
+  latencyMs: null,
+  calibration: NO_CALIBRATION,
+  chord: null,
+};
+
+/** The lowest and the highest A4 the tuner takes (Hz; TASK-405: 415–466). */
+export const A4_RANGE = [415, 466] as const;
+
+/** An input device the lesson can listen to. */
+export interface InputDevice {
+  name: string;
+  channels: number;
+  default: boolean;
+}
+
+/** What listening keeps on this computer, as the page reads it. */
+export interface ListenSettings {
+  /** The input (`null`: the system's default). */
+  device: string | null;
+  /** Its channel, from 1 (`null`: every channel, mixed). */
+  channel: number | null;
+  a4: number;
+  /** The tuner's strings (`null`: chromatic, only the note). */
+  strings: TunerStrings | null;
+  courses: Record<string, boolean>;
+  /** Each input's kept latency, by its key. */
+  latency: Record<string, KeptLatency>;
+  /** ⛔ Wavelyne's: listening on a stereo pair (the channel and the next). */
+  pair?: boolean;
+  /**
+   * ⛔ **Wavelyne's: the lesson bar's *Monitor* switch, by course** (TASK-400's answer, owner
+   * 2026-11-04) — hearing yourself while a lesson listens, guitar and bass through the stock amp.
+   * A course not named is off, the default: a mic must not feed back through the speakers.
+   */
+  monitor?: Record<string, boolean>;
+}
+
+/**
+ * ⛔⛔ **`listen_monitor { course, on }`'s answer** — Wavelyne's own command (TASK-405, TASK-400's
+ * answer; `crates/wavelyne-app/src/score/listen/`): the switches as kept, by course, and what it
+ * routed — the lesson's instrument track monitoring the input (one `Operation` on the lesson's
+ * project, never the producer's), through the stock amp for a guitar or a bass.
+ */
+export interface MonitorAnswer {
+  monitor: Record<string, boolean>;
+  course: string | null;
+  on: boolean;
+  /** The lesson's track it routed, or `null`. */
+  track: string | null;
+  input: number | null;
+  /** The track is monitoring the input now. */
+  monitoring: boolean;
+  /** The stock amp is on it. */
+  amp: boolean;
+}
+
+/** `listen_devices`: the inputs, and `sidechain` (Handscore inside a host — never in Wavelyne,
+ * which hears the input it records from). */
+export interface ListenDevices {
+  sidechain: boolean;
+  devices: InputDevice[];
+  settings: ListenSettings;
 }

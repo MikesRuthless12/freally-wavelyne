@@ -383,6 +383,74 @@ export const GLYPHS = {
   ],
 
   /**
+   * ⛔ **The lessons** — Phase M5, TASK-401: a mortarboard. Its flat board seen
+   * from the front and above (a diamond), the cap's band under it, and the
+   * tassel hanging from the board's right corner. The Lessons panel's region,
+   * where a course is followed day by day.
+   *
+   * ⚠ **A diamond over a cup, not a box with things in it.** `devices` is the
+   * nearest silhouette (a shallow box across the middle third); the board's
+   * points at both ends and the band's rounded foot are what keep the two apart
+   * at 16 px, and the tassel is what reads as a cap rather than a lampshade.
+   */
+  lessons: [
+    // The board, its front corner nearest.
+    {
+      kind: 'polyline',
+      points: [
+        [2.5, 9],
+        [12, 4],
+        [21.5, 9],
+        [12, 14],
+      ],
+      closed: true,
+    },
+    // The cap's band under the board, and its rounded foot.
+    { kind: 'line', x1: 6.5, y1: 11.5, x2: 6.5, y2: 16 },
+    { kind: 'line', x1: 17.5, y1: 11.5, x2: 17.5, y2: 16 },
+    { kind: 'quad', x1: 6.5, y1: 16, cx: 12, cy: 20.5, x2: 17.5, y2: 16 },
+    // The tassel's cord, from the right corner.
+    { kind: 'line', x1: 21.5, y1: 9, x2: 21.5, y2: 15 },
+    // ⚠ Filled: a tassel's fringe is a solid mass, which § F-34 allows.
+    { kind: 'rect', x: 20.5, y: 15, width: 2, height: 4.5, fill: true },
+  ],
+
+  /**
+   * ⛔ **The final check** — Phase M6, TASK-417–419: a staircase of three steps
+   * rising to the right, and a tick over its top step. The Final check window's
+   * region, where a master is measured against its destination, section by
+   * section, and passed.
+   *
+   * ⚠ **Steps and a tick, not bars.** `mixer` is upright faders and `devices` a
+   * box; the staircase's single stepped outline and the tick standing clear of
+   * it above are what keep it apart at 16 px.
+   */
+  finalcheck: [
+    // The staircase, rising left to right on its floor.
+    {
+      kind: 'polyline',
+      points: [
+        [2.5, 21.5],
+        [2.5, 17],
+        [8, 17],
+        [8, 12.5],
+        [13.5, 12.5],
+        [13.5, 21.5],
+      ],
+    },
+    { kind: 'line', x1: 2.5, y1: 21.5, x2: 21.5, y2: 21.5 },
+    // The tick, over the top step.
+    {
+      kind: 'polyline',
+      points: [
+        [12, 6],
+        [15, 9],
+        [21.5, 2.5],
+      ],
+    },
+  ],
+
+  /**
    * ⛔ **The TOOL glyph, and the thirteenth** — a pencil lying at 45°, its
    * barrel a parallelogram, its tip a filled triangle and a rule under it.
    *

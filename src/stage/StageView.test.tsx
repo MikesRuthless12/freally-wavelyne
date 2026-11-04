@@ -163,6 +163,11 @@ describe('a window with WebGL2', () => {
       // ⛔ TASK-391's: the desk's sheet (none: no song) and its pages' pace (`desk.test.tsx`).
       'setPageTurn',
       'setSheetBuilder',
+      // ⛔ Phase M5's: a lesson's guides, none outside one (`lessonGuides.test.tsx`).
+      'setLit',
+      'setLabelFade',
+      'setNeckGuide',
+      'setPadsGuide',
     ];
     expect(told.filter(([name]) => name.startsWith('set') && !settings.includes(name))).toEqual([
       ['setClock', scoreClock],

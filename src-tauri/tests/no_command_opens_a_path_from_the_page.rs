@@ -62,6 +62,7 @@ use webkit2gtk as _;
 use freally_drag as _;
 
 use std::fs;
+use std::path::Path;
 
 // ⛔ Every dependency this test crate links, acknowledged in one place — see
 // `tests/common/mod.rs`. ⚠ `unused_crate_dependencies` is a per-crate lint, so a
@@ -192,7 +193,8 @@ const REACHES_THE_DISK: &[&str] = &[
     "samples::prepare(",
 ];
 
-/// Splits `main.rs` into `(name, body)` for every `#[tauri::command]`.
+/// Splits one source file into `(name, body)` for every `#[tauri::command]`
+/// ([`every_command`] runs it over every file).
 ///
 /// ⛔⛔ **IT COULD NOT SEE AN `async fn`, AND THREE COMMANDS ARE ONE.**
 ///
@@ -205,8 +207,9 @@ const REACHES_THE_DISK: &[&str] = &[
 /// correct today; **the gate would not have caught it becoming incorrect**,
 /// which is the whole failure this file exists to prevent.
 ///
-/// ⚠ **Both shapes now**, and [`every_command_was_parsed`] refuses to let a
-/// third shape be skipped in silence rather than reported.
+/// ⚠ **Every shape now** — `fn`, `async fn`, each `pub` or `pub(crate)` — and
+/// [`every_command_was_parsed`] refuses to let another be skipped in silence
+/// rather than reported.
 fn commands(source: &str) -> Vec<(String, String)> {
     let mut found = Vec::new();
     // ⛔⛔ **THE ATTRIBUTE AT THE START OF A LINE, NOT THE WORDS ANYWHERE.**
@@ -232,10 +235,20 @@ fn commands(source: &str) -> Vec<(String, String)> {
         // skipped in silence from Phase 7 until a review read this parser rather
         // than its output — and `preview_midi` takes a path, so the one command
         // most in need of this gate was the one it was not checking.
-        let opening = ["\nasync fn ", "\nfn "]
-            .iter()
-            .filter_map(|shape| chunk.find(shape).map(|found| (found, shape.len())))
-            .min_by_key(|(found, _)| *found);
+        // ⛔ **And `pub` / `pub(crate)`** (425.2, 2026-11-04): the commands outside
+        // `main.rs` are declared so for its `generate_handler!`, and this parser
+        // found none of the fifteen ([`sources`]).
+        let opening = [
+            "\nasync fn ",
+            "\nfn ",
+            "\npub fn ",
+            "\npub async fn ",
+            "\npub(crate) fn ",
+            "\npub(crate) async fn ",
+        ]
+        .iter()
+        .filter_map(|shape| chunk.find(shape).map(|found| (found, shape.len())))
+        .min_by_key(|(found, _)| *found);
         let Some((opens, width)) = opening else {
             continue;
         };
@@ -268,21 +281,81 @@ fn commands(source: &str) -> Vec<(String, String)> {
 /// *about* the attribute twice and a doc comment mentions it five more times;
 /// counting those made this gate red over seven things that are prose. ⚠ The
 /// same shape as the gates that matched their own text.
+///
+/// ⛔ **In every file, not only `main.rs`** — see [`sources`], and the count is
+/// per file, so the message names the file the parser lost a command in.
 #[test]
 fn every_command_was_parsed() {
-    let source = fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
-    let declared = source
-        .lines()
-        .filter(|line| line.starts_with("#[tauri::command"))
-        .count();
-    let parsed = commands(&source).len();
-    assert_eq!(
-        parsed, declared,
-        "⛔ {declared} commands are declared and this file's parser found {parsed}. \
-         A parser that finds FEWER is not checking the difference; one that finds \
-         MORE is checking something that is not a command, and both are a gate \
-         reporting about a list nobody wrote."
+    let mut wrong = Vec::new();
+    for (file, source) in sources() {
+        let declared = source
+            .lines()
+            .filter(|line| line.starts_with("#[tauri::command"))
+            .count();
+        let parsed = commands(&source).len();
+        if parsed != declared {
+            wrong.push(format!("{file}: {declared} declared, {parsed} parsed"));
+        }
+    }
+    assert!(
+        wrong.is_empty(),
+        "⛔ {}. A parser that finds FEWER is not checking the difference; one that \
+         finds MORE is checking something that is not a command, and both are a gate \
+         reporting about a list nobody wrote.",
+        wrong.join("; ")
     );
+}
+
+/// ⛔⛔ **EVERY FILE A COMMAND CAN LIVE IN, NOT ONLY `main.rs` — THIS GATE'S
+/// FOURTH BLIND SPOT** (425.2's review, 2026-11-04).
+///
+/// ▶ Phase M6 put fourteen commands in `src/finalcheck.rs` and `src/suggest.rs`
+/// — the Final check's file picker, its report's save, its Spec Gate's file
+/// among them — and M4 put Handscore's bridge in `src/score.rs`; `check-commands`
+/// counts all three files. This gate read `main.rs` alone, so not one of those
+/// fifteen was checked. Nothing there takes a path from the page today; what was
+/// missing is the check that would say so if one did.
+///
+/// ⚠ Every `.rs` under `src/`, sorted, so a module moved into a folder of its own
+/// is still read; and `main.rs` must be among them, or this reads nothing.
+fn sources() -> Vec<(String, String)> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut found = Vec::new();
+    let mut folders = vec![root.clone()];
+    while let Some(folder) = folders.pop() {
+        let entries = fs::read_dir(&folder)
+            .unwrap_or_else(|error| panic!("{} could not be listed: {error}", folder.display()));
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                folders.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                let name = path
+                    .strip_prefix(&root)
+                    .unwrap_or(&path)
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                let text = fs::read_to_string(&path)
+                    .unwrap_or_else(|error| panic!("{name} could not be read: {error}"));
+                found.push((name, text));
+            }
+        }
+    }
+    found.sort();
+    assert!(
+        found.iter().any(|(name, _)| name == "main.rs"),
+        "⚠ src/main.rs was not found — this gate is reading nothing"
+    );
+    found
+}
+
+/// Every `#[tauri::command]` in every file: `(name, body)`, as [`commands`]
+/// splits one file.
+fn every_command() -> Vec<(String, String)> {
+    sources()
+        .iter()
+        .flat_map(|(_, source)| commands(source))
+        .collect()
 }
 
 /// ⛔⛔ **EVERY NAME A FILESYSTEM PATH ARRIVES UNDER, NOT JUST `path`.**
@@ -355,8 +428,8 @@ fn the_path_selector_sees_more_than_the_word_path() {
 
 #[test]
 fn no_command_opens_a_path_the_page_supplied() {
-    let source = fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
-    let all = commands(&source);
+    // ⛔ Every file's commands ([`sources`]), not `main.rs`'s alone.
+    let all = every_command();
     assert!(
         all.len() > 20,
         "the parser found {} commands, which means it stopped parsing rather than passing",
@@ -412,8 +485,7 @@ fn no_command_opens_a_path_the_page_supplied() {
 /// that the general rule broke.
 #[test]
 fn arrangement_import_takes_no_path() {
-    let source = fs::read_to_string("src/main.rs").expect("main.rs is beside this test");
-    let found = commands(&source);
+    let found = every_command();
     let (_, body) = found
         .iter()
         .find(|(name, _)| name == "arrangement_import")

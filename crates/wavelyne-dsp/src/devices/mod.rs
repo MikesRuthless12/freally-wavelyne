@@ -27,9 +27,16 @@ use crate::device::{DeviceSpec, StockDevice};
 
 mod amp;
 mod character;
+/// ⛔ `Wavelyne Doubler` — Freally Handscore's doubler (TASK-415).
+mod doubler;
 mod drive;
 pub mod drums;
+/// ⛔ `Wavelyne Ducker` — Freally Handscore's ducker, keyed by another track (TASK-416).
+mod ducker;
 mod dynamics;
+/// ⛔ The one gain computer — the strip's own compressor (TASK-423) is built on
+/// it too, so there is never a second knee.
+pub(crate) use dynamics::gain_reduction_db;
 mod echo;
 mod eq;
 pub mod instrument;
@@ -56,6 +63,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "weld" => Box::new(dynamics::Weld::new(spec)),
         "strata" => Box::new(multiband::Strata::new(spec)),
         "parry" => Box::new(dynamics::Parry::new(spec)),
+        "ducker" => Box::new(ducker::WavelyneDucker::new(spec)),
         "ceiling" => Box::new(dynamics::Ceiling::new(spec)),
         "peen" => Box::new(dynamics::Peen::new(spec)),
         "quench" => Box::new(dynamics::Quench::new(spec)),
@@ -75,6 +83,7 @@ pub(crate) fn construct(spec: &'static DeviceSpec) -> Option<Box<dyn StockDevice
         "granular" => Box::new(wash::GranularWash::new(spec)),
         "comb" => Box::new(echo::Comb::new(spec)),
         "shoal" => Box::new(echo::Shoal::new(spec)),
+        "doubler" => Box::new(doubler::WavelyneDoubler::new(spec)),
         "oxide" => Box::new(amp::Oxide::new(spec)),
         "furnace" => Box::new(amp::Furnace::new(spec)),
         "baffle" => Box::new(amp::Baffle::new(spec)),
@@ -159,6 +168,104 @@ pub(crate) fn bound_feedback(sample: f64) -> f64 {
     } else {
         ROOM.mul_add(((magnitude - KNEE) / ROOM).tanh(), KNEE)
             .copysign(sample)
+    }
+}
+
+/// How many frames of each lane [`Narrowed`] hands its core at once.
+const NARROWED_PIECE: usize = 256;
+
+/// ⛔⛔ **Freally Handscore's `f32` DSP on the graph's `f64` lanes — the one
+/// carrier.** `Granular Wash` (TASK-378), `Precision EQ` and `Four-Band EQ`
+/// and `Gain and Width` (TASK-411), `Wavelyne Doubler` (TASK-415) and the
+/// strip's Granular (TASK-423) each run an `f32` core, and each carried its
+/// lanes across with its own copy of this loop (425.1's `/simplify`).
+///
+/// ▶ A host block of any length passes through two arrays that never grow, a
+/// piece at a time: each `f64` narrowed to `f32`, the piece run, and widened
+/// back — exact both ways for anything that arrived as `f32`, which is every
+/// sample the render graph hands a chain's first device. ⚠ The pieces are the
+/// 256 frames every copy used, so each core is handed exactly the calls it
+/// always was.
+pub(crate) struct Narrowed {
+    /// The left lane's piece.
+    left: [f32; NARROWED_PIECE],
+    /// The right lane's.
+    right: [f32; NARROWED_PIECE],
+}
+
+impl Narrowed {
+    /// Two empty pieces.
+    pub(crate) const fn new() -> Self {
+        Self {
+            left: [0.0; NARROWED_PIECE],
+            right: [0.0; NARROWED_PIECE],
+        }
+    }
+
+    /// ⛔ **The pair through `core`, every sample widened back.** The audio
+    /// thread: nothing allocated.
+    pub(crate) fn run(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        core: impl FnMut(&mut [f32], &mut [f32]),
+    ) {
+        self.carry(left, right, core, false);
+    }
+
+    /// ⛔ **The pair through `core`, only what it changed written back** — so
+    /// a sample the core left alone passes bit for bit, a `-0.0` or an `f64`
+    /// no `f32` can hold included (the doubler at a Mix of zero).
+    pub(crate) fn run_keeping_untouched(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        core: impl FnMut(&mut [f32], &mut [f32]),
+    ) {
+        self.carry(left, right, core, true);
+    }
+
+    /// Both doors: a piece at a time, narrowed, run and widened.
+    fn carry(
+        &mut self,
+        left: &mut [f64],
+        right: &mut [f64],
+        mut core: impl FnMut(&mut [f32], &mut [f32]),
+        only_changed: bool,
+    ) {
+        let frames = left.len().min(right.len());
+        let mut at = 0;
+        while at < frames {
+            let take = NARROWED_PIECE.min(frames - at);
+            let (lane_left, lane_right) = (&mut left[at..at + take], &mut right[at..at + take]);
+            narrow(&mut self.left[..take], lane_left);
+            narrow(&mut self.right[..take], lane_right);
+            core(&mut self.left[..take], &mut self.right[..take]);
+            widen(lane_left, &self.left[..take], only_changed);
+            widen(lane_right, &self.right[..take], only_changed);
+            at += take;
+        }
+    }
+}
+
+/// `lane`, narrowed into `piece`.
+fn narrow(piece: &mut [f32], lane: &[f64]) {
+    for (slot, sample) in piece.iter_mut().zip(lane) {
+        #[allow(clippy::cast_possible_truncation)]
+        let narrowed = *sample as f32;
+        *slot = narrowed;
+    }
+}
+
+/// `piece` widened back into `lane`: every sample, or with `only_changed`
+/// only those no longer the lane's own narrowed.
+fn widen(lane: &mut [f64], piece: &[f32], only_changed: bool) {
+    for (sample, new) in lane.iter_mut().zip(piece) {
+        #[allow(clippy::cast_possible_truncation)]
+        let was = *sample as f32;
+        if !only_changed || new.to_bits() != was.to_bits() {
+            *sample = f64::from(*new);
+        }
     }
 }
 
@@ -528,6 +635,13 @@ impl Smoothed {
     pub(crate) const fn jump(&mut self, value: f64) {
         self.current = value;
         self.target = value;
+    }
+
+    /// ⛔ **Standing at `value` and going nowhere** — so a caller can leave a
+    /// multiply by it out and hand its samples back bit for bit (425.2:
+    /// `Precision EQ`'s gain past its core's ±24 dB, at unity).
+    pub(crate) fn rests_at(&self, value: f64) -> bool {
+        self.current == value && self.target == value
     }
 
     /// Advance one SAMPLE and answer where it is.

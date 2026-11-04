@@ -15,8 +15,12 @@
 //!   spin, then park on their own — so the lock is never taken.
 //! - `Thread::unpark` on at most two workers: one futex-style wake each, and
 //!   none for a worker still spinning. Each woken worker wakes two more while
-//!   there is work left, so a block costs the audio thread two wakes, not
-//!   twenty-three.
+//!   there is work left, so a block's first wave costs the audio thread two
+//!   wakes, not twenty-three. ⚠ Since TASK-424 a lane that waits for others
+//!   (a bus, a keyed half) is sent as the last of them comes home, and each
+//!   send wakes the same two again (`graph::release`) — an atomic while they
+//!   spin, which is every block while audio flows (425.2's review: this said
+//!   "two wakes" a block, true only before the waves).
 //! - Atomics: the claim, the counters.
 //!
 //! ⛔ **Nothing is allocated, freed, locked or blocked on**, which
@@ -49,7 +53,7 @@
 //! of the workspace's `unsafe` registry, so it is the owner's decision, made on
 //! `tests/the_busiest_project.rs`' numbers. ⚠ Until then a worker on a busy
 //! machine can be descheduled while it holds a lane; the audio thread then
-//! waits for that one lane (see `graph::wait`) and the block is late, never
+//! waits for that one lane (see `graph::drive`) and the block is late, never
 //! short.
 
 use std::panic::AssertUnwindSafe;
@@ -367,7 +371,8 @@ impl Drop for RenderPool {
 fn work(at: usize, jobs: &Receiver<Box<Lane>>, done: &Sender<Box<Lane>>, shared: &Shared) {
     /// ⚠ How many empty looks between two reads of the clock.
     const LOOKS: u32 = 64;
-    let mut kit = Kit::new(MAX_BLOCK_FRAMES, false);
+    // ⛔ With a key's scratch (TASK-424): a keyed device renders on a lane now.
+    let mut kit = Kit::new(MAX_BLOCK_FRAMES, true);
     let mut scratch = vec![0.0_f32; LANE_BUFFERS * CHANNELS * MAX_BLOCK_FRAMES];
     // ⚠ Touched now, so the first block does not page the scratch in.
     for sample in scratch.iter_mut().step_by(1_024) {

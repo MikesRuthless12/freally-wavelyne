@@ -84,4 +84,8 @@ clip: string,
 /**
  * Whether the offset is removed.
  */
-on: boolean, };
+on: boolean, } | { "do": "clearPitchMoves", 
+/**
+ * Which clip.
+ */
+clip: string, };

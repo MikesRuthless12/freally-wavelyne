@@ -150,21 +150,29 @@ export function setPan(track: string | null, pan: number): Promise<void> {
 export type { StripFxField };
 
 /**
- * ⛔⛔ **Turns one of a strip's seven knobs** — Low, Mid, High (−18 to +18 dB),
- * Room, Echo, Heat and Pitch Mod (0 to 1). Every default is zero, and zero is
- * that stage switched out: exact bypass. ⚠ Rust refuses a value past a knob's
- * travel, as it refuses a pan past ±1 — see `StripFxField::range`.
+ * ⛔⛔ **Turns one of a strip's knobs** — Low, Mid, High (−18 to +18 dB), Room,
+ * Echo, Heat, Pitch Mod and Granular (0 to 1), or the strip compressor's switch
+ * (0 or 1) and settings (TASK-423). Every grid knob's default is zero, and zero
+ * is that stage switched out: exact bypass; the compressor's settings rest where
+ * the engine starts them (`COMPRESSOR_FX`), and off it is bypassed too. ⚠ Rust
+ * refuses a value past a knob's travel, as it refuses a pan past ±1 — see
+ * `StripFxField::range`.
  *
- * ⚠ **A track, never the master**: Flipcopy's master strip has only its fader,
- * so there is no `null` here the way there is for [[setPan]] — and the master's
- * `ChannelStrip` carries no `fx` to draw a knob from.
+ * ⚠ **`null` is the master**, whose one knob is Granular (Handscore's master had
+ * it); Rust refuses any other field on it.
  *
  * ⛔⛔ **Through `sendLatest`, keyed by the track AND the knob**, for the reason
  * [[setGain]] gives at length: a knob drag sends from `onpointermove` without
  * awaiting, and two knobs dragged at once are two independent numbers.
  */
-export function setStripFx(track: string, field: StripFxField, value: number): Promise<void> {
-  return sendLatest(`fx:${track}:${field}`, () => change('mixer_set_fx', { track, field, value }));
+export function setStripFx(
+  track: string | null,
+  field: StripFxField,
+  value: number,
+): Promise<void> {
+  return sendLatest(`fx:${track ?? 'master'}:${field}`, () =>
+    change('mixer_set_fx', { track, field, value }),
+  );
 }
 
 /** Presses mute. */

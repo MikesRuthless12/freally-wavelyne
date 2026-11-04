@@ -19,6 +19,7 @@ import { resetMetersForTest, useMeterState } from '../../state/meters';
 import { useAudioStatus } from '../../state/audio';
 import { MAX_TRACK_NAME_LEN, renameTrack, resetMixerForTest, useMixer } from '../../state/mixer';
 import { resetPreferencesForTest, usePreferences } from '../../state/preferences';
+import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
 import { toDecibels } from './decibels';
 import { MixerRack } from './MixerRack';
@@ -452,6 +453,13 @@ describe('the knob grid folds away', () => {
     echo: 0,
     heat: 0,
     pitchMod: 0,
+    granular: 0,
+    compressorOn: 0,
+    compressorThresholdDb: -18,
+    compressorRatio: 4,
+    compressorAttackMs: 10,
+    compressorReleaseMs: 150,
+    compressorMakeupDb: 0,
   };
 
   beforeEach(() => {
@@ -465,6 +473,8 @@ describe('the knob grid folds away', () => {
     render(<MixerRack />);
     seed([strip({ id: 4, fx: FX })]);
     expect(screen.queryByTestId('strip-fx-4')).not.toBeInTheDocument();
+    // ⛔ TASK-423: the compressor's row folds with the grid.
+    expect(screen.queryByTestId('strip-comp-4')).not.toBeInTheDocument();
     expect(screen.getByTestId('strip-pan-4')).toBeInTheDocument();
     expect(screen.getByTestId('mixer-knobs')).toHaveAttribute('aria-pressed', 'false');
   });
@@ -508,9 +518,16 @@ describe("the strip's knob grid", () => {
     echo: 0,
     heat: 0,
     pitchMod: 0,
+    granular: 0.5,
+    compressorOn: 0,
+    compressorThresholdDb: -18,
+    compressorRatio: 4,
+    compressorAttackMs: 10,
+    compressorReleaseMs: 150,
+    compressorMakeupDb: 0,
   };
 
-  it('draws the seven knobs, in order, each from the strip’s own value', () => {
+  it('draws the knobs, in order, each from the strip’s own value — Granular eighth (TASK-423)', () => {
     render(<MixerRack />);
     seed([strip({ id: 4, fx: FX })]);
     const grid = screen.getByTestId('strip-fx-4');
@@ -523,12 +540,113 @@ describe("the strip's knob grid", () => {
       'strip-echo-4',
       'strip-heat-4',
       'strip-pitchMod-4',
+      'strip-granular-4',
     ]);
     expect(screen.getByTestId('strip-eqLowDb-4')).toHaveAttribute('aria-valuenow', '3');
     expect(screen.getByTestId('strip-eqHighDb-4')).toHaveAttribute('aria-valuetext', '-6.0 dB');
     expect(screen.getByTestId('strip-room-4')).toHaveAttribute('aria-valuetext', '25%');
+    expect(screen.getByTestId('strip-granular-4')).toHaveAttribute('aria-valuetext', '50%');
     // its name at rest, under the cap, as Flipcopy's knob shows it
-    expect(grid).toHaveTextContent(/Low.*Mid.*High.*Room.*Echo.*Heat.*Pitch Mod/s);
+    expect(grid).toHaveTextContent(/Low.*Mid.*High.*Room.*Echo.*Heat.*Pitch Mod.*Granular/s);
+    // ⛔ Nine knobs on the strip with its pan, and the compressor's five under them.
+    const strip4 = screen.getByTestId('strip-fx-4').closest('.wavelyne-strip');
+    expect(strip4?.querySelectorAll('.wavelyne-strip-fx [role="slider"]')).toHaveLength(13);
+    expect(screen.getByTestId('strip-pan-4')).toBeInTheDocument();
+  });
+
+  it('⛔ draws Handscore’s strip compressor: its switch, its light and its five knobs (TASK-423)', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, meter: 0, fx: FX })]);
+    const row = screen.getByTestId('strip-comp-4');
+    const knobs = [...row.querySelectorAll('[role="slider"]')];
+    expect(knobs.map((knob) => knob.getAttribute('data-testid'))).toEqual([
+      'strip-compressorThresholdDb-4',
+      'strip-compressorRatio-4',
+      'strip-compressorAttackMs-4',
+      'strip-compressorReleaseMs-4',
+      'strip-compressorMakeupDb-4',
+    ]);
+    expect(row).toHaveTextContent(/Threshold.*Ratio.*Attack.*Release.*Makeup/s);
+    expect(screen.getByTestId('strip-compressorRatio-4')).toHaveAttribute(
+      'aria-valuetext',
+      '4.0:1',
+    );
+    expect(screen.getByTestId('strip-compressorOn-4')).toHaveAttribute('aria-pressed', 'false');
+    // Off, the light is dark whatever the engine says.
+    const light = screen.getByTestId('strip-gr-4');
+    expect(light).toHaveAttribute('role', 'meter');
+    expect(light).toHaveAttribute('data-lit', 'false');
+  });
+
+  it('⛔ lights the reduction from the engine’s own reading, and only while it is on', () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, meter: 0, fx: { ...FX, compressorOn: 1 } })]);
+    expect(screen.getByTestId('strip-compressorOn-4')).toHaveAttribute('aria-pressed', 'true');
+    act(() => {
+      useMeterState.setState({
+        snapshot: idleSnapshot(
+          {},
+          { channels: [{ peak: 0.5, rms: 0.4, clipped: false, frames: 128, reduction: 6.2 }] },
+        ),
+      });
+    });
+    const light = screen.getByTestId('strip-gr-4');
+    expect(light).toHaveAttribute('data-lit', 'true');
+    expect(light).toHaveAttribute('aria-valuetext', '−6.2 dB');
+    act(() => {
+      useMeterState.setState({
+        snapshot: idleSnapshot(
+          {},
+          { channels: [{ peak: 0.5, rms: 0.4, clipped: false, frames: 128, reduction: 0.2 }] },
+        ),
+      });
+    });
+    expect(light).toHaveAttribute('data-lit', 'false');
+  });
+
+  it('⛔ keeps the light’s value inside its range when the reading passes it (425.2, F2R1)', () => {
+    // ⚠ Layout 11 carries up to 655.35 dB, and a meter whose `aria-valuenow`
+    // is past its `aria-valuemax` is an invalid ARIA meter: a screen reader
+    // reads it as more than full, or not at all. The value is held to the
+    // reach; the TEXT still says what the engine read.
+    render(<MixerRack />);
+    seed([strip({ id: 4, meter: 0, fx: { ...FX, compressorOn: 1 } })]);
+    act(() => {
+      useMeterState.setState({
+        snapshot: idleSnapshot(
+          {},
+          { channels: [{ peak: 0.5, rms: 0.4, clipped: false, frames: 128, reduction: 30 }] },
+        ),
+      });
+    });
+    const light = screen.getByTestId('strip-gr-4');
+    const max = Number(light.getAttribute('aria-valuemax'));
+    expect(max).toBe(REDUCTION_REACH_DB);
+    expect(Number(light.getAttribute('aria-valuenow'))).toBeLessThanOrEqual(max);
+    expect(light).toHaveAttribute('aria-valuenow', String(REDUCTION_REACH_DB));
+    expect(light).toHaveAttribute('aria-valuetext', '−30.0 dB');
+    expect(light).toHaveAttribute('data-lit', 'true');
+  });
+
+  it('⛔ posts the compressor’s switch and its knobs as PROJECT operations', async () => {
+    render(<MixerRack />);
+    seed([strip({ id: 4, fx: FX })]);
+    fireEvent.click(screen.getByTestId('strip-compressorOn-4'));
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: TRACK_A, field: 'compressorOn', value: 1 }),
+      );
+    });
+    const threshold = screen.getByTestId('strip-compressorThresholdDb-4');
+    threshold.focus();
+    fireEvent.keyDown(threshold, { key: 'ArrowUp' });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: TRACK_A, field: 'compressorThresholdDb' }),
+      );
+    });
   });
 
   it('⛔ posts a turn as a PROJECT operation, naming the track and the knob', async () => {
@@ -545,10 +663,28 @@ describe("the strip's knob grid", () => {
     });
   });
 
-  it('⛔ gives the master no knob grid: its fader is its only control', () => {
+  it('⛔ gives the master no knob grid when it carries no knobs', () => {
     render(<MixerRack />);
     seed([strip({ id: 0, trackId: null, name: 'Master', kind: 'master' })]);
     expect(screen.queryByTestId('strip-fx-0')).not.toBeInTheDocument();
+  });
+
+  it('⛔ gives the master ONE knob, Granular, and no compressor — Handscore’s master (TASK-423)', async () => {
+    render(<MixerRack />);
+    seed([strip({ id: 0, trackId: null, name: 'Master', kind: 'master', fx: FX })]);
+    const grid = screen.getByTestId('strip-fx-0');
+    const knobs = [...grid.querySelectorAll('[role="slider"]')];
+    expect(knobs.map((knob) => knob.getAttribute('data-testid'))).toEqual(['strip-granular-0']);
+    expect(screen.queryByTestId('strip-comp-0')).not.toBeInTheDocument();
+    const granular = screen.getByTestId('strip-granular-0');
+    granular.focus();
+    fireEvent.keyDown(granular, { key: 'ArrowUp' });
+    await waitFor(() => {
+      expect(callBackend).toHaveBeenCalledWith(
+        'mixer_set_fx',
+        expect.objectContaining({ track: null, field: 'granular' }),
+      );
+    });
   });
 
   it('puts Solo before Mute, as Flipcopy’s strip does', () => {

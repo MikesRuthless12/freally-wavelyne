@@ -12,21 +12,31 @@
 use wavelyne_app::companion;
 use wavelyne_app::mixer::Projection;
 use wavelyne_app::playback::Playback;
+use wavelyne_app::score::lessons::Played;
+use wavelyne_app::score::{Bridge, Desk};
+use wavelyne_app::session::Session;
+use wavelyne_audio::engine::Observed;
 use wavelyne_audio::mixer::Mixer;
 use wavelyne_project::project::Project;
 use wavelyne_project::source::{MidiSource, Note};
+use wavelyne_project::template::Template;
 use wavelyne_project::track::{Device, DeviceKind, Domain, Track, TrackKind};
 use wavelyne_project::{ops, AuthorId, NoteId};
+use serde_json::json;
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
-use serde_json as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -952,6 +962,41 @@ fn a_muted_track_is_not_in_the_mix() {
     let _ = std::fs::remove_dir_all(&into);
 }
 
+/// ⛔ **CRAPP2 — THE MIX IS THE SESSION AS IT PLAYS, ITS SOLOS TOO** (review
+/// 425.2). The note beside the mix said it rendered *"with nothing soloed"*;
+/// the render solos nothing of its own (`solo: None`) and leaves the session's
+/// solos as they are — the drag's mix says the same (`dragout`: *"mutes and
+/// solos and all"*). Pinned, so the note and the file agree: a session playing
+/// one part soloed exports that part as its mix, the stems every part.
+#[test]
+fn the_mix_keeps_the_sessions_solo_as_it_plays() {
+    let into = temp("soloed-mix");
+    let mut rig = Rig::new(2);
+    let first = rig.project.tracks()[0].id;
+    let Some(channel) = rig.projection.channel_of(first) else {
+        panic!("the first track has no channel");
+    };
+    rig.mixer
+        .press_solo(channel, wavelyne_audio::mixer::SoloMode::Exclusive);
+    rig.export(&into);
+
+    let mix = bytes_of(&the_mix_in(&into));
+    let stems = files_in(&into.join("stems"));
+    assert_eq!(
+        stems.len(),
+        2,
+        "a stem of every part, soloed or not: {stems:?}"
+    );
+    let soloed = bytes_of(&into.join("stems").join(&stems[0]));
+    let other = bytes_of(&into.join("stems").join(&stems[1]));
+    assert_ne!(soloed, other, "the fixture's two parts are identical");
+    assert!(
+        mix == soloed,
+        "the mix is not the session as it plays: its solo was not kept"
+    );
+    let _ = std::fs::remove_dir_all(&into);
+}
+
 /// ⛔⛔ **IA6 — THE EXPORT IS RENDERED AT THE RATE THE PRODUCER CHOSE.**
 ///
 /// ▶ `ExportSettings::sample_rate` had no reader: Settings ▸ Export offered
@@ -1223,30 +1268,23 @@ fn dither_reaches_a_flac_asked_for_as_float() {
     let _ = std::fs::remove_dir_all(&dithered);
 }
 
-/// ⛔⛔ **Review item 9 — A SONG TOO LONG TO EXPORT IS REFUSED BEFORE ANYTHING
-/// IS WRITTEN.**
+/// ⛔⛔ **Review item 9 — AN EXPORT THE RENDER WOULD REFUSE IS REFUSED BEFORE
+/// ANYTHING IS WRITTEN.**
 ///
 /// ▶ The companion export made its folder and then asked the render, which
-/// refused — a producer was left an empty `*.wavelyne.export` folder and a
-/// frame count. The refusal comes first now, and it names the minutes.
+/// refused — a producer was left an empty `*.wavelyne.export` folder. The
+/// refusal comes first now. ⚠ Since TASK-422 every file is written as it
+/// renders, so a long song is no longer refused (an eleven-minute one exports
+/// whole: `a_song_past_ten_minutes_exports_whole`) and the refusals left up
+/// front are an arrangement with nothing in it — this — and a WAV or an AIFF
+/// past what its 32-bit header can measure (review 425.2:
+/// `a_wav_past_four_gigabytes_is_refused_before_the_render`).
 #[test]
-fn a_song_too_long_to_export_is_refused_before_anything_is_written() {
-    let into = temp("too-long");
+fn an_export_the_render_would_refuse_is_refused_before_anything_is_written() {
+    let into = temp("nothing-to-render");
     let mut project = Project::new(AuthorId::nil(), "Epic", 0);
     let track = Track::new(TrackKind::Midi, "Drone");
-    let id = track.id;
     commit(&mut project, ops::add_track(track), 1);
-    let mut source = MidiSource::empty("Drone", 960);
-    let one = note(0, 480, 60);
-    source.notes.insert(one.id, one);
-    let source_id = source.id;
-    commit(&mut project, ops::add_midi_source(source), 2);
-    // Eleven minutes in at 120 BPM: 1 320 beats.
-    commit(
-        &mut project,
-        ops::place_pattern(id, source_id, 1_320 * 960, 960, "Far"),
-        3,
-    );
     let mut mixer = Mixer::new();
     let mut projection = Projection::new();
     projection.apply(&project, &mut mixer);
@@ -1261,11 +1299,11 @@ fn a_song_too_long_to_export_is_refused_before_anything_is_written() {
     );
     let said = match refused {
         Err(error) => error.to_string(),
-        Ok(report) => panic!("an eleven-minute song was exported: {report:?}"),
+        Ok(report) => panic!("an empty arrangement was exported: {report:?}"),
     };
     assert!(
-        said.contains("10 minutes"),
-        "the refusal does not name the cap in minutes: {said}"
+        said.contains("nothing to render"),
+        "the refusal does not say why: {said}"
     );
     assert!(
         !into.exists(),
@@ -1318,4 +1356,242 @@ fn the_dither_switch_off_means_no_dither() {
     for folder in [plain_a, plain_b, loud_a, loud_b] {
         let _ = std::fs::remove_dir_all(&folder);
     }
+}
+
+/// ⛔⛔ **A CLASSIC'S MELODY NEVER LEAVES AS MIDI — ONLY ITS CHORDS DO** —
+/// FR-118, TASK-408, review 425.2.
+///
+/// ▶ The app's own words (`score` › `classic`) say *"A classic's melody can't
+/// be dragged or exported: only its chords can"*, and Freally Handscore — the
+/// source — locked its MIDI Export with the guards its drag asks
+/// (`may_leave`). Wavelyne's drag refused a marked track; its companion
+/// export wrote every MIDI track it had, the classic's melody, counter and
+/// bass among them, and the type-1 file holding them all. ⛔ A classic opened
+/// as a project and exported: no MIDI of a marked part — on its own or in the
+/// combined file — the chords' written, and what stayed said in the README.
+#[test]
+fn a_classics_kept_parts_are_left_out_of_the_midi_and_said() {
+    use wavelyne_app::exporting::{ExportSettings, Writes};
+
+    let into = temp("classic");
+    let desk = temp("classic-desk");
+    let bridge = Bridge::with_desk(Desk::at(
+        Some(desk.join("Freally Wavelyne")),
+        None,
+        Box::new(Played::default()),
+    ));
+    let mut session = Session::new(AuthorId::new(), &Template::factory(), 0, None);
+    let body = json!({ "id": 1, "command": "classic_load", "args": { "id": "ode-to-joy" } });
+    let answer = bridge.handle(
+        body.to_string().as_bytes(),
+        &mut session,
+        &Observed::default(),
+        1_000,
+    );
+    let reply = serde_json::to_value(&answer.response)
+        .unwrap_or_else(|error| panic!("a response is JSON: {error}"));
+    assert!(
+        reply.get("error").is_none(),
+        "classic_load refused: {reply}"
+    );
+
+    let project = session.project().clone();
+    let kept: Vec<String> = project
+        .tracks()
+        .into_iter()
+        .filter(|track| track.classic.is_some())
+        .map(|track| track.name.clone())
+        .collect();
+    assert!(!kept.is_empty(), "the classic marked none of its parts");
+    assert!(
+        project
+            .tracks()
+            .into_iter()
+            .any(|track| track.name == "chords" && track.classic.is_none()),
+        "the classic's chords are unmarked"
+    );
+
+    let mut mixer = Mixer::new();
+    let mut projection = Projection::new();
+    projection.apply(&project, &mut mixer);
+    // ⚠ MIDI alone: the audio a classic's melody may leave as is the owner's
+    // call, and nothing here renders.
+    let settings = ExportSettings {
+        writes: Writes {
+            master: false,
+            stems: false,
+            midi: true,
+        },
+        ..ExportSettings::default()
+    };
+    let report = companion::export(&project, &mixer, &projection, &into, &settings, &|_| {})
+        .unwrap_or_else(|error| panic!("the companion export refused: {error}"));
+
+    // ⛔ No file of its own for a kept part; the chords' is written.
+    let midi = files_in(&into.join("midi"));
+    for name in &kept {
+        assert!(
+            !midi
+                .iter()
+                .any(|file| file.ends_with(&format!("-{name}.mid"))),
+            "⛔ the classic's {name} left as MIDI: {midi:?}"
+        );
+    }
+    assert!(
+        midi.iter().any(|file| file.ends_with("-chords.mid")),
+        "the classic's chords were not written: {midi:?}"
+    );
+
+    // ⛔ Nor inside the type-1 file that holds every part.
+    let combined = files_in(&into)
+        .into_iter()
+        .find(|name| name.ends_with(".mid"))
+        .unwrap_or_else(|| panic!("no combined file: {:?}", files_in(&into)));
+    let song = wavelyne_explorer::smf::read_song(&bytes_of(&into.join(&combined)))
+        .unwrap_or_else(|error| panic!("{combined} is not a MIDI file: {error:?}"));
+    let parts: Vec<String> = song
+        .tracks
+        .iter()
+        .filter_map(|track| track.name.clone())
+        .collect();
+    for name in &kept {
+        assert!(
+            !parts.contains(name),
+            "⛔ the classic's {name} left inside {combined}: {parts:?}"
+        );
+    }
+    assert!(
+        parts.contains(&"chords".to_owned()),
+        "the chords are missing from {combined}: {parts:?}"
+    );
+
+    // ⛔ And it says so, as it says a muted part was rendered.
+    let readme = String::from_utf8(bytes_of(&into.join("README.txt"))).unwrap_or_default();
+    for name in &kept {
+        assert!(
+            readme.contains(&format!("    - {name}\n")),
+            "⛔ the README does not say the classic's {name} stayed in Wavelyne:\n{readme}"
+        );
+    }
+    assert_eq!(
+        usize::try_from(report.midi).unwrap_or(usize::MAX),
+        midi.len(),
+        "the report counts a part it did not write"
+    );
+    assert_eq!(
+        report.kept_in_app, kept,
+        "the report does not name what stayed in Wavelyne"
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+    let _ = std::fs::remove_dir_all(&desk);
+}
+
+/// ⛔⛔ **AND THE LOCK FOLLOWS THE MATERIAL** — the 425.2 follow-up (AR12).
+///
+/// ▶ A classic's clip MOVED to a track of the producer's own
+/// (`ops::move_clips_to`) left as that track's MIDI: the mark was on the
+/// classic's tracks, and nothing marked the notes. ⛔ The patterns a classic
+/// lands are marked too, and the export asks the drag's own rule
+/// (`dragout::stays_in`), so the track playing the moved melody is left out of
+/// the MIDI — on its own and in the combined file — and named.
+#[test]
+fn a_classics_clip_moved_to_another_track_is_left_out_of_the_midi_too() {
+    use wavelyne_app::exporting::{ExportSettings, Writes};
+    use wavelyne_project::track::TrackKind;
+
+    let into = temp("classic-moved");
+    let desk = temp("classic-moved-desk");
+    let bridge = Bridge::with_desk(Desk::at(
+        Some(desk.join("Freally Wavelyne")),
+        None,
+        Box::new(Played::default()),
+    ));
+    let mut session = Session::new(AuthorId::new(), &Template::factory(), 0, None);
+    let body = json!({ "id": 1, "command": "classic_load", "args": { "id": "ode-to-joy" } });
+    let answer = bridge.handle(
+        body.to_string().as_bytes(),
+        &mut session,
+        &Observed::default(),
+        1_000,
+    );
+    let reply = serde_json::to_value(&answer.response)
+        .unwrap_or_else(|error| panic!("a response is JSON: {error}"));
+    assert!(
+        reply.get("error").is_none(),
+        "classic_load refused: {reply}"
+    );
+    let melody = session
+        .project()
+        .tracks()
+        .into_iter()
+        .find(|track| track.name == "melody")
+        .map(|track| track.id)
+        .unwrap_or_else(|| panic!("the classic has a melody"));
+    session
+        .commit(ops::add_new_track(TrackKind::Midi, "Lead"), 2)
+        .unwrap_or_else(|error| panic!("a track: {error}"));
+    let lead = session
+        .project()
+        .tracks()
+        .into_iter()
+        .find(|track| track.name == "Lead")
+        .map(|track| track.id)
+        .unwrap_or_else(|| panic!("the lead is in the project"));
+    let moves: Vec<_> = session
+        .project()
+        .clips_on(melody)
+        .iter()
+        .map(|clip| (clip.id, lead, clip.start_tick))
+        .collect();
+    let moved = ops::move_clips_to(session.project(), &moves);
+    session
+        .commit(moved, 3)
+        .unwrap_or_else(|error| panic!("moved: {error}"));
+
+    let project = session.project().clone();
+    let mut mixer = Mixer::new();
+    let mut projection = Projection::new();
+    projection.apply(&project, &mut mixer);
+    let settings = ExportSettings {
+        writes: Writes {
+            master: false,
+            stems: false,
+            midi: true,
+        },
+        ..ExportSettings::default()
+    };
+    let report = companion::export(&project, &mixer, &projection, &into, &settings, &|_| {})
+        .unwrap_or_else(|error| panic!("the companion export refused: {error}"));
+
+    let midi = files_in(&into.join("midi"));
+    assert!(
+        !midi.iter().any(|file| file.ends_with("-Lead.mid")),
+        "⛔ the classic's moved melody left as the lead's MIDI: {midi:?}"
+    );
+    assert!(
+        midi.iter().any(|file| file.ends_with("-chords.mid")),
+        "the classic's chords were not written: {midi:?}"
+    );
+    let combined = files_in(&into)
+        .into_iter()
+        .find(|name| name.ends_with(".mid"))
+        .unwrap_or_else(|| panic!("no combined file: {:?}", files_in(&into)));
+    let song = wavelyne_explorer::smf::read_song(&bytes_of(&into.join(&combined)))
+        .unwrap_or_else(|error| panic!("{combined} is not a MIDI file: {error:?}"));
+    assert!(
+        !song
+            .tracks
+            .iter()
+            .any(|track| track.name.as_deref() == Some("Lead")),
+        "⛔ the classic's moved melody left inside {combined}"
+    );
+    assert!(
+        report.kept_in_app.contains(&"Lead".to_owned()),
+        "⛔ the report does not name the lead as kept in Wavelyne: {:?}",
+        report.kept_in_app
+    );
+
+    let _ = std::fs::remove_dir_all(&into);
+    let _ = std::fs::remove_dir_all(&desk);
 }

@@ -57,8 +57,9 @@ const MODES: readonly AutomationMode[] = ['read', 'write', 'latch', 'touch', 'of
 
 /**
  * The parameters the picker offers. ⚠ The TRACK's own only — its fader, pan and
- * mute, and the seven knobs of its strip (Freally Flipcopy's grid, owner
- * 2026-10-06): a device's own parameters are not offered here.
+ * mute, the knobs of its strip (Freally Flipcopy's grid, owner 2026-10-06, and
+ * Handscore's Granular) and its strip compressor (TASK-423): a device's own
+ * parameters are not offered here.
  */
 const TARGETS: readonly AutomationTarget[] = [
   { on: 'volume' },
@@ -71,6 +72,15 @@ const TARGETS: readonly AutomationTarget[] = [
   { on: 'echo' },
   { on: 'heat' },
   { on: 'pitchMod' },
+  // ⛔ TASK-423: Handscore's Granular and the strip compressor, automatable
+  // like the seven.
+  { on: 'granular' },
+  { on: 'compressorOn' },
+  { on: 'compressorThresholdDb' },
+  { on: 'compressorRatio' },
+  { on: 'compressorAttackMs' },
+  { on: 'compressorReleaseMs' },
+  { on: 'compressorMakeupDb' },
 ];
 
 /** How far a `curve` drag bends per pixel. */

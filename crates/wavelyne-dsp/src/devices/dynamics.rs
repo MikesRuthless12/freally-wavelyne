@@ -31,7 +31,7 @@ use crate::devices::{DryPath, Params, Smoothed};
 use crate::envelope::{AutoRelease, Detection, Follower};
 use crate::filter::{Band, OnePole, Svf};
 use crate::level;
-use crate::oversample::Oversampler;
+use wavelyne_studio::loudness::TruePeak;
 
 /// ⛔ **The static transfer curve** — how many decibels come off at this level.
 ///
@@ -858,50 +858,54 @@ impl WindowMean {
 /// `Ceiling` — the true-peak limiter.
 ///
 /// ⛔⛔ **CRD10 — ONE GAIN A SAMPLE, FROM A LOOK-AHEAD HOLD, MEASURED PER
-/// CHANNEL, AT THE FACTOR THE PANEL CHOSE.**
+/// CHANNEL, AT THE FACTOR THE PANEL CHOSE.** ▶ It used to take ONE gain per
+/// block from the whole block's true peak, so a peak at the end of a 480-frame
+/// block ducked the block's first sample; one oversampler measured both
+/// channels in turn; and the Oversample selector's branch was empty.
 ///
-/// ▶ It used to take ONE gain per block from the whole block's true peak, so a
-/// peak at the end of a 480-frame block ducked the block's first sample — ten
-/// milliseconds of pre-duck against a look-ahead of one and a half, and a
-/// different answer wherever the host's period put the boundary. One
-/// oversampler measured the left channel and then the right, each channel's
-/// history running into the other's. And the Oversample selector's branch was
-/// empty: every setting measured at 8×.
-///
-/// ⛔ **Now:** each channel has its own detector at each factor; every sample
-/// gets a required gain, the smallest over the look-ahead window is held, a
-/// mean over the same window ramps into it so it is fully down exactly when
-/// the peak leaves, and the release follows. ⚠ **The detector sees a sample
-/// [`Oversampler::kernel_latency_samples`] late**, so the audio is delayed by
-/// the look-ahead PLUS that — the look-ahead the panel shows is the look-ahead
-/// the limiter really has, and the declared latency says both.
+/// ⛔⛔ **ITS DETECTOR AND ITS HOLD ARE THE STUDIO'S — TASK-411.** ▶ *"The name
+/// stays, the better DSP goes inside"* (the owner, 2026-11-04). Freally
+/// Handscore's master limiter (the merge's `wavelyne_studio::limiter`) was
+/// measured against this one (`tests/never_two_of_the_same.rs`) with a −1 dBTP
+/// ceiling, a fs/4 tone at +6 dBTP and then music at +9: by BS.1770's own
+/// meter the studio's held the ceiling and this one let −0.92 dBTP out at 8×
+/// (−0.91 at 4×) — its half-band oversampler read a little under the meter's
+/// interpolator; read at 16× both went over (the studio's by 0.22 dB, this
+/// one by 0.09); the studio's was cleaner at 100 Hz and this one at 1 kHz; and
+/// the studio's cost a quarter as much a block with 28 fewer samples of
+/// latency. So the standard's own test, the cost and the latency went the
+/// studio's way, and its DSP is inside: **the detector is the BS.1770 meter's
+/// interpolator** (`wavelyne_studio::loudness::TruePeak`, the same kernel at
+/// the panel's 1, 2, 4 or 8 points a sample — 4× is the meter's own, tap for
+/// tap), **aimed 0.02 dB under the ceiling**, the needed gain **held from the
+/// first sample a between-sample peak is made of to the last** (the look-ahead
+/// and the interpolator's eleven-sample span), released, then ramped down in a
+/// straight line over the look-ahead less that span, so it is down before the
+/// first of those samples comes out. The release, the character, the
+/// look-ahead, the gain, the delta and every preset are this device's as they
+/// were; the half-band oversamplers it detected with are gone from here. ⚠
+/// The look-ahead is never under twelve samples now (the span and one), so its
+/// shortest setting declares that.
 pub(crate) struct Ceiling {
     /// Its controls.
     params: Params,
-    /// ⛔ The true-peak detectors — per channel, one per factor above 1×
-    /// ([`CEILING_FACTORS`]`[1..]`), all built at `prepare` so the selector
-    /// never allocates.
-    detectors: [Vec<Oversampler>; CHANNELS],
+    /// ⛔ The true-peak detectors — per channel, one per factor
+    /// ([`CEILING_FACTORS`]), all built here so the selector never allocates.
+    detectors: [[TruePeak; CEILING_FACTORS.len()]; CHANNELS],
     /// The selector position the detectors were last run at.
     active_choice: usize,
     /// The look-ahead line — per channel, because it is memory.
     delay: [DryPath; CHANNELS],
-    /// The smallest required gain over the look-ahead.
+    /// The smallest needed gain over the look-ahead and the span.
     hold: WindowMin,
-    /// The ramp into it.
+    /// The straight-line ramp into it.
     ramp: WindowMean,
     /// The gain envelope's two release stages.
     smoothing: [f64; 2],
-    /// One block of one channel, gained, for the detector.
-    scratch: Vec<f64>,
-    /// The loudest true peak of both channels, per frame of the block.
-    peaks: Vec<f64>,
     /// The last reduction, for the trace.
     last_reduction_db: f64,
     /// The rate it was prepared at.
     sample_rate: f64,
-    /// The block size it was prepared for.
-    max_block: usize,
 }
 
 /// `Ceiling`'s control indices, in panel order.
@@ -925,22 +929,25 @@ mod ceiling {
 /// The oversampling factors `Ceiling` offers, in its selector's order.
 const CEILING_FACTORS: [usize; 4] = [1, 2, 4, 8];
 
+/// ⛔ How far under the ceiling the gain aims, in decibels — the studio's
+/// margin, for what a gain changing under the interpolator's taps adds between
+/// samples (TASK-411).
+const CEILING_MARGIN_DB: f64 = 0.02;
+
 impl Ceiling {
-    /// A new one at its defaults.
+    /// A new one at its defaults. ⚠ Builds every detector, so it allocates:
+    /// off the audio thread, as every device is built.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            detectors: core::array::from_fn(|_| Vec::new()),
+            detectors: core::array::from_fn(|_| CEILING_FACTORS.map(TruePeak::with_factor)),
             active_choice: 0,
             delay: core::array::from_fn(|_| DryPath::default()),
             hold: WindowMin::default(),
             ramp: WindowMean::default(),
             smoothing: [1.0; 2],
-            scratch: Vec::new(),
-            peaks: Vec::new(),
             last_reduction_db: 0.0,
             sample_rate: 48_000.0,
-            max_block: 512,
         }
     }
 
@@ -951,54 +958,11 @@ impl Ceiling {
             .min(CEILING_FACTORS.len() - 1)
     }
 
-    /// ⛔ How late the detector at `choice` sees a sample, in whole samples.
-    fn detection_delay(choice: usize) -> usize {
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let delay = Oversampler::kernel_latency_at(CEILING_FACTORS[choice]).round() as usize;
-        delay
-    }
-
-    /// The look-ahead the panel shows, in samples.
+    /// ⛔ **The look-ahead, in samples** — the panel's, and never under the
+    /// interpolator's span and one: a between-sample peak is made of the
+    /// samples either side of it, and every one of them has to be turned down.
     fn lookahead(&self) -> usize {
-        ms_to_samples(self.params.get(ceiling::LOOKAHEAD), self.sample_rate)
-    }
-
-    /// ⛔ **Measure `frames` frames from `start`**: the louder channel's true
-    /// peak per frame, into `peaks`.
-    fn measure(&mut self, lanes: &[&mut [f64]; CHANNELS], start: usize, frames: usize, gain: f64) {
-        let choice = self.choice();
-        if choice != self.active_choice {
-            // ⚠ A detector that sat idle holds history from whenever it last
-            // ran, which would read as a peak that is not there.
-            for detectors in &mut self.detectors {
-                if let Some(detector) = detectors.get_mut(choice.wrapping_sub(1)) {
-                    detector.reset();
-                }
-            }
-            self.active_choice = choice;
-        }
-        let factor = CEILING_FACTORS[choice];
-        let peaks = &mut self.peaks[..frames];
-        peaks.fill(0.0);
-        for (channel, lane) in lanes.iter().enumerate() {
-            let scratch = &mut self.scratch[..frames];
-            for (slot, sample) in scratch.iter_mut().zip(&lane[start..start + frames]) {
-                *slot = sample * gain;
-            }
-            let Some(detector) = self.detectors[channel].get_mut(choice.wrapping_sub(1)) else {
-                // 1×: the samples are the measurement.
-                for (peak, sample) in peaks.iter_mut().zip(scratch.iter()) {
-                    *peak = peak.max(sample.abs());
-                }
-                continue;
-            };
-            let _ = detector.upsample(scratch, |over| {
-                for (peak, group) in peaks.iter_mut().zip(over.chunks_exact(factor)) {
-                    let loudest = group.iter().fold(0.0_f64, |most, s| most.max(s.abs()));
-                    *peak = peak.max(loudest);
-                }
-            });
-        }
+        ms_to_samples(self.params.get(ceiling::LOOKAHEAD), self.sample_rate).max(TruePeak::SPAN + 1)
     }
 }
 
@@ -1011,26 +975,16 @@ impl StockDevice for Ceiling {
         Some(self.last_reduction_db)
     }
 
-    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
+    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
         self.sample_rate = sample_rate;
-        self.max_block = max_block.max(1);
-        // ⛔ Every factor's detector, per channel, built here — the selector
-        // chooses between them and never builds one on the audio thread.
-        for detectors in &mut self.detectors {
-            *detectors = CEILING_FACTORS[1..]
-                .iter()
-                .map(|factor| Oversampler::new(*factor, self.max_block))
-                .collect();
-        }
-        self.scratch = vec![0.0; self.max_block];
-        self.peaks = vec![0.0; self.max_block];
-        let longest = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate);
-        let slowest = Self::detection_delay(CEILING_FACTORS.len() - 1);
+        // ⚠ The detectors hold nothing that depends on the rate or the block:
+        // they were built with the device, and are emptied by `reset`.
+        let longest = ms_to_samples(MAX_LOOKAHEAD_MS, sample_rate).max(TruePeak::SPAN + 1);
         for path in &mut self.delay {
-            path.prepare(longest + slowest + 2);
+            path.prepare(longest + 2);
         }
-        self.hold.prepare(longest + 1);
-        self.ramp.prepare(longest + 1);
+        self.hold.prepare(longest + 2);
+        self.ramp.prepare(longest + 2);
         self.reset();
     }
 
@@ -1043,12 +997,9 @@ impl StockDevice for Ceiling {
     }
 
     fn latency_samples(&self) -> u32 {
-        // ⛔ **The look-ahead, plus how late the detector sees a sample** —
-        // see the type's note (CRD10). The audio never goes through the
-        // oversampler, but it has to wait for it: a limiter that only waited
-        // the look-ahead would have a look-ahead shorter than the panel says,
-        // by 28 samples at 8×, and a short one lets the peak through.
-        u32::try_from(self.lookahead() + Self::detection_delay(self.choice())).unwrap_or(u32::MAX)
+        // ⛔ **The look-ahead, and nothing else** — TASK-411: the detector's
+        // six samples sit inside it (see the type's note), at every factor.
+        u32::try_from(self.lookahead()).unwrap_or(u32::MAX)
     }
 
     fn reset(&mut self) {
@@ -1066,21 +1017,26 @@ impl StockDevice for Ceiling {
 
     fn process(&mut self, block: &mut Block<'_>) {
         let frames = block.frames();
-        if frames == 0 || self.scratch.is_empty() {
+        if frames == 0 {
             return;
         }
         let ceiling_linear = level::from_db(self.params.get(ceiling::CEILING));
+        let target = level::from_db(self.params.get(ceiling::CEILING) - CEILING_MARGIN_DB);
         let input_gain = level::from_db(self.params.get(ceiling::GAIN));
         let delta = self.params.on(ceiling::DELTA);
         let lookahead = self.lookahead();
-        // ⛔ The audio waits for the look-ahead AND for the detector.
-        let delay = lookahead + Self::detection_delay(self.choice());
         for path in &mut self.delay {
-            path.set_delay(delay);
+            path.set_delay(lookahead);
         }
-        // ⚠ The window a gain is held over and ramped across: the peak a
-        // sample's gain has to answer for is at most `lookahead` ahead of it.
-        let window = lookahead + 1;
+        let choice = self.choice();
+        if choice != self.active_choice {
+            // ⚠ A detector that sat idle holds history from whenever it last
+            // ran, which would read as a peak that is not there.
+            for detectors in &mut self.detectors {
+                detectors[choice].reset();
+            }
+            self.active_choice = choice;
+        }
 
         // ⚠ **Character is the release, not a curve.** Transparent smooths
         // most; Hold barely lets go, which is what makes it grab and stay.
@@ -1096,58 +1052,48 @@ impl StockDevice for Ceiling {
             (-1.0 / (release_s * release_scale * self.sample_rate)).exp()
         };
 
-        // ⚠ In pieces no longer than the detectors were sized for, so a host
-        // that hands over a longer block still has every frame limited.
-        let mut start = 0;
-        while start < frames {
-            let length = (frames - start).min(self.max_block);
-            // ⛔ **The true peak, measured, per frame** — inter-sample peaks
-            // live between the samples, and a limiter that reads the sample
-            // values alone lets them through to whatever converter or codec
-            // meets them next. ⛔ **Both channels into one gain**: a limiter
-            // that measured each side separately would move the image on
-            // every peak.
-            self.measure(&block.lanes, start, length, input_gain);
-
-            let [left, right] = &mut block.lanes;
-            for (offset, peak) in self.peaks[..length].iter().enumerate() {
-                let index = start + offset;
-                let required = if *peak > ceiling_linear {
-                    ceiling_linear / *peak
+        let [left, right] = &mut block.lanes;
+        let mut gain = 1.0;
+        for index in 0..frames {
+            let inputs = [left[index] * input_gain, right[index] * input_gain];
+            // ⛔ **The true peak, per frame, both channels into one gain** — a
+            // limiter that measured each side separately would move the image
+            // on every peak. The meter's interpolator reads `f32`, as a print
+            // is written.
+            #[allow(clippy::cast_possible_truncation)]
+            let peak = inputs
+                .iter()
+                .zip(self.detectors.iter_mut())
+                .map(|(input, detectors)| f64::from(detectors[choice].push(*input as f32)))
+                .fold(0.0_f64, f64::max);
+            let required = if peak > target { target / peak } else { 1.0 };
+            // ⛔ TASK-411, the studio's: held from the first sample the peak is
+            // made of to the last, released on the way back up (instant down),
+            // then ramped in a straight line so it is fully down before the
+            // first of them leaves the line.
+            let held = self.hold.push(required, lookahead + 1);
+            for stage in &mut self.smoothing {
+                *stage = if held < *stage {
+                    held
                 } else {
-                    1.0
+                    coefficient.mul_add(*stage - held, held)
                 };
-                // ⛔ Held over the look-ahead, then ramped across it: the mean
-                // of `window` held values is at most the held value of every
-                // one of them, so the gain is fully down by the time the peak
-                // that asked for it leaves the delay — and not a sample before
-                // the look-ahead can see it.
-                let held = self.hold.push(required, window);
-                let ramped = self.ramp.push(held, window);
-                // Two cascaded one-poles on the way back up: instant down, a
-                // smoothed release, which is what stops a limiter pumping.
-                for stage in &mut self.smoothing {
-                    *stage = if ramped < *stage {
-                        ramped
-                    } else {
-                        coefficient.mul_add(*stage - ramped, ramped)
-                    };
-                }
-                let gain = self.smoothing[1];
-                for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-                    let input = lane[index] * input_gain;
-                    let delayed = self.delay[channel].tick(input);
-                    // ⚠ The clamp is the sample-peak backstop, not the
-                    // limiter: with the gain above it very rarely moves.
-                    let limited = (delayed * gain).clamp(-ceiling_linear, ceiling_linear);
-                    lane[index] = if delta { delayed - limited } else { limited };
-                }
             }
-            start += length;
+            gain = self
+                .ramp
+                .push(self.smoothing[1], lookahead - TruePeak::SPAN)
+                .min(1.0);
+            for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
+                let delayed = self.delay[channel].tick(inputs[channel]);
+                // ⚠ The clamp is the sample-peak backstop, not the limiter:
+                // with the gain above it very rarely moves.
+                let limited = (delayed * gain).clamp(-ceiling_linear, ceiling_linear);
+                lane[index] = if delta { delayed - limited } else { limited };
+            }
         }
-        // ⚠ The trace reads the last gain of the block, so it is converted
-        // once here rather than a `log10` every sample.
-        self.last_reduction_db = level::to_db(self.smoothing[1]);
+        // ⚠ The trace reads the block's last gain, so it is converted once
+        // here rather than a `log10` every sample (425.1).
+        self.last_reduction_db = level::to_db(gain);
     }
 }
 
@@ -1304,6 +1250,26 @@ const QUENCH_POWER_S: f64 = 0.005;
 const QUENCH_SILENT_POWER: f64 = 1e-14;
 
 /// `Quench` — the de-esser.
+///
+/// ⛔⛔ **ITS SPLIT BAND IS THE STUDIO'S — TASK-411.** ▶ *"The name stays, the
+/// better DSP goes inside"* (the owner, 2026-11-04). Freally Handscore's
+/// de-esser (the merge's `wavelyne_studio::deesser`) was measured against this
+/// one (`tests/never_two_of_the_same.rs`): set to take the same 6 dB from a
+/// voice's "s", the two touched the voice alike (−0.05 and −0.08 dB under it),
+/// neither caught an "s" out of phase, the studio's took 0.6 dB less from a
+/// cymbal, and it cost a quarter as much a block — most of this one's went on
+/// redesigning a bell filter EVERY SAMPLE as the reduction moved. Its detector
+/// could not come in: it measures an absolute band level where this one's
+/// Threshold measures the band's share of the sound (with Shape Sense's
+/// crossing density), so every preset's Threshold would have meant something
+/// else and Shape Sense nothing. **Its split did**: `x + (g − 1)·band(x)`, the
+/// band a band-pass per channel, its frequency designed once a block. ⚠ With
+/// the studio's fixed band the cut came out narrower than the bell's (a
+/// broadband "s" lost 4.8 dB where it had lost 6.0, and this device's own
+/// sibilance-against-broadband test failed), so the band's Q follows the cut
+/// — `q·√g`, one division a sample — which makes the split exactly the bell
+/// it replaced: every preset cuts the same shape, and the `tan` and `powf` a
+/// sample are gone. The studio's de-esser is gone.
 pub(crate) struct Quench {
     /// Its controls.
     params: Params,
@@ -1318,8 +1284,9 @@ pub(crate) struct Quench {
     reference_power: OnePole,
     /// The follower over the sibilance measure.
     follower: Follower,
-    /// The band being reduced, for split mode — **per channel**, because it is
-    /// in the audio path rather than in the detector.
+    /// The band being reduced, for split mode — a band-pass, 0 dB at its
+    /// centre, **per channel**, because it is in the audio path rather than in
+    /// the detector. See the type's note (TASK-411).
     band: [Svf; CHANNELS],
     /// The rate it was prepared at.
     sample_rate: f64,
@@ -1383,7 +1350,7 @@ impl StockDevice for Quench {
         self.reference_power = OnePole::from_time(QUENCH_POWER_S, sample_rate);
         self.sibilant = Svf::new(Band::high_pass(5_000.0, 0.707), sample_rate);
         self.reference = Svf::new(Band::low_pass(5_000.0, 0.707), sample_rate);
-        self.band = [Svf::new(Band::bell(7_000.0, 2.0, 0.0), sample_rate); CHANNELS];
+        self.band = [Svf::new(Band::band_pass(7_000.0, 2.0), sample_rate); CHANNELS];
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -1433,6 +1400,9 @@ impl StockDevice for Quench {
         // ⚠ Q from octaves: the standard conversion, so "1.5 oct" means the
         // same here as it does on every other panel in the product.
         let q = (2.0_f64.powf(width * 0.5)) / (2.0_f64.powf(width) - 1.0);
+        // ⛔ TASK-411: the split band's frequency, designed once a block; its
+        // width follows the reduction a sample at a time (see the type).
+        let design = Band::band_pass(frequency, q).coefficients(self.sample_rate);
 
         // Zero-crossing density's smoothing, per sample.
         let density_pole = (-1.0 / (0.005 * self.sample_rate)).exp();
@@ -1486,19 +1456,18 @@ impl StockDevice for Quench {
             let over = (measured_db - threshold).max(0.0);
             let reduction = -(over.min(range));
             let gain = level::from_db(reduction);
-            // ⛔ **The split band's design, once a frame for both channels.** It
-            // moves with the reduction, which is per frame and shared — solving
-            // it per channel was the same `tan` and `powf` twice.
-            if split {
-                let design = Band::bell(frequency, q, reduction).coefficients(self.sample_rate);
-                for band in &mut self.band {
-                    band.set_coefficients(design);
-                }
-            }
+            // ⚠ `q·√g`: at no reduction the band is the panel's; as the cut
+            // deepens it widens, exactly as the bell's did.
+            let shaped = design.normalised_band_pass(q * gain.sqrt());
             for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
                 let input = inputs[channel];
+                // ⛔ TASK-411: the studio's split — the band taken down by the
+                // reduction and the rest untouched. ⚠ The band runs every sample,
+                // reducing or not, so it is warm the moment an "s" arrives.
+                self.band[channel].set_coefficients(shaped);
+                let banded = self.band[channel].process(input);
                 let wet = if split {
-                    self.band[channel].process(input)
+                    (gain - 1.0).mul_add(banded, input)
                 } else {
                     input * gain
                 };
@@ -1515,6 +1484,7 @@ impl StockDevice for Quench {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::oversample::Oversampler;
     use crate::registry;
     use crate::testing::{measure_latency, render, silence_in_silence_out, sine, GATE_RATE};
 
@@ -2069,10 +2039,11 @@ mod tests {
 
     #[test]
     fn the_limiter_declares_its_latency_at_every_oversampling_setting() {
-        // ⛔ **The look-ahead PLUS the detector's own delay**, and the detector
-        // is a different oversampler at each setting: none at 1×, 16 samples
-        // at 2×, 24 at 4×, 28 at 8×. Declared against measured at all four,
-        // at the host's own period.
+        // ⛔ **The look-ahead, at every setting** — since TASK-411 the detector
+        // is the BS.1770 meter's interpolator at each factor, and its six
+        // samples sit inside the look-ahead (before it, a different oversampler
+        // at each setting added 0, 16, 24 or 28). Declared against measured at
+        // all four, at the host's own period.
         for choice in 0..4_u8 {
             let mut device = registry::build("ceiling", GATE_RATE, 512).expect("built");
             device.set_param(ceiling::OVERSAMPLE, f64::from(choice));

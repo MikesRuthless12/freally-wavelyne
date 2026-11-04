@@ -73,9 +73,10 @@ describe('⛔ a panel that lives in its own window', () => {
       expect(livesInWindow(id), id).toBe(true);
     }
     expect(livesInWindow('patterns')).toBe(false);
-    // ⚠ The stage and the sheets are never windows.
+    // ⚠ The stage, the sheets and the lessons are never windows.
     expect(livesInWindow('stage')).toBe(false);
     expect(livesInWindow('sheets')).toBe(false);
+    expect(livesInWindow('lessons')).toBe(false);
   });
 
   it('⛔⛔ its toggle OPENS its window — hidden until toggled', () => {

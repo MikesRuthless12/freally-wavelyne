@@ -71,7 +71,7 @@ use wavelyne_project::Project;
 /// — the same id at two tags may be two sounds. ⛔ **A second copy of the tag
 /// in the workspace manifest**, so `the_library_tag_is_the_workspace_s` reads
 /// `Cargo.toml` and fails the day the two disagree.
-pub const LIBRARY_TAG: &str = "shared-v25";
+pub const LIBRARY_TAG: &str = "shared-v27";
 
 /// ⚠ **The colour a section's marker is drawn in** — the one the page gives
 /// a marker it adds (`addMarker`, `src/state/arrangement.ts`), so a section and

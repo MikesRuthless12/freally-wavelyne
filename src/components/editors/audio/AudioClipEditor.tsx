@@ -34,30 +34,73 @@ import { prepareCanvas, readPalette, type Palette } from '../../arrangement/draw
 import { SUBTICKS_PER_TICK, edit as arrangementEdit, peaksFor } from '../../../state/arrangement';
 import {
   audioEdit,
+  clearPitchMoves,
   clearTransients,
   dismissEditorProblem,
   findTransients,
+  movePitch,
   refreshAudioEditor,
   scrollTicksBy,
   select,
   setCanvasWidth,
+  setStretch,
+  setWarpBars,
   silenceSelection,
   useAudioEditor,
   waveLayout,
   zoomAt,
 } from '../../../state/audioEditor';
+import { useConvert } from '../../../state/convert';
 
 import { playheadNow } from '../../../state/meters';
 
+import { percentOf } from '../../arrangement/layout';
+import { ProgressBar } from '../../arrangement/ProgressBar';
+import { Knob } from '../../controls/Knob';
 import { NumberField } from '../../controls/NumberField';
 import { Toggle } from '../../controls/Toggle';
 import { HardButton } from '../../hardware/HardButton';
+import { signed } from '../../mixer/pan';
 import { mergeByTick, spanBetween, tracedTick } from '../ticks';
 import { paintWave } from './draw';
 import { gripAt, gripOutcome, xToTick, type WaveGrip } from './layout';
 
 /** How far a wheel notch zooms. ⚠ The arrangement's own factor. */
 const ZOOM_STEP = 1.15;
+
+/**
+ * A pitch knob's readout: whole steps, a plus sign above zero — and ⚠ a real
+ * minus sign below it (`−3`), as every signed readout in the product reads
+ * (`mixer/pan.ts`'s `signed`), never a hyphen (425.2).
+ */
+function formatStep(value: number): string {
+  return signed(Math.round(value));
+}
+
+/**
+ * ⛔ **The bar while a clip's rendition is made** — TASK-412's pitch move,
+ * TASK-413's stretch. **Determinate, never a spinner** — the conversion bar's
+ * rule: the figure is the engine's, carried on the meter snapshot, and only the
+ * rendition's own steps of that courier show it here.
+ *
+ * ⚠ **A component of its own, subscribed to the courier itself** (the shape of
+ * `ConvertBar`): the figure moves up to a thousand times a pass — any
+ * conversion's, not only a rendition's — and read in the editor, every move
+ * re-rendered all of it.
+ */
+function RenditionProgress() {
+  const { t } = useTranslation();
+  const step = useConvert((state) => state.step);
+  const progress = useConvert((state) => state.progress);
+  if (step !== 'shifting' && step !== 'stretching') return null;
+  return (
+    <ProgressBar
+      percent={percentOf(progress)}
+      label={t(`convert.${step}`)}
+      testId="audio-rendition-progress"
+    />
+  );
+}
 
 export function AudioClipEditor() {
   const { t } = useTranslation();
@@ -92,6 +135,14 @@ export function AudioClipEditor() {
   const width = useAudioEditor((state) => state.width);
   const transients = useAudioEditor((state) => state.transients);
   const scanning = useAudioEditor((state) => state.scanning);
+  const rendering = useAudioEditor((state) => state.rendering);
+  // ⛔ ER8' (425.2): this clip's stretch waits for the rendition being made.
+  const renditionWaits = useAudioEditor(
+    (state) => state.view !== undefined && state.renditionsWaiting.includes(state.view.clip),
+  );
+  // ⛔ TASK-412: the move the two knobs are set to, until *Move pitch* sends it.
+  const [semitones, setSemitones] = useState(0);
+  const [cents, setCents] = useState(0);
   const [peaks, setPeaks] = useState<Peaks | null>(null);
 
   // ⚠ The same cache the arrangement draws from, keyed by source — one read per
@@ -110,21 +161,11 @@ export function AudioClipEditor() {
   }, [sourceId]);
 
   // ⛔ Memoised, or the frame loop below re-registers on every render — the
-  // exact defect Phase Gate 4 found in the arrangement.
+  // exact defect Phase Gate 4 found in the arrangement. ⚠ On the four fields
+  // `waveLayout` reads and no others.
   const layout = useMemo(
-    () =>
-      waveLayout({
-        view,
-        problem,
-        scrollTicks,
-        shownTicks,
-        width,
-        selection,
-        window: read,
-        transients,
-        scanning,
-      }),
-    [view, problem, scrollTicks, shownTicks, width, selection, read, transients, scanning],
+    () => waveLayout({ view, scrollTicks, shownTicks, width }),
+    [view, scrollTicks, shownTicks, width],
   );
 
   const frame = useCallback((): void => {
@@ -364,11 +405,11 @@ export function AudioClipEditor() {
             1:1, so a control here would have changed the project file and not
             the sound. `playback::rate_of` is what reads it now.
 
-            ⚠ **`Stretch` is offered and DISABLED, rather than hidden.** It is
-            in the model and in the file format; a producer who opens a project
-            that carries it should see what it is set to rather than have the
-            panel pretend the mode does not exist. Pitch-preserving stretching
-            needs a time-stretcher, which is not built.
+            ⛔⛔ **`Stretch` follows the tempo and KEEPS THE PITCH** — TASK-413.
+            It was offered disabled until a time-stretcher existed; it is
+            WSOLA now (`wavelyne_studio::stretch`), made off the audio thread
+            into the clip's rendition with the bar as soon as it is chosen
+            (`setStretch`), the way a pitch move is.
 
             ⛔ **The whole control is disabled for a reversed or repeating
             clip**, with the reason in its tooltip -- § F-34. Both of those
@@ -384,15 +425,12 @@ export function AudioClipEditor() {
             title={view.canRepitch ? t('editor.fitTempo') : t('editor.noRepitch')}
             value={view.stretch}
             onChange={(event) => {
-              void audioEdit({ do: 'stretch', clip: view.clip, mode: event.target.value });
+              void setStretch(event.target.value);
             }}
           >
             <option value="off">{t('editor.fitOff')}</option>
             <option value="repitch">{t('editor.fitRepitch')}</option>
-            {/* ⚠ Disabled, not absent. See above. */}
-            <option value="stretch" disabled>
-              {t('editor.fitStretch')}
-            </option>
+            <option value="stretch">{t('editor.fitStretch')}</option>
           </select>
         </label>
 
@@ -421,8 +459,84 @@ export function AudioClipEditor() {
           testId="audio-warp-bars"
           disabled={!view.canRepitch}
           {...(view.canRepitch ? {} : { description: t('editor.noRepitch') })}
-          onChange={(bars) => audioEdit({ do: 'warpBars', clip: view.clip, bars })}
+          onChange={(bars) => setWarpBars(bars)}
         />
+
+        {/* ⛔⛔ **A SPAN MOVED IN PITCH, FORMANTS KEPT** — TASK-412, FR-120.
+
+            ⚠ The span is the waveform's selection (a plain drag), the move
+            the two knobs — the hardware set's, ±12 semitones and ±50 cents,
+            each detented at zero — and *Move pitch* sends it as one operation
+            once the moved audio is made. ⚠ Disabled with nothing selected, or
+            a move of nothing, with the reason in its title (§ F-34): a press
+            that changes no sound is a press a producer repeats. */}
+        <Knob
+          label={t('editor.pitchSemitones')}
+          value={semitones}
+          min={-12}
+          max={12}
+          defaultValue={0}
+          step={1}
+          detent={0}
+          size={32}
+          testId="audio-pitch-semitones"
+          format={formatStep}
+          onChange={(value) => {
+            setSemitones(Math.round(value));
+          }}
+        />
+        <Knob
+          label={t('editor.pitchCents')}
+          value={cents}
+          min={-50}
+          max={50}
+          defaultValue={0}
+          step={1}
+          detent={0}
+          size={32}
+          testId="audio-pitch-cents"
+          format={formatStep}
+          onChange={(value) => {
+            setCents(Math.round(value));
+          }}
+        />
+        <HardButton
+          disabled={selection === undefined || rendering || (semitones === 0 && cents === 0)}
+          data-testid="audio-pitch-move"
+          title={selection === undefined ? t('editor.pitchMoveHint') : t('editor.pitchMove')}
+          onClick={() => {
+            void movePitch(semitones, cents);
+          }}
+        >
+          {t('editor.pitchMove')}
+        </HardButton>
+        <HardButton
+          disabled={view.pitchMoves.length === 0 || rendering}
+          data-testid="audio-pitch-clear"
+          title={t('editor.pitchClear')}
+          onClick={() => {
+            void clearPitchMoves();
+          }}
+        >
+          {t('editor.pitchClear')}
+        </HardButton>
+        {view.pitchMoves.length > 0 && (
+          <span className="wavelyne-strip-input-label" data-testid="audio-pitch-count">
+            {t('editor.pitchMoves', { moves: view.pitchMoves.length })}
+          </span>
+        )}
+        <RenditionProgress />
+        {/* ⛔ ER8' (425.2): Stretch chosen while another rendition is made is SAID, and made
+            with its bar when that one lands — never left in silence for the worker. */}
+        {renditionWaits && (
+          <span
+            className="wavelyne-strip-input-label"
+            role="status"
+            data-testid="audio-rendition-waits"
+          >
+            {t('editor.renditionWaits')}
+          </span>
+        )}
 
         {/* ⛔⛔ **CLIP GAIN, AND THE ENGINE HAS HONOURED IT ALL ALONG.**
 
@@ -605,6 +719,16 @@ export function AudioClipEditor() {
         }}
         onPointerCancel={() => {
           // ⛔ A cancelled gesture changes nothing.
+          grip.current = null;
+          pending.current = new Map();
+        }}
+        onLostPointerCapture={() => {
+          // ⛔ **Nor does one whose pointer was taken away** (425.2). ▶ Only a
+          // cancel let go: a capture lost any other way left the grip held, so
+          // the next hover — no button down — went on dragging the selection,
+          // and a stray release committed a trim nobody was making. ⚠ The
+          // ordinary release lets the capture go AFTER `pointerup`, by which
+          // time the grip is already gone and this finds nothing to drop.
           grip.current = null;
           pending.current = new Map();
         }}

@@ -100,8 +100,8 @@ pub fn shift(samples: &[f32], sample_rate: f32, semitones: f32, cents: f32) -> V
     let ratio = ratio(semitones, cents);
     let mut out = samples.to_vec();
     if ratio != 1.0 {
-        let moved = Moved::new(samples, yin::rate(sample_rate), ratio);
-        crossfade(&mut out, &moved.voice, &moved.amount);
+        let moved = Moved::new(&[samples], yin::rate(sample_rate), ratio, &mut |_| {});
+        crossfade(&mut out, &moved.voices[0], &moved.amount);
     }
     out
 }
@@ -110,33 +110,105 @@ pub fn shift(samples: &[f32], sample_rate: f32, semitones: f32, cents: f32) -> V
 /// earlier ones left (where two overlap, the later wins); the same length. A span is held to the
 /// vocal; an empty one is nothing. Outside every span the output is the input bit for bit.
 pub fn apply_moves(samples: &[f32], sample_rate: f32, moves: &[PitchMove]) -> Vec<f32> {
+    apply_moves_channels(&[samples], sample_rate, moves, &mut |_| {})
+        .pop()
+        .unwrap_or_default()
+}
+
+/// [`apply_moves`] over a clip of any number of channels (each a slice, read to the shortest), as
+/// Wavelyne's audio clips need it (its TASK-412): **one analysis for every channel.** The pitch
+/// track and the pitch marks are read from the channels' mono fold (one channel is itself; two
+/// equal channels fold to either, bit for bit) and every channel's grains are cut at the same
+/// marks — so a stereo vocal keeps its image instead of each side being moved on marks of its own.
+/// `progress` is told how far through the whole job it is (0…1) as each move's pitch track is
+/// read (the bulk of the time) and after each move, and 1 at the end.
+pub fn apply_moves_channels(
+    channels: &[&[f32]],
+    sample_rate: f32,
+    moves: &[PitchMove],
+    progress: &mut dyn FnMut(f64),
+) -> Vec<Vec<f32>> {
     let rate = yin::rate(sample_rate);
     let (context, edge) = (samples_in(CONTEXT_MS, rate), samples_in(EDGE_FADE_MS, rate));
-    let mut out = samples.to_vec();
-    for step in moves {
-        let end = step.end.min(samples.len());
-        let start = step.start.min(end);
-        if start == end {
+    let len = channels.iter().map(|lane| lane.len()).min().unwrap_or(0);
+    let mut out: Vec<Vec<f32>> = channels.iter().map(|lane| lane[..len].to_vec()).collect();
+    // Each move's read, held to the clip, and how much of the work it is.
+    let reads: Vec<Option<(Range<usize>, Range<usize>)>> = moves
+        .iter()
+        .map(|step| {
+            let end = step.end.min(len);
+            let start = step.start.min(end);
+            (start < end).then(|| {
+                (
+                    start..end,
+                    start.saturating_sub(context)..(end + context).min(len),
+                )
+            })
+        })
+        .collect();
+    #[allow(clippy::cast_precision_loss)]
+    let total = reads
+        .iter()
+        .flatten()
+        .map(|(_, read)| read.len())
+        .sum::<usize>()
+        .max(1) as f64;
+    let mut before = 0.0;
+    for (step, found) in moves.iter().zip(&reads) {
+        let Some((span, read)) = found else {
             continue;
-        }
-        let read = start.saturating_sub(context)..(end + context).min(samples.len());
-        let chunk = &samples[read.clone()];
+        };
+        #[allow(clippy::cast_precision_loss)]
+        let share = read.len() as f64;
+        let chunks: Vec<&[f32]> = channels.iter().map(|lane| &lane[read.clone()]).collect();
         let ratio = ratio(step.semitones, step.cents);
         let mut moved = if ratio == 1.0 {
             // No move: the input itself, laid over whatever an earlier move left here.
-            Moved::unmoved(chunk)
+            Moved::unmoved(&chunks)
         } else {
-            Moved::new(chunk, rate, ratio)
+            Moved::new(&chunks, rate, ratio, &mut |part| {
+                progress((before + part * share) / total);
+            })
         };
-        let span = start - read.start..end - read.start;
-        fade_edges(&mut moved.amount[span.clone()], edge);
-        crossfade(
-            &mut out[start..end],
-            &moved.voice[span.clone()],
-            &moved.amount[span],
-        );
+        let inside = span.start - read.start..span.end - read.start;
+        fade_edges(&mut moved.amount[inside.clone()], edge);
+        for (lane, voice) in out.iter_mut().zip(&moved.voices) {
+            crossfade(
+                &mut lane[span.clone()],
+                &voice[inside.clone()],
+                &moved.amount[inside.clone()],
+            );
+        }
+        before += share;
+        progress(before / total);
     }
+    progress(1.0);
     out
+}
+
+/// The channels' mono fold over the shortest's length, for the analysis: one channel is itself
+/// (borrowed), two their mean (so two equal channels fold to either, bit for bit), more their mean.
+///
+/// ⚠ **One fold for both of the clip's offline processors** — a pitch move's track and marks
+/// here, a stretch's similarity search in [`crate::stretch`], which had a copy of its own.
+pub(crate) fn mono_of<'a>(lanes: &[&'a [f32]]) -> std::borrow::Cow<'a, [f32]> {
+    match lanes {
+        [] => std::borrow::Cow::Borrowed(&[]),
+        [one] => std::borrow::Cow::Borrowed(one),
+        [left, right] => left
+            .iter()
+            .zip(right.iter())
+            .map(|(l, r)| (l + r) * 0.5)
+            .collect(),
+        many => {
+            let len = many.iter().map(|lane| lane.len()).min().unwrap_or(0);
+            #[allow(clippy::cast_precision_loss)]
+            let share = 1.0 / many.len() as f32;
+            (0..len)
+                .map(|i| many.iter().map(|lane| lane[i]).sum::<f32>() * share)
+                .collect()
+        }
+    }
 }
 
 /// Milliseconds as whole samples at `rate`.
@@ -146,39 +218,46 @@ fn samples_in(ms: f32, rate: f32) -> usize {
     samples
 }
 
-/// A stretch's moved voice, and how much of it is heard at each sample: 0 is the input untouched
-/// (unvoiced), 1 the moved voice, between them a crossfade.
+/// A stretch's moved voice, one per channel, and how much of it is heard at each sample: 0 is the
+/// input untouched (unvoiced), 1 the moved voice, between them a crossfade.
 struct Moved {
-    voice: Vec<f32>,
+    voices: Vec<Vec<f32>>,
     amount: Vec<f32>,
 }
 
 impl Moved {
-    /// `x` moved by `ratio`: steps 1–5 of the module's algorithm.
-    fn new(x: &[f32], rate: f32, ratio: f32) -> Self {
+    /// `lanes` (each the same length) moved by `ratio`: steps 1–5 of the module's algorithm, the
+    /// pitch track and the marks read from their mono fold and every lane's grains cut at them.
+    /// `progress` follows the pitch track (0…1), which is nearly all of the time.
+    fn new(lanes: &[&[f32]], rate: f32, ratio: f32, progress: &mut dyn FnMut(f64)) -> Self {
+        let mono = mono_of(lanes);
+        let x: &[f32] = &mono;
         let hop = samples_in(HOP_MS, rate).max(1);
-        let periods: Vec<f64> = yin::track(x, rate, hop)
+        let periods: Vec<f64> = yin::track_reporting(x, rate, hop, progress)
             .iter()
             .map(|hz| hz.map_or(0.0, |hz| f64::from(rate / hz)))
             .collect();
         let fade = samples_in(VOICING_FADE_MS, rate);
-        let mut voice = vec![0.0; x.len()];
+        let mut voices = vec![vec![0.0; x.len()]; lanes.len()];
         let mut amount = vec![0.0; x.len()];
         for segment in Segment::all(&periods, hop, x.len()) {
             let marks = segment.marks(x);
-            segment.overlap_add(x, &marks, ratio, &mut voice);
+            for (lane, voice) in lanes.iter().zip(voices.iter_mut()) {
+                segment.overlap_add(&lane[..x.len()], &marks, ratio, voice);
+            }
             let heard = &mut amount[segment.samples.clone()];
             heard.fill(1.0);
             fade_edges(heard, fade);
         }
-        Self { voice, amount }
+        Self { voices, amount }
     }
 
-    /// `x` as it is, all of it heard.
-    fn unmoved(x: &[f32]) -> Self {
+    /// `lanes` as they are, all of them heard.
+    fn unmoved(lanes: &[&[f32]]) -> Self {
+        let len = lanes.iter().map(|lane| lane.len()).min().unwrap_or(0);
         Self {
-            voice: x.to_vec(),
-            amount: vec![1.0; x.len()],
+            voices: lanes.iter().map(|lane| lane[..len].to_vec()).collect(),
+            amount: vec![1.0; len],
         }
     }
 }
@@ -696,6 +775,42 @@ mod tests {
         let want = 220.0 * ratio(5.0, 0.0);
         assert_pitch(&y, 7_680, want);
         assert_pitch(&y, 44_000, want);
+    }
+
+    #[test]
+    fn a_stereo_clip_is_moved_on_one_set_of_marks_so_its_image_stays() {
+        // ⛔ Wavelyne's TASK-412: an audio clip has two channels, and each moved on marks of its
+        // own would put the two sides' pulses at different places — the image smeared.
+        let voice = vowel(220.0, 24_000);
+        let step = PitchMove {
+            start: 4_800,
+            end: 19_200,
+            semitones: 4.0,
+            cents: 25.0,
+        };
+        let mono = apply_moves(&voice, RATE, &[step]);
+        // Left and right the same: both come out as the mono move, bit for bit.
+        let both = apply_moves_channels(&[&voice, &voice], RATE, &[step], &mut |_| {});
+        assert_eq!(both.len(), 2);
+        assert!(same_bits(&both[0], &mono) && same_bits(&both[1], &mono));
+        // A right channel at half the level is the left's at half, sample for sample: one set of
+        // marks, one crossfade.
+        let half: Vec<f32> = voice.iter().map(|v| v * 0.5).collect();
+        let pair = apply_moves_channels(&[&voice, &half], RATE, &[step], &mut |_| {});
+        for (l, r) in pair[0].iter().zip(&pair[1]) {
+            assert!((l * 0.5 - r).abs() < 1e-5, "{l} against {r}");
+        }
+        assert_pitch(&pair[0], 9_000, 220.0 * ratio(4.0, 25.0));
+        assert_pitch(&pair[1], 9_000, 220.0 * ratio(4.0, 25.0));
+        // The progress only goes forward, passes the first move half way and ends at one.
+        let mut told = Vec::new();
+        let _ = apply_moves_channels(&[&voice], RATE, &[step, step], &mut |done| told.push(done));
+        assert!(told.windows(2).all(|pair| pair[0] <= pair[1]), "{told:?}");
+        assert!(
+            told.iter().any(|done| (*done - 0.5).abs() < 1e-9),
+            "{told:?}"
+        );
+        assert!(told.last().is_some_and(|done| (*done - 1.0).abs() < 1e-12));
     }
 
     #[test]

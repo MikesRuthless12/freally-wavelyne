@@ -12,7 +12,9 @@
 //! - a low or high shelf (`gain_db` reached far past the corner, half of it at the corner, `q` its
 //!   slope), a bell (`gain_db` at `hz`, `q` its width) or a notch (`q` its width).
 //!
-//! Ranges: 20 Hz–20 kHz (held below Nyquist), ±24 dB, Q 0.1–18; the output ±24 dB.
+//! Ranges: 16 Hz–20 kHz (held below Nyquist), ±24 dB, Q 0.1–18; the output ±24 dB. ⚠ From 16 Hz
+//! since Wavelyne's TASK-411, when this became the core of `Four-Band EQ`, whose high-pass
+//! reaches down there (Handscore's card stopped at 20).
 //!
 //! **Turned.** A band's frequency and Q glide in octaves and its gain in decibels, over the
 //! mixer's 30 ms ([`Glide`]); while any of them moves, the band's coefficients are recomputed every
@@ -43,6 +45,12 @@ const BUTTERWORTH_Q: [f32; 2] = [0.541_196_1, 1.306_563];
 
 /// The layout's Q for its pass filters and shelves: flat, without overshoot.
 const FLAT_Q: f32 = 0.707;
+
+/// ⛔ **How far the output's trim reaches either side of 0 dB** — what [`EqSettings::clamped`]
+/// holds it to. ⚠ Public so a host that asks for more (Wavelyne's `Precision EQ`, whose Output
+/// Trim and auto-gain together can pass it) applies the rest itself, outside, rather than having
+/// it held here in silence (425.2).
+pub const OUTPUT_RANGE_DB: f32 = 24.0;
 
 /// What a band is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -92,7 +100,7 @@ pub struct EqBand {
     pub on: bool,
     /// What it is.
     pub kind: EqKind,
-    /// The corner (pass filters, shelves) or the centre (bell, notch), 20 Hz–20 kHz.
+    /// The corner (pass filters, shelves) or the centre (bell, notch), 16 Hz–20 kHz.
     pub hz: f32,
     /// A bell's or a shelf's lift (or cut), ±24 dB; the other kinds ignore it.
     pub gain_db: f32,
@@ -135,7 +143,7 @@ impl EqBand {
     /// Every field held to its range; one not a finite number takes `fallback`'s.
     fn held_to(self, fallback: &Self) -> Self {
         Self {
-            hz: held(self.hz, 20.0, 20_000.0, fallback.hz),
+            hz: held(self.hz, 16.0, 20_000.0, fallback.hz),
             gain_db: held(self.gain_db, -24.0, 24.0, fallback.gain_db),
             q: held(self.q, 0.1, 18.0, fallback.q),
             ..self
@@ -187,23 +195,59 @@ impl EqSettings {
         }
         Self {
             bands,
-            output_db: held(self.output_db, -24.0, 24.0, 0.0),
+            output_db: held(self.output_db, -OUTPUT_RANGE_DB, OUTPUT_RANGE_DB, 0.0),
         }
     }
 }
 
 /// The EQ's response at `hz`, in dB at `sample_rate`: the curve its card draws, summed from the
-/// very sections the processor runs (every band that sounds) and the output.
+/// very sections the processor runs (every band that sounds) and the output. One reading of a
+/// [`Response`].
 pub fn response_db(settings: &EqSettings, hz: f32, sample_rate: f32) -> f32 {
-    let settings = settings.clamped();
-    let mut db = settings.output_db;
-    for band in settings.bands.iter().filter(|band| band.sounds()) {
-        let sections = Sections::new(band.kind, band.hz, band.gain_db, band.q, sample_rate);
-        for design in sections.as_slice() {
-            db += design.magnitude_db(hz, sample_rate);
+    Response::new(settings, sample_rate).db_at(hz)
+}
+
+/// ⛔ **The EQ's curve, its sections designed once** — Wavelyne's addition (its 425.1), for a
+/// reader that asks it at many frequencies: `Precision EQ`'s auto-gain reads 31 a block on the
+/// audio thread, and a [`response_db`] each designed every band again. ⚠ Read at one frequency it
+/// is [`response_db`] to the bit: the same sections, summed in the same order from the output's
+/// trim. Nothing allocated.
+#[derive(Clone, Copy, Debug)]
+pub struct Response {
+    /// The output's trim, dB, held to its range.
+    output_db: f32,
+    /// Each band's sections; none for a band that does not sound.
+    bands: [Sections; BANDS],
+    /// The rate they were designed at.
+    sample_rate: f32,
+}
+
+impl Response {
+    /// The curve of `settings` (held to their ranges, as the processor holds them) at
+    /// `sample_rate`.
+    pub fn new(settings: &EqSettings, sample_rate: f32) -> Self {
+        let settings = settings.clamped();
+        Self {
+            output_db: settings.output_db,
+            bands: settings.bands.map(|band| {
+                if band.sounds() {
+                    Sections::new(band.kind, band.hz, band.gain_db, band.q, sample_rate)
+                } else {
+                    Sections::NONE
+                }
+            }),
+            sample_rate,
         }
     }
-    db
+
+    /// The curve at `hz`, in dB.
+    pub fn db_at(&self, hz: f32) -> f32 {
+        let mut db = self.output_db;
+        for design in self.bands.iter().flat_map(Sections::as_slice) {
+            db += design.magnitude_db(hz, self.sample_rate);
+        }
+        db
+    }
 }
 
 /// A band's one or two cookbook sections.
@@ -214,6 +258,12 @@ struct Sections {
 }
 
 impl Sections {
+    /// None: a band that does not sound.
+    const NONE: Self = Self {
+        designs: [Design::IDENTITY; 2],
+        count: 0,
+    };
+
     fn new(kind: EqKind, hz: f32, gain_db: f32, q: f32, rate: f32) -> Self {
         let one = |shape: Shape, q: f32, gain_db: f32| Design::new(shape, hz, q, gain_db, rate);
         let butterworth = |shape: Shape| {
@@ -773,7 +823,8 @@ mod tests {
         assert_eq!(held.bands[0].q, 0.1);
         assert_eq!(held.bands[0].kind, EqKind::Notch);
         assert!(held.bands[0].on);
-        assert_eq!(held.bands[5].hz, 20.0);
+        // ⚠ 16 Hz since TASK-411: `Four-Band EQ`'s high-pass reaches it.
+        assert_eq!(held.bands[5].hz, 16.0);
         assert_eq!(held.bands[6].hz, 20_000.0);
         assert_eq!(held.bands[6].q, 0.707);
         assert_eq!(held.bands[7].gain_db, 0.0);

@@ -94,6 +94,10 @@ env:
   # ⚠ Debug info is the majority of the build output and CI never opens a
   # debugger. Turning it off roughly halves the cache and the link time.
   CARGO_PROFILE_DEV_DEBUG: 0
+  # ⚠ And for the tests, which no longer inherit it: `[profile.test]` names its
+  # own `debug` since TASK-400C, and a profile's own setting beats the one it
+  # inherits (`scripts/ci-debug-info.test.mjs`).
+  CARGO_PROFILE_TEST_DEBUG: 0
   # ⛔ **Incremental compilation is a loss on CI, not a win.** It exists to make
   # the *second* build in a working tree fast; every hosted job is a first build,
   # so the incremental state is written, cached, restored and never read — while
@@ -339,7 +343,7 @@ jobs:
         # Master, Flipcopy and Takelight the installer carries. It reads
         # `bundled-plugins.lock` alone — none of the three repositories, no
         # stage — so it runs here as it runs in `ci:local`.
-        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,relay-kinds,denylist,licences,bundled-pins,hardware-art,ui-kit,cursor-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
+        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,listen-private,relay-kinds,denylist,licences,bundled-pins,hardware-art,ui-kit,cursor-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ── gates · macos ──────────────────────────────────────────────────────────

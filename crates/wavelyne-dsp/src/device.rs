@@ -1404,6 +1404,33 @@ pub trait StockDevice: Send {
     /// ⛔ **One block. The audio thread. No allocation, no lock, no `String`.**
     fn process(&mut self, block: &mut Block<'_>);
 
+    /// ⛔⛔ **WHETHER IT HAS A SIDE-CHAIN INPUT** — TASK-416, the ducker keyed by
+    /// another track.
+    ///
+    /// ▶ A hosted plugin had one since TASK-361H (`wavelyne_audio`'s
+    /// `ForeignDevice::takes_key`) and no stock device did, so a track's key
+    /// (`InputRouting::key_from`) reached a VST 3 and never one of Wavelyne's
+    /// own. ⚠ **`false` unless the device says so**, and the graph routes no key
+    /// and holds nothing back for a device that says no. ⛔ Mirrored without a
+    /// build by [`crate::registry::takes_key`], and the two are pinned together
+    /// by a gate over the whole roster.
+    fn takes_key(&self) -> bool {
+        false
+    }
+
+    /// ⛔⛔ **ONE BLOCK, WITH ANOTHER TRACK'S AUDIO ON ITS SIDE CHAIN** —
+    /// TASK-416. The audio thread: no allocation, no lock.
+    ///
+    /// ⚠ `key` is one lane per channel, each as long as the block's, and
+    /// **already levelled** against it by the graph (`Mixer::to_graph`): what
+    /// the key track played at the moment the block was played, whatever
+    /// latency sits on either path. ⚠ The default ignores the key — the truth
+    /// about a device with no side-chain input; see [`Self::takes_key`].
+    fn process_keyed(&mut self, block: &mut Block<'_>, key: [&[f64]; CHANNELS]) {
+        let _ = key;
+        self.process(block);
+    }
+
     /// ⛔ **The gain reduction being applied right now**, in decibels, or
     /// `None` for a device that does not reduce gain.
     ///

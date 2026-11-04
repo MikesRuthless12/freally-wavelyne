@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne не зрозумів, як виконати {{command}}.",
+    "lessonInRoom": "Урок чекає, доки кімната спільна. Покиньте кімнату, щоб почати урок.",
     "refused": "Freally Wavelyne не зміг виконати {{command}}: {{reason}}",
+    "startMissing": "Початкової пісні цього кроку ще немає в цій версії Freally Wavelyne.",
     "unavailable": "Не вдалося попросити Freally Wavelyne виконати {{command}}: ніщо не відповіло.",
     "unknownClassic": "У Freally Wavelyne немає такого класичного твору.",
     "unknownCommand": "Freally Wavelyne попросили зробити те, чого він не знає: {{command}}.",

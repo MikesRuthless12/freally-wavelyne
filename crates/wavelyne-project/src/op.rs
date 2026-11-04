@@ -120,6 +120,14 @@ pub enum OpKind {
     /// second opinion about what the producer just did. ▶ *"Edit pattern"* is
     /// what the Undo menu says, which is true of all of them.
     EditPattern,
+    /// ⛔ **A card's suggestion, applied** — TASK-420 (FR-128): every control
+    /// it moves, on one device or one strip, as one step. ⚠ Not coalescable:
+    /// two suggestions applied a moment apart are two decisions.
+    ApplySuggestion,
+    /// ⛔⛔ **Mix it for me** — TASK-420 (FR-128): every level, every card's
+    /// suggestion and the master, as ONE operation, so one press of undo puts
+    /// the whole mix back. ⚠ Not coalescable.
+    MixItForMe,
 }
 
 impl OpKind {
@@ -171,6 +179,8 @@ impl OpKind {
             Self::EditSource => "op.editSource",
             Self::EditProject => "op.editProject",
             Self::EditLyrics => "op.editLyrics",
+            Self::ApplySuggestion => "op.applySuggestion",
+            Self::MixItForMe => "op.mixItForMe",
         }
     }
 }
@@ -205,6 +215,12 @@ pub enum ProjectField {
     MasterGainDb,
     /// The master's pan. ⚠ See [`Self::MasterGainDb`].
     MasterPan,
+    /// ⛔⛔ **The master's Granular**, 0 to 1 — TASK-423. Handscore's master had
+    /// its own Granular after the sum (its PRD FR-089: *"one knob on every
+    /// part's channel strip and on the master"*), and the strip's knob set is
+    /// one set (FR-130). ⚠ The master's only knob: no EQ, room, echo, heat,
+    /// pitch mod or compressor, as Handscore's had none.
+    MasterGranular,
     /// ⛔ **How far the timeline runs, in ticks** — TASK-045A.
     ///
     /// ⚠ A scalar, and it is dragged: the end marker at the right of the ruler.
@@ -322,10 +338,26 @@ pub enum TrackField {
     Heat,
     /// The strip's Pitch Mod, 0 to 1.
     PitchMod,
+    /// ⛔ The strip's Granular, 0 to 1 — TASK-423.
+    Granular,
+    /// ⛔ The strip compressor's switch, 0 (off) or 1 (on) — TASK-423. ⚠ A
+    /// press, not a drag: one undo press per press, never coalesced.
+    CompressorOn,
+    /// The strip compressor's threshold, dB.
+    CompressorThresholdDb,
+    /// Its ratio.
+    CompressorRatio,
+    /// Its attack, ms.
+    CompressorAttackMs,
+    /// Its release, ms.
+    CompressorReleaseMs,
+    /// Its makeup, dB.
+    CompressorMakeupDb,
 }
 
 impl TrackField {
-    /// ⛔ **Which of the strip's seven knobs this is**, if it is one.
+    /// ⛔ **Which of the strip's knobs this is** (the seven, Granular and the
+    /// compressor's six — TASK-423), if it is one.
     #[must_use]
     pub const fn strip_fx(self) -> Option<crate::track::StripFxField> {
         use crate::track::StripFxField;
@@ -337,6 +369,13 @@ impl TrackField {
             Self::Echo => Some(StripFxField::Echo),
             Self::Heat => Some(StripFxField::Heat),
             Self::PitchMod => Some(StripFxField::PitchMod),
+            Self::Granular => Some(StripFxField::Granular),
+            Self::CompressorOn => Some(StripFxField::CompressorOn),
+            Self::CompressorThresholdDb => Some(StripFxField::CompressorThresholdDb),
+            Self::CompressorRatio => Some(StripFxField::CompressorRatio),
+            Self::CompressorAttackMs => Some(StripFxField::CompressorAttackMs),
+            Self::CompressorReleaseMs => Some(StripFxField::CompressorReleaseMs),
+            Self::CompressorMakeupDb => Some(StripFxField::CompressorMakeupDb),
             Self::Name
             | Self::Color
             | Self::Height
@@ -370,6 +409,13 @@ impl crate::track::StripFxField {
             Self::Echo => TrackField::Echo,
             Self::Heat => TrackField::Heat,
             Self::PitchMod => TrackField::PitchMod,
+            Self::Granular => TrackField::Granular,
+            Self::CompressorOn => TrackField::CompressorOn,
+            Self::CompressorThresholdDb => TrackField::CompressorThresholdDb,
+            Self::CompressorRatio => TrackField::CompressorRatio,
+            Self::CompressorAttackMs => TrackField::CompressorAttackMs,
+            Self::CompressorReleaseMs => TrackField::CompressorReleaseMs,
+            Self::CompressorMakeupDb => TrackField::CompressorMakeupDb,
         }
     }
 }
@@ -782,7 +828,13 @@ impl Target {
                     | TrackField::Room
                     | TrackField::Echo
                     | TrackField::Heat
-                    | TrackField::PitchMod,
+                    | TrackField::PitchMod
+                    | TrackField::Granular
+                    | TrackField::CompressorThresholdDb
+                    | TrackField::CompressorRatio
+                    | TrackField::CompressorAttackMs
+                    | TrackField::CompressorReleaseMs
+                    | TrackField::CompressorMakeupDb,
                 ..
             } | Self::DeviceParam { .. }
                 // ⚠ R3: only ever the first frame of a knob drag — see the variant.
@@ -794,6 +846,7 @@ impl Target {
                 | Self::ProjectField {
                     field: ProjectField::MasterGainDb
                         | ProjectField::MasterPan
+                        | ProjectField::MasterGranular
                         // ⛔ TASK-393B: the tray's slider is dragged, as the
                         // master fader is.
                         | ProjectField::AudioMidiBalance,
@@ -1451,7 +1504,11 @@ mod tests {
                 | OpKind::EditNotes
                 | OpKind::EditSource
                 | OpKind::EditProject
-                | OpKind::EditLyrics => false,
+                | OpKind::EditLyrics
+                // ⛔ TASK-420: a suggestion applied and *Mix it for me* are each
+                // a decision, one press of undo each — never merged.
+                | OpKind::ApplySuggestion
+                | OpKind::MixItForMe => false,
             };
             assert_eq!(
                 kind.coalesces(),
@@ -1466,7 +1523,7 @@ mod tests {
     /// ⚠ A missing entry here would weaken the gate silently, so
     /// `every_kind_is_in_every_kind` counts it against the label keys — which
     /// `label_key`'s own exhaustive match already forces to be complete.
-    const EVERY_KIND: [OpKind; 22] = [
+    const EVERY_KIND: [OpKind; 24] = [
         OpKind::AddPattern,
         OpKind::RemovePattern,
         OpKind::EditPattern,
@@ -1489,6 +1546,8 @@ mod tests {
         OpKind::EditSource,
         OpKind::EditProject,
         OpKind::EditLyrics,
+        OpKind::ApplySuggestion,
+        OpKind::MixItForMe,
     ];
 
     #[test]

@@ -300,6 +300,34 @@ fn read(project: &Project, serial: u64) -> Craft {
     out
 }
 
+/// ⛔ **The arrangement as the song a lesson's making steps check** — TASK-402
+/// (owner, 2026-11-04: *the Song view → the arrangement, its sections as its
+/// markers*). The module's own rules, so a songwriting lesson's checks read
+/// the scratch project exactly as the grade reads any project. `None` where the
+/// grade would have no song: no notes, no section, a section past a clip, or
+/// past the stage's bounds.
+pub(super) fn song_doc(project: &Project) -> Option<SongDoc> {
+    let stage = stage_of(project, 0, With::Drums)?;
+    let arrangement = &stage.arrangement;
+    let bar = bar_ticks(arrangement.time_sig);
+    let song_bars = u32::from(arrangement.bars);
+    let (_, sections) = sections_of(project.markers(), u64::from(bar), song_bars);
+    if sections.is_empty() || sections.iter().any(|s| s.bars > u32::from(MAX_CLIP_BARS)) {
+        return None;
+    }
+    let (words, _) = words_of(project, &stage, song_bars, u64::from(bar));
+    let doc = SongDoc {
+        song: song_of(arrangement, &sections).ok()?,
+        origin: Origin::Hand,
+        voicing: Voicing::Raw,
+        words,
+        title: title_of(project),
+        versions: None,
+    };
+    doc.check().ok()?;
+    Some(doc)
+}
+
 /// ⛔⛔ **THE NAMES A SECTION GOES BY, IN EVERY LANGUAGE WAVELYNE SPEAKS** —
 /// TASK-364A, the module's rule 3.
 ///

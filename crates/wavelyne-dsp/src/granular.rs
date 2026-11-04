@@ -32,13 +32,18 @@
 //! - ⛔ **The audio thread allocates nothing**: the capture ring (4 s a
 //!   channel), the echo's line, the all-passes' lines and the window's table
 //!   are allocated in [`Granular::new`], at the host's rate; [`Granular::reset`]
-//!   empties them without giving them back.
+//!   empties them without giving them back, and [`Granular::forget`] (425.2,
+//!   DR4') leaves the ring to be emptied only as the grains could read it.
 //! - ⛔ **Wavelyne's two changes to Handscore's code** (TASK-387's review),
 //!   neither of which moves a fingerprint: the wet side is emptied as the knob
 //!   reaches 0, so turned up again it does not replay a stale echo (R2-5); and
 //!   a sample that is not a number is silence in the ring and the echo, so one
 //!   NaN is one bad sample rather than a wash that answers NaN until a reset
 //!   (R2-6).
+//! - ⛔ **And a door for a host that keeps it out of its path at 0**
+//!   ([`Granular::listen`], 425.2): the off branch on the graph's own `f64`
+//!   lanes, writing nothing back — so the strip's Granular at 0 still listens,
+//!   as this core always has at 0, and turned up reads the recent past.
 //!
 //! The macro's curves (how dense, how long, how far back, how much shimmer and
 //! echo) are Handscore's first setting by ear, and the owner's ear tunes them
@@ -139,6 +144,17 @@ pub struct Granular {
     /// all-passes, a grain — since it was last emptied. R2-5 (TASK-387): see
     /// [`Self::process`]'s off branch.
     wet: bool,
+    /// ⛔ **The ring past [`Self::heard`] still holds what was heard before a
+    /// [`Self::forget`]** — silence as far as anything reads it, emptied the
+    /// moment the grains could (425.2's fix review, DR4').
+    stale: bool,
+    /// How much of the ring has been written since [`Self::forget`] — from its
+    /// start, held at its length. Read only while `stale`.
+    heard: usize,
+    /// ⚠ How many times its ring has been emptied — for the strip's test that a
+    /// reset after listening alone empties nothing big (425.2, DR4').
+    #[cfg(test)]
+    ring_clears: u32,
 }
 
 impl Granular {
@@ -185,9 +201,19 @@ impl Granular {
             glide: 1.0 - (-1.0 / (GLIDE_SECONDS * rate)).exp(),
             started: false,
             wet: false,
+            stale: false,
+            heard: 0,
+            #[cfg(test)]
+            ring_clears: 0,
         };
         granular.reseed(seed);
         granular
+    }
+
+    /// ⚠ Tests only: how many times its ring has been emptied.
+    #[cfg(test)]
+    pub(crate) fn ring_clears(&self) -> u32 {
+        self.ring_clears
     }
 
     /// The scatter's stream from `seed`.
@@ -209,13 +235,133 @@ impl Granular {
         for line in &mut self.ring {
             line.fill(0.0);
         }
+        #[cfg(test)]
+        {
+            self.ring_clears += 1;
+        }
+        self.stale = false;
         self.empty_wet();
+        self.restart(seed);
+    }
+
+    /// ⛔⛔ **[`Self::reset`], its ring left as it is until something could read
+    /// it** — Wavelyne's (425.2's fix review, DR4'), for a host that resets on
+    /// the audio thread a core that has only listened. ▶ The ring is 4 s a
+    /// channel (about 1.5 MiB at 48 kHz, 6 MiB at 192 kHz): emptied at once, a
+    /// reset of a strip whose Granular was never turned cost that memset in the
+    /// callback. ⚠ Nothing hears the difference: only the grains read the ring,
+    /// and the moment they could ([`Self::process`] off 0) the part not written
+    /// since is emptied — none of it once a whole ring has been heard again —
+    /// so every sample out is the one a reset core gives. The wet side is
+    /// emptied here only if it holds something, as [`Self::listen`] empties it.
+    /// No allocation.
+    pub fn forget(&mut self, seed: u64) {
+        if self.wet {
+            self.empty_wet();
+        }
+        self.stale = true;
+        self.heard = 0;
+        self.restart(seed);
+    }
+
+    /// Everything but the lines where [`Self::new`] left it, under `seed`.
+    fn restart(&mut self, seed: u64) {
         self.write = 0;
         self.echo_at = 0;
         self.until_next = 0.0;
         self.amount = 0.0;
         self.started = false;
         self.reseed(seed);
+    }
+
+    /// ⛔ **What [`Self::forget`] left in the ring, emptied** — the part not
+    /// written since, once, as the grains are about to read (DR4').
+    fn empty_stale(&mut self) {
+        self.stale = false;
+        let heard = self.heard;
+        if heard >= self.ring[0].len() {
+            return;
+        }
+        for line in &mut self.ring {
+            line[heard..].fill(0.0);
+        }
+        #[cfg(test)]
+        {
+            self.ring_clears += 1;
+        }
+    }
+
+    /// ⚠ While `stale`, `frames` more of the ring written from its start.
+    fn heard_more(&mut self, frames: usize) {
+        if self.stale {
+            self.heard = self.heard.saturating_add(frames).min(self.ring[0].len());
+        }
+    }
+
+    /// ⛔ **Whether the knob has glided all the way to 0** — from then on the
+    /// core at 0 hands the pair back untouched. Wavelyne's (425.2): the
+    /// strip's Granular stays in the path until it has, so turning it to 0
+    /// fades the wash out over the glide rather than cutting it.
+    #[must_use]
+    pub fn is_resting(&self) -> bool {
+        self.amount == 0.0
+    }
+
+    /// ⛔ **Started, with the knob at 0** — so the next knob turned up glides
+    /// in from 0, as a core that has been running at 0 does, rather than
+    /// starting where it is turned (which is right for a core that begins a
+    /// render with its knob already up). Wavelyne's (425.2), for a strip
+    /// placed a moment ago, whose core has not yet listened ([`Self::listen`]
+    /// starts it this way too). ⚠ The wet side is emptied too if it holds
+    /// anything, as the knob reaching 0 empties it (R2-5). No allocation.
+    pub fn start_at_rest(&mut self) {
+        if self.wet {
+            self.empty_wet();
+        }
+        self.amount = 0.0;
+        self.started = true;
+    }
+
+    /// ⛔⛔ **Off, and listening — from the graph's own `f64` lanes, writing
+    /// nothing back.** Wavelyne's (425.2, DR4): the off branch of
+    /// [`Self::process`] for a host that keeps the core out of its path at 0
+    /// rather than running it there — the strip, whose Granular at 0 must hand
+    /// its block back bit for bit, an `f64` no `f32` can hold included.
+    ///
+    /// ▶ It does what the off branch does: the wet side emptied once as it
+    /// goes quiet (R2-5), the knob at rest and started — so the next turn up
+    /// glides in from 0 — and the ring written, each sample narrowed as a
+    /// lane is narrowed for [`Self::process`] and one that is not a number
+    /// kept as silence (R2-6). So turned up, its grains read the recent past
+    /// at once, as `Granular Wash`'s and Handscore's strip's do, rather than
+    /// seconds of an empty ring. ⚠ The audio thread: nothing allocated, and
+    /// the ring written in runs to its end, so no sample pays a division.
+    pub fn listen(&mut self, left: &[f64], right: &[f64]) {
+        if self.wet {
+            self.empty_wet();
+        }
+        self.amount = 0.0;
+        self.started = true;
+        let len = self.ring[0].len();
+        let frames = left.len().min(right.len());
+        let mut at = 0;
+        while at < frames {
+            let start = self.write;
+            let take = (len - start).min(frames - at);
+            for (ring, lane) in self.ring.iter_mut().zip([left, right]) {
+                for (slot, sample) in ring[start..start + take]
+                    .iter_mut()
+                    .zip(&lane[at..at + take])
+                {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let narrowed = *sample as f32;
+                    *slot = finite(narrowed);
+                }
+            }
+            self.write = (start + take) % len;
+            at += take;
+        }
+        self.heard_more(frames);
     }
 
     /// ⛔ **The wet side emptied** — the echo line, the all-passes, every
@@ -271,6 +417,11 @@ impl Granular {
             self.started = true;
             self.capture(&left[..n], &right[..n]);
             return;
+        }
+        // ⛔ DR4': the grains read the ring from here — what a `forget` left in
+        // it, not heard since, emptied first.
+        if self.stale {
+            self.empty_stale();
         }
         if !self.started {
             self.amount = target;
@@ -330,6 +481,7 @@ impl Granular {
             self.ring[1][self.write] = finite(*r);
             self.write = (self.write + 1) % len;
         }
+        self.heard_more(left.len().min(right.len()));
     }
 
     /// A new grain, if one is free, and when the next is due: denser, longer,
@@ -608,6 +760,53 @@ mod tests {
         }
     }
 
+    /// ⛔ 425.2: **listening from `f64` lanes is the off branch, bit for
+    /// bit** — a core that heard a note through [`Granular::listen`] and one
+    /// that heard it at 0 through [`Granular::process`] (after the same wash,
+    /// turned down) play the same samples when turned up again — across the
+    /// ring's end, and past a sample that is not a number.
+    #[test]
+    fn listening_is_the_off_branch_bit_for_bit() {
+        let note = sine(330.0, 0.5, 0.4);
+        let mut heard = sine(440.0, 5.0, 0.3);
+        heard[1_000] = f32::NAN;
+        let (mut by_process, mut by_listen) = (Granular::new(RATE, 8), Granular::new(RATE, 8));
+        for g in [&mut by_process, &mut by_listen] {
+            let (mut l, mut r) = (note.clone(), note.clone());
+            for (a, b) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+                g.process(0.9, a, b);
+            }
+            // Down, until the glide has landed.
+            let (mut l, mut r) = (vec![0.0_f32; 24_000], vec![0.0_f32; 24_000]);
+            for (a, b) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+                g.process(0.0, a, b);
+            }
+        }
+        let wide: Vec<f64> = heard.iter().map(|x| f64::from(*x)).collect();
+        for (a, b) in heard.chunks(256).zip(wide.chunks(256)) {
+            let (mut l, mut r) = (a.to_vec(), a.to_vec());
+            by_process.process(0.0, &mut l, &mut r);
+            by_listen.listen(b, b);
+        }
+        let turned = |g: &mut Granular| {
+            let (mut l, mut r) = (heard.clone(), heard.clone());
+            l[1_000] = 0.0;
+            r[1_000] = 0.0;
+            for (a, b) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+                g.process(0.8, a, b);
+            }
+            (l, r)
+        };
+        let (process_l, process_r) = turned(&mut by_process);
+        let (listen_l, listen_r) = turned(&mut by_listen);
+        assert!(process_l
+            .iter()
+            .zip(&listen_l)
+            .chain(process_r.iter().zip(&listen_r))
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert!(rms(&listen_l) > 1e-3, "and the wash sounds");
+    }
+
     /// ⛔ Wavelyne's own: a reset Granular is a fresh one, and resetting
     /// allocates nothing a test can see (the lines keep their length).
     #[test]
@@ -630,5 +829,52 @@ mod tests {
             .zip(&fresh.0)
             .chain(r.iter().zip(&fresh.1))
             .all(|(a, b)| a.to_bits() == b.to_bits()));
+    }
+
+    /// ⛔ 425.2's fix review (DR4'): **a forgotten core plays what a reset one
+    /// plays, bit for bit** — whether it only listened or its wash ran, turned
+    /// up before or after a whole ring has been heard again — and empties its
+    /// ring only when it is turned up with part of it not heard since.
+    #[test]
+    fn a_forgotten_core_is_a_reset_one() {
+        // More than the ring holds, loud: any of it read after would be heard.
+        let before = sine(330.0, 4.5, 0.9);
+        let later = sine(523.0, 5.1, 0.3);
+        for (ran, heard) in [(0.0, 12_288), (1.0, 12_288), (0.0, 194_048)] {
+            // A second of it turned up.
+            let after = &later[..heard + 48_000];
+            let mut forgotten = Granular::new(RATE, 1);
+            let mut reset = Granular::new(RATE, 1);
+            for core in [&mut forgotten, &mut reset] {
+                let (mut l, mut r) = (before.clone(), before.clone());
+                for (a, b) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+                    core.process(ran, a, b);
+                }
+            }
+            forgotten.forget(9);
+            reset.reset(9);
+            let clears = forgotten.ring_clears();
+            let mut outs = Vec::new();
+            for core in [&mut forgotten, &mut reset] {
+                let (mut l, mut r) = (after.to_vec(), after.to_vec());
+                for (index, (a, b)) in l.chunks_mut(256).zip(r.chunks_mut(256)).enumerate() {
+                    let amount = if index * 256 < heard { 0.0 } else { 1.0 };
+                    core.process(amount, a, b);
+                }
+                outs.push((l, r));
+            }
+            assert!(
+                outs[0]
+                    .0
+                    .iter()
+                    .zip(&outs[1].0)
+                    .chain(outs[0].1.iter().zip(&outs[1].1))
+                    .all(|(a, b)| a.to_bits() == b.to_bits()),
+                "ran at {ran}, turned up after {heard}: the forgotten core is not the reset one"
+            );
+            let emptied = forgotten.ring_clears() - clears;
+            let expected = u32::from(heard < forgotten.ring[0].len());
+            assert_eq!(emptied, expected, "ran at {ran}, turned up after {heard}");
+        }
     }
 }

@@ -157,6 +157,24 @@ pub(crate) fn read(body: &[u8]) -> Result<Envelope, BridgeError> {
     serde_json::from_slice(body).map_err(|_| BridgeError::new(keys::UNREADABLE))
 }
 
+/// The command a body names — read alone, nothing allocated for the rest.
+#[derive(Deserialize)]
+struct Named<'a> {
+    #[serde(borrow)]
+    command: std::borrow::Cow<'a, str>,
+}
+
+/// ⛔ **The command `body` names, if it is an envelope within the bound** —
+/// for a caller that must act before the bridge answers (`Bridge::enters_a_lesson`).
+pub(crate) fn command_of(body: &[u8]) -> Option<std::borrow::Cow<'_, str>> {
+    if body.len() > MAX_BODY_BYTES {
+        return None;
+    }
+    serde_json::from_slice::<Named<'_>>(body)
+        .ok()
+        .map(|named| named.command)
+}
+
 /// `command` cut to [`MAX_SHOWN`] characters — never in the middle of one.
 fn shown(command: &str) -> String {
     command.chars().take(MAX_SHOWN).collect()
@@ -170,6 +188,17 @@ pub(crate) fn no_args(command: &str, args: Option<&Value>) -> Result<(), BridgeE
         None => Ok(()),
         Some(_) => Err(BridgeError::bad_args(command)),
     }
+}
+
+/// ⛔ **A command's arguments as `T`, or the refusal of arguments it does not
+/// take** — absent ones among them. ⚠ One reader for the lessons' and
+/// listening's commands (425.1's `/simplify`: each had its own copy).
+pub(crate) fn parse_args<T: serde::de::DeserializeOwned>(
+    command: &str,
+    args: Option<&Value>,
+) -> Result<T, BridgeError> {
+    args.and_then(|args| T::deserialize(args).ok())
+        .ok_or_else(|| BridgeError::bad_args(command))
 }
 
 #[cfg(test)]

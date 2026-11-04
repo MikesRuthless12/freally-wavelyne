@@ -903,7 +903,33 @@ pub struct AudioEditorView {
     /// frames to read, and combining either with a fractional cursor is a second
     /// mapping that is not built. ▶ The panel disables the control and says
     /// why -- § F-34 -- rather than letting a producer set it and hear nothing.
+    /// ⚠ And `Stretch` (TASK-413) with it, for the same two reasons.
     pub can_repitch: bool,
+    /// ⛔⛔ **THE SPANS MOVED IN PITCH, AS THE WAVEFORM DRAWS THEM** — TASK-412.
+    ///
+    /// ⚠ In ticks from the clip's start, worked out HERE from the source frames
+    /// the moves are kept in, through the same window playback reads — a page
+    /// that converted them would be a second answer to "where in the file is
+    /// this tick". A move on material the clip no longer shows (trimmed away)
+    /// is left out; on a repeating clip, its first pass.
+    pub pitch_moves: Vec<EditorPitchMove>,
+}
+
+/// ⛔ **One pitch move, as the audio editor draws it** — TASK-412.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct EditorPitchMove {
+    /// Where it starts, in ticks from the start of the clip.
+    #[ts(type = "number")]
+    pub from_tick: u64,
+    /// Where it ends. ⚠ Exclusive.
+    #[ts(type = "number")]
+    pub to_tick: u64,
+    /// Up or down by semitones.
+    pub semitones: i8,
+    /// Then by cents.
+    pub cents: i8,
 }
 
 /// One point on a clip's gain envelope, as the editor draws it.
@@ -1096,6 +1122,14 @@ pub enum AudioEditorEdit {
         /// Whether the offset is removed.
         on: bool,
     },
+    /// ⛔ **Take every pitch move off the clip** — TASK-412. ⚠ One press of
+    /// undo puts them all back. (A move is ADDED through `audio_pitch_move`,
+    /// which makes the moved audio before it commits — see
+    /// [`pitch_move_gesture`].)
+    ClearPitchMoves {
+        /// Which clip.
+        clip: String,
+    },
 }
 
 /// ⛔ **What one audio clip looks like.**
@@ -1201,7 +1235,288 @@ pub fn audio_view(
         },
         // ⛔ **Reversed and looping both rule it out** -- see the field.
         can_repitch: !reversed && !found.loop_enabled,
+        pitch_moves: drawn_moves(project, found),
     })
+}
+
+/// ⛔⛔ **WHERE A CLIP'S TICKS FALL IN ITS SOURCE'S FRAMES** — TASK-412: the
+/// window a pitch move drawn on the waveform is written through, and read back
+/// through to be drawn.
+///
+/// ⚠ **The mapping playback reads by, in the source's own frames**:
+/// `clipwindow::source_start_of` where tick zero is, and the material walked at
+/// `clipwindow::warp_rate` (a repitched or stretched clip skips `r` source
+/// frames per frame of timeline). A reversed clip reads its window backwards
+/// from the far end; a repeating one wraps at its material's end.
+struct SourceWindow {
+    /// The source frame under the clip's tick zero.
+    start: u64,
+    /// Source frames walked per frame of timeline.
+    rate: f64,
+    /// The source's own rate, which every frame here is at.
+    source_rate: u32,
+    /// How many frames the source has.
+    source_frames: u64,
+    /// How long the clip is, in timeline frames at the source's rate.
+    clip_frames: u64,
+    reversed: bool,
+    /// The material a repeating clip wraps at, or `None`.
+    material: Option<u64>,
+    /// Where the clip starts on the timeline, for the tempo map.
+    start_tick: u64,
+}
+
+impl SourceWindow {
+    fn of(project: &Project, clip: &Clip) -> Option<Self> {
+        let ClipContent::Audio {
+            source_id,
+            reversed,
+            ..
+        } = clip.content
+        else {
+            return None;
+        };
+        let source = project.audio_source(source_id)?;
+        let source_rate = source.sample_rate.max(1);
+        let start = crate::clipwindow::source_start_of(project, clip, source_rate);
+        Some(Self {
+            start,
+            rate: crate::clipwindow::warp_rate(project, clip, source_rate),
+            source_rate,
+            source_frames: source.frames,
+            clip_frames: crate::clipwindow::frames_between(
+                project,
+                clip.start_tick,
+                clip.end_tick(),
+                source_rate,
+            ),
+            reversed,
+            material: clip
+                .loop_enabled
+                .then(|| source.frames.saturating_sub(start))
+                .filter(|material| *material > 0),
+            start_tick: clip.start_tick,
+        })
+    }
+
+    /// Timeline frames (at the source's rate) from the clip's start to `tick`
+    /// into it.
+    fn frames_to(&self, project: &Project, tick: u64) -> u64 {
+        crate::clipwindow::frames_between(
+            project,
+            self.start_tick,
+            self.start_tick.saturating_add(tick),
+            self.source_rate,
+        )
+    }
+
+    /// The source spans `from..to` ticks into the clip plays, in the source's
+    /// frames, held to the file — one, or two where a repeat wraps inside it.
+    fn spans(&self, project: &Project, from: u64, to: u64) -> Vec<(u64, u64)> {
+        let (a, b) = (self.frames_to(project, from), self.frames_to(project, to));
+        // ⛔ **Two ends on one frame are no span** (425.2). ▶ On a repeating
+        // clip they were the same place in the material, so the span wrapped
+        // as a whole repeat and moved every frame of it — a tick's selection at
+        // a fast tempo over a low-rate take.
+        if b <= a {
+            return Vec::new();
+        }
+        let spans = if self.reversed {
+            let end = self.start.saturating_add(self.clip_frames);
+            vec![(end.saturating_sub(b), end.saturating_sub(a))]
+        } else if let Some(material) = self.material {
+            if b - a >= material {
+                vec![(self.start, self.start + material)]
+            } else {
+                let (p, q) = (a % material, b % material);
+                if p < q {
+                    vec![(self.start + p, self.start + q)]
+                } else {
+                    vec![
+                        (self.start + p, self.start + material),
+                        (self.start, self.start + q),
+                    ]
+                }
+            }
+        } else {
+            #[allow(
+                clippy::cast_precision_loss,
+                clippy::cast_possible_truncation,
+                clippy::cast_sign_loss
+            )]
+            let walk = |frames: u64| (frames as f64 * self.rate).round() as u64;
+            vec![(self.start + walk(a), self.start + walk(b))]
+        };
+        spans
+            .into_iter()
+            .map(|(p, q)| (p.min(self.source_frames), q.min(self.source_frames)))
+            .filter(|(p, q)| p < q)
+            .collect()
+    }
+
+    /// The ticks into the clip where source frame `frame` is first heard, or
+    /// `None` when the clip does not show it.
+    fn tick_of(&self, project: &Project, frame: u64) -> Option<u64> {
+        let into = if self.reversed {
+            self.start
+                .saturating_add(self.clip_frames)
+                .checked_sub(frame)?
+        } else {
+            let past = frame.checked_sub(self.start)?;
+            if self.material.is_some() {
+                past
+            } else {
+                #[allow(
+                    clippy::cast_precision_loss,
+                    clippy::cast_possible_truncation,
+                    clippy::cast_sign_loss
+                )]
+                let timeline = (past as f64 / self.rate.max(f64::EPSILON)).round() as u64;
+                timeline
+            }
+        };
+        if into > self.clip_frames {
+            return None;
+        }
+        let map = project.tempo_map();
+        let ppq = project.ppq();
+        let begins = wavelyne_project::timeline::seconds_at(self.start_tick, ppq, map);
+        #[allow(clippy::cast_precision_loss)]
+        let seconds = begins + into as f64 / f64::from(self.source_rate);
+        let tick = wavelyne_project::timeline::tick_at(seconds, ppq, map);
+        Some(tick.saturating_sub(self.start_tick))
+    }
+}
+
+/// ⛔ **The clip's pitch moves, in ticks from its start** — see
+/// `AudioEditorView::pitch_moves`.
+fn drawn_moves(project: &Project, clip: &Clip) -> Vec<EditorPitchMove> {
+    let ClipContent::Audio {
+        ref pitch_moves, ..
+    } = clip.content
+    else {
+        return Vec::new();
+    };
+    let Some(window) = SourceWindow::of(project, clip) else {
+        return Vec::new();
+    };
+    pitch_moves
+        .iter()
+        .filter_map(|step| {
+            let a = window.tick_of(project, step.start_frame);
+            let b = window.tick_of(project, step.end_frame);
+            // ⚠ Held to the clip where only one end is inside it; a reversed
+            // clip hears the end first.
+            let (from, to) = match (a, b) {
+                (Some(a), Some(b)) => (a.min(b), a.max(b)),
+                (Some(a), None) if window.reversed => (0, a),
+                (Some(a), None) => (a, clip.length_ticks),
+                (None, Some(b)) if window.reversed => (b, clip.length_ticks),
+                (None, Some(b)) => (0, b),
+                (None, None) => return None,
+            };
+            (from < to).then_some(EditorPitchMove {
+                from_tick: from,
+                to_tick: to.min(clip.length_ticks),
+                semitones: step.semitones,
+                cents: step.cents,
+            })
+        })
+        .collect()
+}
+
+/// ⛔⛔ **A SPAN OF A CLIP MOVED IN PITCH, FORMANTS KEPT** — TASK-412, FR-120.
+///
+/// `from_tick..to_tick` is the span chosen on the waveform, in ticks from the
+/// clip's start; it is written into the clip's moves in the SOURCE's frames
+/// ([`SourceWindow`]), after every move already there, so where two overlap the
+/// new one wins. `semitones` is held to ±12 and `cents` to ±50.
+///
+/// Answers the gesture and the rendition the clip will need once it lands
+/// (`None` when the source has no file here to make one from): the command
+/// makes that rendition with the bar BEFORE it commits, so the move is heard the
+/// moment it is in the project.
+///
+/// # Errors
+/// Names what was not there, or a move of nothing, in the producer's words.
+pub fn pitch_move_gesture(
+    project: &Project,
+    clip: &str,
+    from_tick: u64,
+    to_tick: u64,
+    semitones: i32,
+    cents: i32,
+) -> Result<(ops::Gesture, Option<crate::rendition::Plan>), EditError> {
+    use wavelyne_project::clip::{PitchMove, MAX_PITCH_CENTS, MAX_PITCH_SEMITONES};
+    let id = parse_clip(clip)?;
+    let found = project
+        .clip(id)
+        .ok_or_else(|| "there is no such clip".to_owned())?;
+    let ClipContent::Audio {
+        ref pitch_moves, ..
+    } = found.content
+    else {
+        return Err("that clip holds notes, not audio".to_owned());
+    };
+    let semitones = i8::try_from(semitones.clamp(
+        i32::from(-MAX_PITCH_SEMITONES),
+        i32::from(MAX_PITCH_SEMITONES),
+    ))
+    .unwrap_or(0);
+    let cents = i8::try_from(cents.clamp(i32::from(-MAX_PITCH_CENTS), i32::from(MAX_PITCH_CENTS)))
+        .unwrap_or(0);
+    if semitones == 0 && cents == 0 {
+        return Err("a move of no semitones and no cents changes nothing".to_owned());
+    }
+    let to_tick = to_tick.min(found.length_ticks);
+    if from_tick >= to_tick {
+        return Err("a pitch move needs a span with something in it".to_owned());
+    }
+    let window = SourceWindow::of(project, found)
+        .ok_or_else(|| "the samples this clip plays are missing".to_owned())?;
+    let spans = window.spans(project, from_tick, to_tick);
+    if spans.is_empty() {
+        return Err("that span is past the end of the clip's audio".to_owned());
+    }
+    let mut moves = pitch_moves.clone();
+    moves.extend(spans.into_iter().map(|(start_frame, end_frame)| PitchMove {
+        start_frame,
+        end_frame,
+        semitones,
+        cents,
+    }));
+    let gesture = ops::edit_audio_clip(project, id, ops::AudioClipEdit::PitchMoves(moves))
+        .ok_or_else(|| "that clip holds notes, not audio".to_owned())?;
+
+    // ⛔ **The rendition of the clip AS THE GESTURE WRITES IT** (425.2), never of the moves as
+    // asked: past `MAX_PITCH_MOVES` the builder lets the oldest go, and a plan named from all of
+    // them made, with the bar, a rendition of a clip that never existed — while the committed
+    // move played unmoved until the background worker reached the real one.
+    let plan = gesture
+        .1
+        .iter()
+        .find_map(|edit| match &edit.after {
+            Value::Clip(after) if after.id == id => Some(after),
+            _ => None,
+        })
+        .and_then(|after| crate::rendition::plan(project, after));
+    Ok((gesture, plan))
+}
+
+/// ⛔ **The rendition this clip needs now, if any** — TASK-413: what *Stretch*
+/// asks to be made with the bar once the mode, or the bars, have changed.
+///
+/// # Errors
+/// Names a clip that is not there.
+pub fn rendition_of(
+    project: &Project,
+    clip: &str,
+) -> Result<Option<crate::rendition::Plan>, EditError> {
+    let id = parse_clip(clip)?;
+    let found = project
+        .clip(id)
+        .ok_or_else(|| "there is no such clip".to_owned())?;
+    Ok(crate::rendition::plan(project, found))
 }
 
 /// How many points a detached stamp becomes.
@@ -1254,6 +1569,9 @@ pub fn audio_gesture(
         } => return silence_gesture(project, clip, *from_tick, *to_tick),
         AudioEditorEdit::RemoveDc { clip, on } => return dc_gesture(project, clip, *on),
         AudioEditorEdit::Repeat { clip, on } => return repeat_gesture(project, clip, *on),
+        AudioEditorEdit::ClearPitchMoves { clip } => {
+            (clip, ops::AudioClipEdit::PitchMoves(Vec::new()))
+        }
         AudioEditorEdit::Reverse { clip, on } => (clip, ops::AudioClipEdit::Reversed(*on)),
         AudioEditorEdit::Normalize { clip, on } => (clip, ops::AudioClipEdit::Normalized(*on)),
         AudioEditorEdit::Stretch { clip, mode } => (
@@ -1644,6 +1962,48 @@ pub struct Attention {
     pub selected: Option<String>,
     /// Which clip the editor has open. ⚠ `None` is nothing open.
     pub clip: Option<OpenedClip>,
+    /// ⛔ **A lesson's ask for the Lyric Lane** — 425.2 (F2R6). See [`LyricLaneAsk`].
+    /// ⚠ `serde(default)`: an attention with none in it reads as none asked.
+    #[serde(default)]
+    pub lyric_lane: LyricLaneAsk,
+}
+
+impl Attention {
+    /// ⛔ **Where the producer looks now** — the selection and the open clip, the lyric ask
+    /// kept: a look moved is not an ask taken back.
+    pub fn look(&mut self, selected: Option<String>, clip: Option<OpenedClip>) {
+        self.selected = selected;
+        self.clip = clip;
+    }
+
+    /// ⛔ **One more ask for the Lyric Lane** — with `flow`, its flow grid too. Answers the
+    /// ask's number, so the window that asked knows its own when it comes back.
+    pub fn ask_lyric_lane(&mut self, flow: bool) -> u32 {
+        self.lyric_lane = LyricLaneAsk {
+            asked: self.lyric_lane.asked.wrapping_add(1),
+            flow,
+        };
+        self.lyric_lane.asked
+    }
+}
+
+/// ⛔⛔ **A LESSON'S ASK FOR THE LYRIC LANE, KEPT FOR EVERY WINDOW** — 425.2 (F2R6).
+///
+/// ▶ A making step that writes words or raps a flow asks for the lane
+/// (`src/state/lyricLane.ts`), and the ask was the asking window's store alone —
+/// so with the arrangement popped out into a window of its own, the lane never
+/// showed. ⚠ Kept beside the attention and carried on its counter: every window
+/// drawing an arrangement reads the attention when the counter moves, and takes
+/// an ask newer than the last it took. ⚠ Not in the `.wavelyne`, as nothing of
+/// the attention is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct LyricLaneAsk {
+    /// How many asks there have been this session — each new number shows the lane.
+    pub asked: u32,
+    /// Whether the newest wanted the flow grid as well.
+    pub flow: bool,
 }
 
 /// ⛔ **How many points a resolved lane carries across a clip.**
@@ -3179,4 +3539,93 @@ fn note_id(note: &str) -> Result<NoteId, EditError> {
 /// Several note ids, refusing on the first that is not one.
 fn note_ids(notes: &[String]) -> Result<Vec<NoteId>, EditError> {
     notes.iter().map(|note| note_id(note)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// ⛔⛔ **The attention every window reads carries the lyric ask** — 425.2 (F2R6). ▶ The
+    /// page asks Rust to keep a lesson's ask for the Lyric Lane beside the attention, so the
+    /// arrangement takes it in whichever window draws it, and reads it as `lyricLane` — which
+    /// Rust never kept: the ask reached the window that made it and no other.
+    #[test]
+    fn the_attention_every_window_reads_carries_the_lyric_ask() {
+        let read = serde_json::to_value(Attention::default()).expect("serialises");
+        assert_eq!(
+            read.get("lyricLane"),
+            Some(&serde_json::json!({ "asked": 0, "flow": false })),
+            "⛔ the attention a window reads carries no lyric ask: {read}"
+        );
+        let asked: Attention = serde_json::from_value(serde_json::json!({
+            "selected": "track-1",
+            "clip": null,
+            "lyricLane": { "asked": 3, "flow": true },
+        }))
+        .expect("reads");
+        assert_eq!(
+            serde_json::to_value(&asked).expect("serialises")["lyricLane"],
+            serde_json::json!({ "asked": 3, "flow": true })
+        );
+        // ⚠ An attention with no ask in it still reads.
+        let older: Attention =
+            serde_json::from_value(serde_json::json!({ "selected": null, "clip": null }))
+                .expect("an attention with no ask still reads");
+        assert_eq!(older, Attention::default());
+    }
+
+    fn a_clip() -> OpenedClip {
+        OpenedClip {
+            id: "clip-1".to_owned(),
+            content: "midi".to_owned(),
+            drum_kit: false,
+            track: None,
+        }
+    }
+
+    /// ⛔ **Each ask counts up, says whether it wanted the flow grid, and moves nothing of where
+    /// the producer looks** (F2R6).
+    #[test]
+    fn a_lyric_ask_counts_up_and_leaves_where_the_producer_looks() {
+        let mut held = Attention {
+            selected: Some("track-1".to_owned()),
+            clip: Some(a_clip()),
+            lyric_lane: LyricLaneAsk::default(),
+        };
+        assert_eq!(held.ask_lyric_lane(true), 1);
+        assert_eq!(held.ask_lyric_lane(false), 2);
+        assert_eq!(
+            held.lyric_lane,
+            LyricLaneAsk {
+                asked: 2,
+                flow: false
+            }
+        );
+        assert_eq!(held.selected.as_deref(), Some("track-1"));
+        assert_eq!(held.clip, Some(a_clip()));
+        // ⚠ A session of asks past the counter's end wraps; it never panics.
+        held.lyric_lane.asked = u32::MAX;
+        assert_eq!(held.ask_lyric_lane(true), 0);
+    }
+
+    /// ⛔ **A look moved keeps the ask** (F2R6): `set_attention` replaced the whole attention,
+    /// so a track selected after a making step's ask would have taken the ask back — and the
+    /// next window to read it would have shown the lane again from a count gone backwards.
+    #[test]
+    fn a_look_moved_keeps_the_lyric_ask() {
+        let mut held = Attention::default();
+        held.ask_lyric_lane(true);
+        held.look(Some("track-2".to_owned()), Some(a_clip()));
+        assert_eq!(
+            held.lyric_lane,
+            LyricLaneAsk {
+                asked: 1,
+                flow: true
+            }
+        );
+        assert_eq!(held.selected.as_deref(), Some("track-2"));
+        held.look(None, None);
+        assert_eq!(held.clip, None);
+        assert_eq!(held.lyric_lane.asked, 1);
+    }
 }

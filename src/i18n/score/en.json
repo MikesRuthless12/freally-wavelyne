@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne could not understand how it was asked to do {{command}}.",
+    "lessonInRoom": "A lesson waits while the room is shared. Leave the room to start one.",
     "refused": "Freally Wavelyne could not do {{command}}: {{reason}}",
+    "startMissing": "This step's starting song is not in this build of Freally Wavelyne yet.",
     "unavailable": "Freally Wavelyne could not be asked to do {{command}}: nothing answered.",
     "unknownClassic": "Freally Wavelyne has no such classic.",
     "unknownCommand": "Freally Wavelyne was asked to do something it does not know: {{command}}.",

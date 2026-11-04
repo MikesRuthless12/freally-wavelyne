@@ -435,6 +435,8 @@ impl Track {
             frozen: self.frozen,
             // ⚠ Pattern mode plays the song's tracks; a lock is the track's.
             locked: self.locked,
+            // ⚠ And so is a classic's mark: nothing of it leaves either way.
+            classic: self.classic.clone(),
             drum_kit: self.drum_kit,
             drum_lanes: self.drum_lanes.clone(),
             drum_map: self.drum_map.clone(),
@@ -738,7 +740,16 @@ pub const STRIP_EQ_RANGE_DB: f32 = 18.0;
 /// ⚠ **Scalars a producer drags**, so each knob is its own
 /// [`crate::op::TrackField`] — one undo step per gesture and one target per
 /// knob for last-writer-wins, exactly as the fader and the pan are.
-#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize, TS)]
+///
+/// ⛔⛔ **AND SINCE TASK-423 (FR-130), HANDSCORE'S TWO: GRANULAR AND THE STRIP
+/// COMPRESSOR** — the owner's answer (2026-11-04): *"all of them"*. Granular
+/// is a knob like the seven (0 is not there). The compressor is a switch and
+/// five settings: off by default, and while it is off its settings change
+/// nothing, so they keep Handscore's starting point (−18 dB, 4:1, 10 ms,
+/// 150 ms, 0 dB) rather than zero. ⚠ A `.wavelyne` written before them opens
+/// with Granular at zero and the compressor off at those settings — exactly
+/// what it sounded like.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
 #[ts(export, export_to = "../../../src/bindings/")]
 pub struct StripFx {
@@ -756,6 +767,45 @@ pub struct StripFx {
     pub heat: f32,
     /// The Pitch Mod macro — Lift, Grain and Air — 0 to 1. 0 is untouched.
     pub pitch_mod: f32,
+    /// ⛔ **Granular** (TASK-423, Handscore's FR-089): a grain cloud read from
+    /// the strip's own last seconds, feedback echoes, a diffusing wash and
+    /// width, raised together — 0 to 1. 0 is not there.
+    pub granular: f32,
+    /// ⛔ **The strip compressor, on (1) or off (0)** — TASK-423. Off by
+    /// default; off, the settings below change nothing.
+    pub compressor_on: f32,
+    /// Its threshold, −60 to 0 dB (−18).
+    pub compressor_threshold_db: f32,
+    /// Its ratio, 1 to 20 (4).
+    pub compressor_ratio: f32,
+    /// Its attack, 0.05 to 300 ms (10).
+    pub compressor_attack_ms: f32,
+    /// Its release, 5 to 3000 ms (150).
+    pub compressor_release_ms: f32,
+    /// Its makeup, −12 to +24 dB (0).
+    pub compressor_makeup_db: f32,
+}
+
+impl Default for StripFx {
+    /// Every knob at zero and the compressor off at Handscore's starting point.
+    fn default() -> Self {
+        Self {
+            eq_low_db: 0.0,
+            eq_mid_db: 0.0,
+            eq_high_db: 0.0,
+            room: 0.0,
+            echo: 0.0,
+            heat: 0.0,
+            pitch_mod: 0.0,
+            granular: 0.0,
+            compressor_on: 0.0,
+            compressor_threshold_db: StripFxField::CompressorThresholdDb.default_value(),
+            compressor_ratio: StripFxField::CompressorRatio.default_value(),
+            compressor_attack_ms: StripFxField::CompressorAttackMs.default_value(),
+            compressor_release_ms: StripFxField::CompressorReleaseMs.default_value(),
+            compressor_makeup_db: StripFxField::CompressorMakeupDb.default_value(),
+        }
+    }
 }
 
 impl StripFx {
@@ -763,7 +813,9 @@ impl StripFx {
     /// 0.001 is a knob a producer touched, and it is heard.
     #[must_use]
     pub fn is_default(&self) -> bool {
-        StripFxField::ALL.iter().all(|field| field.get(self) == 0.0)
+        StripFxField::ALL
+            .iter()
+            .all(|field| field.get(self) == field.default_value())
     }
 }
 
@@ -790,11 +842,26 @@ pub enum StripFxField {
     Heat,
     /// [`StripFx::pitch_mod`].
     PitchMod,
+    /// [`StripFx::granular`] — TASK-423.
+    Granular,
+    /// [`StripFx::compressor_on`] — TASK-423.
+    CompressorOn,
+    /// [`StripFx::compressor_threshold_db`].
+    CompressorThresholdDb,
+    /// [`StripFx::compressor_ratio`].
+    CompressorRatio,
+    /// [`StripFx::compressor_attack_ms`].
+    CompressorAttackMs,
+    /// [`StripFx::compressor_release_ms`].
+    CompressorReleaseMs,
+    /// [`StripFx::compressor_makeup_db`].
+    CompressorMakeupDb,
 }
 
 impl StripFxField {
-    /// All seven, in the order the strip runs its knob grid.
-    pub const ALL: [Self; 7] = [
+    /// All of them, in the order the strip runs them: the seven, Granular, then
+    /// the compressor's switch and five settings (TASK-423).
+    pub const ALL: [Self; 14] = [
         Self::EqLowDb,
         Self::EqMidDb,
         Self::EqHighDb,
@@ -802,17 +869,56 @@ impl StripFxField {
         Self::Echo,
         Self::Heat,
         Self::PitchMod,
+        Self::Granular,
+        Self::CompressorOn,
+        Self::CompressorThresholdDb,
+        Self::CompressorRatio,
+        Self::CompressorAttackMs,
+        Self::CompressorReleaseMs,
+        Self::CompressorMakeupDb,
     ];
 
-    /// ⛔ **The knob's travel**, as `(lowest, highest)`. Its default is zero
-    /// in every case.
+    /// ⛔ **The knob's travel**, as `(lowest, highest)`.
     #[must_use]
     pub const fn range(self) -> (f32, f32) {
         match self {
             Self::EqLowDb | Self::EqMidDb | Self::EqHighDb => {
                 (-STRIP_EQ_RANGE_DB, STRIP_EQ_RANGE_DB)
             }
-            Self::Room | Self::Echo | Self::Heat | Self::PitchMod => (0.0, 1.0),
+            Self::Room
+            | Self::Echo
+            | Self::Heat
+            | Self::PitchMod
+            | Self::Granular
+            | Self::CompressorOn => (0.0, 1.0),
+            Self::CompressorThresholdDb => (-60.0, 0.0),
+            Self::CompressorRatio => (1.0, 20.0),
+            Self::CompressorAttackMs => (0.05, 300.0),
+            Self::CompressorReleaseMs => (5.0, 3_000.0),
+            Self::CompressorMakeupDb => (-12.0, 24.0),
+        }
+    }
+
+    /// ⛔ **Where it sits by default.** Zero for every knob, and zero is that
+    /// stage out of the path; the compressor's settings start at Handscore's
+    /// (TASK-423) and sound only once its switch is on.
+    #[must_use]
+    pub const fn default_value(self) -> f32 {
+        match self {
+            Self::CompressorThresholdDb => -18.0,
+            Self::CompressorRatio => 4.0,
+            Self::CompressorAttackMs => 10.0,
+            Self::CompressorReleaseMs => 150.0,
+            Self::EqLowDb
+            | Self::EqMidDb
+            | Self::EqHighDb
+            | Self::Room
+            | Self::Echo
+            | Self::Heat
+            | Self::PitchMod
+            | Self::Granular
+            | Self::CompressorOn
+            | Self::CompressorMakeupDb => 0.0,
         }
     }
 
@@ -827,6 +933,13 @@ impl StripFxField {
             Self::Echo => "the strip's echo",
             Self::Heat => "the strip's heat",
             Self::PitchMod => "the strip's pitch mod",
+            Self::Granular => "the strip's granular",
+            Self::CompressorOn => "the strip compressor's switch",
+            Self::CompressorThresholdDb => "the strip compressor's threshold",
+            Self::CompressorRatio => "the strip compressor's ratio",
+            Self::CompressorAttackMs => "the strip compressor's attack",
+            Self::CompressorReleaseMs => "the strip compressor's release",
+            Self::CompressorMakeupDb => "the strip compressor's makeup",
         }
     }
 
@@ -841,6 +954,13 @@ impl StripFxField {
             Self::Echo => fx.echo,
             Self::Heat => fx.heat,
             Self::PitchMod => fx.pitch_mod,
+            Self::Granular => fx.granular,
+            Self::CompressorOn => fx.compressor_on,
+            Self::CompressorThresholdDb => fx.compressor_threshold_db,
+            Self::CompressorRatio => fx.compressor_ratio,
+            Self::CompressorAttackMs => fx.compressor_attack_ms,
+            Self::CompressorReleaseMs => fx.compressor_release_ms,
+            Self::CompressorMakeupDb => fx.compressor_makeup_db,
         }
     }
 
@@ -854,6 +974,13 @@ impl StripFxField {
             Self::Echo => &mut fx.echo,
             Self::Heat => &mut fx.heat,
             Self::PitchMod => &mut fx.pitch_mod,
+            Self::Granular => &mut fx.granular,
+            Self::CompressorOn => &mut fx.compressor_on,
+            Self::CompressorThresholdDb => &mut fx.compressor_threshold_db,
+            Self::CompressorRatio => &mut fx.compressor_ratio,
+            Self::CompressorAttackMs => &mut fx.compressor_attack_ms,
+            Self::CompressorReleaseMs => &mut fx.compressor_release_ms,
+            Self::CompressorMakeupDb => &mut fx.compressor_makeup_db,
         }
     }
 
@@ -964,6 +1091,26 @@ pub struct Track {
     /// undone and carried to a room's peers like the mute is.
     #[serde(default)]
     pub locked: bool,
+    /// ⛔⛔ **A CLASSIC'S PART, WHICH STAYS IN WAVELYNE** — FR-118, TASK-408
+    /// (Freally Handscore's *only a classic's chords may be dragged*): the
+    /// title of the public-domain classic whose melody, counter or bass this
+    /// track carries; `None` for every other track.
+    ///
+    /// ▶ Handscore's melody check locks every part of a classic but its
+    /// chords. A classic opened as a project or as lesson material marks the
+    /// tracks it lands, and every door that drags a track out of Wavelyne
+    /// (`wavelyne_app::dragout`: the arrangement's handles, the Sheets tray's
+    /// grip and *Drag all*) refuses a marked one, saying why. ⚠ The track's
+    /// own, so it is saved and opened, undone and redone, copied with the track
+    /// and carried to a room's peers with it — and no edit takes it off: it is
+    /// not a [`crate::op::TrackField`].
+    ///
+    /// ⚠ `serde(default)` and left out when `None`, so every `.wavelyne`
+    /// written before it — and every track that is not a classic's — reads and
+    /// writes exactly as it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub classic: Option<String>,
     /// ⛔ **This track's notes are a DRUM KIT** — TASK-057, FR-021.
     ///
     /// ⛔ **It is a property of the TRACK, not of a pattern.** A choke group
@@ -1189,6 +1336,8 @@ impl Track {
             frozen: false,
             // ⚠ A new track is free to edit — TASK-393A.
             locked: false,
+            // ⚠ And the producer's own — FR-118.
+            classic: None,
             drum_kit: false,
             drum_lanes: Vec::new(),
             drum_map: None,

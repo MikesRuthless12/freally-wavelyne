@@ -889,13 +889,13 @@
   position: relative;
 }
 
-/* ⚠ The two faces name themselves so a stylesheet can tell them apart even
-   though they share the outer `.wavelyne-face` box. */
-.wavelyne-face-reduction {
-  inline-size: 100%;
-}
-
-.wavelyne-face-stereo {
+/* ⚠ The faces name themselves so a stylesheet can tell them apart even
+   though they share the outer `.wavelyne-face` box — and each takes the
+   panel's width (TASK-414's live spectrum and scope too). */
+.wavelyne-face-reduction,
+.wavelyne-face-stereo,
+.wavelyne-face-spectrum,
+.wavelyne-face-scope {
   inline-size: 100%;
 }
 
@@ -946,7 +946,12 @@
   justify-items: center;
 }
 
-.wavelyne-face-transfer-plot {
+/* ⚠ The display glass every face's plot is drawn on — the transfer's, the
+   envelopes' and TASK-414's live plots (`.wavelyne-face-plot`): the ground,
+   the border, the control radius. */
+.wavelyne-face-transfer-plot,
+.wavelyne-face-envelope-plot,
+.wavelyne-face-plot {
   inline-size: 100%;
   block-size: 6rem;
   background: var(--color-bg);
@@ -967,7 +972,10 @@
 /* ⚠ `non-scaling-stroke`, because the plot is drawn with
    `preserveAspectRatio="none"` — without it the line thins horizontally and
    thickens vertically as the card is resized, which reads as a rendering fault. */
-.wavelyne-face-transfer-path {
+.wavelyne-face-transfer-path,
+.wavelyne-face-envelope-path,
+.wavelyne-face-trace-gain,
+.wavelyne-face-scope-out {
   fill: none;
   stroke: var(--color-primary-ink);
   stroke-width: 2;
@@ -982,22 +990,6 @@
   display: grid;
   gap: var(--space-1);
   justify-items: center;
-}
-
-.wavelyne-face-envelope-plot {
-  inline-size: 100%;
-  block-size: 6rem;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-}
-
-.wavelyne-face-envelope-path {
-  fill: none;
-  stroke: var(--color-primary-ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
 }
 
 .wavelyne-face-envelope-path[data-kind='filter'],
@@ -1071,6 +1063,128 @@
 .wavelyne-device-curve-scale {
   display: flex;
   justify-content: space-between;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+/* ⛔⛔ **THE SOUND UNDER THE CURVE** — TASK-414 (FR-122). What came out is a
+   filled area in the lime at a low opacity, behind the curve, so the curve
+   stays the thing read; what went in is a thin line in the second text colour.
+   ⚠ Tokens only, so both themes hold, and no transition: a spectrum updates
+   with the frame, it never animates for show. */
+.wavelyne-device-curve-spectrum-out {
+  fill: var(--color-primary);
+  opacity: 0.22;
+  stroke: none;
+}
+
+.wavelyne-device-curve-spectrum-in {
+  fill: none;
+  stroke: var(--color-text-2);
+  stroke-width: 1;
+  opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⛔⛔ **THE LIVE FACES' PLOTS** — TASK-414. One box for every live picture,
+   wide or square: the display glass the transfer and the envelopes already
+   use (`.wavelyne-face-plot` is in their rule, above). ⚠ Each is a grid item
+   of its `.wavelyne-face`, so it lays out as a block. */
+
+/* ⚠ Square, where both axes are one quantity — a level against a level, a
+   side against a mid — so a gentle knee is not stretched into a violent one. */
+.wavelyne-face-plot[data-shape='square'] {
+  inline-size: 6rem;
+  justify-self: center;
+}
+
+/* A dynamics device: its level curve, its trace and its needle side by side,
+   wrapping on a narrow panel. */
+.wavelyne-face-dynamics,
+.wavelyne-face-field {
+  inline-size: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  align-items: center;
+}
+
+/* ⛔ The sound now, as a point: the lime with the ground around it, so it
+   reads on the line it rides in both themes. */
+.wavelyne-face-dot {
+  fill: var(--color-primary);
+  stroke: var(--color-bg);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The level that went in: faint, the reference the gain is read against. */
+.wavelyne-face-trace-level {
+  fill: none;
+  stroke: var(--color-text-3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ A threshold is a CONTROL drawn against the measured level, so it is drawn
+   as one: dashed, in the warning colour, never mistaken for a reading. */
+.wavelyne-face-threshold {
+  stroke: var(--color-warning);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ A de-esser's band is a CONTROL laid over the measured spectrum: a tint of
+   the warning colour, as the threshold is drawn, never a reading's lime. */
+.wavelyne-face-band {
+  fill: var(--color-warning);
+  opacity: 0.16;
+}
+
+/* The beats of the bar an echo is read against. */
+.wavelyne-face-beat {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⚠ The vectorscope's points: round caps on zero-length segments, one path. */
+.wavelyne-face-vector {
+  fill: none;
+  stroke: var(--color-primary-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ⛔ Reduced motion's still scope: the two levels as bars, nothing scrolling. */
+.wavelyne-face-levels {
+  inline-size: 100%;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-face-levels-in,
+.wavelyne-face-levels-out {
+  display: block;
+  block-size: 0.5rem;
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-face-levels-in {
+  background: var(--color-text-3);
+}
+
+.wavelyne-face-levels-out {
+  background: var(--color-primary-ink);
+}
+
+/* A face the engine had no room for, saying so under its resting picture. */
+.wavelyne-face-note {
+  margin: 0 0 var(--space-2);
   font-size: var(--text-micro);
   color: var(--color-text-2);
 }
@@ -1437,4 +1551,77 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── A suggestion on every card (TASK-420) ─────────────────────────────── */
+
+.wavelyne-suggestion {
+  margin: 0 0 var(--space-3);
+}
+
+.wavelyne-suggestion-body {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+}
+
+.wavelyne-suggestion-role {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.wavelyne-suggestion-reasons,
+.wavelyne-suggestion-changes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wavelyne-suggestion-reasons li {
+  color: var(--color-text);
+}
+
+.wavelyne-suggestion-changes li {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.wavelyne-suggestion-control,
+.wavelyne-suggestion-from {
+  color: var(--color-text-2);
+}
+
+.wavelyne-suggestion-to {
+  color: var(--color-primary-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wavelyne-suggestion-refusal {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-error);
+}
+
+/* ⚠ From → to reads the other way in a right-to-left language: the arrow turns with it. */
+.wavelyne-suggestion-arrow {
+  display: inline-block;
+}
+
+.wavelyne-suggestion-arrow:dir(rtl) {
+  transform: scaleX(-1);
 }

@@ -255,3 +255,22 @@ describe('⛔ the piano roll keeps its room in the editor, as the drum grid does
     expect(rule(ARRANGEMENT, '.wavelyne-roll-canvas').get('overflow')).toBe('hidden');
   });
 });
+
+describe('⛔ D — the Lessons panel is a column, never narrower than one key (TASK-401)', () => {
+  // ⚠ Not a release-window finding but the same kind of rule: jsdom lays
+  // nothing out, so the column's size is held where it comes from. A lesson's
+  // text reads in a column beside the centre (`AppFrame`), and its keys need a
+  // key's width, as the room's and the explorer's do.
+  it('takes its own stored width and does not shrink: the centre gives way', () => {
+    const column = rule(LAYOUT, ".wavelyne-region[data-size='lessons']");
+    expect(column.get('width')).toBe('var(--lessons-width)');
+    expect(shrinkOf(column)).toBe('0');
+  });
+
+  it('is floored at one command key, as the other side columns are', () => {
+    const floor = rule(LAYOUT, '.wavelyne-column').get('min-width');
+    expect(floor).toBe('calc(var(--hard-key-w) + 2 * var(--space-4) + 2px)');
+    expect(rule(LAYOUT, ".wavelyne-region[data-size='lessons']").get('min-width')).toBe(floor);
+    expect(rule(LAYOUT, ".wavelyne-region[data-size='room']").get('min-width')).toBe(floor);
+  });
+});

@@ -43,6 +43,7 @@ use flacenc as _;
 use midir as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
+use wavelyne_studio as _;
 use rusty_mp3 as _;
 use rusty_vorbis as _;
 use serde as _;
@@ -155,8 +156,10 @@ fn the_door_hands_back_the_latency_with_the_node() {
                 .lines()
                 .skip(at)
                 // ⚠ 12, since TASK-378 gave the door the device's own data
-                // (`state`) — the return type is the eleventh line now.
-                .take(12)
+                // (`state`) — the return type was the twelfth line then; 13
+                // since TASK-416 gave it the track's key (`sidechain`), and it
+                // is the thirteenth now.
+                .take(13)
                 .collect::<Vec<_>>()
                 .join("\n")
         });

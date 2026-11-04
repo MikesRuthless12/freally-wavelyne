@@ -31,10 +31,10 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x0a,
+  0x0b,
   0x00,
   0x00,
-  0x00, // version
+  0x00, // version (11: TASK-423's reduction in each channel's flags)
   0x01,
   0x00,
   0x00,
@@ -250,6 +250,18 @@ describe('the meter snapshot layout', () => {
     const snapshot = decodeSnapshot(buffer);
     expect(snapshot?.overflowed).toBe(true);
     expect(snapshot?.channels[0]?.clipped).toBe(true);
+    expect(snapshot?.channels[0]?.reduction).toBe(0);
+  });
+
+  it('⛔ reads a strip compressor’s reduction from the flags word, beside the latch (TASK-423)', () => {
+    // Layout 11: bits 8–23 are the reduction in hundredths of a decibel, the
+    // clip latch still bit 0 — `meter.rs`'s `write_channel`.
+    const buffer = build(1);
+    new DataView(buffer).setUint32(METER_HEADER_BYTES + 12, (625 << 8) | 1, true);
+    const channel = decodeSnapshot(buffer)?.channels[0];
+    expect(channel?.reduction).toBeCloseTo(6.25, 6);
+    expect(channel?.clipped).toBe(true);
+    expect(decodeSnapshot(GOLDEN.buffer)?.channels[0]?.reduction).toBe(0);
   });
 
   it('⛔ refuses a buffer whose magic is wrong', () => {

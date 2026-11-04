@@ -38,6 +38,7 @@
 use freally_library as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
+use wavelyne_studio as _;
 use serde as _;
 use serde_json as _;
 use synth as _;
@@ -431,8 +432,9 @@ fn the_seeded_devices_move_with_the_seed_and_not_with_each_other() {
     let input = signal(LONGEST);
     // ⚠ The devices that actually draw: each names its own domain.
     // ⚠ `granular` since TASK-378: Handscore's Granular scatters from the
-    // project's seed through its own domain.
-    for type_id in ["feint", "wear", "skywave", "spool", "granular"] {
+    // project's seed through its own domain. ⚠ `doubler` since TASK-415: its
+    // voices drift from the project's seed through `fx/doubler`.
+    for type_id in ["feint", "wear", "skywave", "spool", "granular", "doubler"] {
         let Some(spec) = registry::find(type_id) else {
             continue;
         };
@@ -921,7 +923,9 @@ fn the_suite_walks_the_registry_rather_than_a_list() {
     // covering all of it.
     // ▶ 75 → 76 on 2026-10-30: the Guitar Amp (TASK-379), Freally Handscore's amp.
     // ▶ 76 → 77 on 2026-10-31: the Granular Wash (TASK-378), Handscore's Granular.
-    assert_eq!(registry::ALL.len(), 77, "the roster is not seventy-seven");
+    // ▶ 77 → 79 on 2026-11-04: Wavelyne Doubler and Wavelyne Ducker (TASK-415,
+    // TASK-416), Handscore's studio's doubler and ducker.
+    assert_eq!(registry::ALL.len(), 79, "the roster is not seventy-nine");
     let built = built();
     assert!(
         built.len() >= 69,

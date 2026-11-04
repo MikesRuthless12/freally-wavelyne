@@ -126,16 +126,30 @@ impl ComplexFft {
                 data.swap(i, j);
             }
         }
+        // ⚠ The direction chosen once, not at every butterfly (425.1's `/simplify`, for the
+        // listening worker's budget): the same twiddles, conjugated or not, in the same order —
+        // the same bits.
+        if inverse {
+            self.passes(data, Complex::conj);
+        } else {
+            self.passes(data, |w| w);
+        }
+    }
+
+    /// The butterflies, pass by pass, each twiddle turned by `turn` (the inverse's conjugate).
+    /// ⚠ Each pass reads its twiddles in stride, `n / size` apart: exactly `size / 2` of them.
+    #[inline]
+    fn passes(&self, data: &mut [Complex], turn: impl Fn(Complex) -> Complex) {
+        let n = data.len();
         let mut size = 2;
         while size <= n {
             let half = size / 2;
             let step = n / size;
             for group in data.chunks_exact_mut(size) {
                 let (low, high) = group.split_at_mut(half);
-                for (j, (a, b)) in low.iter_mut().zip(high.iter_mut()).enumerate() {
-                    let w = self.twiddles[j * step];
-                    let w = if inverse { w.conj() } else { w };
-                    let t = w * *b;
+                let twiddles = self.twiddles.iter().step_by(step);
+                for ((a, b), &w) in low.iter_mut().zip(high.iter_mut()).zip(twiddles) {
+                    let t = turn(w) * *b;
                     *b = *a - t;
                     *a = *a + t;
                 }
@@ -189,15 +203,27 @@ impl RealFft {
     pub fn forward(&mut self, input: &[f32], out: &mut [Complex]) {
         let half = self.n / 2;
         debug_assert!(input.len() <= self.n && out.len() == half + 1);
-        let at = |i: usize| input.get(i).copied().unwrap_or(0.0);
-        for (k, z) in self.work.iter_mut().enumerate() {
-            *z = Complex::new(at(2 * k), at(2 * k + 1));
+        // The samples paired, even and odd; past the input, zeros (YIN's head is a short input
+        // in a long transform). ⚠ Copied in runs rather than sample by sample through a bounds
+        // test — the same values.
+        let input = &input[..input.len().min(self.n)];
+        let pairs = input.chunks_exact(2);
+        let odd = pairs.remainder();
+        let mut filled = input.len() / 2;
+        for (z, pair) in self.work.iter_mut().zip(pairs) {
+            *z = Complex::new(pair[0], pair[1]);
         }
+        if let [last] = odd {
+            self.work[filled] = Complex::new(*last, 0.0);
+            filled += 1;
+        }
+        self.work[filled..].fill(Complex::ZERO);
         self.inner.forward(&mut self.work);
         let z = &self.work;
         for k in 0..=half {
-            let zk = z[k % half];
-            let zm = z[(half - k) % half].conj();
+            // ⚠ `z[k mod half]` and `z[(half − k) mod half]` without a division at every bin.
+            let zk = z[if k == half { 0 } else { k }];
+            let zm = z[if k == 0 { 0 } else { half - k }].conj();
             let even = (zk + zm).scale(0.5);
             // (zk − zm) / 2i
             let d = zk - zm;

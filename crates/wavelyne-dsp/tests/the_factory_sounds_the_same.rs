@@ -70,6 +70,15 @@
 //!   switching that route off, so they played without the vibrato they have in
 //!   MIDI Master. Nothing else moved (`a_preset_s_own_vibrato_plays_as_the_
 //!   library_plays_it` holds them to the library's render, to the bit).
+//! - **2026-11-04, TASK-400B** (the move to `shared-v27`, carried by the owner
+//!   from M4): 3 renders, `factory.wvbrightreed`'s note, chord and release,
+//!   RMS −0.11 % to −0.17 %. MIDI Master's TASK-235 opened Bright Reed's filter
+//!   (`freally_library::presets::expansion::bright_reed_opens`) because it
+//!   measured 1.47 dB from Reed Pipe — the owner's *no two alike* (2026-09-30),
+//!   done upstream as the rule above says a sound change must be. ⚠ Blessed with
+//!   the owner away, on that rule; the old hashes are in git if he wants them
+//!   back. The other 4,980 renders are the same to the bit, and the wavetables
+//!   built once (ask 13) took this test from about 445 s to 8 s.
 
 use std::fmt::Write as _;
 
@@ -80,6 +89,7 @@ use wavelyne_dsp::{registry, secretarium, testing};
 use freally_library as _;
 use wavelyne_amp as _;
 use wavelyne_drumsynth as _;
+use wavelyne_studio as _;
 use serde as _;
 use serde_json as _;
 use synth as _;

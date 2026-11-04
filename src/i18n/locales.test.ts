@@ -164,6 +164,15 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   // 2026-10-06: the same controls in every Freally app): "Echo" is the word in
   // German, Dutch and Polish.
   'mixer.knob.echo': ['de', 'nl', 'pl'],
+  // ⛔ TASK-423: Freally Handscore's own words for its Granular knob and its
+  // strip compressor, brought with them (`score:mixer.*` registers the same).
+  'mixer.knob.granular': ['de', 'es', 'id', 'pl', 'pt-BR'],
+  'editor.parameters.granular': ['de', 'es', 'id', 'pl', 'pt-BR'],
+  'mixer.comp.attack': ['de', 'nl'],
+  'mixer.comp.release': ['de', 'nl'],
+  'mixer.comp.ratio': ['de', 'fr', 'nl'],
+  // "Compressor" is the word in Dutch and in Brazilian Portuguese.
+  'editor.parameters.compressorOn': ['nl', 'pt-BR'],
   'editor.parameters.echo': ['de', 'nl', 'pl'],
   // ── Speed: Normal ────────────────────────────────────────────────────────
   //
@@ -420,6 +429,11 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'controlLabels.band4Gain': ['de', 'id', 'nl', 'tr'],
   'controlLabels.band4Q': ['de', 'id', 'nl', 'tr'],
   'controlLabels.bass': ['de', 'id', 'vi'],
+  // ⚠ TASK-420: the role a track is heard as — the same word as the control,
+  // for the same reason. ⛔ And `Compressor` IS the Dutch and the Brazilian
+  // Portuguese word, spelled identically; the other fifteen are checked.
+  'suggest.role.bass': ['de', 'id', 'vi'],
+  'suggest.compressor': ['nl', 'pt-BR'],
   'controlLabels.beats': ['de'],
   'controlLabels.bias': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
   'controlLabels.ceiling': ['de', 'es', 'fr', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr', 'vi'],
@@ -1020,6 +1034,21 @@ const SAME_AS_ENGLISH: Readonly<Record<string, readonly string[]>> = {
   'score:lessons.word.intro': ['es', 'fr', 'id', 'it', 'pt-BR'],
   'score:lessons.word.outro': ['es', 'fr', 'id', 'it', 'pt-BR'],
   'score:sheets.short.melody': ['de', 'es', 'id', 'it', 'nl', 'pl', 'pt-BR', 'tr'],
+  // ── The Final check window (Phase M6) ────────────────────────────────────
+  //
+  // ⛔ A song's parts as the staircase names them: *Intro*, *Bridge* and
+  // *Outro* are the studio words in German and Dutch, as `score:song.kind`
+  // above already has them. French says *Destination*, *Section* and *Source*;
+  // Indonesian says *Target*; Italian producers say *Loudness*.
+  'finalcheck.staircase.kind.intro': ['de', 'nl'],
+  'finalcheck.staircase.kind.bridge': ['de'],
+  'finalcheck.staircase.kind.outro': ['de', 'nl'],
+  'finalcheck.masters.destination': ['fr'],
+  'finalcheck.staircase.section': ['fr'],
+  'finalcheck.report.source': ['fr'],
+  'finalcheck.spec.target': ['id'],
+  'finalcheck.report.target': ['id'],
+  'finalcheck.masters.loudness': ['it'],
 };
 
 /**
@@ -1175,8 +1204,9 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // builds `` t(`convert.${step}`) `` from `Step`, which is a Rust enum crossing
   // the seam: a fifth step added in `clipconvert.rs` would render as
   // `convert.polishing` in the middle of the arrangement, and nothing on this
-  // side would notice. ⚠ The four here are `Step::ALL`.
-  convert: ['reading', 'hearing', 'rendering', 'writing'],
+  // side would notice. ⚠ The six here are `Step::ALL` — the last two a clip's
+  // rendition (TASK-412's pitch move, TASK-413's stretch).
+  convert: ['reading', 'hearing', 'rendering', 'writing', 'shifting', 'stretching'],
   // ⛔ **Settings ▸ Audio's three rungs** — TASK-097B. `AudioSection` builds
   // `` t(`audio.modes.${mode}`) `` from a tuple of three, so a missing member is
   // a picker option reading `audio.modes.exclusive` in the middle of Settings.
@@ -1323,10 +1353,21 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
     'echo',
     'heat',
     'pitchMod',
+    // ⛔ TASK-423: Granular and the strip compressor's lanes.
+    'granular',
+    'compressorOn',
+    'compressorThresholdDb',
+    'compressorRatio',
+    'compressorAttackMs',
+    'compressorReleaseMs',
+    'compressorMakeupDb',
   ],
   // ⛔ The strip's knob grid (Freally Flipcopy's, owner 2026-10-06): each knob's
-  // name under its cap, `ChannelStrip.tsx`'s `STRIP_FX` and its pan.
-  'mixer.knob': ['low', 'mid', 'high', 'room', 'echo', 'heat', 'pitchMod', 'pan'],
+  // name under its cap, `ChannelStrip.tsx`'s `STRIP_FX` and its pan — and
+  // Handscore's Granular since TASK-423.
+  'mixer.knob': ['low', 'mid', 'high', 'room', 'echo', 'heat', 'pitchMod', 'granular', 'pan'],
+  // ⛔ TASK-423: the strip compressor's five, under its row (`COMPRESSOR_FX`).
+  'mixer.comp': ['threshold', 'ratio', 'attack', 'release', 'makeup'],
   'editor.autoTools': ['draw', 'pencil', 'line', 'curve'],
   'editor.automationModes': ['read', 'write', 'latch', 'touch', 'off'],
   // The arrangement's snap picker. ⚠ Every member, for the same reason.
@@ -1336,6 +1377,152 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // Settings → Recording's count-in picker. ⛔ The list IS the owner's
   // requirement — off, 3–5 seconds, or 1–4 bars — so every member is named.
   countIn: ['off', 'seconds-3', 'seconds-4', 'seconds-5', 'bars-1', 'bars-2', 'bars-3', 'bars-4'],
+  // ⛔⛔ **THE LESSONS PANEL** — Phase M5, TASK-401 to TASK-408 (`components/lessons/`,
+  // `lessons/feedback.ts`): Handscore's own lesson strings, each group with every member the
+  // bridge can send — the fifteen courses (`score/state/lessons.ts`' `COURSES`), the sections
+  // and their levels, a Day's step kinds, the hands, the feedback's shapes and its good news, a
+  // making step's tools, its findings and the words in them, the diff's section kinds and parts,
+  // the passages and the pads' pieces.
+  'score:lessons.course': [
+    'piano',
+    'reading',
+    'rhythm',
+    'ear',
+    'theory',
+    'songwriting',
+    'lyrics',
+    'rap',
+    'arrangement',
+    'mixing',
+    'fingerdrumming',
+    'drumkit',
+    'guitar',
+    'classicalguitar',
+    'bass',
+  ],
+  'score:lessons.section': ['beginner', 'elementary', 'intermediate'],
+  'score:lessons.level': ['beginner', 'elementary', 'intermediate'],
+  'score:lessons.kind': [
+    'read',
+    'watch',
+    'try',
+    'timed',
+    'perform',
+    'review',
+    'break',
+    'free',
+    'ask',
+    'make',
+    'chart',
+  ],
+  'score:lessons.hands': ['both', 'right', 'left'],
+  'score:lessons.fb': [
+    'crescendo',
+    'diminuendo',
+    'swell',
+    'echo',
+    'allNotes',
+    'mostNotes',
+    'steady',
+    'keptGoing',
+  ],
+  'score:lessons.make.tool': ['song', 'lyrics', 'flow', 'mixer', 'notebook'],
+  'score:lessons.found': [
+    'bars',
+    'chordTones',
+    'cliches',
+    'comp',
+    'dropOut',
+    'endsHome',
+    'energy',
+    'eqBoost',
+    'eqCut',
+    'fits',
+    'form',
+    'fours',
+    'has',
+    'intro',
+    'items',
+    'lead',
+    'lines',
+    'lufs',
+    'melody',
+    'moreParts',
+    'multis',
+    'muted',
+    'noMix',
+    'noPrint',
+    'noSection',
+    'noSong',
+    'noTitle',
+    'noWords',
+    'onFour',
+    'pan',
+    'parts',
+    'peak',
+    'peakDb',
+    'phrases',
+    'pocket',
+    'pov',
+    'range',
+    'rapNotHeard',
+    'rhyme',
+    'scheme',
+    'sections',
+    'send',
+    'silent',
+    'song',
+    'stress',
+    'syllables',
+    'syllablesOff',
+    'timer',
+    'title',
+    'truePeak',
+    'words',
+  ],
+  'score:lessons.word': [
+    'aaba',
+    'additive',
+    'assonance',
+    'bass',
+    'blues',
+    'bridge',
+    'centre',
+    'chords',
+    'consonance',
+    'counter',
+    'drums',
+    'echo',
+    'family',
+    'first',
+    'high',
+    'hook',
+    'intro',
+    'left',
+    'low',
+    'melody',
+    'mid',
+    'none',
+    'outro',
+    'perfect',
+    'place-first',
+    'place-hook',
+    'place-last',
+    'pre-chorus',
+    'right',
+    'room',
+    'second',
+    'subtractive',
+    'third',
+    'verse',
+    'verse-chorus',
+    'verse-chorus-bridge',
+    'wide',
+  ],
+  'score:song.kind': ['intro', 'verse', 'preChorus', 'hook', 'bridge', 'outro'],
+  'score:tabs': ['melody', 'chords', 'counter', 'bass'],
+  'score:passage': ['arpeggio', 'crossing', 'scale', 'two-five-one'],
+  'score:pads.piece': ['kick', 'snare', 'clap', 'closedHat', 'openHat', 'tom', 'cymbal', 'perc'],
   // ⛔⛔ **READ FROM `SHORTCUTS`, NOT RETYPED FROM IT.**
   //
   // ⛔ This was a hand-maintained list, and the comment above it has always
@@ -1355,6 +1542,111 @@ const TEMPLATED_GROUPS: Readonly<Record<string, readonly string[]>> = {
   // **failure of this gate on the commit that adds it**, which is the whole
   // point of having the gate.
   shortcuts: SHORTCUTS.map((shortcut) => shortcut.id),
+  // ⛔⛔ **The Final check window** — Phase M6 (`components/finalcheck/`,
+  // `finalcheck/report.ts`): a check's readings and advice, a speaker, a
+  // section's kind and step, a Spec Gate rule, its verdict, a shipped target's
+  // name, a report's kind, and an edited rule's number.
+  'finalcheck.checks.reading': [
+    'bassHarmonics',
+    'correlation',
+    'monoLoss',
+    'lowEndSide',
+    'boom',
+    'lowMids',
+  ],
+  'finalcheck.checks.advice': [
+    'addBassHarmonics',
+    'fixPhase',
+    'narrowLowEnd',
+    'cutBoom',
+    'cutLowMids',
+  ],
+  'finalcheck.speakers.speaker': ['flat', 'phone', 'car', 'laptop', 'smallSpeaker', 'earbuds'],
+  'finalcheck.staircase.kind': [
+    'intro',
+    'verse',
+    'preChorus',
+    'chorus',
+    'bridge',
+    'outro',
+    'other',
+  ],
+  'finalcheck.staircase.steps': ['on', 'over', 'under', 'unmeasured'],
+  'finalcheck.rule': [
+    'integratedLufs',
+    'shortTermMax',
+    'momentaryMax',
+    'rangeMax',
+    'truePeakMax',
+    'samplePeakMax',
+    'sampleRate',
+    'bitDepth',
+    'channels',
+    'length',
+    'leadingSilenceMax',
+    'trailingSilenceMax',
+    'clippingRunMax',
+  ],
+  'finalcheck.status': ['pass', 'fail', 'warn', 'notAvailable'],
+  'finalcheck.targets': [
+    'stream-loud',
+    'stream-quiet',
+    'ebu-r128',
+    'us-broadcast',
+    'cd',
+    'distributor-wav',
+    'custom',
+  ],
+  'finalcheck.report.save': ['html', 'json', 'pdf'],
+  'finalcheck.spec': ['target', 'tolerance', 'max'],
+  // ⛔ TASK-420 — a suggestion's reasons (`WhyKind`) and the roles a track is
+  // heard as (`Role`), each a sentence or a word in `Suggestion.tsx`.
+  'suggest.reason': [
+    'silent',
+    'taste',
+    'fine',
+    'resonance',
+    'rumble',
+    'mud',
+    'reduction',
+    'sibilance',
+    'noSibilance',
+    'gate',
+    'noGap',
+    'limit',
+    'clip',
+    'punch',
+    'tame',
+    'levelMatch',
+    'echo',
+    'space',
+    'rate',
+    'polarity',
+    'width',
+    'lowEnd',
+    'doubleWide',
+    'doubleNarrow',
+    'duck',
+    'noKey',
+    'noise',
+    'boom',
+    'dull',
+    'harsh',
+  ],
+  'suggest.role': [
+    'vocal',
+    'backing',
+    'kick',
+    'snare',
+    'percussion',
+    'drums',
+    'bass',
+    'lead',
+    'keys',
+    'pad',
+    'effects',
+    'other',
+  ],
 };
 
 /** Flattens a nested catalog to `a.b.c` → value. */

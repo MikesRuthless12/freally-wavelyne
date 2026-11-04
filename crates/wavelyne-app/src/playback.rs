@@ -133,10 +133,19 @@ struct Crossfade {
 // repitch rate they bound — one copy of each rule.
 use crate::clipwindow::at_session_rate;
 
+/// ⚠ **Which file a stream has open**: the source, and which of its renditions
+/// (`rendition::Key::handle`; zero is the source's own file) — TASK-412. A moved
+/// clip and its unmoved self are one source and two files, and the handle has
+/// to be reopened when a rendition lands.
+type Opened = (AudioSourceId, u128);
+
 /// One clip's contribution to a chunk, with everything already worked out.
 #[derive(Clone, Debug)]
 struct Piece {
     source: AudioSourceId,
+    /// ⛔ Which of the source's files this reads — see [`Opened`]. Zero is the
+    /// source's own; anything else is the clip's rendition.
+    rendition: u128,
     /// Where the file lives. ⚠ `None` for a source whose file has moved.
     path: Option<String>,
     /// ⛔ **The frame in the source this chunk starts at, at the SESSION's
@@ -241,7 +250,7 @@ struct Stream {
     next_frame: u64,
     /// The file currently open, if any. ⚠ Kept between passes: reopening a
     /// `.wav` per block would be a file open per 85 ms per track.
-    open: Option<(AudioSourceId, Source)>,
+    open: Option<(Opened, Source)>,
     /// ⛔ **How far ahead this track's NOTES have been pushed, in subticks.**
     ///
     /// ⛔ **Notes are pushed once and only once.** The worker runs fifty times a
@@ -261,7 +270,7 @@ struct Stream {
     /// ⚠ A second handle rather than reusing `open`: a crossfade reads both
     /// takes in one chunk, and swapping one handle back and forth would reopen
     /// two files per chunk for the length of every seam.
-    other: Option<(AudioSourceId, Source)>,
+    other: Option<(Opened, Source)>,
     /// ⛔ **The fraction of a frame the timeline is past `next_frame`** —
     /// CRPA11. ⚠ Zero except inside a loop whose length is not a whole number
     /// of frames: the transport carries that fraction across every wrap, and a
@@ -329,6 +338,32 @@ struct Sounding {
     on: u64,
     /// The pass it was pushed in.
     pass: u64,
+}
+
+/// ⛔⛔ **WHERE AN EVENT GOES AMONG THE OTHERS ON ITS SUBTICK** — TASK-400B.
+///
+/// ▶ A pattern holds its notes by id, and the ids are random, so a window's
+/// events were pushed in id order and the sort by subtick kept that order.
+/// Two things went wrong on one subtick: a note struck again on the tick its
+/// last one let go could go out BEFORE that release, which then let the new
+/// strike go at once (a chord held for a bar and played again, Song Mode's
+/// commonest shape); and a chord reached the instrument's voices in another
+/// order from one drop to the next, so a patch with its own randomness per
+/// voice played another chord than MIDI Master renders. ⚠ MIDI Master's writer
+/// and renderers put every release first and strike from the lowest note up
+/// (`engine::midi`, `part_to_stereo`); so does this. Found by
+/// `tests/a_midi_master_song_drag_sounds_the_same_here.rs`.
+///
+/// ⚠ **A strike keeps the chokes it sends**: they are part of the strike, not
+/// releases, and go out just before it (pushed first, kept there by the stable
+/// sort) — so of two keys in one choke group struck together, the higher one
+/// sounds, every time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum OnTick {
+    /// A note let go, at its end or taken away (R5B-2) — by its pitch.
+    Release(u8),
+    /// A key struck, with the chokes it sends — by the pitch it strikes.
+    Strike(u8),
 }
 
 /// ⛔ **Whether the heard project still places a note that holds `held`**: a
@@ -882,6 +917,11 @@ impl Playback {
         // fields of one struct can be borrowed apart, so nothing is copied.
         let reading = self.reading.as_ref();
         let note_pass = self.note_pass;
+        // ⛔ TASK-400B: each window's events with their place on their subtick
+        // — see [`OnTick`]. ⚠ One buffer for the whole pass, drained into each
+        // window's events once sorted: fifty passes a second over every track
+        // allocate it once a pass, not once a window.
+        let mut keyed: Vec<(OnTick, NoteEvent)> = Vec::new();
         for stream in &mut self.streams {
             // ⛔ Same filter as `plan`, and for the same reason: an inaudible
             // track's instrument renders into a channel multiplied by zero.
@@ -989,6 +1029,8 @@ impl Playback {
                 // see `pass_key`.
                 let note_pass = pass_key(note_pass, pass);
                 let events = &mut batch.0;
+                // ⚠ Empty here: each window drains it below.
+                debug_assert!(keyed.is_empty());
 
                 // ⛔⛔ **R5B-2 — A NOTE AN EDIT TOOK AWAY BETWEEN ITS ON AND ITS
                 // OFF IS RELEASED**, here at the window's start: the first
@@ -1023,7 +1065,10 @@ impl Playback {
                             .iter()
                             .any(|&(other, kept)| kept && other.pitch == held.pitch)
                         {
-                            events.push(NoteEvent::off(from, held.pitch));
+                            keyed.push((
+                                OnTick::Release(held.pitch),
+                                NoteEvent::off(from, held.pitch),
+                            ));
                         }
                         ended.push(held);
                     }
@@ -1147,7 +1192,10 @@ impl Playback {
                                 for other in lanes.iter().filter(|lane| {
                                     lane.choke_group == Some(group) && lane.pitch != pitch
                                 }) {
-                                    events.push(NoteEvent::off(on, other.pitch));
+                                    keyed.push((
+                                        OnTick::Strike(pitch),
+                                        NoteEvent::off(on, other.pitch),
+                                    ));
                                 }
                             }
 
@@ -1158,12 +1206,15 @@ impl Playback {
                             // pitch, ON its strike** — the Pattern Rack's graph
                             // draws them and the owner asked for them HEARD
                             // (2026-11-02).
-                            events.push(NoteEvent::on_with(
-                                on,
-                                pitch,
-                                note.struck_at(on, note_pass),
-                                note.pan,
-                                note.fine,
+                            keyed.push((
+                                OnTick::Strike(pitch),
+                                NoteEvent::on_with(
+                                    on,
+                                    pitch,
+                                    note.struck_at(on, note_pass),
+                                    note.pan,
+                                    note.fine,
+                                ),
                             ));
                         }
                         // ⛔ R5B-2: a strike whose OFF is in a later window is
@@ -1173,7 +1224,7 @@ impl Playback {
                             struck.push(held);
                         }
                         if (from..to).contains(&off) {
-                            events.push(NoteEvent::off(off, pitch));
+                            keyed.push((OnTick::Release(pitch), NoteEvent::off(off, pitch)));
                             ended.push(held);
                         }
                     }
@@ -1182,8 +1233,11 @@ impl Playback {
                 // ⛔ **In time order, because a ring is a queue.** The clips come
                 // back in start order and the notes inside one do not, so a pattern
                 // whose second note starts before its first ends would arrive with
-                // its events interleaved wrongly.
-                events.sort_by_key(|event| event.at_subtick);
+                // its events interleaved wrongly. ⛔ TASK-400B: and on one
+                // subtick in [`OnTick`]'s order, never the order the notes' ids
+                // fell in.
+                keyed.sort_by_key(|&(order, event)| (event.at_subtick, order));
+                events.extend(keyed.drain(..).map(|(_, event)| event));
             }
 
             if let Some(ring) = ring {
@@ -1410,11 +1464,10 @@ impl Playback {
     /// is measured through `frame_at`.
     ///
     /// ⚠ **`Off` and `Stretch` both answer 1.0, for different reasons.** `Off`
-    /// is the producer asking for the samples at their own rate. `Stretch` is
-    /// pitch-preserving and is NOT IMPLEMENTED -- it needs a time-stretcher, not
-    /// a ratio -- so it plays natively rather than silently repitching, which
-    /// would be the wrong sound rather than the missing one. The audio editor
-    /// says so where the mode is chosen.
+    /// is the producer asking for the samples at their own rate. `Stretch`
+    /// (TASK-413) is read at 1:1 from its RENDITION, already stretched without
+    /// moving its pitch (`rendition`) — resampling that read would move the
+    /// pitch the stretch kept. See [`Self::piece_of`] for where its read head is.
     ///
     /// ⚠ **Fewer than two marks is 1.0 too.** One mark fixes a point and says
     /// nothing about a rate; zero says nothing at all. A clip is dropped in with
@@ -1493,17 +1546,50 @@ impl Playback {
         let whole = exact.floor() as u64;
         #[allow(clippy::cast_precision_loss)]
         let read_frac = (exact - whole as f64).clamp(0.0, 1.0 - f64::EPSILON);
+        // ⛔ `source_start_frame` is what honours a trimmed clip. Without it a
+        // split replays its material from the beginning, which is what a split
+        // sounds like when it is wrong.
+        // ⚠ **Scaled by the rate**, or a repitched clip would begin at the right
+        // sample and then drift: `into_clip` is in OUTPUT frames and the source
+        // advances faster or slower than that.
+        let mut read_from = start_at_session.saturating_add(whole);
+        let mut path = source.and_then(|source| source.path.clone());
+        let mut rendition = 0;
+
+        // ⛔⛔ **A MOVED OR STRETCHED CLIP IS READ FROM ITS RENDITION** —
+        // TASK-412, TASK-413. ⚠ `lookup` never touches the disk (this runs
+        // under the project's lock); a rendition not made yet is handed to the
+        // background worker and the clip plays as it did before the edit until
+        // it lands — the unmoved file, a stretch at its material's own rate.
+        // ⚠ Asked per chunk (about twelve a second a track), NOT cached by the
+        // clip revision — the 425.2 review: a tempo edit moves a stretch's rate
+        // (`clipwindow::stretch_rate`) and a relink moves its source's file, and
+        // neither is a clip operation, so a revision-keyed plan would play the
+        // wrong rendition. The plan and the lookup are a few small copies, a
+        // hash of the moves and one map lookup, off the audio thread.
+        if let Some(plan) = crate::rendition::plan(project, clip) {
+            if let Some(made) = crate::rendition::shared().lookup(&plan) {
+                path = Some(made.to_string_lossy().into_owned());
+                rendition = plan.key.handle();
+                // ⚠ A rendition `1 / r` times as long holds the material at
+                // `start + into · r` at `start / r + into`: read at 1:1 from there.
+                if let Some(walk) = plan.rate {
+                    #[allow(
+                        clippy::cast_precision_loss,
+                        clippy::cast_possible_truncation,
+                        clippy::cast_sign_loss
+                    )]
+                    let start = (start_at_session as f64 / walk).floor() as u64;
+                    read_from = start.saturating_add(into_clip);
+                }
+            }
+        }
 
         Some(Piece {
             source: source_id,
-            path: source.and_then(|source| source.path.clone()),
-            // ⛔ `source_start_frame` is what honours a trimmed clip. Without it
-            // a split replays its material from the beginning, which is what a
-            // split sounds like when it is wrong.
-            // ⚠ **Scaled by the rate**, or a repitched clip would begin at the
-            // right sample and then drift: `into_clip` is in OUTPUT frames and
-            // the source advances faster or slower than that.
-            read_from: start_at_session.saturating_add(whole),
+            rendition,
+            path,
+            read_from,
             read_frac,
             loop_frames,
             loop_from: start_at_session,
@@ -1830,7 +1916,7 @@ impl Playback {
     /// between passes: reopening a `.wav` per chunk would be a file open per
     /// 85 ms per take.
     fn fill(
-        open: &mut Option<(AudioSourceId, Source)>,
+        open: &mut Option<(Opened, Source)>,
         piece: &Piece,
         frames: usize,
         interleaved: &mut [f32],
@@ -1843,13 +1929,14 @@ impl Playback {
         let Some(path) = piece.path.as_ref() else {
             return;
         };
-        if open.as_ref().map(|(id, _)| *id) != Some(piece.source) {
+        let wanted: Opened = (piece.source, piece.rendition);
+        if open.as_ref().map(|(id, _)| *id) != Some(wanted) {
             // ⛔ **Opened at the SESSION's rate** — carried from TASK-053A.
             // Everything past this point is in session frames; a 44.1 kHz file
             // in a 48 kHz session played sharp until the conversion moved behind
             // this read. See `wavelyne_explorer::resample`.
             match Source::open_at(PathBuf::from(path), piece.session_rate) {
-                Ok(opened) => *open = Some((piece.source, opened)),
+                Ok(opened) => *open = Some((wanted, opened)),
                 // ⚠ Unreadable is silence, for the same reason as missing.
                 Err(_) => return,
             }
@@ -2897,6 +2984,7 @@ mod tests {
 
         let piece = Piece {
             source: AudioSourceId::new(),
+            rendition: 0,
             path: Some(path.to_string_lossy().into_owned()),
             read_from: 0,
             read_frac: 0.0,
@@ -3300,6 +3388,83 @@ mod tests {
                 NoteEvent::off(3_120 * PER, 38),
             ],
             "⛔ a step's own pan and fine pitch did not go out on its strike"
+        );
+    }
+
+    /// ⛔⛔ **TASK-400B — ON ONE SUBTICK THE RELEASES GO OUT FIRST, AND A CHORD
+    /// IS STRUCK FROM ITS LOWEST NOTE UP, WHATEVER ORDER ITS NOTES' IDS FALL
+    /// IN.** ▶ Found by `tests/a_midi_master_song_drag_sounds_the_same_here.rs`
+    /// on Song Mode's commonest shape, a chord held for a bar and played again.
+    /// A pattern holds its notes by id, the ids are random, and the events of
+    /// one subtick went out in id order: so the second bar's strike could go
+    /// before the first bar's release, which then let the new strike go at
+    /// once; and a chord reached the instrument's voices in another order from
+    /// one drop to the next, so a patch with its own randomness per voice
+    /// played another chord than MIDI Master renders. ⚠ MIDI Master's writer
+    /// and renderers put the releases first and strike from the lowest note up.
+    #[test]
+    fn on_one_subtick_releases_go_first_and_a_chord_strikes_from_the_bottom() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let mut project = Project::new(AuthorId::nil(), "Chords", 0);
+        let track = Track::new(TrackKind::Midi, "Pad");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Bars", 7_680);
+        // ⚠ The notes are walked in id order, so the ids go out in the order
+        // that failed: the second bar's chord before the first's, each from
+        // its top note down.
+        let mut walked = Vec::new();
+        for start in [3_840, 0] {
+            for pitch in [67, 64, 60] {
+                walked.push(ops::note(AuthorId::nil(), start, 3_840, pitch, 90));
+            }
+        }
+        let mut ids: Vec<_> = walked.iter().map(|note| note.id).collect();
+        ids.sort();
+        for (note, id) in walked.iter_mut().zip(ids) {
+            note.id = id;
+        }
+        for note in walked {
+            source.notes.insert(note.id, note);
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 2)
+            .expect("commits")
+            .expect("applies");
+        project
+            .commit(ops::place_pattern(id, source_id, 0, 7_680, "Bars"), 3)
+            .expect("commits")
+            .expect("applies");
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let notes = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&notes, 0);
+        worker.plan_notes(&project, &notes, 0, 7_680 * PER);
+
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let ring = notes.ring(slot).expect("has a ring");
+        let mut events = [NoteEvent::off(0, 0); 32];
+        let taken = ring.drain_until(u64::MAX, &mut events);
+        let bar = 3_840 * PER;
+        assert_eq!(
+            &events[..taken],
+            &[
+                NoteEvent::on(0, 60, 90),
+                NoteEvent::on(0, 64, 90),
+                NoteEvent::on(0, 67, 90),
+                NoteEvent::off(bar, 60),
+                NoteEvent::off(bar, 64),
+                NoteEvent::off(bar, 67),
+                NoteEvent::on(bar, 60, 90),
+                NoteEvent::on(bar, 64, 90),
+                NoteEvent::on(bar, 67, 90),
+            ],
+            "⛔ a subtick's releases and strikes went out in the order their ids fell in"
         );
     }
 

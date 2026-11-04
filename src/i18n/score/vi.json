@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne không hiểu cách thực hiện {{command}}.",
+    "lessonInRoom": "Bài học sẽ chờ trong khi phòng đang được chia sẻ. Hãy rời phòng để bắt đầu một bài học.",
     "refused": "Freally Wavelyne không thể thực hiện {{command}}: {{reason}}",
+    "startMissing": "Bài hát khởi đầu của bước này chưa có trong phiên bản Freally Wavelyne này.",
     "unavailable": "Không thể yêu cầu Freally Wavelyne thực hiện {{command}}: không có gì trả lời.",
     "unknownClassic": "Freally Wavelyne không có bài kinh điển nào như vậy.",
     "unknownCommand": "Freally Wavelyne được yêu cầu làm một việc nó không biết: {{command}}.",

@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne は {{command}} の実行方法を理解できませんでした。",
+    "lessonInRoom": "ルームを共有している間、レッスンは待機します。レッスンを始めるにはルームから退出してください。",
     "refused": "Freally Wavelyne は {{command}} を実行できませんでした：{{reason}}",
+    "startMissing": "このステップの最初の曲は、このバージョンの Freally Wavelyne にはまだありません。",
     "unavailable": "Freally Wavelyne に {{command}} を依頼できませんでした：応答がありません。",
     "unknownClassic": "Freally Wavelyne にそのような名曲はありません。",
     "unknownCommand": "Freally Wavelyne に未知の操作が要求されました：{{command}}。",

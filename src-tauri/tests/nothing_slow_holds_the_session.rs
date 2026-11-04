@@ -97,8 +97,11 @@ fn heading<'a>(source: &'a str, name: &str) -> &'a str {
 /// worker's, or an offline render's own (`mixer::hear_every_file`, inside
 /// `bounce::render_hosted`) — and an export or a drag renders whole songs.
 /// ⚠ And a clip converted to audio (F2-13): it warms its instrument's files
-/// and renders the clip.
-const SLOW: [&str; 11] = [
+/// and renders the clip. ⚠ And a clip's rendition (TASK-412, TASK-413): it
+/// reads a whole take and runs the pitch move and the stretch over it.
+const SLOW: [&str; 13] = [
+    "make_rendition(",
+    "rendition::shared(",
     "recipe::of(",
     "panel::device_panel(",
     "samples::prepare(",
@@ -112,25 +115,111 @@ const SLOW: [&str; 11] = [
     "clipconvert::render(",
 ];
 
+/// The files the lock gate reads — every `.rs` under `src/`, by its path from
+/// there, each its production half without comments. ⚠ `main.rs` must be among
+/// them, or this reads nothing.
+fn scanned() -> Vec<(String, String)> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut read = Vec::new();
+    let mut folders = vec![root.clone()];
+    while let Some(folder) = folders.pop() {
+        let entries = std::fs::read_dir(&folder)
+            .unwrap_or_else(|error| panic!("{} could not be listed: {error}", folder.display()));
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                folders.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                let name = path
+                    .strip_prefix(&root)
+                    .unwrap_or(&path)
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                let text = std::fs::read_to_string(&path)
+                    .unwrap_or_else(|error| panic!("{name} could not be read: {error}"));
+                read.push((
+                    name,
+                    common::without_comments(common::production_half(&text)),
+                ));
+            }
+        }
+    }
+    read.sort();
+    assert!(
+        read.iter().any(|(name, _)| name == "main.rs"),
+        "⚠ src/main.rs was not found — the lock gate is reading nothing"
+    );
+    read
+}
+
+/// ⛔⛔ **EVERY FILE THAT TAKES THE SESSION'S LOCK IS READ, NOT ONLY
+/// `main.rs`** (425.2's review, 2026-11-04). ▶ Phase M6 put commands that take
+/// the lock in `src/finalcheck.rs` and `src/suggest.rs`, and M4's bridge takes it
+/// in `src/score.rs` for every request the score page sends; this gate read
+/// `main.rs` alone, so slow work under the lock in any of them passed in
+/// silence. ⚠ A file is found by its call, so a new module is read the day it
+/// takes the lock.
+#[test]
+fn the_lock_gate_reads_every_file_that_takes_the_lock() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let read: Vec<String> = scanned().into_iter().map(|(name, _)| name).collect();
+    let mut unread = Vec::new();
+    let mut folders = vec![root.clone()];
+    while let Some(folder) = folders.pop() {
+        for entry in std::fs::read_dir(&folder)
+            .expect("src/ is beside this test")
+            .flatten()
+        {
+            let path = entry.path();
+            if path.is_dir() {
+                folders.push(path);
+                continue;
+            }
+            if !path.extension().is_some_and(|ext| ext == "rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("a source file reads");
+            let name = path
+                .strip_prefix(&root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            if common::without_comments(common::production_half(&text)).contains("with_session(")
+                && !read.contains(&name)
+            {
+                unread.push(name);
+            }
+        }
+    }
+    unread.sort();
+    assert!(
+        unread.is_empty(),
+        "⛔ these take the session's lock and the lock gate never reads them: {}",
+        unread.join(", ")
+    );
+}
+
 /// ⛔⛔ **R4-2 — NO CLOSURE UNDER THE SESSION'S LOCK BUILDS, SCANS, DECODES
 /// OR READS A DOCUMENT.** ▶ `sound_save` made its recipe inside
 /// `with_session` — `recipe::of` builds the instrument, 1.6 s for a
-/// `Crucible` — so every other command waited on it.
+/// `Crucible` — so every other command waited on it. ⚠ In every file that
+/// takes the lock ([`scanned`]).
 #[test]
 fn no_closure_under_the_session_lock_does_slow_work() {
-    let source = production();
     let mut found = Vec::new();
-    for (at, _) in source.match_indices("with_session(") {
-        // ⚠ The definition itself, not a call.
-        if source[..at].ends_with("fn ") {
-            continue;
-        }
-        let open = at + "with_session".len();
-        let closure = balanced(&source, open);
-        for slow in SLOW {
-            if closure.contains(slow) {
-                let line = source[..at].matches('\n').count() + 1;
-                found.push(format!("main.rs:{line} calls `{slow}` under the lock"));
+    for (file, source) in scanned() {
+        for (at, _) in source.match_indices("with_session(") {
+            // ⚠ The definition itself, not a call.
+            if source[..at].ends_with("fn ") {
+                continue;
+            }
+            let open = at + "with_session".len();
+            let closure = balanced(&source, open);
+            for slow in SLOW {
+                if closure.contains(slow) {
+                    let line = source[..at].matches('\n').count() + 1;
+                    found.push(format!("{file}:{line} calls `{slow}` under the lock"));
+                }
             }
         }
     }

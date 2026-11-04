@@ -78,6 +78,21 @@ import type { ThemeChoice } from './theme';
 // button, View ▸ Sheets, a `Mod+` number, hidden by default"*); `Mod+7`. ⚠ Not
 // detachable either, for the stage's reason: the sheets turn their pages on the
 // application window's clock.
+//
+// ⛔⛔ **`lessons` IS THE EIGHTH, APPENDED** — Phase M5, TASK-401 (TASK-400's
+// answer, owner 2026-11-04: *"A Lessons panel of its own, like the Stage and
+// Sheets: a titlebar key, View ▸ Lessons, a `Mod+` number, hidden by
+// default"*); `Mod+8`. ⚠ Appended, so `Mod+1…7` keep their regions — and not
+// detachable, for the stage's and the sheets' reason: the lesson listens and
+// grades on the application window's clock, and the stage it drives is that
+// window's.
+//
+// ⛔⛔ **`finalcheck` IS THE NINTH, APPENDED** — Phase M6, TASK-418/419
+// (TASK-410's answer, owner 2026-11-04: *"One Final check window, like the
+// Mixer: a titlebar key and View ▸ Final check"*); `Mod+9`. ⚠ Appended, so
+// `Mod+1…8` keep their regions — and a window of its own like the Mixer
+// (`POPPABLE_IDS`): it measures and renders off the session, on no clock of
+// the application window's.
 export const PANEL_IDS = [
   'explorer',
   'patterns',
@@ -86,6 +101,8 @@ export const PANEL_IDS = [
   'room',
   'stage',
   'sheets',
+  'lessons',
+  'finalcheck',
 ] as const;
 
 /** One of Wavelyne's togglable regions. */
@@ -167,6 +184,11 @@ function layoutMoved(raw: unknown): boolean {
  * ⛔ **And `sheets` is not in it, for the same reason** (TASK-390, 2026-11-02):
  * the reader turns its pages and lights the sounding note on the application
  * window's clock, which a detached window does not have.
+ *
+ * ⛔ **Nor `lessons`** (TASK-401, 2026-11-04): a lesson's Day plays, listens and
+ * grades on the application window's clock, and drives the stage that window
+ * holds (TASK-400: *"the stage follows the lesson's track"*) — neither of which
+ * a detached window has.
  */
 export const DETACHABLE_IDS = [
   'explorer',
@@ -176,12 +198,16 @@ export const DETACHABLE_IDS = [
   'room',
   'arrangement',
   'prompter',
+  // ⛔⛔ **The Final check window** — Phase M6 (TASK-410's answer: *"like the
+  // Mixer"*). ⚠ APPENDED, on both sides at once (`window.rs`' `DETACHABLE`):
+  // the mask is positional, and an insert would move the arrangement's bit.
+  'finalcheck',
 ] as const;
 
 /** One of Wavelyne's regions that can live in its own window. */
 export type DetachableId = (typeof DETACHABLE_IDS)[number];
 
-/** ⛔ Whether `id` can be a window of its own — every region but the stage and the sheets. */
+/** ⛔ Whether `id` can be a window of its own — every region but the stage, the sheets and the lessons. */
 export function isDetachable(id: string): id is DetachableId {
   return (DETACHABLE_IDS as readonly string[]).includes(id);
 }
@@ -199,7 +225,7 @@ export function isDetachable(id: string): id is DetachableId {
  * ⚠ **`PANEL_IDS` that are also `DETACHABLE_IDS`**, in `PANEL_IDS`' order: the
  * five with a titlebar toggle that can be a window. The arrangement and the
  * prompter detach too but have no toggle, so where they are stays the session
- * gesture it always was; the stage and the sheets are never windows.
+ * gesture it always was; the stage, the sheets and the lessons are never windows.
  */
 export const POPPABLE_IDS = [
   'explorer',
@@ -207,6 +233,9 @@ export const POPPABLE_IDS = [
   'editor',
   'mixer',
   'room',
+  // ⛔ Phase M6: the Final check window starts in a window of its own, like the
+  // Mixer, and docks back in as a band under it.
+  'finalcheck',
 ] as const satisfies readonly (PanelId & DetachableId)[];
 
 /** A panel that can live in a window of its own. */
@@ -233,6 +262,10 @@ export function isPoppable(id: string): id is PoppableId {
  * ⛔ **`sheets` is the seventh** (TASK-390): the Sheets panel's band, between
  * the stage and the editor — see `AppFrame`.
  *
+ * ⛔ **`lessons` is the eighth** (TASK-401): the Lessons panel's COLUMN, sized
+ * by its width, on the left of the centre beside the File Explorer's — see
+ * `AppFrame`. ⚠ A key column, so its floor is one command key's (`splitMin`).
+ *
  * ⚠ Appended, so a stored size keeps its region.
  */
 export const SPLIT_IDS = [
@@ -243,6 +276,10 @@ export const SPLIT_IDS = [
   'stage',
   'patterns',
   'sheets',
+  'lessons',
+  // ⛔ The Final check window's band, when it is docked in under the Mixer
+  // (Phase M6) — see `AppFrame`.
+  'finalcheck',
 ] as const;
 
 /** One of the resizable boundaries. */
@@ -258,12 +295,14 @@ export const SPLIT_MIN = 140;
  * their bodies by `--space-4` (16 px) each side inside a 1 px border: 260 + 32
  * + 2. `layout.css` holds the same floor in CSS (scaled with the type), and
  * `preferences.read.test.ts` holds this number to the kit and the tokens.
+ * ⚠ The Lessons column (TASK-401) is the third: its course map and day player
+ * are command keys too.
  */
 export const KEY_COLUMN_MIN = 294;
 
 /** How small `id` may be dragged: a key column's floor, or the common one. */
 export function splitMin(id: SplitId): number {
-  return id === 'explorer' || id === 'room' ? KEY_COLUMN_MIN : SPLIT_MIN;
+  return id === 'explorer' || id === 'room' || id === 'lessons' ? KEY_COLUMN_MIN : SPLIT_MIN;
 }
 
 /** How large a region may be dragged, so one panel cannot eat the window. */
@@ -293,13 +332,26 @@ export interface Preferences {
    *
    * ⚠ **Where a panel lives, never whether its window is open.** A panel that
    * lives in a window is shown and hidden by its window (Rust's answer, the
-   * panel mask — `state/panels.ts`), and every launch opens with those windows
-   * hidden: the owner's *"the main window opens clean"*. `panels` below is what
-   * a DOCKED panel shows by.
+   * panel mask — `state/panels.ts`); whether that window was open when
+   * Wavelyne last closed is `openWindows` below. `panels` below is what a
+   * DOCKED panel shows by.
    *
    * ⛔ Per machine, as the rest of the layout (owner, 2026-11-02).
    */
   readonly poppedOut: Readonly<Record<PoppableId, boolean>>;
+  /**
+   * ⛔⛔ **WHICH PANEL WINDOWS WERE OPEN WHEN WAVELYNE LAST CLOSED** — TASK-408A
+   * (owner, 2026-11-04: *"reopened as left"*).
+   *
+   * ▶ Until 0.12 every launch opened with the windows hidden. Now each that
+   * was open comes back where it was, and one that was hidden stays hidden —
+   * see `state/reopen.ts`, its one writer and its one reader. ⚠ Written as the
+   * windows open and hide (their own ✕ and Alt+F4 too), never only at a clean
+   * quit, so a crash keeps the last state; and never by the walkthrough's
+   * borrowing. ⚠ A document from before it has none: every window hidden, as
+   * before. ⛔ Read only for a panel whose home is a window (`poppedOut`).
+   */
+  readonly openWindows: Readonly<Record<PoppableId, boolean>>;
   /**
    * The interface language, or `null` to follow the operating system.
    *
@@ -752,6 +804,11 @@ function isTheOldWritesDefault(writes: Partial<ExportSettings['writes']>): boole
   return writes.master === true && writes.stems === false && writes.midi === false;
 }
 
+/** A stored switch if it is one, else its default — a part not written reads as the default. */
+function switchOr(stored: unknown, fallback: boolean): boolean {
+  return typeof stored === 'boolean' ? stored : fallback;
+}
+
 /**
  * ⛔ **An export block from a stored document, shape-checked.**
  *
@@ -792,15 +849,18 @@ function readExport(source: unknown): ExportSettings {
     // ⛔ **DELETE THIS AT v1.0.0.** After the first public release a stored
     // value is always somebody's decision, and this would start overriding real
     // ones.
+    //
+    // ⛔⛔ **A SWITCH NOT WRITTEN IS ITS DEFAULT — `Writes`' rule in Rust**
+    // (`#[serde(default)]`, the closeout's release-window probe, 425.5b). ▶ This
+    // page writes only the parts that moved (`partsChanged`), so a fresh profile
+    // that chose a folder stored an `export` with no `writes` at all — read here
+    // as master-only (stems and MIDI `=== true`), while Rust wrote all three.
     writes: isTheOldWritesDefault(writes)
       ? { ...DEFAULTS.export.writes }
       : {
-          // ⚠ `!== false` rather than `=== true` for the master: a document
-          // missing the field entirely should still bounce a mix, which is what
-          // somebody means by "export" when they have not said otherwise.
-          master: writes.master !== false,
-          stems: writes.stems === true,
-          midi: writes.midi === true,
+          master: switchOr(writes.master, DEFAULTS.export.writes.master),
+          stems: switchOr(writes.stems, DEFAULTS.export.writes.stems),
+          midi: switchOr(writes.midi, DEFAULTS.export.writes.midi),
         },
     stemPattern:
       typeof from.stemPattern === 'string' && from.stemPattern.trim() !== ''
@@ -822,7 +882,22 @@ export const DEFAULTS: Preferences = {
   // ⛔⛔ **THE FOUR WINDOWS THE OWNER NAMED** — TASK-398B (2026-11-02): *"the
   // Mixer, the Explorer, the Editor (piano roll) and the Room"* start as
   // windows of their own; the rack stays docked, above the arrangement.
-  poppedOut: { explorer: true, patterns: false, editor: true, mixer: true, room: true },
+  poppedOut: {
+    explorer: true,
+    patterns: false,
+    editor: true,
+    mixer: true,
+    room: true,
+    // ⛔ Phase M6: a window of its own, like the Mixer (TASK-410's answer).
+    finalcheck: true,
+  },
+  // ⛔ **None open** — TASK-408A: a first run's windows are *"hidden until
+  // toggled"* (TASK-398B). ⚠ Built from `POPPABLE_IDS`, so a panel added there
+  // is remembered with nothing here to change.
+  openWindows: Object.fromEntries(POPPABLE_IDS.map((id) => [id, false])) as Record<
+    PoppableId,
+    boolean
+  >,
   locale: null,
   // ⛔⛔ **THE MAIN WINDOW OPENS CLEAN** — TASK-398B. ▶ Owner, 2026-10-31:
   // *"right now it looks too packed in and atrocious"*; 2026-11-02: *"Hidden
@@ -840,7 +915,8 @@ export const DEFAULTS: Preferences = {
   //
   // ⛔ `stage` opens hidden as before (TASK-372): three.js and 29 MB of models
   // load the first time it opens, and Wavelyne opens in under 3 s. `sheets`
-  // opens hidden by the owner's word (TASK-390: *"hidden by default"*).
+  // opens hidden by the owner's word (TASK-390: *"hidden by default"*), and
+  // `lessons` by the same word again (TASK-400/401, 2026-11-04).
   panels: {
     explorer: false,
     patterns: true,
@@ -849,6 +925,8 @@ export const DEFAULTS: Preferences = {
     room: false,
     stage: false,
     sheets: false,
+    lessons: false,
+    finalcheck: false,
   },
   // ⚠ **The same defaults `ExportSettings::default()` gives in Rust.** They are
   // written once on each side rather than shared, because this side needs a
@@ -883,7 +961,9 @@ export const DEFAULTS: Preferences = {
   // ⛔ The rack's 220 is compact on purpose (TASK-398B/C, FL Studio's Channel
   // Rack): its chooser, a handful of one-line rows and its "+" — the
   // arrangement under it keeps the room. The sheets' 320 is a system of staves
-  // and its tray, as the stage's band is.
+  // and its tray, as the stage's band is. The lessons' 380 is a column's WIDTH
+  // (TASK-401): a lesson's text reads in a measure, and its keys need one key's
+  // width at least (`KEY_COLUMN_MIN`).
   panelSizes: {
     explorer: 320,
     room: 300,
@@ -892,6 +972,9 @@ export const DEFAULTS: Preferences = {
     stage: 320,
     patterns: 220,
     sheets: 320,
+    lessons: 380,
+    // ⚠ The Final check's band, docked: room for its destinations and a tab.
+    finalcheck: 420,
   },
   // ⚠ The splash plays by default. Whether the setting above is honoured is
   // decided in Rust, which also owns the `splashSeen` record it depends on —
@@ -1066,6 +1149,12 @@ export function parsePreferences(raw: unknown): Preferences {
     poppedOut: moved
       ? DEFAULTS.poppedOut
       : readFlags(source.poppedOut, POPPABLE_IDS, DEFAULTS.poppedOut),
+    // ⛔ TASK-408A: which windows were open, each a boolean or closed — a
+    // document from before it reads with every window hidden, as it opened then.
+    // ⚠ Moved with the map above: a layout moved once opens clean.
+    openWindows: moved
+      ? DEFAULTS.openWindows
+      : readFlags(source.openWindows, POPPABLE_IDS, DEFAULTS.openWindows),
     // ⚠ Checked against the shipped list rather than merely being a string. A
     // hand-edited `"locale": "klingon"` would otherwise be handed to i18next,
     // which falls back to English — leaving Settings showing a language the

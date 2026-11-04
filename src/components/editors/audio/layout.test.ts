@@ -50,6 +50,7 @@ function clip(over: Partial<AudioEditorView> = {}): AudioEditorView {
     stretch: 'off',
     warpBars: 0,
     canRepitch: true,
+    pitchMoves: [],
     ...over,
   };
 }

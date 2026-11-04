@@ -71,6 +71,10 @@ pub struct Reading {
     /// How many frames the interval covered. ⚠ Zero means nothing was rendered,
     /// which is a real state and is not the same as silence.
     pub frames: u32,
+    /// ⛔ **The most the strip's compressor took off since the last read**, in
+    /// decibels, zero or more — TASK-423, the strip's gain-reduction light.
+    /// Zero for a channel whose compressor is off (and for every other slot).
+    pub reduction_db: f32,
 }
 
 impl Reading {
@@ -100,6 +104,9 @@ struct Slot {
     frames: AtomicU32,
     /// Latched clip.
     clipped: AtomicBool,
+    /// ⛔ The deepest strip-compressor reduction since the last read, dB as a
+    /// non-negative `f32`'s bits — `fetch_max`, for the reason `peak_bits` gives.
+    reduction_bits: AtomicU32,
 }
 
 /// Root mean square from a fixed-point sum of squares.
@@ -297,6 +304,10 @@ pub mod convert_state {
     pub const RENDERING: u32 = 3;
     /// Writing the result where the project can find it.
     pub const WRITING: u32 = 4;
+    /// Moving a span of an audio clip's pitch, formants kept (TASK-412).
+    pub const SHIFTING: u32 = 5;
+    /// Stretching an audio clip without moving its pitch (TASK-413).
+    pub const STRETCHING: u32 = 6;
 }
 
 /// The meter bank: one slot per channel, shared between the two threads.
@@ -557,12 +568,14 @@ impl Meters {
         let scaled = slot.sum_squares.swap(0, Ordering::Relaxed);
         // ⚠ Read, never reset. The latch is the user's to clear.
         let clipped = slot.clipped.load(Ordering::Relaxed);
+        let reduction_db = f32::from_bits(slot.reduction_bits.swap(0, Ordering::Relaxed));
 
         Reading {
             rms: rms_of(scaled, frames),
             peak,
             clipped,
             frames,
+            reduction_db,
         }
     }
 
@@ -581,6 +594,25 @@ impl Meters {
             rms: rms_of(scaled, frames),
             clipped: slot.clipped.load(Ordering::Relaxed),
             frames,
+            reduction_db: f32::from_bits(slot.reduction_bits.load(Ordering::Relaxed)),
+        }
+    }
+
+    /// ⛔⛔ **Folds a strip compressor's gain reduction into its channel's slot**
+    /// — TASK-423, the strip's light. `reduction_db` is how much it took off,
+    /// zero or more. The audio thread: one relaxed `fetch_max`, nothing else.
+    ///
+    /// ⚠ **The strip's own slot, because the light is a meter**: it rides the
+    /// snapshot the strip's level already rides, at the same frame rate, so the
+    /// light and the level can never be a frame apart — and a channel past the
+    /// bank has no light, as it has no meter.
+    pub fn reduce(&self, channel: usize, reduction_db: f32) {
+        if let Some(slot) = self.slots.get(channel) {
+            // ⚠ `> 0.0` is false for a NaN, which never reaches the bits.
+            if reduction_db > 0.0 {
+                slot.reduction_bits
+                    .fetch_max(reduction_db.to_bits(), Ordering::Relaxed);
+            }
         }
     }
 
@@ -600,7 +632,9 @@ impl Meters {
     /// layout 6's conversion progress — TASK-099A; 96 since layout 7's export
     /// courier — TASK-097A; 100 since layout 8's preferences counter — CRS4;
     /// 104 since layout 9's export state — TASK-368B; 108 since layout 10's
-    /// Pattern / Song counter — R5C-2.
+    /// Pattern / Song counter — R5C-2. ⚠ Layout 11 (TASK-423) kept every
+    /// offset and gave each channel's flags word the strip compressor's
+    /// reduction, in hundredths of a decibel, in its bits 8 to 23.
     /// ⚠ Every header field before it kept its offset; only the channels moved.
     pub const HEADER_BYTES: usize = 108;
 
@@ -612,7 +646,7 @@ impl Meters {
 
     /// The layout version. ⚠ Bumped whenever a field moves, and the reader
     /// refuses a version it does not know rather than misreading it.
-    pub const LAYOUT_VERSION: u32 = 10;
+    pub const LAYOUT_VERSION: u32 = 11;
 
     /// How many bytes a snapshot of this bank needs.
     #[must_use]
@@ -754,7 +788,14 @@ impl Meters {
         out[at..at + 4].copy_from_slice(&reading.peak.to_le_bytes());
         out[at + 4..at + 8].copy_from_slice(&reading.rms.to_le_bytes());
         out[at + 8..at + 12].copy_from_slice(&reading.frames.to_le_bytes());
-        out[at + 12..at + 16].copy_from_slice(&u32::from(reading.clipped).to_le_bytes());
+        // ⛔ Bit 0 the clip latch; bits 8–23 the strip compressor's reduction
+        // in hundredths of a decibel (TASK-423), held to what 16 bits carry.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let reduction = (f64::from(reading.reduction_db.max(0.0)) * 100.0)
+            .round()
+            .min(f64::from(u16::MAX)) as u32;
+        let flags = u32::from(reading.clipped) | (reduction << 8);
+        out[at + 12..at + 16].copy_from_slice(&flags.to_le_bytes());
     }
 
     /// Clears a latched clip indicator.
@@ -965,6 +1006,7 @@ fn merge(held: Reading, fresh: Reading) -> Reading {
             rms: 0.0,
             clipped: held.clipped || fresh.clipped,
             frames: 0,
+            reduction_db: held.reduction_db.max(fresh.reduction_db),
         };
     }
     let energy = f64::from(held.rms).powi(2) * f64::from(held.frames)
@@ -976,12 +1018,40 @@ fn merge(held: Reading, fresh: Reading) -> Reading {
         rms,
         clipped: held.clipped || fresh.clipped,
         frames,
+        reduction_db: held.reduction_db.max(fresh.reduction_db),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ TASK-423: **the strip compressor's reduction rides its channel's
+    /// flags word** — the deepest since the last read, in hundredths of a
+    /// decibel in bits 8–23, beside the clip latch; drained with the reading.
+    #[test]
+    fn a_strip_reduction_rides_the_flags_word_and_is_drained() {
+        let meters = Meters::new(2);
+        meters.write(0, &[0.25, -0.5]);
+        meters.reduce(0, 3.0);
+        meters.reduce(0, 6.25);
+        meters.reduce(0, f32::NAN);
+        meters.reduce(0, -2.0);
+        assert!((meters.peek(0).reduction_db - 6.25).abs() < 1e-6);
+        let mut buffer = vec![0_u8; Meters::HEADER_BYTES + 2 * Meters::CHANNEL_BYTES];
+        let _ = meters
+            .snapshot_into(&mut buffer, Playhead::default(), Signals::default())
+            .expect("fits");
+        let at = Meters::HEADER_BYTES + 12;
+        let flags =
+            u32::from_le_bytes([buffer[at], buffer[at + 1], buffer[at + 2], buffer[at + 3]]);
+        assert_eq!(flags >> 8, 625, "the reduction, in hundredths of a decibel");
+        assert_eq!(flags & 1, 0, "and no clip");
+        assert!(
+            meters.peek(0).reduction_db.abs() < f32::EPSILON,
+            "drained with the reading"
+        );
+    }
 
     #[test]
     fn a_stereo_strip_reports_the_louder_lanes_peak() {
@@ -1322,7 +1392,7 @@ mod tests {
 
         // Header.
         assert_eq!(&buffer[0..4], &Meters::MAGIC.to_le_bytes(), "magic");
-        assert_eq!(&buffer[4..8], &10_u32.to_le_bytes(), "version");
+        assert_eq!(&buffer[4..8], &11_u32.to_le_bytes(), "version");
         assert_eq!(&buffer[8..12], &1_u32.to_le_bytes(), "channel count");
         assert_eq!(&buffer[12..16], &0_u32.to_le_bytes(), "flags");
         // ⛔ The transport, which is what makes a 60 fps playhead possible
@@ -1381,7 +1451,7 @@ mod tests {
             buffer,
             vec![
                 0x54, 0x45, 0x4d, 0x52, // magic, little-endian
-                0x0a, 0x00, 0x00, 0x00, // version
+                0x0b, 0x00, 0x00, 0x00, // version (11: TASK-423's reduction)
                 0x01, 0x00, 0x00, 0x00, // channels
                 0x00, 0x00, 0x00, 0x00, // flags
                 0x04, 0x03, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, // position

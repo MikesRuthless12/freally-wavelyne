@@ -452,7 +452,7 @@
    * whole declaration invalid, so a missing variable does not fall back to
    * something sensible, it removes the size from every region at once.
    *
-   * ⛔ These seven numbers are also `DEFAULTS.panelSizes` in
+   * ⛔ These nine numbers are also `DEFAULTS.panelSizes` in
    * `src/state/preferences.ts`, and `preferences.read.test.ts` fails if the two
    * disagree. Two copies is a real cost and it is paid deliberately: the only
    * way to have one would be to leave the CSS invalid until JavaScript runs. */
@@ -466,6 +466,10 @@
   --patterns-height: 220px;
   /* ⛔ The Sheets panel's band (TASK-390). */
   --sheets-height: 320px;
+  /* ⛔ The Lessons panel's column, left of the centre (TASK-401). */
+  --lessons-width: 380px;
+  /* ⛔ The Final check window's band, docked in under the Mixer (Phase M6). */
+  --finalcheck-height: 420px;
 
   --track-height-min: 28px;
   --track-height-default: 64px;

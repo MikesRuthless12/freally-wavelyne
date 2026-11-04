@@ -223,16 +223,35 @@ pub fn read_document_whole_in(dir: &Path, name: &str, most: usize) -> io::Result
 }
 
 /// [`read_document_whole`] at a path.
+///
+/// ⛔⛔ **Only a regular file is read** — 425.2's last batch (AR13''), asked of
+/// the OPENED handle, so nothing can take the name between the asking and the
+/// reading. ▶ The check stood in the lessons' store alone, so the words, the
+/// listening settings and every other document read here opened whatever stood
+/// at their names: a FIFO is opened only when a writer comes, which may be
+/// never, and a link to `/dev/zero` is a file that never ends — both under the
+/// session's lock. ⚠ Opened without waiting ([`open_to_read`]), and a link is
+/// followed and judged by what it reaches.
 fn read_whole(path: &Path, most: usize) -> io::Result<Option<String>> {
     use std::io::Read;
     let named = path
         .file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().into_owned());
-    let file = match fs::File::open(path) {
+    let file = match open_to_read(path) {
         Ok(file) => file,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(io::Error::new(error.kind(), format!("{named}: {error}"))),
     };
+    let regular = file
+        .metadata()
+        .map_err(|error| io::Error::new(error.kind(), format!("{named}: {error}")))?
+        .is_file();
+    if !regular {
+        // ⚠ Not `InvalidData`: that is this reader's word for bytes that are
+        // not the format — the soundbook's *damaged, move it aside* — and a
+        // folder or a FIFO in the file's place is no such thing.
+        return Err(io::Error::other(format!("{named} is not a file")));
+    }
     let mut bytes = Vec::new();
     let limit = u64::try_from(most).unwrap_or(u64::MAX).saturating_add(1);
     file.take(limit)
@@ -248,6 +267,34 @@ fn read_whole(path: &Path, most: usize) -> io::Result<Option<String>> {
         .map(Some)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, format!("{named} is not text")))
 }
+
+/// ⛔ **`path` opened to read, never waiting on what it is** — [`read_whole`]
+/// asks the handle. ⚠ On Unix with `O_NONBLOCK`, so a FIFO opens at once
+/// rather than when a writer comes (a regular file's reads ignore the flag);
+/// on Windows with `FILE_FLAG_BACKUP_SEMANTICS`, so a folder opens too and is
+/// refused for what it is, the same sentence as everywhere else.
+fn open_to_read(path: &Path) -> io::Result<fs::File> {
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, O_NONBLOCK);
+    #[cfg(windows)]
+    std::os::windows::fs::OpenOptionsExt::custom_flags(&mut options, FILE_FLAG_BACKUP_SEMANTICS);
+    options.open(path)
+}
+
+/// Unix's `O_NONBLOCK`, which `std` does not name (and `libc` is not a
+/// dependency of this crate): Linux's and Android's on every architecture this
+/// ships for (x86-64, ARM)…
+#[cfg(any(target_os = "linux", target_os = "android"))]
+const O_NONBLOCK: i32 = 0o4000;
+/// …and the BSDs' and Apple's.
+#[cfg(all(unix, not(any(target_os = "linux", target_os = "android"))))]
+const O_NONBLOCK: i32 = 0x0004;
+/// Windows' `FILE_FLAG_BACKUP_SEMANTICS`: a folder may be opened (to be asked
+/// what it is, and refused).
+#[cfg(windows)]
+const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
 
 /// ⛔ **[`update_document`] for a document whose loss matters** — read with
 /// [`read_document_whole`], so one this build cannot read is never written
@@ -375,6 +422,72 @@ mod tests {
                 Some(&serde_json::json!(7)),
                 "⛔⛔ writer {writer}'s key was lost to a writer that overlapped it"
             );
+        }
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// A scratch folder of this test's own.
+    fn scratch(name: &str) -> PathBuf {
+        let dir = env::temp_dir().join(format!("wavelyne-store-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).expect("a scratch folder");
+        dir
+    }
+
+    /// ⛔⛔ 425.2's last batch (AR13''): **a document that is not a file is
+    /// refused, saying so** — asked of the opened handle, never of the path
+    /// first. ▶ The regular-file check stood in the lessons' store alone, so
+    /// the words, the listening settings and every other document read here
+    /// opened whatever stood at their names. ⚠ A folder: on every platform.
+    #[test]
+    fn a_folder_where_a_document_should_be_is_refused_as_no_file() {
+        let dir = scratch("folder");
+        fs::create_dir_all(dir.join("words.json")).expect("a folder at the name");
+        match read_document_whole_in(&dir, "words.json", 1_000) {
+            Ok(read) => panic!("⛔ a folder read as a document: {read:?}"),
+            Err(error) => {
+                assert!(
+                    error.to_string().contains("words.json is not a file"),
+                    "⛔ refused without saying it is not a file: {error}"
+                );
+                // ⚠ Not the reader's word for bytes of the wrong format, which
+                // the soundbook calls damaged.
+                assert_ne!(error.kind(), io::ErrorKind::InvalidData, "{error}");
+            }
+        }
+        // ⚠ And a file there still reads.
+        fs::write(dir.join("kept.json"), "{}").expect("a file");
+        assert_eq!(
+            read_document_whole_in(&dir, "kept.json", 1_000).expect("reads"),
+            Some("{}".to_owned())
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// ⛔⛔ 425.2's last batch (AR13''): **a FIFO where a document should be is
+    /// refused at once** — opening one for reading waits for a writer that may
+    /// never come, and the words and listening settings are read under the
+    /// session's lock.
+    #[cfg(unix)]
+    #[test]
+    fn a_fifo_where_a_document_should_be_is_refused_at_once() {
+        let dir = scratch("fifo");
+        let made = std::process::Command::new("mkfifo")
+            .arg(dir.join("words.json"))
+            .status()
+            .expect("mkfifo runs");
+        assert!(made.success(), "a FIFO");
+        let (told, read) = std::sync::mpsc::channel();
+        let held = dir.clone();
+        std::thread::spawn(move || {
+            let _ = told.send(
+                read_document_whole_in(&held, "words.json", 1_000).map_err(|e| e.to_string()),
+            );
+        });
+        match read.recv_timeout(std::time::Duration::from_secs(10)) {
+            Ok(Err(said)) => assert!(said.contains("words.json is not a file"), "{said}"),
+            Ok(Ok(read)) => panic!("⛔ a FIFO read as a document: {read:?}"),
+            Err(_) => panic!("⛔ a FIFO held the document's read open"),
         }
         let _ = fs::remove_dir_all(&dir);
     }

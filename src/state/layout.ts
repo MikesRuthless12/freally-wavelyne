@@ -72,9 +72,9 @@ export interface PanelDescriptor {
 }
 
 /**
- * The seven panels, in the order they appear in the titlebar.
+ * The nine panels, in the order they appear in the titlebar.
  *
- * ⚠ The order matches `Mod+1…7`, so the row a user sees and the numbers they
+ * ⚠ The order matches `Mod+1…9`, so the row a user sees and the numbers they
  * press are the same sequence.
  *
  * ⚠ Seven of the twelve glyphs are not here, and that is not an oversight:
@@ -144,6 +144,28 @@ export const PANELS: readonly PanelDescriptor[] = [
     labelKey: 'panels.sheets',
     hintKey: 'panels.sheetsHint',
     shortcut: 'panel.sheets',
+  },
+  // ⛔⛔ **THE LESSONS** — Phase M5, TASK-401 (TASK-400's answer, owner
+  // 2026-11-04: *"A Lessons panel of its own, like the Stage and Sheets: a
+  // titlebar key, View ▸ Lessons, a `Mod+` number, hidden by default"*) —
+  // `Mod+8`, last in the row as it is last in `PANEL_IDS`.
+  {
+    id: 'lessons',
+    glyph: 'lessons',
+    labelKey: 'panels.lessons',
+    hintKey: 'panels.lessonsHint',
+    shortcut: 'panel.lessons',
+  },
+  // ⛔⛔ **THE FINAL CHECK** — Phase M6, TASK-417–419 (TASK-410's answer, owner
+  // 2026-11-04: *"One Final check window, like the Mixer: a titlebar key and
+  // View ▸ Final check"*) — `Mod+9`, last in the row as it is last in
+  // `PANEL_IDS`; a window of its own by default (`POPPABLE_IDS`).
+  {
+    id: 'finalcheck',
+    glyph: 'finalcheck',
+    labelKey: 'panels.finalcheck',
+    hintKey: 'panels.finalcheckHint',
+    shortcut: 'panel.finalcheck',
   },
 ];
 
@@ -229,9 +251,9 @@ const REGION_META = {
  * the region header's detach button.
  *
  * ⚠ `PANELS` plus the arrangement and the prompter — see [`ARRANGEMENT_REGION`]
- * and [`PROMPTER_REGION`] for why the lists are different. ⚠ The stage and the
- * sheets are panels and never windows (`DETACHABLE_IDS`), and have their names
- * all the same.
+ * and [`PROMPTER_REGION`] for why the lists are different. ⚠ The stage, the
+ * sheets and the lessons are panels and never windows (`DETACHABLE_IDS`), and
+ * have their names all the same.
  */
 export function regionMeta(id: RegionId): RegionMeta {
   return REGION_META[id];
@@ -636,7 +658,7 @@ function isShown(
   // ⛔ A panel that lives in a window is drawn there and never here, whatever
   // its docked flag says — one mixer, not two.
   if (inWindow(id, poppedOut, lent)) return false;
-  // ⚠ The stage and the sheets are never away: they cannot be windows.
+  // ⚠ The stage, the sheets and the lessons are never away: they cannot be windows.
   if (isDetachable(id) && away[id]) return false;
   const asked = (isPoppable(id) ? lent[id] : undefined) ?? panels[id];
   return asked && (!collapsed.includes(id) || insisted[id]);

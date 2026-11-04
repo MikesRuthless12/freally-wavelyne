@@ -42,10 +42,10 @@
 //! `clipconvert::reading` asks too (IA4). ⚠ `editor::transients` still takes
 //! `source_start_frame` on its own — another owner's file, reported.
 
-use wavelyne_project::clip::{Clip, ClipContent, StretchMode};
+use wavelyne_project::clip::{Clip, ClipContent, StretchMode, WarpMarker};
 use wavelyne_project::source::Note;
 use wavelyne_project::track::{DrumLane, DrumMap, Track};
-use wavelyne_project::Project;
+use wavelyne_project::{AudioSourceId, Project};
 
 /// The frames between two ticks, at a given sample rate.
 ///
@@ -126,7 +126,10 @@ pub fn source_start_of(project: &Project, clip: &Clip, rate: u32) -> u64 {
     }
     // ⚠ `rate` stands in for the session's: the ratio is source time over
     // timeline time, and measuring both sides at one rate is that ratio exactly.
-    let ratio = repitch_rate(project, clip, rate);
+    // ⛔ **`warp_rate`, so a STRETCHED clip skips its trim at its rate too**
+    // (TASK-413): it walks its material `r` times as fast as the timeline, the
+    // way a repitched one does — only its pitch stays.
+    let ratio = warp_rate(project, clip, rate);
     #[allow(
         clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
@@ -187,9 +190,11 @@ pub fn at_session_rate(frames: u64, source_rate: u32, session_rate: u32) -> u64 
 /// producer cut.
 ///
 /// ⚠ **`Off` and `Stretch` both answer 1.0, for different reasons.** `Off` is
-/// the producer asking for the samples at their own rate. `Stretch` is
-/// pitch-preserving and is NOT IMPLEMENTED -- it needs a time-stretcher, not a
-/// ratio -- so it plays natively rather than silently repitching.
+/// the producer asking for the samples at their own rate. `Stretch` keeps its
+/// pitch: its material is read from a RENDITION already stretched by
+/// [`stretch_rate`] (TASK-413, `rendition`), at 1:1 — so the READ is never
+/// resampled, and resampling it would move the pitch the stretch kept.
+/// [`warp_rate`] is the rate the material is walked at, for both.
 ///
 /// ⛔⛔ **A REVERSED OR LOOPING CLIP PLAYS AT ITS OWN RATE, FULL STOP.**
 /// `AudioEditorView::can_repitch` is `!reversed && !loop_enabled`, and the
@@ -200,26 +205,100 @@ pub fn at_session_rate(frames: u64, source_rate: u32, session_rate: u32) -> u64 
 /// nothing about a rate.
 #[must_use]
 pub fn repitch_rate(project: &Project, clip: &Clip, session_rate: u32) -> f64 {
+    let ClipContent::Audio { stretch, .. } = clip.content else {
+        return 1.0;
+    };
+    if stretch == StretchMode::Repitch {
+        marks_rate(project, clip, session_rate)
+    } else {
+        1.0
+    }
+}
+
+/// ⛔⛔ **HOW FAST A WARPED CLIP WALKS ITS MATERIAL**, source time over timeline
+/// time — [`repitch_rate`] for `Repitch`, [`stretch_rate`] for `Stretch`, 1.0
+/// for `Off`. What a trim skips at ([`source_start_of`]) and where a pitch move
+/// drawn on the timeline lands in the file (`editor::pitch_move_gesture`).
+#[must_use]
+pub fn warp_rate(project: &Project, clip: &Clip, session_rate: u32) -> f64 {
+    let ClipContent::Audio { stretch, .. } = clip.content else {
+        return 1.0;
+    };
+    match stretch {
+        StretchMode::Repitch => marks_rate(project, clip, session_rate),
+        StretchMode::Stretch => stretch_rate(project, clip).unwrap_or(1.0),
+        StretchMode::Off => 1.0,
+    }
+}
+
+/// ⛔⛔ **THE RATE A STRETCHED CLIP FOLLOWS THE TEMPO AT** — TASK-413, or
+/// `None` when it is not stretched (another mode, reversed, looping, fewer than
+/// two marks, or marks that ask for no change).
+///
+/// ⚠ **Measured in SECONDS, not at a session rate**, unlike the repitch read's:
+/// it names the clip's rendition (`rendition::plan`), and a rendition made at
+/// 48 kHz has to be the same file an export at 96 kHz asks for. The source span
+/// over its own rate, against the grid span through the tempo map — the same
+/// ratio, with nothing truncated to a frame on either side.
+#[must_use]
+pub fn stretch_rate(project: &Project, clip: &Clip) -> Option<f64> {
+    let ClipContent::Audio { stretch, .. } = clip.content else {
+        return None;
+    };
+    if stretch != StretchMode::Stretch {
+        return None;
+    }
+    let (first, last, source_id) = warp_span(clip)?;
+    let source_rate = project.audio_source(source_id)?.sample_rate;
+    if source_rate == 0 {
+        return None;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let span = (last.source_frame - first.source_frame) as f64 / f64::from(source_rate);
+    let map = project.tempo_map();
+    let grid = wavelyne_project::timeline::seconds_at(last.tick, project.ppq(), map)
+        - wavelyne_project::timeline::seconds_at(first.tick, project.ppq(), map);
+    if grid.is_nan() || grid <= 0.0 || span <= 0.0 {
+        return None;
+    }
+    let rate = (span / grid).clamp(*REPITCH_RANGE.start(), *REPITCH_RANGE.end());
+    // ⚠ To a millionth, so float noise in the tempo map never names a second
+    // rendition of the same stretch. A millionth of a 3-minute clip is 0.2 ms.
+    let rate = (rate * 1e6).round() / 1e6;
+    (rate.to_bits() != 1.0_f64.to_bits()).then_some(rate)
+}
+
+/// ⛔ **The two warp marks that tie a clip's material to the grid**, first and
+/// last, and the source they are in — `None` for a clip that holds notes, a
+/// reversed or looping one (see [`repitch_rate`]), fewer than two marks, or
+/// marks that span nothing. ⚠ One answer for both of the rates read from them,
+/// [`marks_rate`] and [`stretch_rate`].
+fn warp_span(clip: &Clip) -> Option<(&WarpMarker, &WarpMarker, AudioSourceId)> {
     let ClipContent::Audio {
-        stretch,
         reversed,
         ref warp_markers,
         source_id,
         ..
     } = clip.content
     else {
-        return 1.0;
+        return None;
     };
-    if stretch != StretchMode::Repitch || reversed || clip.loop_enabled {
-        return 1.0;
+    if reversed || clip.loop_enabled {
+        return None;
     }
-    let (Some(first), Some(last)) = (warp_markers.first(), warp_markers.last()) else {
-        return 1.0;
-    };
+    let (first, last) = (warp_markers.first()?, warp_markers.last()?);
     // ⚠ One mark, or two on the same frame, is no span.
-    if last.source_frame <= first.source_frame || last.tick <= first.tick {
+    (last.source_frame > first.source_frame && last.tick > first.tick)
+        .then_some((first, last, source_id))
+}
+
+/// The rate a clip's warp marks describe, whatever its mode — the shared half
+/// of [`repitch_rate`] and [`warp_rate`]: 1.0 for a reversed or looping clip or
+/// fewer than two marks ([`warp_span`]).
+fn marks_rate(project: &Project, clip: &Clip, session_rate: u32) -> f64 {
+    let Some((first, last, source_id)) = warp_span(clip) else {
         return 1.0;
-    }
+    };
 
     // ⛔ **Source frames are FILE frames and the grid is in SESSION frames.**
     // Dividing one by the other without converting is the 44.1-in-48 bug.

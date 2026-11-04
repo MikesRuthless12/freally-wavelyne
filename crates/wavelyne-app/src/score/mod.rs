@@ -30,17 +30,32 @@
 
 mod app_info;
 mod grade;
+// ⛔⛔ The lessons (Phase M5, TASK-401 to TASK-408): the desk behind
+// Handscore's `lessons_*`, `classics_*` and `song_version*` commands.
+pub mod lessons;
+// ⛔⛔ Live listening through Wavelyne's input (TASK-405): Handscore's
+// `listen_*` commands, the engine's listening tap heard off the audio thread.
+pub mod listen;
 // ⛔ The Lyric Lane's checks, `lyrics_craft` (TASK-395).
 mod lyrics;
 mod map;
 mod registry;
 mod sheets;
+// ⛔ Read Aloud's voice on Linux, `tts_speak` / `tts_stop` (TASK-404): the user's own speech
+// program, never bundled.
+mod speech;
 mod stage;
 mod transport;
 mod wire;
 // ⛔ The producer's own words, `words_get` / `words_add` (TASK-395).
 mod words;
 
+pub use lessons::{Cue, Desk, Ears, Lesson};
 pub use map::{map, row, Fate, Row};
-pub use registry::{Answer, Bridge, Gesture, Handler, Kind, PlanFn, ReadFn, Reading, ReplyFn};
+pub use registry::{
+    Answer, Bridge, Gesture, Handler, Kind, LessonFn, PlanFn, ReadFn, Reading, ReplyFn,
+};
+// ⛔ Read Aloud's voice stopped — what the application calls on its way out, so an
+// espeak-ng reading never outlives Wavelyne (425.2).
+pub use speech::stop_for_good as stop_speaking;
 pub use wire::{keys, BridgeError, Response, MAX_BODY_BYTES};

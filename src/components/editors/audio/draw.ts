@@ -66,6 +66,7 @@ export function paintWave(paint: WavePaint): void {
   paintTransients(paint);
   paintFades(paint);
   paintEnvelope(paint);
+  paintPitchMoves(paint);
   paintSelection(paint);
   paintPlayhead(paint);
   paintEdges(paint);
@@ -234,6 +235,29 @@ function paintEnvelope(paint: WavePaint): void {
     else ctx.lineTo(x, y);
   });
   ctx.stroke();
+}
+
+/**
+ * ⛔ **Where the clip is moved in pitch** — TASK-412: a bar along the foot of
+ * the waveform under each moved span, so a producer can see what *Clear pitch
+ * moves* would take away.
+ *
+ * ⚠ **A bar, not a wash**: a wash is what a selection looks like, and a move
+ * drawn like one would read as something selected. ⚠ The green ink — a bar is
+ * a mark, and the lime is only ever a fill (`Palette::primary`).
+ */
+function paintPitchMoves(paint: WavePaint): void {
+  const { ctx, height, colours, view, layout } = paint;
+  if (view.pitchMoves.length === 0) return;
+  ctx.save();
+  ctx.fillStyle = colours.primaryInk;
+  for (const { fromTick, toTick } of view.pitchMoves) {
+    const from = tickToX(fromTick, layout);
+    const to = tickToX(toTick, layout);
+    if (to < 0 || from > layout.width) continue;
+    ctx.fillRect(Math.round(from), height - 4, Math.max(1, Math.round(to - from)), 4);
+  }
+  ctx.restore();
 }
 
 /**

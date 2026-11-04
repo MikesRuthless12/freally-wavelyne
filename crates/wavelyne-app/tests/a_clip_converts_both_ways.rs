@@ -25,11 +25,16 @@
 //! rewritten out of its history.
 
 // ⚠ Workspace dependencies this test does not use.
+use engine as _;
+use freally_library as _;
 use wavelyne_host as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
 use serde_json as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 

@@ -37,6 +37,10 @@ export type ShortcutId =
   | 'panel.stage'
   // ⛔ The Sheets panel (TASK-390, 2026-11-02): `Mod+7`, derived the same way.
   | 'panel.sheets'
+  // ⛔ The Lessons panel (TASK-401, 2026-11-04): `Mod+8`, derived the same way.
+  | 'panel.lessons'
+  // ⛔ The Final check window (Phase M6, 2026-11-04): `Mod+9`, derived the same way.
+  | 'panel.finalcheck'
   | 'app.settings'
   | 'project.new'
   | 'project.open'
@@ -218,7 +222,7 @@ export const SHEET_KEYS = [
 ] as const satisfies readonly ShortcutId[];
 
 export const SHORTCUTS: readonly Shortcut[] = [
-  // ⛔ **`Mod+1…7` is derived from the region order, not transcribed from it.**
+  // ⛔ **`Mod+1…9` is derived from the region order, not transcribed from it.**
   // The digit a user presses is the region's index in `PANEL_IDS`, which is also
   // the order `PANELS` draws the titlebar row in — so the row they see and the
   // numbers they press cannot come apart. Written out by hand, reordering the

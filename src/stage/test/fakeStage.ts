@@ -60,6 +60,12 @@ const METHODS = [
   // ⛔ TASK-391 (Phase M4): the desk's sheet and the pace its pages turn at.
   'setSheetBuilder',
   'setPageTurn',
+  // ⛔ Phase M5 (TASK-401): a lesson's guides — the keys lit, the names fading, the neck's dots
+  // and the pads' lights.
+  'setLit',
+  'setLabelFade',
+  'setNeckGuide',
+  'setPadsGuide',
 ] as const;
 
 /** A stage that records what it is told — or, `throwing`, one whose context cannot be made. */

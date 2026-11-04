@@ -36,6 +36,7 @@ import { DeviceRecipe, type DeviceRecipeProps } from './DeviceRecipe';
 import { DeviceShell } from './DeviceShell';
 import { EnvelopeEditor, type EnvelopeEditorProps } from './envelopes/EnvelopeEditor';
 import { ParamKnob } from './ParamKnob';
+import { SuggestionKey, type SuggestionKeyProps } from './Suggestion';
 
 export interface DevicePanelProps {
   readonly panel: DevicePanelView;
@@ -56,6 +57,12 @@ export interface DevicePanelProps {
    * could be dragged and kept nothing would be worse than no curve.
    */
   readonly onDraw?: EnvelopeEditorProps['onDraw'];
+  /**
+   * ⛔⛔ **A suggestion for this card** — TASK-420: measured from what arrives
+   * at it, applied as one undo step. ⚠ Optional: only an effect of Wavelyne's
+   * own is measured, so an instrument's or a note device's panel has none.
+   */
+  readonly suggest?: Pick<SuggestionKeyProps, 'measure' | 'apply'> | undefined;
 }
 
 /**
@@ -128,6 +135,7 @@ export function DevicePanel({
   onParam,
   recipe,
   onDraw,
+  suggest,
 }: DevicePanelProps) {
   const { t } = useTranslation();
   return (
@@ -159,6 +167,12 @@ export function DevicePanel({
         bands={bandsOf(panel.params)}
         onParam={onParam}
         envelopes={panel.envelopes}
+        /* ⛔⛔ TASK-414: **drawn live while this panel is open** — the engine
+           copies this device's sound for as long as the face is mounted, and
+           not a block longer. */
+        device={panel.id}
+        levels={panel.levels}
+        params={panel.params}
       />
       {/* ⛔⛔ **The envelopes to draw by hand, under their traces** — TASK-378,
           stage 2. ⚠ The face above is the runtime's run of them; this is
@@ -170,6 +184,20 @@ export function DevicePanel({
           params={panel.params}
           onParam={onParam}
           onDraw={onDraw}
+        />
+      )}
+      {/* ⛔⛔ TASK-420: **the card's suggestion**, under its live picture — the
+          picture shows the sound, the suggestion says what to do about it. Each
+          move reads in the device's own words and readouts. */}
+      {suggest !== undefined && (
+        <SuggestionKey
+          {...suggest}
+          describe={(change) => ({
+            label: t(`controlLabels.${change.labelKey}`, { defaultValue: change.name }),
+            from: change.fromText,
+            to: change.toText,
+          })}
+          testId={`device-suggest-${panel.typeId}`}
         />
       )}
       {/* ⛔ **Above the controls and below the picture**, because a recipe is

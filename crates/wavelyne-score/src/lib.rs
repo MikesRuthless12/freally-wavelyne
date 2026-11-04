@@ -72,7 +72,11 @@ pub mod import;
 pub mod instruments;
 pub mod lessons;
 pub mod listen;
-pub mod loudness;
+// ⚠ **No `loudness` of its own any more** (425.1's `/simplify`, 2026-11-04): Handscore's
+// BS.1770 reading of a print came with the core in M1 and nothing in the workspace ever called
+// it — a mixing lesson's print is measured by the tree's one meter,
+// `wavelyne_studio::loudness::PrintMeter` (TASK-406, `score::lessons::make`), the meter TASK-411
+// kept when it removed Wavelyne's own two.
 pub mod lyrics;
 pub mod matching;
 pub mod model;
@@ -88,3 +92,14 @@ pub mod strokes;
 // ⛔ `src/bindings/score.ts` — the page's types in one file, and why one file.
 #[cfg(test)]
 mod bindings;
+
+// ⚠ The engine is a dev-dependency for the listening tests that play the fixtures through its
+// tap (`tests/listen_through_the_tap.rs`, TASK-405); this crate's own unit tests link it too,
+// and `unused_crate_dependencies` is a workspace lint.
+#[cfg(test)]
+use wavelyne_audio as _;
+
+// ⚠ `sha2` is a dev-dependency for `tests/lesson_starts.rs` (TASK-401A: each baked start held to
+// its recorded SHA-256); the unit tests link it too.
+#[cfg(test)]
+use sha2 as _;

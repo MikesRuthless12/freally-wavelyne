@@ -87,6 +87,7 @@ function open(over: Partial<AudioEditorView> = {}): void {
       stretch: 'off',
       warpBars: 0,
       canRepitch: true,
+      pitchMoves: [],
       ...over,
     },
     problem: undefined,
@@ -385,16 +386,17 @@ describe('the audio clip editor', () => {
     expect(select.getAttribute('title')).toMatch(/cannot follow the tempo/i);
   });
 
-  it('⚠ pitch-preserving stretch is offered and DISABLED, not hidden', () => {
-    // ▶ It is in the model and in the file format. A producer opening a
-    // project that carries it should see what it is set to rather than have the
-    // panel pretend the mode does not exist — but it is not built, so it
-    // cannot be chosen.
+  it('⛔ pitch-preserving stretch can be chosen now that it is built (TASK-413)', () => {
+    // ▶ It was offered DISABLED while nothing could stretch without moving the
+    // pitch — a mode in the model and the file format a producer could see and
+    // not choose. TASK-413 built it (WSOLA, made off the audio thread into the
+    // clip's rendition), so the option is live and its name says what it does.
     open();
     render(<AudioClipEditor />);
     const option = screen
       .getByTestId('audio-stretch')
       .querySelector('option[value="stretch"]') as HTMLOptionElement;
-    expect(option.disabled).toBe(true);
+    expect(option.disabled).toBe(false);
+    expect(option.textContent).toBe('Stretch (keeps the pitch)');
   });
 });

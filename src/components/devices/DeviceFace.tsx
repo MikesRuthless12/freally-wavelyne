@@ -26,10 +26,24 @@ import { useTranslation } from 'react-i18next';
 import type { CurvePoint } from '../../bindings/CurvePoint';
 import type { EnvelopeTrace } from '../../bindings/EnvelopeTrace';
 import type { Face } from '../../bindings/Face';
+import type { LevelPoint } from '../../bindings/LevelPoint';
+import type { PanelParam } from '../../bindings/PanelParam';
 import type { TransferPoint } from '../../bindings/TransferPoint';
+import { NEED_SPECTRUM } from '../../lib/faceBridge';
+import { useFaces, useLiveFace, type LiveFace } from '../../state/faces';
+import { useReducedMotion } from '../../state/motion';
 
 import { DeviceCurve } from './DeviceCurve';
 import { EnvelopeFace } from './EnvelopeFace';
+import {
+  BandSpectrum,
+  GainTrace,
+  LevelCurve,
+  LevelScope,
+  SpectrumFace,
+  Vectorscope,
+} from './LiveFace';
+import { QUIET, REDUCTION_REACH_DB, bandOf, needsOf, type Spectrum } from './liveReadings';
 import type { Band } from './bands';
 
 interface DeviceFaceProps {
@@ -62,6 +76,16 @@ interface DeviceFaceProps {
    * every device whose face is not `envelope`.
    */
   readonly envelopes?: readonly EnvelopeTrace[] | undefined;
+  /**
+   * ⛔⛔ **The device this face draws LIVE** — TASK-414: its id, shown to the
+   * engine while this face is mounted (`state/faces.ts`). ⚠ Absent, the face
+   * draws its resting values only, as every face did before.
+   */
+  readonly device?: string | undefined;
+  /** ⛔ TASK-414: a dynamics device's measured level curve, or absent. */
+  readonly levels?: readonly LevelPoint[] | undefined;
+  /** Its controls — for the one line a face draws from a control, a threshold. */
+  readonly params?: readonly PanelParam[] | undefined;
 }
 
 /**
@@ -81,9 +105,16 @@ interface DeviceFaceProps {
 function TransferCurve({
   points,
   label,
+  dot = null,
 }: {
   readonly points: readonly TransferPoint[];
   readonly label: string;
+  /**
+   * ⛔ TASK-414: **the sound now, riding the curve** — this block's loudest
+   * sample in against its loudest out, both measured. ⚠ `null` with nothing
+   * going in.
+   */
+  readonly dot?: { readonly input: number; readonly output: number } | null;
 }) {
   // ⛔ **The extent comes from the measurement**, so a device that adds gain is
   // not silently cropped to ±1. ⚠ At least 1, or a nearly-clean device would be
@@ -131,6 +162,15 @@ function TransferCurve({
           data-testid="face-transfer-unity"
         />
         <path className="wavelyne-face-transfer-path" d={path} data-testid="face-transfer-path" />
+        {dot !== null && (
+          <circle
+            className="wavelyne-face-dot"
+            cx={Math.min(100, Math.max(0, at(dot.input))).toFixed(2)}
+            cy={Math.min(100, Math.max(0, 100 - at(dot.output))).toFixed(2)}
+            r={3}
+            data-testid="face-transfer-dot"
+          />
+        )}
       </svg>
       <span className="wavelyne-face-readout" data-testid="face-transfer-readout">
         {departure.toFixed(2)}
@@ -138,9 +178,6 @@ function TransferCurve({
     </div>
   );
 }
-
-/** How far a reduction meter reads, in decibels. ⚠ Fixed, so two look alike. */
-const REDUCTION_FLOOR_DB = 24;
 
 /**
  * ⛔ **The gain reduction, as a bar that grows downwards.**
@@ -152,8 +189,11 @@ const REDUCTION_FLOOR_DB = 24;
 function GainReduction({ db, label }: { readonly db: number; readonly label: string }) {
   // ⚠ Reduction is reported as a negative number or as an amount taken off;
   // both are drawn as *how much*, so the sign cannot make the bar vanish.
-  const amount = Math.min(Math.abs(db), REDUCTION_FLOOR_DB);
-  const share = amount / REDUCTION_FLOOR_DB;
+  const amount = Math.abs(db);
+  // ⛔ 425.2: **the BAR stops at its reach; the NUMBER does not.** A closed
+  // gate read from its level gap takes 40 dB and more, and a readout held to
+  // the bar's 24 would say 24 dB of it — the number is the measurement.
+  const share = Math.min(amount, REDUCTION_REACH_DB) / REDUCTION_REACH_DB;
   return (
     <div className="wavelyne-face wavelyne-face-reduction" data-testid="face-gain-reduction">
       <div className="wavelyne-face-meter" role="img" aria-label={label}>
@@ -198,10 +238,70 @@ function StereoField({ value, label }: { readonly value: number; readonly label:
 }
 
 /**
- * ⛔⛔ **THE PICTURE THIS DEVICE DECLARED, AND ONLY THAT ONE.**
+ * ⛔ **A dynamics device's face** — TASK-414: its level curve with the sound
+ * riding it, its reduction scrolling (not with reduced motion) against the
+ * level that went in and its threshold, and the needle with its number.
+ * ⚠ Nothing at all when none of the three has anything measured to show.
+ */
+function Dynamics({
+  live,
+  spectrum,
+  reduction,
+  levels,
+  threshold,
+  band,
+  reduced,
+}: {
+  readonly live: LiveFace | undefined;
+  /** The live spectrum, in and out, or `null` — see [[spectrumOf]]. */
+  readonly spectrum: Spectrum | null;
+  readonly reduction: number | null;
+  readonly levels: readonly LevelPoint[] | undefined;
+  readonly threshold: number | null;
+  /** ⛔ A de-esser's band, from its controls — drawn over the live spectrum. */
+  readonly band: { readonly low: number; readonly high: number } | null;
+  readonly reduced: boolean;
+}) {
+  const { t } = useTranslation();
+  const curve = levels !== undefined && levels.length > 0 ? levels : null;
+  const trace = live !== undefined && !reduced && live.history.length > 0;
+  const heard = band !== null && spectrum !== null;
+  if (curve === null && !trace && !heard && reduction === null) return null;
+  return (
+    <div className="wavelyne-face wavelyne-face-dynamics" data-testid="face-dynamics">
+      {curve !== null && (
+        <LevelCurve levels={curve} live={live} label={t('devices.faces.levelCurve')} />
+      )}
+      {heard && (
+        <BandSpectrum spectrum={spectrum} band={band} label={t('devices.faces.spectrum')} />
+      )}
+      {trace && <GainTrace live={live} threshold={threshold} label={t('devices.faces.trace')} />}
+      {reduction !== null && (
+        <GainReduction db={reduction} label={t('devices.faces.gainReduction')} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * ⛔ **A face's live spectrum, in and out — or `null`** until the engine has
+ * measured one (a face that never asked for it, or before its first answer).
+ */
+function spectrumOf(live: LiveFace | undefined): Spectrum | null {
+  return live !== undefined && live.bandsIn !== null && live.bandsOut !== null
+    ? { in: live.bandsIn, out: live.bandsOut }
+    : null;
+}
+
+/**
+ * ⛔⛔ **THE PICTURE THIS DEVICE DECLARED, AND ONLY THAT ONE — LIVE WHERE IT
+ * CAN BE.**
  *
  * Answers `null` for a device that declared none, and for one whose measurement
- * has not arrived — see the module note.
+ * has not arrived — see the module note. ⛔ TASK-414: with `device` given, the
+ * face is shown to the engine while it is mounted and draws what the engine's
+ * own instance is doing (`LiveFace.tsx`); until the engine answers — and in a
+ * page with no engine — it draws the resting values, as it always did.
  */
 export function DeviceFace({
   face,
@@ -213,50 +313,122 @@ export function DeviceFace({
   bands,
   onParam,
   envelopes,
+  device,
+  levels,
+  params,
 }: DeviceFaceProps) {
   const { t } = useTranslation();
+  // ⛔ A dynamics device with a band (the de-esser) asks for its spectrum too.
+  const band = face.visual === 'gainReduction' ? bandOf(params) : null;
+  const visualNeeds = needsOf(face.visual);
+  const needs = visualNeeds === null ? null : visualNeeds | (band === null ? 0 : NEED_SPECTRUM);
+  const live = useLiveFace(needs === null ? undefined : device, needs ?? 0);
+  const reduced = useReducedMotion();
+  const full = useFaces((state) => state.full);
+  // ⛔ A face the engine had no room for says so, rather than a still picture
+  // that looks live.
+  const note =
+    device !== undefined && needs !== null && live === undefined && full ? (
+      <p className="wavelyne-face-note" data-testid="face-full">
+        {t('devices.faces.full')}
+      </p>
+    ) : null;
+  const latest = live?.latest ?? null;
+  const spectrum = spectrumOf(live);
 
+  let picture;
   switch (face.visual) {
     case 'eqCurve':
       // ⚠ `DeviceCurve` already draws nothing for an empty curve, on a
-      // calibrated axis it shares with the analyser. One curve renderer.
-      return <DeviceCurve curve={curve} name={name} bands={bands} onParam={onParam} />;
-    case 'gainReduction':
-      return reductionDb === null ? null : (
-        <GainReduction db={reductionDb} label={t('devices.faces.gainReduction')} />
+      // calibrated axis it shares with the analyser. One curve renderer — and
+      // the live spectrum is drawn INTO it, on the same frequency axis.
+      picture = (
+        <DeviceCurve
+          curve={curve}
+          name={name}
+          bands={bands}
+          onParam={onParam}
+          spectrum={spectrum}
+        />
       );
-    case 'stereoField':
-      return correlation === null ? null : (
-        <StereoField value={correlation} label={t('devices.faces.stereoField')} />
+      break;
+    case 'gainReduction': {
+      const threshold = params?.find((param) => param.id === 'threshold')?.value ?? null;
+      picture = (
+        <Dynamics
+          live={live}
+          spectrum={spectrum}
+          reduction={latest !== null ? latest.reductionDb : reductionDb}
+          levels={levels}
+          threshold={threshold}
+          band={band}
+          reduced={reduced}
+        />
       );
+      break;
+    }
+    case 'stereoField': {
+      const value = live?.correlation ?? correlation;
+      picture =
+        value === null && (live === undefined || live.scope.length === 0) ? null : (
+          <div className="wavelyne-face wavelyne-face-field" data-testid="face-field">
+            {live !== undefined && live.scope.length > 0 && (
+              <Vectorscope live={live} label={t('devices.faces.vectorscope')} />
+            )}
+            {value !== null && <StereoField value={value} label={t('devices.faces.stereoField')} />}
+          </div>
+        );
+      break;
+    }
     case 'envelope':
       // ⛔ TASK-378: run by the runtime that plays them, from the saved
       // controls. ⚠ Nothing when none is on — see `EnvelopeFace`.
-      return envelopes === undefined ? null : <EnvelopeFace traces={envelopes} />;
+      picture = envelopes === undefined ? null : <EnvelopeFace traces={envelopes} />;
+      break;
     case 'transferCurve':
-      // ⛔ **The measurement exists now** — `wavelyne_dsp::analysis::transfer`
+      // ⛔ **The measurement exists** — `wavelyne_dsp::analysis::transfer`
       // sends a sine through the real device. ⚠ Still nothing when it is empty,
       // which is a device that changed nothing: a straight line along the
-      // diagonal is not information.
-      return transfer.length === 0 ? null : (
-        <TransferCurve points={transfer} label={t('devices.faces.transferCurve')} />
-      );
-    // ⛔⛔ **DECLARED AND NOT YET DRAWN, AND SAYING SO IS THE POINT.**
-    //
-    // ▶ A spectrum and a scope each need a measurement this build does not take
-    // yet: there is no live FFT tap on a device and no sample tap. ⚠ Drawing a
-    // *plausible* shape from the controls would be exactly what § 3.5 forbids —
-    // a picture of the panel rather than of the sound — so these draw nothing
-    // until the measurement exists. The declaration is already right; only the
-    // tap is missing.
-    //
-    // ⚠ **The transfer curve above is what that looks like once it arrives**, and
-    // it took a measurement rather than a guess: `transfer::measure` runs the
-    // device instead of asking it.
+      // diagonal is not information. ⛔ TASK-414: the sound now rides it.
+      picture =
+        transfer.length === 0 ? null : (
+          <TransferCurve
+            points={transfer}
+            label={t('devices.faces.transferCurve')}
+            dot={
+              latest !== null && latest.levelIn > QUIET
+                ? { input: latest.levelIn, output: latest.levelOut }
+                : null
+            }
+          />
+        );
+      break;
+    // ⛔⛔ **A SPECTRUM AND A SCOPE ARE DRAWN ONLY FROM THE ENGINE'S OWN
+    // INSTANCE** — TASK-414. Both are pictures of the SOUND, and a device built
+    // off the audio thread has heard none: drawing a plausible shape from the
+    // controls would be exactly what § 3.5 forbids. So, until the engine
+    // answers, nothing.
     case 'spectrum':
+      picture =
+        spectrum === null ? null : (
+          <SpectrumFace spectrum={spectrum} label={t('devices.faces.spectrum')} />
+        );
+      break;
     case 'scope':
+      picture =
+        live === undefined ? null : (
+          <LevelScope live={live} reduced={reduced} label={t('devices.faces.scope')} />
+        );
+      break;
     case 'none':
     default:
-      return null;
+      picture = null;
   }
+  if (note === null) return picture;
+  return (
+    <>
+      {picture}
+      {note}
+    </>
+  );
 }

@@ -93,6 +93,13 @@ pub struct Taps {
     on: AtomicBool,
     /// ⛔ How many pushes were refused because their slot was past the bank.
     dropped: AtomicUsize,
+    /// ⛔⛔ **The live device faces' bank** — TASK-414, [`crate::faces`].
+    /// Carried here because the live stream's taps are the one thing every
+    /// render path already has to name: the live stream builds its taps
+    /// [`Self::with_faces`]; every bounce, freeze, export and test passes
+    /// [`Self::none`] (or a bank of its own), so no render but the one a
+    /// producer hears can draw into a card on screen.
+    faces: Option<&'static crate::faces::FaceBank>,
 }
 
 impl Default for Taps {
@@ -119,7 +126,23 @@ impl Taps {
             sides,
             on: AtomicBool::new(false),
             dropped: AtomicUsize::new(0),
+            faces: None,
         }
+    }
+
+    /// ⛔⛔ **These taps also copy every SHOWN device face** — TASK-414. For
+    /// the live stream alone; see the field's note.
+    #[must_use]
+    pub fn with_faces(mut self, bank: &'static crate::faces::FaceBank) -> Self {
+        self.faces = Some(bank);
+        self
+    }
+
+    /// The face bank these taps carry, if any. ⚠ Read once a block by the
+    /// render plan, and copied (a reference) to every lane.
+    #[must_use]
+    pub fn faces(&self) -> Option<&'static crate::faces::FaceBank> {
+        self.faces
     }
 
     /// ⛔ **A bank that captures nothing, and allocates nothing to do it.**
@@ -141,6 +164,7 @@ impl Taps {
             sides: Vec::new(),
             on: AtomicBool::new(false),
             dropped: AtomicUsize::new(0),
+            faces: None,
         }
     }
 

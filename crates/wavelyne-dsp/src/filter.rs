@@ -136,6 +136,25 @@ pub struct Coefficients {
     m2: f64,
 }
 
+impl Coefficients {
+    /// ⛔ **The same frequency as a band-pass of `q`, 0 dB at its centre** —
+    /// for a band whose width moves every sample while its frequency does
+    /// not: one division, where a whole design is a `tan` and a `powf`.
+    /// `De-Esser`'s split band (TASK-411): `x + (g − 1)·band(x)` with the
+    /// band's Q times `√g` is, exactly, the bell of depth `g` it replaced.
+    #[must_use]
+    pub fn normalised_band_pass(self, q: f64) -> Self {
+        let k = 1.0 / q.max(1e-9);
+        Self {
+            g: self.g,
+            k,
+            m0: 0.0,
+            m1: k,
+            m2: 0.0,
+        }
+    }
+}
+
 impl Band {
     /// A low-pass at `freq_hz` with a Butterworth Q.
     #[must_use]
@@ -1068,72 +1087,6 @@ impl DcBlocker {
         self.x1 = input;
         self.y1 = output;
         output
-    }
-}
-
-/// ⛔ **A direct-form-II transposed biquad**, for the one job the SVF cannot do.
-///
-/// ⚠ **This is not a second filter core and it must not become one.** Every
-/// *design* in this product goes through [`Svf`]. A biquad is here because
-/// **ITU-R BS.1770-4 defines its filter by its coefficients**, not by a
-/// prototype: matching the standard means running the standard's difference
-/// equation, and a topology that merely has the same magnitude response would
-/// give a loudness reading that is close and not equal. A meter that is close
-/// is the flattering meter [`crate::level`] exists to not be.
-///
-/// ⛔ **Do not reach for this to build a device.** If a device needs a filter,
-/// it needs a [`Band`]. ⚠ **Nothing enforces that** — there is no
-/// `tests/one_filter_core.rs`, whatever this used to say. Today `level.rs` is
-/// the only thing outside this module that constructs one, and a grep for
-/// `Biquad::new` is the whole of the check.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Biquad {
-    /// Feed-forward coefficients, already divided by `a0`.
-    b: [f64; 3],
-    /// Feedback coefficients `a1`, `a2`, already divided by `a0`.
-    a: [f64; 2],
-    /// First state.
-    s1: f64,
-    /// Second state.
-    s2: f64,
-}
-
-impl Biquad {
-    /// A biquad from normalised coefficients.
-    #[must_use]
-    pub const fn new(b: [f64; 3], a: [f64; 2]) -> Self {
-        Self {
-            b,
-            a,
-            s1: 0.0,
-            s2: 0.0,
-        }
-    }
-
-    /// Empty the state.
-    pub fn reset(&mut self) {
-        self.s1 = 0.0;
-        self.s2 = 0.0;
-    }
-
-    /// One sample through.
-    pub fn process(&mut self, input: f64) -> f64 {
-        let output = self.b[0].mul_add(input, self.s1);
-        // ⛔ Flushed — see [`flush_denormal`].
-        self.s1 = flush_denormal(self.b[1].mul_add(input, self.s2) - self.a[0] * output);
-        self.s2 = flush_denormal(self.b[2].mul_add(input, -(self.a[1] * output)));
-        output
-    }
-
-    /// The realised response on the unit circle, for a gate to measure against.
-    #[must_use]
-    pub fn response_at(&self, freq_hz: f64, sample_rate: f64) -> Complex {
-        let omega = core::f64::consts::TAU * freq_hz / sample_rate;
-        let z1 = Complex::from_angle(-omega);
-        let z2 = z1 * z1;
-        let numerator = Complex::new(self.b[0], 0.0) + z1 * self.b[1] + z2 * self.b[2];
-        let denominator = Complex::ONE + z1 * self.a[0] + z2 * self.a[1];
-        numerator / denominator
     }
 }
 

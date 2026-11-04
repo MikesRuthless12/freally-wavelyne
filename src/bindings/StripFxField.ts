@@ -7,4 +7,4 @@
  * ⚠ The wire names are the [`StripFx`] field names (`eqLowDb` … `pitchMod`),
  * so the page names a knob the same way whether it reads one or turns one.
  */
-export type StripFxField = "eqLowDb" | "eqMidDb" | "eqHighDb" | "room" | "echo" | "heat" | "pitchMod";
+export type StripFxField = "eqLowDb" | "eqMidDb" | "eqHighDb" | "room" | "echo" | "heat" | "pitchMod" | "granular" | "compressorOn" | "compressorThresholdDb" | "compressorRatio" | "compressorAttackMs" | "compressorReleaseMs" | "compressorMakeupDb";

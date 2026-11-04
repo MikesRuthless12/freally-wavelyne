@@ -62,8 +62,43 @@
 //! is a clamp and a store — the swap moves this device's controls on the audio
 //! thread (`wavelyne_audio::rack`), and `tests/audio_thread.rs` holds it to zero
 //! allocations. Every knob glides over ~30 ms, so a jump is never a click.
+//!
+//! ## ⛔⛔ And Handscore's two: Granular and the strip compressor (TASK-423)
+//!
+//! ▶ **The owner's answer, 2026-11-04 (FR-130):** *"all of them"* — the seven,
+//! plus Freally Handscore's **Granular** and its **strip compressor**, in
+//! Handscore's order after the tone section: **… → EQ → Granular → the
+//! compressor**, then the fader.
+//!
+//! - **Granular** is [`crate::granular::Granular`] — Handscore's own code, the
+//!   core `Granular Wash` runs — on the strip's audio: a grain cloud read from
+//!   the strip's own last seconds, feedback echoes, a diffusing wash and width,
+//!   raised together by one knob. ⛔ At 0 it is not there (the stage is out of
+//!   the path, the same bits) — once its 30 ms glide has landed: it glides in
+//!   and out like every knob here, never a click (425.2). ⛔ Out of the path it
+//!   still LISTENS (425.2, DR4): its ring is written from the strip's audio,
+//!   the block left untouched, so turned up it reads the strip's last seconds
+//!   at once, as `Granular Wash` and Handscore's strip do. Seeded from the
+//!   project and the strip, so a render repeats exactly; nothing allocated on
+//!   the audio thread.
+//! - **The compressor** is Handscore's strip compressor, which was a port of
+//!   `Studio Compressor`'s own (its PRD FR-104: *"Wavelyne's gain computer,
+//!   ported"*) — so it is built here from the same parts, never a second
+//!   compressor: [`crate::devices::gain_reduction_db`]'s quadratic knee (6 dB,
+//!   Handscore's), one detector linked across the pair, each channel high-passed
+//!   at 20 Hz before it is rectified, `Hybrid` sensing (RMS with peak safety),
+//!   feed-forward, no look-ahead — no latency, so nothing moves for PDC. A
+//!   switch, off by default (off, it is out of the path — once its ~30 ms
+//!   crossfade has landed: switched either way while it plays, it fades, never
+//!   a click, 425.2), then threshold, ratio, attack, release and makeup; its
+//!   gain reduction is read back for the strip's light
+//!   ([`StockDevice::reduction_db`]).
 
 use synth::pitch_fx::PitchFx;
+
+use crate::devices::Narrowed;
+use crate::envelope::{Detection, Follower};
+use crate::granular::{seed_for, Granular};
 
 use crate::delay::DelayLine;
 use crate::device::{
@@ -83,8 +118,14 @@ use crate::shaper::{Curve, Shaper};
 /// and a second way to own the same seven numbers.
 pub const TYPE_ID: &str = "strip";
 
-/// How many knobs the strip has.
-pub const KNOBS: usize = 7;
+/// How many controls the strip has: the seven, Granular, and the compressor's
+/// switch and five settings (TASK-423).
+pub const KNOBS: usize = 14;
+
+/// ⛔ **How many of them are effect knobs whose zero is the stage out of the
+/// path** — the seven and Granular. The compressor's settings are not: its
+/// switch decides.
+pub const EFFECT_KNOBS: usize = 8;
 
 /// ⛔ **The EQ's travel either side of flat**, in decibels — Flipcopy's ±18.
 pub const EQ_RANGE_DB: f64 = 18.0;
@@ -103,10 +144,26 @@ pub const ECHO: usize = 4;
 pub const HEAT: usize = 5;
 /// The Pitch Mod macro.
 pub const PITCH_MOD: usize = 6;
+/// Granular — TASK-423.
+pub const GRANULAR: usize = 7;
+/// The compressor's switch: under a half is off. ⚠ Its glide is the
+/// compressor's crossfade in and out of the path (425.2, DR6).
+pub const COMPRESSOR_ON: usize = 8;
+/// The compressor's threshold, dB.
+pub const COMPRESSOR_THRESHOLD: usize = 9;
+/// Its ratio.
+pub const COMPRESSOR_RATIO: usize = 10;
+/// Its attack, ms.
+pub const COMPRESSOR_ATTACK: usize = 11;
+/// Its release, ms.
+pub const COMPRESSOR_RELEASE: usize = 12;
+/// Its makeup, dB.
+pub const COMPRESSOR_MAKEUP: usize = 13;
 
-/// ⛔ **The seven controls, in [`StripKnobs::params`] order.**
+/// ⛔ **The controls, in [`StripKnobs::params`] order.**
 ///
-/// ⚠ Every default is zero, and zero is the stage switched out.
+/// ⚠ Every effect knob's default is zero, and zero is the stage switched out;
+/// the compressor is off by default, its settings at Handscore's starting point.
 pub const PARAMS: &[ParamSpec] = &[
     ParamSpec::new(
         "low",
@@ -151,6 +208,67 @@ pub const PARAMS: &[ParamSpec] = &[
         Taper::Linear,
         2,
     ),
+    ParamSpec::new(
+        "granular",
+        "Granular",
+        Unit::None,
+        0.0,
+        1.0,
+        0.0,
+        Taper::Linear,
+        2,
+    ),
+    ParamSpec::choice("compressorOn", "Compressor", &["Off", "On"], 0.0),
+    ParamSpec::new(
+        "compressorThreshold",
+        "Threshold",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -18.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "compressorRatio",
+        "Ratio",
+        Unit::Ratio,
+        1.0,
+        20.0,
+        4.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "compressorAttack",
+        "Attack",
+        Unit::Milliseconds,
+        0.05,
+        300.0,
+        10.0,
+        Taper::Logarithmic,
+        2,
+    ),
+    ParamSpec::new(
+        "compressorRelease",
+        "Release",
+        Unit::Milliseconds,
+        5.0,
+        3_000.0,
+        150.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "compressorMakeup",
+        "Makeup",
+        Unit::Decibels,
+        -12.0,
+        24.0,
+        0.0,
+        Taper::Linear,
+        1,
+    ),
 ];
 
 /// ⛔ **What the rack is told this device is** — see [`TYPE_ID`] for why it is
@@ -158,7 +276,7 @@ pub const PARAMS: &[ParamSpec] = &[
 pub static SPEC: DeviceSpec = DeviceSpec {
     type_id: TYPE_ID,
     name: "Strip Effects",
-    what_it_is: "the channel strip's own EQ, room, echo, heat and pitch mod",
+    what_it_is: "the channel strip's own EQ, room, echo, heat, pitch mod, granular and compressor",
     domain: Domain::Audio,
     category: Category::CoreEffect,
     status: Status::Built,
@@ -168,11 +286,11 @@ pub static SPEC: DeviceSpec = DeviceSpec {
     audition: None,
 };
 
-/// ⛔ **The seven knob positions, in the units a producer turns.**
+/// ⛔ **The knob positions, in the units a producer turns.**
 ///
 /// ⚠ `f64`, because that is what a stock device's controls are; the project
 /// stores `f32`, like the fader and the pan, and widening is exact.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StripKnobs {
     /// The low shelf, −18 to +18 dB.
     pub eq_low_db: f64,
@@ -188,6 +306,31 @@ pub struct StripKnobs {
     pub heat: f64,
     /// The Pitch Mod macro, 0 to 1.
     pub pitch_mod: f64,
+    /// Granular, 0 to 1 — TASK-423.
+    pub granular: f64,
+    /// The compressor's switch, 0 or 1.
+    pub compressor_on: f64,
+    /// Its threshold, −60 to 0 dB.
+    pub compressor_threshold_db: f64,
+    /// Its ratio, 1 to 20.
+    pub compressor_ratio: f64,
+    /// Its attack, 0.05 to 300 ms.
+    pub compressor_attack_ms: f64,
+    /// Its release, 5 to 3000 ms.
+    pub compressor_release_ms: f64,
+    /// Its makeup, −12 to +24 dB.
+    pub compressor_makeup_db: f64,
+}
+
+impl Default for StripKnobs {
+    /// Every knob at zero and the compressor off, at [`PARAMS`]' defaults.
+    fn default() -> Self {
+        let mut params = [0.0; KNOBS];
+        for (value, spec) in params.iter_mut().zip(PARAMS) {
+            *value = spec.default;
+        }
+        Self::from_params(params)
+    }
 }
 
 impl StripKnobs {
@@ -202,13 +345,21 @@ impl StripKnobs {
             self.echo,
             self.heat,
             self.pitch_mod,
+            self.granular,
+            self.compressor_on,
+            self.compressor_threshold_db,
+            self.compressor_ratio,
+            self.compressor_attack_ms,
+            self.compressor_release_ms,
+            self.compressor_makeup_db,
         ]
     }
 
     /// The inverse of [`Self::params`].
     #[must_use]
     pub const fn from_params(params: [f64; KNOBS]) -> Self {
-        let [eq_low_db, eq_mid_db, eq_high_db, room, echo, heat, pitch_mod] = params;
+        let [eq_low_db, eq_mid_db, eq_high_db, room, echo, heat, pitch_mod, granular, compressor_on, compressor_threshold_db, compressor_ratio, compressor_attack_ms, compressor_release_ms, compressor_makeup_db] =
+            params;
         Self {
             eq_low_db,
             eq_mid_db,
@@ -217,20 +368,38 @@ impl StripKnobs {
             echo,
             heat,
             pitch_mod,
+            granular,
+            compressor_on,
+            compressor_threshold_db,
+            compressor_ratio,
+            compressor_attack_ms,
+            compressor_release_ms,
+            compressor_makeup_db,
         }
     }
 
-    /// ⛔⛔ **Is every knob at its default?** — the question that decides
+    /// ⛔⛔ **Is every stage out of the path?** — the question that decides
     /// whether the strip is in the render graph at all, unless the plan before
-    /// had it there and it is ringing out (CRR-1, `wavelyne_audio::mixer`).
+    /// had it there and it is ringing out (CRR-1, `wavelyne_audio::mixer`):
+    /// every effect knob at zero and the compressor off.
     ///
     /// ⚠ **Exact equality, deliberately**, the rule `EqParams::is_flat` states
     /// in the family: a knob nudged to 0.001 is a knob a producer touched, and
-    /// it is heard. `-0.0` is zero.
+    /// it is heard. `-0.0` is zero. ⚠ The compressor's settings do not count
+    /// while it is off: they change nothing then (TASK-423).
     #[must_use]
     pub fn is_bypass(&self) -> bool {
-        self.params().iter().all(|value| *value == 0.0)
+        self.params()[..EFFECT_KNOBS]
+            .iter()
+            .all(|value| *value == 0.0)
+            && !compressor_switched_on(self.compressor_on)
     }
+}
+
+/// ⛔ **Whether the compressor's switch reads on** — at or over a half, so a
+/// lane drawn across it switches it where it crosses the middle.
+fn compressor_switched_on(value: f64) -> bool {
+    value >= 0.5
 }
 
 /// How long every knob takes to arrive, in seconds — the family's 30 ms.
@@ -279,6 +448,12 @@ const HEAT_FADE_IN: f64 = 0.1;
 const LOW_HZ: f64 = 120.0;
 /// The mid bell's centre and width — the family's.
 const MID_HZ: f64 = 1_000.0;
+/// ⛔ The strip compressor's knee, dB — Handscore's default, fixed (TASK-423:
+/// the owner's list is threshold, ratio, attack, release and makeup).
+const COMPRESSOR_KNEE_DB: f64 = 6.0;
+/// Where the compressor's detector is high-passed, so the lows do not duck
+/// everything — Handscore's (and `Studio Compressor`'s lowest) 20 Hz.
+const COMPRESSOR_SIDECHAIN_HZ: f64 = 20.0;
 /// The mid bell's Q.
 const MID_Q: f64 = 0.9;
 /// The high shelf's corner — the family's.
@@ -446,6 +621,36 @@ pub struct StripFx {
     /// Samples until the coefficients are next brought up to the glide.
     eq_countdown: u32,
 
+    /// ⛔ **Handscore's Granular** (TASK-423) — the core `Granular Wash` runs.
+    granular: Granular,
+    /// The project seed it was last seeded from — `None` until its first
+    /// block, so a strip's own salt is in the very first grain.
+    granular_seeded: Option<u64>,
+    /// ⛔ Mixed into the seed so two strips scatter differently, as Handscore
+    /// seeded each strip from the project and the strip.
+    granular_salt: u64,
+    /// ⛔ Granular is in the path (its knob off zero).
+    granular_on: bool,
+    /// ⛔ The core holds something — its ring has listened or its wet side has
+    /// run — since it was last emptied, so a reset empties it then, and only
+    /// then (CRR-4's rule).
+    granular_dirty: bool,
+    /// ⛔ A [`StockDevice::reset`] asked Granular to forget what it heard —
+    /// done at the next block, once, before the core hears it (425.2, DR4).
+    granular_forget: bool,
+    /// The lanes, carried to the core and back.
+    granular_lanes: Narrowed,
+
+    /// ⛔ **The strip compressor** (TASK-423) is in the path.
+    compressor_on: bool,
+    /// Its detector's 20 Hz high-pass, per channel.
+    compressor_high_pass: [Svf; 2],
+    /// What it measures — `Hybrid`, as Handscore's (`Studio Compressor`'s)
+    /// RMS body with peak safety.
+    compressor_follower: Follower,
+    /// The deepest gain reduction of the last block, dB (zero or negative).
+    compressor_reduction_db: f64,
+
     /// ⚠ How many times [`StripFx::engage`] has emptied a stage's buffers on
     /// the audio thread — for the test that holds it to the ones that hold
     /// something (CRR-4).
@@ -516,15 +721,50 @@ impl StripFx {
             eq: [[Svf::default(); 3]; 2],
             eq_built: [f64::NAN; 3],
             eq_countdown: 0,
+            #[allow(clippy::cast_possible_truncation)]
+            granular: Granular::new(sample_rate as f32, seed_for(0)),
+            granular_seeded: None,
+            granular_salt: 0,
+            granular_on: false,
+            // ⚠ A fresh core is empty already: nothing to forget.
+            granular_dirty: false,
+            granular_forget: false,
+            granular_lanes: Narrowed::new(),
+            compressor_on: false,
+            compressor_high_pass: [Svf::new(
+                Band::high_pass(COMPRESSOR_SIDECHAIN_HZ, core::f64::consts::FRAC_1_SQRT_2),
+                sample_rate,
+            ); 2],
+            compressor_follower: Follower::new(Detection::Hybrid, 0.01, 0.15, sample_rate),
+            compressor_reduction_db: 0.0,
             #[cfg(test)]
             clears: 0,
         }
     }
 
+    /// ⛔ **A strip whose Granular scatters its own way** — `salt` (the
+    /// channel) mixed into the project's seed, as Handscore seeded each strip.
+    /// Allocates — off the audio thread, always.
+    #[must_use]
+    pub fn boxed_for(sample_rate: f64, max_block: usize, salt: u64) -> Box<dyn StockDevice> {
+        let mut strip = Self::new(sample_rate, max_block);
+        strip.granular_salt = salt;
+        Box::new(strip)
+    }
+
+    /// The core's seed for the project seeded `project`, on this strip.
+    fn granular_seed(&self, project: u64) -> u64 {
+        seed_for(project) ^ self.granular_salt.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+    }
+
     /// ⛔ **Nothing is running and nothing will** — every knob at rest and every
-    /// stage out of the path. The block is left exactly as it arrived.
+    /// stage out of the path. The block is left exactly as it arrived. ⚠
+    /// Granular's ring still listens to it (425.2, DR4): read, never written.
     fn idle(&self) -> bool {
-        self.knobs.iter().all(|knob| knob.at_rest())
+        self.knobs[..EFFECT_KNOBS].iter().all(|knob| knob.at_rest())
+            && !compressor_switched_on(self.knobs[COMPRESSOR_ON].target)
+            && !self.compressor_on
+            && !self.granular_on
             && self.pitch.is_idle()
             && !self.echo_on
             && !self.room_on
@@ -567,7 +807,13 @@ impl StripFx {
     fn frame(&mut self, input: [f64; 2], echo_target: f64, room_peak: &mut f64) -> [f64; 2] {
         let glide = self.glide;
         let mut values = [0.0; KNOBS];
-        for (value, knob) in values.iter_mut().zip(self.knobs.iter_mut()) {
+        // ⚠ The effect knobs only: the compressor's settings glide in its own
+        // stage, while it is in the path (TASK-423).
+        for (value, knob) in values
+            .iter_mut()
+            .zip(self.knobs.iter_mut())
+            .take(EFFECT_KNOBS)
+        {
             *value = knob.step(glide);
         }
         let mut x = [sane(input[0]), sane(input[1])];
@@ -759,6 +1005,39 @@ impl StripFx {
                 self.eq_countdown = 0;
             }
         }
+        // ⛔ TASK-423: the compressor switched on starts from rest — nothing
+        // heard, nothing taken off. ⚠ 425.2 (DR6): and it fades in over its
+        // switch's glide, makeup and all (`compressor_block`) — unless it was
+        // built settled on, which is a render that starts with it in.
+        if !self.compressor_on && compressor_switched_on(self.knobs[COMPRESSOR_ON].target) {
+            for filter in &mut self.compressor_high_pass {
+                filter.reset();
+            }
+            self.compressor_follower.reset();
+            self.compressor_on = true;
+        }
+        // ⛔⛔ 425.2 (DR4): **Granular coming back KEEPS what it heard.** It
+        // has listened while it was out (`granular_listen`), so its grains read
+        // the strip's last seconds at once, as `Granular Wash`'s do. ▶ It used
+        // to be emptied here, having never been written at 0: turned up, it
+        // read seconds of silence and the part all but dropped out. ⚠ Nothing
+        // stale comes back: listening empties its wet side as it goes quiet
+        // (R2-5), and its ring is the strip's own recent past.
+        if !self.granular_on && self.knobs[GRANULAR].target != 0.0 {
+            // ⛔⛔ 425.2: **turned up while the strip plays, it glides in from
+            // 0** — the core's own 30 ms, as `Granular Wash`'s does. ▶ A core
+            // that has listened is at rest at 0 already. One in a strip placed
+            // a moment ago has not, and starts where its knob is on its first
+            // block — right for a render that begins with the knob up (built,
+            // loaded, settled: the knob has arrived), and a click for a strip
+            // placed by a turn: at full, the dry went in one sample. A knob
+            // still on its way is a turn.
+            let knob = self.knobs[GRANULAR];
+            if knob.value != knob.target {
+                self.granular.start_at_rest();
+            }
+            self.granular_on = true;
+        }
     }
 
     /// ⛔ **Takes out of the path every stage whose knob is at rest and whose
@@ -778,6 +1057,141 @@ impl StripFx {
                 self.eq_on[band] = false;
             }
         }
+        // ⛔ 425.2: out once the core has glided to 0, not the moment the knob
+        // reads 0 — so the wash fades over the glide rather than being cut.
+        if self.granular_on && self.knobs[GRANULAR].target == 0.0 && self.granular.is_resting() {
+            self.granular_on = false;
+        }
+        // ⛔ 425.2 (DR6): out once its crossfade has landed at 0, not the
+        // moment the switch reads off — switched off mid-reduction, its gain
+        // glides home rather than snapping there in one sample.
+        if self.compressor_on && self.knobs[COMPRESSOR_ON].at_rest() {
+            self.compressor_on = false;
+            self.compressor_reduction_db = 0.0;
+        }
+    }
+
+    /// ⛔ **Granular, over the block** (TASK-423) — after the EQ, Handscore's
+    /// order. ⛔ **At 0, its glide landed, it is out of the path** — the
+    /// strip's own bits pass — **and it listens** (425.2, DR4): its ring is
+    /// written from what it would have heard, as Handscore's core at 0 and
+    /// `Granular Wash`'s are, so turned up it reads the strip's last seconds
+    /// at once. ⚠ That listening is a ring write a block on every strip in the
+    /// plan, and the ring's pages (4 s a channel, `f32`: about 1.5 MiB at
+    /// 48 kHz) are touched as it fills.
+    fn granular_block(&mut self, left: &mut [f64], right: &mut [f64], seed: u64) {
+        // ⚠ Turned to 0, it stays in the path while the core glides there
+        // (425.2: it used to leave that very block, the wash cut to the dry
+        // in one sample). Once the core has landed it is out: the core at 0
+        // would hand the pair back untouched, and the narrowing would not.
+        if !self.granular_on || (self.knobs[GRANULAR].target == 0.0 && self.granular.is_resting()) {
+            self.granular_listen(left, right);
+            return;
+        }
+        self.granular_dirty = true;
+        if self.granular_seeded != Some(seed) {
+            self.granular_seeded = Some(seed);
+            let mixed = self.granular_seed(seed);
+            self.granular.reseed(mixed);
+        }
+        #[allow(clippy::cast_possible_truncation)]
+        let amount = self.knobs[GRANULAR].target as f32;
+        let granular = &mut self.granular;
+        self.granular_lanes.run(left, right, |left, right| {
+            granular.process(amount, left, right)
+        });
+    }
+
+    /// ⛔ **Granular out of the path, listening** (425.2, DR4) — the block
+    /// read, never written. See [`Self::granular_block`].
+    fn granular_listen(&mut self, left: &[f64], right: &[f64]) {
+        if left.is_empty() {
+            return;
+        }
+        self.granular.listen(left, right);
+        self.granular_dirty = true;
+    }
+
+    /// ⛔ **A reset's forgetting** (425.2, DR4), at the block after it, before
+    /// the core hears anything, and only if it holds something (CRR-4's rule)
+    /// — a reset is for a transport stop or a preset recall, and what was
+    /// heard before it is not the recent past.
+    ///
+    /// ⛔⛔ 425.2's fix review (DR4'): **forgotten, not emptied**
+    /// ([`Granular::forget`]). ▶ Listening holds something every block, so
+    /// emptying the core here memset its 4 s ring (1.5–6 MiB) in the callback
+    /// after every reset of every placed strip, Granular turned or not. ⚠ The
+    /// ring is emptied only as the grains could read it — by a strip that turns
+    /// Granular within 4 s of the reset, and only the part not heard since —
+    /// so every sample out is the one an emptied core gives.
+    fn granular_forget_if_reset(&mut self) {
+        if !self.granular_forget {
+            return;
+        }
+        self.granular_forget = false;
+        if self.granular_dirty {
+            let seed = self.granular_seed(self.granular_seeded.unwrap_or(0));
+            self.granular.forget(seed);
+            self.granular_dirty = false;
+        }
+    }
+
+    /// ⛔ **The strip compressor, over the block** (TASK-423): one detector
+    /// linked across the pair, each channel high-passed before it is
+    /// rectified, the gain computer's quadratic knee, the makeup after.
+    ///
+    /// ⛔⛔ 425.2 (DR6): **switched in and out over its switch's glide** — the
+    /// strip's ~30 ms. ▶ Switched off mid-reduction its gain went home to
+    /// unity in one sample, and switched on its makeup arrived in one: each a
+    /// click. ⚠ Fully in, it is the expression it always was, so a compressor
+    /// held on renders the bits it always did; fully out, it leaves the path
+    /// (`disengage`).
+    fn compressor_block(&mut self, left: &mut [f64], right: &mut [f64]) {
+        let attack_s = self.knobs[COMPRESSOR_ATTACK].target / 1_000.0;
+        let release_s = self.knobs[COMPRESSOR_RELEASE].target / 1_000.0;
+        self.compressor_follower
+            .set_times(attack_s, release_s, self.sample_rate);
+        let glide = self.glide;
+        let mut deepest = 0.0_f64;
+        // ⚠ While it fades, the light reads the reduction as heard: the
+        // smallest blended gain of the block.
+        let mut faded_least = 1.0_f64;
+        for (l, r) in left.iter_mut().zip(right.iter_mut()) {
+            let threshold = self.knobs[COMPRESSOR_THRESHOLD].step(glide);
+            let ratio = self.knobs[COMPRESSOR_RATIO].step(glide);
+            let makeup = self.knobs[COMPRESSOR_MAKEUP].step(glide);
+            let mix = self.knobs[COMPRESSOR_ON].step(glide);
+            let sensed = self.compressor_high_pass[0]
+                .process(*l)
+                .abs()
+                .max(self.compressor_high_pass[1].process(*r).abs());
+            let level_db = crate::level::to_db(self.compressor_follower.process(sensed));
+            let reduction =
+                crate::devices::gain_reduction_db(level_db, threshold, ratio, COMPRESSOR_KNEE_DB);
+            let total = reduction + makeup;
+            if mix == 1.0 {
+                deepest = deepest.min(reduction);
+                // ⚠ Nothing taken off and no makeup is unity exactly — no
+                // `powf`.
+                if total != 0.0 {
+                    let gain = crate::level::from_db(total);
+                    *l *= gain;
+                    *r *= gain;
+                }
+            } else {
+                // ⚠ Unity and the compressor's gain, blended: at a mix of 0
+                // exactly unity, so a fade that has landed moves no sample.
+                let taken = mix.mul_add(crate::level::from_db(reduction) - 1.0, 1.0);
+                faded_least = faded_least.min(taken);
+                let gain = mix.mul_add(crate::level::from_db(total) - 1.0, 1.0);
+                *l *= gain;
+                *r *= gain;
+            }
+        }
+        if faded_least < 1.0 {
+            deepest = deepest.min(crate::level::to_db(faded_least));
+        }
+        self.compressor_reduction_db = deepest;
     }
 
     /// ⛔ **Nothing in the echo lines can come out again** — CRR-3: quiet, in
@@ -814,9 +1228,10 @@ impl StockDevice for StripFx {
         // ⚠ Rebuilt whole at the new rate, keeping where the knobs are: a
         // tank, a line and a filter designed at the wrong rate are at the wrong
         // size, length and frequency.
-        let knobs = self.knobs;
+        let (knobs, salt) = (self.knobs, self.granular_salt);
         *self = Self::at(sanitise_rate(sample_rate));
         self.knobs = knobs;
+        self.granular_salt = salt;
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -838,8 +1253,15 @@ impl StockDevice for StripFx {
 
     fn latency_samples(&self) -> u32 {
         // ⚠ Nothing here looks ahead: every stage answers the sample it is
-        // given in the same sample.
+        // given in the same sample — Granular and the compressor too
+        // (TASK-423), so PDC never moves for them.
         0
+    }
+
+    fn reduction_db(&self) -> Option<f64> {
+        // ⛔ TASK-423: the compressor's, measured — the strip's light. `None`
+        // while it is off, which is the truth about a stage out of the path.
+        self.compressor_on.then_some(self.compressor_reduction_db)
     }
 
     fn reset(&mut self) {
@@ -855,12 +1277,29 @@ impl StockDevice for StripFx {
         self.room_on = false;
         self.heat_on = false;
         self.eq_on = [false; 3];
+        // ⛔ TASK-423: the compressor starts from rest when it is next in the
+        // path. ⚠ 425.2 (DR6): its crossfade lands where its switch is — a
+        // reset is a fresh start, and a fresh strip starts settled, so a
+        // fade cut off here is never resumed from halfway.
+        self.compressor_on = false;
+        self.compressor_reduction_db = 0.0;
+        let switch = &mut self.knobs[COMPRESSOR_ON];
+        switch.value = switch.target;
+        // ⛔ 425.2 (DR4): Granular forgets what it heard — at the next block,
+        // before it hears that, and only if it holds anything
+        // (`granular_forget_if_reset`).
+        self.granular_on = false;
+        self.granular_forget = true;
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
+        self.granular_forget_if_reset();
         // ⛔⛔ **At rest, the block is not touched** — the bypass is the same
-        // bits, not a stage run at unity.
+        // bits, not a stage run at unity. ⚠ 425.2 (DR4): Granular's ring
+        // still listens to it, which reads it and writes nothing back.
         if self.idle() {
+            let [left, right] = &block.lanes;
+            self.granular_listen(left, right);
             return;
         }
         let frames = block.frames();
@@ -882,6 +1321,11 @@ impl StockDevice for StripFx {
             let [out_l, out_r] = self.frame([*l, *r], echo_target, &mut room_peak);
             *l = out_l;
             *r = out_r;
+        }
+        // ── Granular, then the compressor — Handscore's order (TASK-423) ──
+        self.granular_block(left, right, block.context.seed);
+        if self.compressor_on {
+            self.compressor_block(left, right);
         }
         self.disengage(echo_target, room_peak);
     }
@@ -972,7 +1416,10 @@ mod tests {
     #[test]
     fn every_default_is_zero_and_zero_is_bypass() {
         assert_eq!(PARAMS.len(), KNOBS);
-        for spec in PARAMS {
+        // ⛔ Every effect knob (the seven and Granular) defaults to zero, and
+        // the compressor defaults OFF — its settings at Handscore's starting
+        // point, which change nothing while it is off (TASK-423).
+        for spec in &PARAMS[..EFFECT_KNOBS] {
             assert!(
                 spec.default == 0.0,
                 "{} defaults to {}",
@@ -980,9 +1427,22 @@ mod tests {
                 spec.default
             );
         }
+        assert!(
+            PARAMS[COMPRESSOR_ON].default == 0.0,
+            "the compressor starts on"
+        );
         assert!(StripKnobs::default().is_bypass());
         assert!(!with(ROOM, 0.001).is_bypass());
+        assert!(!with(GRANULAR, 0.001).is_bypass());
+        assert!(!with(COMPRESSOR_ON, 1.0).is_bypass());
         assert!(StripKnobs::from_params([-0.0; KNOBS]).is_bypass());
+        // ⚠ The compressor's settings alone, with it off, are still bypass.
+        let moved = StripKnobs {
+            compressor_threshold_db: -40.0,
+            compressor_makeup_db: 12.0,
+            ..StripKnobs::default()
+        };
+        assert!(moved.is_bypass());
     }
 
     /// ⛔⛔ **THE SAME BITS.** Not close — identical, every sample.
@@ -1010,6 +1470,9 @@ mod tests {
             echo: 0.8,
             heat: 0.5,
             pitch_mod: 0.6,
+            granular: 0.6,
+            compressor_on: 1.0,
+            ..StripKnobs::default()
         });
         let _ = run(&mut fx, &input, &input);
         for index in 0..KNOBS {
@@ -1309,6 +1772,13 @@ mod tests {
                 echo: 1.0,
                 heat: 1.0,
                 pitch_mod: 1.0,
+                granular: 1.0,
+                compressor_on: 1.0,
+                compressor_threshold_db: -60.0,
+                compressor_ratio: 20.0,
+                compressor_attack_ms: 0.05,
+                compressor_release_ms: 5.0,
+                compressor_makeup_db: 24.0,
             },
             StripKnobs {
                 eq_low_db: -EQ_RANGE_DB,
@@ -1318,6 +1788,13 @@ mod tests {
                 echo: 1.0,
                 heat: 1.0,
                 pitch_mod: 1.0,
+                granular: 1.0,
+                compressor_on: 1.0,
+                compressor_threshold_db: 0.0,
+                compressor_ratio: 1.0,
+                compressor_attack_ms: 300.0,
+                compressor_release_ms: 3_000.0,
+                compressor_makeup_db: -12.0,
             },
         ] {
             let mut fx = strip(knobs);
@@ -1362,6 +1839,432 @@ mod tests {
         // ⚠ An index it does not have is ignored, as every device does.
         fx.set_param(KNOBS + 3, 1.0);
         assert!(fx.param(KNOBS + 3) == 0.0);
+    }
+
+    // ── TASK-423: Granular and the strip compressor ─────────────────────
+
+    /// ⛔ **Granular at 0 % is the dry sound, bit for bit** — Handscore's
+    /// FR-089 — even turned up and back: once at 0 its stage writes nothing,
+    /// so a strip whose Granular went up and came back is the strip that
+    /// never had it. ⚠ 425.2: "at 0" is once the core's glide there has
+    /// landed (to its last 1e-6, about 0.41 s on its 30 ms) — before that it
+    /// fades, never cuts (`granular_turned_up_and_down_while_playing_never_clicks`);
+    /// from then on, every sample is the reference's.
+    #[test]
+    fn granular_at_zero_is_the_dry_sound_bit_for_bit() {
+        let input = music(2.0);
+        let split = 4_800;
+        // A strip whose Granular was up for its first 100 ms, then put back to 0 …
+        let mut knobs = with(LOW, 6.0);
+        knobs.granular = 0.8;
+        let mut turned = strip(knobs);
+        let _ = run(&mut turned, &input[..split], &input[..split]);
+        turned.set_param(GRANULAR, 0.0);
+        // … gliding out, a block at a time, until its stage leaves the path …
+        let mut landed = split;
+        while turned.granular_on {
+            let end = landed + BLOCK;
+            let _ = run(&mut turned, &input[landed..end], &input[landed..end]);
+            landed = end;
+            assert!(
+                landed < split + 24_000,
+                "Granular was still in the path half a second after it was turned to 0"
+            );
+        }
+        let (got_l, got_r) = run(&mut turned, &input[landed..], &input[landed..]);
+        assert!(got_l.len() > 48_000, "too little was compared");
+        // … against one that never had it, in the same blocks: the EQ before
+        // Granular heard the same.
+        let mut reference = strip(with(LOW, 6.0));
+        let _ = run(&mut reference, &input[..split], &input[..split]);
+        let _ = run(&mut reference, &input[split..landed], &input[split..landed]);
+        let (ref_l, ref_r) = run(&mut reference, &input[landed..], &input[landed..]);
+        for (got, want) in got_l.iter().zip(&ref_l).chain(got_r.iter().zip(&ref_r)) {
+            assert_eq!(
+                got.to_bits(),
+                want.to_bits(),
+                "Granular at 0 moved a sample"
+            );
+        }
+    }
+
+    /// ⛔⛔ 425.2: **Granular turned up from 0 and back to 0 while the strip
+    /// plays never clicks** — the strip's own rule, every knob glides (~30
+    /// ms). ▶ It used to jump both ways: off, the core never ran, so turned
+    /// up its first block started at the knob (`dry·(1 − a)`, the dry gone in
+    /// one sample at full), and turned to 0 the stage left the path that very
+    /// block, the wash cut to the dry in one sample (each a step of half full
+    /// scale here). A 100 Hz sine at 0.5 moves at most 0.0065 a sample; each
+    /// turn is made at its peak, and no sample in the 64 after it may step
+    /// further than twice that.
+    #[test]
+    fn granular_turned_up_and_down_while_playing_never_clicks() {
+        // 100 Hz: a period of 480 samples, its peaks at 120 + 480·k.
+        let input = sine(100.0, 1.5, 0.5);
+        let steepest = 0.5 * core::f64::consts::TAU * 100.0 / RATE;
+        let (up, down) = (12_120, 36_120);
+        let mut fx = strip(StripKnobs::default());
+        let (mut out, _) = run(&mut fx, &input[..up], &input[..up]);
+        fx.set_param(GRANULAR, 1.0);
+        out.extend(run(&mut fx, &input[up..down], &input[up..down]).0);
+        fx.set_param(GRANULAR, 0.0);
+        out.extend(run(&mut fx, &input[down..], &input[down..]).0);
+        let step = |n: usize| (out[n] - out[n - 1]).abs();
+        for (name, at) in [("up", up), ("down", down)] {
+            let worst = (at..at + 64).map(step).fold(0.0_f64, f64::max);
+            assert!(
+                worst <= 2.0 * steepest,
+                "turned {name}, a sample stepped {worst:.4}; the sine itself never steps more than {steepest:.4}"
+            );
+        }
+    }
+
+    /// ⛔⛔ 425.2 follow-up (DR4): **Granular turned up on a running strip
+    /// carries the part at once — the first time, and every time after — and
+    /// plays exactly what `Granular Wash`'s core plays.** It reads the strip's
+    /// recent past, as `Granular Wash` and Handscore's strip do. ▶ Its ring
+    /// was written only while it was in the path — never at 0, and emptied as
+    /// it came back — so turned up, its grains read seconds of silence: the
+    /// dry faded over the glide and the wash had nothing to spread (50 to
+    /// 550 ms after a 0.5 sine was turned to 1.0: 0.0116 RMS, 30 dB under the
+    /// wash it settles at). ⚠ Not the settled level at once: that is the
+    /// core's own build-up from rest, `Granular Wash`'s too — its first grain,
+    /// spawned with the knob barely moved, sets the next a sixth of a second
+    /// off, and its echo builds over seconds. So the floor is within 20 dB of
+    /// the settled wash, and the exact proof is the core itself: one that
+    /// heard the same audio at 0 and was turned the same way, sample for
+    /// sample.
+    #[test]
+    fn granular_turned_up_on_a_running_strip_carries_the_part_at_once() {
+        let input = sine(220.0, 12.0, 0.5);
+        // Up at 2 s; down at 6 s; up again at 8 s, the strip at rest between
+        // — every turn on a block's edge.
+        let (up, down, again) = (96_000, 288_000, 384_000);
+        let mut fx = strip(StripKnobs::default());
+        let (mut out, _) = run(&mut fx, &input[..up], &input[..up]);
+        fx.set_param(GRANULAR, 1.0);
+        out.extend(run(&mut fx, &input[up..down], &input[up..down]).0);
+        fx.set_param(GRANULAR, 0.0);
+        out.extend(run(&mut fx, &input[down..again], &input[down..again]).0);
+        assert!(fx.idle(), "Granular at 0 did not leave the path");
+        fx.set_param(GRANULAR, 1.0);
+        out.extend(run(&mut fx, &input[again..], &input[again..]).0);
+        // ⚠ The wash's own level, settled: three to four seconds after the turn.
+        let settled = rms(&out[up + 144_000..up + 192_000]);
+        assert!(settled > 0.01, "the wash itself is silent: {settled}");
+        // 50 ms to 550 ms after each turn.
+        let heard = [up, again].map(|at| rms(&out[at + 2_400..at + 26_400]));
+        assert!(
+            heard.iter().all(|level| *level > 0.1 * settled),
+            "turned up the first time and again, the strip played {:.4} and {:.4} where its wash settles at {settled:.4}",
+            heard[0],
+            heard[1]
+        );
+        // ⛔ And it is the core's own answer: a `Granular` seeded as the strip
+        // seeds its own (the project's seed 0, salt 0), handed the same audio
+        // in the same 256-frame pieces — at 0 while the strip's is out or
+        // gliding out, at 1.0 while it is up.
+        #[allow(clippy::cast_possible_truncation)]
+        let mut core = Granular::new(RATE as f32, seed_for(0));
+        let mut expected = Vec::with_capacity(input.len());
+        for (index, piece) in input.chunks(BLOCK).enumerate() {
+            let at = index * BLOCK;
+            let amount = if (up..down).contains(&at) || at >= again {
+                1.0
+            } else {
+                0.0
+            };
+            #[allow(clippy::cast_possible_truncation)]
+            let narrowed: Vec<f32> = piece.iter().map(|x| *x as f32).collect();
+            let (mut l, mut r) = (narrowed.clone(), narrowed);
+            core.process(amount, &mut l, &mut r);
+            expected.extend(l.iter().map(|x| f64::from(*x)));
+        }
+        for (name, range) in [("the first time", up..down), ("again", again..input.len())] {
+            assert!(
+                out[range.clone()]
+                    .iter()
+                    .zip(&expected[range])
+                    .all(|(got, want)| got.to_bits() == want.to_bits()),
+                "turned up {name}, the strip's Granular is not the core that listened"
+            );
+        }
+    }
+
+    /// ⛔⛔ 425.2 fix review (DR4'): **a reset of a strip whose Granular only
+    /// listened empties nothing big on the audio thread** — CRR-4's promise,
+    /// that Granular costs nothing on a strip that never turns it. ▶ Listening
+    /// marked the core as holding something every block, so the block after any
+    /// `reset` emptied its 4 s ring (about 1.5 MiB at 48 kHz, 6 MiB at
+    /// 192 kHz) in the callback, Granular never turned. ⚠ What it heard before
+    /// the reset is still forgotten: turned up later it plays, bit for bit,
+    /// what a strip that heard only the audio since plays — the forgetting paid
+    /// then, by a strip that turns it, for the part of the ring not heard again.
+    #[test]
+    fn a_reset_after_listening_alone_empties_nothing_big() {
+        // Before the reset, more than the ring holds and loud — so a grain that
+        // read any of it would be heard.
+        let before = sine(330.0, 4.25, 0.9);
+        let after = music(1.25);
+        let heard = 48 * BLOCK;
+        let mut fx = strip(StripKnobs::default());
+        let _ = run(&mut fx, &before, &before);
+        fx.reset();
+        let _ = run(&mut fx, &after[..BLOCK], &after[..BLOCK]);
+        assert_eq!(
+            fx.granular.ring_clears(),
+            0,
+            "a reset of a strip whose Granular only listened emptied its ring on the audio thread"
+        );
+        let _ = run(&mut fx, &after[BLOCK..heard], &after[BLOCK..heard]);
+        fx.set_param(GRANULAR, 1.0);
+        let (got_l, got_r) = run(&mut fx, &after[heard..], &after[heard..]);
+        // … against a strip that heard only what came after the reset.
+        let mut fresh = strip(StripKnobs::default());
+        let _ = run(&mut fresh, &after[..heard], &after[..heard]);
+        fresh.set_param(GRANULAR, 1.0);
+        let (want_l, want_r) = run(&mut fresh, &after[heard..], &after[heard..]);
+        assert!(rms(&want_l) > 1e-3, "the wash itself is silent");
+        assert!(
+            got_l
+                .iter()
+                .zip(&want_l)
+                .chain(got_r.iter().zip(&want_r))
+                .all(|(got, want)| got.to_bits() == want.to_bits()),
+            "turned up after a reset, Granular played something it heard before it"
+        );
+        assert!(
+            fx.granular.ring_clears() <= 1,
+            "the ring was emptied {} times",
+            fx.granular.ring_clears()
+        );
+    }
+
+    /// ⚠ DR4' as well: **a ring heard whole since the reset holds nothing from
+    /// before it**, so turning Granular up then empties nothing at all — and
+    /// plays what a strip that heard the same plays.
+    #[test]
+    fn a_reset_heard_over_costs_nothing_when_granular_turns() {
+        let before = sine(330.0, 1.0, 0.9);
+        let after = music(4.1);
+        // Past the ring's 4 s, on a block's edge.
+        let heard = 751 * BLOCK;
+        let mut fx = strip(StripKnobs::default());
+        let _ = run(&mut fx, &before, &before);
+        fx.reset();
+        let _ = run(&mut fx, &after[..heard], &after[..heard]);
+        fx.set_param(GRANULAR, 1.0);
+        let (got, _) = run(&mut fx, &after[heard..], &after[heard..]);
+        assert_eq!(
+            fx.granular.ring_clears(),
+            0,
+            "a ring heard whole again was emptied as Granular turned"
+        );
+        let mut fresh = strip(StripKnobs::default());
+        let _ = run(&mut fresh, &after[..heard], &after[..heard]);
+        fresh.set_param(GRANULAR, 1.0);
+        let (want, _) = run(&mut fresh, &after[heard..], &after[heard..]);
+        assert!(
+            got.iter()
+                .zip(&want)
+                .all(|(got, want)| got.to_bits() == want.to_bits()),
+            "turned up after a reset heard over, Granular is not the strip that heard the same"
+        );
+    }
+
+    /// ⛔ **Turned up, it spreads a note over seconds with octave shimmer;
+    /// rendered twice, the same bytes; on another strip, its own scatter.**
+    #[test]
+    fn granular_spreads_a_note_the_same_way_every_time() {
+        let note = burst_then_silence(5.0);
+        let render = |salt: u64| {
+            let mut fx = StripFx::new(RATE, BLOCK);
+            fx.granular_salt = salt;
+            fx.set_param(GRANULAR, 1.0);
+            fx.settle();
+            run(&mut fx, &note, &note)
+        };
+        let (a_l, a_r) = render(3);
+        let (b_l, b_r) = render(3);
+        assert!(
+            a_l.iter()
+                .zip(&b_l)
+                .chain(a_r.iter().zip(&b_r))
+                .all(|(a, b)| a.to_bits() == b.to_bits()),
+            "two renders of one project differed"
+        );
+        let (c_l, _) = render(4);
+        assert!(
+            a_l.iter()
+                .zip(&c_l)
+                .any(|(a, c)| a.to_bits() != c.to_bits()),
+            "two strips scattered their grains the same way"
+        );
+        // Seconds after a quarter-second note, the wash still carries it.
+        let late = &a_l[(RATE * 2.25) as usize..(RATE * 2.75) as usize];
+        assert!(rms(late) > 1e-3, "nothing left of the note: {}", rms(late));
+    }
+
+    fn compressed(
+        knobs: StripKnobs,
+        left: &[f64],
+        right: &[f64],
+    ) -> (Vec<f64>, Vec<f64>, Option<f64>) {
+        let mut fx = strip(knobs);
+        let (l, r) = run(&mut fx, left, right);
+        let reduction = fx.reduction_db();
+        (l, r, reduction)
+    }
+
+    fn compressor(threshold: f64, ratio: f64) -> StripKnobs {
+        StripKnobs {
+            compressor_on: 1.0,
+            compressor_threshold_db: threshold,
+            compressor_ratio: ratio,
+            compressor_attack_ms: 1.0,
+            compressor_release_ms: 200.0,
+            compressor_makeup_db: 0.0,
+            ..StripKnobs::default()
+        }
+    }
+
+    /// ⛔ **The compressor's static curve, and the light says what it took** —
+    /// Handscore's own cases (its FR-104 tests), on `Studio Compressor`'s gain
+    /// computer: well over the knee a steady tone's level moves a ratio-th of
+    /// what its input moves, and the reduction read back is the reduction heard.
+    #[test]
+    fn the_compressor_holds_its_static_curve_and_reports_its_reduction() {
+        let level = |peak_db: f64| {
+            let amplitude = crate::level::from_db(peak_db);
+            let tone = sine(1_000.0, 1.0, amplitude);
+            let (l, _, reduction) = compressed(compressor(-30.0, 4.0), &tone, &tone);
+            let half = l.len() / 2;
+            (
+                crate::level::to_db(rms(&l[half..]) / rms(&tone[half..])),
+                reduction,
+            )
+        };
+        let (quiet, _) = level(-12.0);
+        let (loud, reported) = level(-2.0);
+        let measured_ratio = 10.0 / (10.0 + loud - quiet);
+        assert!(
+            (measured_ratio - 4.0).abs() < 0.3,
+            "4:1 measured {measured_ratio:.2}:1 ({quiet:.2} and {loud:.2} dB)"
+        );
+        let reported = reported.expect("on, it reports a reduction");
+        assert!(loud < -10.0, "it barely compressed: {loud:.2} dB");
+        assert!(
+            (loud - reported).abs() < 1.5,
+            "the light says {reported:.2} dB and the audio moved {loud:.2} dB"
+        );
+        // A tone under the threshold is untouched, and the light dark.
+        let (under, dark) = level(-45.0);
+        assert!(
+            under.abs() < 0.01,
+            "under the threshold it moved {under:.3} dB"
+        );
+        assert!(dark.is_some_and(|db| db > -0.01));
+    }
+
+    /// ⛔ **Off, it is out of the path; on, the pair is one detector** — a loud
+    /// left side turns a quiet right side down by the same gain.
+    #[test]
+    fn the_compressor_is_out_of_the_path_off_and_linked_on() {
+        let input = music(0.5);
+        let mut off = compressor(-40.0, 10.0);
+        off.compressor_on = 0.0;
+        off.compressor_makeup_db = 12.0;
+        let (l, _, reduction) = compressed(off, &input, &input);
+        assert!(l
+            .iter()
+            .zip(&input)
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert_eq!(reduction, None, "off, there is no reduction to light");
+        let loud = sine(500.0, 0.5, 0.5);
+        let quiet = sine(500.0, 0.5, 0.01);
+        let (l, r, _) = compressed(compressor(-30.0, 8.0), &loud, &quiet);
+        let half = l.len() / 2;
+        let left = crate::level::to_db(rms(&l[half..]) / rms(&loud[half..]));
+        let right = crate::level::to_db(rms(&r[half..]) / rms(&quiet[half..]));
+        assert!(
+            left < -6.0 && (left - right).abs() < 0.1,
+            "left {left:.2} dB, right {right:.2} dB"
+        );
+    }
+
+    /// A 100 Hz sine at 0.5 — a period of 480 samples, its peaks at
+    /// 120 + 480·k — and the most it ever steps in one sample.
+    fn hundred_hertz() -> (Vec<f64>, f64) {
+        (
+            sine(100.0, 1.5, 0.5),
+            0.5 * core::f64::consts::TAU * 100.0 / RATE,
+        )
+    }
+
+    /// The largest step from one sample to the next, from `from` on.
+    fn largest_step_from(out: &[f64], from: usize) -> f64 {
+        (from.max(1)..out.len())
+            .map(|n| (out[n] - out[n - 1]).abs())
+            .fold(0.0_f64, f64::max)
+    }
+
+    /// ⛔⛔ 425.2 follow-up (DR6): **the strip compressor switched off while it
+    /// is reducing never clicks** — the strip's own rule, every control over
+    /// its ~30 ms. ▶ Its gain went back to unity in one sample (here from
+    /// about −15 dB: most of the sine's height in one step, at its peak). The
+    /// switch is made at a peak, and no sample after it steps further than the
+    /// sine's own steepest step. ⚠ Off and settled, it is out of the path
+    /// again, the same bits.
+    #[test]
+    fn the_compressor_switched_off_while_reducing_never_clicks() {
+        let (input, steepest) = hundred_hertz();
+        let off = 24_120;
+        let mut fx = strip(compressor(-30.0, 8.0));
+        let (mut out, _) = run(&mut fx, &input[..off], &input[..off]);
+        let reducing = fx.reduction_db().unwrap_or(0.0);
+        assert!(reducing < -10.0, "it was not reducing: {reducing:.2} dB");
+        fx.set_param(COMPRESSOR_ON, 0.0);
+        out.extend(run(&mut fx, &input[off..], &input[off..]).0);
+        let worst = largest_step_from(&out, off);
+        assert!(
+            worst <= steepest,
+            "switched off, a sample stepped {worst:.4}; the sine itself never steps more than {steepest:.4}"
+        );
+        // … and once its fade has landed, it is out of the path, bit for bit.
+        assert_eq!(fx.reduction_db(), None, "off and settled, it still reads");
+        let tail = 48_000..out.len();
+        assert!(
+            out[tail.clone()]
+                .iter()
+                .zip(&input[tail])
+                .all(|(got, want)| got.to_bits() == want.to_bits()),
+            "off and settled, it moved a sample"
+        );
+    }
+
+    /// ⛔⛔ 425.2 follow-up (DR6): **and switched on, it fades in** — the
+    /// same rule. ▶ Its makeup arrived in one sample: +6 dB on a sine under
+    /// its threshold doubled it between two samples, at its peak. No sample
+    /// after the switch steps further than the settled output's own steepest
+    /// step — twice the sine's.
+    #[test]
+    fn the_compressor_switched_on_while_playing_never_clicks() {
+        let (input, steepest) = hundred_hertz();
+        let on = 12_120;
+        let mut knobs = compressor(0.0, 4.0);
+        knobs.compressor_on = 0.0;
+        knobs.compressor_makeup_db = 6.0;
+        let mut fx = strip(knobs);
+        let (mut out, _) = run(&mut fx, &input[..on], &input[..on]);
+        fx.set_param(COMPRESSOR_ON, 1.0);
+        out.extend(run(&mut fx, &input[on..], &input[on..]).0);
+        let makeup = crate::level::from_db(6.0);
+        let worst = largest_step_from(&out, on);
+        assert!(
+            worst <= makeup * steepest,
+            "switched on, a sample stepped {worst:.4}; the settled output never steps more than {:.4}",
+            makeup * steepest
+        );
     }
 
     #[test]

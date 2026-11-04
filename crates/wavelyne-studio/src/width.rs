@@ -10,8 +10,10 @@
 //! four times it) and loses 38 dB a corner's third below it.
 //!
 //! **Settings.** `width` 0 … 2 (0 mono, 1 the input's own, 2 the side doubled), `bass_mono` on
-//! or off, `bass_hz` 40 … 300 Hz. The width and the corner glide; turning bass mono on or off
-//! cross-fades the filtered side in over the same glide, so nothing clicks.
+//! or off, `bass_hz` 20 … 400 Hz (Handscore's card offered 40 … 300; Wavelyne's TASK-411 made
+//! this the core of `Gain and Width`, whose *Mono Below* reaches both further). The width and the
+//! corner glide; turning bass mono on or off cross-fades the filtered side in over the same glide,
+//! so nothing clicks.
 //!
 //! **Bypass:** a width of exactly 1 with bass mono off passes the input bit for bit (the
 //! arithmetic is skipped). A width of 0 gives two identical channels.
@@ -47,7 +49,7 @@ pub struct WidthSettings {
     pub width: f32,
     /// Whether the side below `bass_hz` is taken away (the low end mono).
     pub bass_mono: bool,
-    /// Where the low end turns mono, 40 … 300 Hz.
+    /// Where the low end turns mono, 20 … 400 Hz.
     pub bass_hz: f32,
 }
 
@@ -68,7 +70,7 @@ impl WidthSettings {
         Self {
             width: held(self.width, 0.0, 2.0, d.width),
             bass_mono: self.bass_mono,
-            bass_hz: held(self.bass_hz, 40.0, 300.0, d.bass_hz),
+            bass_hz: held(self.bass_hz, 20.0, 400.0, d.bass_hz),
         }
     }
 }
@@ -136,8 +138,10 @@ impl Width {
         r
     }
 
-    /// Bypassed: the width landed on exactly 1 and the bass mono off and landed.
-    fn bypassed(&self) -> bool {
+    /// Bypassed: the width landed on exactly 1 and the bass mono off and landed — so
+    /// [`Processor::process`] hands the block back bit for bit (`Gain and Width` skips the
+    /// stage altogether then, so its `f64` lanes are never narrowed).
+    pub fn bypassed(&self) -> bool {
         !self.width.moving()
             && self.width.value() == 1.0
             && !self.bass.moving()

@@ -64,7 +64,7 @@ describe('the panel button row', () => {
     // above the arrangement now, so it is a toggle like the rest, and the
     // timeline has no hide to toggle.
     //
-    // ⚠ The order is `Mod+1…7` — that is the whole reason the numbers are
+    // ⚠ The order is `Mod+1…8` — that is the whole reason the numbers are
     // learnable, so a reorder should be a decision rather than a diff nobody
     // noticed.
     expect(buttons.map((button) => button.getAttribute('data-testid'))).toEqual([
@@ -97,9 +97,27 @@ describe('the panel button row', () => {
     expect(sheets.getAttribute('data-hint')).toBe('Show or hide Sheets. Ctrl+7');
   });
 
+  it('⛔ the Lessons have a button of their own: its glyph, its name, Mod+8 (TASK-401)', () => {
+    render(<PanelButtons />);
+    const lessons = screen.getByTestId('panel-button-lessons');
+    expect(lessons.getAttribute('aria-label')).toMatch(/^Lessons · (Ctrl\+8|⌘8)$/);
+    expect(lessons.querySelector('[data-glyph="lessons"]')).not.toBeNull();
+    // ⚠ Hidden by default (TASK-400: *"hidden by default"*), so unlit — and last in the row.
+    expect(pressedOf('lessons')).toBe('false');
+    // ⚠ The eighth: the Final check window (Phase M6) is the ninth.
+    expect(PANELS[7]?.id).toBe('lessons');
+    expect(lessons.getAttribute('data-hint')).toBe('Show or hide Lessons. Ctrl+8');
+    // ⛔ The button IS the state: pressed, it shows the panel docked and lights.
+    fireEvent.click(lessons);
+    expect(usePreferences.getState().panels.lessons).toBe(true);
+    expect(pressedOf('lessons')).toBe('true');
+    // ⚠ Never a window: the press asked Rust for nothing.
+    expect(asked.filter((call) => call.name.startsWith('panel_'))).toEqual([]);
+  });
+
   it('⛔ the first run lights the rack and nothing else', () => {
     // ▶ The main window opens clean (TASK-398B): the rack docked, the four
-    // windows hidden until toggled, the stage and the sheets hidden.
+    // windows hidden until toggled, the stage, the sheets and the lessons hidden.
     render(<PanelButtons />);
     for (const panel of PANELS) {
       expect(pressedOf(panel.id), panel.id).toBe(String(panel.id === 'patterns'));

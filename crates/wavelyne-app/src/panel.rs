@@ -28,14 +28,16 @@
 //! axis a spectrum would be drawn on. A front end that redrew a filter's
 //! response from its controls would be a second answer to one question.
 //!
-//! ## ⚠ The honest limit: the trace is not LIVE yet
+//! ## ⛔ The resting values here; the live ones on the meter's path
 //!
 //! [`DevicePanelView::reduction_db`] and [`DevicePanelView::correlation`] are
 //! read from a device built here and asked once — so they are its **resting**
-//! values, which is what a panel opened before the transport rolls should show.
-//! A live trace needs a tap on the engine's own instance of the device pushing
-//! into a lock-free ring, which is real work and is not done. ⛔ Said here
-//! rather than left for somebody to wonder why the needle never moves.
+//! values, which is what a face shows before the engine's own instance answers.
+//! ✅ TASK-414 built the live half: the audio thread copies a SHOWN card's
+//! sound and readings into `wavelyne_audio::faces` without allocating, and the
+//! page polls them with the meters (`wavelyne_audio::faceview`,
+//! `src/state/faces.ts`). This file still measures what does not move with the
+//! sound: the curve, the transfer and the level curve ([`LevelPoint`]).
 //!
 //! ## ⛔ The control labels ARE localised, and the key comes from here
 //!
@@ -99,6 +101,22 @@ pub struct TransferPoint {
     pub input: f64,
     /// What came out. ⚠ Not clamped — a device that adds gain says so.
     pub output: f64,
+}
+
+/// ⛔⛔ **ONE POINT OF A DYNAMICS DEVICE'S LEVEL CURVE** — TASK-414: the
+/// static curve a compressor's card draws, its live level riding it as a dot.
+///
+/// ▶ **Measured by running the device** (`wavelyne_dsp::analysis::level`):
+/// steady tones climbing from −60 dBFS, each read once the device settles —
+/// never a knee drawn from the threshold and ratio knobs.
+#[derive(Clone, Debug, PartialEq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct LevelPoint {
+    /// The tone's level, in dBFS.
+    pub input_db: f64,
+    /// What came out, settled, in dBFS.
+    pub output_db: f64,
 }
 
 /// ⛔⛔ **ONE OF `Crucible`'S ENVELOPES, AS A VOICE RUNS IT** — TASK-378, what
@@ -452,6 +470,15 @@ pub struct DevicePanelView {
     /// ⚠ **Measured, not declared** — see [`TransferPoint`]. Eight saturators
     /// declared this picture and drew nothing until the measurement existed.
     pub transfer: Vec<TransferPoint>,
+    /// ⛔ **How it answers each steady level**, or nothing — TASK-414: measured
+    /// for a device whose face is `gainReduction` (`wavelyne_dsp::analysis::
+    /// level`), absent where a steady tone moves nothing (a transient shaper,
+    /// a ducker with no key) and on every other face. The live level rides it
+    /// as a dot. ⚠ Optional across the seam, as `envelopes` is: sixty-odd
+    /// faces have nothing to say here.
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub levels: Option<Vec<LevelPoint>>,
     /// ⛔ **How much this device is taking off right now**, in decibels, or
     /// `None` for one that is not a dynamics device.
     ///
@@ -779,6 +806,76 @@ pub fn device_panel(device: &Device, sample_rate: u32) -> Option<DevicePanelView
     panel_of(device, sample_rate, false)
 }
 
+/// What decides a level curve: the device, the rate and every saved setting,
+/// bit for bit — exactly what [`panel_of`] builds the device from.
+#[derive(PartialEq, Eq)]
+struct LevelKey {
+    type_id: String,
+    rate: u64,
+    settings: Vec<u64>,
+}
+
+/// How many level curves are kept.
+const LEVEL_CURVES_KEPT: usize = 16;
+
+/// ⛔ The level curves measured last, the newest first — see [`level_curve`].
+static LEVEL_CURVES: std::sync::Mutex<
+    std::collections::VecDeque<(LevelKey, Option<Vec<LevelPoint>>)>,
+> = std::sync::Mutex::new(std::collections::VecDeque::new());
+
+/// ⛔⛔ **A DYNAMICS DEVICE'S LEVEL CURVE, KEPT BY WHAT DECIDES IT** — 425.2's
+/// review (BR12).
+///
+/// ▶ Measured by sending the device thirteen steady tones, each up to 0.6 s
+/// of audio (`wavelyne_dsp::analysis::level`, TASK-414): 2–95 ms a panel
+/// (the multiband one the most), off the audio thread — and the open panel is
+/// read again on every change to the project that came another way (a peer,
+/// an undo, another window, an arrangement edit), its own settings untouched,
+/// measuring the same curve each time. ⛔ Kept by [`LevelKey`], so a panel
+/// read again measures nothing. ⚠ A knob's own turn is new settings, and
+/// measured: the page sends one turn at a time per control (`sendLatest`), so
+/// a drag waits on each and never queues them. ⚠ The lock is never held
+/// across a measurement.
+fn level_curve(
+    type_id: &str,
+    settings: &[f64],
+    rate: f64,
+    built: &mut dyn wavelyne_dsp::device::StockDevice,
+) -> Option<Vec<LevelPoint>> {
+    use std::sync::PoisonError;
+    let key = LevelKey {
+        type_id: type_id.to_owned(),
+        rate: rate.to_bits(),
+        settings: settings.iter().map(|setting| setting.to_bits()).collect(),
+    };
+    {
+        let mut kept = LEVEL_CURVES.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(found) = kept
+            .iter()
+            .position(|(held, _)| *held == key)
+            .and_then(|at| kept.remove(at))
+        {
+            let curve = found.1.clone();
+            kept.push_front(found);
+            return curve;
+        }
+    }
+    let measured: Vec<LevelPoint> = wavelyne_dsp::analysis::level::measure(built, rate)
+        .into_iter()
+        .map(|point| LevelPoint {
+            input_db: point.input_db,
+            output_db: point.output_db,
+        })
+        .collect();
+    let curve = (!measured.is_empty()).then_some(measured);
+    let mut kept = LEVEL_CURVES.lock().unwrap_or_else(PoisonError::into_inner);
+    // ⚠ Another read may have measured the same while this one did.
+    kept.retain(|(held, _)| *held != key);
+    kept.push_front((key, curve.clone()));
+    kept.truncate(LEVEL_CURVES_KEPT);
+    curve
+}
+
 /// [`device_panel`], with the build forced for the gate that holds
 /// [`needs_a_build`] to its word.
 fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<DevicePanelView> {
@@ -828,6 +925,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
     };
     let mut curve = Vec::new();
     let mut transfer = Vec::new();
+    let mut levels = None;
     let mut reduction_db = None;
     let mut correlation = None;
     let mut moved_notes = None;
@@ -866,10 +964,16 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
                 })
                 .collect();
         }
+        // ⛔⛔ TASK-414: **a dynamics device's level curve, by sending steady
+        // tones through it** — what its card's live dot rides. Only for the
+        // faces that draw it, on a gesture, off the audio thread.
+        if spec.face.visual == wavelyne_dsp::face::Visual::GainReduction {
+            levels = level_curve(type_id, &device.params, rate, built.as_mut());
+        }
         // ⚠ A freshly built device has processed nothing, so these are its
-        // resting values — which is what a panel opened before the transport
-        // rolls should show. The live trace arrives with the engine's tap; see
-        // the module note.
+        // resting values — what the face shows until the engine's own instance
+        // answers (TASK-414: `wavelyne_audio::faces`, read by the page while
+        // the face is on screen).
         reduction_db = built.reduction_db();
         correlation = built.correlation();
         moved_notes = built.moved_notes();
@@ -901,6 +1005,7 @@ fn panel_of(device: &Device, sample_rate: u32, always_build: bool) -> Option<Dev
         params,
         curve,
         transfer,
+        levels,
         reduction_db,
         moved_notes,
         voice_overflow,
@@ -1013,6 +1118,109 @@ mod tests {
             view.transfer.is_empty(),
             "a compressor carried a transfer curve it never declared"
         );
+    }
+
+    /// ⛔ 425.2 (BR12): a level curve is kept by what decides it — a panel
+    /// read again is the panel read first, whatever the device, and a setting
+    /// turned is measured anew, never served the curve kept for the one before.
+    ///
+    /// ⚠ **At a rate no other test asks for** (425.2's last batch): the curves
+    /// are kept once per process, so one another test had measured first made
+    /// both reads here reads of the kept curve, and nothing here could see a
+    /// cache that kept nothing at all. ⛔ Each curve is seen absent, then kept
+    /// — and a read again is shown to be SERVED: the kept curve marked, the
+    /// panel reads the mark.
+    #[test]
+    fn a_level_curve_is_kept_by_what_decides_it() {
+        use std::sync::PoisonError;
+        const RATE: u32 = 44_099;
+        // The curve kept for `type_id` at its defaults at this test's rate, swapped for `curve`
+        // when one is given: what was kept, `None` when nothing was.
+        let kept_for = |type_id: &str,
+                        curve: Option<Option<Vec<LevelPoint>>>|
+         -> Option<Option<Vec<LevelPoint>>> {
+            let mut kept = LEVEL_CURVES.lock().unwrap_or_else(PoisonError::into_inner);
+            let (_, held) = kept.iter_mut().find(|(key, _)| {
+                key.type_id == type_id
+                    && key.rate == f64::from(RATE).to_bits()
+                    && key.settings.is_empty()
+            })?;
+            Some(match curve {
+                Some(curve) => std::mem::replace(held, curve),
+                None => held.clone(),
+            })
+        };
+        let marked = Some(vec![LevelPoint {
+            input_db: 1.0,
+            output_db: 2.0,
+        }]);
+        for spec in wavelyne_dsp::registry::ALL
+            .iter()
+            .filter(|spec| spec.face.visual == wavelyne_dsp::face::Visual::GainReduction)
+        {
+            let device = stock(spec.type_id);
+            assert!(
+                device.params.is_empty() && kept_for(spec.type_id, None).is_none(),
+                "{}: measured before this test asked — the rate is not this test's own",
+                spec.type_id
+            );
+            let first = device_panel(&device, RATE);
+            assert!(first.is_some(), "{}: a panel", spec.type_id);
+            let levels = first.as_ref().and_then(|view| view.levels.clone());
+            // ⛔ Kept — and SERVED: the kept curve marked, a read again reads the mark.
+            let held = kept_for(spec.type_id, Some(marked.clone()));
+            let served = device_panel(&device, RATE).and_then(|view| view.levels);
+            kept_for(spec.type_id, held.clone());
+            assert_eq!(
+                held,
+                Some(levels),
+                "⛔ {}: the curve measured was not kept",
+                spec.type_id
+            );
+            assert_eq!(
+                served, marked,
+                "⛔ {}: a panel read again measured its curve again, not reading the one kept",
+                spec.type_id
+            );
+            assert_eq!(
+                device_panel(&device, RATE),
+                first,
+                "{}: a panel read again is not the panel read first",
+                spec.type_id
+            );
+        }
+        let mut harder = stock("vise");
+        harder.params = vec![-6.0];
+        let kept = device_panel(&stock("vise"), RATE).and_then(|view| view.levels);
+        assert!(kept.is_some(), "the compressor's curve");
+        assert_ne!(
+            device_panel(&harder, RATE).and_then(|view| view.levels),
+            kept,
+            "⛔ a threshold turned drew the curve kept for the one before"
+        );
+    }
+
+    /// ⛔ TASK-414: a compressor's card draws its level curve — measured — and
+    /// a face that is not a gain reduction carries none.
+    #[test]
+    fn a_compressor_carries_its_level_curve_and_an_eq_does_not() {
+        let vise = device_panel_at(&stock("vise")).expect("a panel");
+        let levels = vise
+            .levels
+            .expect("⛔ the compressor's card has no level curve");
+        assert_eq!(levels.len(), 13);
+        assert!((levels[0].input_db + 60.0).abs() < 1e-9);
+        // ⚠ At its default −18 dB and 4:1, 0 dBFS in comes out well under it.
+        let loudest = levels.last().expect("a point at 0 dBFS");
+        assert!(
+            loudest.output_db < -6.0,
+            "0 dBFS through the default compressor came out at {:.1} dBFS",
+            loudest.output_db
+        );
+        for type_id in ["whetstone", "triode", "doubler", "relay"] {
+            let view = device_panel_at(&stock(type_id)).expect("a panel");
+            assert!(view.levels.is_none(), "{type_id} carried a level curve");
+        }
     }
 
     #[test]

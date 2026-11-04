@@ -96,6 +96,10 @@ describe('⛔ the first-run layout (TASK-398B)', () => {
       room: false,
       stage: false,
       sheets: false,
+      // ⛔ TASK-401: hidden by default, by the owner's word (TASK-400).
+      lessons: false,
+      // ⛔ Phase M6: its home is a window of its own; docked in, it shows.
+      finalcheck: false,
     });
   });
 
@@ -106,19 +110,22 @@ describe('⛔ the first-run layout (TASK-398B)', () => {
       editor: true,
       mixer: true,
       room: true,
+      // ⛔ Phase M6: the Final check window, like the Mixer (TASK-410's answer).
+      finalcheck: true,
     });
   });
 
-  it('⚠ only a panel that can be a window can live in one: never the stage or the sheets', () => {
-    // ⛔ The two that follow the application window's clock (`DETACHABLE_IDS`).
+  it('⚠ only a panel that can be a window can live in one: never the stage, the sheets or the lessons', () => {
+    // ⛔ The three that follow the application window's clock (`DETACHABLE_IDS`).
     expect([...POPPABLE_IDS]).toEqual(
       PANEL_IDS.filter((id) => (DETACHABLE_IDS as readonly string[]).includes(id)),
     );
     expect(POPPABLE_IDS as readonly string[]).not.toContain('stage');
     expect(POPPABLE_IDS as readonly string[]).not.toContain('sheets');
+    expect(POPPABLE_IDS as readonly string[]).not.toContain('lessons');
   });
 
-  it('⛔ the Sheets panel is registered, appended, so Mod+1…6 keep their regions', () => {
+  it('⛔ the Sheets and the Lessons panels are registered, appended, so Mod+1…6 keep their regions', () => {
     expect([...PANEL_IDS]).toEqual([
       'explorer',
       'patterns',
@@ -127,7 +134,26 @@ describe('⛔ the first-run layout (TASK-398B)', () => {
       'room',
       'stage',
       'sheets',
+      // ⛔ TASK-401: the eighth, `Mod+8`.
+      'lessons',
+      // ⛔ Phase M6: the ninth, `Mod+9` — the Final check window.
+      'finalcheck',
     ]);
+  });
+
+  it('⚠ a document from before the Lessons panel reads with it hidden, at its opening width', () => {
+    // ⚠ `readFlags` and `readSizes` default a key they do not find: an M4 file
+    // (the current layout version, no `lessons` anywhere) keeps its own layout
+    // and gains the panel hidden.
+    const m4 = parsePreferences({
+      layoutVersion: LAYOUT_VERSION,
+      panels: { ...DEFAULTS.panels, lessons: undefined, stage: true },
+      panelSizes: { ...DEFAULTS.panelSizes, lessons: undefined, room: 410 },
+    });
+    expect(m4.panels.lessons).toBe(false);
+    expect(m4.panels.stage, 'the rest of the document is still read').toBe(true);
+    expect(m4.panelSizes.lessons).toBe(DEFAULTS.panelSizes.lessons);
+    expect(m4.panelSizes.room).toBe(410);
   });
 
   it('⚠ the rack opens compact above the arrangement, with a size of its own', () => {

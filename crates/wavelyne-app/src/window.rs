@@ -444,7 +444,10 @@ pub fn focus_target(splash_visible: bool, main_visible: bool) -> FocusTarget {
 /// shifted by one, on both sides, together — which is what
 /// `the mask bit order is the same on both sides` exists to check and what it
 /// caught within a minute of the front end moving alone.
-pub const DETACHABLE: [&str; 7] = [
+/// ⛔⛔ **`finalcheck` IS APPENDED, ON BOTH SIDES AT ONCE** — Phase M6 (TASK-410's
+/// answer: *"One Final check window, like the Mixer"*). ⚠ Last, so no earlier
+/// region's bit moves.
+pub const DETACHABLE: [&str; 8] = [
     "explorer",
     "patterns",
     "editor",
@@ -452,6 +455,7 @@ pub const DETACHABLE: [&str; 7] = [
     "room",
     "arrangement",
     "prompter",
+    "finalcheck",
 ];
 
 /// ⛔ **The window label prefix every detached panel carries.**
@@ -561,6 +565,8 @@ pub fn panel_window_size(region: &str) -> (u32, u32) {
         "room" => (380, 640),
         "patterns" => (980, 380),
         "arrangement" => (1280, 720),
+        // ⚠ The Final check: its destinations over a tab of tables and a chart.
+        "finalcheck" => (1000, 780),
         _ => (720, 520),
     }
 }
@@ -788,6 +794,82 @@ pub fn merge_panel_geometry(
     held.as_object_mut()?
         .insert(region.to_owned(), serde_json::to_value(geometry).ok()?);
     crate::prefs::merge_key(document, PANEL_WINDOWS_KEY, held)
+}
+
+// ── ⛔⛔ TASK-408A: THE WINDOWS OPEN AT QUIT, REOPENED AT LAUNCH ─────────────────
+//
+// ▶ Owner, 2026-11-04, asked *"Should open windows reopen at launch?"*: **reopened
+// as left** — each panel window that was open when Wavelyne quit comes back
+// where it was; one that was hidden stays hidden.
+//
+// ⛔ **The page says WHICH, Rust says WHEN.** The page keeps the record
+// (`Preferences.openWindows`, `src/state/reopen.ts`): only it knows where each
+// panel lives and what the walkthrough has borrowed. Rust holds the request
+// until the main window is up, so nothing opens under the splash — the page
+// boots in the hidden main window long before the hand-over. ⚠ Each window then
+// opens through `panel_detach`, so it opens where it was left, and one left on
+// a screen that is gone opens beside the main window ([`panel_place`]).
+
+/// ⛔ **The panel windows asked to reopen, held until the main window is up.**
+///
+/// ⚠ Pure, so the two orders it exists for — asked under the splash, and asked
+/// after the hand-over (a launch with the splash switched off) — are tested
+/// without a window; `src-tauri` keeps one of these behind a lock.
+#[derive(Debug, Default)]
+pub struct Reopening {
+    /// Whether the main window has been shown this launch.
+    handed_over: bool,
+    /// What waits for it, each region once.
+    waiting: Vec<&'static str>,
+}
+
+impl Reopening {
+    /// A launch's start: the main window not yet shown, nothing asked.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            handed_over: false,
+            waiting: Vec::new(),
+        }
+    }
+
+    /// ⛔ **The page asks for `regions` to reopen**: every one at once if the
+    /// main window is up; otherwise none now, each held for [`Self::hand_over`].
+    #[must_use]
+    pub fn ask(&mut self, regions: &[String]) -> Vec<&'static str> {
+        let asked = reopenable(regions);
+        if self.handed_over {
+            return asked;
+        }
+        for region in asked {
+            if !self.waiting.contains(&region) {
+                self.waiting.push(region);
+            }
+        }
+        Vec::new()
+    }
+
+    /// ⛔ **The main window is up**: what was held opens now, once, in
+    /// [`DETACHABLE`]'s order.
+    #[must_use]
+    pub fn hand_over(&mut self) -> Vec<&'static str> {
+        self.handed_over = true;
+        let mut now = std::mem::take(&mut self.waiting);
+        now.sort_by_key(|region| cascade_slot(region));
+        now
+    }
+}
+
+/// ⛔ **The regions of a reopen request that are regions** — each once, in
+/// [`DETACHABLE`]'s order. ⚠ A name the page invented is dropped, as
+/// `panel_detach` refuses it: the same allowlist, so neither door is wider.
+#[must_use]
+pub fn reopenable(regions: &[String]) -> Vec<&'static str> {
+    DETACHABLE
+        .iter()
+        .copied()
+        .filter(|region| regions.iter().any(|asked| asked == region))
+        .collect()
 }
 
 #[cfg(test)]
@@ -1559,5 +1641,87 @@ mod tests {
         // has to recognise itself — one that did not would draw the whole
         // application inside the popped-out timeline.
         assert_eq!(region_of_label("panel-arrangement"), Some("arrangement"));
+    }
+
+    // ── ⛔⛔ TASK-408A: the windows open at quit, reopened at launch ─────────
+
+    fn asked(regions: &[&str]) -> Vec<String> {
+        regions.iter().map(|region| (*region).to_owned()).collect()
+    }
+
+    /// ⛔⛔ **Never under the splash.** The page asks from the hidden main
+    /// window while the title card plays; the windows wait for the hand-over.
+    #[test]
+    fn windows_asked_for_under_the_splash_open_only_when_the_main_window_is_up() {
+        let mut reopening = Reopening::new();
+        assert_eq!(
+            reopening.ask(&asked(&["mixer", "editor"])),
+            Vec::<&str>::new(),
+            "⛔ a window opened under the splash"
+        );
+        // ⚠ In `DETACHABLE`'s order, whatever order they were asked in.
+        assert_eq!(reopening.hand_over(), vec!["editor", "mixer"]);
+        // ⚠ Once: the watchdog's second hand-over opens nothing again.
+        assert_eq!(reopening.hand_over(), Vec::<&str>::new());
+    }
+
+    /// ⚠ A launch with the splash switched off hands over before the page has
+    /// read anything: its request opens at once.
+    #[test]
+    fn windows_asked_for_after_the_hand_over_open_at_once() {
+        let mut reopening = Reopening::new();
+        assert_eq!(reopening.hand_over(), Vec::<&str>::new());
+        assert_eq!(
+            reopening.ask(&asked(&["room", "explorer"])),
+            vec!["explorer", "room"]
+        );
+    }
+
+    /// ⛔ Only real regions, each once — the allowlist `panel_detach` checks.
+    #[test]
+    fn a_reopen_names_only_regions_and_each_once() {
+        let mut reopening = Reopening::new();
+        let none = reopening.ask(&asked(&[
+            "mixer",
+            "mixer",
+            "../../etc",
+            "transport",
+            "",
+            "panel-room",
+        ]));
+        assert!(none.is_empty());
+        assert_eq!(reopening.hand_over(), vec!["mixer"]);
+        // ⚠ Every region the page can ask for is one Rust will open — the
+        // Final check's window too (Phase M6), with nothing here to change.
+        for region in DETACHABLE {
+            assert_eq!(reopenable(&asked(&[region])), vec![region], "{region}");
+        }
+    }
+
+    /// ⛔⛔ **A window reopened at launch whose place is on no screen any more
+    /// is brought back onto one** — the main window's own check
+    /// ([`WindowGeometry::is_reachable_on`]) through [`panel_place`], for every
+    /// region: a screen unplugged since, and a titlebar left above the top.
+    #[test]
+    fn a_window_reopened_off_every_screen_is_brought_back_on() {
+        let main = main_at(0, 0, 1920, 1040);
+        let unplugged = main_at(2100, 300, 700, 500);
+        let titlebar_above = main_at(400, -600, 700, 500);
+        for region in DETACHABLE {
+            for left in [unplugged, titlebar_above] {
+                let placed = panel_place(region, Some(left), main, &[PRIMARY], 1.0);
+                assert!(
+                    inside(placed, PRIMARY),
+                    "{region} left at {left:?} reopened off the screen: {placed:?}"
+                );
+            }
+            // ⚠ And one whose place is still on a screen comes back exactly there.
+            let on_screen = main_at(300, 200, 700, 500);
+            assert_eq!(
+                panel_place(region, Some(on_screen), main, &[PRIMARY], 1.0),
+                on_screen,
+                "{region}"
+            );
+        }
     }
 }

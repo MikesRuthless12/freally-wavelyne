@@ -7,9 +7,9 @@
 //! *TASK* and *FR* numbers below are **Handscore's** roadmap's and PRD's, not this one's.
 //!
 //! Freally Handscore's studio (owner instructions 150–157; roadmap Phase 7A, PRD FR-167–FR-190):
-//! the processors behind every effect card on a strip's rack, the master's true-peak limiter and
-//! loudness meter, a vocal's pitch moves, the spectra and readings the cards draw, and the
-//! master's car and phone checks.
+//! the processors behind every effect card on a strip's rack, the master's loudness meter, a
+//! vocal's pitch moves, the spectra and readings the cards draw, and the master's car and phone
+//! checks (what of it Wavelyne kept is below, *Never two of the same*).
 //!
 //! ## The contract every processor keeps
 //!
@@ -31,6 +31,22 @@
 //!   detector's level, a gate's state) is a cheap getter read after a block.
 //!
 //! ⛔ No AI or ML anywhere (the charter): filters, envelopes and written rules.
+//!
+//! ## ⛔⛔ Never two of the same (Wavelyne's Phase M6, TASK-411)
+//!
+//! Every processor here that had a device of its kind on Wavelyne's roster was measured against
+//! it — aliasing, THD, the standard's test cases, CPU per block, latency — and the owner's rule
+//! (2026-11-04) applied: *the name stays, the better DSP goes inside*. The table and the tests
+//! that keep each verdict are `wavelyne-dsp/tests/never_two_of_the_same.rs`.
+//!
+//! - **Kept, and now inside the roster's device:** [`eq`] runs `Precision EQ` (`whetstone`) and
+//!   `Four-Band EQ` (`hilt`); [`width`] runs `Gain and Width`'s (`stance`) width and bass mono;
+//!   [`loudness`] is the Mixer's LUFS meter as well as every print's.
+//! - **Gone, the roster's device kept:** the de-esser (`De-Esser` kept its detector and took this
+//!   one's split band), the gate (`Noise Gate`), the glue compressor (`Bus Compressor`), the
+//!   saturation and its oversampler (`Tube Saturator`, `Tape Saturator`, `Transistor Drive`), the
+//!   limiter (`True-Peak Limiter`, which the masters now use), the delay (`Digital Delay`) and the
+//!   reverb (`Hall Reverb`).
 
 #![forbid(unsafe_code)]
 
@@ -39,19 +55,17 @@ pub mod util;
 
 pub mod analysis;
 pub mod checks;
-pub mod deesser;
-pub mod delay;
 pub mod doubler;
 pub mod ducker;
 pub mod eq;
-pub mod gate;
-pub mod glue;
-pub mod limiter;
+pub mod lens;
 pub mod loudness;
-pub mod oversample;
 pub mod pitch;
-pub mod reverb;
-pub mod saturation;
+/// ⛔ Pitch-preserving stretch (Wavelyne's TASK-413): WSOLA, offline.
+pub mod stretch;
+/// ⛔ What a card's suggestion and *Mix it for me* hear, and the rules they read it by
+/// (Wavelyne's TASK-420): offline, by rule and measurement, no model.
+pub mod suggest;
 pub mod width;
 pub mod yin;
 

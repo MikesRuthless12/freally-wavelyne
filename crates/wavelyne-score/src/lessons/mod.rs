@@ -25,6 +25,8 @@ pub mod progress;
 pub mod reading;
 pub mod realize;
 pub mod song;
+// ⛔ A making step's start, baked once and shipped as MIDI (TASK-401A, TASK-402).
+pub mod starts;
 pub mod tab;
 pub mod theory;
 pub mod work;

@@ -799,6 +799,8 @@ impl Keys {
         let key = key.min(127);
         let index = usize::from(key);
         self.down[index].store(true, Ordering::Relaxed);
+        // ⛔ A lesson hears the key as it was played (TASK-401), either door.
+        crate::score::lessons::keys::heard(key, velocity, true);
         let Some(channel) = self.armed() else {
             return false;
         };
@@ -890,8 +892,10 @@ impl Keys {
     /// ⛔ **A key comes up.** It is released on the track it was played on —
     /// see the module header — or held, while the pedal is down.
     pub fn release(&self, key: u8) -> bool {
-        let index = usize::from(key.min(127));
+        let key = key.min(127);
+        let index = usize::from(key);
         self.down[index].store(false, Ordering::Relaxed);
+        crate::score::lessons::keys::heard(key, 0, false);
         if self.pedal.load(Ordering::Relaxed) {
             // ⚠ Held by the pedal: it sounds until the pedal lifts.
             return true;
@@ -964,6 +968,7 @@ impl Keys {
     /// whole chord ringing (Freally MIDI Master's review of 2026-10-12).
     pub fn pedal(&self, down: bool) {
         self.pedal.store(down, Ordering::Relaxed);
+        crate::score::lessons::keys::heard(crate::score::lessons::keys::PEDAL, 0, down);
         if down {
             return;
         }

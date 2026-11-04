@@ -27,6 +27,11 @@
  * `notes`), in the theme's colours, read again as the theme changes — and, live, a pad struck by
  * the mouse and every pad a held note plays, lit (`liveKeys.ts`).
  *
+ * ⛔ **A lesson's guides** (Phase M5, TASK-401): the keys its run waits for lit, the keys' names
+ * fading as the learner comes on, a guitar lesson's dots on the neck, a finger-drumming lesson's
+ * pads — read from `state/lessonGuides.ts`, which the lessons' store publishes (the store itself
+ * loads with its panel, never with the window), and taken off as the lesson leaves.
+ *
  * ⛔ **The cameras, the quality and the skin** (TASK-377): the view the header or `V` / `Shift+V`
  * asked for (`views.ts`), framed on what stands — a 1.4 s glide (700 ms at Quick), a cut under
  * reduced motion, the hands playing on either way — and cut to at once as the stage opens; the
@@ -91,6 +96,7 @@ import { whenStill } from '../lib/idle';
 import { paints3d } from '../lib/paints3d';
 import { stagePlays } from './plays';
 import { formatChord, useChords } from '../lib/shortcuts';
+import { padsGuide, useLessonGuides } from '../state/lessonGuides';
 import { useReducedMotion } from '../state/motion';
 import { usePreferences } from '../state/preferences';
 import { useWornTheme } from '../state/theme';
@@ -504,6 +510,30 @@ export function StageView({
     if (stage && padNotes !== null)
       stage.setPadNotes(padNotes, getComputedStyle(document.documentElement));
   }, [stage, padNotes, theme]);
+
+  // ⛔⛔ Phase M5, TASK-401: a lesson's guides, as its run asks (`state/lessonGuides.ts`, which the
+  // lessons' store publishes — never the store itself, which loads with its panel): Wait mode's
+  // next keys lit and the names fading as the learner comes on (FR-096, FR-098), a guitar
+  // lesson's dots on the neck (TASK-314), a finger-drumming lesson's pads by this stage's own
+  // layout (FR-137). Outside a lesson: nothing lit, every name whole, no dots, no pads lit.
+  const lit = useLessonGuides((state) => state.lit);
+  const fade = useLessonGuides((state) => state.labelFade);
+  const neckGuide = useLessonGuides((state) => state.neck);
+  const padsTake = useLessonGuides((state) => state.pads);
+  useEffect(() => {
+    stage?.setLit(lit);
+  }, [stage, lit]);
+  useEffect(() => {
+    stage?.setLabelFade(fade);
+  }, [stage, fade]);
+  useEffect(() => {
+    stage?.setNeckGuide(neckGuide);
+  }, [stage, neckGuide]);
+  useEffect(() => {
+    if (!stage) return;
+    const { guiding, wrong } = padsGuide(padsTake, padNotes ?? DEFAULT_PAD_NOTES);
+    stage.setPadsGuide(guiding, wrong);
+  }, [stage, padsTake, padNotes]);
 
   // ⛔ TASK-373: the header's key labels and finger numbers (`settings.ts`), kept on this machine.
   useEffect(() => {

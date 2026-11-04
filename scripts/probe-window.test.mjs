@@ -24,9 +24,12 @@ import {
   auditionsSince,
   audioKept,
   backWhereItWas,
+  bridgeCommandOf,
+  bridgeRefusals,
   changedFraction,
   clipBox,
   drawnWithin,
+  faceMoved,
   frameStats,
   glyphInline,
   headerGround,
@@ -42,9 +45,11 @@ import {
   percentile,
   placedAt,
   pressable,
+  processAlive,
   refusedFor,
   revealPlan,
   ringWalked,
+  samePlace,
   shapeIs,
   standSaid,
   stepsLanded,
@@ -1263,5 +1268,99 @@ describe('openPanelCard, the card whose panel the rack has open', () => {
     expect(openPanelCard(['device-card-a', 'device-card-b'])).toBeNull();
     expect(openPanelCard(['device-panel-bench', 'device-card-a'])).toBeNull();
     expect(openPanelCard([])).toBeNull();
+  });
+});
+
+// ── Phases M5 and M6 (425.5b, `probe-m5.mjs`) ─────────────────────────────
+
+describe('bridgeRefusals: the score bridge’s refusals, which arrive as answers', () => {
+  const score = (answer, extra = {}) => ({
+    command: 'score',
+    ok: true,
+    status: 200,
+    body: JSON.stringify(answer),
+    askedAt: 0,
+    ...extra,
+  });
+
+  it('finds a refusal the page asked for and nobody saw (a 200, no error header)', () => {
+    const found = bridgeRefusals([
+      score({ id: 1, ok: { open: true } }),
+      score({ id: 2, error: { key: 'bridge.lessonInRoom' } }),
+      { command: 'mixer_state', ok: true, status: 200, body: '{"error":"a field"}', askedAt: 1 },
+    ]);
+    expect(found.map((each) => each.refusal.key)).toEqual(['bridge.lessonInRoom']);
+  });
+
+  it('leaves out a refusal the probe asked for, by its own excuse', () => {
+    const calls = [
+      score({ id: 1, error: { key: 'bridge.lessonInRoom' } }),
+      score({ id: 2, error: { key: 'bridge.badArgs' } }),
+    ];
+    const found = bridgeRefusals(calls, (_, answer) => answer.error.key === 'bridge.lessonInRoom');
+    expect(found.map((each) => each.refusal.key)).toEqual(['bridge.badArgs']);
+  });
+
+  it('tells which command an answer answers, from what the call sent', () => {
+    const sent = JSON.stringify({ body: JSON.stringify({ id: 7, command: 'listen_open' }) });
+    expect(bridgeCommandOf(score({ id: 7, error: { key: 'x' } }, { sent }))).toBe('listen_open');
+    expect(bridgeCommandOf({ command: 'mixer_state', sent: '{"track":"1"}' })).toBeNull();
+    expect(bridgeCommandOf({ command: 'score', sent: '' })).toBeNull();
+    expect(bridgeCommandOf({ command: 'score' })).toBeNull();
+  });
+
+  it('⛔ is not fooled: an answer of null, a call the IPC refused and a body that is not JSON are not bridge refusals', () => {
+    expect(
+      bridgeRefusals([
+        score({ id: 1, ok: null }),
+        score({ id: 2, error: { key: 'x' } }, { ok: false }),
+        { command: 'score', ok: true, status: 200, body: 'not json', askedAt: 3 },
+      ]),
+    ).toEqual([]);
+  });
+});
+
+describe('samePlace: a window back where it was left (TASK-408A)', () => {
+  const place = (x, y, width = 640, height = 480) => ({ x, y, width, height });
+
+  it('is a pass within the slack on every edge', () => {
+    expect(samePlace(place(100, 200), place(102, 197)).ok).toBe(true);
+  });
+
+  it('names what moved past the slack', () => {
+    const verdict = samePlace(place(100, 200), place(100, 260, 700));
+    expect(verdict.ok).toBe(false);
+    expect(verdict.why).toContain('y, width moved');
+  });
+
+  it('⛔ is never a pass with nothing read either side', () => {
+    expect(samePlace(null, place(1, 1)).ok).toBe(false);
+    expect(samePlace(place(1, 1), null).why).toBe('it did not come back');
+    expect(samePlace(place(1, 1), { x: 1, y: 1 }).ok).toBe(false);
+  });
+});
+
+describe('faceMoved: a live face drawing the sound as it moves (TASK-414)', () => {
+  it('is a pass when the readings drew different pictures', () => {
+    expect(faceMoved(['M0 1', 'M0 2', 'M0 3', 'M0 3']).ok).toBe(true);
+  });
+
+  it('⛔ a face drawing one picture over and over stood still', () => {
+    const verdict = faceMoved(Array.from({ length: 10 }, () => 'M0 0 L1 1'));
+    expect(verdict.ok).toBe(false);
+    expect(verdict.why).toContain('stood still');
+  });
+
+  it('⛔ a face not drawn, or drawn empty, is no reading', () => {
+    expect(faceMoved([null, null, '', 'M0 1']).ok).toBe(false);
+    expect(faceMoved([]).ok).toBe(false);
+  });
+});
+
+describe('processAlive', () => {
+  it('is this process, and is no process that cannot exist', () => {
+    expect(processAlive(process.pid)).toBe(true);
+    // ⚠ Above any pid Windows or Linux hands out.
+    expect(processAlive(2 ** 31 - 2)).toBe(false);
   });
 });

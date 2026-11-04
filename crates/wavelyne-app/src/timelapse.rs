@@ -407,18 +407,23 @@ pub fn derive_chapters(
         // ⚠ The redundant `kind.coalesces() &&` that used to be here was always
         // true when the second half was: `coalesces()` is
         // `matches!(self, Mix | EditDeviceParam)`.
-        if operation.kind == wavelyne_project::op::OpKind::Mix
-            && operation.edits.iter().any(|edit| {
-                matches!(
-                    edit.target,
-                    Target::TrackField { .. }
-                        | Target::Track { .. }
-                        | Target::ProjectField {
-                            field: ProjectField::MasterChain
-                        }
-                )
-            })
-        {
+        // ⚠ TASK-420: *Mix it for me* and a strip's applied suggestion touch the
+        // mixer as surely as a fader does.
+        if matches!(
+            operation.kind,
+            wavelyne_project::op::OpKind::Mix
+                | wavelyne_project::op::OpKind::MixItForMe
+                | wavelyne_project::op::OpKind::ApplySuggestion
+        ) && operation.edits.iter().any(|edit| {
+            matches!(
+                edit.target,
+                Target::TrackField { .. }
+                    | Target::Track { .. }
+                    | Target::ProjectField {
+                        field: ProjectField::MasterChain
+                    }
+            )
+        }) {
             note(ChapterCause::FirstMixerTouch, &mut said);
         }
 

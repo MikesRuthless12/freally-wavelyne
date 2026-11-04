@@ -217,6 +217,26 @@ impl Projection {
         if let Some(strip) = mixer.get_mut(master) {
             strip.gain_db = project.master_gain_db();
             strip.pan = project.master_pan();
+            // ⛔ TASK-423: the master's one knob, Handscore's Granular after the
+            // sum. Every other knob of its strip stays where it is: at rest.
+            strip.fx.granular = f64::from(project.master_granular());
+            // ⛔⛔ **THE MASTER'S CHAIN, HEARD** — TASK-420. ▶ The project has
+            // carried a master chain (`ProjectField::MasterChain`) since Phase 0,
+            // and nothing projected it: a field no render read. *Mix it for me*
+            // sets the master to land on a destination — a True-Peak Limiter at
+            // the end of this chain — so it is the master's inserts now, between
+            // its sum and its strip, exactly as a track's chain is between its
+            // sum and its knobs. ⚠ Only its enabled audio effects; a placeholder
+            // keeps its latency like a track's.
+            let chain = project.master_chain();
+            strip.chain = chain
+                .devices
+                .iter()
+                .filter(|device| device.enabled && device.domain == Domain::Audio)
+                .map(|device| chain_slot(project, device))
+                .collect();
+            strip.device_latency =
+                latency_of(chain.devices.iter().filter(|device| !is_rendered(device)));
         }
     }
 
@@ -507,8 +527,13 @@ impl Projection {
             kind: "master".to_owned(),
             gain_db: project.master_gain_db(),
             pan: project.master_pan(),
-            // ⛔ Flipcopy's master has only its fader, and so does this one.
-            fx: None,
+            // ⛔ TASK-423: the master's one knob is Granular (Handscore's master
+            // had it); every other field is its resting default and the page
+            // draws only Granular for the master.
+            fx: Some(wavelyne_project::track::StripFx {
+                granular: project.master_granular(),
+                ..wavelyne_project::track::StripFx::default()
+            }),
             mute: false,
             solo: false,
             audible: true,
@@ -791,8 +816,7 @@ fn write_strip(
     // the track's delay would move every other track relative to it —
     // `wavelyne_project::chain` says the same thing from the other side.
     //
-    // ⚠ Saturating rather than wrapping: the project's `u64` is bounded at the
-    // file's end, and a corrupt one must not become a small delay.
+    // ⚠ Saturating rather than wrapping — see [`latency_of`].
     //
     // ⛔ **Only the devices the GRAPH DOES NOT RUN** — Phase 7. A stock device
     // is rendered by `Mixer::to_graph`, which asks the device it built what its
@@ -800,7 +824,7 @@ fn write_strip(
     // well would compensate it twice, and a track would drift late by its own
     // chain. `wavelyne_audio::mixer::Channel::device_latency` says the same thing
     // from the other side.
-    strip.device_latency = u32::try_from(
+    strip.device_latency = latency_of(
         track
             .chain
             .devices
@@ -811,11 +835,8 @@ fn write_strip(
             // this one. So a silenced device is still counted here — it is the
             // devices the GRAPH DOES NOT RUN that this sum is about, and a
             // silenced one has just joined them.
-            .filter(|device| !is_rendered(device) || groups::silenced_by_group(track, device))
-            .map(|device| u64::from(device.latency_samples))
-            .sum::<u64>(),
-    )
-    .unwrap_or(u32::MAX);
+            .filter(|device| !is_rendered(device) || groups::silenced_by_group(track, device)),
+    );
 
     // ⛔⛔ **THE STOCK DEVICES, HANDED TO THE ENGINE** — Phase 7, and this is
     // the line that makes `wavelyne-dsp` audible in the shipped application.
@@ -857,37 +878,7 @@ fn write_strip(
         .iter()
         .filter(|device| device.enabled && !groups::silenced_by_group(track, device))
     {
-        let slot: ChainSlot = match &device.kind {
-            DeviceKind::Stock { type_id } => StockSlot {
-                type_id: type_id.clone(),
-                params: device.params.clone(),
-                // ⛔ TASK-378: its own data — a `Crucible`'s drawn envelopes.
-                state: device.state.clone(),
-                // ⛔⛔ TASK-380D: the files a sampler plays, decoded once by the
-                // app (`samples::decoded_slots`, the planning thread, never the
-                // audio thread) and handed to the device as it is built. ⚠ An
-                // `Arc` each, so a projection fifty times a second copies none.
-                samples: crate::samples::decoded_slots(project, device),
-                // ⛔ ST1: the device's own id, so the engine carries the running
-                // device (its tail, its voices) across a plan rebuild.
-                key: Some(device.id.to_bytes()),
-            }
-            .into(),
-            // ⚠ **Keyed by the DEVICE's id, not the plugin's.** The same reverb
-            // twice on one track is two instances with two states, and
-            // `Plugins::hosted` in `src-tauri` is keyed the same way for the
-            // same reason. ⛔ The name is carried so a plan printed into a crash
-            // report says "Pro-Q 3" rather than a UUID.
-            DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity } => HostedSlot {
-                key: device.id.to_bytes(),
-                name: identity.name.clone(),
-                // ⛔ **What the FILE remembers**, which is what a machine
-                // without this plugin has to compensate by. A loaded one is
-                // asked directly — see `HostedSlot::latency`.
-                latency: device.latency_samples,
-            }
-            .into(),
-        };
+        let slot = chain_slot(project, device);
         match device.domain {
             Domain::Instrument => instrument = Some(slot),
             Domain::Audio => audio.push(slot),
@@ -903,6 +894,56 @@ fn write_strip(
     strip.instrument = instrument;
     strip.notes_chain = notes;
     strip.chain = audio;
+}
+
+/// ⛔ **One device as the engine's chain slot** — a stock device with its controls, its own data
+/// and its files, or a hosted plugin by its device's id. ⚠ Shared by every track's chain and,
+/// since TASK-420, the master's.
+fn chain_slot(project: &Project, device: &wavelyne_project::track::Device) -> ChainSlot {
+    match &device.kind {
+        DeviceKind::Stock { type_id } => StockSlot {
+            type_id: type_id.clone(),
+            params: device.params.clone(),
+            // ⛔ TASK-378: its own data — a `Crucible`'s drawn envelopes.
+            state: device.state.clone(),
+            // ⛔⛔ TASK-380D: the files a sampler plays, decoded once by the
+            // app (`samples::decoded_slots`, the planning thread, never the
+            // audio thread) and handed to the device as it is built. ⚠ An
+            // `Arc` each, so a projection fifty times a second copies none.
+            samples: crate::samples::decoded_slots(project, device),
+            // ⛔ ST1: the device's own id, so the engine carries the running
+            // device (its tail, its voices) across a plan rebuild.
+            key: Some(device.id.to_bytes()),
+        }
+        .into(),
+        // ⚠ **Keyed by the DEVICE's id, not the plugin's.** The same reverb
+        // twice on one track is two instances with two states, and
+        // `Plugins::hosted` in `src-tauri` is keyed the same way for the
+        // same reason. ⛔ The name is carried so a plan printed into a crash
+        // report says "Pro-Q 3" rather than a UUID.
+        DeviceKind::Vst3 { identity } | DeviceKind::Clap { identity } => HostedSlot {
+            key: device.id.to_bytes(),
+            name: identity.name.clone(),
+            // ⛔ **What the FILE remembers**, which is what a machine
+            // without this plugin has to compensate by. A loaded one is
+            // asked directly — see `HostedSlot::latency`.
+            latency: device.latency_samples,
+        }
+        .into(),
+    }
+}
+
+/// ⚠ **The project's recorded latency of `devices`, summed** — a track's chain
+/// and, since TASK-420, the master's. Saturating rather than wrapping: the
+/// project's `u64` is bounded at the file's end, and a corrupt one must not
+/// become a small delay.
+fn latency_of<'a>(devices: impl Iterator<Item = &'a wavelyne_project::track::Device>) -> u32 {
+    u32::try_from(
+        devices
+            .map(|device| u64::from(device.latency_samples))
+            .sum::<u64>(),
+    )
+    .unwrap_or(u32::MAX)
 }
 
 /// Whether this device is one the render graph builds and runs itself.

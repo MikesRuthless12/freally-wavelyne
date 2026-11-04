@@ -134,6 +134,26 @@ frozen: boolean,
  */
 locked: boolean, 
 /**
+ * ⛔⛔ **A CLASSIC'S PART, WHICH STAYS IN WAVELYNE** — FR-118, TASK-408
+ * (Freally Handscore's *only a classic's chords may be dragged*): the
+ * title of the public-domain classic whose melody, counter or bass this
+ * track carries; `None` for every other track.
+ *
+ * ▶ Handscore's melody check locks every part of a classic but its
+ * chords. A classic opened as a project or as lesson material marks the
+ * tracks it lands, and every door that drags a track out of Wavelyne
+ * (`wavelyne_app::dragout`: the arrangement's handles, the Sheets tray's
+ * grip and *Drag all*) refuses a marked one, saying why. ⚠ The track's
+ * own, so it is saved and opened, undone and redone, copied with the track
+ * and carried to a room's peers with it — and no edit takes it off: it is
+ * not a [`crate::op::TrackField`].
+ *
+ * ⚠ `serde(default)` and left out when `None`, so every `.wavelyne`
+ * written before it — and every track that is not a classic's — reads and
+ * writes exactly as it did.
+ */
+classic?: string, 
+/**
  * ⛔ **This track's notes are a DRUM KIT** — TASK-057, FR-021.
  *
  * ⛔ **It is a property of the TRACK, not of a pattern.** A choke group

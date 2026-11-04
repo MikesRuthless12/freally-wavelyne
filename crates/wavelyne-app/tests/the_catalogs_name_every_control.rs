@@ -20,15 +20,20 @@ use wavelyne_dsp::device::Status;
 use wavelyne_dsp::registry;
 
 // ⚠ Named rather than the lint weakened.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_app as _;
 use wavelyne_audio as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_project as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 

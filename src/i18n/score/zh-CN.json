@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne 无法理解如何执行 {{command}}。",
+    "lessonInRoom": "房间共享期间，课程会等待。离开房间即可开始课程。",
     "refused": "Freally Wavelyne 无法执行 {{command}}：{{reason}}",
+    "startMissing": "此步骤的起始歌曲尚未包含在此版本的 Freally Wavelyne 中。",
     "unavailable": "无法请求 Freally Wavelyne 执行 {{command}}：没有任何回应。",
     "unknownClassic": "Freally Wavelyne 没有这样的经典曲目。",
     "unknownCommand": "Freally Wavelyne 收到了它不认识的请求：{{command}}。",

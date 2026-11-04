@@ -110,7 +110,10 @@ pub fn options() -> Options {
 /// its stems in one pass is the ordinary case, not an unusual one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
-#[serde(rename_all = "camelCase")]
+// ⛔ A switch not written reads as its default — `ExportSettings`' rule (see
+// there, 425.5b), one level further. ⚠ A `//` note, not a doc line: ts-rs
+// copies doc comments into `src/bindings/`.
+#[serde(rename_all = "camelCase", default)]
 pub struct Writes {
     /// The summed mix.
     pub master: bool,
@@ -188,7 +191,17 @@ pub const TARGET_PEAK: f32 = 0.891_250_9;
 /// bounce does.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, export_to = "../../../src/bindings/")]
-#[serde(rename_all = "camelCase")]
+// ⛔⛔ **A PART NOT WRITTEN READS AS ITS DEFAULT** — the closeout's
+// release-window probe (425.5b). ▶ The page writes only the parts of `export`
+// that moved (`partsChanged`, #15), so a fresh profile that chose a folder
+// stored `{"folder": "…"}` and nothing else. Without `default` that failed to
+// parse whole, `prefs::export_settings_in` fell back to every default — an
+// empty folder — and the Final check's masters, the companion export and the
+// audio drags asked for a folder the producer had already chosen. ⚠ Each
+// missing field is `Self::default()`'s, the one the page's `DEFAULTS.export`
+// is held to (`src/state/exportdefaults.test.ts`). A `//` note, not a doc
+// line: ts-rs copies doc comments into `src/bindings/`.
+#[serde(rename_all = "camelCase", default)]
 pub struct ExportSettings {
     /// `wav` — the token, so an unknown one from a later version reads as the
     /// default rather than failing to parse the whole document.
@@ -242,13 +255,13 @@ impl ExportSettings {
     /// with nothing selected.
     #[must_use]
     pub fn sanitised(mut self) -> Self {
-        if !Format::ALL.iter().any(|f| f.token() == self.format) {
+        if Format::from_token(&self.format).is_none() {
             self.format = Format::Wav.token().to_owned();
         }
         if !wavelyne_audio::device::PREFERRED_RATES.contains(&self.sample_rate) {
             self.sample_rate = 48_000;
         }
-        if !Depth::ALL.iter().any(|d| d.bits() == self.depth) {
+        if Depth::from_bits(self.depth).is_none() {
             self.depth = 24;
         }
         if self.stem_pattern.trim().is_empty() {
@@ -261,11 +274,7 @@ impl ExportSettings {
     /// The chosen format, or WAV.
     #[must_use]
     pub fn chosen_format(&self) -> Format {
-        Format::ALL
-            .iter()
-            .copied()
-            .find(|f| f.token() == self.format)
-            .unwrap_or(Format::Wav)
+        Format::from_token(&self.format).unwrap_or(Format::Wav)
     }
 
     /// ⛔⛔ **THE RATE AN EXPORT RENDERS AT** — IA6.
@@ -299,7 +308,7 @@ impl ExportSettings {
     /// [`Self::sanitised`] replaces one of those with 24.
     #[must_use]
     pub fn chosen_depth(&self) -> Option<Depth> {
-        Depth::ALL.iter().copied().find(|d| d.bits() == self.depth)
+        Depth::from_bits(self.depth)
     }
 
     /// ⛔ **Whether dither would do anything at the chosen depth and format.**

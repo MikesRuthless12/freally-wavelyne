@@ -321,6 +321,17 @@ export function useMeterPeak(slot: number | null): number | null {
   );
 }
 
+/**
+ * ⛔ **The most the strip's compressor took off since the last frame**, in
+ * decibels (zero or more) — TASK-423, the strip's gain-reduction light. `0` with
+ * no reading. ⚠ A number, not the reading, for the reason [[useMeterPeak]] gives.
+ */
+export function useMeterReduction(slot: number | null): number {
+  return useMeterState((state) =>
+    slot === null ? 0 : (state.snapshot?.channels[slot]?.reduction ?? 0),
+  );
+}
+
 /** ⛔ Whether the engine has latched a clip on that channel. `false` with no reading. */
 export function useMeterClipped(slot: number | null): boolean {
   return useMeterState((state) =>

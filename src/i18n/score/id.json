@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne tidak memahami cara menjalankan {{command}}.",
+    "lessonInRoom": "Pelajaran menunggu selama ruang dibagikan. Keluar dari ruang untuk memulainya.",
     "refused": "Freally Wavelyne tidak dapat menjalankan {{command}}: {{reason}}",
+    "startMissing": "Lagu awal langkah ini belum ada di versi Freally Wavelyne ini.",
     "unavailable": "Freally Wavelyne tidak dapat diminta menjalankan {{command}}: tidak ada yang menjawab.",
     "unknownClassic": "Freally Wavelyne tidak punya lagu klasik seperti itu.",
     "unknownCommand": "Freally Wavelyne diminta melakukan sesuatu yang tidak dikenalnya: {{command}}.",

@@ -7,24 +7,51 @@
 //! and the phase mode are the two things a producer would notice, so they are
 //! written here and in the CHANGELOG rather than left for one to find: the
 //! panel shows four bands and no phase switch, so nothing on screen claims
-//! otherwise, and [`crate::filter::Cascade`] is already the steep-cut mechanism
-//! the twelfth band will use.
+//! otherwise.
+//!
+//! ## ⛔⛔ `Whetstone` and `Hilt` run the studio's EQ — TASK-411
+//!
+//! ▶ *"The name stays, the better DSP goes inside"* (the owner, 2026-11-04).
+//! The merge brought Freally Handscore's parametric EQ
+//! ([`wavelyne_studio::eq`]: RBJ cookbook sections in transposed direct form
+//! II, `f64` state, each band's frequency, gain and Q gliding over the mixer's
+//! 30 ms and redesigned every 16 samples while they move, a band at 0 dB left
+//! out of the path) beside these two, which ran [`crate::filter::Svf`] and took
+//! a knob's new value at the next block's edge. Measured
+//! (`tests/never_two_of_the_same.rs`): both land on the cookbook's response to
+//! the ten-thousandth of a decibel and both sit under −180 dB of THD+N, so the
+//! sound was decided by a knob moved while a tone plays — the studio's left
+//! 64 dB and 70 dB under the tone above 8 kHz for a gain jump of 12 dB and a
+//! frequency jump of an octave, `Whetstone` 36 dB and 60 dB, a click — and the
+//! studio's cost a fifth as much a block. So both devices keep their names,
+//! faces, controls and presets, and the studio's EQ is what they run: every
+//! preset lands on the same curve it always drew, and a knob turned now glides.
+//! The SVF bands they ran are gone from here (the SVF stays the core of every
+//! other filter in the crate).
+
+use wavelyne_studio::eq::{
+    response_db, EqBand, EqKind, EqSettings, Equalizer, Response, OUTPUT_RANGE_DB,
+};
+use wavelyne_studio::util::GLIDE_TIME_CONSTANT_MS;
+use wavelyne_studio::Processor;
 
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
-use crate::devices::{Params, Smoothed};
-use crate::filter::{Band, Coefficients, Shape, Svf};
+use crate::devices::{Narrowed, Params, Smoothed};
+use crate::filter::{Band, Svf};
 use crate::level;
 use crate::oversample::Oversampler;
 use crate::shaper::{Curve, Shaper};
 
-/// The six shapes a `Whetstone` band offers, in its selector's order.
-const SHAPES: [Shape; 6] = [
-    Shape::HighPass,
-    Shape::LowShelf,
-    Shape::Bell,
-    Shape::HighShelf,
-    Shape::LowPass,
-    Shape::Notch,
+/// The kinds a `Whetstone` band offers, in its selector's order: low cut, low
+/// shelf, bell, high shelf, high cut, notch. ⚠ The cuts are the cookbook's
+/// 12 dB/oct sections with the band's Q, as they always were.
+const SHAPES: [EqKind; 6] = [
+    EqKind::HighPass12,
+    EqKind::LowShelf,
+    EqKind::Bell,
+    EqKind::HighShelf,
+    EqKind::LowPass12,
+    EqKind::Notch,
 ];
 
 /// How many bands `Whetstone` has. ⚠ See the module note.
@@ -37,23 +64,107 @@ const PER_BAND: usize = 4;
 /// ⚠ **Measured rather than guessed.** The obvious auto-gain subtracts the sum
 /// of the boost knobs, which is wrong the moment two bands overlap or a cut
 /// sits beside a boost. This evaluates the realised curve — the same
-/// [`crate::filter::Coefficients::magnitude_db_at`] the panel draws — and takes
-/// its mean.
+/// sections [`response_db`] draws for the panel and the core runs, designed
+/// once as a [`Response`] — and takes its mean.
 const AUTO_GAIN_PROBES: usize = 31;
+
+/// ⛔ **The studio's EQ on a stereo block of `f64` lanes**, a piece at a time
+/// ([`Narrowed`]).
+///
+/// ⚠ Narrowed and widened exactly for anything that arrived as `f32`, which is
+/// every sample the render graph hands a device; with every band left out and
+/// the output at 0 dB the core does not touch the piece, so the lanes come back
+/// bit for bit.
+struct Core {
+    eq: Equalizer,
+    lanes: Narrowed,
+}
+
+impl Core {
+    fn new(sample_rate: f64, max_block: usize) -> Self {
+        #[allow(clippy::cast_possible_truncation)]
+        let rate = sample_rate as f32;
+        Self {
+            eq: Equalizer::new(rate, max_block),
+            lanes: Narrowed::new(),
+        }
+    }
+
+    /// Straight to `settings`, its filters emptied — a build, a rate change, a
+    /// transport stop.
+    fn jump(&mut self, settings: &EqSettings) {
+        self.eq.set(settings);
+        self.eq.reset();
+    }
+
+    fn process(&mut self, settings: &EqSettings, block: &mut Block<'_>) {
+        // ⚠ Set every block: a value that moved glides from where it is; one
+        // that did not is a comparison and nothing more.
+        self.eq.set(settings);
+        let [left, right] = &mut block.lanes;
+        let eq = &mut self.eq;
+        self.lanes
+            .run(left, right, |left, right| eq.process(left, right));
+    }
+}
+
+/// The core's eight bands, the first `bands` as given and the rest off.
+fn core_settings(bands: &[EqBand], output_db: f64) -> EqSettings {
+    let mut settings = EqSettings::default();
+    for (index, slot) in settings.bands.iter_mut().enumerate() {
+        match bands.get(index) {
+            Some(band) => *slot = *band,
+            None => slot.on = false,
+        }
+    }
+    #[allow(clippy::cast_possible_truncation)]
+    {
+        settings.output_db = output_db as f32;
+    }
+    settings
+}
+
+/// ⛔ **The part of an output, in decibels, past what the studio's EQ takes**
+/// — its ±[`OUTPUT_RANGE_DB`] — and exactly zero inside it. ⚠ A value that is
+/// not a number is zero: the core holds one at 0 dB, and so does this.
+fn beyond_core_db(output_db: f64) -> f64 {
+    let range = f64::from(OUTPUT_RANGE_DB);
+    let beyond = output_db - output_db.clamp(-range, range);
+    if beyond.is_finite() {
+        beyond
+    } else {
+        0.0
+    }
+}
+
+/// One band as the core takes it.
+#[allow(clippy::cast_possible_truncation)]
+fn band(kind: EqKind, freq_hz: f64, gain_db: f64, q: f64) -> EqBand {
+    EqBand {
+        on: true,
+        kind,
+        hz: freq_hz as f32,
+        gain_db: gain_db as f32,
+        q: q as f32,
+    }
+}
 
 /// `Whetstone` — surgical parametric EQ.
 pub(crate) struct Whetstone {
     /// Its controls.
     params: Params,
-    /// ⛔ **One filter per band, PER CHANNEL.**
-    ///
-    /// ⚠ A filter is state, and two channels through one filter is not an
-    /// equaliser — it is a mono sum with the second channel's history in it.
-    /// The coefficients are shared because they are the *design*; the
-    /// integrators are not because they are the *signal*.
-    bands: [[Svf; BANDS]; CHANNELS],
-    /// Output trim, smoothed so a drag does not step.
-    trim: Smoothed,
+    /// ⛔ The studio's EQ — see the module note. Its filters are per channel
+    /// inside it (one design, two states), as they always were here.
+    core: Core,
+    /// ⛔⛔ **The output past the core's ±24 dB, as a gain, smoothed** — 425.2
+    /// (DR5). ▶ The Output Trim and the auto-gain's compensation go into the
+    /// core as one output, which it holds to ±24 dB (`EqSettings::clamped`):
+    /// since TASK-411 a trim of −24 with a +12 dB shelf compensated asked for
+    /// about −35 and played −24, some 11 dB louder than the controls say. ⚠ So
+    /// the rest is applied here, after the core, gliding as the core's own
+    /// output does — and at unity, every setting inside ±24, it is not applied
+    /// at all: the core's bits.
+    beyond: Smoothed,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -73,65 +184,85 @@ impl Whetstone {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            bands: [[Svf::default(); BANDS]; CHANNELS],
-            trim: Smoothed::glide(1.0),
+            core: Core::new(48_000.0, 512),
+            // ⚠ The studio's own glide (`wavelyne_studio::util::Glide`), so
+            // the two halves of one trim move together.
+            beyond: Smoothed::seconds(1.0, f64::from(GLIDE_TIME_CONSTANT_MS) / 1_000.0),
             sample_rate: 48_000.0,
         }
     }
 
-    /// The band description control `index` currently asks for.
-    fn band(&self, index: usize) -> Band {
-        let base = index * PER_BAND;
-        let shape = SHAPES
-            .get(self.params.index_at(base))
-            .copied()
-            .unwrap_or(Shape::Bell);
-        Band {
-            shape,
-            freq_hz: self.params.get(base + 1),
-            q: self.params.get(base + 3),
-            gain_db: self.params.get(base + 2),
-        }
+    /// The four bands the controls currently ask for.
+    fn bands(&self) -> [EqBand; BANDS] {
+        core::array::from_fn(|index| {
+            let base = index * PER_BAND;
+            let kind = SHAPES
+                .get(self.params.index_at(base))
+                .copied()
+                .unwrap_or(EqKind::Bell);
+            band(
+                kind,
+                self.params.get(base + 1),
+                self.params.get(base + 2),
+                self.params.get(base + 3),
+            )
+        })
     }
 
-    /// ⛔ **Every band's design, solved once** — what the filters run, what
-    /// the panel draws and what auto-gain probes.
-    fn designs(&self) -> [Coefficients; BANDS] {
-        core::array::from_fn(|index| self.band(index).coefficients(self.sample_rate))
-    }
-
-    /// ⛔ **The curve the panel draws**, at one frequency, in decibels.
+    /// The compensation auto-gain applies for `bands`, in decibels.
     ///
-    /// Reached through [`StockDevice::curve_db_at`] so the panel, the analyser
-    /// overlay and the gate all ask one function. See [`crate::filter`]'s
-    /// header.
-    fn response_db_at(designs: &[Coefficients; BANDS], freq_hz: f64, sample_rate: f64) -> f64 {
-        let mut total = 0.0;
-        for design in designs {
-            total += design.magnitude_db_at(freq_hz, sample_rate);
-        }
-        total
-    }
-
-    /// The compensation auto-gain applies, in decibels.
+    /// ⚠ **The bands are designed once, not once per probe** (425.1): a
+    /// `response_db` a probe designed all four again — 124 designs a block on
+    /// the audio thread, for a curve that cannot change inside it.
     ///
-    /// ⚠ **The four designs are solved once, not once per probe.** Thirty-one
-    /// probes used to solve all four bands each — 124 `tan`s a block for four
-    /// designs that cannot change inside it.
-    fn auto_gain_db(&self, designs: &[Coefficients; BANDS]) -> f64 {
+    /// ⛔⛔ **Held to ±[`OUTPUT_RANGE_DB`]** — 425.2's fix review (DR5'). ▶ The
+    /// mean of the curve in dB is a cut's stopband more than anything: a High
+    /// cut at 100 Hz asks for about +37 dB, a Low cut at 5 kHz +39. The core
+    /// held them to +24 while it held the whole output; since DR5 applies the
+    /// output past ±24 outside it, the compensation is held here, to the reach
+    /// it always had — and the trim's own reach past ±24 stays DR5's. ⚠ One
+    /// that is not a number is none, as the core takes one.
+    fn auto_gain_db(&self, bands: &[EqBand; BANDS]) -> f64 {
         if !self.params.on(W_AUTO_GAIN) {
             return 0.0;
         }
+        #[allow(clippy::cast_possible_truncation)]
+        let curve = Response::new(&core_settings(bands, 0.0), self.sample_rate as f32);
         let mut sum = 0.0;
         for step in 0..AUTO_GAIN_PROBES {
             #[allow(clippy::cast_precision_loss)]
             let travel = step as f64 / (AUTO_GAIN_PROBES - 1) as f64;
             let freq = 20.0 * 1_000.0_f64.powf(travel);
-            sum += Self::response_db_at(designs, freq, self.sample_rate);
+            #[allow(clippy::cast_possible_truncation)]
+            let db = curve.db_at(freq as f32);
+            sum += f64::from(db);
         }
         #[allow(clippy::cast_precision_loss)]
         let mean = sum / AUTO_GAIN_PROBES as f64;
-        -mean
+        let range = f64::from(OUTPUT_RANGE_DB);
+        if mean.is_finite() {
+            (-mean).clamp(-range, range)
+        } else {
+            0.0
+        }
+    }
+
+    /// ⛔ **Everything it runs**: the core's settings — the four bands, then
+    /// the output trim with the auto-gain's compensation — and, in decibels,
+    /// the part of that output past the core's ±24 dB, which it applies
+    /// itself (425.2, DR5; see `beyond`). What the panel draws, exactly.
+    fn settings(&self) -> (EqSettings, f64) {
+        let bands = self.bands();
+        let output_db = self.params.get(W_OUTPUT) + self.auto_gain_db(&bands);
+        (core_settings(&bands, output_db), beyond_core_db(output_db))
+    }
+
+    /// Straight to the controls: the core's filters emptied, the output past
+    /// its reach where it should be.
+    fn jump(&mut self) {
+        let (settings, beyond_db) = self.settings();
+        self.core.jump(&settings);
+        self.beyond.jump(level::from_db(beyond_db));
     }
 }
 
@@ -140,15 +271,10 @@ impl StockDevice for Whetstone {
         self.params.spec()
     }
 
-    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        for index in 0..BANDS {
-            let band = self.band(index);
-            for channel in 0..CHANNELS {
-                self.bands[channel][index] = Svf::new(band, sample_rate);
-            }
-        }
-        self.trim.prepare(sample_rate);
+        self.core = Core::new(sample_rate, max_block);
+        self.beyond.prepare(sample_rate);
         self.settle();
     }
 
@@ -156,10 +282,7 @@ impl StockDevice for Whetstone {
         // ⚠ With the auto-gain it will apply, not without it — `prepare` used
         // to jump to the Output alone and glide to the compensated trim on the
         // first block of every build.
-        let designs = self.designs();
-        let compensation = self.auto_gain_db(&designs);
-        self.trim
-            .jump(level::from_db(self.params.get(W_OUTPUT) + compensation));
+        self.jump();
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -178,53 +301,39 @@ impl StockDevice for Whetstone {
     }
 
     fn reset(&mut self) {
-        for channel in &mut self.bands {
-            for band in channel {
-                band.reset();
-            }
-        }
+        self.jump();
     }
 
     fn curve_db_at(&self, freq_hz: f64) -> Option<f64> {
-        let designs = self.designs();
-        Some(
-            Self::response_db_at(&designs, freq_hz, self.sample_rate)
-                + self.params.get(W_OUTPUT)
-                + self.auto_gain_db(&designs),
-        )
+        // ⛔ 425.2 (DR5): the core's curve and the output past its reach — the
+        // level the controls ask for, which is the level it plays.
+        let (settings, beyond_db) = self.settings();
+        #[allow(clippy::cast_possible_truncation)]
+        let db = response_db(&settings, freq_hz as f32, self.sample_rate as f32);
+        Some(f64::from(db) + beyond_db)
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        // ⛔ Coefficients once per block, not once per sample — and once per
-        // block for BOTH channels, because the design is shared even though
-        // the state is not. Four `tan` and at most four `powf` per block is
-        // nothing; per sample per channel it is the device.
-        let designs = self.designs();
-        for channel in &mut self.bands {
-            for (band, design) in channel.iter_mut().zip(designs) {
-                band.set_coefficients(design);
-            }
+        // ⛔ The settings once per block — four bands and a trim, and the
+        // auto-gain's 31 probes only when it is on. Every glide in the core is
+        // the core's.
+        let (settings, beyond_db) = self.settings();
+        self.core.process(&settings, block);
+        // ⛔ 425.2 (DR5): the output past the core's ±24 dB, after it, per
+        // sample. ⚠ At unity and going nowhere — every setting inside ±24 —
+        // not a multiply at all, so the core's bits come out.
+        self.beyond.set(level::from_db(beyond_db));
+        if self.beyond.rests_at(1.0) {
+            return;
         }
-        // ⚠ Computed before the borrow, not inside it: `auto_gain_db` reads
-        // the controls, which needs `&self` while `trim` needs `&mut self`.
-        let compensation = self.auto_gain_db(&designs);
-        self.trim
-            .set(level::from_db(self.params.get(W_OUTPUT) + compensation));
-        // ⛔ Per SAMPLE (CRD16), and the same glide for both channels: each
-        // runs a copy from where the block starts — two advances of one
-        // smoother would move it at twice the rate its time says.
-        let trim_from = self.trim;
-
-        for (lane, bands) in block.lanes.iter_mut().zip(self.bands.iter_mut()) {
-            let mut trim = trim_from;
+        let beyond_from = self.beyond;
+        let [left, right] = &mut block.lanes;
+        for lane in [&mut *left, &mut *right] {
+            let mut beyond = beyond_from;
             for sample in lane.iter_mut() {
-                let mut signal = *sample;
-                for band in bands.iter_mut() {
-                    signal = band.process(signal);
-                }
-                *sample = signal * trim.advance();
+                *sample *= beyond.advance();
             }
-            self.trim = trim;
+            self.beyond = beyond;
         }
     }
 }
@@ -233,12 +342,9 @@ impl StockDevice for Whetstone {
 pub(crate) struct Hilt {
     /// Its controls.
     params: Params,
-    /// High pass, low shelf, low mid, high mid, high shelf — per channel.
-    /// ⚠ See `Whetstone::bands` for why the state is per channel and the
-    /// coefficients are not.
-    stages: [[Svf; 5]; CHANNELS],
-    /// Output, smoothed.
-    output: Smoothed,
+    /// ⛔ The studio's EQ — see the module note: high pass, low shelf, low
+    /// mid, high mid, high shelf.
+    core: Core,
     /// The rate it was prepared at.
     sample_rate: f64,
 }
@@ -274,60 +380,54 @@ impl Hilt {
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
         Self {
             params: Params::new(spec),
-            stages: [[Svf::default(); 5]; CHANNELS],
-            output: Smoothed::glide(1.0),
+            core: Core::new(48_000.0, 512),
             sample_rate: 48_000.0,
         }
     }
 
-    /// The five bands the controls currently ask for.
-    fn bands(&self) -> [Band; 5] {
+    /// The five bands the controls currently ask for, and the output.
+    fn settings(&self) -> EqSettings {
         let q = self.params.get(hilt::MID_Q);
-        [
-            // ⚠ 18 dB/oct is three poles; two second-order sections would be
-            // 24. One section at a raised Q is the honest 12 dB/oct this build
-            // has, and the panel says "High Pass" rather than a slope.
-            Band::high_pass(
-                self.params.get(hilt::HIGH_PASS),
-                core::f64::consts::FRAC_1_SQRT_2,
-            ),
-            Band::low_shelf(
-                self.params.get(hilt::LOW_FREQ),
-                core::f64::consts::FRAC_1_SQRT_2,
-                self.params.get(hilt::LOW_GAIN),
-            ),
-            Band::bell(
-                self.params.get(hilt::LOW_MID_FREQ),
-                q,
-                self.params.get(hilt::LOW_MID_GAIN),
-            ),
-            Band::bell(
-                self.params.get(hilt::HIGH_MID_FREQ),
-                q,
-                self.params.get(hilt::HIGH_MID_GAIN),
-            ),
-            Band::high_shelf(
-                self.params.get(hilt::HIGH_FREQ),
-                core::f64::consts::FRAC_1_SQRT_2,
-                self.params.get(hilt::HIGH_GAIN),
-            ),
-        ]
-    }
-
-    /// The curve the panel draws, at one frequency.
-    fn response_db_at(&self, freq_hz: f64) -> f64 {
-        self.bands()
-            .iter()
-            .map(|band| {
-                band.coefficients(self.sample_rate)
-                    .magnitude_db_at(freq_hz, self.sample_rate)
-            })
-            .sum()
-    }
-
-    /// ⛔ The five designs, solved once for both channels.
-    fn designs(&self) -> [Coefficients; 5] {
-        self.bands().map(|band| band.coefficients(self.sample_rate))
+        let flat = core::f64::consts::FRAC_1_SQRT_2;
+        core_settings(
+            &[
+                // ⚠ 18 dB/oct is three poles; two second-order sections would
+                // be 24. One section at the Butterworth Q is the honest
+                // 12 dB/oct this build has, and the panel says "High Pass"
+                // rather than a slope.
+                band(
+                    EqKind::HighPass12,
+                    self.params.get(hilt::HIGH_PASS),
+                    0.0,
+                    flat,
+                ),
+                band(
+                    EqKind::LowShelf,
+                    self.params.get(hilt::LOW_FREQ),
+                    self.params.get(hilt::LOW_GAIN),
+                    flat,
+                ),
+                band(
+                    EqKind::Bell,
+                    self.params.get(hilt::LOW_MID_FREQ),
+                    self.params.get(hilt::LOW_MID_GAIN),
+                    q,
+                ),
+                band(
+                    EqKind::Bell,
+                    self.params.get(hilt::HIGH_MID_FREQ),
+                    self.params.get(hilt::HIGH_MID_GAIN),
+                    q,
+                ),
+                band(
+                    EqKind::HighShelf,
+                    self.params.get(hilt::HIGH_FREQ),
+                    self.params.get(hilt::HIGH_GAIN),
+                    flat,
+                ),
+            ],
+            self.params.get(hilt::OUTPUT),
+        )
     }
 }
 
@@ -336,23 +436,15 @@ impl StockDevice for Hilt {
         self.params.spec()
     }
 
-    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
+    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         self.sample_rate = sample_rate;
-        // ⚠ The bands are read before the stages are borrowed: `bands` needs
-        // `&self` and `stages.iter_mut` holds `&mut self`.
-        let bands = self.bands();
-        for channel in &mut self.stages {
-            for (stage, band) in channel.iter_mut().zip(bands) {
-                *stage = Svf::new(band, sample_rate);
-            }
-        }
-        self.output.prepare(sample_rate);
+        self.core = Core::new(sample_rate, max_block);
         self.settle();
     }
 
     fn settle(&mut self) {
-        self.output
-            .jump(level::from_db(self.params.get(hilt::OUTPUT)));
+        let settings = self.settings();
+        self.core.jump(&settings);
     }
 
     fn set_param(&mut self, index: usize, value: f64) {
@@ -368,41 +460,19 @@ impl StockDevice for Hilt {
     }
 
     fn reset(&mut self) {
-        for channel in &mut self.stages {
-            for stage in channel {
-                stage.reset();
-            }
-        }
+        let settings = self.settings();
+        self.core.jump(&settings);
     }
 
     fn curve_db_at(&self, freq_hz: f64) -> Option<f64> {
-        Some(self.response_db_at(freq_hz) + self.params.get(hilt::OUTPUT))
+        #[allow(clippy::cast_possible_truncation)]
+        let db = response_db(&self.settings(), freq_hz as f32, self.sample_rate as f32);
+        Some(f64::from(db))
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
-        // ⛔ Solved once, set on both channels — see `Whetstone::bands`.
-        let designs = self.designs();
-        for channel in &mut self.stages {
-            for (stage, design) in channel.iter_mut().zip(designs) {
-                stage.set_coefficients(design);
-            }
-        }
-        self.output
-            .set(level::from_db(self.params.get(hilt::OUTPUT)));
-        // ⛔ Per SAMPLE (CRD16) — see `Whetstone::process`.
-        let output_from = self.output;
-
-        for (lane, stages) in block.lanes.iter_mut().zip(self.stages.iter_mut()) {
-            let mut output = output_from;
-            for sample in lane.iter_mut() {
-                let mut signal = *sample;
-                for stage in stages.iter_mut() {
-                    signal = stage.process(signal);
-                }
-                *sample = signal * output.advance();
-            }
-            self.output = output;
-        }
+        let settings = self.settings();
+        self.core.process(&settings, block);
     }
 }
 
@@ -828,12 +898,109 @@ mod tests {
         device.set_param(10, -3.0);
         device.set_param(W_AUTO_GAIN, 1.0);
 
-        let compensation = device.auto_gain_db(&device.designs());
+        let compensation = device.auto_gain_db(&device.bands());
         assert!(compensation < 0.0, "a net boost was not compensated");
         assert!(
             compensation.abs() > 0.2,
             "compensation of {compensation:.3} dB is the naive answer"
         );
+    }
+
+    /// ⛔⛔ 425.2 follow-up (DR5): **`Precision EQ` past the core's ±24 dB is
+    /// as loud as its controls say, and draws what it plays.** ▶ Since
+    /// TASK-411 the Output Trim and the auto-gain's compensation go into the
+    /// studio's EQ as one output, which it holds to ±24 dB
+    /// (`EqSettings::clamped`): a trim of −24 with a +12 dB shelf compensated
+    /// asked for about −35 and played −24 — some 11 dB louder than the
+    /// controls say, the curve drawing the clamped −24. ⚠ Inside ±24 the
+    /// output is the core's own, bit for bit.
+    #[test]
+    fn precision_eq_past_the_cores_travel_is_as_loud_as_its_controls_say() {
+        let spec = registry::find("whetstone").expect("in the roster");
+        let mut device = Whetstone::new(spec);
+        device.prepare(48_000.0, 512);
+        // Band 1 a low shelf at 20 kHz, +12 dB: everything lifted, so the
+        // auto-gain takes about 12 dB back off.
+        device.set_param(0, 1.0);
+        device.set_param(1, 20_000.0);
+        device.set_param(2, 12.0);
+        device.set_param(3, 0.707);
+        device.set_param(W_AUTO_GAIN, 1.0);
+        device.set_param(W_OUTPUT, -24.0);
+        device.settle();
+        let bands = device.bands();
+        let asked = device.params.get(W_OUTPUT) + device.auto_gain_db(&bands);
+        assert!(asked < -34.0, "the controls ask for only {asked:.2} dB");
+        let shelf = f64::from(response_db(&core_settings(&bands, 0.0), 1_000.0, 48_000.0));
+        let expected = asked + shelf;
+        let drawn = device.curve_db_at(1_000.0).expect("it draws a curve");
+        assert!(
+            (drawn - expected).abs() < 0.05,
+            "the controls ask for {expected:.2} dB at 1 kHz and the panel draws {drawn:.2}"
+        );
+        let measured = measure_db_at(&mut device, 1_000.0, 48_000.0);
+        assert!(
+            (measured - expected).abs() < 0.1,
+            "the controls ask for {expected:.2} dB at 1 kHz and the audio measured {measured:.2}"
+        );
+
+        // ⚠ Inside ±24, the device's bits are the core's own.
+        device.set_param(W_OUTPUT, -6.0);
+        device.settle();
+        let (settings, beyond_db) = device.settings();
+        assert!(beyond_db == 0.0, "−6 dB with its compensation passed ±24");
+        assert!(settings.output_db.abs() < 24.0);
+        let mut bare = Core::new(48_000.0, 512);
+        bare.jump(&settings);
+        let tone = crate::testing::sine(1_000.0, 0.3, 4_096, 48_000.0);
+        let (left, _) = crate::testing::render_stereo(&mut device, &tone, &tone, 128);
+        let mut expected_left = Vec::new();
+        for piece in tone.chunks(128) {
+            let mut samples: Vec<f64> = piece.iter().chain(piece).copied().collect();
+            let mut block = Block::split(&mut samples, crate::device::Context::default());
+            bare.process(&settings, &mut block);
+            expected_left.extend_from_slice(&samples[..piece.len()]);
+        }
+        assert_eq!(left.len(), expected_left.len());
+        assert!(
+            left.iter()
+                .zip(&expected_left)
+                .all(|(got, want)| got.to_bits() == want.to_bits()),
+            "inside ±24 dB the device moved a sample off the core's"
+        );
+    }
+
+    /// ⛔⛔ 425.2 fix review (DR5'): **the auto-gain never lifts by more than
+    /// the ±24 dB it always reached** — hearing safety. ▶ The compensation is
+    /// the mean of the curve in dB, which a cut's stopband dominates: a High
+    /// cut at 100 Hz asks for about +37 dB, a Low cut at 5 kHz +39. The core
+    /// held the whole output to ±24, so they played +24 — until DR5 applied
+    /// the output past ±24 outside the core, and they played +37 and +39.
+    /// ⚠ Measured and drawn, in each cut's pass band (at a whole number of
+    /// cycles of the measurement), with the Output Trim at 0. DR5's own case —
+    /// the trim's reach past ±24 — is its test above, still −35.
+    #[test]
+    fn a_cut_with_auto_gain_is_lifted_no_more_than_24_db() {
+        let spec = registry::find("whetstone").expect("in the roster");
+        // (Band 1's shape, its corner, a frequency in its pass band.)
+        for (shape, corner, pass) in [(4.0, 100.0, 29.296_875), (0.0, 5_000.0, 15_000.0)] {
+            let mut device = Whetstone::new(spec);
+            device.prepare(48_000.0, 512);
+            device.set_param(0, shape);
+            device.set_param(1, corner);
+            device.set_param(W_AUTO_GAIN, 1.0);
+            device.settle();
+            let drawn = device.curve_db_at(pass).expect("it draws a curve");
+            let measured = measure_db_at(&mut device, pass, 48_000.0);
+            assert!(
+                drawn <= 24.05 && measured <= 24.1,
+                "a cut at {corner} Hz with auto-gain: drawn {drawn:.2} dB and measured {measured:.2} dB in its pass band, past +24"
+            );
+            assert!(
+                drawn > 23.0,
+                "a cut at {corner} Hz is no longer compensated: {drawn:.2} dB"
+            );
+        }
     }
 
     #[test]

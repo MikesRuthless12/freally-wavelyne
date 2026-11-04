@@ -68,13 +68,25 @@ export interface EulaAcceptance {
 }
 
 /**
- * Has this machine accepted **this** agreement?
+ * Is `eula` an acceptance of **this** agreement?
  *
  * ⛔ The hash has to match. An acceptance of an older text is not an acceptance
  * of this one — that is the whole point of storing the hash rather than a flag.
  */
+const acceptsThis = (state: { readonly eula: EulaAcceptance | null }): boolean =>
+  state.eula?.versionHash === EULA_HASH;
+
+/** Has this machine accepted this agreement? — a component's, re-rendered as it changes. */
 export function useEulaAccepted(): boolean {
-  return usePreferences((state) => state.eula?.versionHash === EULA_HASH);
+  return usePreferences(acceptsThis);
+}
+
+/**
+ * Has this machine accepted this agreement? — read now, outside a component
+ * (`state/reopen.ts`' wait for *Agree*). The hook's rule, the same one place.
+ */
+export function eulaAccepted(): boolean {
+  return acceptsThis(usePreferences.getState());
 }
 
 /** Records acceptance of the agreement this build ships. */

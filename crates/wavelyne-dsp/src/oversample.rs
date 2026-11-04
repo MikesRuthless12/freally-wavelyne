@@ -197,6 +197,11 @@ pub struct Oversampler {
     scratch: Vec<f64>,
     /// The staging buffer a stage writes into.
     staging: Vec<f64>,
+    /// ⛔ TASK-424: **one stage's history and input, laid end to end** — see
+    /// [`interpolate`]. `max_block · factor + 2·CENTRE` long.
+    line: Vec<f64>,
+    /// ⚠ The decimator's even phase, laid out the same way.
+    line_even: Vec<f64>,
     /// The largest block this instance will accept.
     max_block: usize,
 }
@@ -239,6 +244,8 @@ impl Oversampler {
             stages: (0..doublings).map(|_| HalfBand::new()).collect(),
             scratch: vec![0.0; max_block * factor],
             staging: vec![0.0; max_block * factor],
+            line: vec![0.0; max_block * factor + 2 * CENTRE],
+            line_even: vec![0.0; max_block * factor + 2 * CENTRE],
             max_block,
         }
     }
@@ -263,10 +270,10 @@ impl Oversampler {
     /// ⛔ **How late the stream `kernel` is handed is**, in samples at the base
     /// rate — the way UP only, half of [`Self::latency_samples`].
     ///
-    /// ▶ For a device that uses the oversampler to MEASURE rather than to
-    /// process — `Ceiling`'s true-peak detector — this is the delay between a
-    /// sample arriving and its inter-sample peaks being visible, and it is the
-    /// number its look-ahead has to be extended by.
+    /// ▶ For a device that reads the stream inside `kernel` — `Gild` lines the
+    /// level it measures there up with its dry path by this — and for a voice
+    /// made at the high rate, which only comes DOWN (`Sideband`): the way
+    /// down is as long as the way up.
     #[must_use]
     pub fn kernel_latency_samples(&self) -> f64 {
         Self::kernel_latency_at(self.factor)
@@ -341,42 +348,13 @@ impl Oversampler {
                 stage,
                 &self.scratch[..length],
                 &mut self.staging[..length / 2],
+                &mut self.line,
+                &mut self.line_even,
             );
             length /= 2;
             self.scratch[..length].copy_from_slice(&self.staging[..length]);
         }
         block.copy_from_slice(&self.scratch[..frames]);
-        Ok(())
-    }
-
-    /// ⛔ **Up only, into `kernel`, and never back down** — for a device that
-    /// MEASURES the oversampled stream rather than processing it.
-    ///
-    /// ▶ `Ceiling`'s true-peak detector reads the inter-sample peaks and
-    /// throws the stream away; running it back down through the decimator was
-    /// half the cost for nothing. `kernel` sees the stream
-    /// [`Self::kernel_latency_samples`] late. At a factor of one it is handed
-    /// the caller's block, as [`Self::run`] does.
-    ///
-    /// # Errors
-    ///
-    /// [`OversampleError::BlockTooLong`], as [`Self::run`].
-    pub fn upsample<F>(&mut self, block: &[f64], kernel: F) -> Result<(), OversampleError>
-    where
-        F: FnOnce(&[f64]),
-    {
-        if block.len() > self.max_block {
-            return Err(OversampleError::BlockTooLong {
-                got: block.len(),
-                max: self.max_block,
-            });
-        }
-        if self.factor == 1 {
-            kernel(block);
-            return Ok(());
-        }
-        let length = self.interpolate_all(block);
-        kernel(&self.scratch[..length]);
         Ok(())
     }
 
@@ -391,6 +369,7 @@ impl Oversampler {
                 stage,
                 &self.scratch[..length],
                 &mut self.staging[..length * 2],
+                &mut self.line,
             );
             length *= 2;
             self.scratch[..length].copy_from_slice(&self.staging[..length]);
@@ -399,49 +378,132 @@ impl Oversampler {
     }
 }
 
-/// One 2× interpolation. `output` is exactly twice `input`.
-fn interpolate(stage: &mut HalfBand, input: &[f64], output: &mut [f64]) {
+/// How many outputs [`interpolate`] and [`decimate`] work out side by side.
+const ABREAST: usize = 4;
+
+/// ⛔⛔ **One 2× interpolation. `output` is exactly twice `input`** — and,
+/// since TASK-424, **the same bits a little over twice as fast.**
+///
+/// ▶ Each odd output is a 16-term sum, and each term waits for the one before
+/// it: the stage was bound by the adder's latency, one output at a time, with
+/// a masked ring index on every read. Three such stages each way are what an
+/// 8× saturator spent most of its 120–160 µs a block on (TASK-424's profile).
+/// ⚠ **Now the ring's last samples and the block are laid end to end in
+/// `line`**, so the reads are plain offsets, and **four outputs are summed
+/// side by side** — four independent chains the core runs at once. ⛔ Each
+/// output's sum is still taken in the same order, term by term, from the same
+/// products (`tap · (near + far)`), so every bit is what it was
+/// (`the_interleaved_stages_are_the_ring_stages_to_the_bit`). The ring is
+/// written as before, so the next block, a reset and a latency read see
+/// exactly the state they always did.
+fn interpolate(stage: &mut HalfBand, input: &[f64], output: &mut [f64], line: &mut [f64]) {
     let mask = stage.up_history.len() - 1;
-    for (index, sample) in input.iter().enumerate() {
-        let cursor = stage.up_cursor;
-        stage.up_history[cursor] = *sample;
-        // The even output is a pure delay through the centre tap: with the
-        // centre at `CENTRE` high-rate samples, that is `CENTRE/2` input ones.
-        let half = CENTRE / 2;
-        let delayed = stage.up_history[(cursor + mask + 1 - half) & mask];
-        // The odd output is the symmetric FIR over the odd taps.
+    let cursor = stage.up_cursor;
+    let frames = input.len();
+    // ⚠ The far tap reaches `CENTRE − 1` samples behind the newest.
+    let back = CENTRE - 1;
+    let half = CENTRE / 2;
+    for (at, slot) in line[..back].iter_mut().enumerate() {
+        *slot = stage.up_history[(cursor + mask + 1 - back + at) & mask];
+    }
+    line[back..back + frames].copy_from_slice(input);
+    let taps = &stage.taps;
+    let mut index = 0;
+    while index + ABREAST <= frames {
+        let mut odd = [0.0_f64; ABREAST];
+        for (tap_index, tap) in taps.iter().enumerate() {
+            for (lane, sum) in odd.iter_mut().enumerate() {
+                let newest = back + index + lane;
+                let near = line[newest + 1 + tap_index - half];
+                let far = line[newest - half - tap_index];
+                *sum += tap * (near + far);
+            }
+        }
+        for (lane, sum) in odd.iter().enumerate() {
+            let newest = back + index + lane;
+            output[(index + lane) * 2] = line[newest - half];
+            output[(index + lane) * 2 + 1] = 2.0 * sum;
+        }
+        index += ABREAST;
+    }
+    while index < frames {
+        let newest = back + index;
         let mut odd = 0.0;
-        for (tap_index, tap) in stage.taps.iter().enumerate() {
-            let near = stage.up_history[(cursor + mask + 1 - half + 1 + tap_index) & mask];
-            let far = stage.up_history[(cursor + mask + 1 - half - tap_index) & mask];
+        for (tap_index, tap) in taps.iter().enumerate() {
+            let near = line[newest + 1 + tap_index - half];
+            let far = line[newest - half - tap_index];
             odd += tap * (near + far);
         }
-        output[index * 2] = delayed;
+        output[index * 2] = line[newest - half];
         output[index * 2 + 1] = 2.0 * odd;
-        stage.up_cursor = (cursor + 1) & mask;
+        index += 1;
     }
+    for (at, sample) in input.iter().enumerate() {
+        stage.up_history[(cursor + at) & mask] = *sample;
+    }
+    stage.up_cursor = (cursor + frames) & mask;
 }
 
-/// One 2× decimation. `output` is exactly half `input`.
-fn decimate(stage: &mut HalfBand, input: &[f64], output: &mut [f64]) {
+/// ⛔ **One 2× decimation. `output` is exactly half `input`** — laid end to
+/// end and summed four abreast as [`interpolate`] is, the same bits.
+fn decimate(
+    stage: &mut HalfBand,
+    input: &[f64],
+    output: &mut [f64],
+    line: &mut [f64],
+    line_even: &mut [f64],
+) {
     let mask = stage.down_odd.len() - 1;
-    for (index, slot) in output.iter_mut().enumerate() {
-        let cursor = stage.down_cursor;
-        let even = input[index * 2];
-        let odd = input[index * 2 + 1];
-        stage.down_even[cursor] = even;
-        stage.down_odd[cursor] = odd;
-        let half = CENTRE / 2;
-        let delayed = stage.down_even[(cursor + mask + 1 - half) & mask];
+    let cursor = stage.down_cursor;
+    let frames = output.len();
+    let half = CENTRE / 2;
+    // ⚠ The odd phase's far tap reaches `CENTRE` behind the newest; the even
+    // phase is read only at the centre.
+    let back = CENTRE;
+    for (at, slot) in line[..back].iter_mut().enumerate() {
+        *slot = stage.down_odd[(cursor + mask + 1 - back + at) & mask];
+    }
+    for (at, slot) in line_even[..half].iter_mut().enumerate() {
+        *slot = stage.down_even[(cursor + mask + 1 - half + at) & mask];
+    }
+    for index in 0..frames {
+        line_even[half + index] = input[index * 2];
+        line[back + index] = input[index * 2 + 1];
+    }
+    let taps = &stage.taps;
+    let mut index = 0;
+    while index + ABREAST <= frames {
+        let mut filtered = [0.0_f64; ABREAST];
+        for (tap_index, tap) in taps.iter().enumerate() {
+            for (lane, sum) in filtered.iter_mut().enumerate() {
+                let newest = back + index + lane;
+                let near = line[newest + tap_index - half];
+                let far = line[newest - half - 1 - tap_index];
+                *sum += tap * (near + far);
+            }
+        }
+        for (lane, sum) in filtered.iter().enumerate() {
+            let delayed = line_even[index + lane];
+            output[index + lane] = 0.5f64.mul_add(delayed, *sum);
+        }
+        index += ABREAST;
+    }
+    while index < frames {
+        let newest = back + index;
         let mut filtered = 0.0;
-        for (tap_index, tap) in stage.taps.iter().enumerate() {
-            let near = stage.down_odd[(cursor + mask + 1 - half + tap_index) & mask];
-            let far = stage.down_odd[(cursor + mask + 1 - half - 1 - tap_index) & mask];
+        for (tap_index, tap) in taps.iter().enumerate() {
+            let near = line[newest + tap_index - half];
+            let far = line[newest - half - 1 - tap_index];
             filtered += tap * (near + far);
         }
-        *slot = 0.5f64.mul_add(delayed, filtered);
-        stage.down_cursor = (cursor + 1) & mask;
+        output[index] = 0.5f64.mul_add(line_even[index], filtered);
+        index += 1;
     }
+    for index in 0..frames {
+        stage.down_even[(cursor + index) & mask] = input[index * 2];
+        stage.down_odd[(cursor + index) & mask] = input[index * 2 + 1];
+    }
+    stage.down_cursor = (cursor + frames) & mask;
 }
 
 #[cfg(test)]
@@ -450,6 +512,121 @@ mod tests {
     use crate::level::to_db;
 
     const RATE: f64 = 48_000.0;
+
+    /// The ring interpolator as it was before TASK-424 — the reference.
+    fn interpolate_ring(stage: &mut HalfBand, input: &[f64], output: &mut [f64]) {
+        let mask = stage.up_history.len() - 1;
+        for (index, sample) in input.iter().enumerate() {
+            let cursor = stage.up_cursor;
+            stage.up_history[cursor] = *sample;
+            let half = CENTRE / 2;
+            let delayed = stage.up_history[(cursor + mask + 1 - half) & mask];
+            let mut odd = 0.0;
+            for (tap_index, tap) in stage.taps.iter().enumerate() {
+                let near = stage.up_history[(cursor + mask + 1 - half + 1 + tap_index) & mask];
+                let far = stage.up_history[(cursor + mask + 1 - half - tap_index) & mask];
+                odd += tap * (near + far);
+            }
+            output[index * 2] = delayed;
+            output[index * 2 + 1] = 2.0 * odd;
+            stage.up_cursor = (cursor + 1) & mask;
+        }
+    }
+
+    /// The ring decimator as it was before TASK-424 — the reference.
+    fn decimate_ring(stage: &mut HalfBand, input: &[f64], output: &mut [f64]) {
+        let mask = stage.down_odd.len() - 1;
+        for (index, slot) in output.iter_mut().enumerate() {
+            let cursor = stage.down_cursor;
+            let even = input[index * 2];
+            let odd = input[index * 2 + 1];
+            stage.down_even[cursor] = even;
+            stage.down_odd[cursor] = odd;
+            let half = CENTRE / 2;
+            let delayed = stage.down_even[(cursor + mask + 1 - half) & mask];
+            let mut filtered = 0.0;
+            for (tap_index, tap) in stage.taps.iter().enumerate() {
+                let near = stage.down_odd[(cursor + mask + 1 - half + tap_index) & mask];
+                let far = stage.down_odd[(cursor + mask + 1 - half - 1 - tap_index) & mask];
+                filtered += tap * (near + far);
+            }
+            *slot = 0.5f64.mul_add(delayed, filtered);
+            stage.down_cursor = (cursor + 1) & mask;
+        }
+    }
+
+    /// ⛔⛔ TASK-424: **the stages laid end to end and summed four abreast give
+    /// the ring stages' bits** — every factor, every block length a host or a
+    /// loop wrap hands over (one frame to the whole block, and past the ring's
+    /// 128), a kernel that shapes in between, then a reset, and the rings and
+    /// cursors left as the old code left them.
+    #[test]
+    fn the_interleaved_stages_are_the_ring_stages_to_the_bit() {
+        let mut seed = 0x9E37_79B9_u32;
+        let mut next = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            f64::from(seed) / f64::from(u32::MAX) - 0.5
+        };
+        let shape = |over: &mut [f64]| {
+            for sample in over.iter_mut() {
+                *sample = (1.7 * *sample).tanh();
+            }
+        };
+        for factor in [2, 4, 8, 16] {
+            let mut fast = Oversampler::new(factor, 512);
+            let mut stages: Vec<HalfBand> = (0..factor.trailing_zeros())
+                .map(|_| HalfBand::new())
+                .collect();
+            let mut scratch = vec![0.0; 512 * factor];
+            let mut staging = vec![0.0; 512 * factor];
+            for (round, frames) in [
+                1_usize, 3, 4, 5, 7, 64, 127, 128, 129, 300, 441, 480, 512, 2,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                if round == 9 {
+                    fast.reset();
+                    for stage in &mut stages {
+                        stage.reset();
+                    }
+                }
+                let block: Vec<f64> = (0..frames).map(|_| next()).collect();
+                let mut fast_out = block.clone();
+                fast.run(&mut fast_out, shape).expect("sized for 512");
+                // The reference: `run`, step for step, on the ring stages.
+                let mut length = frames;
+                scratch[..length].copy_from_slice(&block);
+                for stage in &mut stages {
+                    interpolate_ring(stage, &scratch[..length], &mut staging[..length * 2]);
+                    length *= 2;
+                    scratch[..length].copy_from_slice(&staging[..length]);
+                }
+                shape(&mut scratch[..length]);
+                for stage in stages.iter_mut().rev() {
+                    decimate_ring(stage, &scratch[..length], &mut staging[..length / 2]);
+                    length /= 2;
+                    scratch[..length].copy_from_slice(&staging[..length]);
+                }
+                for (at, (got, want)) in fast_out.iter().zip(&scratch[..frames]).enumerate() {
+                    assert_eq!(
+                        got.to_bits(),
+                        want.to_bits(),
+                        "{factor}x, round {round} ({frames} frames), sample {at}: {got} against {want}"
+                    );
+                }
+                for (got, want) in fast.stages.iter().zip(&stages) {
+                    assert_eq!(got.up_cursor, want.up_cursor);
+                    assert_eq!(got.down_cursor, want.down_cursor);
+                    assert_eq!(got.up_history, want.up_history);
+                    assert_eq!(got.down_odd, want.down_odd);
+                    assert_eq!(got.down_even, want.down_even);
+                }
+            }
+        }
+    }
 
     #[test]
     fn a_factor_of_one_is_a_pass_through_rather_than_a_filter() {
@@ -558,10 +735,11 @@ mod tests {
     }
 
     #[test]
-    fn upsampling_alone_is_the_signal_late_by_the_kernel_latency() {
-        // ⚠ `Ceiling` delays its audio by exactly this figure to line the
-        // detector up with it, so it is measured rather than trusted — and at
-        // the host's own period.
+    fn the_kernel_hears_the_signal_late_by_the_kernel_latency() {
+        // ⚠ `Gild` delays the level it measures inside the kernel by exactly
+        // this figure, so it is measured rather than trusted — and at the
+        // host's own period. (Until TASK-411 it was `Ceiling`'s detector, read
+        // through an `upsample` that went with it.)
         let input: Vec<f64> = (0..4_800)
             .map(|n| {
                 #[allow(clippy::cast_precision_loss)]
@@ -580,8 +758,9 @@ mod tests {
             );
             let mut on_the_beat = Vec::with_capacity(input.len());
             for chunk in input.chunks(480) {
+                let mut block = chunk.to_vec();
                 oversampler
-                    .upsample(chunk, |over| {
+                    .run(&mut block, |over| {
                         on_the_beat.extend(over.iter().step_by(factor).copied());
                     })
                     .expect("sized for 480");
@@ -591,7 +770,7 @@ mod tests {
                 .fold(0.0_f64, f64::max);
             assert!(
                 worst < 1e-12,
-                "{factor}x upsampling was not the input {late} samples late: {worst:e}"
+                "{factor}x: the kernel did not hear the input {late} samples late: {worst:e}"
             );
         }
     }

@@ -15,7 +15,18 @@ Windows · macOS · Linux
 ---
 
 > **Status: Wavelyne is growing into a larger free DAW, rung by rung.**
-> `v0.9.0` brings **the stage**: a 3D stage under the arrangement where hands
+> `v0.12.0` brings **lessons and the studio's own**: a Lessons panel with
+> fifteen courses that show you how on the stage and then listen as you play,
+> through your own audio input, recording nothing; and a Final check window
+> that exports a master for each destination together, checks each as a phone
+> and a car would play it, and holds a file to a delivery spec. Beside them
+> come pitch moves and a pitch-keeping stretch on audio clips, every device
+> face drawn live, a doubler and a ducker keyed by another track, Granular and
+> a compressor on every mixer strip, *Suggest* on every effect card and *Mix it
+> for me*.
+> `v0.10.0` brought **sheet music**: engraved notation, guitar TAB, the words
+> under the staff, and the PDF.
+> `v0.9.0` brought **the stage**: a 3D stage under the arrangement where hands
 > play any MIDI track on pianos, guitars, basses and drums, following the
 > transport. Beside it come a drum machine with its own kits and a step
 > sequencer, a guitar amp, an instrument browser with all 1,648 instruments,
@@ -137,9 +148,10 @@ reorder, remove and open it. Plugin-delay compensation is graph-wide and is
 proved by a null test — the same signal through a latency-reporting device and
 around it, cancelling to silence.
 
-**Done — its own devices.** **Seventy-one of a roster of seventy-seven**, and all
-thirty of the core effects: the equalisers, the compressors, the drives and
-amplifiers (Freally Handscore's guitar amp among them), the delays, the reverbs, the modulation, **every one of the sixteen
+**Done — its own devices.** **Seventy-three of a roster of seventy-nine**, and all
+thirty-two of the core effects: the equalisers, the compressors, the drives and
+amplifiers (Freally Handscore's guitar amp among them), the delays, the reverbs, the modulation,
+a doubler that prints the same every time and a ducker keyed by another track, **every one of the sixteen
 note devices**, three modelled drum voices, a four-operator FM synth, five
 samplers and a section of up to twelve players from one part. Every panel is drawn from the
 device's own description, so the readout on the knob is the number the DSP is
@@ -253,13 +265,12 @@ parts again in one type-1 `.mid`, a tempo map and a README, so a collaborator
 without Wavelyne drops the stems at bar 1 and they line up. Everything is
 rendered in the format, depth and **sample rate you chose** in *Settings ▸
 Export*, with the song's tempo map and its volume automation in the audio.
-⚠ An export can be up to **ten minutes long at any sample rate**, and one the
-machine cannot hold in memory is refused before anything is written.
-⛔ **Your VST 3 and CLAP plugins are not in it yet** — Wavelyne's own devices
-are, hosted plugins are not — and the README in the folder says so rather than
-leaving a collaborator to guess. ⚠ Until 2026-09-25 an export played only the
-notes at the very start of the song and always came out at 48 kHz; the
-changelog has the rest.
+⚠ **An export can be any length**: it is written to disk as it renders (until
+`v0.12.0` it stopped at ten minutes). A WAV or AIFF past 4 GB is refused, and
+a track dragged out as audio still stops at ten minutes. Your VST 3 and CLAP
+plugins are in it since `v0.8.0`, each run offline in a process of its own.
+⚠ Until 2026-09-25 an export played only the notes at the very start of the
+song and always came out at 48 kHz; the changelog has the rest.
 
 ✅ **The room opens.** Press *Create a room code*, send the code to somebody,
 paste the code they send back, and you are in the same session — with a roster,
@@ -282,6 +293,57 @@ can go and buy, never as the file. ⚠ Corrected on 2026-09-25 — this paragrap
 went on saying the opposite long after it was built. So did the next one about
 the split sheet and video, which Phase 9.5 built.
 
+**Done — lessons.** Freally Handscore's fifteen courses, in a Lessons panel of
+their own (`Ctrl+8`, *View ▸ Lessons*): Piano, Reading, Rhythm, Ear training,
+Theory for producers, Songwriting, Lyric Writing, Rap & Flow, Song
+Arrangement, Mixing, Finger Drumming, Drum Kit, Guitar, Classical Guitar and
+Bass, a day at a time.
+A step's music plays on real tracks through Wavelyne's own transport while
+the stage lights the keys, the neck or the pads; *Show me* plays it first and
+grades nothing; *Read Aloud* reads it in the computer's own voices, because no
+voice model ships; and the grade names the bar, the beat and the fix. A course
+that listens hears your instrument or your voice through the input Wavelyne
+records from — notes, chords, a kit's strokes, rap syllables — with a tuner
+(A4 415–466 Hz), a latency calibration, and a *Monitor* switch that is off by
+default. Making steps open Wavelyne's own arrangement, Lyric Lane and mixer.
+The 62 public-domain classics open as a lesson or as a project, and only their
+chords may be dragged out. ⛔ **A lesson never touches your project**: it is set
+aside in memory with its unsaved changes and its undo history, and put back
+exactly. History and the portfolio are kept in Wavelyne's data folder, and
+Handscore's are brought over once, its own files never changed. ⚠ The lessons'
+own text is in English until the beta; every control around it is in all 18
+languages.
+
+**Done — the studio's own.** A span of an audio clip moved up to an octave
+either way with its **formants kept**, and *Fit to tempo ▸ Stretch* that keeps
+the pitch — both worked out away from the audio thread, one undo step each, and
+your file never touched. **Every device face drawn live**, from the device's
+own sound while its card shows, with nothing allocated on the audio thread. Two
+new core effects: **Wavelyne Doubler**, seeded so a print is the same every
+time, and **Wavelyne Ducker**, the first stock device keyed by another track,
+kept in time across the key. Every mixer strip gains **Granular and a
+compressor of its own** beside its seven knobs. ⛔ **Never two of the same:**
+where Freally Handscore's studio brought an effect Wavelyne already had, the
+two were measured and the better DSP went inside the device that keeps its
+name — the LUFS meter is now the studio's — and the other copy is gone. Panel
+windows that were open when Wavelyne closed open again at launch, where they
+were.
+
+**Done — the final check.** A *Final check* window (`Ctrl+9`): tick the
+destinations from the platform table (streaming services, a CD, a club,
+broadcast, each row with its source and the day it was read), and *Export the
+masters* makes one for each from the same mix, measures it from its file
+against its row, and checks it as a phone and a car would play it. Its
+*Speakers* tab is *hear it as* — a phone, a car, a laptop, a small speaker,
+earbuds — level-matched and **monitoring only**, never printed. The Loudness
+Staircase measures each section of the song against its step; the Spec Gate
+holds a file to thirteen rules, finds the one gain change that meets them all
+if there is one, and writes an HTML, JSON or PDF report. **Suggest** on every
+effect card measures what reaches it and proposes a setting with its reasons,
+and **Mix it for me** sets the whole mix and lands the master on the first
+destination ticked — each one undo step, by rule and measurement, never a
+model.
+
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
 rather than a shrug. Four of them need to see something a device cannot: what
@@ -290,12 +352,11 @@ that has not been rendered yet (`Herald`), a chain of other devices with
 somewhere to keep their controls (`Bevel`), or this track's own recorded output
 (`Track Replay`). One needs the producer's sample library, which is the File
 Explorer's job (`Folder Kit`). One plays external hardware over a MIDI port, and
-Wavelyne has MIDI input but no MIDI output yet (`Hardware Instrument`). The analyser and the gain-reduction trace are not
-live — the curve is real and calibrated, the moving needle is not built. **A
-sampler cannot be rendered to audio yet**, because nothing carries the file you
-chose into the device; converting a pattern on a sampler track is **refused by
-name** rather than handed back as silence. **An export leaves out your VST 3
-and CLAP plugins**, and says so in the folder. The ladder is in the changelog.
+Wavelyne has MIDI input but no MIDI output yet (`Hardware Instrument`).
+Converting a pattern on a track whose sampler has no file in it is **refused by
+name** rather than handed back as silence. A moved or stretched audio clip is
+still drawn as its file, not as the sound that plays. The ladder is in the
+changelog.
 
 ## What it is
 
@@ -324,10 +385,15 @@ nothing anybody can switch off.
   velocity lane with per-note handles, and a playable keyboard where one key
   plays a whole chord
 - Mixer rack with realistic faders, green→yellow→red metering, true-peak and
-  LUFS on the master, and a masking view that is arithmetic rather than a model
+  LUFS on the master, and a masking view that is arithmetic rather than a model;
+  every strip has Low, Mid, High, Room, Echo, Heat, Pitch Mod and Granular
+  knobs and a compressor of its own
+- **Pitch moves and stretch on audio** — a span of a recording moved up or down
+  with its formants kept, and a clip fitted to the tempo with its pitch kept;
+  the file is never touched
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- **Seventy-one of its own instruments and effects**, including **Freally
+- **Seventy-three of its own instruments and effects**, including **Freally
   Secretarium**, with panels that draw the curve the device is applying —
   measured against the audio to a tenth of a decibel, not sketched
 - **Recipe strings**: a device's settings as one line you can paste into a chat,
@@ -339,9 +405,39 @@ nothing anybody can switch off.
   straight out of Explorer or Finder onto the timeline** — MIDI onto MIDI
   tracks, audio onto audio tracks, the wrong kind refused rather than silently
   given a lane of its own
-- **A face per device.** A compressor shows what it is taking off; an equaliser
-  shows its response — and devices you group together carry **one** switch for
-  the whole group
+- **A face per device, drawn live.** A compressor shows what it is taking off as
+  it takes it; an equaliser draws its curve over the sound passing through — and
+  devices you group together carry **one** switch for the whole group
+- **A doubler that prints the same every time, and a ducker keyed by another
+  track**, the bass making room for the kick in time
+- **Suggest** on every effect card — it measures what reaches the card and
+  proposes a setting with its reasons — and **Mix it for me**, which sets the
+  whole mix and lands the master in one undo step. Rules and measurement, not a
+  model: the same mix gets the same answer
+
+**The final check**
+- **A master for each destination** — streaming services, a CD, a club,
+  broadcast — exported together from one mix, each measured from its file
+  against its row
+- **Hear it as** a phone, a car, a laptop, a small speaker or earbuds,
+  level-matched and monitoring only, and every master checked as a phone and a
+  car would play it
+- **The Loudness Staircase** — each section of the song against its own
+  loudness step, each chorus lifting over its verse
+- **The Spec Gate** — a file held to a delivery spec's thirteen rules, the one
+  gain change that meets them all, and a report as HTML, JSON or PDF
+
+**Lessons**
+- **Fifteen courses**, a day at a time, from piano, guitar, bass and the drums to
+  theory, songwriting, lyrics, rap, arrangement and mixing
+- **Show me** plays each step on the stage first; **Read Aloud** reads it in
+  your computer's own voices
+- **It listens to you** through your own audio input — notes, chords, a kit's
+  strokes, rap syllables — on this computer only, recording nothing, and names
+  the bar, the beat and the fix
+- **Your project is set aside, untouched,** while you learn, and comes back
+  exactly as it was
+- **62 public-domain classics** and the passages, as a lesson or as a project
 
 **The room**
 - Up to four producers, peer to peer, no account and no server
@@ -402,8 +498,7 @@ in [`docs/legal/vst3-sdk.md`](docs/legal/vst3-sdk.md).
 npm ci                   # `ci`, not `install` — build from the lockfile
 npm run tauri dev        # run it
 npm run ci:local         # every gate, with CI's own environment
-npm run ci:local -- --slow   # …and the supply-chain checks, before a release
-npm run ci:local -- --playwright   # …and the Playwright browser suites, off by default for now
+npm run ci:local -- --slow   # …and the supply-chain checks and the benchmarks, before a release
 ```
 
 `npm run ci:local --list` prints the gates. Each one exits non-zero on failure,
@@ -420,6 +515,20 @@ Every claim on this page is a property of the build, not a setting:
 | Every dependency free and permissively licensed | `deny.toml` and `scripts/check-licences.mjs`. GPL and LGPL are denied; an unreadable licence is a **failure**, not a warning |
 | Both themes, 18 languages, WCAG 2.1 AA | A contrast test over every token pair in both themes, and an 18 × 2 screenshot sweep in CI |
 | A plugin cannot take the DAW down with it | Every hosted plugin runs in a `wavelyne-hostproc` process of its own. ⛔ The application binary does not even *link* a plugin loader — that lives behind a feature only the sandbox turns on, so the process you run cannot open somebody else's shared library at all |
+| Live listening keeps no sound | The `listen-private` CI gate (`scripts/check-listen-private.mjs`) fails the build if listening's code — the detectors, the engine's tap or the bridge — reaches for the file system, a sound file, an encoder or a take, if the bridge names any file but `listen.json`, or if the lessons' page opens the browser's own microphone or records it. `crates/wavelyne-app/tests/listening_keeps_nothing.rs` runs a whole listening session — the tuner, a lesson hearing notes, a calibration kept — with the data and temporary folders pointed at empty ones, and finds the temporary folder still empty and one file in the data folder: `listen.json`, under 8 KB, with no list in it longer than 16 values |
+
+**Live listening in lessons.** When a lesson listens to you, or you use the
+tuner or calibrate your input, Wavelyne hears the input of the audio device
+chosen in *Settings ▸ Audio*, and only while the listening light is on. What it
+hears is analysed on your computer as it arrives — into notes, chords, drum
+strokes, syllables and timing — and then let go. No recording is made, no audio
+is written to disk, and nothing is sent anywhere. The only thing listening
+keeps is a small settings file, `listen.json`, in Wavelyne's data folder on
+this computer: the input you chose, your A4 tuning, which courses listen, each
+course's Monitor switch, and each input's measured latency in milliseconds.
+That is numbers and names, never sound. *Monitor*, off by default, plays your
+input through the lesson's own track so you can hear yourself; it records
+nothing either.
 
 The component list in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) is
 generated from the actual dependency graph on every build, so it cannot drift

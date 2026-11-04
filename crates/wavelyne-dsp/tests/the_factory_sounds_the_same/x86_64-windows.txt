@@ -4542,9 +4542,9 @@ factory.wvtreblereed release 749937bd5e63f8b6 2.358866579e-1 5.840809345e-1
 factory.wvpipechanter note 19b2c1358aaedb21 3.832899680e-1 5.958070159e-1
 factory.wvpipechanter chord 67fe6bcb0c2d0e82 5.001057622e-1 8.755328655e-1
 factory.wvpipechanter release cfec2c18875172e4 2.288430819e-1 6.072259545e-1
-factory.wvbrightreed note 323fc4b2d04f578d 3.818161535e-1 5.883009434e-1
-factory.wvbrightreed chord 9eb301ab806eaebd 5.182554786e-1 8.777813315e-1
-factory.wvbrightreed release c1548d50f4bce209 2.338795438e-1 5.911221504e-1
+factory.wvbrightreed note 9a16cf644e5ee396 3.811512178e-1 5.887027979e-1
+factory.wvbrightreed chord 4587fd2e693435ed 5.176607408e-1 8.776071668e-1
+factory.wvbrightreed release c7fd4de365bef389 2.334880619e-1 5.864270926e-1
 factory.wvglassreed note 2d99ebe76012bde8 3.060651488e-1 7.210874557e-1
 factory.wvglassreed chord d7090242c5bb7801 4.528498299e-1 8.749039769e-1
 factory.wvglassreed release 84a3279cf4e69d4f 1.939251623e-1 7.143019438e-1

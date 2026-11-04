@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne begreep niet hoe het {{command}} moest uitvoeren.",
+    "lessonInRoom": "Een les wacht zolang de ruimte gedeeld wordt. Verlaat de ruimte om er een te beginnen.",
     "refused": "Freally Wavelyne kon {{command}} niet uitvoeren: {{reason}}",
+    "startMissing": "Het startnummer van deze stap zit nog niet in deze versie van Freally Wavelyne.",
     "unavailable": "Freally Wavelyne kon niet om {{command}} gevraagd worden: niets gaf antwoord.",
     "unknownClassic": "Freally Wavelyne heeft zo’n klassieker niet.",
     "unknownCommand": "Freally Wavelyne werd iets gevraagd dat het niet kent: {{command}}.",

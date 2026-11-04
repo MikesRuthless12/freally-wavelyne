@@ -80,7 +80,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 [[package]]
 name = "engine"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v25#ff51db1539e1a9c0a01910388d7e87561a7d8ba5"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
 dependencies = [
  "midly",
  "rand",
@@ -99,7 +99,7 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 [[package]]
 name = "freally-encode"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v25#ff51db1539e1a9c0a01910388d7e87561a7d8ba5"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
 dependencies = [
  "serde",
 ]
@@ -107,14 +107,20 @@ dependencies = [
 [[package]]
 name = "freally-library"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v25#ff51db1539e1a9c0a01910388d7e87561a7d8ba5"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
 dependencies = [
  "engine",
  "freally-encode",
+ "freally-match",
  "serde",
  "serde_json",
  "synth",
 ]
+
+[[package]]
+name = "freally-match"
+version = "1.0.0-rc"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
 
 [[package]]
 name = "generic-array"
@@ -189,11 +195,11 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-amp"
-version = "0.10.0"
+version = "0.12.0"
 
 [[package]]
 name = "wavelyne-drumsynth"
-version = "0.10.0"
+version = "0.12.0"
 dependencies = [
  "libm",
  "serde",
@@ -203,17 +209,22 @@ dependencies = [
 
 [[package]]
 name = "wavelyne-dsp"
-version = "0.10.0"
+version = "0.12.0"
 dependencies = [
  "freally-library",
  "wavelyne-amp",
  "wavelyne-drumsynth",
+ "wavelyne-studio",
  "serde",
  "serde_json",
  "synth",
  "thiserror",
  "ts-rs",
 ]
+
+[[package]]
+name = "wavelyne-studio"
+version = "0.12.0"
 
 [[package]]
 name = "wavelyne-web-spike"
@@ -392,7 +403,7 @@ dependencies = [
 [[package]]
 name = "synth"
 version = "1.0.0-rc"
-source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v25#ff51db1539e1a9c0a01910388d7e87561a7d8ba5"
+source = "git+https://github.com/MikesRuthless12/freally-midi-master?tag=shared-v27#ecf9854415f3085d323ddac7256034b8386bbe11"
 dependencies = [
  "serde",
  "serde_json",

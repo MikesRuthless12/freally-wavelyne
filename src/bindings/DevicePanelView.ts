@@ -3,6 +3,7 @@ import type { CurvePoint } from "./CurvePoint";
 import type { DeviceId } from "./DeviceId";
 import type { EnvelopeTrace } from "./EnvelopeTrace";
 import type { Face } from "./Face";
+import type { LevelPoint } from "./LevelPoint";
 import type { PanelParam } from "./PanelParam";
 import type { TransferPoint } from "./TransferPoint";
 
@@ -65,6 +66,15 @@ curve: Array<CurvePoint>,
  * declared this picture and drew nothing until the measurement existed.
  */
 transfer: Array<TransferPoint>, 
+/**
+ * ⛔ **How it answers each steady level**, or nothing — TASK-414: measured
+ * for a device whose face is `gainReduction` (`wavelyne_dsp::analysis::
+ * level`), absent where a steady tone moves nothing (a transient shaper,
+ * a ducker with no key) and on every other face. The live level rides it
+ * as a dot. ⚠ Optional across the seam, as `envelopes` is: sixty-odd
+ * faces have nothing to say here.
+ */
+levels?: Array<LevelPoint>, 
 /**
  * ⛔ **How much this device is taking off right now**, in decibels, or
  * `None` for one that is not a dynamics device.

@@ -38,6 +38,7 @@ use cpal as _;
 use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
+use wavelyne_studio as _;
 use rusty_mp3 as _;
 use rusty_vorbis as _;
 use serde as _;

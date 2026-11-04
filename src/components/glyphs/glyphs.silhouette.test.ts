@@ -229,6 +229,10 @@ describe('the panel glyphs', () => {
       'stage',
       // ⛔ The Sheets panel (TASK-390): a page of music, after the stage.
       'sheets',
+      // ⛔ The Lessons panel (TASK-401): a mortarboard, after the sheets.
+      'lessons',
+      // ⛔ The Final check window (Phase M6): a staircase and a tick.
+      'finalcheck',
       'pencil',
     ]);
   });

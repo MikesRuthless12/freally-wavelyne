@@ -135,6 +135,20 @@ impl Source {
         self.spec.sample_rate
     }
 
+    /// ⛔ **The bits each sample is stored in** — 16, 24 or 32 — and whether
+    /// they are floats: what a delivery check reads as the file's depth (Phase
+    /// M6, TASK-419's Spec Gate). ⚠ The container's word, so a 24-bit
+    /// recording stored in 32-bit words reads 32.
+    #[must_use]
+    pub fn bits(&self) -> (u16, bool) {
+        match self.spec.format {
+            crate::peaks::Format::Pcm16 => (16, false),
+            crate::peaks::Format::Pcm24 => (24, false),
+            crate::peaks::Format::Pcm32 => (32, false),
+            crate::peaks::Format::Float32 => (32, true),
+        }
+    }
+
     /// How many frames long it is.
     #[must_use]
     pub fn frames(&self) -> u64 {

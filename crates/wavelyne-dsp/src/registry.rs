@@ -7794,6 +7794,136 @@ const STANCE_PARAMS: &[ParamSpec] = &[
     ),
 ];
 
+/// ⛔ `Wavelyne Doubler`'s controls, in panel order — TASK-415, FR-123.
+///
+/// ⚠ **The ranges and defaults are `wavelyne_studio::doubler::DoublerSettings`'**
+/// (its `clamped` and its `Default`), so the panel's readout is the number the
+/// DSP runs; `devices::doubler`'s tests hold the two together. ⚠ `Seed` is
+/// Wavelyne's: the drift is drawn from the project's seed and this, so two
+/// doublers in one project can drift apart and each still prints the same bytes
+/// every time.
+const DOUBLER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::choice("voices", "Voices", &["1", "2", "3", "4"], 1.0),
+    ParamSpec::new(
+        "detune",
+        "Detune",
+        Unit::Cents,
+        0.0,
+        30.0,
+        8.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "delay",
+        "Delay",
+        Unit::Milliseconds,
+        5.0,
+        40.0,
+        15.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "spread",
+        "Spread",
+        Unit::Percent,
+        0.0,
+        100.0,
+        80.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "mix",
+        "Mix",
+        Unit::Percent,
+        0.0,
+        100.0,
+        50.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "seed",
+        "Seed",
+        Unit::Count,
+        0.0,
+        9_999.0,
+        0.0,
+        Taper::Stepped,
+        0,
+    ),
+];
+
+/// ⛔ `Wavelyne Ducker`'s controls, in panel order — TASK-416, FR-124.
+///
+/// ⚠ **The ranges and defaults are `wavelyne_studio::ducker::DuckerSettings`'**,
+/// held together by `devices::ducker`'s tests. ⚠ Release before Hold, so the
+/// card's four knobs (the headline) are the four a producer reaches for.
+const DUCKER_PARAMS: &[ParamSpec] = &[
+    ParamSpec::new(
+        "depth",
+        "Depth",
+        Unit::Decibels,
+        0.0,
+        48.0,
+        12.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "threshold",
+        "Threshold",
+        Unit::Decibels,
+        -60.0,
+        0.0,
+        -30.0,
+        Taper::Linear,
+        1,
+    ),
+    ParamSpec::new(
+        "attack",
+        "Attack",
+        Unit::Milliseconds,
+        0.1,
+        50.0,
+        2.0,
+        Taper::Logarithmic,
+        1,
+    ),
+    ParamSpec::new(
+        "release",
+        "Release",
+        Unit::Milliseconds,
+        10.0,
+        2_000.0,
+        180.0,
+        Taper::Logarithmic,
+        0,
+    ),
+    ParamSpec::new(
+        "hold",
+        "Hold",
+        Unit::Milliseconds,
+        0.0,
+        500.0,
+        30.0,
+        Taper::Linear,
+        0,
+    ),
+    ParamSpec::new(
+        "key_hpf",
+        "Sidechain HPF",
+        Unit::Hertz,
+        20.0,
+        500.0,
+        60.0,
+        Taper::Logarithmic,
+        0,
+    ),
+];
+
 /// ⛔ **Every stock device Wavelyne ships.** § 5 gate 11 counts this.
 ///
 /// ## ⛔⛔ WHAT AN EFFECT IS CALLED — OWNER'S RULE, 2026-09-05
@@ -7916,6 +8046,27 @@ pub const ALL: &[DeviceSpec] = &[
         category: Category::CoreEffect,
         status: Status::Built,
         params: PARRY_PARAMS,
+        face: Face::showing(Visual::GainReduction, 4),
+        samples: &[],
+        audition: None,
+    },
+    // ⛔⛔ **The seventy-ninth: Wavelyne Ducker** — Phase M6's TASK-416
+    // (FR-124), Freally Handscore's sidechain ducker, and the first stock device
+    // with a side-chain input ([`takes_key`]): another track, named on its card
+    // (*Sidechain from*), turns this one down while it plays. ⚠ A device of its
+    // own because nothing on the roster took an outside key — `Studio
+    // Compressor`, `Bus Compressor` and `Noise Gate` listen to their own input
+    // through a filter — and the flagship plan keeps it the keyed one
+    // (`build-prompts-guide.md` § F-43: *"M6's sidechain ducker stays the keyed
+    // compressor"*). ⛔ Named by *THE FLAGSHIP STANDARD*'s rule for a new device.
+    DeviceSpec {
+        type_id: "ducker",
+        name: "Wavelyne Ducker",
+        what_it_is: "sidechain ducker keyed by another track, the bass making room for the kick",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: DUCKER_PARAMS,
         face: Face::showing(Visual::GainReduction, 4),
         samples: &[],
         audition: None,
@@ -8161,6 +8312,30 @@ pub const ALL: &[DeviceSpec] = &[
         status: Status::Built,
         params: SHOAL_PARAMS,
         face: Face::showing(Visual::StereoField, 3),
+        samples: &[],
+        audition: None,
+    },
+    // ⛔⛔ **The seventy-eighth: Wavelyne Doubler** — Phase M6's TASK-415
+    // (FR-123), Freally Handscore's doubler: a part sung again by up to four
+    // voices just behind it, each drifting a few cents and milliseconds its own
+    // seeded way, spread across the field. ⚠ **Beside `Ensemble Chorus`, not
+    // inside it, because they are different jobs**: the chorus cycles every voice
+    // through a fixed 12 ms centre on a periodic LFO (0.02–8 Hz, its depth in
+    // milliseconds, no pitch set in cents, no delay control); the doubler sets
+    // each voice 5–40 ms behind and drifts it slowly (0.1–0.68 Hz) to an exact
+    // detune in cents, from a seed — the double-tracked part, not the shimmer.
+    // The flagship register keeps both (`build-prompts-guide.md` § F-40: *the
+    // doubler (TASK-415), `Shoal`*). ⛔ Named by *THE FLAGSHIP STANDARD*'s rule
+    // for a new device.
+    DeviceSpec {
+        type_id: "doubler",
+        name: "Wavelyne Doubler",
+        what_it_is: "doubler: up to four seeded voices, detuned, delayed and spread",
+        domain: Domain::Audio,
+        category: Category::CoreEffect,
+        status: Status::Built,
+        params: DOUBLER_PARAMS,
+        face: Face::showing(Visual::StereoField, 4),
         samples: &[],
         audition: None,
     },
@@ -8853,7 +9028,28 @@ pub const ALL: &[DeviceSpec] = &[
 ///
 /// ▶ 76 → 77 on 2026-10-31: the Granular Wash, Freally Handscore's Granular
 /// knob, merged in Phase M3 (TASK-378).
-pub const ROSTER_SIZE: usize = 77;
+///
+/// ▶ 77 → 79 on 2026-11-04: Wavelyne Doubler and Wavelyne Ducker, Freally
+/// Handscore's studio's doubler and ducker, made devices in Phase M6 (TASK-415,
+/// TASK-416).
+pub const ROSTER_SIZE: usize = 79;
+
+/// ⛔⛔ **THE DEVICES WITH A SIDE-CHAIN INPUT** — TASK-416.
+///
+/// ⚠ Read where no device is built: the render graph deciding whether to route
+/// a track's key to a slot, and the rack card deciding whether to offer
+/// *Sidechain from*. ⛔ Pinned to each device's own
+/// [`StockDevice::takes_key`] by `takes_key_agrees_with_every_device`, so a
+/// keyed device added without its line here is a red gate rather than a ducker
+/// that never hears its key.
+const KEYED: &[&str] = &["ducker"];
+
+/// ⛔ **Whether the device `type_id` names has a side-chain input** — answered
+/// from the roster, without building one. See [`KEYED`].
+#[must_use]
+pub fn takes_key(type_id: &str) -> bool {
+    KEYED.contains(&type_id)
+}
 
 /// The device with this `type_id`, or `None`.
 ///
@@ -9193,6 +9389,37 @@ mod buildable {
         );
     }
 
+    /// ⛔⛔ **THE ROSTER'S ANSWER ABOUT A SIDE-CHAIN INPUT IS EACH DEVICE'S OWN**
+    /// — TASK-416. A wrong `false` is a ducker the graph never keys; a wrong
+    /// `true` is a picker on a card whose device cannot hear the key.
+    #[test]
+    fn takes_key_agrees_with_every_device() {
+        let mut keyed = Vec::new();
+        for spec in ALL {
+            let Some(device) = build(spec.type_id, 48_000.0, 512) else {
+                assert!(
+                    !super::takes_key(spec.type_id),
+                    "{} is keyed and builds nothing",
+                    spec.type_id
+                );
+                continue;
+            };
+            assert_eq!(
+                super::takes_key(spec.type_id),
+                device.takes_key(),
+                "the roster and {} disagree about its side-chain input",
+                spec.type_id
+            );
+            if device.takes_key() {
+                keyed.push(spec.type_id);
+            }
+        }
+        // ⚠ The presence half: a roster where nothing took a key would pass the
+        // loop above with both answers `false`.
+        assert_eq!(keyed, ["ducker"]);
+        assert!(!super::takes_key("not-a-device"));
+    }
+
     /// ⛔ **The negative control.** Without this, an `is_buildable` that simply
     /// returned `true` would pass both gates above.
     #[test]
@@ -9220,7 +9447,8 @@ mod tests {
     fn the_four_categories_add_up_the_way_the_table_counts_them() {
         // ▶ 28 → 29 core effects with the Guitar Amp (TASK-379).
         // ▶ 29 → 30 with the Granular Wash (TASK-378).
-        assert_eq!(in_category(Category::CoreEffect).count(), 30);
+        // ▶ 30 → 32 with Wavelyne Doubler and Wavelyne Ducker (TASK-415, TASK-416).
+        assert_eq!(in_category(Category::CoreEffect).count(), 32);
         assert_eq!(in_category(Category::Signature).count(), 17);
         assert_eq!(in_category(Category::NoteEffect).count(), 16);
         assert_eq!(in_category(Category::Instrument).count(), 14);

@@ -163,6 +163,8 @@ pub(crate) struct Carried {
     state_print: u64,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
+    /// ⛔ TASK-416: whether it has a side-chain input — see [`Stock::keyed`].
+    keyed: bool,
     /// The latency that plan was compensated with.
     assumed: u32,
     report: Arc<Report>,
@@ -419,6 +421,13 @@ struct Stock {
     source: Source,
     /// Whether its controls may be moved on the audio thread.
     live_params: bool,
+    /// ⛔⛔ **Whether its device has a side-chain input** — TASK-416,
+    /// `StockDevice::takes_key`, read from the device as it was built and
+    /// carried with it, so a slot that takes over the RUNNING device (which is
+    /// not here until the swap) still answers. ⚠ What the graph asks before it
+    /// routes a key — never the registry: this crate builds devices through
+    /// one door and asks the roster nothing else.
+    keyed: bool,
     /// ⛔ **Built at zero, to glide to its controls rather than be settled at
     /// them** — a strip placed while the stream was already heard. See
     /// [`Carry::has_published`] and [`hand_on`], which must not settle it.
@@ -426,6 +435,10 @@ struct Stock {
     /// The latency this plan was compensated with.
     assumed: u32,
     report: Arc<Report>,
+    /// ⛔⛔ **Where its card's live face is, if one is shown** — TASK-414,
+    /// [`crate::faces::Shown`]. Resolved on the audio thread only when the
+    /// bank's generation moves; a fresh slot resolves on its first block.
+    shown: crate::faces::Shown,
 }
 
 impl Stock {
@@ -452,9 +465,59 @@ impl Stock {
             max_block: 0,
             source: Source::Missing,
             live_params: false,
+            keyed: false,
             glides_in: false,
             assumed: 0,
             report: Arc::new(Report::default()),
+            shown: crate::faces::Shown::default(),
+        }
+    }
+
+    /// ⛔⛔ **ONE BLOCK THROUGH ITS DEVICE, ITS CARD'S FACE COPIED AROUND IT** —
+    /// TASK-414; with `key` beside the block for a device with a side chain
+    /// (TASK-416). The audio thread — [`DeviceRack::process_shown`] and
+    /// [`DeviceRack::process_keyed`] both come here.
+    ///
+    /// ⚠ A device whose card is shown has the block's mid copied into its face
+    /// before it runs, and what came out (mid, side, peaks) with the gain it
+    /// took off and the correlation it measured after — `faces::FaceSlot`'s
+    /// relaxed stores into rings the bank built. A device whose card is not
+    /// shown costs [`crate::faces::Shown::face`]'s one load; `faces` `None` —
+    /// every render but the live stream's — costs nothing at all. ⚠ A slot
+    /// whose device has not arrived (a carry that found nothing) leaves the
+    /// block alone, like a slot the rack lacks.
+    fn run(
+        &mut self,
+        samples: &mut [f64],
+        key: Option<&[f64]>,
+        context: Context,
+        faces: Option<&crate::faces::FaceBank>,
+    ) {
+        let Some(device) = self.device.as_mut() else {
+            return;
+        };
+        let face = faces.and_then(|bank| self.shown.face(bank, self.key));
+        let level_in = face.map_or(0.0, |face| face.take_in(samples));
+        let mut block = Block::split(samples, context);
+        match key {
+            // ⚠ The key split the way `Block::split` splits the signal: the
+            // left lane, then the right, each as long as the block's.
+            Some(key) => {
+                let frames = block.frames();
+                let (key_left, rest) = key.split_at(frames.min(key.len()));
+                let key_right = &rest[..frames.min(rest.len())];
+                device.process_keyed(&mut block, [key_left, key_right]);
+            }
+            None => device.process(&mut block),
+        }
+        if let Some(face) = face {
+            face.take_out(
+                samples,
+                level_in,
+                device.reduction_db(),
+                device.correlation(),
+                &context,
+            );
         }
     }
 }
@@ -740,6 +803,7 @@ impl DeviceRack {
         glides_in: bool,
     ) -> u32 {
         let live_params = live_params(device.as_ref());
+        let keyed = device.takes_key();
         self.push_slot(Slot::Stock(Stock {
             type_id: device.spec().type_id,
             device: Some(device),
@@ -750,9 +814,11 @@ impl DeviceRack {
             max_block,
             source: Source::Owned,
             live_params,
+            keyed,
             glides_in,
             assumed: latency,
             report: Report::new(latency),
+            shown: crate::faces::Shown::default(),
         }))
     }
 
@@ -779,11 +845,13 @@ impl DeviceRack {
             max_block: carried.max_block,
             source: Source::Wanted,
             live_params: carried.live_params,
+            keyed: carried.keyed,
             // ⚠ A carried device is playing, never settled; should it come
             // from an unheard plan instead, `hand_on` copies that plan's flag.
             glides_in: false,
             assumed: latency,
             report: Arc::clone(&carried.report),
+            shown: crate::faces::Shown::default(),
         }));
         (slot, latency)
     }
@@ -885,6 +953,7 @@ impl DeviceRack {
                     params: Arc::from(&*stock.params),
                     state_print: stock.state_print,
                     live_params: stock.live_params,
+                    keyed: stock.keyed,
                     assumed: stock.assumed,
                     report: Arc::clone(&stock.report),
                 },
@@ -971,6 +1040,34 @@ impl DeviceRack {
         }
     }
 
+    /// ⛔⛔ **Whether the device in `slot` has a side-chain input** — TASK-416.
+    /// Off the audio thread, while a plan is built: a hosted one answers for
+    /// itself ([`ForeignDevice::takes_key`]); a stock one by what it said when it
+    /// was built ([`Stock::keyed`]), even before a carried one has arrived. ⚠
+    /// `false` for a slot the rack does not have.
+    #[must_use]
+    pub fn takes_key(&self, slot: usize) -> bool {
+        match self.devices.get(slot) {
+            Some(Slot::Stock(stock)) => stock.keyed,
+            Some(Slot::Foreign { device, .. }) => device.takes_key(),
+            None => false,
+        }
+    }
+
+    /// ⛔ **The gain reduction the stock device in `slot` reports**, dB (zero
+    /// or negative) — TASK-423, the strip compressor's light. `None` for an
+    /// empty slot, a hosted device, or one that reduces nothing now.
+    #[must_use]
+    pub fn reduction_db(&self, slot: usize) -> Option<f64> {
+        match self.devices.get(slot) {
+            Some(Slot::Stock(Stock {
+                device: Some(device),
+                ..
+            })) => device.reduction_db(),
+            _ => None,
+        }
+    }
+
     /// ⚠ Whether the device in `slot` is a hosted one. ⛔ For a gate that has
     /// to assert the wiring reached the plan, which is the claim no existing
     /// plugin test makes.
@@ -987,17 +1084,22 @@ impl DeviceRack {
     /// ⚠ `samples` is planar: `CHANNELS · frames`, the left channel then the
     /// right. See `wavelyne_dsp::device::Block`.
     pub fn process(&mut self, slot: usize, samples: &mut [f64], context: Context) {
+        self.process_shown(slot, samples, context, None);
+    }
+
+    /// ⛔⛔ **[`Self::process`], with the live faces' bank** — TASK-414: a
+    /// shown card's sound is copied around its device ([`Stock::run`]); a
+    /// hidden one costs a load, and `None` nothing at all.
+    pub fn process_shown(
+        &mut self,
+        slot: usize,
+        samples: &mut [f64],
+        context: Context,
+        faces: Option<&crate::faces::FaceBank>,
+    ) {
         match self.devices.get_mut(slot) {
-            // ⚠ A stock slot whose device has not arrived (a carry that found
-            // nothing) leaves the block alone, like a slot the rack lacks.
-            Some(Slot::Stock(Stock {
-                device: Some(device),
-                ..
-            })) => {
-                let mut block = Block::split(samples, context);
-                device.process(&mut block);
-            }
-            Some(Slot::Stock(_)) | None => {}
+            Some(Slot::Stock(stock)) => stock.run(samples, None, context, faces),
+            None => {}
             // ⚠ A foreign device with no notes still gets an events list: it
             // may emit without being sent anything, which is exactly what an
             // arpeggiator following a chord device does. ⛔ Its OWN buffer,
@@ -1011,25 +1113,32 @@ impl DeviceRack {
     }
 
     /// ⛔⛔ **RUN ONE BLOCK THROUGH THE DEVICE IN `slot`, WITH ITS KEY** —
-    /// TASK-361H. The audio thread.
+    /// TASK-361H, and for a stock device TASK-416. The audio thread.
     ///
     /// ⚠ `key` is planar, the same shape as `samples`, and already aligned by
-    /// the plan. ⚠ A stock slot never gets here — the graph keys only a device
-    /// that [`ForeignDevice::takes_key`] — and is run as [`Self::process`]
-    /// would run it if it ever does.
+    /// the plan. ⚠ The graph keys only a device that says it has a side-chain
+    /// input — a hosted one by [`ForeignDevice::takes_key`], one of Wavelyne's
+    /// own by `StockDevice::takes_key` (`Wavelyne Ducker`) — and the stock one
+    /// is handed the key's two lanes beside its block. ⚠ A slot with nothing in
+    /// it is run as [`Self::process`] would run it.
+    ///
+    /// ⛔ **With the live faces' bank** — TASK-414: the ducker's card draws
+    /// the gain its KEY took off. See [`Self::process_shown`].
     pub fn process_keyed(
         &mut self,
         slot: usize,
         samples: &mut [f64],
         key: &[f64],
         context: Context,
+        faces: Option<&crate::faces::FaceBank>,
     ) {
         match self.devices.get_mut(slot) {
             Some(Slot::Foreign { device, events }) => {
                 events.clear();
                 device.process_foreign_keyed(samples, key, &[], events, context);
             }
-            _ => self.process(slot, samples, context),
+            Some(Slot::Stock(stock)) => stock.run(samples, Some(key), context, faces),
+            None => {}
         }
     }
 
@@ -1611,7 +1720,9 @@ mod tests {
         device.set_param(2, 600.0);
         let slot = rack.push(device) as usize;
 
-        let mut samples: Vec<f64> = (0..512)
+        // ⚠ A knob moved glides over 30 ms (TASK-411: the studio's EQ inside),
+        // so 200 ms are played and the last 50 ms, the cut settled, are read.
+        let mut samples: Vec<f64> = (0..9_600)
             .map(|n| {
                 #[allow(clippy::cast_precision_loss)]
                 let phase = core::f64::consts::TAU * 100.0 * n as f64 / 48_000.0;
@@ -1622,7 +1733,9 @@ mod tests {
         for chunk in samples.chunks_mut(64) {
             rack.process(slot, chunk, Context::default());
         }
-        let after = samples.iter().fold(0.0_f64, |acc, s| acc.max(s.abs()));
+        let after = samples[7_200..]
+            .iter()
+            .fold(0.0_f64, |acc, s| acc.max(s.abs()));
         assert!(after < before * 0.5, "before {before}, after {after}");
     }
 

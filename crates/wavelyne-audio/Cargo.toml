@@ -38,6 +38,13 @@ crossbeam-channel = "0.5.16"
 # the arrow points one way and `NodeKind::Device` is the only place it is used.
 wavelyne-dsp.workspace = true
 
+# ⛔ **The monitor's *hear it as* lens** (Phase M6, TASK-418): built in the live
+# stream's render body and nowhere else, so no render can carry it. Pure DSP,
+# ours, with no dependency of its own. ⛔ And the live device faces' analysis
+# (TASK-414, `faceview.rs`): the spectrum a shown face draws, worked out off the
+# audio thread by the poll.
+wavelyne-studio.workspace = true
+
 serde.workspace = true
 ts-rs.workspace = true
 

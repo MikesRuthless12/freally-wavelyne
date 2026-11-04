@@ -1,90 +1,200 @@
 {
   "$comment": [
-    "⛔ THE PLATFORM TABLE — TASK-124, FR-035, § F-17.",
+    "⛔ THE PLATFORM TABLE — TASK-124, FR-035, § F-17; extended by Phase M6, TASK-417 (FR-125).",
     "",
     "▶ A DATA FILE and not a constant, because these numbers change and a change",
-    "should not need a build. § F-17: 'the target values in a data file that is",
-    "easy to update as platforms change'.",
+    "should not need a code change. § F-17: 'the target values in a data file that is",
+    "easy to update as platforms change'. ⚠ Compiled in (include_str!), so a change",
+    "still needs a rebuild — see TASK-124's Done block.",
     "",
-    "⛔ A TARGET IS NOT A RULE, and the note column is what says so. Every one of",
-    "these services normalises on PLAYBACK; none of them re-encodes a master to",
-    "hit a number, and none of them rejects one for missing it. A producer who",
-    "masters to -14 because a table said so has taken a loudness decision away",
-    "from themselves for no reason.",
+    "⛔ A TARGET IS NOT A RULE, and the note column is what says so. Every streaming",
+    "service here normalises on PLAYBACK; none of them re-encodes a master to hit a",
+    "number, and none of them rejects one for missing it. A producer who masters to",
+    "-14 because a table said so has taken a loudness decision away from themselves.",
     "",
-    "⚠ These were published by the services themselves and are accurate as far as",
-    "anybody outside them can be. They are not measured by Wavelyne and nobody here",
-    "can verify them - which is exactly why they live in a file with a date on it",
-    "rather than in code that reads as authoritative.",
+    "⛔⛔ TASK-417: EACH ROW IS ALSO A DESTINATION A MASTER CAN BE MADE FOR. 'master' is",
+    "the file it is written as (format, rate, depth, dither), 'tolerance' how close",
+    "(LU) the master must land on 'lufs', 'truePeak' the ceiling it stays under (dBTP).",
+    "'published' says whether 'lufs' is the service's OWN figure (true) or a working",
+    "default Wavelyne chose because the service publishes none (false) — the note",
+    "says which and where the default came from. 'sources' are the pages the numbers",
+    "were read from and 'checked' the day they were read. Nothing here promises that",
+    "any service will accept, keep or leave unprocessed a file made to these numbers.",
     "",
-    "⛔ 'truePeak' is the ceiling the service asks masters to stay under, in dBTP.",
-    "Where a service publishes none the field is null and the panel says nothing",
-    "rather than inventing one."
+    "⛔ Where a service publishes no ceiling the master still needs one: -1 dBTP,",
+    "the figure the services that do publish one ask for, and the note says so.",
+    "",
+    "'panel': false keeps a destination that is not a service (CD, a club) out of the",
+    "Mixer's loudness panel, whose column says what a SERVICE would do on playback."
   ],
-  "updated": "2026-09-09",
+  "updated": "2026-11-04",
   "targets": [
     {
       "id": "spotify",
       "name": "Spotify",
       "lufs": -14.0,
       "truePeak": -1.0,
-      "note": "Normalises on playback and is off for some listeners. Louder masters are turned down; quieter ones are left alone unless the listener enables the loud setting."
+      "tolerance": 0.5,
+      "published": true,
+      "master": { "format": "wav", "sampleRate": 44100, "depth": 24, "dither": false },
+      "note": "Spotify's own figures: masters normalised to -14 LUFS (Quiet -19, Loud -11), true peak under -1 dBTP, or under -2 dBTP for a master louder than -14 LUFS. Normalisation happens on playback and the listener can switch it off. FLAC preferred, WAV accepted (plain PCM, not WAVE_FORMAT_EXTENSIBLE), 44.1 kHz or above, 24-bit when the master is 24-bit.",
+      "sources": [
+        "https://support.spotify.com/us/artists/article/loudness-normalization/",
+        "https://support.spotify.com/us/artists/article/audio-file-formats/",
+        "https://providersupport.spotify.com/article/audio-and-artwork-specifications"
+      ],
+      "checked": "2026-11-04"
     },
     {
       "id": "apple-music",
       "name": "Apple Music",
       "lufs": -16.0,
       "truePeak": -1.0,
-      "note": "Sound Check normalises on playback and can be switched off by the listener."
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 48000, "depth": 24, "dither": false },
+      "note": "Apple publishes no loudness target for stereo music: Sound Check normalises on playback and Apple asks for at least 1 dB of headroom. -16 LUFS is a working default (AES TD1008, as reported by Production Expert and MeterPlugs), not Apple's figure. Apple Digital Masters asks for a 24-bit source at 44.1 kHz or above, never upsampled.",
+      "sources": [
+        "https://help.apple.com/itc/videoaudioassetguide/en.lproj/static.html",
+        "https://www.apple.com/itunes/docs/apple-digital-masters.pdf"
+      ],
+      "checked": "2026-11-04"
     },
     {
       "id": "youtube",
       "name": "YouTube",
       "lufs": -14.0,
       "truePeak": -1.0,
-      "note": "Turns louder uploads down and never turns quieter ones up."
-    },
-    {
-      "id": "tidal",
-      "name": "Tidal",
-      "lufs": -14.0,
-      "truePeak": -1.0,
-      "note": "Normalisation is a listener setting."
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 48000, "depth": 24, "dither": false },
+      "note": "YouTube publishes no loudness figure; -14 LUFS is the commonly reported reference (MeterPlugs, 2019), and louder uploads are said to be turned down, never quieter ones up. Its music delivery asks for FLAC or uncompressed WAV; video audio plays at 48 kHz.",
+      "sources": [
+        "https://support.google.com/youtube/answer/3506725",
+        "https://support.google.com/youtube/answer/1722171",
+        "https://support.google.com/youtube/answer/14106294"
+      ],
+      "checked": "2026-11-04"
     },
     {
       "id": "amazon-music",
       "name": "Amazon Music",
       "lufs": -14.0,
       "truePeak": -2.0,
-      "note": "Published guidance; normalisation applies on playback."
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 44100, "depth": 24, "dither": false },
+      "note": "Amazon Music publishes no loudness figure; normalisation is a listener setting in its apps. -14 LUFS and -2 dBTP are Amazon's guidance for Alexa skills, used here as a working default, not Amazon Music's own numbers.",
+      "sources": [
+        "https://www.amazon.com/gp/help/customer/display.html?nodeId=TgG1d8mPjGwf885hRP",
+        "https://developer.amazon.com/en-US/docs/alexa/flashbriefing/normalizing-the-loudness-of-audio-content.html"
+      ],
+      "checked": "2026-11-04"
+    },
+    {
+      "id": "tidal",
+      "name": "Tidal",
+      "lufs": -14.0,
+      "truePeak": -1.0,
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 44100, "depth": 24, "dither": false },
+      "note": "Tidal publishes no figure of its own; -14 LUFS album normalisation, turning louder tracks down only, is as reported by audioXpress (2017). Normalisation is a listener setting. The ceiling is a working default.",
+      "sources": [
+        "https://audioxpress.com/news/tidal-implements-album-loudness-normalization-and-activates-it-by-default-for-mobile-players"
+      ],
+      "checked": "2026-11-04"
     },
     {
       "id": "deezer",
       "name": "Deezer",
       "lufs": -15.0,
       "truePeak": -1.0,
-      "note": "Normalisation is a listener setting."
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 44100, "depth": 24, "dither": false },
+      "note": "-15 LUFS comes from a Deezer community-forum reply (2019) that says it may change, not from Deezer's documentation, whose normalisation article gives no number. Normalisation is a listener setting. The ceiling is a working default.",
+      "sources": [
+        "https://en.deezercommunity.com/features-feedback-44/how-does-the-normalise-volume-option-work-57025",
+        "https://support.deezer.com/hc/en-gb/articles/360005369938"
+      ],
+      "checked": "2026-11-04"
     },
     {
       "id": "soundcloud",
       "name": "SoundCloud",
       "lufs": -14.0,
       "truePeak": -1.0,
-      "note": "Transcodes uploads; the target is guidance rather than a gate."
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 44100, "depth": 24, "dither": false },
+      "note": "SoundCloud says it may apply loudness normalisation but no target could be confirmed (its help pages refused to load when checked); -14 LUFS and -1 dBTP are working defaults. Lossless uploads (WAV, FLAC, AIFF, ALAC) are recommended; it transcodes them.",
+      "sources": ["https://help.soundcloud.com/hc/en-us/articles/360053660014"],
+      "checked": "2026-11-04"
+    },
+    {
+      "id": "cd",
+      "panel": false,
+      "name": "CD (Red Book)",
+      "lufs": -10.0,
+      "truePeak": -0.3,
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 44100, "depth": 16, "dither": true },
+      "note": "The format is the standard's: two-channel 16-bit linear PCM at 44.1 kHz (IEC 60908, the Red Book). There is no loudness standard for CD and 0 dBFS is the only hard limit; -10 LUFS and -0.3 dBTP are working defaults (mastering practice keeps the peak a few tenths under full scale: Sound On Sound, iZotope).",
+      "sources": [
+        "https://webstore.iec.ch/en/publication/3885",
+        "https://en.wikipedia.org/wiki/Compact_Disc_Digital_Audio",
+        "https://www.soundonsound.com/sound-advice/q-january-2003"
+      ],
+      "checked": "2026-11-04"
+    },
+    {
+      "id": "club",
+      "panel": false,
+      "name": "Club / DJ",
+      "lufs": -8.0,
+      "truePeak": -0.3,
+      "tolerance": 0.5,
+      "published": false,
+      "master": { "format": "wav", "sampleRate": 44100, "depth": 24, "dither": false },
+      "note": "No standard exists. -8 LUFS sits inside the -9.3 to -7.3 LUFS iZotope measured on recent commercial masters (2024); -0.3 dBTP is one mastering engineer's preference. WAV at 16 or 24 bits and 44.1 to 96 kHz plays on current club players (Pioneer CDJ-3000 manual).",
+      "sources": [
+        "https://www.izotope.com/en/learn/mastering-trends",
+        "https://www.digido.com/?p=1496",
+        "https://www.fullcompass.com/common/files/87303-CDJ3000UserManual.pdf"
+      ],
+      "checked": "2026-11-04"
     },
     {
       "id": "broadcast-ebu",
       "name": "Broadcast (EBU R 128)",
       "lufs": -23.0,
       "truePeak": -1.0,
-      "note": "A real delivery specification rather than a playback setting. European broadcast requires it and material can be rejected for missing it."
+      "tolerance": 0.5,
+      "published": true,
+      "master": { "format": "wav", "sampleRate": 48000, "depth": 24, "dither": false },
+      "note": "EBU R 128 (v5.0, November 2023): programmes normalised to -23.0 LUFS, a tolerance of 1.0 LU only where the target cannot be attained (live programmes), true peak not over -1 dBTP in production. A delivery specification: material can be rejected for missing it. R 128 sets no file format; 24-bit 48 kHz WAV is Wavelyne's choice.",
+      "sources": [
+        "https://tech.ebu.ch/publications/r128",
+        "https://tech.ebu.ch/files/live/sites/tech/files/shared/r/r128v5_0.pdf"
+      ],
+      "checked": "2026-11-04"
     },
     {
       "id": "broadcast-atsc",
       "name": "Broadcast (ATSC A/85)",
       "lufs": -24.0,
       "truePeak": -2.0,
-      "note": "The North American broadcast equivalent. Also a delivery specification, not a playback setting."
+      "tolerance": 0.5,
+      "published": true,
+      "master": { "format": "wav", "sampleRate": 48000, "depth": 24, "dither": false },
+      "note": "ATSC A/85:2026-07: -24 LKFS for content delivered without metadata, measured to about 2 dB (which content should not aim at), true peak -2 dBTP. The North American delivery practice, binding for commercials in the US under the CALM Act. A/85 sets no file format; 24-bit 48 kHz WAV is Wavelyne's choice.",
+      "sources": [
+        "https://www.atsc.org/atsc-documents/a85-techniques-for-establishing-and-maintaining-audio-loudness-for-digital-television/",
+        "https://www.atsc.org/wp-content/uploads/2026/07/A85-2026-07-Annex-M.pdf"
+      ],
+      "checked": "2026-11-04"
     }
   ]
 }

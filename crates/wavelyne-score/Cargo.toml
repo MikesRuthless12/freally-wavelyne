@@ -50,6 +50,15 @@ midly = "0.5.3"
 [dev-dependencies]
 # The listening fixtures, synthesized from their recipes, never recorded.
 wavelyne-listensynth = { path = "../../tools/listensynth" }
+# ⛔ TASK-405: **the engine, for the tests only** — the fixtures are played into
+# `engine::render_block`'s input, through the listening tap the live callback
+# feeds, and heard by `listen::hearing` as Wavelyne's worker hears them. ⚠ A
+# dev-dependency: the lessons' crate itself still knows nothing of the engine.
+wavelyne-audio.workspace = true
+# ⛔ TASK-401A: each baked lesson start held to the SHA-256 `index.json` records
+# for it (`tests/lesson_starts.rs`), so the index's tracks, sounds and sections
+# describe the very file. ⚠ Already in the workspace (`AudioSource::sha256`).
+sha2 = { workspace = true }
 
 # ⚠ **`unsafe` stays forbidden** (`#![forbid(unsafe_code)]` in `src/lib.rs`):
 # Handscore said it with `[lints.rust] unsafe_code = "forbid"`, which cannot sit

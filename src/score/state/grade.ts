@@ -27,7 +27,7 @@ import { create } from 'zustand';
 import { coalesced } from '../../lib/coalesced';
 import { onSnapshot, useMeterState } from '../../state/meters';
 import type { SongCraft } from '../lib/bridge-types';
-import { BridgeRefusal, invoke, UNAVAILABLE, type BridgeError } from '../lib/ipc';
+import { invoke, refusalOf, type BridgeError } from '../lib/ipc';
 
 interface GradeState {
   /** The panel is up, in this window. */
@@ -55,12 +55,8 @@ const grading = coalesced(async () => {
     const craft = await invoke<SongCraft>('song_craft');
     useGrade.setState({ craft, refusal: null });
   } catch (error) {
-    useGrade.setState({
-      refusal:
-        error instanceof BridgeRefusal
-          ? error.refusal
-          : { key: UNAVAILABLE, args: { command: 'song_craft' } },
-    });
+    // ⚠ The one place a failed command is kept as a refusal (`lib/ipc.ts`).
+    useGrade.setState({ refusal: refusalOf(error, 'song_craft') });
   }
 });
 

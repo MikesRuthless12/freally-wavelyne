@@ -7,4 +7,4 @@
  * in eighteen languages; a English string crossing the seam would be one the
  * catalogues never see. ▶ The same rule `kind_name` follows for track kinds.
  */
-export type Step = "reading" | "hearing" | "rendering" | "writing";
+export type Step = "reading" | "hearing" | "rendering" | "writing" | "shifting" | "stretching";

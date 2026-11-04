@@ -55,9 +55,14 @@ mod common;
 /// ⛔ **And the Pattern / Song switch belongs to `transport_listen`** — R5C-2,
 /// M3's closeout round five (2026-10-31). ▶ Only the window that threw the
 /// switch heard it: a Pattern Rack in a window of its own drew no playhead.
-const OWNERS: [(&str, &str); 4] = [
+///
+/// ⛔ **And a lesson's ask for the Lyric Lane moves the attention's** — 425.2
+/// (F2R6). ▶ The ask was the asking window's store alone, so a popped-out
+/// arrangement never showed the lane a making step asked for.
+const OWNERS: [(&str, &str); 5] = [
     ("fn with_session<", "signals.seam"),
     ("fn set_attention(", "signals.attention"),
+    ("fn lyric_lane_ask(", "signals.attention"),
     ("fn broadcast_panels(", "signals.panels"),
     ("fn transport_listen(", "signals.listen"),
 ];

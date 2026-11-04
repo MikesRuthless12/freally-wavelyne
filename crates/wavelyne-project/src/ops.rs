@@ -16,7 +16,10 @@
 //! and one undo press — not forty calls to a single-note mover.
 
 use crate::automation::{AutomationLane, AutomationMode, AutomationPoint, AutomationTarget};
-use crate::clip::{Clip, ClipContent, Fade, FadeCurve, GainPoint, StretchMode, WarpMarker};
+use crate::clip::{
+    Clip, ClipContent, Fade, FadeCurve, GainPoint, PitchMove, StretchMode, WarpMarker,
+    MAX_PITCH_CENTS, MAX_PITCH_MOVES, MAX_PITCH_SEMITONES,
+};
 use crate::id::{AudioSourceId, AuthorId, ClipId, MidiSourceId, NoteId, TrackId};
 use crate::op::{
     ClipField, Edit, MidiSourceField, NoteField, OpKind, ProjectField, Target, TrackField, Value,
@@ -230,6 +233,21 @@ pub fn set_master_gain(gain_db: f32) -> Gesture {
                 field: ProjectField::MasterGainDb,
             },
             Value::Real(f64::from(gain_db)),
+        )],
+    )
+}
+
+/// ⛔ **Turns the master's Granular** — TASK-423. ⚠ Coalescing, like the
+/// fader: a drag is one undo press.
+#[must_use]
+pub fn set_master_granular(amount: f32) -> Gesture {
+    (
+        OpKind::Mix,
+        vec![edit(
+            Target::ProjectField {
+                field: ProjectField::MasterGranular,
+            },
+            Value::Real(f64::from(amount)),
         )],
     )
 }
@@ -897,6 +915,7 @@ pub fn audio_clip(
             warp_markers: Vec::new(),
             reversed: false,
             normalized: false,
+            pitch_moves: Vec::new(),
         },
     }
 }
@@ -1201,6 +1220,33 @@ pub fn edit_audio_clip(project: &Project, id: ClipId, change: AudioClipEdit) -> 
             points.sort_by_key(|point| point.tick);
             fresh.gain_points = points;
         }
+        AudioClipEdit::PitchMoves(moves) => {
+            let ClipContent::Audio {
+                ref mut pitch_moves,
+                ..
+            } = fresh.content
+            else {
+                return None;
+            };
+            // ⚠ **NOT sorted, unlike the envelope**: the order IS the meaning —
+            // where two overlap, the later wins. ⚠ Held to the knobs' travel and
+            // an empty span dropped, so the builder never hands the model a move
+            // it would refuse; past `MAX_PITCH_MOVES` the oldest go first.
+            let mut moves: Vec<PitchMove> = moves
+                .into_iter()
+                .filter(|step| step.start_frame < step.end_frame)
+                .map(|step| PitchMove {
+                    semitones: step
+                        .semitones
+                        .clamp(-MAX_PITCH_SEMITONES, MAX_PITCH_SEMITONES),
+                    cents: step.cents.clamp(-MAX_PITCH_CENTS, MAX_PITCH_CENTS),
+                    ..step
+                })
+                .collect();
+            let over = moves.len().saturating_sub(MAX_PITCH_MOVES);
+            moves.drain(..over);
+            *pitch_moves = moves;
+        }
     }
 
     Some((
@@ -1222,6 +1268,9 @@ pub enum AudioClipEdit {
     GainPoints(Vec<GainPoint>),
     /// ⛔ Subtract this constant on playback. ⚠ Zero is no removal.
     DcOffset(f32),
+    /// ⛔⛔ **The clip's pitch moves, replaced whole** — TASK-412. ⚠ Empty takes
+    /// every move away. See [`PitchMove`]: in the source's frames, laid in order.
+    PitchMoves(Vec<PitchMove>),
     /// ⛔⛔ **How this clip is fitted to the tempo map** -- see [`StretchMode`].
     ///
     /// ⚠ `Repitch` needs at least two warp markers to define a ratio; with

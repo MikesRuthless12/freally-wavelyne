@@ -499,6 +499,18 @@
       "tasks": ["TASK-074"]
     },
     {
+      "id": "audioedit.pitch-move",
+      "name": "Pitch moves on an audio clip (TASK-412, FR-120): a span chosen on the waveform moved ±12 semitones and ±50 cents on the hardware set's two knobs, formants kept (TD-PSOLA from a YIN track, one set of marks for every channel), made off the audio thread into the clip's rendition with a determinate bar before the move is committed as one undoable Operation; the moved spans drawn under the waveform, Clear pitch moves in one press; saved with the project, sent to a peer as numbers (the same samples make the same audio there), heard in playback and in every export",
+      "specs": [],
+      "tasks": ["TASK-412"]
+    },
+    {
+      "id": "audioedit.stretch",
+      "name": "Pitch-preserving stretch (TASK-413, FR-121): Fit to tempo ▸ Stretch, chosen in the audio editor, follows the warp marks' tempo without moving the pitch (WSOLA, the same cuts on every channel), made off the audio thread into the clip's rendition with the bar as soon as it is chosen or its bars change; a reversed or repeating clip says why it cannot; one undoable Operation, saved, shared, heard in playback and in every export",
+      "specs": [],
+      "tasks": ["TASK-413"]
+    },
+    {
       "id": "mixer.rack",
       "name": "The mixer rack: a strip per track",
       "specs": [],
@@ -548,9 +560,9 @@
     },
     {
       "id": "mixer.strip-knobs",
-      "name": "The strip’s knobs",
+      "name": "The strip’s knobs, one set (TASK-423, FR-130): Low, Mid, High, Room, Echo, Heat and Pitch Mod, Freally Handscore’s Granular (0 % the dry sound, seeded so a render repeats), and its strip compressor — a switch, threshold, ratio, attack, release and makeup, with a gain-reduction light read from the engine — each saved, automatable and one undo step, folded away by the mixer’s Knobs key; the master’s one knob, Granular",
       "specs": [],
-      "tasks": ["TASK-032"]
+      "tasks": ["TASK-032", "TASK-423"]
     },
     {
       "id": "mixer.select-delete",
@@ -587,6 +599,18 @@
       "name": "The Masking Radar",
       "specs": [],
       "tasks": ["TASK-123"]
+    },
+    {
+      "id": "mixer.analyser",
+      "name": "The analyser, live (TASK-414, FR-122): the spectrum in and out of a shown device — under every EQ's curve on its own frequency axis, and a spectrum face's own (the noise reducer, the partial resynth) — measured off the audio thread from the engine's own instance (Hann, 4,096 points, each 1/6-octave band its loudest bin, so a −20 dBFS sine reads −20 dB in its band), falling over 300 ms and not at all with reduced motion",
+      "specs": [],
+      "tasks": ["TASK-414"]
+    },
+    {
+      "id": "mixer.gr",
+      "name": "The gain-reduction needle, live (TASK-414, FR-122): every dynamics card's needle and number the gain its running device took off (the device's own report, or the gap between its levels for one that reports none — a gate, a de-esser, a transient shaper), its measured level curve with the sound riding it as a dot, and its reduction scrolling against the level in and the threshold (still with reduced motion); the ducker's from its key",
+      "specs": [],
+      "tasks": ["TASK-414"]
     },
     {
       "id": "instruments.crucible",
@@ -689,6 +713,12 @@
       "name": "Every device its own face, and its card’s picture",
       "specs": [],
       "tasks": ["TASK-082", "TASK-101", "OWNER-B2"]
+    },
+    {
+      "id": "devices.live-faces",
+      "name": "Every device face drawn live (TASK-414, FR-122): an open panel's face shown to the engine while it is on screen, its device's sound copied off the audio thread without allocating (a hidden or folded card costs one load) and read on the meter's own path: an EQ's curve over the live spectrum, a compressor's and a limiter's level curve with the sound riding it and the reduction scrolling, a gate's level against its threshold, a de-esser's and a transient shaper's reduction, a saturator's dot on its transfer curve, the doubler's, the chorus' and the granular wash's vectorscope and correlation, a delay's echoes and a reverb's tail over the bar with the tail's measured fall, the ducker's reduction from its key; resting values until the engine answers; nothing scrolls with reduced motion",
+      "specs": [],
+      "tasks": ["TASK-414"]
     },
     {
       "id": "devices.knob-curves",
@@ -857,6 +887,18 @@
       "name": "Crucible's envelopes: Freally Handscore's Volume, Filter, Pitch and Pan envelopes on its voice layer — starting shapes and drawn ones (DAHDSR plus 16 points, loops, curves), A/B morph, tempo lock, tracking and triggers, drawn on the instrument's face",
       "specs": [],
       "tasks": ["TASK-378"]
+    },
+    {
+      "id": "devices.doubler",
+      "name": "Wavelyne Doubler (doubler), a core effect: Freally Handscore's doubler — 1 to 4 voices, detune, delay, spread, mix and a Seed, drifting from the project's seed so two prints are byte-identical; a Mix of zero passes the sound bit for bit; its stereo-field face; presets Tape Double, Wide Double, Stack and Subtle",
+      "specs": [],
+      "tasks": ["TASK-415"]
+    },
+    {
+      "id": "devices.ducker",
+      "name": "Wavelyne Ducker (ducker), a core effect keyed by another track: the card's Sidechain from names the key by track (kept by id, so a rename keeps it), taken after its devices and before its fader; depth, threshold, attack, release, hold and the key's high-pass; the key levelled with the signal whatever latency sits on either path (PDC across the key); saved, undone and shared in a room; a deleted key track said on the card and the sound passed untouched; its gain-reduction face; presets Kick Pump, Gentle Duck and Voice Over",
+      "specs": [],
+      "tasks": ["TASK-416"]
     },
     {
       "id": "devices.relay",
@@ -1298,9 +1340,9 @@
     },
     {
       "id": "project.companion-folder",
-      "name": "The companion folder: a project as stems and MIDI any DAW opens",
+      "name": "The companion folder: a project as stems and MIDI any DAW opens; a classic's melody, counter and bass never written as MIDI (425.2), and a finished export says beside the export bar which parts stayed in Wavelyne and which muted parts were written anyway, dismissable (`export-companion-done`)",
       "specs": [],
-      "tasks": ["TASK-125"]
+      "tasks": ["TASK-125", "TASK-425"]
     },
     {
       "id": "project.timelapse",
@@ -1487,6 +1529,12 @@
       "name": "The walkthrough docks the Explorer and the Editor into the main window while it runs, so its rings reach their rows and cards, and puts each back in its own window, shown or hidden as it was, when it closes or finishes",
       "specs": [],
       "tasks": ["TASK-398B", "TASK-361G"]
+    },
+    {
+      "id": "layout.windows-reopen",
+      "name": "The panel windows open at quit reopen at the next launch where they were left, once the main window is up (never under the splash, never before the agreement) and silently; one hidden at quit stays hidden, one docked in since stays docked, one left on a screen that is gone opens on one; the record is written as each window opens and hides (its own ✕ and Alt+F4 too), so a crash keeps it, and never by the walkthrough's borrowing; an older preferences file opens with every window hidden; closing the main window ends the application, its panel windows with it",
+      "specs": [],
+      "tasks": ["TASK-408A"]
     },
     {
       "id": "sheets.panel",
@@ -1789,6 +1837,12 @@
       "tasks": ["TASK-097"]
     },
     {
+      "id": "perf.studio",
+      "name": "The busiest studio within its budget (TASK-424, PRD § 7): Handscore's studio song — five parts and four vocals, every effect on every strip and every strip knob on, a ducker keyed by the drums, the delay and reverb returns, the master chain with its limiter, eight cards shown — at the audio thread's 95th percentile against a quarter of the 128-frame period with no block over it and nothing allocated; the eight cards' poll inside the frame; the masters for three destinations against four times real time — ⚠ TASK-424 open: the line itself is held by its own test, run by hand, until the owner chooses",
+      "specs": [],
+      "tasks": ["TASK-424", "TASK-425"]
+    },
+    {
       "id": "arrange.drop-song",
       "name": "A whole song dropped from MIDI Master's Song Mode lands as tracks, its tempo map and its sections, in one undo, and the notice says what landed; each part's preset read from MIDI Master's carrier (FF 7F at tick 0, 7D 'F' 'M' 'M' 'P', version 1, JSON preset and library) and landed on that preset",
       "specs": [],
@@ -1817,6 +1871,12 @@
       "name": "An export carries every hosted plugin, run offline in its own process, and names a plugin it could not run",
       "specs": [],
       "tasks": ["TASK-368", "TASK-368B"]
+    },
+    {
+      "id": "export.long",
+      "name": "Exports past ten minutes (TASK-422, FR-129): the cap lifted for every file written to disk — the companion export's mix and stems, every master — each written as it renders by the one streaming writer (WAV, AIFF, FLAC, Ogg, MP3, the same bytes as before), a normalised file through a spool on disk; the writer's own buffers no bigger at twenty minutes than at one; a render held in memory (the phone's mix, a drag) keeps the ten-minute cap",
+      "specs": [],
+      "tasks": ["TASK-422"]
     },
     {
       "id": "drag.midi",
@@ -2233,6 +2293,12 @@
       "tasks": ["TASK-395"]
     },
     {
+      "id": "lyrics.draft-kept",
+      "name": "A line's unsent words survive it moving or going (TASK-408B): moved elsewhere (a peer, an Undo, an import), the editor follows the line with the draft; removed elsewhere, nothing is sent and the draft is kept, and an Undo that brings the line back reopens its editor with the draft",
+      "specs": [],
+      "tasks": ["TASK-408B"]
+    },
+    {
       "id": "lyrics.words",
       "name": "The producer's own words (TASK-395): Shift+Tab or the ✓ keeps a word as typed in words.json in this machine's data folder, never corrected again and known to completion",
       "specs": [],
@@ -2267,6 +2333,246 @@
       "name": "The Audio ↔ MIDI balance (TASK-393B): the sheet tray's slider blends the project's audio tracks against its MIDI tracks — left only the audio, right only the MIDI, the centre both at full — heard at once and gliding without a click, saved with the project, a drag one undo step, never written into a track's fader, and ignored by every export",
       "specs": [],
       "tasks": ["TASK-393B"]
+    },
+    {
+      "id": "lessons.panel",
+      "name": "The Lessons panel: its titlebar button and mortarboard glyph, View ▸ Lessons and Mod+8 (rebindable), hidden by default, a column of its own between the File Explorer and the centre, never a window of its own, loaded the first time it shows; the fifteen courses its first face, each opening its lessons; while a lesson is open a band says the producer's project is set aside, safe, and Back to my project puts it back (lessons_exit); the course map (Continue, the clocks, the sections, weeks and Days), Today (the day player and its lesson bar: Listen, Monitor off by default and kept per course, the privacy light lit exactly while the lesson listens, Input…), History and Classics tabs; a refusal said in the producer's language; every control around the English lesson text in all eighteen languages, right to left in Arabic",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-405"]
+    },
+    {
+      "id": "lessons.read-aloud",
+      "name": "Read Aloud (TASK-404): the reader bar swept — its switch off until turned on and kept with the progress; ⏯ reading from the lit word and pausing on it, ⏹ back to the start, ⏪ and ⏩ a sentence on a click and the highlight run while held, the pace 0.5×–2×, the computer's own English voices, the reading clock, Space and Shift+←/→ inside the panel; the karaoke highlight (the word lit inside its sentence, kept in view); no voice model shipped — the web view's voices, the bridge's tts_speak where it has none, and with neither the bar says no voice is installed (speech itself a Live-To-Do.md row)",
+      "specs": [],
+      "tasks": ["TASK-404"]
+    },
+    {
+      "id": "lessons.piano",
+      "name": "The Piano course (TASK-401): its map and a Day walked — Lessons opened (the producer's project parked, the lesson's own scratch project in its place), a Day's exercise realized as a MIDI track on the stock grand that Wavelyne's transport plays and the stage follows; Watch, Wait (the next keys from the MIDI keyboard), a timed take after the scratch's bar-1 count-in judged bar by bar, hands separately, the A/B loop, the tempo ladder, three in a row passing the Day; Continue resumes at the place kept; leaving puts the producer's project back exactly",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.reading",
+      "name": "The Reading course (TASK-401): its map and a Day walked — its notes on the stage's track, read and played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.rhythm",
+      "name": "The Rhythm course (TASK-401): its map and a Day walked — a rhythm counted in on the click and tapped in time on two keys, judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.ear",
+      "name": "The Ear course (TASK-401): its map and a Day walked — an ear drill asked question by question on the scratch's track, each answered on the keys, right first time counted, the drill judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.theory",
+      "name": "The Theory course (TASK-401): its map and a Day walked — a drill answered by any key of its name, in Wait mode and in tempo",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.songwriting",
+      "name": "The Songwriting course (TASK-401, TASK-402): its map and a Day walked — a making step opens the working song in the arrangement (its sections as markers), its check reads the arrangement",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402"]
+    },
+    {
+      "id": "lessons.lyrics",
+      "name": "The Lyric Writing course (TASK-401, TASK-402): its map and a Day walked — the working song's words on the Lyric Lane, the notebook page kept, the lyric targets checked; a making step's ask opens the Lyric Lane (or its flow grid) in the arrangement wherever it is, a popped-out window included, without raising a detached editor (425.2)",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402", "TASK-425"]
+    },
+    {
+      "id": "lessons.rap",
+      "name": "The Rap & Flow course (TASK-401, TASK-402): its map, after Lyric Writing's Day 14, and a Day walked — the flow grid's targets checked on the working song",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402"]
+    },
+    {
+      "id": "lessons.flow-take",
+      "name": "Rap & Flow's flow take (TASK-402, TASK-405): on a flow step with the course's Listen on, Rap it rolls the working song from the bar before its first placed syllable and hears the syllables through Wavelyne's own input — nothing recorded — counting them as they come; Stop settles for the last ones, times the take against the placed syllables (its pocket and each syllable's offset in its flow-grid cell), and the step's pocket target judges that take, once; a take dropped mid-way closes the input",
+      "specs": [],
+      "tasks": ["TASK-402", "TASK-405"]
+    },
+    {
+      "id": "lessons.arrangement",
+      "name": "The Arrangement course (TASK-401, TASK-402): its map and a Day walked — its making step on the arrangement's sections and parts, checked",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402"]
+    },
+    {
+      "id": "lessons.mixing",
+      "name": "The Mixing course (TASK-401, TASK-402, TASK-406): its map and a Day walked — the step's loop on Wavelyne's own mixer in the scratch project, its faders, pans, EQ, sends, compressor and mutes checked against the targets, and the targets on the print (its peak, its loudness, its true peak, a lead's loudness alone) measured on the scratch's mix rendered offline",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402", "TASK-406"]
+    },
+    {
+      "id": "lessons.fingerdrumming",
+      "name": "The Finger Drumming course (TASK-401): its map and a Day walked — the pattern on the drum machine's track, the stage's pads, a take judged with its drift against the grid",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.drumkit",
+      "name": "The Drum Kit course (TASK-401): its map and a Day walked — the pattern on a drum track, the stage's kit and its sticking, a take judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.guitar",
+      "name": "The Guitar course (TASK-401): its map and a Day walked — the exercise on the course's guitar (the muted guitar for a palm-muted one), the neck's dots on the stage, a take judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.classicalguitar",
+      "name": "The Classical Guitar course (TASK-401): its map and a Day walked — the exercise on the nylon guitar, judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.bass",
+      "name": "The Bass course (TASK-401): its map and a Day walked — the exercise on the pluck bass (the slap bass for a slapped Day), judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.tools",
+      "name": "A making step opens the DAW's own tools in the lesson's scratch project (TASK-402): the working song or the step's baked start landed through the drop path (its parts on their sounds, its sections as markers), the mixer's loop, the Lyric Lane, the notebook page in the Lessons panel; the producer's project untouched, read back after",
+      "specs": [],
+      "tasks": ["TASK-402"]
+    },
+    {
+      "id": "lessons.show-me",
+      "name": "Show me (TASK-403): the step's exercise played on the stage through the transport, looped over the bars asked and slowed as asked, its marks on the timeline, grading nothing; ended, the step's own exercise back as it was",
+      "specs": [],
+      "tasks": ["TASK-403"]
+    },
+    {
+      "id": "stage.lesson-guides",
+      "name": "A lesson's guides on the stage (TASK-401): the keys a Wait run asks for next lit, the key names fading as the course goes on, a guitar lesson's dots on the neck and a finger-drumming lesson's pads, all cleared when the lesson leaves",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.grade",
+      "name": "The grade (TASK-406): a take's feedback names the bar, the beat and the fix; a making step's targets said as found, a creative target marked intended passing",
+      "specs": [],
+      "tasks": ["TASK-406"]
+    },
+    {
+      "id": "lessons.history",
+      "name": "History (TASK-407): progress, clocks, reviews, ladders and the place kept in lessons.json in Wavelyne's data folder; Handscore's stores brought over on first run and said, the originals never changed",
+      "specs": [],
+      "tasks": ["TASK-407"]
+    },
+    {
+      "id": "lessons.portfolio",
+      "name": "The portfolio (TASK-407): the working song kept between lessons, its title, its named versions with their diffs and a version restored as one undo step (its song, its words and its name), the notebook pages — every one listed in History, each opening its own Day on its step — in portfolio.json",
+      "specs": [],
+      "tasks": ["TASK-407"]
+    },
+    {
+      "id": "classics.play",
+      "name": "The classics (TASK-408): Handscore's 62 public-domain songs listed with their credits, one opened as lesson material on the stage or as tracks in the producer's project (one undo step)",
+      "specs": [],
+      "tasks": ["TASK-408"]
+    },
+    {
+      "id": "classics.locked",
+      "name": "Only a classic's chords may be dragged out (TASK-408): the melody check locks its melody, counter and bass, and every track a classic lands — as a project or in a lesson's scratch — carries the mark, so every drag-out door (a track's handle, the arrangement's, the Sheets tray's grip and Drag all; MIDI and audio) refuses all but its chords, saying why; the mark saved and reopened, undone and redone with the track; ⛔ 425.2: the mark follows the material — a classic's pattern carries it too, so a clip moved or copied to another track, a group holding a marked part, a track fed its notes through any chain of note routes, a clip converted to audio and back, and the companion export's MIDI all keep the classic in Wavelyne",
+      "specs": [],
+      "tasks": ["TASK-408", "TASK-425"]
+    },
+    {
+      "id": "passages.play",
+      "name": "The passages (TASK-408): Handscore's built-in passages listed and opened as lesson material or as tracks in the producer's project",
+      "specs": [],
+      "tasks": ["TASK-408"]
+    },
+    {
+      "id": "perf.lesson-latency",
+      "name": "A lesson's latency (TASK-401): a key from the MIDI input reaches the run on the transport within a block, and a take is judged as the page asks, measured against a threshold",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "listen.input",
+      "name": "Live listening's input (TASK-405): the lesson hears the input Wavelyne records from — the device open in Settings ▸ Audio, its lanes offered as mono inputs and stereo pairs and the one chosen remembered; the privacy light on exactly while the input is open, its meter and its silence; a lesson's input never taken by the Listen dialog; nobody asking closes it within 3 s; a device with no input named as the one that needs one; nothing heard ever saved (listen.json numbers only); a refusal said in the dialog has its own dismiss key (425.2)",
+      "specs": [],
+      "tasks": ["TASK-405", "TASK-425"]
+    },
+    {
+      "id": "listen.tuner",
+      "name": "The tuner (TASK-405): the pitch heard on the chosen input, its note and how far from it in cents, against an A4 from 415 to 466 Hz, and a guitar's or a bass's nearest open string; the latency calibration — eight clicks looped back or played along with, measured and kept for that input alone",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "listen.lesson",
+      "name": "A lesson heard (TASK-405): with a course's Listen switch on, its runs judged by ear — pitch and onsets, chords, the kit's strokes, rap syllables — placed on the song's ticks less the input's latency, the metronome's own clicks told apart from the learner; the take's feedback marked judged by ear; an input that cannot open puts the run on the keys and says why",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "listen.monitor",
+      "name": "The lesson bar's Monitor switch (TASK-405, TASK-400's answer): off by default and remembered per course, the course map saying so; on, the lesson's instrument track monitors the input — the guitar's and the bass's through the stock amp — as one undo step on the lesson's project, never the producer's, and a new exercise track staged while it is on comes on monitored in the same undo step that stages it; off, the amp it put on taken away",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "perf.listen",
+      "name": "Listening within its budget (TASK-405): the analysis of every kind at most 5 % of a 128-sample block at 48 kHz (mean, on the release build), only the open lesson's detectors running, and nothing allocated — the audio thread's tap and the worker's hearing alike",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "master.destinations",
+      "name": "A master for each destination (TASK-417, FR-125): the Final check window (a titlebar key, View ▸ Final check, a window of its own like the Mixer) lists the platform table's destinations — Spotify, Apple Music, YouTube, Amazon Music, Tidal, Deezer, SoundCloud, CD, a club, EBU R 128, ATSC A/85 — each with its loudness, ceiling and file, whether the figure is the service's own or Wavelyne's default, its sources and the day they were read; the ticked ones remembered; Export the masters makes one per ticked row from the same mix (one render per sample rate), lands each within its tolerance under its ceiling and shows each measured from its file",
+      "specs": [],
+      "tasks": ["TASK-417"]
+    },
+    {
+      "id": "master.checks",
+      "name": "The car and phone checks (TASK-418, FR-126): every master made checked as a phone's speaker and a car's cabin would play it — the bass through its harmonics, the mono fold, the low end's width, the boom and the low-mid build-up — passed, or what to change, with the readings",
+      "specs": [],
+      "tasks": ["TASK-418"]
+    },
+    {
+      "id": "master.hear-as",
+      "name": "Hear it as (TASK-418, FR-126): the monitor heard as a phone, a car, a laptop, a small speaker or earbuds, level-matched, crossfaded, Flat (A) for the A/B; the approximation said beside the keys; monitoring only — built in the live stream alone, so no export, bounce or master ever carries it",
+      "specs": [],
+      "tasks": ["TASK-418"]
+    },
+    {
+      "id": "master.staircase",
+      "name": "The Loudness Staircase (TASK-419, FR-127): each section from one arrangement marker to the next measured on its own (gated integrated, BS.1770-5) against its kind's step — a target, a tolerance — and each chorus against the verse before it by the margin; the steps and the short-term line drawn; the targets kept on this machine",
+      "specs": [],
+      "tasks": ["TASK-419"]
+    },
+    {
+      "id": "master.spec-gate",
+      "name": "The Spec Gate (TASK-419, FR-127): a master, or a file picked, measured against a delivery target of thirteen rule kinds — each PASS, FAIL, WARN or N/A, a mark and a word, with its measured value, limit, margin and simplest fix; one gain for every level rule or the honest refusal; the targets (streaming loud and quiet, EBU R 128, US broadcast, CD, a distributor's WAV, custom) editable, verified by date, refused whole when bad; the report saved as HTML, JSON or PDF with the disclaimer",
+      "specs": [],
+      "tasks": ["TASK-419"]
+    },
+    {
+      "id": "mixer.suggest",
+      "name": "A suggestion on every card (TASK-420, FR-128): Suggest on each of Wavelyne's own effect panels renders what arrives at the card offline, measures it (spectrum, levels, sibilance, the stereo field, loudness) and reads it by the card's written rule — an EQ levels a resonance, rumble under the part's floor or mud; a compressor its role's reduction; a de-esser the measured sibilance; a gate between floor and body; a limiter −1 dBTP; a delay and a room in time with the song; a width mono-safe; colour matched in level; a matter of taste says so — each reason a sentence, each move from where it is to where it goes, Apply one undo step; the strip's Low, High and compressor suggested the same way in the rack; deterministic, no model",
+      "specs": [],
+      "tasks": ["TASK-420"]
+    },
+    {
+      "id": "mixer.mix-it",
+      "name": "Mix it for me (TASK-420, FR-128): one key in the Final check window sets every unlocked, unmuted part's cards to their suggestion and its level by its role, and lands the master on the first ticked destination (a True-Peak Limiter at the end of the master's chain, now heard), as ONE operation — one undo puts the whole mix back; locked tracks left alone; the landing measured and said with a mark and a word; the same song mixes the same way every time; ⛔ 425.2: the project edited while it listened (a fader, an undo, a peer) — it writes nothing and says *The project changed while it was listening* beside its key; a solo never decides where the master lands; the limiter it adds reports its real latency",
+      "specs": [],
+      "tasks": ["TASK-420", "TASK-425"]
     }
   ]
 }

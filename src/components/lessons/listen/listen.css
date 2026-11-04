@@ -1,0 +1,368 @@
+/*
+ * ⛔⛔ **LIVE LISTENING** — Phase M5, TASK-405 (Handscore's PRD FR-157, FR-159, FR-162, FR-163,
+ * FR-165): the light, and the Listen dialog — Wavelyne's glass dialog (`.wavelyne-modal`,
+ * `src/styles/modal.css`), the input on the start side, its LED meter on the end side.
+ *
+ * ▶ Handscore's `src/components/Listen/listen.css` at `7949472`, on Wavelyne's tokens and the
+ * Freally UI kit's (`src/ui-kit/theme.css`): nothing here names a colour of its own, so both
+ * themes hold; logical properties, so Arabic lays out right to left — but for the tuner's scale,
+ * a picture of a tuner, flat on the left in every language. ⚠ What it draws with is Wavelyne's:
+ * the command key, the slider, the selector and the meter wear their own rules (`controls.css`),
+ * and this keeps only where they sit. ⛔ No cursor is set here: the fleet's cursor kit owns the
+ * arrow and the hand.
+ */
+
+/* ── The light: a microphone and its word, on exactly while the bridge's input is open ── */
+.wavelyne-listen-light {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/* ⛔ The word in the kit's green ink — AA on every surface in both themes — never the lime as
+ * text; the lime is the pill's tint and the glow round the microphone. */
+.wavelyne-listen-light[data-open='true'] {
+  padding: 2px var(--space-2);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-primary-ink);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 60%, var(--color-border));
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.wavelyne-listen-light-icon {
+  flex: none;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-primary) 60%, transparent));
+}
+
+/* ── The dialog: the size of what it holds, and never past the window ── */
+.wavelyne-modal.wavelyne-listen-dialog {
+  height: auto;
+  max-height: 100%;
+}
+
+.wavelyne-listen-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  overflow-y: auto;
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+.wavelyne-listen-body p {
+  margin: 0;
+}
+
+/* The views, and the keys of a calibration's result: each key one width, wrapping when they
+ * outrun the dialog. */
+.wavelyne-listen-views,
+.wavelyne-listen-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-listen-views {
+  gap: var(--space-3);
+}
+
+/* The refusal's line and, while there is one, its dismiss key at its end (425.2). */
+.wavelyne-listen-problem-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ⚠ Always in the page, empty while nothing was refused: a live region must be there before it
+ * speaks. Said in words, with a rule in the error colour beside them, never colour alone. */
+.wavelyne-listen-problem {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.wavelyne-listen-problem:not(:empty) {
+  padding-inline-start: var(--space-2);
+  border-inline-start: 3px solid var(--color-error);
+}
+
+.wavelyne-listen-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.wavelyne-listen-input {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-5);
+}
+
+/* The sentences that explain rather than answer. */
+.wavelyne-listen-quiet {
+  color: var(--color-text-2);
+}
+
+/* A part's name, as a field's label is (`.wavelyne-field-label`). */
+.wavelyne-listen-label {
+  margin: 0;
+  font-size: calc(var(--text-body) * var(--ui-type-scale));
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ── The input: a device and its channel, or (inside a host) one sentence ── */
+.wavelyne-listen-picker {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wavelyne-listen-route {
+  color: var(--color-text);
+}
+
+.wavelyne-listen-route-intro {
+  max-inline-size: 60ch;
+}
+
+/* ── What is heard, and when nothing is ── */
+.wavelyne-listen-privacy {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-2);
+}
+
+.wavelyne-listen-privacy-line {
+  max-inline-size: 70ch;
+}
+
+/* ⚠ Always in the page, empty while sound comes in: a live region must be there before it
+ * speaks. */
+.wavelyne-listen-silent {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ── The chord heard: its symbol large, its name in words beside it ── */
+.wavelyne-listen-chord {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wavelyne-listen-chord-heard {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.wavelyne-listen-chord-symbol {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-display) * var(--ui-type-scale));
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.wavelyne-listen-chord-words,
+.wavelyne-listen-chord-waiting {
+  color: var(--color-text-2);
+}
+
+/* ── The tuner: the note, a needle over 50 cents either side, its words ── */
+.wavelyne-listen-tuner {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.wavelyne-listen-tuner-controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wavelyne-listen-a4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wavelyne-listen-a4 .wavelyne-hard-range {
+  flex: 1;
+  min-inline-size: calc(var(--space-8) * 2);
+}
+
+.wavelyne-listen-a4-value {
+  min-inline-size: 7ch;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.wavelyne-listen-tuner-reading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-listen-tuner-note {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-display) * var(--ui-type-scale));
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+/* Nothing heard: the dash in the muted tier — large, so 3:1 is its bar. */
+.wavelyne-listen-tuner-reading[data-heard='false'] .wavelyne-listen-tuner-note {
+  color: var(--color-text-3);
+}
+
+/* ⚠ A picture of a tuner: flat on the left, sharp on the right, in every language. */
+.wavelyne-listen-tuner-scale {
+  position: relative;
+  direction: ltr;
+  inline-size: 100%;
+  block-size: 28px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-text-3);
+  border-radius: var(--radius-control);
+}
+
+/* The in-tune band, centred. */
+.wavelyne-listen-tuner-band {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.wavelyne-listen-tuner-centre {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  inline-size: 1px;
+  background: var(--color-text-2);
+}
+
+.wavelyne-listen-tuner-needle {
+  position: absolute;
+  inset-block: -4px;
+  inline-size: 4px;
+  translate: -50% 0;
+  background: var(--color-text);
+  border-radius: 2px;
+  transition: left var(--duration-fast) var(--ease-standard);
+}
+
+/* In tune: the needle in the green ink as well as the words saying so — never colour alone. */
+.wavelyne-listen-tuner-needle[data-in-tune='true'] {
+  background: var(--color-primary-ink);
+}
+
+.wavelyne-listen-tuner-ends {
+  display: flex;
+  direction: ltr;
+  justify-content: space-between;
+  inline-size: 100%;
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+
+.wavelyne-listen-tuner-words {
+  font-size: calc(var(--text-h3) * var(--ui-type-scale));
+  font-weight: 600;
+}
+
+/* ── The calibration: two ways, its progress, its result ── */
+.wavelyne-listen-calibrate {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.wavelyne-listen-calibrate-intro {
+  max-inline-size: 70ch;
+}
+
+.wavelyne-listen-calibrate-methods {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.wavelyne-listen-calibrate-method {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.wavelyne-listen-calibrate-running,
+.wavelyne-listen-calibrate-outcome,
+.wavelyne-listen-calibrate-result {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wavelyne-listen-calibrate-bar {
+  block-size: 8px;
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-text-3);
+  border-radius: 999px;
+}
+
+.wavelyne-listen-calibrate-bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--color-primary);
+  transition: inline-size var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-listen-calibrate-ms {
+  font-size: calc(var(--text-h2) * var(--ui-type-scale));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-listen-calibrate-refused {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ⚠ Reduced motion — the producer's *Reduce* or the system's — takes the needle and the bar to
+ * their places without travelling there (the system's half is also the tokens' floor). */
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-listen-tuner-needle,
+  .wavelyne-listen-calibrate-bar > span {
+    transition: none;
+  }
+}
+
+html[data-motion='reduce'] .wavelyne-listen-tuner-needle,
+html[data-motion='reduce'] .wavelyne-listen-calibrate-bar > span {
+  transition: none;
+}
+
+/* ── The meter: Wavelyne's LED strip, its fader's height (`--mixer-fader-h`) ── */
+.wavelyne-listen-meter {
+  display: grid;
+  justify-items: center;
+}
+
+/* A narrow window: the meter under the input rather than beside it. */
+@media (max-width: 560px) {
+  .wavelyne-listen-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

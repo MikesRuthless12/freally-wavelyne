@@ -157,6 +157,58 @@ pub fn add_in(dir: &Path, word: &str) -> Result<Vec<String>, Refusal> {
     }
 }
 
+/// ⛔ **Every word another `words.json` kept, kept here as well** — TASK-407:
+/// Freally Handscore's own list, brought over on first run
+/// (`score::lessons::migrate`). `other` is that file's text, read by the
+/// caller; ⚠ the words already here stay, the list is still at most
+/// [`MAX_WORDS`], and the whole is one write. Answers how many were new.
+///
+/// # Errors
+/// [`Refusal::Unreadable`]: `other` is not a list of words, or the file here
+/// cannot be read (it is left as it is).
+pub(crate) fn keep_all_in(dir: &Path, other: &str) -> Result<usize, Refusal> {
+    let theirs = parse(other)
+        .ok_or_else(|| Refusal::Unreadable("the other list is not a list of words".to_owned()))?;
+    let mut outcome: Result<usize, Refusal> = Ok(0);
+    let written = crate::store::update_document_whole_in(dir, FILE, MAX_FILE_BYTES, |before| {
+        let mut words = match before {
+            None => BTreeSet::new(),
+            Some(text) => {
+                let Some(words) = parse(text) else {
+                    outcome = Err(Refusal::Unreadable(format!(
+                        "{FILE} in Wavelyne's data folder is not a list of words, so it was left \
+                         as it is"
+                    )));
+                    return None;
+                };
+                words
+            }
+        };
+        let had = words.len();
+        for word in theirs {
+            if words.len() >= MAX_WORDS {
+                break;
+            }
+            words.insert(word);
+        }
+        if words.len() == had {
+            return None;
+        }
+        outcome = Ok(words.len() - had);
+        serde_json::to_string(&Stored {
+            version: VERSION,
+            words,
+        })
+        .ok()
+    });
+    match written {
+        Ok(_) => outcome,
+        Err(error) => Err(Refusal::Unreadable(format!(
+            "{FILE} in Wavelyne's data folder could not be read or written: {error}"
+        ))),
+    }
+}
+
 /// What `words_add` takes.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

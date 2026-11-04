@@ -7,7 +7,7 @@ authors.workspace = true
 license.workspace = true
 publish.workspace = true
 repository.workspace = true
-description = "The studio's processors: the effects on every strip, the master's limiter and loudness meter, a vocal's pitch moves, and the analysis their cards draw."
+description = "The studio's processors: the EQ, width, doubler and ducker inside their devices, the loudness meter, a vocal's pitch moves and stretch, the monitor lens and the analysis the cards draw."
 
 # ⛔ **Pure signal processing**, imported from Freally Handscore's `studio/`
 # working tree in Phase M1 (TASK-317) and wired to nothing until Phase M6. No

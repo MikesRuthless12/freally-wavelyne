@@ -67,6 +67,13 @@ wavelyne-host.workspace = true
 # which chain entries the render graph will run itself.
 wavelyne-dsp.workspace = true
 
+# ⛔ **The studio's offline processors, for a clip's rendition** — TASK-412 and
+# TASK-413: a pitch move with its formants kept (TD-PSOLA from a YIN track) and
+# warp's pitch-preserving stretch (WSOLA), worked out off the audio thread into
+# the file playback and every export read (`rendition.rs`). ⚠ A workspace crate,
+# pure DSP, no dependency of its own with its `model` feature off.
+wavelyne-studio.workspace = true
+
 # ⚠ `SessionError` — a read-only project refusing an edit is a different thing
 # from a gesture that changed nothing, and the seam has to say which.
 thiserror.workspace = true
@@ -74,6 +81,34 @@ thiserror.workspace = true
 # ⛔ **The Session Timelapse writes an APNG** — TASK-120. See the workspace
 # manifest for why this crate and not another.
 png.workspace = true
+
+# ⛔ **A clip's rendition is named by SHA-256** (`rendition::Key`, 425.2 ER9):
+# its inputs come from a `.wavelyne`, which is untrusted, and the cache is
+# shared — so the name must be one a crafted project cannot aim at another
+# file's. ⚠ Not new to the tree: the workspace's one content hash, already
+# linked through `wavelyne-explorer` and `wavelyne-score`.
+sha2.workspace = true
+
+# ⛔⛔ **MIDI MASTER'S OWN SIDE OF A SONG DRAG, FOR ONE TEST** — TASK-400B,
+# the render test TASK-387A and TASK-398A carried:
+# `tests/a_midi_master_song_drag_sounds_the_same_here.rs`. ⚠ Dev-dependencies
+# only, and none of them new to the workspace: the three crates already built
+# for `wavelyne-score` and `wavelyne-dsp`, at the workspace's one shared tag.
+# The app itself still links none of them (`wavelyne_dsp::secretarium`
+# re-exports what it needs).
+# ⚠ An integration test links every dependency of its package, dev ones too,
+# so every test target here names these three with `use … as _;`.
+[dev-dependencies]
+# The `.mid` a Song Mode drag writes, by MIDI Master's own writer
+# (`engine::midi::song_to_smf_with_carriers`, its part carriers, its reader of
+# them) — never Wavelyne's encoder. ⛔ Its writers only: nothing here calls
+# `engine::generators`, `engine::compose`'s writers or `engine::dataset`.
+engine.workspace = true
+# MIDI Master's preset parser (`library::parse_id`) and its part controls
+# (`part_fx::apply_sound`, `mix_gains`): the patch MIDI Master plays a part on.
+freally-library.workspace = true
+# The engine MIDI Master renders that patch on (`synth::SynthEngine`).
+synth.workspace = true
 
 [lints]
 workspace = true

@@ -23,9 +23,15 @@ pub mod device;
 pub mod engine;
 pub mod engineperiod;
 pub mod export;
+/// ⛔ A shown device face's sound, copied off the audio thread — TASK-414.
+pub mod faces;
+/// ⛔ What a window draws its live faces from — TASK-414.
+pub mod faceview;
 pub mod freeze;
 pub mod graph;
 pub mod latency;
+/// ⛔ The input live listening hears, tapped on the audio thread — TASK-405.
+pub mod listentap;
 pub mod live;
 pub mod meter;
 pub mod midi;

@@ -362,8 +362,9 @@ pub struct Channel {
     ///
     /// ⛔ **All zero is EXACT bypass** — [`Mixer::to_graph`] puts no strip node
     /// in the plan at all, so a session that never touches a knob renders the
-    /// same bits it always did. ⚠ The master's stay at zero: Flipcopy's master
-    /// strip has only its fader, and nothing projects a knob onto it.
+    /// same bits it always did. ⚠ The master's stay at rest but one: its
+    /// Granular (TASK-423, Handscore's master had it), projected from the
+    /// project's `master_granular`.
     pub fx: wavelyne_dsp::strip::StripKnobs,
     /// ⛔ **Where an automation lane holds each knob this pass**, or `None` for
     /// a knob nobody has automated — TASK-058, in [`wavelyne_dsp::strip::PARAMS`]
@@ -398,10 +399,11 @@ pub struct Channel {
     ///
     /// ▶ Freally Takelight hears the key for its *Auto Key* from the beat on a
     /// side-chain bus, and a hosted plugin had no way to be fed one. ⚠ **One
-    /// key per channel, the way Reaper's channels 3/4 work**: every hosted
-    /// device on the strip with a side-chain input
-    /// ([`crate::rack::ForeignDevice::takes_key`]) hears it, and a device
-    /// without one is untouched.
+    /// key per channel, the way Reaper's channels 3/4 work**: every device on
+    /// the strip with a side-chain input hears it — a hosted one
+    /// ([`crate::rack::ForeignDevice::takes_key`]) and, since TASK-416, one of
+    /// Wavelyne's own (`Wavelyne Ducker`, `StockDevice::takes_key`) — and a
+    /// device without one is untouched.
     ///
     /// ⛔ **Taken after the source's devices and before its fader** — Live's
     /// *Post FX*. Muting the beat to hear the vocal alone keeps the key
@@ -1541,6 +1543,17 @@ impl Mixer {
             // what they were given.
             let mut pre_node = summed;
             let mut stock_latency = 0_u32;
+            // ⛔⛔ **THE TRACK'S KEY, FOR ANY DEVICE ON IT WITH A SIDE CHAIN** —
+            // TASK-361H (a hosted plugin's), TASK-416 (`Wavelyne Ducker`'s). The
+            // source's strip after its devices and before its fader (see
+            // `Channel::key_from`), already rendered: `build_order` made the key
+            // an ordering edge. ⚠ A key to a track that is gone, or to this one,
+            // is no key.
+            let key_source = channel
+                .key_from
+                .and_then(|source| positions.get(&source).copied())
+                .filter(|&source| source != index)
+                .and_then(|source| pre[source].map(|node| (node, channel_latency[source])));
             for slot in &channel.chain {
                 // ⚠ A device this build does not have leaves the audio path
                 // alone — the honest answer for one of the 60 that are declared
@@ -1590,24 +1603,24 @@ impl Mixer {
                         max_frames,
                         channel_index,
                         key,
+                        // ⛔⛔ TASK-416: **the key, offered** — the builder
+                        // routes it only to a device with a side-chain input
+                        // (it asks the device it built), and levels the two
+                        // by the one rule; what it holds the signal back by is
+                        // in the latency it answers, so it is counted below.
+                        key_source.map(|(node, late)| crate::graph::Sidechain {
+                            node,
+                            late,
+                            signal_late: arriving.saturating_add(stock_latency),
+                        }),
                     ),
                     // ⛔⛔ **A HOSTED PLUGIN, IN THE SIGNAL PATH AT LAST.**
                     Built::Foreign(device) => {
                         // ⛔⛔ **AND ITS SIDE CHAIN, LEVEL WITH ITS SIGNAL** —
-                        // TASK-361H. The key is the source's strip after its
-                        // devices and before its fader (see
-                        // `Channel::key_from`), already rendered:
-                        // `build_order` made the key an ordering edge. ⚠ Only
-                        // for a device that has a side-chain input; any other
-                        // is untouched, and nothing is held back for it.
-                        let key = channel
-                            .key_from
-                            .filter(|_| device.takes_key())
-                            .and_then(|source| positions.get(&source).copied())
-                            .filter(|&source| source != index)
-                            .and_then(|source| {
-                                pre[source].map(|node| (node, channel_latency[source]))
-                            });
+                        // TASK-361H. ⚠ Only for a device that has a side-chain
+                        // input; any other is untouched, and nothing is held
+                        // back for it.
+                        let key = key_source.filter(|_| device.takes_key());
                         let (signal, key) = match key {
                             Some((key_node, key_late)) => {
                                 // ⛔ **One summing point, levelled by the one
@@ -1668,7 +1681,9 @@ impl Mixer {
             // Kept while the carry holds it, the strip glides its knobs to zero,
             // rings out, and then hands each block back untouched — the same
             // bits, since the rack's `f32 → f64 → f32` is exact — so keeping
-            // it costs a copy and nothing audible. ⚠ The carry is the plan's
+            // it costs a copy, Granular's listening ring write (425.2 DR4: a
+            // strip at 0 keeps its last seconds so a turn up has something to
+            // read), and nothing audible. ⚠ The carry is the plan's
             // own scheduler's: the live stream's, or a bounce's own, which a
             // bounce's first plan (`Carry::none`) has not got — so an export of
             // a session that never touched a knob still has no strip at all.

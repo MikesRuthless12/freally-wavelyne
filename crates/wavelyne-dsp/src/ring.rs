@@ -73,25 +73,31 @@ impl SampleRing {
     /// ⛔ **The producer's call. Audio thread. No allocation, no lock, no
     /// branch that can block.**
     pub fn push(&self, block: &[f32]) {
+        self.push_iter(block.iter().copied());
+    }
+
+    /// ⛔ **The producer's call, for samples that are not one `f32` slice** —
+    /// TASK-414: a device face takes the mid of two `f64` lanes. Audio thread;
+    /// no allocation (the iterator is the caller's, over its own block), and
+    /// the cursor is published ONCE, after the last slot — never a `Release`
+    /// per sample. ⚠ [`Self::push`] and [`Self::push_one`] are this (425.1).
+    pub fn push_iter<I: IntoIterator<Item = f32>>(&self, samples: I) {
         let start = self.written.load(Ordering::Relaxed);
-        for (offset, sample) in block.iter().enumerate() {
+        let mut count = 0_u64;
+        for sample in samples {
             #[allow(clippy::cast_possible_truncation)]
-            let index = (start as usize).wrapping_add(offset) & self.mask;
+            let index = (start.wrapping_add(count) as usize) & self.mask;
             self.slots[index].store(sample.to_bits(), Ordering::Relaxed);
+            count += 1;
         }
         // ⛔ Release: every slot store above is visible to whoever reads this.
-        self.written
-            .store(start + block.len() as u64, Ordering::Release);
+        self.written.store(start + count, Ordering::Release);
     }
 
     /// One sample. ⚠ For a device that produces one value per block, like a
     /// gain-reduction trace.
     pub fn push_one(&self, sample: f32) {
-        let start = self.written.load(Ordering::Relaxed);
-        #[allow(clippy::cast_possible_truncation)]
-        let index = (start as usize) & self.mask;
-        self.slots[index].store(sample.to_bits(), Ordering::Relaxed);
-        self.written.store(start + 1, Ordering::Release);
+        self.push_iter(core::iter::once(sample));
     }
 
     /// ⛔⛔ **THE LOSSLESS READ — for a consumer that must see every sample.**
@@ -262,6 +268,29 @@ mod tests {
         let result = ring.read_latest(&mut out, 0);
         assert_eq!(result.filled, 16);
         assert!(out[16..].iter().all(|sample| *sample == 0.0));
+    }
+
+    #[test]
+    fn push_iter_is_push_by_another_door() {
+        // ⛔ TASK-414: the same samples by `push_iter` and by `push` read back
+        // the same, cursor and all — including across the wrap.
+        let by_slice = SampleRing::new(16);
+        let by_iter = SampleRing::new(16);
+        for round in 0..3_u16 {
+            let block: Vec<f32> = (0..11_u16).map(|n| f32::from(round * 11 + n)).collect();
+            by_slice.push(&block);
+            by_iter.push_iter(block.iter().copied());
+        }
+        assert_eq!(by_iter.written(), by_slice.written());
+        let (mut a, mut b) = ([0.0_f32; 16], [0.0_f32; 16]);
+        assert_eq!(
+            by_slice.read_latest(&mut a, 0),
+            by_iter.read_latest(&mut b, 0)
+        );
+        assert_eq!(a, b);
+        // ⚠ Nothing pushed is nothing published.
+        by_iter.push_iter(std::iter::empty());
+        assert_eq!(by_iter.written(), 33);
     }
 
     #[test]

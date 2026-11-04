@@ -10,6 +10,9 @@ package-lock.json
 
 # ⛔ Generated — regenerating them is the only way they may change.
 src/assets/credits.generated.json
+# The lessons' baked starts and their index, written by `tools/bake-starts`
+# (TASK-401A); `--check` there holds them byte for byte to the bake.
+crates/wavelyne-score/data/lesson-starts/
 THIRD-PARTY-NOTICES.md
 # ts-rs writes these from the Rust structs on every `cargo test export_bindings`.
 # Formatting them would make `check-bindings.mjs` report drift on a tree nobody
@@ -64,3 +67,6 @@ src/score/test/ipc-generations.json
 # across pages (Phase M4, TASK-391), its sections and its stage — read by `src/sheets/*.test.ts`
 # and the stage's page-turn case.
 src/sheets/test/ipc-song.json
+# ⛔ A cut of Handscore's lesson golden (`src/lib/ipc-lessons.json` at `7949472`), written compact as
+# the plugin's own test wrote it: the lessons page's tests read its maps and Days (Phase M5).
+src/score/test/ipc-lessons.json

@@ -100,6 +100,13 @@ battle: Arena | null, settings: ProjectSettings,
  */
 masterGainDb: number, masterPan: number, 
 /**
+ * ⛔ **The master's Granular** — TASK-423, see
+ * [`crate::op::ProjectField::MasterGranular`]. ⚠ `serde(default)`, so a
+ * `.wavelyne` written before it opens at zero, which is not there — what
+ * it sounded like. ⛔ Always written, never skipped: see [`Self::battle`].
+ */
+masterGranular: number, 
+/**
  * ⛔⛔ **THE AUDIO ↔ MIDI BALANCE** — TASK-393B, see
  * [`crate::op::ProjectField::AudioMidiBalance`]. −1 only the audio
  * tracks, 0 both at full, +1 only the MIDI tracks.

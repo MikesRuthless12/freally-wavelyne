@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne {{command}} işleminin nasıl yapılacağını anlayamadı.",
+    "lessonInRoom": "Oda paylaşılırken ders bekler. Bir ders başlatmak için odadan ayrılın.",
     "refused": "Freally Wavelyne {{command}} işlemini yapamadı: {{reason}}",
+    "startMissing": "Bu adımın başlangıç şarkısı Freally Wavelyne’in bu sürümünde henüz yok.",
     "unavailable": "Freally Wavelyne’ten {{command}} istenemedi: hiçbir şey yanıt vermedi.",
     "unknownClassic": "Freally Wavelyne'de böyle bir klasik yok.",
     "unknownCommand": "Freally Wavelyne’den bilmediği bir şey istendi: {{command}}.",

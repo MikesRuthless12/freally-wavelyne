@@ -28,12 +28,17 @@ use wavelyne_project::track::{
 use wavelyne_project::{ops, AuthorId, NoteId, TrackId};
 
 // ⚠ An integration test binary links the whole crate's dependency list.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -157,20 +162,57 @@ fn every_knob_lands_on_the_engines_index_for_it() {
         (StripFxField::Echo, wavelyne_dsp::strip::ECHO),
         (StripFxField::Heat, wavelyne_dsp::strip::HEAT),
         (StripFxField::PitchMod, wavelyne_dsp::strip::PITCH_MOD),
+        // ⛔ TASK-423: Granular and the strip compressor's six.
+        (StripFxField::Granular, wavelyne_dsp::strip::GRANULAR),
+        (
+            StripFxField::CompressorOn,
+            wavelyne_dsp::strip::COMPRESSOR_ON,
+        ),
+        (
+            StripFxField::CompressorThresholdDb,
+            wavelyne_dsp::strip::COMPRESSOR_THRESHOLD,
+        ),
+        (
+            StripFxField::CompressorRatio,
+            wavelyne_dsp::strip::COMPRESSOR_RATIO,
+        ),
+        (
+            StripFxField::CompressorAttackMs,
+            wavelyne_dsp::strip::COMPRESSOR_ATTACK,
+        ),
+        (
+            StripFxField::CompressorReleaseMs,
+            wavelyne_dsp::strip::COMPRESSOR_RELEASE,
+        ),
+        (
+            StripFxField::CompressorMakeupDb,
+            wavelyne_dsp::strip::COMPRESSOR_MAKEUP,
+        ),
     ] {
         let mut fx = StripFx::default();
         *knob.slot(&mut fx) = 0.5;
         let params = strip_knobs(&fx).params();
+        assert_eq!(params.len(), StripFxField::ALL.len());
         for (at, value) in params.iter().enumerate() {
-            let want = if at == index { 0.5 } else { 0.0 };
+            // ⚠ Every other knob where the model rests it — which is the
+            // engine's own default (the compressor's settings are not zero).
+            let want = if at == index {
+                0.5
+            } else {
+                wavelyne_dsp::strip::PARAMS[at].default
+            };
             assert!(
                 (value - want).abs() < 1e-12,
                 "{knob:?} landed on engine index {at} rather than {index}"
             );
         }
-        // ⚠ And the model's travel is the engine's.
+        // ⚠ And the model's travel is the engine's, and so is its rest.
         let (low, high) = knob.range();
         let spec = &wavelyne_dsp::strip::PARAMS[index];
+        assert!(
+            (f64::from(knob.default_value()) - spec.default).abs() < 1e-9,
+            "{knob:?}'s rest"
+        );
         assert!(
             (f64::from(low) - spec.min).abs() < 1e-9,
             "{knob:?}'s bottom"
@@ -179,9 +221,10 @@ fn every_knob_lands_on_the_engines_index_for_it() {
     }
 }
 
-/// ⛔⛔ **THE PROJECTION CARRIES THE KNOBS — TO THE RACK AND TO THE PAGE.**
+/// ⛔⛔ **THE PROJECTION CARRIES THE KNOBS — TO THE RACK AND TO THE PAGE** —
+/// and, since TASK-423, the master's one knob, Granular.
 #[test]
-fn the_knobs_reach_the_rack_and_the_page_and_the_master_has_none() {
+fn the_knobs_reach_the_rack_and_the_page_and_the_master_has_granular_alone() {
     let (mut project, keys) = a_song();
     let group = Track::new(TrackKind::Group, "Bus");
     let bus = group.id;
@@ -201,6 +244,7 @@ fn the_knobs_reach_the_rack_and_the_page_and_the_master_has_none() {
         ops::set_track_fx(bus, StripFxField::Heat, 0.25),
         8,
     );
+    commit(&mut project, ops::set_master_granular(0.4), 9);
 
     let (mixer, projection) = wired(&project);
     let Some(channel) = projection.channel_of(keys).and_then(|id| mixer.get(id)) else {
@@ -221,9 +265,15 @@ fn the_knobs_reach_the_rack_and_the_page_and_the_master_has_none() {
         (bus_channel.fx.heat - 0.25).abs() < 1e-6,
         "a group strip lost its knobs"
     );
-    assert!(mixer
-        .get(mixer.master())
-        .is_some_and(|master| master.strip_knobs().is_bypass()));
+    // ⛔ The master's Granular reaches its strip, and nothing else of it moves.
+    let Some(master_channel) = mixer.get(mixer.master()) else {
+        panic!("no master");
+    };
+    let granular_alone = wavelyne_dsp::strip::StripKnobs {
+        granular: f64::from(0.4_f32),
+        ..wavelyne_dsp::strip::StripKnobs::default()
+    };
+    assert_eq!(master_channel.strip_knobs(), granular_alone);
 
     let state = projection.state(&project, &mixer, 8);
     let strip_of = |track: TrackId| {
@@ -241,18 +291,35 @@ fn the_knobs_reach_the_rack_and_the_page_and_the_master_has_none() {
     let Some(master) = state.strips.iter().find(|strip| strip.track_id.is_none()) else {
         panic!("the page was not handed the master");
     };
-    assert!(
-        master.fx.is_none(),
-        "the master was handed knobs it does not have"
+    assert_eq!(
+        master.fx,
+        Some(StripFx {
+            granular: 0.4,
+            ..StripFx::default()
+        }),
+        "the master was handed knobs it does not have, or not its Granular"
     );
 
     // ⛔ **The shape the page reads**: camelCase knob names on a track strip,
-    // and no `fx` key at all on the master.
+    // and on the master its Granular (TASK-423).
     let Ok(json) = serde_json::to_value(keys_strip) else {
         panic!("a strip serialises");
     };
     for name in [
-        "eqLowDb", "eqMidDb", "eqHighDb", "room", "echo", "heat", "pitchMod",
+        "eqLowDb",
+        "eqMidDb",
+        "eqHighDb",
+        "room",
+        "echo",
+        "heat",
+        "pitchMod",
+        "granular",
+        "compressorOn",
+        "compressorThresholdDb",
+        "compressorRatio",
+        "compressorAttackMs",
+        "compressorReleaseMs",
+        "compressorMakeupDb",
     ] {
         assert!(
             json["fx"].get(name).is_some(),
@@ -262,9 +329,12 @@ fn the_knobs_reach_the_rack_and_the_page_and_the_master_has_none() {
     let Ok(json) = serde_json::to_value(master) else {
         panic!("a strip serialises");
     };
-    assert!(
-        json.get("fx").is_none(),
-        "the master's strip carries an `fx` key"
+    assert_eq!(
+        json["fx"]["granular"]
+            .as_f64()
+            .map(|value| (value * 1e4).round()),
+        Some(4_000.0),
+        "the master's strip carries no Granular"
     );
 }
 

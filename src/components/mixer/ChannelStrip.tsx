@@ -50,16 +50,25 @@ import {
   setPan,
   setStripFx,
 } from '../../state/mixer';
+import { useMeterReduction } from '../../state/meters';
 import { usePreferences } from '../../state/preferences';
 import { useArrangement, useMixer } from '../../state/seam';
 import { setArmed } from '../../state/transport';
 import { Fader } from '../controls/Fader';
 import { Knob } from '../controls/Knob';
+import { REDUCTION_REACH_DB } from '../devices/liveReadings';
 
 import { MeterBar } from './MeterBar';
 // ⛔ CRB6: the pan's typed editor reads `50` as R50 — see `pan.ts`.
 import { formatGain, formatPan, PAN_TYPED } from './pan';
-import { STRIP_FX } from './stripFx';
+import {
+  COMPRESSOR_FX,
+  MASTER_FX,
+  STRIP_FX,
+  compressorIsOn,
+  reductionLit,
+  type StripFxKnob,
+} from './stripFx';
 import { TrackSourcePicker } from './TrackSourcePicker';
 import { useOtherTracks } from './trackSources';
 import { HardToggle } from '../hardware/HardButton';
@@ -132,6 +141,32 @@ export function ChannelStripView({
   useEffect(() => {
     if (renaming) nameField.current?.select();
   }, [renaming]);
+
+  /**
+   * ⛔ **One of the strip's knobs** — the grid's and the compressor's row's
+   * alike: its own value (its rest when the strip has none), its range, a
+   * double-click back to rest, a turn through `setStripFx`. `name` is its
+   * caption, from its own group (`mixer.knob.*` or `mixer.comp.*`); `detent` is
+   * where a centred knob catches.
+   */
+  const fxKnob = (knob: StripFxKnob, name: string, detent?: number) => (
+    <Knob
+      key={knob.field}
+      label={t('mixer.knobFor', { knob: name, channel: strip.name })}
+      caption={name}
+      value={strip.fx?.[knob.field] ?? knob.rest}
+      min={knob.min}
+      max={knob.max}
+      defaultValue={knob.rest}
+      step={knob.step}
+      detent={detent}
+      format={knob.format}
+      onChange={(value) => {
+        void setStripFx(track, knob.field, value);
+      }}
+      testId={`strip-${knob.field}-${strip.id}`}
+    />
+  );
 
   return (
     <section
@@ -225,35 +260,54 @@ export function ChannelStripView({
           2026-10-06: *"the same led meters and thin tall fader caps with knob
           grids and s/m toggles"*): the name, the knob grid, the pan, the long
           fader beside its LED meter, then the solo and mute keys. */}
-      {/* ⛔ The knob grid: seven real effects on the strip (the engine's
-          `strip.rs`), each saved, undone in one step and heard by every peer.
-          The master has none — its fader is its only control, as Flipcopy's
-          is — so it draws no grid. ⚠ And no strip draws it while the rack's
-          Knobs key is off: folded, the effects still sound and still follow
-          their automation; only the knobs are put away. */}
-      {knobsShown && strip.fx !== undefined && track !== null && (
+      {/* ⛔ The knob grid: real effects on the strip (the engine's
+          `strip.rs`), each saved, undone in one step and heard by every peer —
+          Flipcopy's seven and, since TASK-423, Handscore's Granular. The
+          master's grid is Granular alone, as Handscore's master had it. ⚠ And
+          no strip draws it while the rack's Knobs key is off: folded, the
+          effects still sound and still follow their automation; only the
+          knobs are put away. */}
+      {knobsShown && strip.fx !== undefined && (isMaster || track !== null) && (
         <div className="wavelyne-strip-fx" data-testid={`strip-fx-${strip.id}`}>
-          {STRIP_FX.map((knob) => (
-            <Knob
-              key={knob.field}
-              label={t('mixer.knobFor', {
-                knob: t(`mixer.knob.${knob.label}`),
-                channel: strip.name,
-              })}
-              caption={t(`mixer.knob.${knob.label}`)}
-              value={strip.fx?.[knob.field] ?? 0}
-              min={knob.min}
-              max={knob.max}
-              defaultValue={0}
-              step={knob.step}
-              detent={knob.min < 0 ? 0 : undefined}
-              format={knob.format}
-              onChange={(value) => {
-                void setStripFx(track, knob.field, value);
+          {(isMaster ? MASTER_FX : STRIP_FX).map((knob) =>
+            fxKnob(knob, t(`mixer.knob.${knob.label}`), knob.min < 0 ? 0 : undefined),
+          )}
+        </div>
+      )}
+
+      {/* ⛔⛔ TASK-423: **Handscore's strip compressor** — its switch, its
+          gain-reduction light, then threshold, ratio, attack, release and
+          makeup. Off by default; folded with the grid by the Knobs key. The
+          master has none, as Handscore's had none. */}
+      {knobsShown && strip.fx !== undefined && !isMaster && track !== null && (
+        <div className="wavelyne-strip-comp" data-testid={`strip-comp-${strip.id}`}>
+          <div className="wavelyne-strip-comp-head">
+            <HardToggle
+              data-role="compressor"
+              on={compressorIsOn(strip.fx.compressorOn)}
+              label={t('mixer.comp.on', { channel: strip.name })}
+              title={t('mixer.comp.on', { channel: strip.name })}
+              data-testid={`strip-compressorOn-${strip.id}`}
+              onClick={() => {
+                void setStripFx(
+                  track,
+                  'compressorOn',
+                  compressorIsOn(strip.fx?.compressorOn) ? 0 : 1,
+                );
               }}
-              testId={`strip-${knob.field}-${strip.id}`}
+            >
+              C
+            </HardToggle>
+            <ReductionLight
+              slot={strip.meter}
+              on={compressorIsOn(strip.fx.compressorOn)}
+              label={t('mixer.comp.reduction', { channel: strip.name })}
+              testId={`strip-gr-${strip.id}`}
             />
-          ))}
+          </div>
+          <div className="wavelyne-strip-fx">
+            {COMPRESSOR_FX.map((knob) => fxKnob(knob, t(`mixer.comp.${knob.label}`)))}
+          </div>
         </div>
       )}
 
@@ -427,5 +481,47 @@ export function ChannelStripView({
         </label>
       )}
     </section>
+  );
+}
+
+/**
+ * ⛔ **The strip compressor's gain-reduction light** — TASK-423, Handscore's
+ * LED: lit while the compressor takes at least half a decibel off, on the
+ * engine's own reading (the strip's meter slot, `useMeterReduction`), never a
+ * picture drawn from the settings. ⚠ Never colour alone: it is a meter, its
+ * value is in its title and its `aria-valuetext`.
+ *
+ * ⛔ **Its range is the device faces' reach** (`REDUCTION_REACH_DB`, the
+ * needle's and the trace's), so a reduction reads alike on a strip and on a
+ * card. ⚠ `aria-valuenow` is held to it (425.2): layout 11 carries up to
+ * 655.35 dB, and a meter past its own `aria-valuemax` is invalid ARIA. The text
+ * and the title still say what the engine read.
+ */
+function ReductionLight({
+  slot,
+  on,
+  label,
+  testId,
+}: {
+  slot: number | null;
+  on: boolean;
+  label: string;
+  testId: string;
+}) {
+  const reduction = useMeterReduction(slot);
+  const text = `−${reduction.toFixed(1)} dB`;
+  return (
+    <span
+      className="wavelyne-strip-gr"
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={REDUCTION_REACH_DB}
+      aria-valuenow={Math.min(REDUCTION_REACH_DB, Math.round(reduction * 10) / 10)}
+      aria-valuetext={text}
+      title={`${label}: ${text}`}
+      data-lit={reductionLit(on, reduction)}
+      data-testid={testId}
+    />
   );
 }

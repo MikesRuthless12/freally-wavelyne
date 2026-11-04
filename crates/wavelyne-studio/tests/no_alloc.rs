@@ -27,18 +27,10 @@ use std::cell::Cell;
 use std::hint::black_box;
 
 use wavelyne_studio::checks::{CarCabin, PhoneSpeaker};
-use wavelyne_studio::deesser::{DeEsser, DeEsserSettings};
-use wavelyne_studio::delay::{Delay, DelayDivision, DelayFeel, DelaySettings};
 use wavelyne_studio::doubler::{Doubler, DoublerSettings};
 use wavelyne_studio::ducker::{Ducker, DuckerSettings};
 use wavelyne_studio::eq::{EqKind, EqSettings, Equalizer};
-use wavelyne_studio::gate::{Gate, GateSettings};
-use wavelyne_studio::glue::{Glue, GlueAttack, GlueRatio, GlueRelease, GlueSettings};
-use wavelyne_studio::limiter::{Limiter, LimiterSettings};
 use wavelyne_studio::loudness::LoudnessMeter;
-use wavelyne_studio::oversample::{Oversampler, FACTOR};
-use wavelyne_studio::reverb::{Reverb, ReverbSettings};
-use wavelyne_studio::saturation::{Saturation, SaturationKind, SaturationSettings};
 use wavelyne_studio::width::{Width, WidthSettings};
 use wavelyne_studio::yin::Yin;
 use wavelyne_studio::Processor;
@@ -129,7 +121,7 @@ const MAX_BLOCK: usize = 512;
 const RATES: [f32; 3] = [44_100.0, 48_000.0, 96_000.0];
 /// Block lengths around `MAX_BLOCK`: none, one sample, short, exact, one over, much longer.
 const BLOCKS: [usize; 6] = [0, 1, 37, MAX_BLOCK, MAX_BLOCK + 1, 3 * MAX_BLOCK + 5];
-/// Passes, each with its own settings: four, so every saturation kind is heard.
+/// Passes: four, so each processor's two settings alternate twice and a reset falls between.
 const PASSES: usize = 4;
 
 /// A loud, noisy signal (a seeded xorshift), so every stage — every detector over its
@@ -157,21 +149,17 @@ fn feed(processor: &mut dyn Processor, input: &[f32], left: &mut [f32], right: &
     }
 }
 
-/// Every processor's settings for each pass: two of each, alternating (so a value glides, a
-/// switch flips, a delay's time crossfades and a reverb resizes, inside the window), and the
-/// saturation's four kinds in turn.
+/// Every processor's settings for each pass: two of each, alternating (so a value glides and a
+/// switch flips inside the window).
+///
+/// ⛔ Wavelyne's TASK-411 (*never two of the same*) took out the studio's de-esser, gate, glue
+/// compressor, saturation, limiter, delay and reverb (and the saturation's oversampler): each
+/// was measured against the roster's device of its kind and the roster's was kept
+/// (`wavelyne-dsp/tests/never_two_of_the_same.rs`). What is left here is what Wavelyne runs.
 struct Plan {
     eq: [EqSettings; 2],
-    deesser: [DeEsserSettings; 2],
-    gate: [GateSettings; 2],
-    glue: [GlueSettings; 2],
-    saturation: [SaturationSettings; PASSES],
-    limiter: [LimiterSettings; 2],
     doubler: [DoublerSettings; 2],
     width: [WidthSettings; 2],
-    delay: [DelaySettings; 2],
-    tempo: [f64; 2],
-    reverb: [ReverbSettings; 2],
     ducker: [DuckerSettings; 2],
 }
 
@@ -192,83 +180,8 @@ fn plan() -> Plan {
     eq_b.bands[0].kind = EqKind::HighPass24;
     eq_b.bands[7].kind = EqKind::LowPass24;
     eq_b.output_db = -6.0;
-    let saturation = |kind: SaturationKind, drive_db: f32| SaturationSettings {
-        kind,
-        drive_db,
-        tone: 0.3,
-        mix: 0.8,
-        output_db: -3.0,
-    };
     Plan {
         eq: [eq_a, eq_b],
-        deesser: [
-            DeEsserSettings {
-                threshold_db: -40.0,
-                range_db: 12.0,
-                ..DeEsserSettings::default()
-            },
-            DeEsserSettings {
-                hz: 9_000.0,
-                q: 3.0,
-                threshold_db: -50.0,
-                wide: true,
-                listen: true,
-                ..DeEsserSettings::default()
-            },
-        ],
-        gate: [
-            GateSettings {
-                threshold_db: -20.0,
-                range_db: 40.0,
-                ..GateSettings::default()
-            },
-            GateSettings {
-                threshold_db: -6.0,
-                attack_ms: 1.0,
-                hold_ms: 20.0,
-                release_ms: 100.0,
-                hysteresis_db: 6.0,
-                side_hp_hz: 400.0,
-                ..GateSettings::default()
-            },
-        ],
-        glue: [
-            GlueSettings {
-                threshold_db: -20.0,
-                ratio: GlueRatio::R4,
-                attack: GlueAttack::Ms1,
-                release: GlueRelease::Auto,
-                makeup_db: 3.0,
-                ..GlueSettings::default()
-            },
-            GlueSettings {
-                threshold_db: -30.0,
-                ratio: GlueRatio::R10,
-                attack: GlueAttack::Ms0_1,
-                release: GlueRelease::S0_3,
-                mix: 0.5,
-                side_hp_hz: 200.0,
-                ..GlueSettings::default()
-            },
-        ],
-        saturation: [
-            saturation(SaturationKind::Tape, 18.0),
-            saturation(SaturationKind::Tube, 30.0),
-            saturation(SaturationKind::Transistor, 12.0),
-            saturation(SaturationKind::SoftClip, 36.0),
-        ],
-        limiter: [
-            LimiterSettings {
-                input_db: 12.0,
-                ..LimiterSettings::default()
-            },
-            LimiterSettings {
-                input_db: 20.0,
-                ceiling_db: -1.0,
-                release_ms: 50.0,
-                auto_release: !LimiterSettings::default().auto_release,
-            },
-        ],
         doubler: [
             DoublerSettings {
                 voices: 4,
@@ -293,40 +206,6 @@ fn plan() -> Plan {
                 width: 0.5,
                 bass_mono: true,
                 bass_hz: 250.0,
-            },
-        ],
-        delay: [
-            DelaySettings {
-                sync: false,
-                ms: 350.0,
-                feedback: 0.6,
-                ping_pong: true,
-                ..DelaySettings::default()
-            },
-            DelaySettings {
-                sync: true,
-                division: DelayDivision::Eighth,
-                feel: DelayFeel::Dotted,
-                feedback: 0.8,
-                low_cut_hz: 400.0,
-                high_cut_hz: 4_000.0,
-                ..DelaySettings::default()
-            },
-        ],
-        tempo: [93.0, 140.0],
-        reverb: [
-            ReverbSettings {
-                size: 0.9,
-                decay_s: 4.0,
-                predelay_ms: 40.0,
-                ..ReverbSettings::default()
-            },
-            ReverbSettings {
-                size: 0.2,
-                decay_s: 1.0,
-                predelay_ms: 0.0,
-                damping_hz: 2_000.0,
-                width: 0.3,
             },
         ],
         ducker: [
@@ -358,15 +237,8 @@ fn every_processor_sets_and_processes_without_allocating() {
     let plan = plan();
     for rate in RATES {
         let mut eq = Equalizer::new(rate, MAX_BLOCK);
-        let mut deesser = DeEsser::new(rate, MAX_BLOCK);
-        let mut gate = Gate::new(rate, MAX_BLOCK);
-        let mut glue = Glue::new(rate, MAX_BLOCK);
-        let mut saturation = Saturation::new(rate, MAX_BLOCK);
-        let mut limiter = Limiter::new(rate, MAX_BLOCK);
         let mut doubler = Doubler::new(rate, MAX_BLOCK, 7);
         let mut width = Width::new(rate, MAX_BLOCK);
-        let mut delay = Delay::new(rate, MAX_BLOCK);
-        let mut reverb = Reverb::new(rate, MAX_BLOCK, 7);
         let mut phone = PhoneSpeaker::new(rate, MAX_BLOCK);
         let mut car = CarCabin::new(rate, MAX_BLOCK);
         let mut ducker = Ducker::new(rate, MAX_BLOCK);
@@ -375,31 +247,11 @@ fn every_processor_sets_and_processes_without_allocating() {
             for pass in 0..PASSES {
                 let ab = pass % 2;
                 eq.set(&plan.eq[ab]);
-                deesser.set(&plan.deesser[ab]);
-                gate.set(&plan.gate[ab]);
-                glue.set(&plan.glue[ab]);
-                saturation.set(&plan.saturation[pass]);
-                limiter.set(&plan.limiter[ab]);
                 doubler.set(&plan.doubler[ab]);
                 width.set(&plan.width[ab]);
-                delay.set(&plan.delay[ab]);
-                delay.set_tempo(plan.tempo[ab]);
-                reverb.set(&plan.reverb[ab]);
                 ducker.set(&plan.ducker[ab]);
-                let processors: [&mut dyn Processor; 12] = [
-                    &mut eq,
-                    &mut deesser,
-                    &mut gate,
-                    &mut glue,
-                    &mut saturation,
-                    &mut limiter,
-                    &mut doubler,
-                    &mut width,
-                    &mut delay,
-                    &mut reverb,
-                    &mut phone,
-                    &mut car,
-                ];
+                let processors: [&mut dyn Processor; 5] =
+                    [&mut eq, &mut doubler, &mut width, &mut phone, &mut car];
                 for processor in processors {
                     feed(processor, &input, &mut left, &mut right);
                     black_box(processor.latency());
@@ -416,17 +268,9 @@ fn every_processor_sets_and_processes_without_allocating() {
                     meter.push(&input[..n], &input[..n]);
                 }
                 // Every card's reading, read after the blocks as the bridge would.
-                black_box((deesser.reduction_db(), deesser.detector_db()));
                 black_box(doubler.voice_states());
                 black_box((ducker.key_db(), ducker.reduction_db()));
-                black_box((gate.level_db(), gate.is_open(), gate.gain_db()));
-                black_box((glue.reduction_db(), glue.detector_db()));
-                black_box((limiter.reduction_db(), limiter.output_peak_db()));
-                black_box((
-                    reverb.tail_db(),
-                    saturation.input_peak(),
-                    width.correlation(),
-                ));
+                black_box(width.correlation());
                 black_box((meter.momentary(), meter.short_term(), meter.integrated()));
                 black_box((meter.range(), meter.true_peak_db(), meter.sample_peak_db()));
             }
@@ -441,24 +285,59 @@ fn every_processor_sets_and_processes_without_allocating() {
     }
 }
 
+/// ⛔ Wavelyne's Phase M6 (TASK-418): the monitor's *hear it as* lens runs on the live
+/// stream's audio thread — every profile switched to and from, crossfading, over interleaved
+/// blocks of every length and channel count, and through the stereo door, allocating nothing.
 #[test]
-fn the_oversampler_and_the_pitch_detector_never_allocate() {
-    let input = noise(4 * MAX_BLOCK);
-    let mut up = vec![0.0f32; FACTOR * input.len()];
-    let mut down = vec![0.0f32; input.len()];
-    let mut oversampler = Oversampler::new(MAX_BLOCK);
+fn the_monitor_lens_switches_and_processes_without_allocating() {
+    use wavelyne_studio::lens::{Lens, Profile};
+    let longest = BLOCKS.iter().copied().max().unwrap_or(0);
+    let input = noise(longest * 6);
+    let mut block = vec![0.0f32; longest * 6];
+    let mut left = vec![0.0f32; longest];
+    let mut right = vec![0.0f32; longest];
+    for rate in RATES {
+        let mut lens = Lens::new(rate, MAX_BLOCK);
+        let made = armed(|| {
+            for pass in 0..PASSES {
+                // ⚠ Every profile each pass, in a different order each time, so every switch
+                // between two of them crossfades at least once.
+                for profile in Profile::ALL
+                    .into_iter()
+                    .cycle()
+                    .skip(pass)
+                    .take(Profile::ALL.len())
+                {
+                    for &channels in &[1_usize, 2, 6] {
+                        for &n in &BLOCKS {
+                            lens.set_profile(profile);
+                            let len = n * channels;
+                            block[..len].copy_from_slice(&input[..len]);
+                            lens.process_interleaved(&mut block[..len], channels);
+                            black_box(&block[..len]);
+                        }
+                    }
+                    feed(&mut lens, &input[..longest], &mut left, &mut right);
+                    black_box(lens.makeup(profile));
+                }
+            }
+            lens.reset();
+        });
+        assert_eq!(
+            made,
+            (0, 0),
+            "(allocations, frees) by the lens at {rate} Hz"
+        );
+    }
+}
+
+#[test]
+fn the_pitch_detector_never_allocates() {
     let window = 2048;
     let frame = noise(window);
     for rate in RATES {
         let mut yin = Yin::new(rate, window);
         let made = armed(|| {
-            for &n in &BLOCKS {
-                let n = n.min(input.len());
-                oversampler.up(&input[..n], &mut up[..FACTOR * n]);
-                oversampler.down(&up[..FACTOR * n], &mut down[..n]);
-            }
-            black_box(oversampler.latency());
-            oversampler.reset();
             black_box(yin.detect(&frame));
         });
         assert_eq!(made, (0, 0), "(allocations, frees) at {rate} Hz");

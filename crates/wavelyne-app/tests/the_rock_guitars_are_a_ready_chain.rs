@@ -19,19 +19,21 @@
 //! ⚠ **Rendered the way the render graph builds a chain**: each device from its
 //! type id and its saved controls, settled (`registry::build_with`), the
 //! instrument struck and every device after it in order, in 128-frame blocks at
-//! 48 kHz. Loudness is BS.1770's integrated LUFS (`level::LoudnessMeter`), both
+//! 48 kHz. Loudness is BS.1770's integrated LUFS (`wavelyne_studio::loudness`, the
+//! one meter since TASK-411), both
 //! channels, over an E5 power chord (E2 and B2) held for 3 s — the chord
 //! TASK-374 measured, struck at its two velocities. It prints its table:
 //! `cargo test -p wavelyne-app --test the_rock_guitars_are_a_ready_chain -- --nocapture`.
 
 use wavelyne_app::chains::{self, ChainRow, DRY_ELECTRIC};
 use wavelyne_dsp::device::{Block, Context, NoteMessage, StockDevice, TimedNote, CHANNELS};
-use wavelyne_dsp::level::LoudnessMeter;
 use wavelyne_dsp::{registry, secretarium};
 use wavelyne_project::track::{DeviceChain, DeviceKind};
 
 // ⚠ Workspace dependencies this test does not use directly.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_audio as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
@@ -39,6 +41,8 @@ use wavelyne_score as _;
 use png as _;
 use serde as _;
 use serde_json as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -141,11 +145,14 @@ impl Rig {
 
 /// ⛔ **Integrated loudness** (BS.1770, LUFS), both channels.
 fn lufs(frames: &[[f64; CHANNELS]]) -> f64 {
-    let mut meter = LoudnessMeter::new(RATE);
-    for frame in frames {
-        meter.push(*frame);
-    }
-    meter.integrated_lufs()
+    #[allow(clippy::cast_possible_truncation)]
+    let (left, right): (Vec<f32>, Vec<f32>) = frames
+        .iter()
+        .map(|frame| (frame[0] as f32, frame[1] as f32))
+        .unzip();
+    #[allow(clippy::cast_possible_truncation)]
+    let report = wavelyne_studio::loudness::measure(&left, &right, RATE as f32);
+    f64::from(report.integrated)
 }
 
 /// The left side's level over a tenth of a second from a quarter in, past the

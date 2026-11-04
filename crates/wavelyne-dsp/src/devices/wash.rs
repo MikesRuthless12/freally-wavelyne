@@ -46,16 +46,12 @@
 //! measurement rather than a drawing of the knob.
 
 use crate::device::{Block, DeviceSpec, StockDevice};
-use crate::devices::Params;
+use crate::devices::{Narrowed, Params};
 use crate::granular::{seed_for, Granular};
 use crate::level::Correlation;
 
 /// How long the correlation reading averages over, in seconds.
 const METER_SECONDS: f64 = 0.3;
-
-/// The lanes are carried across in pieces this long, so a host block of any
-/// size passes through scratch that never grows.
-const PIECE: usize = 256;
 
 /// `Granular Wash`'s control indices.
 mod controls {
@@ -74,10 +70,8 @@ pub(crate) struct GranularWash {
     core: Granular,
     /// The project seed the core was last seeded from.
     seeded: u64,
-    /// The pair, narrowed, one piece at a time.
-    left: [f32; PIECE],
-    /// The right side of the same piece.
-    right: [f32; PIECE],
+    /// The lanes, carried to the core and back.
+    lanes: Narrowed,
     /// What the face reads.
     meter: Correlation,
     /// Its last reading.
@@ -91,8 +85,7 @@ impl GranularWash {
             params: Params::new(spec),
             core: Granular::new(48_000.0, seed_for(0)),
             seeded: 0,
-            left: [0.0; PIECE],
-            right: [0.0; PIECE],
+            lanes: Narrowed::new(),
             meter: Correlation::new(METER_SECONDS, 48_000.0),
             last_correlation: 0.0,
         }
@@ -144,27 +137,14 @@ impl StockDevice for GranularWash {
         }
         #[allow(clippy::cast_possible_truncation)]
         let amount = (self.params.get(controls::AMOUNT) / 100.0) as f32;
-        let frames = block.frames();
         let [left, right] = &mut block.lanes;
-        let mut at = 0;
-        while at < frames {
-            let take = PIECE.min(frames - at);
-            // ⛔ Narrowed, run, widened: exact both ways for anything that
-            // started as `f32`, which is what keeps it Handscore's bit for bit.
-            #[allow(clippy::cast_possible_truncation)]
-            for index in 0..take {
-                self.left[index] = left[at + index] as f32;
-                self.right[index] = right[at + index] as f32;
-            }
-            self.core
-                .process(amount, &mut self.left[..take], &mut self.right[..take]);
-            for index in 0..take {
-                let (l, r) = (f64::from(self.left[index]), f64::from(self.right[index]));
-                left[at + index] = l;
-                right[at + index] = r;
-                self.meter.push(l, r);
-            }
-            at += take;
+        // ⛔ Narrowed, run, widened: exact both ways for anything that started
+        // as `f32`, which is what keeps it Handscore's bit for bit.
+        let core = &mut self.core;
+        self.lanes
+            .run(left, right, |left, right| core.process(amount, left, right));
+        for (l, r) in left.iter().zip(right.iter()) {
+            self.meter.push(*l, *r);
         }
         self.last_correlation = self.meter.value();
     }

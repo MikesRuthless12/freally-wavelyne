@@ -57,6 +57,7 @@ function open(): HTMLElement {
         stretch: 'off',
         warpBars: 0,
         canRepitch: true,
+        pitchMoves: [],
       },
       problem: undefined,
     });

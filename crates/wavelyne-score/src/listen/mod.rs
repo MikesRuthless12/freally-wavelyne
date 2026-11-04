@@ -19,6 +19,7 @@ pub mod chroma;
 pub mod drums;
 pub mod fft;
 pub mod frames;
+pub mod hearing;
 pub mod latency;
 pub mod onsets;
 pub mod pitch;
@@ -476,14 +477,28 @@ impl Listener {
                         keys_struck(segment, keys);
                     }
                 });
-                let yin = if self.kind == ListenKind::Sung {
-                    &mut self.yin_voice
+                let sung = self.kind == ListenKind::Sung;
+                let span = if sung {
+                    self.yin_voice.span()
                 } else {
-                    &mut self.yin_low
+                    self.yin_low.span()
                 };
-                let pitch = yin.estimate(&self.frames);
-                let at = self.frames.end().saturating_sub(yin.span() as u64 / 2);
+                let at = self.frames.end().saturating_sub(span as u64 / 2);
                 let db = self.level(at);
+                // ⚠ **No pitch looked for in a silent hop**, as the tuner does: the segmenter
+                // never takes a pitch under its gate, which is never under `SILENCE_DB`
+                // (`segment::Floor::gate`), so YIN — the hop's heaviest work — is skipped there
+                // and the notes come out the same (425.1's `/simplify`, for the budget).
+                let pitch = if db >= SILENCE_DB {
+                    let yin = if sung {
+                        &mut self.yin_voice
+                    } else {
+                        &mut self.yin_low
+                    };
+                    yin.estimate(&self.frames)
+                } else {
+                    None
+                };
                 self.segment.heard(Heard { at, pitch, db }, out);
                 let horizon = self.horizon();
                 self.segment.advance(horizon, out);

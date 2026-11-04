@@ -1,11 +1,17 @@
-//! What every processor shares: decibels, the glide, a detector's time constants, and a fixed
-//! delay line (look-ahead).
+//! What every processor shares: decibels, the glide, a detector's time constants, the seeded
+//! noise. (Its fixed look-ahead delay line went with the studio's limiter and saturation, which
+//! TASK-411 moved inside Wavelyne's own devices.)
 
 /// Below this a level is silence (−∞ dB) everywhere in the studio.
 pub const FLOOR_DB: f32 = -120.0;
 
 /// The glide every knob takes, as the mixer's faders do (about 30 ms).
 pub const GLIDE_MS: f32 = 30.0;
+
+/// ⛔ **The glide's one-pole time constant**: a third of [`GLIDE_MS`], so a [`Glide`] has closed
+/// 95 % of its gap in [`GLIDE_MS`]. Public so a host that moves part of a knob outside a
+/// processor (Wavelyne's `Precision EQ`, past its core's ±24 dB) moves it in step (425.2).
+pub const GLIDE_TIME_CONSTANT_MS: f32 = GLIDE_MS / 3.0;
 
 /// Decibels as a multiplier; at or below [`FLOOR_DB`] (or not a number), exactly nothing.
 pub fn db_to_gain(db: f32) -> f32 {
@@ -50,7 +56,7 @@ impl Glide {
         Self {
             value,
             target: value,
-            coefficient: time_coefficient(GLIDE_MS / 3.0, sample_rate),
+            coefficient: time_coefficient(GLIDE_TIME_CONSTANT_MS, sample_rate),
         }
     }
 
@@ -67,7 +73,7 @@ impl Glide {
 
     /// The same glide time at a new rate; where it stands and where it goes kept.
     pub fn set_sample_rate(&mut self, sample_rate: f32) {
-        self.coefficient = time_coefficient(GLIDE_MS / 3.0, sample_rate);
+        self.coefficient = time_coefficient(GLIDE_TIME_CONSTANT_MS, sample_rate);
     }
 
     /// Whether it still moves.
@@ -162,56 +168,8 @@ pub fn flush(x: f32) -> f32 {
     }
 }
 
-/// A fixed delay of whole samples (a look-ahead), built once.
-#[derive(Clone, Debug)]
-pub struct DelayLine {
-    buffer: Vec<f32>,
-    at: usize,
-}
-
-impl DelayLine {
-    /// `samples` long; 0 passes straight through.
-    pub fn new(samples: usize) -> Self {
-        Self {
-            buffer: vec![0.0; samples],
-            at: 0,
-        }
-    }
-
-    /// The delay, samples.
-    pub fn len(&self) -> usize {
-        self.buffer.len()
-    }
-
-    /// Whether it delays nothing.
-    pub fn is_empty(&self) -> bool {
-        self.buffer.is_empty()
-    }
-
-    /// Back to silence.
-    pub fn clear(&mut self) {
-        self.buffer.fill(0.0);
-        self.at = 0;
-    }
-
-    /// `x` in, the sample from `len()` ago out.
-    #[inline]
-    pub fn push(&mut self, x: f32) -> f32 {
-        if self.buffer.is_empty() {
-            return x;
-        }
-        let out = self.buffer[self.at];
-        self.buffer[self.at] = x;
-        self.at += 1;
-        if self.at == self.buffer.len() {
-            self.at = 0;
-        }
-        out
-    }
-}
-
-/// A seeded xorshift: the studio's only randomness (a doubler's drift, a reverb's diffusion),
-/// so a print is the same bytes every time.
+/// A seeded xorshift: the studio's only randomness (a doubler's drift, the test signals of the
+/// checks and the analysis), so a print is the same bytes every time.
 #[derive(Clone, Copy, Debug)]
 pub struct Rng(u64);
 
@@ -282,18 +240,6 @@ mod tests {
         }
         assert_eq!(hz.value(), 7_000.0);
         assert!(!hz.moving());
-    }
-
-    #[test]
-    fn a_delay_line_gives_back_what_went_in_its_length_later() {
-        let mut d = DelayLine::new(3);
-        let out: Vec<f32> = [1.0, 2.0, 3.0, 4.0, 5.0]
-            .iter()
-            .map(|&x| d.push(x))
-            .collect();
-        assert_eq!(out, vec![0.0, 0.0, 0.0, 1.0, 2.0]);
-        let mut none = DelayLine::new(0);
-        assert_eq!(none.push(7.0), 7.0);
     }
 
     #[test]

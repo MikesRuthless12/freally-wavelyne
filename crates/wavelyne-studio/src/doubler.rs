@@ -32,6 +32,11 @@
 //!
 //! **Readings:** [`Doubler::voice_states`], each voice's place, pitch and delay now, for the
 //! card. **Latency:** none (the dry sound is not delayed).
+//!
+//! ⛔ **In Wavelyne it is the stock device *Wavelyne Doubler*** (Wavelyne's TASK-415,
+//! FR-123): `wavelyne_dsp`'s `devices::doubler` carries the graph's lanes across to this
+//! code and seeds it from the project's seed ([`Doubler::reseed`]), so a print is the same
+//! bytes every time.
 
 use std::f64::consts::TAU;
 
@@ -121,6 +126,13 @@ fn mixed(seed: u64) -> u64 {
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
     z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
     z ^ (z >> 31)
+}
+
+/// One voice's seeded drift, drawn from `rng`: its rate (Hz) and where it starts (radians).
+fn drawn(rng: &mut Rng) -> (f64, f64) {
+    let unit = 0.5 * (f64::from(rng.next_bipolar()) + 1.0);
+    let start = std::f64::consts::PI * (f64::from(rng.next_bipolar()) + 1.0);
+    (RATE_LOW_HZ + (RATE_HIGH_HZ - RATE_LOW_HZ) * unit, start)
 }
 
 /// Voice `slot`'s place of `voices` across ±`spread`, −1 (left) … 1 (right).
@@ -226,10 +238,9 @@ impl Doubler {
         let settings = DoublerSettings::default();
         let mut rng = Rng::new(mixed(seed));
         let voices = [(); MAX_VOICES].map(|()| {
-            let unit = 0.5 * (f64::from(rng.next_bipolar()) + 1.0);
-            let start = std::f64::consts::PI * (f64::from(rng.next_bipolar()) + 1.0);
+            let (seeded_hz, start) = drawn(&mut rng);
             Voice {
-                seeded_hz: RATE_LOW_HZ + (RATE_HIGH_HZ - RATE_LOW_HZ) * unit,
+                seeded_hz,
                 start,
                 phase: start,
                 rate_hz: Glide::new(0.0, sample_rate),
@@ -275,6 +286,21 @@ impl Doubler {
                 v.level.set(0.0);
             }
         }
+    }
+
+    /// ⛔ **Its voices' drifts seeded again, by `seed`** — Wavelyne's own addition (its
+    /// TASK-415), for a device whose seed arrives with the project after it was built. The
+    /// same seed as [`Self::new`]'s draws the same voices. ⚠ **Never allocates**: each
+    /// voice's rate and starting point are drawn again and its glides retargeted
+    /// ([`Self::set`]); where each drift has got to is left alone, so nothing jumps.
+    /// [`Processor::reset`] then starts each drift at its new place.
+    pub fn reseed(&mut self, seed: u64) {
+        let mut rng = Rng::new(mixed(seed));
+        for v in &mut self.voices {
+            (v.seeded_hz, v.start) = drawn(&mut rng);
+        }
+        let settings = self.settings;
+        self.set(&settings);
     }
 
     /// Each voice now, for the card: its place (−1 left … 1 right), its pitch (cents off the
@@ -473,6 +499,40 @@ mod tests {
         // Another seed drifts otherwise.
         let (mut c_l, mut c_r) = (x.clone(), x);
         run(&mut doubler_at(s, 8), &mut c_l, &mut c_r, 64);
+        assert_ne!(a_l, c_l);
+    }
+
+    /// ⛔ Wavelyne's TASK-415: a doubler built under one seed and reseeded is, once reset,
+    /// the doubler built under the new seed — bit for bit.
+    #[test]
+    fn a_reseeded_doubler_is_the_one_that_seed_builds() {
+        let s = DoublerSettings {
+            voices: 4,
+            detune_cents: 20.0,
+            ..DoublerSettings::default()
+        };
+        let x = tone(24_000);
+        let (mut a_l, mut a_r) = (x.clone(), x.clone());
+        run(&mut doubler_at(s, 7), &mut a_l, &mut a_r, 128);
+
+        let mut reseeded = doubler_at(s, 99);
+        reseeded.reseed(7);
+        assert_eq!(reseeded.settings, s.clamped());
+        reseeded.reset();
+        let (mut b_l, mut b_r) = (x.clone(), x.clone());
+        run(&mut reseeded, &mut b_l, &mut b_r, 128);
+        assert!(a_l
+            .iter()
+            .zip(&b_l)
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert!(a_r
+            .iter()
+            .zip(&b_r)
+            .all(|(a, b)| a.to_bits() == b.to_bits()));
+
+        // ⚠ The presence half: the seed it was built under drifts otherwise.
+        let (mut c_l, mut c_r) = (x.clone(), x);
+        run(&mut doubler_at(s, 99), &mut c_l, &mut c_r, 128);
         assert_ne!(a_l, c_l);
     }
 

@@ -191,6 +191,9 @@ describe('a toggle that is on', () => {
       'wavelyne-device-rack-button',
       // ⛔ TASK-378, stage 2: the envelope editor's envelope and A/B segments
       'wavelyne-envelope-pick',
+      // ⚠ Phase M5's lessons' switches (Read Aloud, Listen, Monitor, Show me's Loop) are the
+      // hardware set's rendered switch, `wavelyne-toggle` (ART above), since 425.2 — no class of
+      // their own to read here (`components/lessons/lessons.css.test.ts`).
     ]) {
       expect(TOGGLES, known).toContain(known);
     }

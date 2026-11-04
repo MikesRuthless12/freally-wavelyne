@@ -5,21 +5,22 @@
  * A P1 requirement since before Phase 1, which had no task until the owner
  * asked for it on 2026-08-26.
  *
- * ⛔⛔ **WHERE A PANEL LIVES IS REMEMBERED; WHETHER ITS WINDOW IS OPEN IS NOT** —
- * TASK-398B (owner, 2026-11-02), which partly reverses the rule this header
- * stated since 2026-08-26 (*"detachment is a session gesture … on restart every
- * panel comes back INSIDE the application"*).
+ * ⛔⛔ **WHERE A PANEL LIVES IS REMEMBERED, AND SINCE TASK-408A WHETHER ITS
+ * WINDOW WAS OPEN** — TASK-398B (owner, 2026-11-02), which partly reverses the
+ * rule this header stated since 2026-08-26 (*"detachment is a session gesture …
+ * on restart every panel comes back INSIDE the application"*).
  *
  * ▶ Now the Mixer, the Explorer, the Editor and the Room start as windows of
  * their own, and any toggled panel can be docked in and popped out again —
  * *"remembered per machine"*: `Preferences.poppedOut`, read by `state/layout.ts`.
- * ⛔ **What the old rule protected is kept, two ways.** Every launch opens with
- * those windows HIDDEN (*"the main window opens clean"*), so restarting is still
- * the fix for a window a producer lost; and a window's remembered place is
- * checked against the displays that are there before it is used
- * (`wavelyne_app::window::panel_place`), so one left on an unplugged screen
- * opens beside the main window instead. ⚠ The arrangement and the prompter have
- * no toggle, so their detaching stays the session gesture it was.
+ * ▶ And each window open when Wavelyne quit comes back at the next launch
+ * (owner, 2026-11-04: *"reopened as left"* — `state/reopen.ts`); one hidden
+ * stays hidden, and a first run opens clean. ⛔ **What the old rule protected is
+ * kept**: a window's remembered place is checked against the displays that are
+ * there before it is used (`wavelyne_app::window::panel_place`), so one left
+ * on an unplugged screen opens beside the main window instead of into nothing.
+ * ⚠ The arrangement and the prompter have no toggle, so their detaching stays
+ * the session gesture it was, never reopened.
  *
  * ⛔ **CLOSING A DETACHED WINDOW HIDES IT; IT IS NEVER DESTROYED**, so geometry,
  * scroll position and every store in that webview survive. The panel button

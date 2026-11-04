@@ -75,6 +75,7 @@ use cpal as _;
 use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
+use wavelyne_studio as _;
 use rusty_mp3 as _;
 use rusty_vorbis as _;
 use serde as _;
@@ -2921,6 +2922,11 @@ fn the_strip_effects_allocate_nothing_on_the_audio_thread() {
         echo: 0.4,
         heat: 0.3,
         pitch_mod: 0.5,
+        // ⛔ TASK-423: Granular and the strip compressor in the same swap.
+        granular: 0.4,
+        compressor_on: 1.0,
+        compressor_threshold_db: -24.0,
+        ..StripKnobs::default()
     };
     match mixer.get_mut(vox) {
         Some(channel) => {
@@ -3054,4 +3060,368 @@ fn the_guitar_amp_changes_voicing_without_allocating() {
     // ⚠ The presence half: an amp that went silent allocates nothing too.
     assert!(lanes.iter().all(|sample| sample.is_finite()));
     assert!(lanes.iter().any(|sample| sample.abs() > 1e-3));
+}
+
+/// ⛔⛔ **THE LISTENING TAP ALLOCATES NOTHING** — TASK-405 (PRD § 7 *Listening*: the analysis
+/// allocates nothing, and the audio thread's part of it least of all).
+///
+/// ▶ A lesson listening while the song plays and the metronome clicks, a stereo pair mixed to
+/// one lane, a calibration's eight clicks sounding into the output — every block of it inside
+/// the armed window: the spans and their samples into the tap's rings, the clicks struck, the
+/// calibration begun and sounded. ⚠ The reader is drained between blocks OUTSIDE the window,
+/// as the worker does on its own thread, so the rings never fill and the measured blocks take
+/// the path that pushes.
+#[test]
+fn the_listening_tap_allocates_nothing() {
+    let mut click = wavelyne_audio::click::Metronome::new();
+    let (scheduler, mut audio) = schedule::channel();
+    let (_timing_scheduler, mut timing): (_, AudioSide<Timing>) = schedule::channel();
+    scheduler.publish(session(4, 512));
+
+    let mut transport = Transport::new(48_000);
+    transport.play();
+    transport.set_metronome(true);
+    let controls = Controls::default();
+    let meters = Meters::new(2);
+    // A stereo pair, mixed: the costlier path.
+    let generation = controls.listen.open(0, 2);
+    let input: Vec<f32> = (0..512)
+        .flat_map(|n| [(n as f32 * 0.01).sin(), 0.1])
+        .collect();
+    let mut output = vec![0.0_f32; 512 * 2];
+    let mut sink = vec![0.0_f32; 1 << 14];
+    let mut drain = |controls: &Controls| {
+        let mut spans = 0;
+        while let Some(span) = controls.listen.next_span() {
+            assert_eq!(span.generation, generation);
+            let _ = controls.listen.read(&mut sink[..span.taken as usize]);
+            spans += 1;
+        }
+        while controls.listen.next_beat().is_some() {}
+        spans
+    };
+
+    // Warm-up outside the window, then a calibration asked for.
+    render_block(
+        &mut audio,
+        &mut timing,
+        &mut transport,
+        &controls,
+        &meters,
+        &wavelyne_audio::taps::Taps::none(),
+        Block {
+            input: &input,
+            input_channels: 2,
+            output: &mut output,
+            output_channels: 2,
+        },
+        None,
+        &mut click,
+    );
+    drain(&controls);
+    let run = controls.listen.calibrate(100, 2_400);
+
+    let mut spans = 0;
+    let mut worst = Counted {
+        allocations: 0,
+        deallocations: 0,
+    };
+    for _ in 0..64 {
+        let (_, counted) = armed(|| {
+            render_block(
+                &mut audio,
+                &mut timing,
+                &mut transport,
+                &controls,
+                &meters,
+                &wavelyne_audio::taps::Taps::none(),
+                Block {
+                    input: &input,
+                    input_channels: 2,
+                    output: &mut output,
+                    output_channels: 2,
+                },
+                None,
+                &mut click,
+            );
+        });
+        worst.allocations += counted.allocations;
+        worst.deallocations += counted.deallocations;
+        spans += drain(&controls);
+    }
+
+    assert!(
+        spans >= 64,
+        "the tap pushed {spans} spans in 64 blocks — it measured nothing"
+    );
+    let sounding = controls.listen.sounding();
+    assert_eq!(sounding.run, run, "the calibration was never begun");
+    assert_eq!(
+        sounding.sounded, 8,
+        "the calibration's clicks never all sounded"
+    );
+    assert!(
+        worst.is_clean(),
+        "the listening tap allocated {} and freed {} over 64 blocks",
+        worst.allocations,
+        worst.deallocations
+    );
+}
+
+/// ⛔⛔ **A DUCKER HEARING ITS KEY, AND A DOUBLER RESEEDED, ALLOCATE NOTHING** — TASK-415,
+/// TASK-416.
+///
+/// ▶ The side chain is new for a stock device: the plan widens the key track's strip into its
+/// own scratch and hands `Wavelyne Ducker` two lanes of it every block
+/// (`DeviceRack::process_keyed`), through the lines that level a late key with its signal.
+/// And `Wavelyne Doubler` draws its voices again on the block the project's seed changes. ⚠
+/// All of it inside the armed window: a keyed plan's blocks — the key late behind a
+/// look-ahead limiter, so the alignment lines run — every keyed device's `process_keyed`
+/// called directly, and a doubler reseeded on every block.
+#[test]
+fn a_keyed_ducker_and_a_reseeded_doubler_allocate_nothing() {
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
+    use wavelyne_dsp::device::{Block as Lanes, Context, Status};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 256;
+    let stock = |type_id: &str| -> ChainSlot {
+        StockSlot {
+            type_id: type_id.to_owned(),
+            params: Vec::new(),
+            state: Vec::new(),
+            samples: Vec::new(),
+            key: None,
+        }
+        .into()
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let beat = mixer.add(ChannelKind::Track, "Beat");
+    let bass = mixer.add(ChannelKind::Track, "Bass");
+    for (id, chain) in [
+        (beat, vec![stock("ceiling")]),
+        (bass, vec![stock("ducker"), stock("doubler")]),
+    ] {
+        if let Some(strip) = mixer.get_mut(id) {
+            strip.input = Some(0);
+            strip.monitor = true;
+            strip.chain = chain;
+        }
+    }
+    if let Some(strip) = mixer.get_mut(bass) {
+        strip.key_from = Some(beat);
+    }
+    let mut plan = match mixer.to_graph(FRAMES, &mut NoVoices) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the keyed plan did not build: {error:?}"),
+    };
+    plan.set_rolling(true);
+    let meters = Meters::new(4);
+    let taps = wavelyne_audio::taps::Taps::none();
+    let input: Vec<f32> = (0..FRAMES).map(|n| 0.5 * (n as f32 * 0.07).sin()).collect();
+    let mut output = vec![0.0_f32; FRAMES * 2];
+    // Warm-up outside the window.
+    let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+    let ((), counted) = armed(|| {
+        for _ in 0..64 {
+            let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "a keyed plan allocated on the audio thread: {counted:?}"
+    );
+
+    // Every device with a side-chain input, keyed directly.
+    let signal: Vec<f64> = input.iter().map(|sample| f64::from(*sample)).collect();
+    let key = signal.clone();
+    let (mut left, mut right) = (signal.clone(), signal.clone());
+    let mut keyed = 0_usize;
+    for spec in registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built && registry::takes_key(spec.type_id))
+    {
+        let Some(mut device) = registry::build(spec.type_id, 48_000.0, FRAMES) else {
+            continue;
+        };
+        let context = Context {
+            sample_rate: 48_000.0,
+            rolling: true,
+            ..Context::default()
+        };
+        let ((), counted) = armed(|| {
+            for _ in 0..32 {
+                let mut block = Lanes {
+                    lanes: [&mut left[..], &mut right[..]],
+                    notes: &[],
+                    context,
+                };
+                device.process_keyed(&mut block, [&key[..], &key[..]]);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "{} allocated hearing its key: {counted:?}",
+            spec.type_id
+        );
+        keyed += 1;
+    }
+    assert!(
+        keyed >= 1,
+        "no device on the roster takes a key, so this measured nothing"
+    );
+
+    // The doubler, its seed changed on every block.
+    let Some(mut doubler) = registry::build("doubler", 48_000.0, FRAMES) else {
+        panic!("the doubler did not build");
+    };
+    let at = |seed: u64| Context {
+        sample_rate: 48_000.0,
+        rolling: true,
+        seed,
+        ..Context::default()
+    };
+    doubler.process(&mut Lanes {
+        lanes: [&mut left[..], &mut right[..]],
+        notes: &[],
+        context: at(0),
+    });
+    let ((), counted) = armed(|| {
+        for seed in 1..=32 {
+            doubler.process(&mut Lanes {
+                lanes: [&mut left[..], &mut right[..]],
+                notes: &[],
+                context: at(seed),
+            });
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "the doubler allocated drawing its voices again: {counted:?}"
+    );
+}
+
+/// ⛔⛔ **EVERY CARD SHOWN, AND THE AUDIO THREAD STILL ALLOCATES NOTHING** —
+/// TASK-414 (FR-122): *"the audio thread copies a shown card's signal without
+/// allocating."*
+///
+/// Every audio effect on the roster, each on a chain with its own key, the
+/// ducker keyed from another track — and every one of their faces shown, the
+/// bank's sixteen at a time: each set shown off the window, then blocks
+/// rendered inside it, so the first block after a change (where every device
+/// looks the bank over again) is measured too. ⚠ The presence half: every
+/// shown face must have received its blocks, or this measured a tap that
+/// never ran.
+#[test]
+fn every_shown_face_allocates_nothing() {
+    use wavelyne_audio::faces::{Entry, FaceBank, MAX_SHOWN};
+    use wavelyne_audio::mixer::{ChainSlot, ChannelKind, Mixer, StockSlot};
+    use wavelyne_audio::rack::DeviceKey;
+    use wavelyne_dsp::device::{Domain, Status};
+    use wavelyne_dsp::registry;
+
+    const FRAMES: usize = 128;
+    const EACH: usize = 8;
+    let effects: Vec<&str> = registry::ALL
+        .iter()
+        .filter(|spec| spec.status == Status::Built && spec.domain == Domain::Audio)
+        .map(|spec| spec.type_id)
+        .collect();
+    assert!(effects.len() > 30, "only {} audio effects", effects.len());
+    let key_of = |at: usize| {
+        let mut bytes = [0x5a_u8; 16];
+        bytes[..8].copy_from_slice(&(at as u64 + 1).to_be_bytes());
+        bytes
+    };
+    let mut mixer = Mixer::new();
+    mixer.set_sample_rate(48_000.0);
+    let mut tracks = Vec::new();
+    for (track, chunk) in effects.chunks(EACH).enumerate() {
+        let id = mixer.add(ChannelKind::Track, format!("Track {track}"));
+        let chain: Vec<ChainSlot> = chunk
+            .iter()
+            .enumerate()
+            .map(|(at, type_id)| {
+                StockSlot {
+                    type_id: (*type_id).to_owned(),
+                    params: Vec::new(),
+                    state: Vec::new(),
+                    samples: Vec::new(),
+                    key: Some(key_of(track * EACH + at)),
+                }
+                .into()
+            })
+            .collect();
+        if let Some(strip) = mixer.get_mut(id) {
+            strip.input = Some(0);
+            strip.monitor = true;
+            strip.chain = chain;
+        }
+        tracks.push(id);
+    }
+    // ⚠ Every track but the first keyed from it, so the ducker hears a key.
+    for id in tracks.iter().skip(1) {
+        if let Some(strip) = mixer.get_mut(*id) {
+            strip.key_from = tracks.first().copied();
+        }
+    }
+    let mut plan = match mixer.to_graph(FRAMES, &mut NoVoices) {
+        Ok(plan) => plan,
+        Err(error) => panic!("the plan of every effect did not build: {error:?}"),
+    };
+    plan.set_rolling(true);
+    let bank: &'static FaceBank = Box::leak(Box::new(FaceBank::new()));
+    let taps = wavelyne_audio::taps::Taps::none().with_faces(bank);
+    let meters = Meters::new(tracks.len() + 4);
+    let input: Vec<f32> = (0..FRAMES).map(|n| 0.5 * (n as f32 * 0.07).sin()).collect();
+    let mut output = vec![0.0_f32; FRAMES * 2];
+    // Warm-up outside the window: every device's first block.
+    for _ in 0..4 {
+        let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+    }
+    let keys: Vec<DeviceKey> = (0..effects.len())
+        .map(|at| DeviceKey::Device(key_of(at)))
+        .collect();
+    let mut history = vec![Entry::default(); 64];
+    let mut seen = 0_usize;
+    for shown in keys.chunks(MAX_SHOWN) {
+        assert_eq!(bank.show(shown), 0, "the bank refused a face");
+        let ((), counted) = armed(|| {
+            for _ in 0..16 {
+                let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+            }
+        });
+        assert!(
+            counted.is_clean(),
+            "⛔ rendering with {} faces shown allocated on the audio thread: {counted:?}",
+            shown.len()
+        );
+        for key in shown {
+            let Some(face) = bank.face(*key) else {
+                panic!("a shown face lost its slot");
+            };
+            let read = face.history(0, &mut history);
+            assert_eq!(
+                read.filled, 16,
+                "⛔ a shown face received {} of 16 blocks — the tap never ran for it",
+                read.filled
+            );
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, effects.len(), "not every effect's face was shown");
+    // ⚠ And every face let go again: a hidden card costs a load, allocates
+    // nothing, and receives nothing.
+    bank.show(&[]);
+    let ((), counted) = armed(|| {
+        for _ in 0..16 {
+            let _ = plan.process(&input, 1, &mut output, 2, FRAMES, &meters, &taps);
+        }
+    });
+    assert!(
+        counted.is_clean(),
+        "letting every face go allocated: {counted:?}"
+    );
+    assert_eq!(bank.shown(), 0);
 }

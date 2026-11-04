@@ -248,17 +248,65 @@ describe('a line changed from elsewhere while it is typed', () => {
     ]);
   });
 
-  it('⚠ closes when its line is removed elsewhere, sending nothing', async () => {
+  /**
+   * ⛔⛔ TASK-408B (owner, 2026-11-04: *"a moved line keeps its draft"*). A peer or an Undo
+   * moving the typed line a bar on left nothing starting where the editor was following it, so
+   * the editor closed and the unsent words went with it. ⚠ Watched failing: the field closed.
+   */
+  it('⛔ follows its line when it is moved elsewhere, the draft with it', async () => {
+    const field = await typing();
+    const was = views[TRACK_A]!;
+    const [first, second] = was.lyrics!.lines;
+    const moved = { ...first!, startTick: FIXTURE_BAR, endTick: FIXTURE_BAR * 2 };
+    const lines = [moved, second!];
+    views = { ...views, [TRACK_A]: { ...was, lyrics: { ...was.lyrics!, lines } } };
+    await act(async () => {
+      await refreshLyrics(TRACK_A);
+    });
+    await settle();
+
+    expect(screen.queryByTestId('lyric-line-text'), 'the editor closed on a move').toBe(field);
+    expect(field).toHaveValue('cold iron under floors');
+    expect(edits(), 'the draft was sent without being asked').toEqual([]);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await settle();
+    expect(edits()).toEqual([{ kind: 'setLine', line: 0, text: 'cold iron under floors' }]);
+  });
+
+  /**
+   * ⛔⛔ TASK-408B (owner, 2026-11-04: *"a removed line's Undo brings it back with its draft"*).
+   * Removed elsewhere, the editor still closes and sends nothing (it has no line to send to);
+   * the unsent words are kept, and the line coming back reopens its editor with them.
+   * ⚠ Watched failing: the line came back with an empty editor closed.
+   */
+  it('⛔ closes when its line is removed elsewhere, sending nothing, and an Undo brings the line back with its draft', async () => {
     await typing();
     const was = views[TRACK_A]!;
-    const lines = was.lyrics!.lines.slice(1);
-    views = { ...views, [TRACK_A]: { ...was, lyrics: { ...was.lyrics!, lines } } };
+    views = {
+      ...views,
+      [TRACK_A]: { ...was, lyrics: { ...was.lyrics!, lines: was.lyrics!.lines.slice(1) } },
+    };
     await act(async () => {
       await refreshLyrics(TRACK_A);
     });
     await settle();
     expect(screen.queryByTestId('lyric-line-text')).toBeNull();
     expect(edits()).toEqual([]);
+
+    // The Undo: the line as it was.
+    views = { ...views, [TRACK_A]: was };
+    await act(async () => {
+      await refreshLyrics(TRACK_A);
+    });
+    await settle();
+    const field = screen.getByTestId('lyric-line-text');
+    expect(field, 'the draft did not come back with its line').toHaveValue(
+      'cold iron under floors',
+    );
+    expect(edits(), 'the draft was sent without being asked').toEqual([]);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    await settle();
+    expect(edits()).toEqual([{ kind: 'setLine', line: 0, text: 'cold iron under floors' }]);
   });
 
   it('with nothing typed, simply shows the new words', async () => {

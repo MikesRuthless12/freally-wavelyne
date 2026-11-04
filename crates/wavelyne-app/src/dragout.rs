@@ -49,7 +49,7 @@ use std::path::PathBuf;
 use wavelyne_audio::export::{Depth, Format, Plan, Range};
 use wavelyne_audio::mixer::{Mixer, SoloMode};
 use wavelyne_explorer::smf::{self, OutSong, OutTrack};
-use wavelyne_project::id::TrackId;
+use wavelyne_project::id::{MidiSourceId, TrackId};
 use wavelyne_project::project::Project;
 use wavelyne_project::track::{Track, TrackKind};
 
@@ -114,6 +114,18 @@ pub enum DragError {
     /// The producer let go, or started another drag, before it was ready.
     #[error("that drag was cancelled")]
     Cancelled,
+    /// ⛔ **A classic's part that stays in Wavelyne** — FR-118 (TASK-408):
+    /// only a classic's chords may be dragged out ([`Track::classic`]).
+    #[error(
+        "“{track}” is part of the classic “{classic}”: only a classic's chords may be dragged out of Wavelyne"
+    )]
+    StaysInApp {
+        /// The track the part would leave through: the one picked, one under
+        /// it, or the one whose notes it plays.
+        track: String,
+        /// The classic's title.
+        classic: String,
+    },
 }
 
 /// ⛔ **The tracks a subject names, in the order the arrangement draws them.**
@@ -123,12 +135,12 @@ pub enum DragError {
 /// edit, and a drag that silently handed over two of the three parts picked
 /// would look exactly like one that handed over all three.
 fn picked<'a>(project: &'a Project, subject: &Subject) -> Result<Vec<&'a Track>, DragError> {
-    match subject {
-        Subject::Arrangement => Ok(project
+    let picked: Vec<&Track> = match subject {
+        Subject::Arrangement => project
             .tracks()
             .into_iter()
             .filter(|track| track.kind != TrackKind::Master)
-            .collect()),
+            .collect(),
         Subject::Tracks(ids) => {
             if ids.is_empty() {
                 return Err(DragError::Nothing);
@@ -136,13 +148,142 @@ fn picked<'a>(project: &'a Project, subject: &Subject) -> Result<Vec<&'a Track>,
             if ids.iter().any(|id| project.track(*id).is_none()) {
                 return Err(DragError::NoSuchTrack);
             }
-            Ok(project
+            project
                 .tracks()
                 .into_iter()
                 .filter(|track| ids.contains(&track.id))
-                .collect())
+                .collect()
+        }
+    };
+    stays_in(project, &picked)?;
+    Ok(picked)
+}
+
+/// ⛔⛔ **A CLASSIC'S PARTS STAY IN WAVELYNE** — FR-118 (TASK-408): every
+/// door here starts from [`picked`], so a drag that would carry a classic's
+/// melody, counter or bass out — the track itself, or a track playing its
+/// notes — is refused before a byte is written, saying why. A classic's chords
+/// carry no mark, and leave.
+///
+/// ⚠ **The whole drag is refused**, never quietly thinned: a drag that
+/// silently left a part behind would look exactly like one that carried it
+/// ([`picked`]'s own rule).
+///
+/// ⛔⛔ **And every track the drag carries, not only the one picked** — 425.2's
+/// `/code-review`. ▶ A group's stem is the tracks under it soloed, so a group
+/// holding the classic's melody carried it out as audio; and a classic's clip
+/// copied onto another track (Ctrl-drag) plays the classic's own pattern there,
+/// which carried it out through that track. ⛔ Both refused ([`carried`]); a
+/// group of the chords alone still leaves.
+///
+/// ⛔⛔ **And the lock follows the MATERIAL** — the 425.2 follow-up (AR12). ▶
+/// A classic's clip MOVED to a track of the producer's own left with it: the
+/// mark was on the classic's tracks, and nothing marked the notes. ⛔ A
+/// classic marks the patterns it lands too (`MidiSource::classic`, kept by
+/// *Make unique*), so a track playing one is refused wherever it sits, with
+/// the classic's own track gone. ⚠ A pattern a marked track plays still counts
+/// — a file saved before patterns carried the mark. ⚠ Notes copied out of a
+/// pattern into one of the producer's own are not followed (the roadmap's
+/// note: clip copy and paste is not locked).
+///
+/// ⚠ **The one rule**: the companion export asks it of each MIDI part
+/// (`companion::stays_in_app`), so what a drag refuses is never exported.
+pub(crate) fn stays_in(project: &Project, picked: &[&Track]) -> Result<(), DragError> {
+    let tracks = project.tracks();
+    // The patterns that are a classic's, and the classic each is: marked
+    // themselves, or played by a marked track.
+    let mut material: Vec<(MidiSourceId, &str)> = project
+        .midi_sources()
+        .filter_map(|source| {
+            source
+                .classic
+                .as_deref()
+                .map(|classic| (source.id, classic))
+        })
+        .collect();
+    for track in &tracks {
+        if let Some(classic) = track.classic.as_deref() {
+            material.extend(
+                project
+                    .clips_on(track.id)
+                    .into_iter()
+                    .filter_map(|clip| clip.content.midi_source().map(|id| (id, classic))),
+            );
         }
     }
+    if material.is_empty() && tracks.iter().all(|track| track.classic.is_none()) {
+        return Ok(());
+    }
+    for track in picked {
+        for heard in carried(project, track) {
+            let classic = heard.classic.as_deref().or_else(|| {
+                project
+                    .clips_on(heard.id)
+                    .into_iter()
+                    .filter_map(|clip| clip.content.midi_source())
+                    .find_map(|id| {
+                        material
+                            .iter()
+                            .find(|(pattern, _)| *pattern == id)
+                            .map(|&(_, classic)| classic)
+                    })
+            });
+            if let Some(classic) = classic {
+                return Err(DragError::StaysInApp {
+                    track: heard.name.clone(),
+                    classic: classic.to_owned(),
+                });
+            }
+        }
+    }
+    Ok(())
+}
+
+/// ⛔ **Every track a drag of `track` carries the notes or the sound of**: the
+/// track, and — a group — every track under it (its stem is them soloed); each
+/// with every track whose notes reach it.
+///
+/// ⛔⛔ **To the end of the chain** — 425.2's last batch (AR1''). ▶ A track
+/// playing another's notes plays what THAT track is fed as well: the engine
+/// merges a routed part before the note chain and publishes the chain's
+/// output. So X taking its notes from Y, and Y from a classic's melody, plays
+/// the melody — and one hop followed let X's stem carry it out as audio. ⚠
+/// Each track once, so a circle of routes, which a file can hold, ends: never
+/// more steps than the project has tracks (`bounce::tracks_to_read`'s walk).
+fn carried<'a>(project: &'a Project, track: &'a Track) -> Vec<&'a Track> {
+    let mut carried = vec![track];
+    if track.kind == TrackKind::Group {
+        carried.extend(
+            project
+                .tracks()
+                .into_iter()
+                .filter(|other| other.id != track.id && under(project, other, track.id)),
+        );
+    }
+    let mut walked = 0;
+    while let Some(&next) = carried.get(walked) {
+        walked += 1;
+        let feeds = next.input.notes_from.and_then(|id| project.track(id));
+        if let Some(feeds) = feeds.filter(|feeds| carried.iter().all(|seen| seen.id != feeds.id)) {
+            carried.push(feeds);
+        }
+    }
+    carried
+}
+
+/// Whether `track` sits anywhere under `group` — ⚠ bounded by the track count:
+/// a project file is untrusted, and can carry a cycle (`ops::set_track_parent`'s
+/// own rule).
+fn under(project: &Project, track: &Track, group: TrackId) -> bool {
+    let mut parent = track.parent_id;
+    for _ in 0..project.track_count() {
+        match parent {
+            Some(id) if id == group => return true,
+            Some(id) => parent = project.track(id).and_then(|above| above.parent_id),
+            None => return false,
+        }
+    }
+    false
 }
 
 /// One part's name: plain alone, numbered among several — the companion

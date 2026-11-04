@@ -127,6 +127,108 @@ describe('⛔ Sidechain from', () => {
     const label = screen.getByTestId(`device-sidechain-${ID}`).closest('label');
     expect(label?.getAttribute('title')).toMatch(/before its fader/);
   });
+
+  // ⛔ TASK-416: Wavelyne Ducker is the first of Wavelyne's own devices with a
+  // side-chain input, and Rust says so on its card (`sidechain: true`).
+  it('⛔ is on Wavelyne Ducker, one of Wavelyne’s own with a side-chain input', () => {
+    show({ badge: 'STOCK', name: 'Wavelyne Ducker', vendor: '', sidechain: true }, BEAT);
+    const picker = screen.getByTestId(`device-sidechain-${ID}`);
+    expect(picker).toHaveAccessibleName('Sidechain source for Wavelyne Ducker');
+    expect(picker).toHaveValue(BEAT);
+  });
+});
+
+/** The card with its key's track deleted (`RackView.keyGone`), or not. */
+function showGone(gone: boolean, over: Partial<DeviceCard> = {}, sources = [BASS_SOURCE]) {
+  const onChange = vi.fn();
+  render(
+    <DeviceCardView
+      card={card({ badge: 'STOCK', name: 'Wavelyne Ducker', vendor: '', ...over })}
+      index={0}
+      reorder={{ group: PLUGIN_DRAG_GROUP }}
+      dragging={false}
+      onBypass={vi.fn()}
+      onRemove={vi.fn()}
+      onOpenEditor={vi.fn()}
+      onReload={vi.fn()}
+      onLocate={vi.fn()}
+      onParam={vi.fn()}
+      sidechain={{
+        from: null,
+        sources,
+        onChange,
+        gone,
+      }}
+    />,
+  );
+  return onChange;
+}
+
+const BASS_SOURCE = { trackId: BASS, name: 'Bass' };
+
+describe('⛔ a key whose track was deleted (TASK-416)', () => {
+  it('⛔ is said on the card, beside a picker to choose again', () => {
+    showGone(true);
+    const note = screen.getByTestId(`device-key-gone-${ID}`);
+    expect(note).toHaveTextContent(/has been deleted/);
+    expect(note).toHaveTextContent(/passes untouched/);
+    expect(note).toHaveAttribute('role', 'status');
+    // The picker stays, so the producer can choose another track.
+    expect(screen.getByTestId(`device-sidechain-${ID}`)).toBeInTheDocument();
+  });
+
+  it('⛔⛔ the picker says the key is a deleted track, and None clears it (425.2, F2R9)', async () => {
+    // ▶ Rust sends no `keyFrom` for a key whose track is gone, so the picker showed *None* — and
+    // choosing *None*, already shown, changed nothing: no change event, nothing sent, the track
+    // still naming a track the project no longer has, with no way to clear it but another track.
+    const user = userEvent.setup();
+    const onChange = showGone(true);
+    const picker = screen.getByTestId<HTMLSelectElement>(`device-sidechain-${ID}`);
+    expect(picker.value, '⛔ None shown, as though nobody had chosen a key').not.toBe('');
+    expect(picker.selectedOptions[0]?.text).toBe('A deleted track');
+    const options = Array.from(picker.querySelectorAll('option')).map((option) => option.text);
+    expect(options).toEqual(['None', 'A deleted track', 'Bass']);
+    await user.selectOptions(picker, '');
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    // ⚠ Another track still keys it from that one.
+    await user.selectOptions(picker, BASS);
+    expect(onChange).toHaveBeenLastCalledWith(BASS);
+  });
+
+  it('⛔ with no other track left, the picker is still there to clear the key', async () => {
+    const user = userEvent.setup();
+    const onChange = showGone(true, {}, []);
+    const picker = screen.getByTestId(`device-sidechain-${ID}`);
+    await user.selectOptions(picker, '');
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('⚠ the deleted track is no choice: picking it sends nothing', async () => {
+    const user = userEvent.setup();
+    const onChange = showGone(true);
+    const picker = screen.getByTestId<HTMLSelectElement>(`device-sidechain-${ID}`);
+    await user.selectOptions(picker, BASS);
+    onChange.mockClear();
+    await user.selectOptions(picker, picker.querySelectorAll('option')[1]!);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('⚠ a key that is there offers no deleted track', () => {
+    showGone(false);
+    const picker = screen.getByTestId(`device-sidechain-${ID}`);
+    const options = Array.from(picker.querySelectorAll('option')).map((option) => option.text);
+    expect(options).toEqual(['None', 'Bass']);
+  });
+
+  it('⚠ is not said while the key is there', () => {
+    showGone(false);
+    expect(screen.queryByTestId(`device-key-gone-${ID}`)).toBeNull();
+  });
+
+  it('⚠ is not said on a device that cannot hear a key', () => {
+    showGone(true, { sidechain: false });
+    expect(screen.queryByTestId(`device-key-gone-${ID}`)).toBeNull();
+  });
 });
 
 /** A mixer strip for track `trackId`, at gain `gainDb`. */

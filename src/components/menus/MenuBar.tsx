@@ -175,9 +175,10 @@ export function MenuBar() {
             {/* ⚠ From `PANELS`, the table `PanelButtons` draws from, so the
                 menu and the titlebar row cannot disagree about which regions
                 there are. ⛔ The rack is a toggle again (TASK-398B: it docks
-                above the arrangement), and the Sheets are the seventh
-                (TASK-390). A panel that lives in a window of its own opens and
-                hides that window, as its titlebar button does. */}
+                above the arrangement), the Sheets are the seventh (TASK-390)
+                and the Lessons the eighth (TASK-401). A panel that lives in a
+                window of its own opens and hides that window, as its titlebar
+                button does. */}
             {PANELS.map((panel) => (
               <MenuItem
                 key={panel.id}

@@ -31,6 +31,7 @@ import { shallow } from 'zustand/shallow';
 import type { ArrangementClip } from '../bindings/ArrangementClip';
 import type { ArrangementView } from '../bindings/ArrangementView';
 import type { ChannelStrip } from '../bindings/ChannelStrip';
+import type { CompanionReport } from '../bindings/CompanionReport';
 import type { PatternOutline } from '../bindings/PatternOutline';
 import type { Peaks } from '../bindings/Peaks';
 import type { ProjectSummary } from '../bindings/ProjectSummary';
@@ -65,9 +66,17 @@ export interface ProjectStore {
    * not a failure to swallow.
    */
   readonly problem?: { readonly message: string; readonly path?: string | undefined } | undefined;
+  /**
+   * ⛔ **What the last companion export kept back or wrote anyway** — 425.2 (CR10), for the line
+   * beside the export bar. ⚠ `null` once dismissed, and from the next press on.
+   */
+  readonly companion: CompanionReport | null;
 }
 
-export const useProject = create<ProjectStore>(() => ({ recent: { entries: [] } }));
+export const useProject = create<ProjectStore>(() => ({
+  recent: { entries: [] },
+  companion: null,
+}));
 
 // ── The mixer ───────────────────────────────────────────────────────────────
 

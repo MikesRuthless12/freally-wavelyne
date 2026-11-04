@@ -10,7 +10,8 @@
 //! masking figure is an overlap calculation over band energies. It is not
 //! intelligent, it is not smart, and the copy that describes it says so.
 
-pub mod loudness;
+/// ⛔ A dynamics device's level curve, measured by running it — TASK-414.
+pub mod level;
 pub mod masking;
 pub mod transfer;
 

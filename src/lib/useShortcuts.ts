@@ -100,8 +100,8 @@ export function useShortcuts(accepted: boolean, ownsChrome = true): void {
       // ⛔ **`actionFor` answers nothing while the producer is typing**, so every
       // branch below is already past `isTyping` — `Mod+,` in a track-name field
       // types a comma, and no branch needs to ask again. ⛔ Nor a key whose panel
-      // is not on screen in this window (`whileShown`): the stage and the sheets
-      // are drawn in the application window only — see `ownsChrome`.
+      // is not on screen in this window (`whileShown`): the stage, the sheets and
+      // the lessons are drawn in the application window only — see `ownsChrome`.
       const action = actionFor(event, ownsChrome ? panelIsShown : () => false);
       if (action === undefined) return;
 

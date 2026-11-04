@@ -198,6 +198,11 @@ pub enum BounceError {
     /// The offline renderer refused.
     #[error("the renderer refused: {0}")]
     Render(#[from] FreezeError),
+    /// ⛔ **Where a streamed render was going refused it** — TASK-422: the file
+    /// being written as it renders could not take the next block (a full disk,
+    /// a cancelled export).
+    #[error("{0}")]
+    Write(String),
 }
 
 /// ⛔ **One rendered part**, ready to be written or sent.
@@ -428,9 +433,11 @@ fn mem_available(meminfo: &str) -> Option<u64> {
 /// front: past [`MAX_SONG_SECONDS`], and more than the machine can set aside.
 ///
 /// `buffers` is how many copies of one render the export holds at its peak —
-/// the render itself, plus a normalised copy, plus FLAC's integer copy; see
-/// `companion::export`. ⚠ The graph's output latency is not known before a
-/// plan is built, so the most compensation a plan may carry is allowed for.
+/// the render itself, plus what its caller makes beside it; see `dragout`, the
+/// one export left that holds its renders (the companion export streams since
+/// TASK-422: [`preflight_streaming`]). ⚠ The graph's output latency is not
+/// known before a plan is built, so the most compensation a plan may carry is
+/// allowed for.
 ///
 /// Answers the song's length in frames, tail included.
 ///
@@ -442,15 +449,33 @@ pub fn preflight(
     tail_frames: usize,
     buffers: usize,
 ) -> Result<usize, BounceError> {
-    let song = song_frames(project, sample_rate);
-    if song == 0 {
-        return Err(BounceError::Empty);
-    }
-    let frames = song.saturating_add(tail_frames);
+    let frames = preflight_streaming(project, sample_rate, tail_frames)?;
     check_length(frames, sample_rate)?;
     let latency = wavelyne_audio::pdc::MAX_COMPENSATION_FRAMES as usize;
     can_hold(frames.saturating_add(latency), sample_rate, buffers)?;
     Ok(frames)
+}
+
+/// ⛔⛔ **WHAT A STREAMED EXPORT CAN STILL REFUSE, BEFORE ANYTHING IS WRITTEN**
+/// — TASK-422. Written to disk as it renders ([`render_streaming`]), an export
+/// holds a block, so neither of [`preflight`]'s other refusals applies: no song
+/// is too long and no song needs its length in memory. ⚠ An empty arrangement
+/// is still nothing to export.
+///
+/// Answers the song's length in frames, tail included.
+///
+/// # Errors
+/// [`BounceError::Empty`].
+pub fn preflight_streaming(
+    project: &Project,
+    sample_rate: u32,
+    tail_frames: usize,
+) -> Result<usize, BounceError> {
+    let song = song_frames(project, sample_rate);
+    if song == 0 {
+        return Err(BounceError::Empty);
+    }
+    Ok(song.saturating_add(tail_frames))
 }
 
 /// ⛔⛔ **HOW MANY FRAMES THE NEXT BLOCK MAY RUN** — review item 13.
@@ -611,9 +636,9 @@ impl Plugins for NoVoices {
 /// ⛔⛔ **EVERY VST 3 AND CLAP IS A MISSING-PLUGIN PLACEHOLDER HERE.** This is
 /// [`render_hosted`] handed `NoVoices`, for a caller that owns no plugin host:
 /// the gates, and [`stems`] — MixSir's card, which has no production caller.
-/// ⚠ Every export a producer makes goes through [`render_hosted`] with the
-/// plugins in it (TASK-368); `an_export_carries_its_plugins.rs` reads
-/// `companion.rs` to keep it that way.
+/// ⚠ Every export a producer makes goes through [`render_hosted`] — or, since
+/// TASK-422, [`render_streaming`] — with the plugins in it (TASK-368);
+/// `an_export_carries_its_plugins.rs` reads `companion.rs` to keep it that way.
 ///
 /// # Errors
 /// [`BounceError`], every variant of which names what it could not do.
@@ -660,7 +685,7 @@ pub fn render(
 ///
 /// # Errors
 /// [`BounceError`], every variant of which names what it could not do.
-#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+#[allow(clippy::too_many_arguments)]
 pub fn render_hosted(
     project: &Project,
     mixer: &Mixer,
@@ -674,14 +699,184 @@ pub fn render_hosted(
 ) -> Result<Vec<f32>, BounceError> {
     // ⚠ The song's own length decides `Empty`, not the length plus a tail: a
     // project with no clips and a four-second tail is still an empty project,
-    // and four seconds of silence is not an export worth writing.
-    let frames = song_frames(project, sample_rate);
-    if frames == 0 {
-        return Err(BounceError::Empty);
-    }
-    let frames = frames.saturating_add(tail_frames);
-    // ⛔ Review item 9: ten minutes at ANY rate — see `MAX_SONG_SECONDS`.
+    // and four seconds of silence is not an export worth writing
+    // ([`preflight_streaming`]).
+    let frames = preflight_streaming(project, sample_rate, tail_frames)?;
+    // ⛔ Review item 9: ten minutes at ANY rate — see `MAX_SONG_SECONDS`. ⚠ A
+    // render HELD in memory keeps the cap; one written as it renders
+    // ([`render_streaming`], TASK-422) has none.
     check_length(frames, sample_rate)?;
+    let mut held = Held(Vec::new());
+    render_into(
+        project,
+        mixer,
+        projection,
+        sample_rate,
+        solo,
+        reading,
+        tail_frames,
+        plugins,
+        report,
+        None,
+        &mut held,
+    )?;
+    Ok(held.0)
+}
+
+/// ⛔⛔ **[`render_hosted`], HANDED OUT A BLOCK AT A TIME AND NEVER HELD** —
+/// TASK-422, FR-129 (*"exports past ten minutes: the cap lifted, the writer
+/// streaming to disk"*).
+///
+/// ▶ Every export rendered the whole song into one buffer and then wrote it,
+/// which is the whole reason a song could not be longer than ten minutes: at
+/// 192 kHz that buffer was 0.9 GB before a byte reached the disk. ⛔ **This
+/// hands `sink` each block as it is rendered** — the very samples
+/// [`render_hosted`] collects, in order, its latency dropped from the front —
+/// so a writer streaming to disk holds a block, whatever the song's length.
+/// ⚠ No length cap and no memory check: nothing here grows with the song.
+///
+/// Answers how many frames were handed out: the song and its tail.
+///
+/// # Errors
+/// [`BounceError`] — `Empty`, the graph's, the renderer's, or whatever `sink`
+/// refused with (a disk that filled, a cancel).
+#[allow(clippy::too_many_arguments)]
+pub fn render_streaming(
+    project: &Project,
+    mixer: &Mixer,
+    projection: &Projection,
+    sample_rate: u32,
+    solo: Option<TrackId>,
+    reading: Reading,
+    tail_frames: usize,
+    plugins: &mut dyn Plugins,
+    report: crate::exporting::Permille<'_>,
+    sink: BlockSink<'_>,
+) -> Result<usize, BounceError> {
+    render_into(
+        project,
+        mixer,
+        projection,
+        sample_rate,
+        solo,
+        reading,
+        tail_frames,
+        plugins,
+        report,
+        None,
+        &mut Streamed(sink),
+    )
+}
+
+/// ⛔⛔ **[`render_streaming`], ITS TRACKS RENDERED ACROSS `pool`'S CORES** —
+/// TASK-424 (PRD § 7: *"masters made at ≥ 4× real time"*).
+///
+/// ▶ Every export rendered on one thread (TASK-384A kept bounce and freeze
+/// there), so a session the live pool plays at 70 % of the period exported
+/// at under half real time: the busiest studio's three masters took longer
+/// than the song four times over. ⚠ **The same bits**: the plan renders its
+/// lanes on `pool` exactly as the live stream renders them on its own —
+/// `wavelyne-audio`'s `tracks_render_across_cores.rs` holds a pooled render
+/// to the one pass at every block length, and
+/// `the_busiest_studio.rs` holds this one to [`render_streaming`]. ⚠ A pool of
+/// the export's own, never the live stream's: two renderers on one pool would
+/// take turns.
+///
+/// # Errors
+/// As [`render_streaming`].
+#[allow(clippy::too_many_arguments)]
+pub fn render_streaming_on(
+    pool: &std::sync::Arc<wavelyne_audio::pool::RenderPool>,
+    project: &Project,
+    mixer: &Mixer,
+    projection: &Projection,
+    sample_rate: u32,
+    solo: Option<TrackId>,
+    reading: Reading,
+    tail_frames: usize,
+    plugins: &mut dyn Plugins,
+    report: crate::exporting::Permille<'_>,
+    sink: BlockSink<'_>,
+) -> Result<usize, BounceError> {
+    render_into(
+        project,
+        mixer,
+        projection,
+        sample_rate,
+        solo,
+        reading,
+        tail_frames,
+        plugins,
+        report,
+        Some(pool),
+        &mut Streamed(sink),
+    )
+}
+
+/// ⛔ **What a streamed render hands each block to** — TASK-422: interleaved
+/// stereo, in order; an error stops the render.
+pub type BlockSink<'a> = &'a mut dyn FnMut(&[f32]) -> Result<(), BounceError>;
+
+/// ⛔ **Where a render's samples go** — held whole ([`render_hosted`]) or handed
+/// on block by block ([`render_streaming`]). One render, two destinations.
+trait Sink {
+    /// Told, once the first plan says how late the output is, how many frames
+    /// the render will produce (its latency included): a held render asks the
+    /// machine for them here. A streamed one needs nothing.
+    fn room(&mut self, _total: usize, _sample_rate: u32) -> Result<(), BounceError> {
+        Ok(())
+    }
+    /// The next samples of the song, interleaved stereo.
+    fn take(&mut self, samples: &[f32]) -> Result<(), BounceError>;
+}
+
+/// The whole render, in memory.
+struct Held(Vec<f32>);
+
+impl Sink for Held {
+    fn room(&mut self, total: usize, sample_rate: u32) -> Result<(), BounceError> {
+        // ⛔⛔ **THE BUFFER, ASKED FOR — NOT ASSUMED** — review item 9. An
+        // infallible allocation that the machine cannot grant aborts the whole
+        // application, session and all; this says so in minutes and kHz instead.
+        // [`preflight`] asks the same question before an export's first render.
+        can_hold(total, sample_rate, 1)?;
+        self.0
+            .try_reserve_exact(total.saturating_mul(usize::from(CHANNELS)))
+            .map_err(|_| no_memory(total, sample_rate, 1))
+    }
+
+    fn take(&mut self, samples: &[f32]) -> Result<(), BounceError> {
+        self.0.extend_from_slice(samples);
+        Ok(())
+    }
+}
+
+/// Each block handed on as it comes.
+struct Streamed<'a>(BlockSink<'a>);
+
+impl Sink for Streamed<'_> {
+    fn take(&mut self, samples: &[f32]) -> Result<(), BounceError> {
+        (self.0)(samples)
+    }
+}
+
+/// The render itself, into `sink` — see [`render_hosted`] and
+/// [`render_streaming`]. Answers the frames handed out.
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+fn render_into(
+    project: &Project,
+    mixer: &Mixer,
+    projection: &Projection,
+    sample_rate: u32,
+    solo: Option<TrackId>,
+    reading: Reading,
+    tail_frames: usize,
+    plugins: &mut dyn Plugins,
+    report: crate::exporting::Permille<'_>,
+    pool: Option<&Arc<wavelyne_audio::pool::RenderPool>>,
+    sink: &mut dyn Sink,
+) -> Result<usize, BounceError> {
+    let frames = preflight_streaming(project, sample_rate, tail_frames)?;
 
     // ⛔ **A copy of the mixer, because soloing is a change to it.** The
     // producer's own solo state is theirs and a bounce must not move it — a
@@ -702,6 +897,12 @@ pub fn render_hosted(
     // sampler as silence. ⚠ Here, on the render's own thread, with no lock of
     // the session's held — see `mixer::hear_every_file`.
     crate::mixer::hear_every_file(project, projection, &mut mixer);
+    // ⛔⛔ **EVERY MOVED OR STRETCHED CLIP'S RENDITION, MADE BEFORE THE FIRST
+    // BLOCK** — TASK-412, TASK-413. Live playback plays a clip whose rendition
+    // is still being made as it was before the edit; an export must not — it
+    // would write the unmoved take into a file the producer sends away. Here,
+    // on the render's own thread, with no lock of the session's held.
+    crate::rendition::ready_every_clip(project);
     if let Some(track) = solo {
         mixer.clear_solos();
         // ⚠ **The projection is the one thing that knows which channel a track
@@ -817,6 +1018,8 @@ pub fn render_hosted(
         plan.set_rolling(true);
         plan.set_writing(false);
         plan.set_loop_span(None, None);
+        // ⛔ TASK-424: across the export's own pool, when it brought one.
+        plan.set_pool(pool.cloned());
         Ok(plan)
     };
 
@@ -861,15 +1064,16 @@ pub fn render_hosted(
     // plan's `output_latency` with this one and refuse the export on a change.
     let total = frames.saturating_add(latency);
 
-    // ⛔⛔ **THE BUFFER, ASKED FOR — NOT ASSUMED** — review item 9. An
-    // infallible allocation that the machine cannot grant aborts the whole
-    // application, session and all; this says so in minutes and kHz instead.
-    // `companion::export` asked the same question before its first file.
-    can_hold(total, sample_rate, 1)?;
-    let mut rendered: Vec<f32> = Vec::new();
-    rendered
-        .try_reserve_exact(total.saturating_mul(usize::from(CHANNELS)))
-        .map_err(|_| no_memory(total, sample_rate, 1))?;
+    // ⚠ A held render asks the machine for all of it here — see `Held`.
+    sink.room(total, sample_rate)?;
+    // ⛔ **One block's samples, reused** — TASK-422: what the render holds,
+    // whatever the song's length.
+    let mut block: Vec<f32> = Vec::with_capacity(BLOCK_FRAMES * usize::from(CHANNELS));
+    // ⛔⛔ **REVIEW ITEM 10 — THE GRAPH'S LATENCY, DROPPED FROM THE FRONT.** What
+    // comes out first is the compensation filling, not the song; without this
+    // every export started late by it and the MIDI beside it did not line up.
+    let mut to_skip = latency.saturating_mul(usize::from(CHANNELS));
+    let mut handed = 0usize;
     let mut done = 0usize;
 
     // ⛔ **The last quarter-second changes the pedal** (Freally MIDI Master's
@@ -968,7 +1172,7 @@ pub fn render_hosted(
             break;
         };
 
-        let before = rendered.len();
+        block.clear();
         let spans = timeline.spans();
         for (at, span) in spans.iter().enumerate() {
             // ⛔ **Per SPAN, and the end of each is the start of the next** —
@@ -976,15 +1180,21 @@ pub fn render_hosted(
             // (TASK-361): it was set once per block, from the block's start.
             let end = spans.get(at + 1).map_or(to, |next| next.start_subtick);
             plan.place(&transport, span.start_subtick, end);
-            // ⚠ **`render_offline_into`**, a span at a time straight into the
-            // result — no per-block buffer to allocate and copy.
-            render_offline_into(plan, span.frames, CHANNELS, &meters, &mut rendered)?;
+            // ⚠ **`render_offline_into`**, a span at a time into the block.
+            render_offline_into(plan, span.frames, CHANNELS, &meters, &mut block)?;
         }
-        let produced = (rendered.len() - before) / usize::from(CHANNELS);
+        let produced = block.len() / usize::from(CHANNELS);
         if produced == 0 {
             // ⛔ A plan that renders nothing would loop for ever. Stopping and
             // returning what there is beats a bounce that never finishes.
             break;
+        }
+        // ⚠ The latency's frames dropped from the front, then the rest on.
+        let skipping = to_skip.min(block.len());
+        to_skip -= skipping;
+        if skipping < block.len() {
+            sink.take(&block[skipping..])?;
+            handed += (block.len() - skipping) / usize::from(CHANNELS);
         }
         done += produced;
         // ⚠ **Per block, not per sample.** A block at 48 kHz is tens of
@@ -993,15 +1203,7 @@ pub fn render_hosted(
         #[allow(clippy::cast_possible_truncation)]
         report(((done as u64 * 1_000) / total.max(1) as u64) as u32);
     }
-
-    // ⛔⛔ **REVIEW ITEM 10 — THE GRAPH'S LATENCY, DROPPED FROM THE FRONT.** What
-    // came out first is the compensation filling, not the song; without this
-    // every export started late by it and the MIDI beside it did not line up.
-    let skip = latency
-        .saturating_mul(usize::from(CHANNELS))
-        .min(rendered.len());
-    rendered.drain(..skip);
-    Ok(rendered)
+    Ok(handed)
 }
 
 /// ⛔⛔ **THE ARRANGED SONG, PER TRACK AND SUMMED.**

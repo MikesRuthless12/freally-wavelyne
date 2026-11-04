@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne non ha capito come eseguire {{command}}.",
+    "lessonInRoom": "Una lezione aspetta finché la stanza è condivisa. Esci dalla stanza per iniziarne una.",
     "refused": "Freally Wavelyne non è riuscito a eseguire {{command}}: {{reason}}",
+    "startMissing": "La canzone di partenza di questo passo non è ancora in questa versione di Freally Wavelyne.",
     "unavailable": "Freally Wavelyne non ha ricevuto la richiesta {{command}}: non ha risposto nulla.",
     "unknownClassic": "Freally Wavelyne non ha un classico con questo nome.",
     "unknownCommand": "A Freally Wavelyne è stato chiesto qualcosa che non conosce: {{command}}.",

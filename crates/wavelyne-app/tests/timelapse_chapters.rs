@@ -22,14 +22,19 @@ use wavelyne_project::track::{Device, DeviceChain, DeviceKind, Domain, Track, Tr
 use wavelyne_project::{ops, Project};
 
 // ⚠ Named rather than the lint weakened.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_audio as _;
 use wavelyne_dsp as _;
 use wavelyne_explorer as _;
 use wavelyne_host as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 
@@ -187,6 +192,20 @@ fn touching_the_mixer_is_a_chapter_and_the_untouched_session_has_none() {
     assert!(
         take.causes().contains(&ChapterCause::FirstMixerTouch),
         "a fader moved and no chapter said so"
+    );
+}
+
+#[test]
+fn mix_it_for_me_touches_the_mixer_too() {
+    // ⛔ TASK-420: *Mix it for me* is one operation of its own kind, and it
+    // moves every fader — a chapter, as a fader dragged by hand is.
+    let mut take = scripted();
+    let track = take.project.tracks()[0].id;
+    let (_, edits) = ops::set_track_gain(track, -6.0);
+    take.commit((wavelyne_project::op::OpKind::MixItForMe, edits));
+    assert!(
+        take.causes().contains(&ChapterCause::FirstMixerTouch),
+        "Mix it for me moved a fader and no chapter said so"
     );
 }
 

@@ -125,7 +125,21 @@ export const NOT_ON_CI = {
   sweep: 'Playwright — the eighteen-locale sweep, same reason as e2e',
   'docs-shots':
     'Playwright — the screenshot comparison is bounded to the machine that captured them (see the manifest renderedOn)',
+  // ⛔ TASK-424: a budget measured in microseconds on a shared two-core runner
+  // reads the runner, not the code.
+  'studio-budget':
+    'a wall-clock bench of the audio thread against PRD § 7, held on the reference machine in ci:local --slow',
 };
+
+/**
+ * ⛔ **Why the studio's budget runs on the Windows leg and not in `ci:linux`'s
+ * container** — TASK-424. PRD § 7's line is the reference laptop's, and the
+ * container is that laptop's WSL VM, capped at 7.25 GB and sharing its cores
+ * with whatever else the machine runs: a microsecond figure there is the VM's.
+ */
+const STUDIO_ON_WINDOWS =
+  'a wall-clock budget of the reference machine, held by the Windows leg; ' +
+  "the container's cores are the VM's";
 
 /**
  * The set. Order is deliberate: cheapest and most likely to fail first, so
@@ -172,7 +186,14 @@ const GATES = [
     command: 'node',
     args: ['scripts/bake-oneshots.mjs'],
   },
-  { id: 'fmt', title: 'cargo fmt', command: 'cargo', args: ['fmt', '--all', '--check'] },
+  // ⛔ One package at a time (425.4): `cargo fmt --all --check` gave rustfmt the whole
+  // workspace's targets on one command line, past Windows' 32 767 characters (os error 206).
+  {
+    id: 'fmt',
+    title: 'cargo fmt',
+    command: 'node',
+    args: ['scripts/cargo-fmt-check.mjs'],
+  },
   { id: 'typecheck', title: 'TypeScript', command: 'npm', args: ['run', '--silent', 'typecheck'] },
   { id: 'lint', title: 'ESLint', command: 'npm', args: ['run', '--silent', 'lint'] },
   { id: 'format', title: 'Prettier', command: 'npm', args: ['run', '--silent', 'format:check'] },
@@ -205,6 +226,14 @@ const GATES = [
     title: 'Every feature is in coverage.json',
     command: 'node',
     args: ['scripts/check-app-coverage.mjs'],
+  },
+  // ⛔ TASK-405 (PRD FR-115): live listening saves no audio — its code reaches
+  // for no file but `listen.json`, and the lessons' page opens no microphone.
+  {
+    id: 'listen-private',
+    title: 'Listening saves no audio',
+    command: 'node',
+    args: ['scripts/check-listen-private.mjs'],
   },
   {
     id: 'relay-kinds',
@@ -283,6 +312,45 @@ const GATES = [
     //
     // ⚠ **Not sharding**, and the script's header says why at length: nothing
     // is split across runs and nothing is skipped.
+    //
+    // ⚠ **Save the golden binaries whose last green run is still true**
+    // (TASK-400C, 2026-11-04): one on `scripts/lib/test-cache.mjs`' list whose
+    // executable, goldens and platform are byte for byte that run's is said as
+    // *cached pass*, by name; any change runs it, and a failure takes its stamp
+    // away. `WAVELYNE_TEST_CACHE=off` runs every one.
+  },
+  // ⛔⛔ **TASK-424 — THE BUSIEST STUDIO WITHIN ITS BUDGET** (PRD § 7, *The
+  // studio (M6)*): nothing allocated, eight cards' poll inside the frame, the
+  // masters at four times real time, and the audio thread's 95th percentile
+  // against a quarter of the period, read and printed (its own test, which
+  // holds that line, is out while TASK-424 is open) —
+  // `crates/wavelyne-app/tests/the_busiest_studio.rs`. ⚠ A wall-clock bench:
+  // `#[ignore]`d from the lanes (`cargo-test` would time its neighbours), so
+  // `--slow` only, here after them with the machine to itself, its two tests
+  // one at a time; the profile beside them is by hand. Already built by
+  // `cargo-test`'s `--no-run`.
+  {
+    id: 'studio-budget',
+    title: 'The busiest studio within its budget',
+    command: 'cargo',
+    args: [
+      'test',
+      '-p',
+      'wavelyne-app',
+      '--test',
+      'the_busiest_studio',
+      '--',
+      '--ignored',
+      '--test-threads=1',
+      '--nocapture',
+      // ⛔ The line's own test, `the_busiest_studio_holds_prd_7s_line`, is
+      // out of this list while TASK-424 is open (the owner's choice of what
+      // sound to give for it); the test above prints its reading every run.
+      'the_busiest_studio_plays_allocating_nothing_its_cards_inside_the_frame',
+      'the_busiest_studios_masters_are_made_at_four_times_real_time',
+    ],
+    slow: true,
+    notInTheContainer: STUDIO_ON_WINDOWS,
   },
   {
     id: 'bindings',

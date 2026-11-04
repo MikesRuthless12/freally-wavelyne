@@ -33,11 +33,16 @@ use wavelyne_project::{ops, AudioSource, AudioSourceId, AuthorId, ClipId};
 
 // ⚠ The workspace denies `unused_crate_dependencies`, and an example links every
 // dependency of its package, dev ones included. These are the library's.
+use engine as _;
 use freally_extract as _;
+use freally_library as _;
 use wavelyne_host as _;
 use wavelyne_score as _;
+use wavelyne_studio as _;
 use png as _;
 use serde as _;
+use sha2 as _;
+use synth as _;
 use thiserror as _;
 use ts_rs as _;
 

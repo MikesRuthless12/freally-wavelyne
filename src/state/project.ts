@@ -14,6 +14,7 @@
  */
 
 import type { ProjectSummary } from '../bindings/ProjectSummary';
+import type { CompanionReport } from '../bindings/CompanionReport';
 import type { RecentProjects } from '../bindings/RecentProjects';
 import type { FlushReason } from '../bindings/FlushReason';
 import type { RecoveryOffer } from '../bindings/RecoveryOffer';
@@ -321,12 +322,24 @@ if (typeof window !== 'undefined') {
  * producer pressed the menu item and nothing happened. ⚠ No `path`: it is not a
  * project file, so there is no *open read-only* to offer. An export that lands
  * clears the refusal before it, as a project command does.
+ *
+ * ⛔⛔ **AND WHAT IT KEPT BACK IS SAID, BESIDE THE EXPORT BAR** — 425.2 (CR10).
+ * ▶ The answer — a `CompanionReport` — was thrown away, so a classic's parts kept
+ * in Wavelyne (`keptInApp`) and muted parts written anyway (`renderedMuted`)
+ * were said only in the folder's README.txt. ⚠ Kept in the store for
+ * `CompanionDone` to word as it draws; the last one goes at the next press.
  */
 export async function exportCompanion(): Promise<void> {
-  const { value, error } = await callBackendResult<unknown>('export_companion');
+  useProject.setState({ companion: null });
+  const { value, error } = await callBackendResult<CompanionReport | null>('export_companion');
   if (error !== undefined) {
     useProject.setState({ problem: { message: error } });
   } else if (value !== undefined && value !== null) {
-    useProject.setState({ problem: undefined });
+    useProject.setState({ problem: undefined, companion: value });
   }
+}
+
+/** ✕ on the line a finished companion export left — the producer has read it. */
+export function dismissCompanionReport(): void {
+  useProject.setState({ companion: null });
 }

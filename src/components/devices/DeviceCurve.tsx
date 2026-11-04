@@ -18,7 +18,7 @@
  * differently, which is exactly the class of defect § 5's gate 8 exists for.
  *
  * ⚠ **The axis is shared on purpose.** § 3.5: *"an EQ curve floating above its
- * own analyser is two pictures of one thing."* When the live spectrum arrives it
+ * own analyser is two pictures of one thing."* The live spectrum (TASK-414)
  * draws into this same box, on these same axes, because both come from
  * `fft::axis_hz`.
  */
@@ -27,11 +27,10 @@ import { useTranslation } from 'react-i18next';
 
 import type { CurvePoint } from '../../bindings/CurvePoint';
 import type { Band } from './bands';
-
-/** The bottom of the drawn frequency axis. ⚠ `wavelyne_dsp::fft::AXIS_LOW_HZ`. */
-const LOW_HZ = 20;
-/** And the top. ⚠ `wavelyne_dsp::fft::AXIS_HIGH_HZ`. */
-const HIGH_HZ = 20_000;
+import { SpectrumUnder } from './LiveFace';
+// ⛔ The drawn frequency axis is `liveReadings`' — the one the live spectrum
+// under this curve is drawn on (`wavelyne_dsp::fft::AXIS_LOW_HZ` … `AXIS_HIGH_HZ`).
+import { AXIS_HIGH_HZ, AXIS_LOW_HZ, SPECTRUM_FLOOR_DB, xOfHz, type Spectrum } from './liveReadings';
 
 /**
  * ⛔ **How far up and down the box reaches**, in decibels.
@@ -56,7 +55,7 @@ const HEIGHT = 160;
 /** ⛔ The inverse of [`xOf`] — a position across the box, back to a frequency. */
 function hzAt(x: number): number {
   const travel = Math.min(1, Math.max(0, x / WIDTH));
-  return LOW_HZ * (HIGH_HZ / LOW_HZ) ** travel;
+  return AXIS_LOW_HZ * (AXIS_HIGH_HZ / AXIS_LOW_HZ) ** travel;
 }
 
 /** ⛔ The inverse of [`yOf`] — a position down the box, back to a level. */
@@ -67,8 +66,7 @@ function dbAt(y: number): number {
 
 /** Where a frequency sits across the box. */
 function xOf(hz: number): number {
-  const travel = Math.log(hz / LOW_HZ) / Math.log(HIGH_HZ / LOW_HZ);
-  return Math.min(1, Math.max(0, travel)) * WIDTH;
+  return xOfHz(hz, WIDTH);
 }
 
 /** Where a level sits down it. */
@@ -102,6 +100,13 @@ export interface DeviceCurveProps {
    * the two would disagree about coalescing, about undo, or about both.
    */
   readonly onParam?: ((index: number, value: number) => void) | undefined;
+  /**
+   * ⛔⛔ **The live spectrum the curve is drawn over** — TASK-414: what went
+   * in (a faint line) and what came out (filled), by 1/6-octave band in dBFS,
+   * on this box's frequency axis and a dBFS axis of its own (0 at the top,
+   * `SPECTRUM_FLOOR_DB` at the bottom). ⚠ Absent until the engine answers.
+   */
+  readonly spectrum?: Spectrum | null;
 }
 
 /**
@@ -112,11 +117,14 @@ export interface DeviceCurveProps {
  * and a compressor drawn as a flat equaliser is the second one told about the
  * first.
  */
-export function DeviceCurve({ curve, name, bands = [], onParam }: DeviceCurveProps) {
+export function DeviceCurve({ curve, name, bands = [], onParam, spectrum }: DeviceCurveProps) {
   const { t } = useTranslation();
   if (curve.length === 0) {
     return null;
   }
+  // ⛔ TASK-414: the sound under the curve — the same frequency axis, its own
+  // dBFS scale, named in the caption.
+  const heard = spectrum ?? null;
 
   const draggable = onParam !== undefined && bands.length > 0;
 
@@ -180,6 +188,11 @@ export function DeviceCurve({ curve, name, bands = [], onParam }: DeviceCurvePro
             />
           ))}
         </g>
+        {heard !== null && (
+          <g data-testid="curve-spectrum">
+            <SpectrumUnder spectrum={heard} width={WIDTH} height={HEIGHT} testId="curve-spectrum" />
+          </g>
+        )}
         <path className="wavelyne-device-curve-line" d={path} />
         {/* ⛔⛔ **THE HANDLES** — owner, 2026-09-15, from the EQ Eight screenshot.
             ▶ One grab moves frequency AND gain, which is the gesture; reaching
@@ -226,9 +239,14 @@ export function DeviceCurve({ curve, name, bands = [], onParam }: DeviceCurvePro
           reader gets them, a producer can select them, and they scale with the
           interface's own type rather than with the drawing. */}
       <figcaption className="wavelyne-device-curve-scale">
-        <span>{labelHz(GRID_HZ[0] ?? LOW_HZ)}</span>
+        <span>{labelHz(GRID_HZ[0] ?? AXIS_LOW_HZ)}</span>
         <span>{t('devices.curveRange', { range: RANGE_DB })}</span>
-        <span>{labelHz(GRID_HZ[GRID_HZ.length - 1] ?? HIGH_HZ)}</span>
+        {heard !== null && (
+          <span data-testid="curve-spectrum-range">
+            {t('devices.faces.spectrumRange', { floor: SPECTRUM_FLOOR_DB })}
+          </span>
+        )}
+        <span>{labelHz(GRID_HZ[GRID_HZ.length - 1] ?? AXIS_HIGH_HZ)}</span>
       </figcaption>
     </figure>
   );

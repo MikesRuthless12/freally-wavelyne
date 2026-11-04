@@ -146,7 +146,10 @@ pub fn merge_patch(patch: &str, on_disk: Option<&str>) -> Option<String> {
 ///
 /// ⚠ A document that will not parse, or has no `export` key, is the defaults.
 /// A producer who has never opened Settings has neither, and their export must
-/// work.
+/// work. ⛔ **And an `export` holding only some parts is those parts, each
+/// other one its default** (`ExportSettings`' `#[serde(default)]`): the page
+/// writes only the parts that moved, so a fresh profile that chose a folder
+/// stores nothing else — and that folder was read back empty (425.5b).
 #[must_use]
 pub fn export_settings_in(document: Option<&str>) -> crate::exporting::ExportSettings {
     document
@@ -342,5 +345,82 @@ mod tests {
     fn a_first_run_has_no_document_at_all() {
         let after = merge_flag(None, "splashSeen", true).expect("merged");
         assert!(flag_in(&after, "splashSeen"));
+    }
+
+    /// ⛔⛔ **TASK-408A — WHICH PANEL WINDOWS WERE OPEN, KEPT WINDOW BY WINDOW.**
+    /// `openWindows` is the page's record of the windows open when Wavelyne
+    /// last ran, written as each opens and hides. ⚠ A document from before it
+    /// has none — every window opens hidden, as it always did — and the first
+    /// window to open or hide puts in its own part and nothing else: never a
+    /// stale copy of another window's, never Rust's own keys.
+    #[test]
+    fn the_open_windows_are_written_one_window_at_a_time() {
+        let old = r#"{"theme":"dark","poppedOut":{"mixer":true,"room":true},"window":{"x":1,"y":2,"width":3,"height":4,"maximized":false},"splashSeen":true}"#;
+        let read: Value = serde_json::from_str(old).expect("json");
+        assert!(read.get("openWindows").is_none());
+
+        let mixer = merge_patch(r#"{"openWindows":{"mixer":true}}"#, Some(old)).expect("merged");
+        let room = merge_patch(r#"{"openWindows":{"room":true}}"#, Some(&mixer)).expect("merged");
+        // ⚠ The mixer's own ✕: its part goes false, the room's stays.
+        let closed =
+            merge_patch(r#"{"openWindows":{"mixer":false}}"#, Some(&room)).expect("merged");
+        let value: Value = serde_json::from_str(&closed).expect("json");
+        assert_eq!(
+            value["openWindows"],
+            serde_json::json!({"mixer": false, "room": true}),
+            "⛔ one window's change put back another's"
+        );
+        assert_eq!(value["theme"], "dark");
+        assert_eq!(value["poppedOut"]["room"], true);
+        assert_eq!(value["window"]["width"], 3);
+        assert_eq!(value["splashSeen"], true);
+    }
+
+    /// ⛔⛔ **A PART OF THE EXPORT SETTINGS IS READ AS ITSELF, THE REST AS THE
+    /// DEFAULTS** — the closeout's release-window probe (425.5b).
+    ///
+    /// ▶ On a fresh profile, choosing Settings ▸ Export's folder wrote
+    /// `"export": {"folder": "…"}` and nothing else: the page writes only the
+    /// parts that moved (`partsChanged`, #15), and [`merge_patch`] merges them
+    /// into a document that held no `export` yet. ⛔ `ExportSettings` parsed
+    /// strictly, so the whole object failed, the folder read back empty — and
+    /// the Final check's *Export the masters* asked for a folder with a dialog
+    /// the producer had already answered; the companion export and the audio
+    /// drags read the same empty folder.
+    #[test]
+    fn a_partial_export_object_reads_each_missing_part_as_its_default() {
+        use crate::exporting::{ExportSettings, Writes};
+
+        // ⚠ Exactly the probe's document, through the page's own patch.
+        let stored = merge_patch(r#"{"export":{"folder":"x"}}"#, None).expect("merged");
+        assert_eq!(
+            export_settings_in(Some(&stored)),
+            ExportSettings {
+                folder: "x".to_owned(),
+                ..ExportSettings::default()
+            },
+            "⛔ the folder chosen is lost, or a part not written is not its default"
+        );
+
+        // ⚠ One level further: a `writes` holding one switch keeps the other two.
+        let one_switch = r#"{"export":{"writes":{"stems":false},"depth":16}}"#;
+        assert_eq!(
+            export_settings_in(Some(one_switch)),
+            ExportSettings {
+                depth: 16,
+                writes: Writes {
+                    stems: false,
+                    ..Writes::default()
+                },
+                ..ExportSettings::default()
+            }
+        );
+
+        // ⚠ The defaults themselves, unchanged: `{}` and no `export` at all.
+        assert_eq!(
+            export_settings_in(Some(r#"{"export":{}}"#)),
+            ExportSettings::default()
+        );
+        assert_eq!(export_settings_in(Some("{}")), ExportSettings::default());
     }
 }

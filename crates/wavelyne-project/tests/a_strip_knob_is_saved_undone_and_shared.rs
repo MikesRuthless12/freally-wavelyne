@@ -59,16 +59,25 @@ fn fx(project: &Project, track: TrackId) -> StripFx {
     }
 }
 
-/// Somewhere inside each knob's travel that is not its default.
+/// Somewhere inside each knob's travel that is not its default, three frames
+/// apart. ⚠ Across the whole travel, low to high, since TASK-423: the
+/// compressor's threshold tops out at 0 dB, where a fraction of the top is
+/// three times the same 0.
 fn a_setting(knob: StripFxField) -> [f32; 3] {
-    let (_, high) = knob.range();
-    [high * 0.25, high * 0.5, high * 0.75]
+    let (low, high) = knob.range();
+    [0.25, 0.5, 0.75].map(|at| (high - low).mul_add(at, low))
 }
 
 /// ⛔⛔ **EVERY KNOB LANDS ON ITS OWN FIELD, AND A DRAG IS ONE UNDO PRESS.**
+/// ⚠ Every knob, Granular and the compressor's five settings included
+/// (TASK-423); the compressor's SWITCH is a press, not a drag — see
+/// `the_compressor_switch_is_one_press_a_press`.
 #[test]
 fn every_knob_lands_on_its_own_field_and_a_drag_is_one_undo_press() {
-    for knob in StripFxField::ALL {
+    for knob in StripFxField::ALL
+        .into_iter()
+        .filter(|knob| *knob != StripFxField::CompressorOn)
+    {
         let (mut project, mut history, author, track) = a_session();
         assert!(
             fx(&project, track).is_default(),
@@ -92,7 +101,10 @@ fn every_knob_lands_on_its_own_field_and_a_drag_is_one_undo_press() {
         );
         // ⚠ And it landed on ITS field and nobody else's.
         for other in StripFxField::ALL.iter().filter(|other| **other != knob) {
-            assert!(other.get(&held) == 0.0, "{knob:?} also moved {other:?}");
+            assert!(
+                other.get(&held) == other.default_value(),
+                "{knob:?} also moved {other:?}"
+            );
         }
         assert_eq!(
             history.undo_depth(author),
@@ -141,7 +153,8 @@ fn turning_two_knobs_is_two_undo_steps() {
 }
 
 /// ⛔ **The knobs coalesce, the way the pan does** — and a click target does
-/// not, which is the line `Target::is_continuous` draws.
+/// not, which is the line `Target::is_continuous` draws: the compressor's
+/// switch (TASK-423) is a click.
 #[test]
 fn every_knob_is_a_dragged_target() {
     let id = TrackId::new();
@@ -150,13 +163,35 @@ fn every_knob_is_a_dragged_target() {
             id,
             field: knob.track_field(),
         };
-        assert!(
+        assert_eq!(
             target.is_continuous(),
-            "{knob:?} would make a drag one press per frame"
+            knob != StripFxField::CompressorOn,
+            "{knob:?}: a knob is dragged and the compressor's switch is pressed"
         );
         assert_eq!(knob.track_field().strip_fx(), Some(knob));
     }
     assert_eq!(TrackField::Muted.strip_fx(), None);
+}
+
+/// ⛔ **The compressor's switch: each press its own undo step** — TASK-423.
+/// On, off and on again is three presses, and three presses of undo put it
+/// back to off one at a time.
+#[test]
+fn the_compressor_switch_is_one_press_a_press() {
+    let (mut project, mut history, author, track) = a_session();
+    for (at, value) in [(10, 1.0), (11, 0.0), (12, 1.0)] {
+        history.observe(&commit(
+            &mut project,
+            ops::set_track_fx(track, StripFxField::CompressorOn, value),
+            at,
+        ));
+    }
+    assert!((fx(&project, track).compressor_on - 1.0).abs() < f32::EPSILON);
+    assert_eq!(history.undo_depth(author), 4, "the add and three presses");
+    let _ = history.undo(&mut project, author, 20);
+    assert!(fx(&project, track).compressor_on == 0.0, "one press undone");
+    let _ = history.undo(&mut project, author, 21);
+    assert!((fx(&project, track).compressor_on - 1.0).abs() < f32::EPSILON);
 }
 
 /// ⛔⛔ **A VALUE PAST THE TRAVEL, OR NOT A NUMBER, IS REFUSED — AND DECIDES
@@ -196,7 +231,7 @@ fn a_knob_past_its_travel_or_not_a_number_is_refused() {
                 "{knob:?} refused its own end {good}"
             );
         }
-        let _ = project.commit(ops::set_track_fx(track, knob, 0.0), 32);
+        let _ = project.commit(ops::set_track_fx(track, knob, knob.default_value()), 32);
     }
     assert!(
         (STRIP_EQ_RANGE_DB - 18.0).abs() < f32::EPSILON,

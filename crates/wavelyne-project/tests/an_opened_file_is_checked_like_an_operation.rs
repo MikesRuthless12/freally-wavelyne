@@ -180,6 +180,132 @@ fn a_whole_track_carrying_an_overlapping_comp_is_refused() {
     );
 }
 
+/// ⛔ **A classic's title is a name, and a name has a length** — FR-118's
+/// mark (`Track::classic`, TASK-408), the 425.2 review (F1R3). ▶ Every other
+/// string a track carries is held to `MAX_NAME_LEN`; the mark is written by
+/// a whole-track write — a peer's, or a file's — and nothing bounded it, so a
+/// stranger's bytes could pin megabytes on a track that every refusal to drag
+/// it then repeats.
+#[test]
+fn a_whole_track_carrying_a_classic_title_past_a_names_length_is_refused() {
+    let (mut project, id) = a_session();
+    let mut track = project
+        .track(id)
+        .cloned()
+        .unwrap_or_else(|| panic!("track"));
+    track.classic = Some("x".repeat(wavelyne_project::op::MAX_NAME_LEN + 1));
+    assert!(
+        project
+            .commit(ops::replace_track(track.clone()), 2)
+            .is_err(),
+        "⛔ a classic's title past a name's length passed the whole-track arm"
+    );
+    assert!(
+        project
+            .track(id)
+            .is_some_and(|track| track.classic.is_none()),
+        "and nothing was written"
+    );
+    // ⚠ A real classic's title still lands.
+    track.classic = Some("Ode to Joy".to_owned());
+    assert!(matches!(
+        project.commit(ops::replace_track(track), 3),
+        Ok(Some(_))
+    ));
+}
+
+/// ⛔ **And the same mark on a classic's PATTERN** — the 425.2 review (AR12):
+/// the material carries the classic's title too (`MidiSource::classic`), so a
+/// classic's clip moved to another track is still the classic's. A whole
+/// pattern is the one door to it — a peer's, a file's — and it is held to a
+/// name's length there, as the track's is: through an operation, and through a
+/// file.
+#[test]
+fn a_whole_pattern_carrying_a_classic_title_past_a_names_length_is_refused() {
+    let (mut project, _) = a_session();
+    let mut source = wavelyne_project::source::MidiSource::empty("Melody", 3840);
+    let id = source.id;
+    source.classic = Some("x".repeat(wavelyne_project::op::MAX_NAME_LEN + 1));
+    assert!(
+        project
+            .commit(ops::add_midi_source(source.clone()), 2)
+            .is_err(),
+        "⛔ a classic's title past a name's length passed the whole-pattern arm"
+    );
+    assert!(project.midi_source(id).is_none(), "and nothing was written");
+
+    // ⚠ A real classic's title lands — and a file carrying one past the
+    // length is refused, as a name past its length is.
+    source.classic = Some("Ode to Joy".to_owned());
+    commit(&mut project, ops::add_midi_source(source));
+    let mut value = manifest_of(&project);
+    value["midiSources"][id.to_string()]["classic"] =
+        serde_json::json!("x".repeat(wavelyne_project::op::MAX_NAME_LEN + 1));
+    assert!(
+        file::manifest::read(&bytes_of(&value)).is_err(),
+        "⛔ a file pinned a classic's title past a name's length on a pattern"
+    );
+}
+
+/// ⛔ **A classic's pattern keeps its mark through a save, and a file written
+/// before the mark opens with none** — AR12. ⚠ And a pattern that is not a
+/// classic's writes no key at all, so every other file is the bytes it was.
+#[test]
+fn a_patterns_classic_mark_survives_a_save_and_an_older_file_opens_with_none() {
+    let (mut project, _) = a_session();
+    let mut melody = wavelyne_project::source::MidiSource::empty("Melody", 3840);
+    melody.classic = Some("Ode to Joy".to_owned());
+    let plain = wavelyne_project::source::MidiSource::empty("Mine", 3840);
+    let (melody_id, plain_id) = (melody.id, plain.id);
+    commit(&mut project, ops::add_midi_source(melody));
+    commit(&mut project, ops::add_midi_source(plain));
+
+    let value = manifest_of(&project);
+    assert_eq!(
+        value["midiSources"][melody_id.to_string()]["classic"],
+        serde_json::json!("Ode to Joy"),
+        "the mark is written"
+    );
+    assert!(
+        value["midiSources"][plain_id.to_string()]
+            .get("classic")
+            .is_none(),
+        "⚠ a pattern that is not a classic's wrote the key"
+    );
+
+    let bytes = file::to_bytes(&project, &serde_json::Map::new());
+    let reopened = match file::from_bytes(&bytes) {
+        Ok(opened) => opened.project,
+        Err(error) => panic!("the saved project did not reopen: {error}"),
+    };
+    assert_eq!(
+        reopened
+            .midi_source(melody_id)
+            .and_then(|source| source.classic.as_deref()),
+        Some("Ode to Joy"),
+        "⛔ the classic's mark was lost in a save"
+    );
+    assert_eq!(reopened, project);
+
+    // ⚠ A file written before the mark: no key, no mark, nothing to say.
+    let mut older = manifest_of(&project);
+    if let Some(source) = older["midiSources"][melody_id.to_string()].as_object_mut() {
+        source.remove("classic");
+    }
+    let opened = match file::manifest::read(&bytes_of(&older)) {
+        Ok(opened) => opened,
+        Err(error) => panic!("⛔⛔ a file from before the mark did not open: {error}"),
+    };
+    assert!(opened.repairs.is_empty(), "{:?}", opened.repairs);
+    assert_eq!(
+        opened
+            .project
+            .midi_source(melody_id)
+            .map(|source| source.classic.clone()),
+        Some(None)
+    );
+}
+
 /// ⚠ **THE NEGATIVE CONTROL.** A clean replacement still lands, so the four
 /// refusals above are about the values and not about the arm.
 #[test]
@@ -333,6 +459,89 @@ fn a_snapshot_carrying_a_lane_value_of_a_thousand_arrives_clamped() {
         highest <= 1.0,
         "⛔⛔ an automation point of {highest} reached the project through the reader"
     );
+}
+
+/// ⛔⛔ **THE MASTER'S GRANULAR IN A FILE IS HELD TO ITS TRAVEL** — TASK-423,
+/// the 425.2 review (F1R1).
+///
+/// ▶ `ProjectField::MasterGranular` is checked against the strips' Granular
+/// travel when it is EDITED, and `Project::validate` / `Project::repaired` —
+/// the door every opened file and every peer's snapshot comes through — never
+/// looked at it: a file saying 7 opened with the master's knob at 700 %, the
+/// mixer drew it there, and a save wrote it back. ⚠ Clamped and said, as the
+/// master fader is; a number that is not one (`1e39` reads as an infinity) is
+/// zero — Granular out of the path.
+#[test]
+fn a_file_carrying_the_masters_granular_past_its_travel_opens_with_it_clamped() {
+    for (written, opens_at) in [(7.0_f64, 1.0_f32), (-3.0, 0.0), (1e39, 0.0)] {
+        let (project, _) = a_session();
+        let mut value = manifest_of(&project);
+        value["masterGranular"] = serde_json::json!(written);
+        let opened = match file::manifest::read(&bytes_of(&value)) {
+            Ok(opened) => opened,
+            Err(error) => panic!("⚠ one wrong number must not lose the project: {error}"),
+        };
+        let held = opened.project.master_granular();
+        assert!(
+            held.to_bits() == opens_at.to_bits(),
+            "⛔⛔ a file's master Granular of {written} opened at {held}, not {opens_at}"
+        );
+        assert!(
+            !opened.repairs.is_empty(),
+            "⚠ the master's Granular was changed on the way in and nothing said so"
+        );
+        assert!(opened.project.validate().is_ok());
+    }
+}
+
+/// ⛔⛔ **A STRIP COMPRESSOR SETTING THAT IS NOT A NUMBER OPENS AT ITS DEFAULT,
+/// NOT AS A REFUSED FILE** — TASK-423, the 425.2 review (F1R2).
+///
+/// ▶ The repair turned every strip knob that is not a number into zero — the
+/// seven's and Granular's "out of the path" — and then validated. Zero is
+/// outside the compressor's ratio (1–20), attack (0.05–300 ms) and release
+/// (5–3000 ms), so the repair made a value its own check refused, and the
+/// WHOLE FILE was refused over one knob of a compressor that may not even be
+/// switched on: exactly what the reader promises never to do. ⚠ And a
+/// threshold that is not a number became 0 dB rather than its −18. ⛔ Not a
+/// number is the knob's own default — zero for every knob that has zero as
+/// its rest, Handscore's starting point for the compressor's settings.
+#[test]
+fn a_file_whose_strip_compressor_setting_is_not_a_number_opens_at_its_default() {
+    use wavelyne_project::track::StripFxField;
+    let knobs = [
+        ("compressorRatio", StripFxField::CompressorRatio),
+        ("compressorAttackMs", StripFxField::CompressorAttackMs),
+        ("compressorReleaseMs", StripFxField::CompressorReleaseMs),
+        ("compressorThresholdDb", StripFxField::CompressorThresholdDb),
+        ("compressorMakeupDb", StripFxField::CompressorMakeupDb),
+        ("granular", StripFxField::Granular),
+        ("room", StripFxField::Room),
+    ];
+    for (key, knob) in knobs {
+        let (project, id) = a_session();
+        let mut value = manifest_of(&project);
+        value["tracks"][id.to_string()]["fx"][key] = serde_json::json!(1e39);
+        let opened = match file::manifest::read(&bytes_of(&value)) {
+            Ok(opened) => opened,
+            Err(error) => {
+                panic!("⛔⛔ a file whose strip {key} is not a number was refused whole: {error}")
+            }
+        };
+        let held = opened
+            .project
+            .track(id)
+            .map_or(f32::NAN, |track| knob.get(&track.fx));
+        assert!(
+            held.to_bits() == knob.default_value().to_bits(),
+            "⛔ the strip's {key}, not a number, opened at {held} rather than its default {}",
+            knob.default_value()
+        );
+        assert!(
+            !opened.repairs.is_empty(),
+            "⚠ the strip's {key} was changed on the way in and nothing said so"
+        );
+    }
 }
 
 /// ⛔ **A reference to nothing is structural, and structural is refused.**

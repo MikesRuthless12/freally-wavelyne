@@ -24,13 +24,18 @@
  * saying *something happened once*.
  */
 
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
+import type { CompanionReport } from '../../bindings/CompanionReport';
+import { listOf } from '../../i18n/list';
 import { fileFraction, overallFraction, useExportOptions } from '../../state/exporting';
+import { dismissCompanionReport } from '../../state/project';
+import { useProject } from '../../state/seam';
 
 import { percentOf } from './layout';
 import { ProgressBar } from './ProgressBar';
-import { StatusBar } from './StatusBar';
+import { DismissButton, StatusBar } from './StatusBar';
 
 export function ExportBar() {
   const { t } = useTranslation();
@@ -69,4 +74,45 @@ export function ExportBar() {
       </span>
     </StatusBar>
   );
+}
+
+/**
+ * ⛔⛔ **WHAT A FINISHED COMPANION EXPORT KEPT BACK, AND WHAT IT WROTE ANYWAY** — 425.2 (CR10).
+ *
+ * ▶ The export's answer named both and the page threw it away, so they were said only in the
+ * folder's README.txt: a classic's melody, counter or bass kept in Wavelyne rather than written
+ * as MIDI (FR-118), and a muted part written all the same. A producer handing the folder on
+ * learned of a missing part from the collaborator. ⚠ Beside the export bar, worded as it draws
+ * (so a language change re-words it), and gone at the ✕ or the next export. An export with
+ * neither says nothing: that is no news.
+ */
+export function CompanionDone() {
+  const { t, i18n } = useTranslation();
+  const report = useProject((state) => state.companion);
+  if (report === null) return null;
+  const lines = companionLines(report, t, i18n.language);
+  if (lines.length === 0) return null;
+
+  return (
+    <StatusBar testId="export-companion-done">
+      {lines.map((line) => (
+        <span key={line} className="wavelyne-convert-note">
+          {line}
+        </span>
+      ))}
+      <DismissButton onClick={dismissCompanionReport} testId="export-companion-dismiss" />
+    </StatusBar>
+  );
+}
+
+/** One line for each list the report carries, each part by name. */
+function companionLines(report: CompanionReport, t: TFunction, locale: string): string[] {
+  const lines: string[] = [];
+  if (report.keptInApp.length > 0) {
+    lines.push(t('export.keptInApp', { names: listOf(report.keptInApp, locale) }));
+  }
+  if (report.renderedMuted.length > 0) {
+    lines.push(t('export.renderedMuted', { names: listOf(report.renderedMuted, locale) }));
+  }
+  return lines;
 }

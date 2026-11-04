@@ -103,6 +103,7 @@ function clipView(over: Partial<AudioEditorView> = {}): AudioEditorView {
     stretch: 'off',
     warpBars: 0,
     canRepitch: true,
+    pitchMoves: [],
     ...over,
   };
 }
@@ -353,5 +354,42 @@ describe('⛔ CRA10 — an envelope sweep replaces what it swept over', () => {
     // ⚠ And the ones outside it survive.
     expect(edit.points.find((point) => point.tick === 900)?.gain).toBe(1);
     expect(edit.points.find((point) => point.tick === 1380)?.gain).toBe(1);
+  });
+});
+
+describe('⛔ a gesture whose pointer is lost leaves nothing held — 425.2', () => {
+  // ▶ Only `pointercancel` let go of a gesture. A capture lost any other way
+  // (the window losing the pointer, the element taken from under it) left the
+  // grip held: the next hover — no button down — went on dragging the
+  // selection, and a stray release later committed a trim nobody was making.
+  it('⛔ hovering after the capture is lost selects nothing', () => {
+    const canvas = open();
+    fireEvent.pointerDown(canvas, { button: 0, clientX: 400, clientY: 150 });
+    fireEvent.pointerMove(canvas, { clientX: 500, clientY: 150 });
+    const chosen = useAudioEditor.getState().selection;
+    expect(chosen).toBeDefined();
+    fireEvent.lostPointerCapture(canvas);
+    fireEvent.pointerMove(canvas, { clientX: 800, clientY: 150 });
+    expect(useAudioEditor.getState().selection).toEqual(chosen);
+  });
+
+  it('⛔ an edge whose capture is lost trims nothing on a later release', async () => {
+    const canvas = open();
+    fireEvent.pointerDown(canvas, { button: 0, clientX: 2, clientY: 150 });
+    fireEvent.pointerMove(canvas, { clientX: 250, clientY: 150 });
+    fireEvent.lostPointerCapture(canvas);
+    fireEvent.pointerUp(canvas, { clientX: 250, clientY: 150 });
+    await settle();
+    expect(sent).toEqual([]);
+  });
+
+  it('⚠ the ordinary release still lands — the capture is let go AFTER it', async () => {
+    const canvas = open();
+    fireEvent.pointerDown(canvas, { button: 0, clientX: 2, clientY: 150 });
+    fireEvent.pointerMove(canvas, { clientX: 250, clientY: 150 });
+    fireEvent.pointerUp(canvas, { clientX: 250, clientY: 150 });
+    fireEvent.lostPointerCapture(canvas);
+    await settle();
+    expect(sent.at(-1)).toMatchObject({ do: 'trimClip', startTick: 960 });
   });
 });

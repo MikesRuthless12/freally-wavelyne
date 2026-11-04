@@ -161,6 +161,11 @@ export interface SidechainChoice {
   readonly sources: readonly TrackSource[];
   /** A pick — a track's id, or `null` for none. */
   readonly onChange: (source: string | null) => void;
+  /**
+   * ⛔ **The track that keyed this one has been deleted** — TASK-416 (`RackView.keyGone`).
+   * The card says so, rather than showing *None* as though nobody had chosen one.
+   */
+  readonly gone?: boolean;
 }
 
 export function DeviceCardView({
@@ -353,22 +358,29 @@ export function DeviceCardView({
             From* beside it is the same shape): every plugin on the track with a
             side chain hears it. *None* is always offered, so a key can be
             undone — a picker you cannot back out of is a trap.
-            ⚠ `card.sidechain` alone decides: Rust fills it only for a running
-            plugin, so a stock device and a missing one never carry it. */}
-        {card.sidechain === true &&
-        sidechain !== undefined &&
-        (sidechain.sources.length > 0 || sidechain.from !== null) ? (
-          <TrackSourcePicker
-            className="wavelyne-device-sidechain"
-            title={t('devices.sidechainWhy')}
-            label={t('devices.sidechainFrom')}
-            ariaLabel={t('devices.sidechainFromFor', { name: card.name })}
-            none={t('devices.sidechainNone')}
-            value={sidechain.from}
-            sources={sidechain.sources}
-            onChange={sidechain.onChange}
-            testId={`device-sidechain-${card.id}`}
-          />
+            ⚠ `card.sidechain` alone decides: Rust fills it for a running
+            plugin, and for one of Wavelyne's own only where it has a
+            side-chain input (TASK-416: Wavelyne Ducker) — a missing plugin and
+            every other stock device never carry it.
+
+            ⛔ TASK-416: **a key whose track was deleted is said, not hidden.**
+            The track still names it (an undo of the deletion brings it back);
+            nothing keys the device, so it passes the sound untouched, and the
+            note says so beside the picker. ⚠ In the card's quiet voice
+            (`.wavelyne-device-guess`, which a collapsed rack hides): it looks
+            like the other notes a card makes about itself, so it wears no class
+            of its own for a rule nobody wrote. */}
+        {card.sidechain === true && sidechain?.gone === true ? (
+          <p
+            className="wavelyne-device-guess"
+            data-testid={`device-key-gone-${card.id}`}
+            role="status"
+          >
+            {t('devices.sidechainGone')}
+          </p>
+        ) : null}
+        {card.sidechain === true && sidechain !== undefined ? (
+          <SidechainPicker card={card} sidechain={sidechain} />
         ) : null}
 
         {card.knobs.length > 0 && !card.missing ? (
@@ -457,5 +469,52 @@ export function DeviceCardView({
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * ⛔ **What the picker's deleted-track entry is** — a value no track id can be (an id is a UUID).
+ */
+const KEY_GONE = '(deleted)';
+
+/**
+ * ⛔ **The card's *Sidechain from* picker** — TASK-361H, the track's key; *None* always offered.
+ *
+ * ⛔⛔ **A key whose track was deleted is an entry of its own, shown chosen** — 425.2 (F2R9).
+ * ▶ Rust sends no `keyFrom` for it (`RackView.keyGone`), so the picker showed *None* — and
+ * choosing *None*, already shown, fired no change: the track went on naming a track the project
+ * no longer has, and only another track could replace it. ⚠ Now *A deleted track* is shown
+ * chosen, *None* clears the key (one undoable change, `setKeyFrom`), and the deleted track itself
+ * is no choice: picking it sends nothing. ⚠ Drawn with no other track left too, so the key can
+ * still be cleared.
+ */
+function SidechainPicker({
+  card,
+  sidechain,
+}: {
+  readonly card: DeviceCardData;
+  readonly sidechain: SidechainChoice;
+}) {
+  const { t } = useTranslation();
+  const gone = sidechain.gone === true && sidechain.from === null;
+  if (!gone && sidechain.sources.length === 0 && sidechain.from === null) return null;
+  return (
+    <TrackSourcePicker
+      className="wavelyne-device-sidechain"
+      title={t('devices.sidechainWhy')}
+      label={t('devices.sidechainFrom')}
+      ariaLabel={t('devices.sidechainFromFor', { name: card.name })}
+      none={t('devices.sidechainNone')}
+      value={gone ? KEY_GONE : sidechain.from}
+      sources={
+        gone
+          ? [{ trackId: KEY_GONE, name: t('devices.sidechainDeleted') }, ...sidechain.sources]
+          : sidechain.sources
+      }
+      onChange={(source) => {
+        if (source !== KEY_GONE) sidechain.onChange(source);
+      }}
+      testId={`device-sidechain-${card.id}`}
+    />
   );
 }

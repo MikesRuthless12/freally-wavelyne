@@ -10,7 +10,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BridgeRefusal, UNAVAILABLE, invoke } from './ipc';
+import { BridgeRefusal, UNAVAILABLE, invoke, refusalOf } from './ipc';
 
 const { callBackend } = vi.hoisted(() => ({ callBackend: vi.fn() }));
 
@@ -57,6 +57,35 @@ describe('the score seam (TASK-352)', () => {
     callBackend.mockResolvedValue(undefined);
     await expect(invoke('app_info')).rejects.toMatchObject({
       refusal: { key: UNAVAILABLE, args: { command: 'app_info' } },
+    });
+  });
+});
+
+describe('⛔ a refusal as a store keeps it (refusalOf)', () => {
+  it('⛔ names the command a refusal came back for when the bridge did not (425.2, BR11)', () => {
+    // ▶ A key no catalogue holds is said as `score:bridge.refused` — *could not do {{command}}* —
+    // and a refusal that carried no `command` read *could not do : *.
+    expect(refusalOf(new BridgeRefusal({ key: 'bridge.somethingNew' }), 'lessons_day')).toEqual({
+      key: 'bridge.somethingNew',
+      args: { command: 'lessons_day' },
+    });
+    expect(
+      refusalOf(
+        new BridgeRefusal({ key: 'listen.failed', args: { reason: 'busy' } }),
+        'listen_open',
+      ),
+    ).toEqual({ key: 'listen.failed', args: { command: 'listen_open', reason: 'busy' } });
+  });
+
+  it('⚠ keeps the command the bridge named itself', () => {
+    const refusal = { key: 'bridge.unknownCommand', args: { command: 'generate', fate: 'never' } };
+    expect(refusalOf(new BridgeRefusal(refusal), 'lessons_day')).toEqual(refusal);
+  });
+
+  it('says nothing answered, naming the command, when the road itself failed', () => {
+    expect(refusalOf(new Error('gone'), 'lessons_day')).toEqual({
+      key: UNAVAILABLE,
+      args: { command: 'lessons_day' },
     });
   });
 });

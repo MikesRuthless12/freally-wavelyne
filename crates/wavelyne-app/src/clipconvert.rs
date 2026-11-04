@@ -123,6 +123,10 @@ pub enum Step {
     Rendering,
     /// Writing the result where the project can find it.
     Writing,
+    /// ⛔ Moving a span's pitch, formants kept — a clip's rendition (TASK-412).
+    Shifting,
+    /// ⛔ Stretching a clip without moving its pitch — its rendition (TASK-413).
+    Stretching,
 }
 
 impl Step {
@@ -140,6 +144,8 @@ impl Step {
             Self::Hearing => wire::HEARING,
             Self::Rendering => wire::RENDERING,
             Self::Writing => wire::WRITING,
+            Self::Shifting => wire::SHIFTING,
+            Self::Stretching => wire::STRETCHING,
         }
     }
 
@@ -147,7 +153,14 @@ impl Step {
     ///
     /// ⚠ **A constant rather than a derive.** A step added without being added
     /// here is caught by `every_step_has_its_own_wire_code`, which counts.
-    pub const ALL: [Self; 4] = [Self::Reading, Self::Hearing, Self::Rendering, Self::Writing];
+    pub const ALL: [Self; 6] = [
+        Self::Reading,
+        Self::Hearing,
+        Self::Rendering,
+        Self::Writing,
+        Self::Shifting,
+        Self::Stretching,
+    ];
 }
 
 /// ⛔⛔ **WHAT A CONVERSION IS DOING, AND IT IS ALWAYS A NUMBER.**
@@ -1097,7 +1110,7 @@ mod tests {
             );
             seen.push(code);
         }
-        assert_eq!(seen.len(), 4, "a step was added without a wire code");
+        assert_eq!(seen.len(), 6, "a step was added without a wire code");
     }
 
     /// ⚠ A bar that starts full, or one that divides by zero, is a bar nobody

@@ -371,6 +371,7 @@ fn every_source_and_clip_builder_reaches_the_project() {
             warp_markers: Vec::new(),
             reversed: false,
             normalized: false,
+            pitch_moves: Vec::new(),
         },
     };
     let audio_id = audio_clip.id;

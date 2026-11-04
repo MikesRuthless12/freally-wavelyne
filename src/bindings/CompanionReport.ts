@@ -30,4 +30,12 @@ midi: number,
  * panel names them so a producer is not surprised by what a collaborator
  * can hear.
  */
-renderedMuted: Array<string>, };
+renderedMuted: Array<string>, 
+/**
+ * ⛔⛔ **The MIDI tracks whose notes stayed in Wavelyne**, by name — a
+ * classic's melody, counter or bass, or a track playing one's notes
+ * (FR-118, TASK-408; review 425.2). Only a classic's chords may leave the
+ * app as notes, so each is left out of `midi/` and of the type-1 file, and
+ * the README names it, as it names a muted part.
+ */
+keptInApp: Array<string>, };

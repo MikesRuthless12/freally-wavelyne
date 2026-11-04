@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "Freally Wavelyne समझ नहीं पाया कि {{command}} कैसे करना है।",
+    "lessonInRoom": "जब तक कमरा साझा है, पाठ प्रतीक्षा करता है। पाठ शुरू करने के लिए कमरा छोड़ें।",
     "refused": "Freally Wavelyne {{command}} नहीं कर सका: {{reason}}",
+    "startMissing": "इस चरण का शुरुआती गीत अभी Freally Wavelyne के इस संस्करण में नहीं है।",
     "unavailable": "Freally Wavelyne से {{command}} करने को नहीं कहा जा सका: किसी ने जवाब नहीं दिया।",
     "unknownClassic": "Freally Wavelyne में ऐसा कोई क्लासिक गीत नहीं है।",
     "unknownCommand": "Freally Wavelyne से ऐसा काम करने को कहा गया जिसे वह नहीं जानता: {{command}}।",

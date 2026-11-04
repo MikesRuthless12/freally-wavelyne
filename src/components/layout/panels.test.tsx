@@ -11,23 +11,29 @@
  * come apart.
  */
 
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
 
 import { AppFrame } from './AppFrame';
 import { PanelWindow } from './PanelWindow';
+import { MenuBar } from '../menus/MenuBar';
+import { resetMenusForTest } from '../menus/openMenu';
+import { PanelButtons } from '../titlebar/PanelButtons';
+import { IS_APPLE, SHORTCUTS } from '../../lib/shortcuts';
+import { useShortcuts } from '../../lib/useShortcuts';
 import { resetPanelsForTest, takePanelMask, usePanels } from '../../state/panels';
 import {
   DEFAULTS,
   DETACHABLE_IDS,
+  KEY_COLUMN_MIN,
   PANEL_IDS,
   POPPABLE_IDS,
   resetPreferencesForTest,
   usePreferences,
 } from '../../state/preferences';
-import { useViewport } from '../../state/layout';
+import { regionMeta, useViewport } from '../../state/layout';
 import { resetMixerForTest } from '../../state/mixer';
 import { resetArrangementForTest } from '../../state/arrangement';
 
@@ -79,6 +85,11 @@ function frameAtFullWidth(): void {
     useViewport.getState().setWidth(1920);
   });
 }
+
+/** How long a lazily loaded panel may take to first appear (a cold chunk, the suite at full load). */
+const LAZY_PANEL = { timeout: 10_000 };
+// …and the test around such a wait may run past vitest's 5 s.
+vi.setConfig({ testTimeout: 20_000 });
 
 describe('detachable panels', () => {
   beforeEach(() => {
@@ -449,7 +460,17 @@ describe('⛔⛔ the first-run layout (TASK-398B)', () => {
     expect(screen.getByTestId('transport')).toBeInTheDocument();
     expect(screen.getByTestId('region-patterns')).toBeInTheDocument();
     expect(screen.getByTestId('region-arrangement')).toBeInTheDocument();
-    for (const id of ['explorer', 'editor', 'mixer', 'room', 'stage', 'sheets'] as const) {
+    for (const id of [
+      'explorer',
+      'editor',
+      'mixer',
+      'room',
+      'stage',
+      'sheets',
+      'lessons',
+      // ⛔ Phase M6: a window of its own, like the Mixer.
+      'finalcheck',
+    ] as const) {
       expect(screen.queryByTestId(`region-${id}`), `${id} opened in the main window`).toBeNull();
     }
     // ⚠ And no empty left column waiting for an explorer that lives elsewhere.
@@ -459,11 +480,18 @@ describe('⛔⛔ the first-run layout (TASK-398B)', () => {
   it('⛔ a panel that lives in a window is never drawn docked, whatever its flag says', () => {
     act(() => {
       usePreferences.setState({
-        panels: { ...DEFAULTS.panels, mixer: true, explorer: true, room: true, editor: true },
+        panels: {
+          ...DEFAULTS.panels,
+          mixer: true,
+          explorer: true,
+          room: true,
+          editor: true,
+          finalcheck: true,
+        },
       });
     });
     frameAtFullWidth();
-    for (const id of ['explorer', 'editor', 'mixer', 'room'] as const) {
+    for (const id of ['explorer', 'editor', 'mixer', 'room', 'finalcheck'] as const) {
       expect(screen.queryByTestId(`region-${id}`), id).toBeNull();
     }
   });
@@ -493,7 +521,7 @@ describe('⛔⛔ the Sheets panel (TASK-390, TASK-398B)', () => {
     const region = screen.getByTestId('region-sheets');
     expect(region).toHaveAccessibleName('Sheets');
     // ⛔ Not a title and a button: the panel itself — ⚠ loaded when first shown (EFF#18).
-    expect(await screen.findByTestId('sheets-panel')).toBeInTheDocument();
+    expect(await screen.findByTestId('sheets-panel', {}, LAZY_PANEL)).toBeInTheDocument();
     // ⛔ The stage keeps its place under the arrangement (its ruler's preview);
     // the sheets sit over the piano roll that edits what they engrave.
     expect(screen.getByTestId('region-stage').compareDocumentPosition(region)).toBe(
@@ -511,6 +539,153 @@ describe('⛔⛔ the Sheets panel (TASK-390, TASK-398B)', () => {
     expect(screen.getByTestId('region-sheets')).toBeInTheDocument();
     expect(screen.queryByTestId('detach-sheets')).toBeNull();
     expect((DETACHABLE_IDS as readonly string[]).includes('sheets')).toBe(false);
+  });
+});
+
+describe('⛔⛔ the Lessons panel (TASK-401)', () => {
+  // ▶ TASK-400's answer (owner, 2026-11-04): *"A Lessons panel of its own, like
+  // the Stage and Sheets: a titlebar key, View ▸ Lessons, a `Mod+` number,
+  // hidden by default."*
+  beforeEach(() => {
+    asked.length = 0;
+    resetPanelsForTest();
+    resetPreferencesForTest();
+    resetMixerForTest();
+    resetArrangementForTest();
+    resetMenusForTest();
+  });
+
+  /** Shows the Lessons the way a store change does (a layout restore, another window). */
+  function showLessons(): void {
+    act(() => {
+      const { panels, update } = usePreferences.getState();
+      update({ panels: { ...panels, lessons: true } });
+    });
+  }
+
+  it('⛔ is registered: the eighth panel, on Mod+8, with its own glyph and name', () => {
+    // ⚠ The eighth: the Final check window (Phase M6) is the ninth.
+    expect(PANEL_IDS[7]).toBe('lessons');
+    expect(SHORTCUTS.find((shortcut) => shortcut.id === 'panel.lessons')?.chord).toBe('Mod+8');
+    expect(regionMeta('lessons')).toMatchObject({
+      glyph: 'lessons',
+      labelKey: 'panels.lessons',
+      hintKey: 'panels.lessonsHint',
+    });
+  });
+
+  it('opens hidden, and once shown is a COLUMN right of the File Explorer and left of the centre, with its CONTENT', async () => {
+    expect(DEFAULTS.panels.lessons).toBe(false);
+    everythingOpen();
+    act(() => {
+      usePreferences.setState({ panels: { ...usePreferences.getState().panels, lessons: false } });
+    });
+    frameAtFullWidth();
+    expect(screen.queryByTestId('region-lessons')).toBeNull();
+    expect(
+      screen.queryByTestId('splitter-lessons'),
+      'a splitter for a column not there',
+    ).toBeNull();
+
+    showLessons();
+    const region = screen.getByTestId('region-lessons');
+    expect(region).toHaveAccessibleName('Lessons');
+    // ⛔ Not a title and a button: the panel itself — ⚠ loaded when first shown.
+    // ⚠ A lazily loaded chunk's first load is a cold module transform: 1 s (Testing Library's
+    // default) was not enough with the whole suite running on half the CPU (425.4).
+    expect(await screen.findByTestId('lessons-panel', {}, LAZY_PANEL)).toBeInTheDocument();
+    // ⛔ A column of the frame's row, sized by its own width — never a band in the centre.
+    expect(region).toHaveAttribute('data-size', 'lessons');
+    expect(region.parentElement).toHaveClass('wavelyne-frame-body');
+    expect(region.closest('.wavelyne-centre')).toBeNull();
+    // The explorer's column and its splitter, then the lessons and theirs, then the centre.
+    const splitter = screen.getByTestId('splitter-lessons');
+    const centre = document.querySelector('.wavelyne-centre');
+    expect(centre).not.toBeNull();
+    expect(screen.getByTestId('splitter-explorer').compareDocumentPosition(region)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(region.compareDocumentPosition(splitter)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(splitter.compareDocumentPosition(centre as Element)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // ⚠ A vertical boundary, floored at one command key.
+    expect(splitter).toHaveAttribute('aria-orientation', 'vertical');
+    expect(splitter).toHaveAttribute('aria-valuemin', String(KEY_COLUMN_MIN));
+  });
+
+  it('⚠ its splitter grows the column as it moves toward the centre', () => {
+    everythingOpen();
+    frameAtFullWidth();
+    const before = usePreferences.getState().panelSizes.lessons;
+    // ⚠ `grows="start"`: the column is on the boundary's left, as the explorer's is.
+    fireEvent.keyDown(screen.getByTestId('splitter-lessons'), { key: 'ArrowRight' });
+    expect(usePreferences.getState().panelSizes.lessons).toBe(before + 8);
+    fireEvent.keyDown(screen.getByTestId('splitter-lessons'), { key: 'Home' });
+    expect(usePreferences.getState().panelSizes.lessons).toBe(KEY_COLUMN_MIN);
+  });
+
+  it('⛔ is opened by its titlebar key, by View ▸ Lessons and by Mod+8 — each drawing it here', async () => {
+    renderHook(() => useShortcuts(true));
+    render(
+      <>
+        <PanelButtons />
+        <MenuBar />
+        <AppFrame />
+      </>,
+    );
+    act(() => {
+      useViewport.getState().setWidth(1920);
+    });
+    const shown = () => screen.queryByTestId('region-lessons') !== null;
+    expect(shown()).toBe(false);
+
+    // The titlebar key.
+    fireEvent.click(screen.getByTestId('panel-button-lessons'));
+    expect(shown(), 'the titlebar key drew nothing').toBe(true);
+    fireEvent.click(screen.getByTestId('panel-button-lessons'));
+    await waitFor(() => {
+      expect(shown()).toBe(false);
+    });
+
+    // View ▸ Lessons.
+    fireEvent.click(screen.getByTestId('view-menu-button'));
+    fireEvent.click(screen.getByTestId('menu-view-lessons'));
+    expect(shown(), 'View ▸ Lessons drew nothing').toBe(true);
+    fireEvent.click(screen.getByTestId('view-menu-button'));
+    fireEvent.click(screen.getByTestId('menu-view-lessons'));
+    await waitFor(() => {
+      expect(shown()).toBe(false);
+    });
+
+    // Mod+8 — ⚠ the physical key (`code`), and this platform's one modifier.
+    const press = () => {
+      act(() => {
+        fireEvent.keyDown(document.body, {
+          key: '8',
+          code: 'Digit8',
+          ctrlKey: !IS_APPLE,
+          metaKey: IS_APPLE,
+        });
+      });
+    };
+    press();
+    expect(shown(), 'Mod+8 drew nothing').toBe(true);
+    press();
+    await waitFor(() => {
+      expect(shown()).toBe(false);
+    });
+    // ⛔ Never a window: no door of the three asked Rust for one.
+    expect(asked.filter((call) => call.name.startsWith('panel_'))).toEqual([]);
+  });
+
+  it('⛔ has no way out to a window of its own: its clock and its stage are this window’s', () => {
+    everythingOpen();
+    frameAtFullWidth();
+    expect(screen.getByTestId('region-lessons')).toBeInTheDocument();
+    expect(screen.queryByTestId('detach-lessons')).toBeNull();
+    expect((DETACHABLE_IDS as readonly string[]).includes('lessons')).toBe(false);
+    expect((POPPABLE_IDS as readonly string[]).includes('lessons')).toBe(false);
   });
 });
 

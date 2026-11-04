@@ -24,8 +24,9 @@
 //!   a number at all, where the field has one obvious safe value: a fader, a
 //!   pan, a send, a clip gain, an automation or envelope point, a Kata stamp, a
 //!   DC offset, a tempo, a device control, a note's MIDI bytes, a take lane, a
-//!   comp crossfade. ⚠ Refusing would lose a producer's whole project over one
-//!   value an older build let through.
+//!   comp crossfade, a pitch move (one over no frames, which moves nothing, is
+//!   dropped — the 425.2 review, F1R9). ⚠ Refusing would lose a producer's
+//!   whole project over one value an older build let through.
 //! - **Sorted, and reported** — a list whose only defect is its order: a tempo
 //!   map and a metre map (two marks on one tick keep the LATER one, which is
 //!   what `ops::set_tempo_map` does), a lane's points, an envelope, a controller
@@ -49,13 +50,14 @@
 use std::collections::BTreeSet;
 
 use super::{
-    check_balance, check_chain, check_gain, check_identity, check_name, check_pan, check_tempo_map,
-    check_time_sig_map, check_track, normalised_order, slots_of, ApplyError, Project, Staged,
-    MAX_TEMPO, MIN_TEMPO,
+    check_balance, check_chain, check_gain, check_identity, check_name, check_pan,
+    check_strip_knob, check_tempo_map, check_time_sig_map, check_track, normalised_order, slots_of,
+    ApplyError, Project, Staged, MAX_TEMPO, MIN_TEMPO,
 };
-use crate::clip::ClipContent;
+use crate::clip::{ClipContent, PitchMove, MAX_PITCH_CENTS, MAX_PITCH_SEMITONES};
 use crate::id::TrackId;
 use crate::op::{MAX_GAIN_DB, MIN_GAIN_DB};
+use crate::track::StripFxField;
 
 /// ⚠ The tempo a mark that is not a number becomes — the one `Project::new`
 /// opens with.
@@ -91,6 +93,10 @@ impl Project {
         check_gain(self.master_gain_db)?;
         check_pan(self.master_pan)?;
         check_balance(self.audio_midi_balance)?;
+        // ⛔ TASK-423 (the 425.2 review, F1R1): the master's Granular, against
+        // the strips' own travel — the check `ProjectField::MasterGranular`
+        // gets as an edit, which this door never asked.
+        check_strip_knob(StripFxField::Granular, f64::from(self.master_granular))?;
         check_chain(&self.master_chain, TrackId::nil())?;
 
         // ⛔ Exactly the tracks, once each — `tracks()` walks this list.
@@ -265,6 +271,12 @@ impl Project {
         // ⚠ TASK-393B: the balance runs −1 to +1 as a pan does, and a value
         // that is not a number is both kinds at full.
         said.pan("the Audio ↔ MIDI balance", &mut self.audio_midi_balance);
+        // ⛔ TASK-423 (F1R1): the master's one strip knob, as a track's are.
+        said.knob(
+            "the master",
+            StripFxField::Granular,
+            &mut self.master_granular,
+        );
         said.controls("the master chain", &mut self.master_chain);
         let order = normalised_order(&self.track_order, &[], &self.tracks);
         if order != self.track_order {
@@ -357,6 +369,24 @@ impl Project {
                 if *transpose_semis < -127 {
                     *transpose_semis = -127;
                     said.note(format!("the clip {name} was transposed past -127"));
+                }
+            }
+            // ⛔ F1R9 (the 425.2 review): one move past the travel, or over no
+            // frames, refused the WHOLE file at `Staged::check_clip`. ⚠ The
+            // count is not touched here: past the bound is structural, and
+            // refused.
+            if let ClipContent::Audio { pitch_moves, .. } = &mut clip.content {
+                let (dropped, clamped) = repair_pitch_moves(pitch_moves);
+                if dropped {
+                    said.note(format!(
+                        "the clip {name} held a pitch move over no frames; it was dropped"
+                    ));
+                }
+                if clamped {
+                    said.note(format!(
+                        "a pitch move on the clip {name} went past {MAX_PITCH_SEMITONES} \
+                         semitones or {MAX_PITCH_CENTS} cents; it was held there"
+                    ));
                 }
             }
             // ⛔ CRPA12's legacy: a clip whose source is not in the file.
@@ -498,16 +528,27 @@ impl Repairs {
         }
     }
 
-    /// ⛔ The strip's seven knobs, each clamped to its own travel; not a number
-    /// is zero — which is that stage switched out, the one obvious safe value.
+    /// ⛔ One strip knob, clamped to its own travel; not a number is the knob's
+    /// own default — zero for the seven, Granular and the compressor's switch
+    /// (that stage out of the path), Handscore's starting point for the
+    /// compressor's settings.
+    ///
+    /// ▶ The 425.2 review (F1R2): not a number was zero for every knob, and
+    /// zero is outside the compressor's ratio (1–20), attack and release — so
+    /// the repair made a value `validate` then refused, and the WHOLE FILE was
+    /// refused over one setting of a compressor that may not even be on.
+    fn knob(&mut self, whose: &str, knob: StripFxField, slot: &mut f32) {
+        let (low, high) = knob.range();
+        let was = *slot;
+        if clamp_in_place(slot, low, high, knob.default_value()) {
+            self.note(format!("{} on {whose} at {was} became {slot}", knob.what()));
+        }
+    }
+
+    /// ⛔ Every knob of a strip — see [`Self::knob`].
     fn strip(&mut self, name: &str, fx: &mut crate::track::StripFx) {
-        for knob in crate::track::StripFxField::ALL {
-            let (low, high) = knob.range();
-            let slot = knob.slot(fx);
-            let was = *slot;
-            if clamp_in_place(slot, low, high, 0.0) {
-                self.note(format!("{} on {name} at {was} became {slot}", knob.what()));
-            }
+        for knob in StripFxField::ALL {
+            self.knob(name, knob, knob.slot(fx));
         }
     }
 
@@ -564,6 +605,21 @@ fn clamp_signed(slot: &mut i8, reach: i8) -> bool {
     let moved = next != *slot;
     *slot = next;
     moved
+}
+
+/// ⛔ **A clip's pitch moves, as a file may carry them, held to the travel** —
+/// F1R9: a move over no frames (it moves nothing) dropped, the semitones and
+/// the cents clamped to their ends, the order — which decides an overlap —
+/// kept. Answers whether any was dropped, and whether any was clamped.
+fn repair_pitch_moves(moves: &mut Vec<PitchMove>) -> (bool, bool) {
+    let before = moves.len();
+    moves.retain(|step| step.start_frame < step.end_frame);
+    let mut clamped = false;
+    for step in moves.iter_mut() {
+        clamped |= clamp_signed(&mut step.semitones, MAX_PITCH_SEMITONES);
+        clamped |= clamp_signed(&mut step.cents, MAX_PITCH_CENTS);
+    }
+    (moves.len() != before, clamped)
 }
 
 /// ⚠ A stable sort by key, so points on one tick keep the order they had.

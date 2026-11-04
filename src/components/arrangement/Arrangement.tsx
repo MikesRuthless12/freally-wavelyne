@@ -54,7 +54,7 @@ import { TOOLS, useArrangement, useMixer } from '../../state/seam';
 import { ConvertBar } from './ConvertBar';
 import { DropNotice } from './DropNotice';
 import { bounceToAudio } from '../../state/convert';
-import { ExportBar } from './ExportBar';
+import { CompanionDone, ExportBar } from './ExportBar';
 import { DismissButton } from './StatusBar';
 import { IntakeBar } from './IntakeBar';
 import { Readout } from './Readout';
@@ -72,6 +72,7 @@ import { wheelTheArrangement } from './wheel';
 import { useWheel } from '../../lib/useWheel';
 import { DragOutBar } from './DragOut';
 import { loadDragSupport } from '../../state/dragout';
+import { followLyricLaneAsks, useLyricLaneAsk } from '../../state/lyricLane';
 import { HardButton, HardToggle } from '../hardware/HardButton';
 
 /**
@@ -184,6 +185,23 @@ export function Arrangement() {
    * only asks that every mode work on one screen.
    */
   const [showLyrics, setShowLyrics] = useState(false);
+  // ⛔ A lesson's making step asks for the lane (TASK-402, `state/lyricLane.ts`): each new ask
+  // shows it, and this toggle still hides it again.
+  //
+  // ⛔ **Only an ask made since this arrangement mounted** — 425.2 (F2R7). ▶ Every ask ever made
+  // counted, so the arrangement mounting again (docked back from a window of its own) showed a
+  // lane the producer had hidden, from an ask long gone. ⚠ The count as it stood at mount is the
+  // last ask seen.
+  const laneAsked = useLyricLaneAsk((state) => state.asked);
+  const laneSeen = useRef(laneAsked);
+  useEffect(() => {
+    if (laneAsked === laneSeen.current) return;
+    laneSeen.current = laneAsked;
+    setShowLyrics(true);
+  }, [laneAsked]);
+  // ⛔ **And an ask made in another window** — 425.2 (F2R6): the Lessons panel is always in the
+  // application window, and this arrangement may be in a window of its own.
+  useEffect(() => followLyricLaneAsks(), []);
 
   useEffect(() => {
     // ⚠ `refreshArrangement` reads the clips too — see its note.
@@ -696,6 +714,10 @@ export function Arrangement() {
           because both are long jobs a producer starts from a menu and then
           waits on. */}
       <ExportBar />
+
+      {/* ⛔ **And what a finished one kept back or wrote anyway** — 425.2 (CR10):
+          a classic's parts kept in Wavelyne, muted parts written all the same. */}
+      <CompanionDone />
 
       {problem !== undefined && (
         <p className="wavelyne-arr-problem" role="status" data-testid="arrangement-problem">

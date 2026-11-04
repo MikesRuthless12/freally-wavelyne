@@ -144,6 +144,10 @@ ENV CARGO_BUILD_JOBS=8
 # cached and never read.
 ENV CARGO_INCREMENTAL=0
 ENV CARGO_PROFILE_DEV_DEBUG=0
+# ⚠ TASK-400C gave `[profile.test]` its own `debug = "line-tables-only"`, which
+# beats the dev profile's setting above; CI's test builds carry no debug info
+# either (425.2 HR5, with `ci.yml`'s `CARGO_PROFILE_TEST_DEBUG`).
+ENV CARGO_PROFILE_TEST_DEBUG=0
 ENV CARGO_TERM_COLOR=always
 ENV RUST_BACKTRACE=1
 

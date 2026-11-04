@@ -90,6 +90,20 @@ export const AREAS = [
   // ⚠ Phase M4, TASK-393A (2026-11-02): the track lock — a track's own state,
   // drawn by its header, its strip and its sheet chip alike.
   'tracks',
+  // ⚠ Phase M5, TASK-401 to TASK-408 (2026-11-04): the lessons — each course a
+  // feature of its own, the making steps' tools, Show me, the grade, history
+  // and the portfolio — and the classics and the passages, each named as its
+  // task's Verify names it.
+  'lessons',
+  'classics',
+  'passages',
+  // ⚠ Phase M5, TASK-405 (2026-11-04): live listening through Wavelyne's
+  // input — the input, the tuner, a lesson heard, the Monitor switch.
+  'listen',
+  // ⚠ Phase M6, TASK-417 to TASK-419 (2026-11-04): the Final check window — a
+  // master for each destination, the car and phone checks, *hear it as*, the
+  // Loudness Staircase and the Spec Gate, each named as its Verify names it.
+  'master',
 ];
 
 /**

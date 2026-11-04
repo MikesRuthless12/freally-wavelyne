@@ -133,6 +133,8 @@ use serde_json::{json, Value};
 
 use super::registry::Reading;
 use super::wire::{no_args, BridgeError};
+// ⛔ The Guitar Amp's type id, named once (`chains`).
+use crate::chains::GUITAR_AMP;
 use crate::clipconvert::{audible, voice_for};
 use crate::clipwindow::placed_notes;
 
@@ -541,10 +543,7 @@ fn own_instrument(track: &Track) -> InstrumentId {
     }
 }
 
-/// The Guitar Amp's type id (TASK-379, `wavelyne_dsp::registry`).
-const GUITAR_AMP: &str = "amp";
-
-/// Its control that picks the voicing: `Crunch` (0) or `High Gain` (1).
+/// The Guitar Amp's control that picks the voicing: `Crunch` (0) or `High Gain` (1).
 const AMP_MODEL: &str = "model";
 
 /// ⛔⛔ **THE ELECTRIC GUITAR THROUGH THE GUITAR AMP IS HANDSCORE'S ROCK

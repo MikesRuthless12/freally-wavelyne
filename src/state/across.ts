@@ -35,8 +35,13 @@ import type { OpenedClip } from '../bindings/OpenedClip';
 
 export type { Attention, OpenedClip };
 
-/** ⛔ Tells every other window where the producer is looking. */
-export async function shareAttention(attention: Attention): Promise<void> {
+/**
+ * ⛔ Tells every other window where the producer is looking. ⚠ The selection and the clip only:
+ * a lesson's lyric ask rides the same attention and is Rust's to keep (`lyric_lane_ask`).
+ */
+export async function shareAttention(
+  attention: Pick<Attention, 'selected' | 'clip'>,
+): Promise<void> {
   await callBackend('set_attention', {
     selected: attention.selected,
     clip: attention.clip,

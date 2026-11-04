@@ -716,6 +716,12 @@ pub struct Project {
     master_gain_db: f32,
     #[serde(default)]
     master_pan: f32,
+    /// ⛔ **The master's Granular** — TASK-423, see
+    /// [`crate::op::ProjectField::MasterGranular`]. ⚠ `serde(default)`, so a
+    /// `.wavelyne` written before it opens at zero, which is not there — what
+    /// it sounded like. ⛔ Always written, never skipped: see [`Self::battle`].
+    #[serde(default)]
+    master_granular: f32,
     /// ⛔⛔ **THE AUDIO ↔ MIDI BALANCE** — TASK-393B, see
     /// [`crate::op::ProjectField::AudioMidiBalance`]. −1 only the audio
     /// tracks, 0 both at full, +1 only the MIDI tracks.
@@ -928,6 +934,7 @@ impl Project {
             settings: ProjectSettings::default(),
             master_gain_db: 0.0,
             master_pan: 0.0,
+            master_granular: 0.0,
             // ⚠ TASK-393B: both kinds at full.
             audio_midi_balance: 0.0,
             // ⚠ Read from the tempo map that was just built, not from a
@@ -1354,6 +1361,7 @@ impl Project {
             settings: self.settings.clone(),
             master_gain_db: self.master_gain_db,
             master_pan: self.master_pan,
+            master_granular: self.master_granular,
             // ⚠ Read by nothing that plays the copy — the engine takes the
             // session's — and carried so the copy says what the song says.
             audio_midi_balance: self.audio_midi_balance,
@@ -1392,6 +1400,58 @@ impl Project {
         }
         copy.reindex();
         copy
+    }
+
+    /// ⛔⛔ **THIS PROJECT WITH NONE OF ITS HISTORY** — a copy to work on and
+    /// throw away; the 425.2 review (G-R5).
+    ///
+    /// ▶ *Suggest* (`wavelyne_app::suggest::listen::isolate`) and *Mix it for
+    /// me* cut a copy of the project for every render — and `clone` copied the
+    /// operation log with it: every operation the producer ever made, each with
+    /// both halves of its edits, for a copy nothing ever undoes or saves. ⛔
+    /// Every field but the log, which starts empty and the same author's, so
+    /// what is committed to the copy is attributed as it would be on the
+    /// original, and the copy renders what the project does.
+    ///
+    /// ⚠ Every field named rather than `..self.clone()`, so the log is never
+    /// cloned to be dropped, and a field added to `Project` is a decision here.
+    #[must_use]
+    pub fn without_history(&self) -> Self {
+        Self {
+            schema_version: self.schema_version,
+            id: self.id,
+            name: self.name.clone(),
+            created_at: self.created_at,
+            modified_at: self.modified_at,
+            wavelyne_version: self.wavelyne_version.clone(),
+            tempo_map: self.tempo_map.clone(),
+            time_sig_map: self.time_sig_map.clone(),
+            sample_rate: self.sample_rate,
+            ppq: self.ppq,
+            loop_span: self.loop_span,
+            markers: self.markers.clone(),
+            tracks: self.tracks.clone(),
+            track_order: self.track_order.clone(),
+            clips: self.clips.clone(),
+            midi_sources: self.midi_sources.clone(),
+            audio_sources: self.audio_sources.clone(),
+            master_chain: self.master_chain.clone(),
+            scenes: self.scenes.clone(),
+            katas: self.katas.clone(),
+            patterns: self.patterns.clone(),
+            lyrics: self.lyrics.clone(),
+            branches: self.branches.clone(),
+            battle: self.battle.clone(),
+            settings: self.settings.clone(),
+            master_gain_db: self.master_gain_db,
+            master_pan: self.master_pan,
+            master_granular: self.master_granular,
+            audio_midi_balance: self.audio_midi_balance,
+            length_ticks: self.length_ticks,
+            // ⛔ The one field left behind.
+            log: OperationLog::new(self.log.author()),
+            index: self.index.clone(),
+        }
     }
 
     /// How many clips there are, on every track.
@@ -1533,6 +1593,12 @@ impl Project {
     #[must_use]
     pub const fn master_pan(&self) -> f32 {
         self.master_pan
+    }
+
+    /// ⛔ **The master's Granular**, 0 to 1 — TASK-423.
+    #[must_use]
+    pub const fn master_granular(&self) -> f32 {
+        self.master_granular
     }
 
     /// ⛔ **The Audio ↔ MIDI balance** — TASK-393B: −1 only the audio tracks,
@@ -2259,6 +2325,7 @@ impl Project {
             ProjectField::LoopEnabled => Value::Bool(self.loop_span.enabled),
             ProjectField::MasterGainDb => Value::Real(f64::from(self.master_gain_db)),
             ProjectField::MasterPan => Value::Real(f64::from(self.master_pan)),
+            ProjectField::MasterGranular => Value::Real(f64::from(self.master_granular)),
             ProjectField::AudioMidiBalance => Value::Real(f64::from(self.audio_midi_balance)),
             ProjectField::Length => Value::Ticks(self.length_ticks()),
             ProjectField::TempoMap => Value::TempoMap(self.tempo_map.clone()),
@@ -2874,6 +2941,13 @@ impl Project {
                 let previous = self.master_pan;
                 if let Some(pan) = after.as_real() {
                     self.master_pan = pan as f32;
+                }
+                Value::Real(f64::from(previous))
+            }
+            ProjectField::MasterGranular => {
+                let previous = self.master_granular;
+                if let Some(amount) = after.as_real() {
+                    self.master_granular = amount as f32;
                 }
                 Value::Real(f64::from(previous))
             }
@@ -4924,6 +4998,12 @@ impl<'a> Staged<'a> {
         // can carry a non-finite gain, a million points, or an envelope
         // out of tick order that the renderer walks wrongly.
         check_gain_points(&clip.gain_points)?;
+        // ⛔ **And its pitch moves** — TASK-412. Each is an offline render's
+        // worth of work when the clip's rendition is made, so a hostile file
+        // asking for a million of them, or an octave and a half, is refused.
+        if let ClipContent::Audio { pitch_moves, .. } = &clip.content {
+            check_pitch_moves(pitch_moves)?;
+        }
         // ⛔ A `.wavelyne` is untrusted input, and this number is
         // SUBTRACTED from every sample on the audio thread. A `NaN`
         // there silences the track for the rest of the session, and one
@@ -4958,6 +5038,12 @@ impl<'a> Staged<'a> {
     fn check_midi_source(&self, id: MidiSourceId, source: &MidiSource) -> Result<(), ApplyError> {
         check_identity(id, source.id, "pattern")?;
         check_name(&source.name)?;
+        // ⛔ AR12: a classic's mark on its material is a classic's title — a
+        // name, held to a name's length as the track's is (F1R3). A whole
+        // pattern, a peer's or a file's, is the one door to it.
+        if let Some(title) = &source.classic {
+            check_name(title)?;
+        }
         if source.swing > crate::source::MAX_SWING {
             return Err(ApplyError::OutOfRange {
                 what: "a pattern's swing".to_owned(),
@@ -5091,6 +5177,12 @@ fn check_stamps(stamps: &[crate::kata::Stamp]) -> Result<(), ApplyError> {
 /// [`Project::validate`]**, so a file and a gesture are held to the same rules.
 fn check_track(track: &Track) -> Result<(), ApplyError> {
     check_name(&track.name)?;
+    // ⛔ FR-118's mark is a classic's title — a name, and held to a name's
+    // length (the 425.2 review, F1R3): a peer's or a file's whole track is the
+    // one door to it, and nothing bounded what it carried.
+    if let Some(title) = &track.classic {
+        check_name(title)?;
+    }
     check_gain(track.gain_db)?;
     check_pan(track.pan)?;
     // ⛔ The strip's knobs too: a whole-track write is a door to them.
@@ -5458,6 +5550,37 @@ pub const MAX_DRUM_LANES: usize = 128;
 /// a `.wavelyne` is untrusted input — see `check_name`.
 pub const MAX_LANE_NAME: usize = 64;
 
+/// ⛔ **Are these pitch moves ones the model will accept?** — TASK-412: at most
+/// `MAX_PITCH_MOVES`, each a span with something in it, an octave and half a
+/// semitone at most either way.
+fn check_pitch_moves(moves: &[crate::clip::PitchMove]) -> Result<(), ApplyError> {
+    use crate::clip::{MAX_PITCH_CENTS, MAX_PITCH_MOVES, MAX_PITCH_SEMITONES};
+    if moves.len() > MAX_PITCH_MOVES {
+        return Err(ApplyError::OutOfRange {
+            what: "the pitch moves".to_owned(),
+            detail: format!(
+                "{} of them, and a clip holds at most {MAX_PITCH_MOVES}",
+                moves.len()
+            ),
+        });
+    }
+    if let Some(bad) = moves.iter().find(|step| {
+        step.start_frame >= step.end_frame
+            || !(-MAX_PITCH_SEMITONES..=MAX_PITCH_SEMITONES).contains(&step.semitones)
+            || !(-MAX_PITCH_CENTS..=MAX_PITCH_CENTS).contains(&step.cents)
+    }) {
+        return Err(ApplyError::OutOfRange {
+            what: "a pitch move".to_owned(),
+            detail: format!(
+                "{} semitones and {} cents over frames {}..{}, and a move is a span \
+                 moved at most {MAX_PITCH_SEMITONES} semitones and {MAX_PITCH_CENTS} cents",
+                bad.semitones, bad.cents, bad.start_frame, bad.end_frame
+            ),
+        });
+    }
+    Ok(())
+}
+
 /// ⛔ **Is this gain envelope one the model will accept?**
 fn check_gain_points(points: &[crate::clip::GainPoint]) -> Result<(), ApplyError> {
     if points.len() > MAX_GAIN_POINTS {
@@ -5768,6 +5891,11 @@ fn check_project_field(field: ProjectField, value: &Value) -> Result<(), ApplyEr
         // the rest of it with nothing in any log. See `check_finite`.
         (ProjectField::MasterGainDb, Value::Real(gain)) => check_gain(*gain as f32),
         (ProjectField::MasterPan, Value::Real(pan)) => check_pan(*pan as f32),
+        // ⛔ TASK-423: against the strips' own Granular travel, through the
+        // same check — one knob, one range.
+        (ProjectField::MasterGranular, Value::Real(amount)) => {
+            check_strip_knob(crate::track::StripFxField::Granular, *amount)
+        }
         // ⛔ TASK-393B: −1 to +1, and a number — a `NaN` balance would silence
         // half the session with nothing in any log.
         (ProjectField::AudioMidiBalance, Value::Real(balance)) => check_balance(*balance as f32),
@@ -5826,7 +5954,8 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
         // and a non-finite `f64` casts to a non-finite `f32`.
         (TrackField::GainDb, Value::Real(gain)) => check_gain(*gain as f32),
         (TrackField::Pan, Value::Real(pan)) => check_pan(*pan as f32),
-        // ⛔ The strip's seven knobs, each against its own travel.
+        // ⛔ The strip's knobs, each against its own travel (TASK-423 added
+        // Granular and the compressor's six).
         (
             TrackField::EqLowDb
             | TrackField::EqMidDb
@@ -5834,7 +5963,14 @@ fn check_track_field(field: TrackField, value: &Value) -> Result<(), ApplyError>
             | TrackField::Room
             | TrackField::Echo
             | TrackField::Heat
-            | TrackField::PitchMod,
+            | TrackField::PitchMod
+            | TrackField::Granular
+            | TrackField::CompressorOn
+            | TrackField::CompressorThresholdDb
+            | TrackField::CompressorRatio
+            | TrackField::CompressorAttackMs
+            | TrackField::CompressorReleaseMs
+            | TrackField::CompressorMakeupDb,
             Value::Real(value),
         ) => match field.strip_fx() {
             Some(knob) => check_strip_knob(knob, *value),
@@ -6047,7 +6183,14 @@ fn write_track_field(track: &mut Track, field: TrackField, after: &Value) -> Val
         | TrackField::Room
         | TrackField::Echo
         | TrackField::Heat
-        | TrackField::PitchMod => match field.strip_fx() {
+        | TrackField::PitchMod
+        | TrackField::Granular
+        | TrackField::CompressorOn
+        | TrackField::CompressorThresholdDb
+        | TrackField::CompressorRatio
+        | TrackField::CompressorAttackMs
+        | TrackField::CompressorReleaseMs
+        | TrackField::CompressorMakeupDb => match field.strip_fx() {
             Some(knob) => {
                 let slot = knob.slot(&mut track.fx);
                 let previous = *slot;
@@ -6189,7 +6332,14 @@ fn read_track_field(track: &Track, field: TrackField) -> Value {
         | TrackField::Room
         | TrackField::Echo
         | TrackField::Heat
-        | TrackField::PitchMod => field.strip_fx().map_or(Value::Absent, |knob| {
+        | TrackField::PitchMod
+        | TrackField::Granular
+        | TrackField::CompressorOn
+        | TrackField::CompressorThresholdDb
+        | TrackField::CompressorRatio
+        | TrackField::CompressorAttackMs
+        | TrackField::CompressorReleaseMs
+        | TrackField::CompressorMakeupDb => field.strip_fx().map_or(Value::Absent, |knob| {
             Value::Real(f64::from(knob.get(&track.fx)))
         }),
         TrackField::Muted => Value::Bool(track.muted),
@@ -7047,5 +7197,68 @@ mod change_nothing_tests {
                 committed.map(|operation| operation.edits.len())
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod without_history_tests {
+    use super::*;
+    use crate::ops;
+    use crate::track::{Track, TrackKind};
+
+    /// ⛔ **A copy to work on carries everything but the history** — the 425.2
+    /// review (G-R5). ▶ *Suggest* and *Mix it for me* cloned the whole project
+    /// for every render — every operation the producer ever made among it —
+    /// to throw the copy away. ⚠ Every field but the log, and the log empty
+    /// and the same author's, so what is committed to the copy is still theirs.
+    #[test]
+    fn a_copy_without_history_is_the_project_but_its_log() {
+        let author = AuthorId::new();
+        let mut project = Project::new(author, "Worked on", 0);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let id = track.id;
+        let source = MidiSource::empty("Verse", 3_840);
+        let source_id = source.id;
+        for gesture in [
+            ops::add_track(track),
+            ops::add_midi_source(source),
+            ops::place_pattern(id, source_id, 0, 3_840, "Verse"),
+            ops::set_master_gain(-6.0),
+        ] {
+            assert!(
+                matches!(project.commit(gesture, 1), Ok(Some(_))),
+                "the fixture lands"
+            );
+        }
+        assert_eq!(project.log().len(), 4);
+
+        let copy = project.without_history();
+        assert!(
+            copy.log().is_empty(),
+            "⛔ the producer's history came along: {} operations",
+            copy.log().len()
+        );
+        assert_eq!(copy.author(), author, "the copy is the same author's");
+        // ⛔ Everything else, the derived index included.
+        assert_eq!(
+            Project {
+                log: project.log.clone(),
+                ..copy.clone()
+            },
+            project,
+            "⛔ the copy lost something that is not history"
+        );
+        assert_eq!(copy.clips_on(id).len(), 1);
+        assert_eq!(copy.placements_of(source_id), 1);
+
+        // ⚠ And the copy works: a commit to it lands, and the original is
+        // untouched.
+        let mut copy = copy;
+        assert!(matches!(
+            copy.commit(ops::set_master_gain(0.0), 2),
+            Ok(Some(_))
+        ));
+        assert_eq!(copy.log().len(), 1);
+        assert!((project.master_gain_db() + 6.0).abs() < f32::EPSILON);
     }
 }

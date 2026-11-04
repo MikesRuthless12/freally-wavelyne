@@ -38,7 +38,7 @@
  * boundaries a vocalist is watching.
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -54,6 +54,7 @@ import {
   useLyrics,
 } from '../../state/lyrics';
 import { useArrangement, useMixer } from '../../state/seam';
+import type { LyricLine } from '../../bindings/LyricLine';
 import { tickToX } from '../arrangement/layout';
 
 import { FlowGrid } from './FlowGrid';
@@ -92,6 +93,39 @@ interface Edited {
 /** Each opening of a line's editor, counted: the editor's identity. */
 let openings = 0;
 
+/** The most unsent drafts the lane keeps for lines removed elsewhere. */
+const KEPT_DRAFTS = 16;
+
+/** ⛔ TASK-408B: a line by its start and its words — what `movedTo` and `draftKey` know it by. */
+function lineKey(line: { startTick: number; text: string }): string {
+  return `${String(line.startTick)}\u0000${line.text}`;
+}
+
+/** ⛔ TASK-408B: a removed line, known again when it comes back: its track, start and words. */
+function draftKey(track: string, line: { startTick: number; text: string }): string {
+  return `${track}\u0000${lineKey(line)}`;
+}
+
+/**
+ * ⛔⛔ TASK-408B: **where a line moved elsewhere went** — the one line of `now` that is
+ * new (no line of `before` starts there with its words) and carries the words of the
+ * line `before` held at `start`. ⚠ Exactly one, or none: two new lines with those words
+ * is a guess, and a guess would put the field over somebody else's line.
+ */
+function movedTo(
+  before: readonly { startTick: number; text: string }[],
+  now: readonly { startTick: number; text: string }[],
+  start: number,
+): number {
+  const was = before.find((line) => line.startTick === start);
+  if (was === undefined) return -1;
+  const known = new Set(before.map(lineKey));
+  const candidates = now.flatMap((line, index) =>
+    line.text === was.text && !known.has(lineKey(line)) ? [index] : [],
+  );
+  return candidates.length === 1 ? (candidates[0] ?? -1) : -1;
+}
+
 export function LyricLane() {
   const { t, i18n } = useTranslation();
   const view = useLyrics((state) => state.view);
@@ -116,6 +150,15 @@ export function LyricLane() {
 
   const [edited, setEdited] = useState<Edited | null>(null);
   const editing = edited?.index ?? null;
+  /** ⛔ TASK-408B: the open editor's unsent words, as it last said them. */
+  const draft = useRef<string | null>(null);
+  const onDraft = useCallback((words: string | null) => {
+    draft.current = words;
+  }, []);
+  /** ⛔ TASK-408B: drafts of lines removed elsewhere, by `draftKey`, for an Undo to bring back. */
+  const [kept, setKept] = useState<ReadonlyMap<string, string>>(new Map());
+  /** ⛔ TASK-408B: a kept draft the editor reopens with, for the opening it was handed to. */
+  const [restored, setRestored] = useState<{ opened: number; words: string } | null>(null);
   /** Whether *Remove these lyrics* has been asked once. See the button. */
   const [confirming, setConfirming] = useState(false);
 
@@ -138,6 +181,14 @@ export function LyricLane() {
   // floating and detached modes arrived; two copies of the tick arithmetic would
   // be a lane lighting one line while the prompter over it lit another.
   const { line } = useLit(view?.lyrics?.lines ?? []);
+
+  // ⛔ TASK-408B: the lines as the last render drew them, to tell a line moved
+  // elsewhere from one removed.
+  const before = useRef<readonly LyricLine[]>([]);
+  const shownLines = view?.lyrics?.lines;
+  useEffect(() => {
+    before.current = shownLines ?? [];
+  }, [shownLines]);
 
   useEffect(() => {
     void refreshLyrics(selected);
@@ -170,13 +221,48 @@ export function LyricLane() {
   // ⛔⛔ 398.2 T1: **the line being typed is followed by where it starts**, not
   // where it sits in the list. A line a peer added above it, an Undo or an
   // import moves its index, and an editor left on the index would keep the
-  // producer's draft over somebody else's words — and send it there. ⚠ The
-  // line gone, or moved, closes the editor: the lane's own rule after a nudge
-  // (guessing would put the field over somebody else's words). ⚠ Not on a
-  // track change, which has just closed it above.
+  // producer's draft over somebody else's words — and send it there. ⚠ Not on
+  // a track change, which has just closed it above.
+  //
+  // ⛔⛔ TASK-408B (owner, 2026-11-04): **a moved line keeps its draft, and a
+  // removed line's Undo brings it back with its draft.** A line moved elsewhere
+  // (a peer, an Undo, an import) is followed to where it went when exactly one
+  // new line carries its words (`movedTo`; two would be a guess). A line removed
+  // elsewhere closes the editor and sends nothing — there is no line to send to —
+  // but its unsent words are kept, and the line coming back reopens its editor
+  // with them.
   if (!switched && edited !== null && drawn[edited.index]?.startTick !== edited.start) {
-    const index = drawn.findIndex((entry) => entry.startTick === edited.start);
-    setEdited(index < 0 ? null : { ...edited, index });
+    let index = drawn.findIndex((entry) => entry.startTick === edited.start);
+    if (index < 0) index = movedTo(before.current, drawn, edited.start);
+    const followed = drawn[index];
+    if (followed !== undefined) {
+      setEdited({ ...edited, index, start: followed.startTick });
+    } else {
+      const was = before.current.find((entry) => entry.startTick === edited.start);
+      if (draft.current !== null && was !== undefined) {
+        const next = new Map(kept);
+        next.set(draftKey(view.track, was), draft.current);
+        for (const key of next.keys()) {
+          if (next.size <= KEPT_DRAFTS) break;
+          next.delete(key);
+        }
+        setKept(next);
+      }
+      setEdited(null);
+    }
+  }
+  if (!switched && edited === null && kept.size > 0) {
+    const index = drawn.findIndex((entry) => kept.has(draftKey(view.track, entry)));
+    const back = drawn[index];
+    if (back !== undefined) {
+      const key = draftKey(view.track, back);
+      const next = new Map(kept);
+      next.delete(key);
+      setKept(next);
+      openings += 1;
+      setEdited({ index, start: back.startTick, opened: openings });
+      setRestored({ opened: openings, words: kept.get(key) ?? back.text });
+    }
   }
   // ⚠ Checks for another track's words (an answer still on its way) are none.
   const checks = craft !== null && craft.track === view.track ? craft : null;
@@ -366,6 +452,8 @@ export function LyricLane() {
                 <LineEditor
                   key={edited?.opened}
                   initial={drawn[editing]?.text ?? ''}
+                  draft={restored?.opened === edited?.opened ? restored?.words : undefined}
+                  onDraft={onDraft}
                   label={t('lyrics.lineText')}
                   onCommit={(text) => {
                     void editLyrics(view.track, { kind: 'setLine', line: editing, text });

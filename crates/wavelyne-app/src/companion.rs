@@ -53,9 +53,9 @@ use std::path::Path;
 use wavelyne_audio::mixer::{Mixer, NoVoices};
 use wavelyne_explorer::smf::{OutNote, OutSong, OutTrack};
 use wavelyne_project::project::Project;
-use wavelyne_project::track::{DeviceKind, TrackKind};
+use wavelyne_project::track::{DeviceKind, Track, TrackKind};
 
-use crate::bounce::{BounceError, Plugins, Stem};
+use crate::bounce::{BounceError, Plugins};
 use crate::exporting::Bouncing;
 
 /// What a finished export produced, for the panel to report.
@@ -80,6 +80,12 @@ pub struct CompanionReport {
     /// panel names them so a producer is not surprised by what a collaborator
     /// can hear.
     pub rendered_muted: Vec<String>,
+    /// ⛔⛔ **The MIDI tracks whose notes stayed in Wavelyne**, by name — a
+    /// classic's melody, counter or bass, or a track playing one's notes
+    /// (FR-118, TASK-408; review 425.2). Only a classic's chords may leave the
+    /// app as notes, so each is left out of `midi/` and of the type-1 file, and
+    /// the README names it, as it names a muted part.
+    pub kept_in_app: Vec<String>,
 }
 
 /// Why an export could not be written.
@@ -290,6 +296,15 @@ fn readme(
     // ⚠ TASK-368: it named EVERY plug-in, because the export ran none; it names
     // the ones this export could not run, and why.
     out.push_str("WHAT IS NOT HERE\n");
+    // ⛔ FR-118 (review 425.2): a classic's parts left out of the MIDI, named.
+    if !report.kept_in_app.is_empty() {
+        out.push_str("  MIDI of a classic's melody, counter or bass, which stays in Wavelyne:\n");
+        out.push_str("  only a classic's chords may leave it as notes. Not written:\n");
+        for name in &report.kept_in_app {
+            out.push_str(&format!("    - {name}\n"));
+        }
+        out.push('\n');
+    }
     if !missing.is_empty() {
         out.push_str("  Plug-ins that could not be run for this export, so a part that got\n");
         out.push_str("  its sound from one of them will not sound like it did. Wavelyne's own\n");
@@ -387,21 +402,24 @@ pub fn export_hosted(
     // ⛔⛔ **EVERY REFUSAL A RENDER CAN MAKE, BEFORE THE FOLDER EXISTS** —
     // review item 9, 2026-09-25.
     //
-    // ▶ This made its folder and then asked the render, which refused a song
-    // past the cap — in FRAMES — leaving a producer an empty
-    // `*.wavelyne.export` and a number they could not read. ⚠ Asked once, up
-    // front: past ten minutes at any rate, or more than the machine can set
-    // aside, the answer names the minutes and the rate and nothing is written.
+    // ▶ This made its folder and then asked the render, which refused — leaving
+    // a producer an empty `*.wavelyne.export`. ⚠ Asked once, up front.
     //
-    // ⚠ **What one file holds at its peak**: the render, plus a scaled copy
-    // when it is normalised, plus FLAC's integer copy — `write_stem` and
-    // `export::encode_flac` each build one beside it. ⚠ One file at a time: a
-    // render is written and dropped before the next begins.
+    // ⛔⛔ **AND SINCE TASK-422 THE ONLY ONE LEFT IS AN EMPTY ARRANGEMENT.**
+    // Every file is written as it renders (`write_rendered`), so an export holds
+    // a block whatever the song's length: the ten-minute cap and the memory
+    // refusal were about a buffer this export no longer makes.
+    //
+    // ⛔⛔ **AND A FILE ITS HEADER CANNOT MEASURE** — review 425.2. A WAV's or
+    // an AIFF's lengths are 32-bit, and that was asked only when the file was
+    // finished: a 47-minute set at 192 kHz in float WAV rendered whole and
+    // wrote 4 GB to be refused at the end. ⚠ Every file here — the mix and each
+    // stem — is the song's whole length in the same format, so one question.
     if settings.writes.master || settings.writes.stems {
-        let buffers = 1
-            + usize::from(settings.normalise)
-            + usize::from(settings.chosen_format() == wavelyne_audio::export::Format::Flac);
-        crate::bounce::preflight(project, sample_rate, tail_frames, buffers)?;
+        let frames = crate::bounce::preflight_streaming(project, sample_rate, tail_frames)?;
+        plan_for(into, settings, sample_rate)
+            .holds(frames as u64)
+            .map_err(refused)?;
     }
     std::fs::create_dir_all(into)?;
 
@@ -419,6 +437,35 @@ pub fn export_hosted(
         stems: 0,
         midi: 0,
         rendered_muted: Vec::new(),
+        kept_in_app: Vec::new(),
+    };
+
+    // ⚠ **Empty when the producer unticked MIDI.** Everything MIDI below — the
+    // per-track files, the combined file, the folder itself, the denominator —
+    // is driven off this list, so one filter is the whole of honouring
+    // `Writes::midi`.
+    //
+    // ⛔⛔ **AND A CLASSIC'S MELODY, COUNTER AND BASS ARE NOT IN IT** — FR-118
+    // (TASK-408; review 425.2). ▶ The drag refused a marked track and this
+    // export wrote it, while the app's own words say a classic's melody can't
+    // be dragged *or exported*. ⚠ Left out and named ([`stays_in_app`]), never
+    // a refusal of the whole export: the chords, the stems and the rest of the
+    // song are the producer's to take.
+    let midi_tracks: Vec<_> = if settings.writes.midi {
+        tracks
+            .iter()
+            .filter(|t| t.kind == TrackKind::Midi)
+            .filter(|t| {
+                let stays = stays_in_app(project, t);
+                if stays {
+                    report.kept_in_app.push(t.name.clone());
+                }
+                !stays
+            })
+            .copied()
+            .collect()
+    } else {
+        Vec::new()
     };
 
     // ⛔ **A copy with every mute cleared, so a muted part's STEM is rendered
@@ -439,19 +486,15 @@ pub fn export_hosted(
     // ⛔ **The denominator is known before the first file is written.** A bar
     // whose total arrives late reads as a job that keeps getting longer — so
     // every file this function will write is counted first: one stem per track,
-    // one MIDI file per MIDI track, and the one combined MIDI file when there is
-    // any MIDI at all. ⚠ The tempo map and the README are not counted: they are
+    // one MIDI file per MIDI track that leaves, and the one combined MIDI file
+    // when there is any MIDI at all. ⚠ The tempo map and the README are not counted: they are
     // two small text writes and a bar that jumped for them would be noise.
     //
     // ⛔⛔ **AND IT COUNTS WHAT THIS EXPORT WILL WRITE, NOT WHAT AN EXPORT CAN.**
     // ⚠ `Writes` is three checkboxes, and a denominator that ignored them
     // would leave the bar stuck below 100 % for the whole of a stems-only
     // export — which reads as a job that never finished.
-    let midi_count = if settings.writes.midi {
-        tracks.iter().filter(|t| t.kind == TrackKind::Midi).count()
-    } else {
-        0
-    };
+    let midi_count = midi_tracks.len();
     let stem_count = if settings.writes.stems {
         tracks.len()
     } else {
@@ -470,39 +513,18 @@ pub fn export_hosted(
     // and MIDI and **never a mix**, so the one output the default asks for was
     // the one output the product could not make.
     //
-    // ⚠ `solo: None` is the whole difference: the same render, with nothing
-    // soloed, is the summed mix through the same master chain.
+    // ⚠ `solo: None` is the whole difference: the same render, soloing nothing
+    // of its own, is the summed mix through the same master chain. ⛔ CRAPP2:
+    // the session as it plays — its mutes AND its solos, as the drag's mix
+    // (`dragout`); a part the producer has soloed is the mix they hear, and the
+    // mix written (review 425.2 corrected *"with nothing soloed"*:
+    // `the_mix_keeps_the_sessions_solo_as_it_plays`).
     if settings.writes.master {
         report_progress(Bouncing {
             file: 1,
             files,
             permille: 0,
         });
-        let samples = crate::bounce::render_hosted(
-            project,
-            // ⛔ CRAPP2 — the session's own mutes. See `unmuted`.
-            mixer,
-            projection,
-            sample_rate,
-            None,
-            crate::bounce::Reading::Audible,
-            tail_frames,
-            // ⛔ TASK-368 — the session's plugins, in the mix.
-            &mut *plugins,
-            &|permille| {
-                report_progress(Bouncing {
-                    file: 1,
-                    files,
-                    permille,
-                });
-            },
-        )?;
-        let mix = Stem {
-            track: None,
-            name: project.name().to_owned(),
-            samples,
-            sample_rate,
-        };
         // ⚠ In the folder's ROOT, not in `stems/`. It is the thing a
         // collaborator opens first, and burying it among thirty files is the
         // opposite of § F-29's *"must never be stuck"*.
@@ -511,7 +533,28 @@ pub fn export_hosted(
             safe(&settings.stem_name(project.name(), "mix")),
             settings.chosen_format().extension()
         ));
-        write_stem(&path, &mix, settings)?;
+        write_rendered(&path, settings, sample_rate, &mut |sink| {
+            crate::bounce::render_streaming(
+                project,
+                // ⛔ CRAPP2 — the session's own mutes. See `unmuted`.
+                mixer,
+                projection,
+                sample_rate,
+                None,
+                crate::bounce::Reading::Audible,
+                tail_frames,
+                // ⛔ TASK-368 — the session's plugins, in the mix.
+                &mut *plugins,
+                &|permille| {
+                    report_progress(Bouncing {
+                        file: 1,
+                        files,
+                        permille,
+                    });
+                },
+                sink,
+            )
+        })?;
         report.master = true;
     }
 
@@ -529,32 +572,6 @@ pub fn export_hosted(
             files,
             permille: 0,
         });
-        let samples = crate::bounce::render_hosted(
-            project,
-            &unmuted,
-            projection,
-            sample_rate,
-            Some(track.id),
-            // ⛔ **Only what can be heard**, or this loop decodes every file
-            // once per track — a disk read that is squared in the track count.
-            crate::bounce::Reading::Audible,
-            tail_frames,
-            // ⛔ TASK-368 — and in every stem, through the same instances.
-            &mut *plugins,
-            &|permille| {
-                report_progress(Bouncing {
-                    file,
-                    files,
-                    permille,
-                });
-            },
-        )?;
-        let stem = Stem {
-            track: Some(track.id),
-            name: track.name.clone(),
-            samples,
-            sample_rate,
-        };
         // ⛔⛔ **THE PRODUCER'S OWN NAMING**, `{project}` and `{track}` —
         // `ExportSettings::stem_pattern`, which had no reader. ⚠ Still
         // numbered and still put through `safe`: the number is what keeps a
@@ -566,25 +583,36 @@ pub fn export_hosted(
             &named,
             settings.chosen_format().extension(),
         ));
-        write_stem(&path, &stem, settings)?;
+        write_rendered(&path, settings, sample_rate, &mut |sink| {
+            crate::bounce::render_streaming(
+                project,
+                &unmuted,
+                projection,
+                sample_rate,
+                Some(track.id),
+                // ⛔ **Only what can be heard**, or this loop decodes every file
+                // once per track — a disk read that is squared in the track count.
+                crate::bounce::Reading::Audible,
+                tail_frames,
+                // ⛔ TASK-368 — and in every stem, through the same instances.
+                &mut *plugins,
+                &|permille| {
+                    report_progress(Bouncing {
+                        file,
+                        files,
+                        permille,
+                    });
+                },
+                sink,
+            )
+        })?;
         report.stems += 1;
     }
 
     // ⛔ MIDI, one file per MIDI track plus one type-1 file holding them all.
     let midi_dir = into.join("midi");
     let mut whole = song_header(project);
-    // ⚠ **Empty when the producer unticked MIDI.** Everything below — the
-    // per-track files, the combined file, the folder itself — is driven off
-    // this list, so one filter is the whole of honouring `Writes::midi`.
-    let midi_tracks: Vec<_> = if settings.writes.midi {
-        tracks
-            .iter()
-            .filter(|t| t.kind == TrackKind::Midi)
-            .copied()
-            .collect()
-    } else {
-        Vec::new()
-    };
+    // ⚠ `midi_tracks` — see where it is made, above the denominator.
     if !midi_tracks.is_empty() {
         std::fs::create_dir_all(&midi_dir)?;
     }
@@ -647,6 +675,20 @@ pub fn export_hosted(
         readme(project, &report, hosted, &missing),
     )?;
     Ok(report)
+}
+
+/// ⛔⛔ **WHETHER A TRACK'S NOTES STAY IN WAVELYNE** — FR-118 (TASK-408;
+/// review 425.2): a classic's melody, counter or bass, or a track playing one's
+/// notes — its pattern moved there included (AR12: the lock follows the
+/// material).
+///
+/// ⚠ **The drag's own rule** ([`crate::dragout::stays_in`]), so a part the
+/// arrangement's handle refuses is never written here and the two cannot
+/// drift apart. ▶ It was asked through the drag's public door — a one-track
+/// MIDI drag refused — which built the track's MIDI file only to answer
+/// (CR12); the rule itself answers, the same answer.
+fn stays_in_app(project: &Project, track: &Track) -> bool {
+    crate::dragout::stays_in(project, &[track]).is_err()
 }
 
 /// ⚠ **The song's header with no tracks in it — its resolution, its tempo map
@@ -770,7 +812,9 @@ pub(crate) fn notes_of(project: &Project, track: wavelyne_project::id::TrackId) 
     out
 }
 
-/// Writes one stem, through the product's ONE writer.
+/// Writes one file of the export as it renders, through the product's ONE writer
+/// — TASK-422: `render` hands its blocks to the writer (or, normalised, to a
+/// spool first), so the file is never held whole.
 ///
 /// ⛔ `wavelyne_audio::export::write` rather than a second encoder here — it is
 /// where dither, depth and the header live, and a companion export that wrote its
@@ -795,12 +839,14 @@ pub(crate) fn notes_of(project: &Project, track: wavelyne_project::id::TrackId) 
 /// every file carried the same noise; seeded per file (review item 16), a mix
 /// and a stem of the same audio stopped matching and
 /// `the_dither_switch_off_means_no_dither` says why.
-fn write_stem(
+fn write_rendered(
     path: &Path,
-    stem: &Stem,
     settings: &crate::exporting::ExportSettings,
+    sample_rate: u32,
+    render: &mut dyn FnMut(crate::bounce::BlockSink<'_>) -> Result<usize, BounceError>,
 ) -> Result<(), CompanionError> {
-    let format = settings.chosen_format();
+    let plan = plan_for(path, settings, sample_rate);
+    let mut writer = wavelyne_audio::export::FileWriter::create(&plan).map_err(refused)?;
     // ⛔⛔ **NORMALISE, HERE, SO EVERY WRITTEN FILE GOES THROUGH IT.**
     //
     // ▶ `ExportSettings::normalise` had no reader: the switch was ticked and
@@ -808,38 +854,72 @@ fn write_stem(
     // whole stem set to one factor would be a mix decision, and normalising each
     // stem to its own peak is what the switch beside a stem export means. The
     // mix is one file and gets its own.
-    let gain = settings.normalise_gain(stem.peak());
-    let scaled;
-    let samples = if (gain - 1.0).abs() <= f32::EPSILON {
-        // ⚠ The common path allocates nothing: the switch is off by default.
-        &stem.samples
+    //
+    // ⛔ TASK-422: the peak is known only once the whole file has rendered, so a
+    // normalised file renders into a spool on disk first (`crate::spool`) and is
+    // written from it, scaled; every other file goes straight to the writer.
+    if settings.normalise {
+        let mut spool = crate::spool::Spool::create(
+            &path.with_extension("render.part"),
+            usize::from(crate::bounce::CHANNELS),
+        )?;
+        render(&mut |block| {
+            spool
+                .push(block)
+                .map_err(|error| BounceError::Write(error.to_string()))
+        })?;
+        let gain = settings.normalise_gain(spool.peak());
+        let unity = (gain - 1.0).abs() <= f32::EPSILON;
+        let mut scaled = Vec::new();
+        spool.read(&mut |block| {
+            let samples = if unity {
+                block
+            } else {
+                scaled.clear();
+                scaled.extend(block.iter().map(|sample| sample * gain));
+                &scaled[..]
+            };
+            writer
+                .push(samples)
+                .map_err(|error| std::io::Error::other(error.to_string()))
+        })?;
     } else {
-        scaled = stem
-            .samples
-            .iter()
-            .map(|sample| sample * gain)
-            .collect::<Vec<f32>>();
-        &scaled
-    };
-    let plan = wavelyne_audio::export::Plan {
+        render(&mut |block| {
+            writer
+                .push(block)
+                .map_err(|error| BounceError::Write(error.to_string()))
+        })?;
+    }
+    writer.finish().map_err(refused)?;
+    Ok(())
+}
+
+/// ⛔ **What one file of the export is written as** — the producer's format,
+/// depth and dither at `sample_rate`: [`write_rendered`]'s plan, and the one
+/// [`export_hosted`] asks before anything renders whether a file that long can
+/// be written at all.
+fn plan_for(
+    path: &Path,
+    settings: &crate::exporting::ExportSettings,
+    sample_rate: u32,
+) -> wavelyne_audio::export::Plan {
+    wavelyne_audio::export::Plan {
         path: path.to_path_buf(),
-        format,
+        format: settings.chosen_format(),
         // ⚠ The depth the producer chose, or 24-bit for a format that has no
         // depth — `sanitised` has already rejected a bit count nothing knows.
         depth: settings
             .chosen_depth()
             .unwrap_or(wavelyne_audio::export::Depth::Int24),
-        sample_rate: stem.sample_rate,
+        sample_rate,
         channels: 2,
         range: wavelyne_audio::export::Range { from: 0, to: 0 },
         dither: settings.dithers(),
-    };
-    wavelyne_audio::export::write(
-        &plan,
-        samples,
-        &wavelyne_audio::export::Cancel::default(),
-        |_| {},
-    )
-    .map_err(|error| CompanionError::Io(std::io::Error::other(format!("{error}"))))?;
-    Ok(())
+    }
+}
+
+/// The writer's refusal, as the export's.
+#[allow(clippy::needless_pass_by_value)]
+fn refused(error: wavelyne_audio::export::ExportError) -> CompanionError {
+    CompanionError::Io(std::io::Error::other(format!("{error}")))
 }

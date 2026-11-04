@@ -21,6 +21,11 @@
 //!
 //! **Readings:** [`Ducker::key_db`] (the detector, dBFS) and [`Ducker::reduction_db`] (the duck,
 //! dB, positive). **Latency:** none.
+//!
+//! ⛔ **In Wavelyne it is the stock device *Wavelyne Ducker*** (Wavelyne's TASK-416,
+//! FR-124): `wavelyne_dsp`'s `devices::ducker` runs this code on the gain alone and is handed
+//! the key the track names (`InputRouting::key_from`) by the render graph, levelled with the
+//! signal it ducks.
 
 use std::f32::consts::FRAC_1_SQRT_2;
 

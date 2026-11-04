@@ -39,6 +39,22 @@ const SheetsPanel = lazy(() =>
   import('../sheets/SheetsPanel').then((module) => ({ default: module.SheetsPanel })),
 );
 
+/**
+ * ⛔ **The Lessons panel, loaded when it is first shown** (TASK-401), by the Sheets panel's rule:
+ * hidden by default, so its course map, day player and reader never ride the cold start.
+ */
+const LessonsPanel = lazy(() =>
+  import('../lessons/LessonsPanel').then((module) => ({ default: module.LessonsPanel })),
+);
+
+/**
+ * ⛔ **The Final check window, loaded when it is first shown** (Phase M6), by the Sheets panel's
+ * rule: hidden by default, so its tables, chart and report writer never ride the cold start.
+ */
+const FinalCheckPanel = lazy(() =>
+  import('../finalcheck/FinalCheckPanel').then((module) => ({ default: module.FinalCheckPanel })),
+);
+
 export function contentFor(id: RegionId): React.ReactNode {
   // ⚠ A switch rather than a lookup table, so a `DetachableId` added without
   // contents is a compile error at the `default` rather than a silent
@@ -130,6 +146,25 @@ export function contentFor(id: RegionId): React.ReactNode {
       return (
         <Suspense fallback={null}>
           <SheetsPanel />
+        </Suspense>
+      );
+    // ⛔⛔ **THE LESSONS — Phase M5, TASK-401 (TASK-400's answer, owner 2026-11-04).** A panel
+    // of its own like the Stage and the Sheets: the course map, the day player and the reader
+    // bar. ⚠ The application window's alone, for the stage's reason: a lesson listens and
+    // grades on this window's clock, and drives the stage this window holds (`DETACHABLE_IDS`).
+    case 'lessons':
+      return (
+        <Suspense fallback={null}>
+          <LessonsPanel />
+        </Suspense>
+      );
+    // ⛔⛔ **THE FINAL CHECK — Phase M6, TASK-417–419 (TASK-410's answer, owner 2026-11-04).** A
+    // window of its own like the Mixer, docked in as a band under it: the destinations, then the
+    // speakers, the Loudness Staircase and the Spec Gate.
+    case 'finalcheck':
+      return (
+        <Suspense fallback={null}>
+          <FinalCheckPanel />
         </Suspense>
       );
     default: {

@@ -122,10 +122,15 @@ fn k_weighting(rate: f64) -> [Design; 2] {
 /// `true_peak` filter tap for tap. [`TruePeak::push`] takes a sample and gives the highest
 /// magnitude of the sample [`TruePeak::DELAY`] back and of the three points between it and the
 /// next. Built once; pushing never allocates.
+///
+/// ⛔ **Also `True-Peak Limiter`'s detector, at its Oversample setting** (Wavelyne's TASK-411):
+/// [`TruePeak::with_factor`] builds the same kernel at 1×, 2× or 8× (the points between two
+/// samples a half, or an eighth apart); 4× is this meter's own, tap for tap, so a limiter set to
+/// 4× or 8× sees every point the meter reads, and holds its ceiling by it.
 #[derive(Clone, Debug)]
 pub struct TruePeak {
-    /// The taps of the three phases between samples (a quarter, a half, three quarters on).
-    taps: [[f64; TAPS]; PHASES - 1],
+    /// The taps of the phases between samples (at 4×: a quarter, a half, three quarters on).
+    taps: Vec<[f64; TAPS]>,
     /// The last [`TAPS`] samples, twice over, so the window is always one contiguous slice.
     history: [f32; 2 * TAPS],
     at: usize,
@@ -141,14 +146,25 @@ impl TruePeak {
     /// How many samples a stretch is read after its first sample goes in: half the taps.
     pub const DELAY: usize = TAPS / 2;
 
+    /// How far either side of a between-sample point the samples it is made of reach: the
+    /// span a limiter holds a gain across ([`TAPS`] − 1).
+    pub const SPAN: usize = TAPS - 1;
+
     /// Its taps designed, from silence. ⚠ Not on the audio thread: the design reads `sin`.
     pub fn new() -> Self {
+        Self::with_factor(PHASES)
+    }
+
+    /// ⛔ **The same interpolator at `factor` points a sample** (1 reads the samples alone; a
+    /// factor under 1 is 1). ⚠ Allocates its taps: not on the audio thread.
+    pub fn with_factor(factor: usize) -> Self {
+        let factor = factor.max(1);
         #[allow(clippy::cast_precision_loss)]
         let half = TAPS as f64 / 2.0;
-        let mut taps = [[0.0; TAPS]; PHASES - 1];
+        let mut taps = vec![[0.0; TAPS]; factor - 1];
         for (phase, row) in taps.iter_mut().enumerate() {
             #[allow(clippy::cast_precision_loss)]
-            let frac = (phase + 1) as f64 / PHASES as f64;
+            let frac = (phase + 1) as f64 / factor as f64;
             for (k, tap) in row.iter_mut().enumerate() {
                 #[allow(clippy::cast_precision_loss)]
                 let t = k as f64 - half + 1.0 - frac;
@@ -596,39 +612,101 @@ fn range_exactly(shorts: &[f64]) -> f64 {
 
 /// **Offline** (allocates): a whole print's loudness — the stream meter run over it, with every
 /// block and short-term value kept so the integrated loudness and the range are gated exactly,
-/// and the true peak read to the last sample (as if silence followed).
+/// and the true peak read to the last sample (as if silence followed). [`PrintMeter`] over the
+/// whole buffer at once.
 pub fn measure(left: &[f32], right: &[f32], sample_rate: f32) -> LoudnessReport {
-    let len = left.len().min(right.len());
-    let mut meter = LoudnessMeter::new(sample_rate);
-    let hop = meter.hop;
-    let (mut blocks, mut shorts) = (Vec::new(), Vec::new());
-    let (mut momentary_max, mut short_term_max) = (0f64, 0f64);
-    for start in (0..len).step_by(hop) {
-        let end = (start + hop).min(len);
-        meter.push(&left[start..end], &right[start..end]);
-        // Each whole stretch closes one sub-block: the meter's started at this one's start.
-        if end - start < hop {
-            break;
-        }
-        momentary_max = momentary_max.max(meter.momentary);
-        short_term_max = short_term_max.max(meter.short_term);
-        if meter.subs >= MOMENTARY as u64 {
-            blocks.push(meter.momentary);
-        }
-        if meter.subs >= SHORT_TERM as u64 {
-            shorts.push(meter.short_term);
+    let mut print = PrintMeter::new(sample_rate);
+    print.push(left, right);
+    print.finish()
+}
+
+/// **Offline, streamed** (Wavelyne's Phase M6, TASK-417/419/422): a print's loudness measured as
+/// it is written, in pieces of any length, so a master of any length is measured without being
+/// held. [`measure`] is this over one whole buffer, so the two are one implementation: the same
+/// stream meter, every 400 ms block and every short-term value kept (ten a second — a 20-minute
+/// print keeps 24 000 numbers, never its samples) so the integrated loudness and the range are
+/// gated exactly. ⚠ Grows as it goes: never on the audio thread.
+#[derive(Clone, Debug)]
+pub struct PrintMeter {
+    meter: LoudnessMeter,
+    blocks: Vec<f64>,
+    shorts: Vec<f64>,
+    momentary_max: f64,
+    short_term_max: f64,
+}
+
+impl PrintMeter {
+    /// A print at `sample_rate`, from its first sample.
+    pub fn new(sample_rate: f32) -> Self {
+        Self {
+            meter: LoudnessMeter::new(sample_rate),
+            blocks: Vec::new(),
+            shorts: Vec::new(),
+            momentary_max: 0.0,
+            short_term_max: 0.0,
         }
     }
-    meter.flush_peaks();
-    #[allow(clippy::cast_possible_truncation)]
-    let range = range_exactly(&shorts) as f32;
-    LoudnessReport {
-        integrated: reading(gated_exactly(&blocks)),
-        range,
-        true_peak_db: meter.true_peak_db(),
-        sample_peak_db: meter.sample_peak_db(),
-        momentary_max: reading(lufs(momentary_max)),
-        short_term_max: reading(lufs(short_term_max)),
+
+    /// The next stretch of the print, any length (the shorter channel's). A stretch that ends
+    /// inside a 100 ms sub-block is carried into the next push, so the readings are the same
+    /// however the print is cut.
+    pub fn push(&mut self, left: &[f32], right: &[f32]) {
+        let len = left.len().min(right.len());
+        let mut at = 0;
+        while at < len {
+            let room = self.meter.hop - self.meter.filled;
+            let end = (at + room).min(len);
+            self.meter.push(&left[at..end], &right[at..end]);
+            at = end;
+            // A whole sub-block closed: the meter's readings moved on.
+            if self.meter.filled == 0 {
+                self.closed();
+            }
+        }
+    }
+
+    /// One sub-block closed: its momentary and short-term values kept.
+    fn closed(&mut self) {
+        let meter = &self.meter;
+        self.momentary_max = self.momentary_max.max(meter.momentary);
+        self.short_term_max = self.short_term_max.max(meter.short_term);
+        if meter.subs >= MOMENTARY as u64 {
+            self.blocks.push(meter.momentary);
+        }
+        if meter.subs >= SHORT_TERM as u64 {
+            self.shorts.push(meter.short_term);
+        }
+    }
+
+    /// How many 100 ms sub-blocks have closed: the print's length in tenths of a second.
+    pub fn sub_blocks(&self) -> u64 {
+        self.meter.subs
+    }
+
+    /// The loudness of the last 3 s pushed, LUFS — the line a staircase is drawn from.
+    pub fn short_term(&self) -> f32 {
+        self.meter.short_term()
+    }
+
+    /// The print measured so far, as if it ended here (and silence followed).
+    pub fn report(&self) -> LoudnessReport {
+        self.clone().finish()
+    }
+
+    /// The whole print's report: the true peak read to the last sample, then the integrated
+    /// loudness and the range gated exactly.
+    pub fn finish(mut self) -> LoudnessReport {
+        self.meter.flush_peaks();
+        #[allow(clippy::cast_possible_truncation)]
+        let range = range_exactly(&self.shorts) as f32;
+        LoudnessReport {
+            integrated: reading(gated_exactly(&self.blocks)),
+            range,
+            true_peak_db: self.meter.true_peak_db(),
+            sample_peak_db: self.meter.sample_peak_db(),
+            momentary_max: reading(lufs(self.momentary_max)),
+            short_term_max: reading(lufs(self.short_term_max)),
+        }
     }
 }
 
@@ -895,5 +973,37 @@ mod tests {
         assert_eq!(readings(&m), readings(&LoudnessMeter::new(48_000.0)));
         m.push(&[f32::NAN, f32::INFINITY], &[0.0, f32::NEG_INFINITY]);
         assert_eq!(m.sample_peak_db(), FLOOR_DB);
+    }
+
+    /// ⛔ Wavelyne's Phase M6 (TASK-422): a print streamed in pieces of any length — the way a
+    /// master is measured as it is written — reads exactly what [`measure`] reads over the whole
+    /// buffer, to the bit, including a last piece that ends inside a sub-block.
+    #[test]
+    fn a_print_streamed_in_any_pieces_reads_what_the_whole_buffer_reads() {
+        let mut rng = crate::util::Rng::new(11);
+        let left: Vec<f32> = (0..250_003).map(|_| 0.4 * rng.next_bipolar()).collect();
+        let right: Vec<f32> = (0..250_003).map(|_| 0.2 * rng.next_bipolar()).collect();
+        let whole = measure(&left, &right, 48_000.0);
+        let mut print = PrintMeter::new(48_000.0);
+        let mut at = 0;
+        for len in [1, 4_799, 4_800, 4_801, 13, 70_000].iter().cycle() {
+            let end = (at + len).min(left.len());
+            print.push(&left[at..end], &right[at..end]);
+            at = end;
+            if at == left.len() {
+                break;
+            }
+        }
+        assert_eq!(
+            print.sub_blocks(),
+            52,
+            "250 003 samples are 52 whole 100 ms sub-blocks"
+        );
+        assert_eq!(
+            print.report(),
+            whole,
+            "a report taken midway is the print so far"
+        );
+        assert_eq!(print.finish(), whole);
     }
 }

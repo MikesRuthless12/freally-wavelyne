@@ -1,10 +1,10 @@
 /**
  * The master loudness store — TASK-124, FR-035, § F-17.
  *
- * ⛔⛔ **NOTHING IS COMPUTED HERE.** BS.1770-4 is
- * `wavelyne_dsp::analysis::loudness` and `wavelyne_dsp::level`, stepped on its own
- * thread. This asks for the figures that thread has folded. § F-17: *"never let
- * the meter and the number disagree — one source, one reader."*
+ * ⛔⛔ **NOTHING IS COMPUTED HERE.** BS.1770-5 is `wavelyne_studio::loudness`
+ * (the one meter since TASK-411, the masters' and the Spec Gate's too), stepped
+ * on its own thread. This asks for the figures that thread has folded. § F-17:
+ * *"never let the meter and the number disagree — one source, one reader."*
  *
  * ⚠ The lifecycle is [`polledPanel`], shared with the Masking Radar. This file
  * is the three facts that differ, plus the master's slot.

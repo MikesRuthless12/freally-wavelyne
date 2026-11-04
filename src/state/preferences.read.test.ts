@@ -158,6 +158,26 @@ describe('the export settings a pre-release install carries', () => {
     const read = parsePreferences({});
     expect(read.export.writes).toEqual(DEFAULTS.export.writes);
   });
+
+  /**
+   * ⛔⛔ **A PART OF THE EXPORT BLOCK IS READ AS ITSELF, THE REST AS THE DEFAULTS — the rule
+   * `prefs::export_settings_in` reads it by in Rust** (the closeout's release-window probe,
+   * 425.5b). ▶ This page writes only the parts that moved (`partsChanged`), so a fresh profile
+   * that chose a folder stored `"export": {"folder": "…"}` and nothing else. Read here, its
+   * missing `writes` came back master-only — stems and MIDI unticked in Settings ▸ Export —
+   * while Rust, reading every missing part as its default, wrote all three.
+   */
+  it('⛔⛔ reads a partial export block as the defaults with its own parts, as Rust does', () => {
+    expect(parsePreferences({ export: { folder: 'x' } }).export).toEqual({
+      ...DEFAULTS.export,
+      folder: 'x',
+    });
+    // ⚠ One level further: a `writes` holding one switch keeps the other two at their defaults.
+    expect(parsePreferences({ export: { writes: { stems: false } } }).export.writes).toEqual({
+      ...DEFAULTS.export.writes,
+      stems: false,
+    });
+  });
 });
 
 describe('the store', () => {
@@ -190,6 +210,8 @@ describe('the two copies of the opening sizes agree', () => {
       stage: '--stage-height',
       patterns: '--patterns-height',
       sheets: '--sheets-height',
+      lessons: '--lessons-width',
+      finalcheck: '--finalcheck-height',
     };
     for (const id of SPLIT_IDS) {
       expect(declared.get(property[id]), `${property[id]} is not declared`).toBeDefined();
@@ -210,7 +232,9 @@ describe('a key column is never narrower than one key', () => {
     const padding = px(kit.get('--space-4'));
     expect(key).toBeGreaterThan(0);
     expect(KEY_COLUMN_MIN).toBe(key + 2 * padding + 2);
-    for (const id of ['explorer', 'room'] as const) {
+    // ⛔ The Lessons column (TASK-401) is a key column too: its course map and
+    // day player are command keys.
+    for (const id of ['explorer', 'room', 'lessons'] as const) {
       expect(splitMin(id)).toBe(KEY_COLUMN_MIN);
       // and every column opens wide enough for one
       expect(DEFAULTS.panelSizes[id]).toBeGreaterThanOrEqual(KEY_COLUMN_MIN);

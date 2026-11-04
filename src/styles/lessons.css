@@ -1,0 +1,582 @@
+/*
+ * ⛔⛔ **THE LESSONS PANEL** — Phase M5, TASK-401 to TASK-408 (Freally Handscore's `lessons.css`
+ * at `7949472`, on Wavelyne's tokens and the Freally UI kit's: nothing here names a colour of
+ * its own). Imported by `components/lessons/LessonsPanel.tsx`, as `sheets.css` is by the Sheets
+ * panel, so it rides the panel's own lazy chunk.
+ *
+ * - ⛔ **A column, read top to bottom**: the band while a lesson is open, the tabs, then the page,
+ *   which scrolls on its own. Logical properties throughout, so Arabic lays it out right to left.
+ * - ⛔ **Every switch is the hardware set's rendered switch** (`controls/Toggle`), the Monitor
+ *   switch among them: no toggle of the panel's own is drawn here (`components/lessons/
+ *   lessons.css.test.ts`), and `styles/toggles.test.ts` reads this file for any that creeps in.
+ * - ⛔ The fleet cursor: the hand is asked for here, never inline (the kit takes it over before the
+ *   pointer reads it); the notebook's text cursor stays the system's.
+ * - Reduced motion: the only motion is a colour's transition on `--duration-fast`, which the
+ *   tokens zero under *Reduce*; the teleprompter's scroll jumps (`LessonDay`).
+ */
+
+.wavelyne-lessons-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+/* ── The band: the producer's project set aside, safe ───────────────────── */
+
+.wavelyne-lessons-band {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-primary);
+  background: var(--color-surface-2);
+}
+
+.wavelyne-lessons-band-words {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.wavelyne-lessons-problem {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  color: var(--color-error);
+}
+
+.wavelyne-lessons-problem > span {
+  flex: 1;
+}
+
+/* ── The tabs ─────────────────────────────────────────────────────────────── */
+
+.wavelyne-lessons-tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) 0;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.wavelyne-lessons-tab {
+  min-height: var(--hit-target-min);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--color-text-2);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-lessons-tab:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-lessons-tab[aria-selected='true'] {
+  border-block-end-color: var(--color-primary-ink);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.wavelyne-lessons-tab:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.wavelyne-lessons-tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.wavelyne-lessons-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.wavelyne-lessons-body:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.wavelyne-lessons-page,
+.wavelyne-lessons-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.wavelyne-lessons-heading {
+  margin: 0;
+  font-size: calc(var(--text-body) * var(--ui-type-scale));
+  font-weight: 600;
+}
+
+.wavelyne-lessons-note,
+.wavelyne-lessons-level {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+/* A row of keys, wrapping where the column is narrow. */
+.wavelyne-lessons-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ── The switches: Read Aloud, Listen, Monitor, Loop ─────────────────────── */
+
+/* ⛔ The hardware set's rendered switch (`controls/Toggle`, 425.2: the owner's rule, the controls
+ * are the hardware set's), its word beside it in a row of the panel's bars — not spread across a
+ * Settings row, as the editors' toolbars lay it out. */
+.wavelyne-lessons-panel .wavelyne-toggle-row {
+  gap: var(--space-2);
+  padding-block: 0;
+}
+
+/* ── The course map ───────────────────────────────────────────────────────── */
+
+.wavelyne-lessons-courses,
+.wavelyne-lessons-steps,
+.wavelyne-lessons-days,
+.wavelyne-lessons-found,
+.wavelyne-lessons-diff,
+.wavelyne-lessons-progress,
+.wavelyne-lessons-cards,
+.wavelyne-lessons-chart-bars,
+.wavelyne-lessons-feedback-issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-lessons-course {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-continue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wavelyne-lessons-continue-words {
+  color: var(--color-text-2);
+}
+
+.wavelyne-lessons-clocks {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wavelyne-lessons-clock,
+.wavelyne-lessons-row-static {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-clock-time {
+  color: var(--color-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-lessons-courses,
+.wavelyne-lessons-map,
+.wavelyne-lessons-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-week {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A Day, a step, a week: a row of the map, a real button. */
+.wavelyne-lessons-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--hit-target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-2);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wavelyne-lessons-row:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.wavelyne-lessons-row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* Where the learner is: the text's own colour and a green edge, never colour alone. */
+.wavelyne-lessons-row[aria-current] {
+  box-shadow: inset 3px 0 0 var(--color-primary-ink);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.wavelyne-lessons-row[aria-current]:dir(rtl) {
+  box-shadow: inset -3px 0 0 var(--color-primary-ink);
+}
+
+/* A Day not reached yet: said by its title, and set in italic — still opens. */
+.wavelyne-lessons-row[data-ahead] {
+  font-style: italic;
+}
+
+.wavelyne-lessons-n {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-lessons-kind {
+  flex: none;
+  color: var(--color-text-2);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+  text-transform: uppercase;
+}
+
+.wavelyne-lessons-line {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-lessons-done {
+  color: var(--color-primary-ink);
+}
+
+/* ── The day player ───────────────────────────────────────────────────────── */
+
+.wavelyne-lessons-words {
+  max-height: 16em;
+  overflow-y: auto;
+  font-size: calc(var(--text-body) * var(--ui-type-scale));
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* The sentence being read, faintly; its word, lit like a karaoke screen. */
+.wavelyne-lessons-sentence {
+  background: var(--color-surface-2);
+}
+
+.wavelyne-lessons-lit {
+  border-radius: 2px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.wavelyne-lessons-reader,
+.wavelyne-lessons-bar,
+.wavelyne-lessons-tools,
+.wavelyne-lessons-showme,
+.wavelyne-lessons-pace,
+.wavelyne-lessons-tempo,
+.wavelyne-lessons-bars,
+.wavelyne-lessons-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The reader's clock, a making step's timer, Rap it's count, its settling and its timing (Rap &
+ * Flow's flow step), and a run's result: numbers that move, in a quiet ink. */
+.wavelyne-lessons-reader-clock,
+.wavelyne-lessons-timer,
+.wavelyne-lessons-rapped,
+.wavelyne-lessons-result {
+  color: var(--color-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-lessons-number,
+.wavelyne-lessons-text {
+  min-height: var(--hit-target-min);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.wavelyne-lessons-number {
+  width: 5ch;
+}
+
+.wavelyne-lessons-text {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.wavelyne-lessons-number:focus-visible,
+.wavelyne-lessons-text:focus-visible,
+.wavelyne-lessons-notebook:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-lessons-status {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* The take's feedback: the good first, then at most three fixes, each with its bar and beat. */
+.wavelyne-lessons-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 3px solid var(--color-primary);
+  background: var(--color-surface-2);
+}
+
+.wavelyne-lessons-feedback-heard,
+.wavelyne-lessons-feedback-good,
+.wavelyne-lessons-feedback-drift,
+.wavelyne-lessons-feedback-next {
+  margin: 0;
+}
+
+.wavelyne-lessons-feedback-issues {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-4);
+  list-style: decimal;
+}
+
+/* ── A making step ────────────────────────────────────────────────────────── */
+
+.wavelyne-lessons-make {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-tool {
+  font-weight: 600;
+}
+
+/* ⛔ The notebook: a page inside the Lessons panel (owner, 2026-11-04). */
+.wavelyne-lessons-notebook {
+  min-height: 12em;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.wavelyne-lessons-found {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-finding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-mark {
+  flex: none;
+  color: var(--color-text-2);
+}
+
+.wavelyne-lessons-finding[data-pass] > .wavelyne-lessons-mark,
+.wavelyne-lessons-finding[data-intended] > .wavelyne-lessons-mark {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-lessons-said {
+  flex: 1 1 200px;
+}
+
+/* ── The Nashville chart ──────────────────────────────────────────────────── */
+
+.wavelyne-lessons-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.wavelyne-lessons-chart-head {
+  display: flex;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+
+.wavelyne-lessons-chart-section {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-chart-label {
+  flex: none;
+  min-width: 4ch;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  text-align: center;
+}
+
+.wavelyne-lessons-chart-bars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-chart-bar {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-lessons-chart-bar[data-split] {
+  text-decoration: underline;
+}
+
+.wavelyne-lessons-chart-chord + .wavelyne-lessons-chart-chord {
+  margin-inline-start: var(--space-1);
+}
+
+.wavelyne-lessons-chart-push {
+  display: block;
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+  line-height: 1;
+}
+
+/* ── History: the versions and their diffs ────────────────────────────────── */
+
+.wavelyne-lessons-versions,
+.wavelyne-lessons-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wavelyne-lessons-diff {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text-2);
+}
+
+/* ── The classics and the passages ───────────────────────────────────────── */
+
+.wavelyne-lessons-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wavelyne-lessons-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.wavelyne-lessons-card[aria-current] {
+  border-color: var(--color-primary-ink);
+}
+
+.wavelyne-lessons-card-name {
+  font-weight: 600;
+}
+
+/* A song's notes as a small piano roll, drawn in the text's own ink. */
+.wavelyne-lessons-roll {
+  width: 100%;
+  height: 40px;
+  fill: var(--color-text-2);
+}
+
+/* ── A finger-drumming lesson's pads ─────────────────────────────────────── */
+
+.wavelyne-lessons-drums {
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.wavelyne-lessons-pads {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.wavelyne-lessons-pad {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: var(--space-1);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+  text-align: center;
+}
+
+/* Wait mode's next pads, glowing ahead — an outline as well as a colour. */
+.wavelyne-lessons-pad[data-guide] {
+  border: 2px solid var(--color-primary-ink);
+  color: var(--color-text);
+}
+
+/* A wrong pad: the error's colour and a dashed edge, never colour alone. */
+.wavelyne-lessons-pad[data-wrong] {
+  border: 2px dashed var(--color-error);
+  color: var(--color-text);
+}

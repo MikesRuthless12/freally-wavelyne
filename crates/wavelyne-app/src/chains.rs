@@ -89,8 +89,10 @@ use ts_rs::TS;
 /// patch has neither effect on.
 pub const DRY_ELECTRIC: &str = "factory.electricguitar@0.0.0.6";
 
-/// The Guitar Amp's type id (TASK-379).
-const GUITAR_AMP: &str = "amp";
+/// ⛔ **The Guitar Amp's type id** (TASK-379, `wavelyne_dsp::registry`) — named
+/// here once: the stage reads a rock guitar through it (`score::stage`) and the
+/// lesson bar's Monitor puts it on (`score::listen::AMP` is this).
+pub(crate) const GUITAR_AMP: &str = "amp";
 
 /// ⛔⛔ **HOW HARD THE STRING HITS THE AMP, IN dB — MEASURED, NOT THE ESTIMATE.**
 ///

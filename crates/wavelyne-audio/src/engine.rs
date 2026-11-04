@@ -91,6 +91,11 @@ pub struct Controls {
     /// by the live stream's render body in [`Engine::start`] and by nothing
     /// else, so no offline render can ever mix one — see [`crate::uisfx`].
     pub ui_sounds: crate::uisfx::UiSounds,
+    /// ⛔ **The input live listening hears** — TASK-405: the chosen lane copied
+    /// into a ring while a lesson, the tuner or a calibration listens, and a
+    /// calibration's clicks sounded. ⚠ Here for the reason `preview` is: both
+    /// threads already hold this. See [`crate::listentap`].
+    pub listen: crate::listentap::ListenTap,
     /// What the UI has asked for. Cleared by the callback when it takes it.
     request: AtomicU8,
     /// Where the UI has asked to go, in subticks. [`NO_LOCATE`] for nothing.
@@ -221,6 +226,59 @@ pub struct Controls {
     epoch: AtomicU64,
     /// ⛔⛔ **How long the callback takes a block** — G-1, see [`BlockLoad`].
     load: BlockLoad,
+    /// ⛔⛔ **WHAT THE MONITOR IS HEARD AS** — Phase M6, TASK-418 (FR-126). The
+    /// Final check window's *hear it as* keys and its A/B, written by the UI
+    /// thread; the lens that plays them is owned by the live stream's render
+    /// body in [`Engine::start`] and by nothing else, so no render, bounce or
+    /// master can carry it (`tests/the_lens_is_never_printed.rs`).
+    pub hear_as: HearAs,
+}
+
+/// ⛔⛔ **THE *HEAR IT AS* CHOICE, IN TWO WORDS** — Phase M6, TASK-418.
+///
+/// ⚠ **The profile and the A/B apart**, so pressing A (the flat monitor) and B
+/// again comes back to the speaker that was chosen. Each is one atomic word, so
+/// the audio thread reads them without a lock; a change is crossfaded by the
+/// lens itself.
+#[derive(Debug, Default)]
+pub struct HearAs {
+    /// The speaker chosen, as `wavelyne_studio::lens::Profile::index`.
+    profile: AtomicU8,
+    /// ⚠ A — the flat monitor, whatever speaker is chosen. Off (B) by default:
+    /// choosing a speaker is hearing it.
+    flat: AtomicBool,
+}
+
+impl HearAs {
+    /// Hear the monitor as `profile` (B).
+    pub fn set_profile(&self, profile: wavelyne_studio::lens::Profile) {
+        self.profile.store(profile.index(), Ordering::Release);
+    }
+
+    /// The speaker chosen, whichever side of the A/B is heard.
+    pub fn profile(&self) -> wavelyne_studio::lens::Profile {
+        wavelyne_studio::lens::Profile::from_index(self.profile.load(Ordering::Acquire))
+    }
+
+    /// The A/B: `true` hears the flat monitor (A), `false` the speaker (B).
+    pub fn set_flat(&self, flat: bool) {
+        self.flat.store(flat, Ordering::Release);
+    }
+
+    /// Whether the flat monitor (A) is heard.
+    pub fn flat(&self) -> bool {
+        self.flat.load(Ordering::Acquire)
+    }
+
+    /// **Audio thread.** What the monitor is heard as this block: flat on A,
+    /// the chosen speaker on B.
+    pub fn heard(&self) -> wavelyne_studio::lens::Profile {
+        if self.flat() {
+            wavelyne_studio::lens::Profile::Flat
+        } else {
+            self.profile()
+        }
+    }
 }
 
 /// ⛔ **One consistent reading of what the transport published**, taken by
@@ -1090,11 +1148,19 @@ pub fn render_block(
     // every block since Phase 2 and read by nothing — see `click.rs`. A
     // metronome belongs outside the mixer: through it, muting the master to
     // listen to a headphone cue would take the count away with it.
+    // ⛔ TASK-405: **quiet while a calibration's clicks sound** — the downbeat's
+    // click is the calibration's, and one the metronome struck would be found
+    // as one of its own.
+    let clicks = if controls.listen.calibrating() {
+        &[][..]
+    } else {
+        timeline.clicks()
+    };
     click.mix(
         output,
         output_channels as usize,
         frames,
-        timeline.clicks(),
+        clicks,
         transport.sample_rate(),
     );
 
@@ -1109,6 +1175,22 @@ pub fn render_block(
     // the transport stopped — that is the whole point of it — so there is no
     // `if rolling` here and there must never be one.
     controls.preview.mix(output, output_channels as usize);
+
+    // ⛔⛔ **THE INPUT LIVE LISTENING HEARS** — TASK-405. The block's input, the
+    // chosen lane of it, into the listening tap's ring with where the song was;
+    // and a calibration's clicks into the output, after everything else this
+    // block sounds. ⚠ One relaxed load and three stores while nothing listens.
+    // `state_before` is the state the spans were walked in, as the record tap's.
+    controls.listen.block(
+        input,
+        input_channels,
+        output,
+        output_channels,
+        frames,
+        &timeline,
+        state_before,
+        transport,
+    );
 
     controls.publish(transport);
     // ⛔⛔ **AND HOW LONG ALL OF THAT TOOK, AGAINST THE BLOCK'S OWN LENGTH** —
@@ -1195,6 +1277,10 @@ pub struct Engine {
     /// unplugged has to be named in the message, because "the audio device
     /// stopped" tells a producer with three interfaces nothing at all.
     device_name: String,
+    /// ⛔ **What the input device is called**, when an input opened — TASK-405:
+    /// live listening names the device a lesson hears, and a device with no
+    /// input is named as the one that needs one.
+    input_name: Option<String>,
     /// What rate it actually opened at.
     ///
     /// ⚠ A device that comes back at a different rate is a different device as
@@ -1258,6 +1344,12 @@ impl Engine {
     #[must_use]
     pub fn device_name(&self) -> &str {
         &self.device_name
+    }
+
+    /// What the input device is called — `None` when no input opened (TASK-405).
+    #[must_use]
+    pub fn input_name(&self) -> Option<&str> {
+        self.input_name.as_deref()
     }
 
     /// The rate the device actually opened at.
@@ -1361,6 +1453,13 @@ impl Engine {
         // `tests/the_interface_sounds_stay_live.rs`, which holds this to the one
         // construction site. ⚠ A constant: built before the stream opens.
         let mut ui_voice = crate::uisfx::UiSoundVoice::new();
+        // ⛔⛔ **THE MONITOR'S *HEAR IT AS* LENS — MADE HERE, AND ONLY HERE** —
+        // Phase M6, TASK-418. Heard live, after the graph; an offline render
+        // never builds one, so no bounce, export or master can carry it
+        // (`tests/the_lens_is_never_printed.rs` holds this to the one site).
+        // ⚠ Built at the device's rate before the stream opens: it allocates.
+        #[allow(clippy::cast_precision_loss)]
+        let mut lens = wavelyne_studio::lens::Lens::new(sample_rate as f32, MAX_BLOCK_FRAMES);
         let for_callback = Arc::clone(&controls);
         let meters_for_callback = Arc::clone(&meters);
         let taps_for_callback = Arc::clone(&taps);
@@ -1374,7 +1473,10 @@ impl Engine {
         // whole engine conditional on an input device would mean a laptop with
         // its microphone switched off could not play back a project.
         // ⛔ **At the OUTPUT's rate** — CRPA9; see `open_input`.
-        let (input_stream, input_channels, input_ring) = Self::open_input(&host, sample_rate);
+        // ⛔ TASK-405: and **the input's name**, for live listening to say which
+        // device a lesson hears — the device it opened, and only when it did.
+        let (input_stream, input_channels, input_ring, input_name) =
+            Self::open_input(&host, sample_rate);
 
         // ⚠ Allocated **now**, before the stream opens, and reused for the life
         // of the callback. Draining into it is allocation-free; allocating it in
@@ -1478,6 +1580,11 @@ impl Engine {
             if !settle && taken < wanted && arm_for_callback.armed() {
                 take_for_callback.note_lost((wanted - taken) / usize::from(input_channels.max(1)));
             }
+            // ⛔ TASK-405: the input callback's period, for live listening's
+            // estimate of the round trip. One relaxed store.
+            for_callback
+                .listen
+                .note_period(ring_for_callback.burst() / usize::from(input_channels.max(1)));
 
             render_block(
                 &mut audio,
@@ -1501,6 +1608,13 @@ impl Engine {
                 }),
                 &mut click,
             );
+
+            // ⛔⛔ **THE MONITOR, HEARD AS THE CHOSEN SPEAKER** — TASK-418. Into
+            // the device's buffer only, after the graph, the click and the
+            // preview, and before the interface sounds (a dialog's sound is not
+            // the mix). Flat is untouched, bit for bit; a change crossfades.
+            lens.set_profile(for_callback.hear_as.heard());
+            lens.process_interleaved(output, usize::from(channels));
 
             // ⛔⛔ **THE INTERFACE SOUNDS, LAST, INTO THE DEVICE'S BUFFER ONLY.**
             // After the graph, the click and the preview — through no fader,
@@ -1554,6 +1668,7 @@ impl Engine {
                 meters,
                 input_channels,
                 device_name,
+                input_name,
                 sample_rate,
                 _arm: arm,
                 _take_ring: take_ring,
@@ -1654,6 +1769,7 @@ impl Engine {
             meters,
             input_channels,
             device_name,
+            input_name,
             sample_rate,
             _arm: arm,
             _take_ring: take_ring,
@@ -1667,20 +1783,25 @@ impl Engine {
     /// permission, an unsupported format. Each of them means "this machine
     /// cannot record", which is a banner (TASK-035) and not a reason to refuse
     /// to open the output.
+    ///
+    /// ⛔ TASK-405: **and what the device it opened is called** — `None`
+    /// whenever no input opened. ⚠ Asked of THIS device, never of the default
+    /// input a second time: the default can change between two asks, and the
+    /// name would then be another device's.
     fn open_input(
         host: &cpal::Host,
         output_rate: u32,
-    ) -> (Option<cpal::Stream>, u16, Arc<SampleRing>) {
+    ) -> (Option<cpal::Stream>, u16, Arc<SampleRing>, Option<String>) {
         // ⚠ Half a second of eight channels at 48 kHz. Large enough that the
         // two unsynchronised callbacks never starve each other, small enough
         // that the latency it can hide is bounded.
         let ring = Arc::new(SampleRing::new(1 << 18));
 
         let Some(device) = host.default_input_device() else {
-            return (None, 0, ring);
+            return (None, 0, ring, None);
         };
         let Ok(default) = device.default_input_config() else {
-            return (None, 0, ring);
+            return (None, 0, ring, None);
         };
 
         // ⛔⛔ **AT THE OUTPUT'S RATE** — CRPA9.
@@ -1741,8 +1862,8 @@ impl Engine {
             }
         });
         match opened {
-            Some((stream, channels)) => (Some(stream), channels, ring),
-            None => (None, 0, ring),
+            Some((stream, channels)) => (Some(stream), channels, ring, device.name().ok()),
+            None => (None, 0, ring, None),
         }
     }
 }

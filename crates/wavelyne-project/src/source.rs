@@ -341,6 +341,28 @@ pub struct MidiSource {
     /// straight.
     #[serde(default)]
     pub swing: u8,
+    /// ⛔⛔ **A CLASSIC'S MATERIAL, WHICH STAYS IN WAVELYNE** — FR-118 (Freally
+    /// Handscore's *only a classic's chords may be dragged*), the 425.2 review
+    /// (AR12): the title of the public-domain classic whose melody, counter or
+    /// bass these notes are; `None` for every other pattern.
+    ///
+    /// ▶ [`crate::track::Track::classic`] marks the TRACKS a classic lands, and
+    /// a classic's clip moved to another track (`ops::move_clips_to`) left with
+    /// that track: nothing marked the material. ⛔ So the patterns those tracks
+    /// play carry the mark too — set in the same `Operation` that lands them —
+    /// and every door that drags a track out of Wavelyne refuses one playing a
+    /// marked pattern, wherever it sits. ⚠ The pattern's own, like the track's:
+    /// saved and opened, undone and redone, carried to a room's peers, kept by
+    /// *Make unique* ([`Self::forked`]: the same notes are the same material) —
+    /// and no edit takes it off: it is not a [`crate::op::MidiSourceField`].
+    /// Held to a name's length (`Project::check_midi_source`).
+    ///
+    /// ⚠ `serde(default)` and left out when `None`, so every `.wavelyne`
+    /// written before it — and every pattern that is not a classic's — reads
+    /// and writes exactly as it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub classic: Option<String>,
 }
 
 /// ⛔ **The most swing a pattern takes**: 25 points past straight — the
@@ -358,6 +380,8 @@ impl MidiSource {
             notes: BTreeMap::new(),
             cc_lanes: Vec::new(),
             swing: 0,
+            // ⚠ The producer's own — FR-118.
+            classic: None,
         }
     }
 
@@ -396,6 +420,9 @@ impl MidiSource {
             notes,
             cc_lanes: self.cc_lanes.clone(),
             swing: self.swing,
+            // ⛔ A fork is the same notes, so the same material: a classic's
+            // stays in Wavelyne after *Make unique* as before it (AR12).
+            classic: self.classic.clone(),
         }
     }
 }
@@ -704,6 +731,19 @@ mod tests {
         };
         assert_eq!(shape(&fork), shape(&original));
         assert_eq!(fork.length_ticks, original.length_ticks);
+    }
+
+    #[test]
+    fn a_fork_of_a_classics_pattern_is_still_the_classics() {
+        // ⛔ AR12: *Make unique* is not a way out — the same notes are the
+        // same material, and only a classic's chords may leave.
+        let mut original = pattern();
+        assert_eq!(original.classic, None, "a pattern is the producer's own");
+        original.classic = Some("Ode to Joy".to_owned());
+        assert_eq!(
+            original.forked("copy").classic.as_deref(),
+            Some("Ode to Joy")
+        );
     }
 
     #[test]

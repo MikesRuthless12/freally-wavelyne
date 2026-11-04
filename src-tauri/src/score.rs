@@ -16,15 +16,21 @@
 //! `{ id, error }` in the page's catalog words, exactly as Handscore's was, so
 //! the page has one way to learn of one.
 
-use wavelyne_app::score::{Bridge, Response};
+use wavelyne_app::score::{Bridge, Cue, Response};
 
-use crate::{now_ms, reproject, with_session, Audio, Project};
+use crate::{
+    capture_plugin_states, now_ms, reproject, sync_hosted_devices, with_session, Audio, Plugins,
+    Project,
+};
 
 /// ⛔ **The bridge, built once.** ⚠ `Bridge::shipped` copies its handler table,
 /// and every one of the page's requests — the transport it polls among them —
 /// used to build a fresh one. The bridge holds no state of its own, so one
 /// serves them all.
-static BRIDGE: std::sync::LazyLock<Bridge> = std::sync::LazyLock::new(Bridge::shipped);
+///
+/// ⛔ **And it holds the lessons' desk** (Phase M5): while a lesson is open, the
+/// producer's project is parked in it — see [`leave_lesson`].
+pub(crate) static BRIDGE: std::sync::LazyLock<Bridge> = std::sync::LazyLock::new(Bridge::shipped);
 
 /// ⛔ **One request from Handscore's page, answered** — the envelope as text,
 /// the bridge's response back.
@@ -38,26 +44,78 @@ static BRIDGE: std::sync::LazyLock<Bridge> = std::sync::LazyLock::new(Bridge::sh
 /// ⛔ **`async`: never the UI thread.** A request takes the session's lock,
 /// and `arrangement_get` and `song_craft` build and grade the whole stage
 /// under it — work the window would otherwise stop drawing for.
+///
+/// ⛔⛔ **A lesson swaps the project and moves the transport** (Phase M5): a
+/// swap (`replaced`) has the plugins follow the project now in the window, as
+/// every door that replaces the project does; then the engine re-reads it; then
+/// the lesson's transport cues are applied, in order.
+///
+/// ⛔⛔ **And entering one captures every hosted plugin's state first** (425.2,
+/// AR9). ▶ Entering parks the producer's project, and the swap lets its plugins
+/// go asking nothing of them — so the parked project held their state as of
+/// the last save, and every tweak made in a plugin's own editor since was gone
+/// when the lesson ended and they were loaded again. ⚠ The pull every door that
+/// takes plugins away makes (`capture_plugin_states`), before the session is
+/// locked: it is a round trip per plugin.
 #[tauri::command(async)]
 pub(crate) fn score(
+    app: tauri::AppHandle,
     audio: tauri::State<'_, Audio>,
     project: tauri::State<'_, Project>,
+    plugins: tauri::State<'_, Plugins>,
     body: String,
 ) -> Response {
+    if BRIDGE.enters_a_lesson(body.as_bytes()) {
+        capture_plugin_states(&project, &plugins);
+    }
     let (transport, ()) = audio.controls.observe(|| ());
     let answered = with_session(&project, |session| {
         BRIDGE.handle(body.as_bytes(), session, &transport, now_ms())
     });
     match answered {
         Ok(answer) => {
-            if answer.committed {
+            if answer.replaced {
+                sync_hosted_devices(&app, true);
+            }
+            if answer.committed || answer.replaced {
                 // ⚠ The page is answered either way: the edit is in the
                 // project, and a mixer that could not be rebuilt says so on the
                 // next seam read, as it does for every other command.
                 let _ = reproject(&audio, &project);
             }
+            for cue in &answer.cues {
+                match *cue {
+                    Cue::Stop => audio.controls.stop(),
+                    Cue::Locate(subticks) => audio.controls.locate(subticks),
+                    Cue::Play => audio.controls.play(),
+                }
+            }
             answer.response
         }
         Err(reason) => Response::refused(body.as_bytes(), &reason),
     }
+}
+
+/// ⛔⛔ **THE PRODUCER'S PROJECT PUT BACK, IF A LESSON HAS IT** — Phase M5
+/// (TASK-401, owner 2026-11-04: *the producer's project is parked, and swapped
+/// back*).
+///
+/// ⚠ **Every door that replaces the project, shares it or quits calls this
+/// first** — New, Open, Open read-only, a room's snapshot either way, quitting
+/// — so a project is never opened over the parked one, a room never receives
+/// the lesson's, and the unsaved-changes rules that follow are about the
+/// producer's own project. Answers whether it swapped; when it did, the
+/// transport stops, the plugins follow and the engine re-reads.
+pub(crate) fn leave_lesson(
+    app: &tauri::AppHandle,
+    audio: &tauri::State<'_, Audio>,
+    project: &tauri::State<'_, Project>,
+) -> bool {
+    let left = with_session(project, |session| BRIDGE.leave_lesson(session)).unwrap_or(false);
+    if left {
+        audio.controls.stop();
+        sync_hosted_devices(app, true);
+        let _ = reproject(audio, project);
+    }
+    left
 }

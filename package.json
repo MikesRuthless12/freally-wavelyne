@@ -1,7 +1,7 @@
 {
   "name": "freally-wavelyne",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.12.0",
   "type": "module",
   "description": "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI.",
   "license": "LicenseRef-AllRightsReserved",
@@ -26,6 +26,7 @@
     "check:docs": "node scripts/check-docs-site.mjs && node scripts/check-no-private-docs.mjs",
     "check:no-private-docs": "node scripts/check-no-private-docs.mjs",
     "check:app-coverage": "node scripts/check-app-coverage.mjs",
+    "check:listen-private": "node scripts/check-listen-private.mjs",
     "ci:local": "node scripts/ci-local.mjs",
     "ci:linux": "node scripts/ci-linux.mjs",
     "ci:all": "node scripts/ci-all.mjs",

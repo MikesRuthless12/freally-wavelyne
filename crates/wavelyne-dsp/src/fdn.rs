@@ -31,7 +31,7 @@
 //! Input diffusion, pre-delay, the tone controls and the dry/wet blend belong
 //! to the device, because that is where they differ. This is the tank.
 
-use crate::delay::DelayLine;
+use crate::delay::{DelayLine, LagrangeKernel};
 use crate::filter::{flush_denormal, OnePole};
 
 /// ⛔ **How many lines the network has.**
@@ -113,6 +113,10 @@ pub struct Fdn {
     state: [f64; LINES],
     /// Held open, so a Freeze control does not have to zero the input.
     frozen: bool,
+    /// ⛔ **Each line's read weights, kept while its length holds** —
+    /// TASK-424: a tank at a Modulation of zero reads every line at the same
+    /// length frame after frame (`DelayLine::read_kept`, `read`'s own bits).
+    kernels: [LagrangeKernel; LINES],
 }
 
 impl Fdn {
@@ -146,6 +150,7 @@ impl Fdn {
             tilted: false,
             state: [0.0; LINES],
             frozen: false,
+            kernels: [LagrangeKernel::new(); LINES],
         }
     }
 
@@ -309,7 +314,7 @@ impl Fdn {
                 self.lengths[index] + modulation * offset.sin()
             };
             let position = length.clamp(2.0, line.max_delay());
-            let read = line.read(position);
+            let read = line.read_kept(position, &mut self.kernels[index]);
             self.state[index] = read;
             // ⚠ The same sign the line's input was fed with — see below.
             out[index % 2] += read * polarity(index);

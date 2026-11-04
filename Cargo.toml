@@ -24,9 +24,17 @@ members = [
   "tools/drumsynth",
   "tools/listensynth",
 ]
+# ⛔⛔ **THE ONE PLACE A GENERATOR RUNS, AND IT IS NOT IN THIS WORKSPACE**
+# (TASK-401A). `tools/bake-starts` runs MIDI Master's engine once, at the shared
+# tag below, for every making step's start the lessons ask for, and writes each
+# as MIDI (`crates/wavelyne-score/data/lesson-starts/`). It is its own
+# workspace with its own lock, and excluded here, so no build, test, clippy or
+# `cargo deny` of the app ever compiles it; `wavelyne-score`'s
+# `tests/no_generator.rs` holds every member to calling no generator.
+exclude = ["tools/bake-starts"]
 
 [workspace.package]
-version = "0.10.0"
+version = "0.12.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
@@ -84,14 +92,17 @@ toml = "0.8"
 # one. Proprietary, the owner's own repository; MPL-2.0 `symphonia` beneath it,
 # as here already.
 #
-# ⛔⛔ **EVERY SHARED CRATE AT ONE TAG, `shared-v25`** (TASK-312, 2026-10-28).
-# The four lines below move together or not at all: they are one repository at
-# one commit, and `scripts/ci-linux.mjs` checks out the tag on `freally-extract`'s
-# line once for all of them. ⚠ `shared-v25` is the first tag with both of MIDI
-# Master's lines in it — the shared v16–v24 and the `v1` line Wavelyne's
-# vendored copy came from (the 2026-10-12 piano ring-out) — which is why the
-# move waited for it (TASK-310).
-freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "freally-extract" }
+# ⛔⛔ **EVERY SHARED CRATE AT ONE TAG, `shared-v27`** (TASK-312, 2026-10-28;
+# moved from `shared-v25` by TASK-400B, 2026-11-04). The lines below move
+# together or not at all: they are one repository at one commit, and
+# `scripts/ci-linux.mjs` checks out the tag on `freally-extract`'s line once for
+# all of them. ⚠ `shared-v25` was the first tag with both of MIDI Master's lines
+# in it — the shared v16–v24 and the `v1` line Wavelyne's vendored copy came
+# from (the 2026-10-12 piano ring-out). `shared-v27` adds Wavelyne's asks 7
+# (`freally-drag` without the webview adapter), 12 (the drag spool the user's
+# own on Unix) and 13 (the wavetables built once), and MIDI Master's preset
+# carrier writer (TASK-387A).
+freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v27", package = "freally-extract" }
 
 # ⛔ **MIDI Master's shared engine and instrument library, at the same tag** —
 # Phase M1 (TASK-315), for `wavelyne-score` (Freally Handscore's core, which
@@ -101,9 +112,11 @@ freally-extract = { git = "https://github.com/MikesRuthless12/freally-midi-maste
 # library, never as a generator**: nothing in this workspace calls
 # `engine::compose`'s writers, `engine::generators` or `engine::dataset`, and no
 # style dataset is compiled in (owner, 2026-10-28: MIDI Master ships with
-# Wavelyne as its generator).
-engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "engine" }
-freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "freally-library" }
+# Wavelyne as its generator). ▶ Held since TASK-401A by `wavelyne-score`'s
+# `tests/no_generator.rs`, which reads every member's source for those calls; the
+# lessons' starting songs are baked outside the workspace (`exclude` above).
+engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v27", package = "engine" }
+freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v27", package = "freally-library" }
 
 # ⛔⛔ **THE SYNTH — MIDI MASTER'S OWN, CONSUMED, NEVER COPIED** (TASK-312).
 # Every Crucible sound, every Muster player and every factory preset is a pure
@@ -117,7 +130,7 @@ freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-maste
 # before the move and identical after it. A tag bump that moves a sound fails
 # there, by name. ⛔ A DSP fix goes to MIDI Master and comes back with a tag —
 # never a patch here.
-synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "synth" }
+synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v27", package = "synth" }
 
 # ⛔⛔ **THE OS DRAG SOURCE — MIDI MASTER'S, CONSUMED, NEVER COPIED** (TASK-367).
 # A track, several tracks or the whole arrangement leave the window as files:
@@ -130,15 +143,15 @@ synth = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = 
 # ⚠ A fifth line on the one tag, moving with the four above:
 # `scripts/shared-crates.test.mjs` holds them together.
 #
-# ⚠⚠ **On Windows it brings MIDI Master's webview adapter with it**
-# (`nih_plug_webview`, and through it `nih_plug`, `baseview`, the adapter's
-# vendored `wry` 0.35 and `clap-sys`). The drag reads one function of it —
-# `own_queue_editor_window`, the plugin standalone's window to raise after a
-# drop — which answers null in Wavelyne, so the shell's own focus is used.
-# None of it is called; all of it is built. `deny.toml` names the three git
-# sources it adds. ▶ The way out is upstream: that lookup behind a feature of
-# `freally-drag`, at a later shared tag.
-freally-drag = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v25", package = "freally-drag" }
+# ✅ **Without MIDI Master's webview adapter** (`default-features = false`,
+# `shared-v27`, Wavelyne's ask 7). Its `webview` feature reaches the adapter
+# for one lookup — `own_queue_editor_window`, a plugin standalone's window to
+# raise after a drop — which answered null in Wavelyne anyway, so the shell's
+# own focus was always used. Up to `shared-v25` it was on, and it built
+# `nih_plug_webview`, `nih_plug`, `baseview`, a vendored `wry` 0.35 and
+# `clap-sys` on Windows (about a hundred packages and three git sources) for
+# nothing; `deny.toml` admitted those three, and no longer does.
+freally-drag = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v27", package = "freally-drag", default-features = false }
 
 # The lessons' Days, the classics and CMUdict compiled into `wavelyne-score`
 # (TASK-315), so it relies on no install layout. MIT.
@@ -155,6 +168,11 @@ wavelyne-link = { path = "crates/wavelyne-link" }
 wavelyne-ledger = { path = "crates/wavelyne-ledger" }
 wavelyne-score = { path = "crates/wavelyne-score" }
 wavelyne-amp = { path = "crates/wavelyne-amp" }
+# ⛔ Handscore's studio (imported in M1, TASK-317), wired in Phase M6: a clip's
+# rendition (TASK-412/413), the master's loudness, limiter and checks for the
+# Final check window, and the monitor's *hear it as* lens (TASK-417–419). Ours;
+# no dependency of its own.
+wavelyne-studio = { path = "crates/wavelyne-studio" }
 
 # ── Lints ──────────────────────────────────────────────────────────────────
 # Set once here and inherited by every member with `[lints] workspace = true`,
@@ -272,6 +290,15 @@ opt-level = 3
 
 [profile.test]
 opt-level = 3
+# ⛔ **Line tables only, not the full debug info `dev` gives** (TASK-400C; the
+# owner, 2026-11-04: both CI speed-ups). `cargo test --workspace` links about 256
+# test binaries, each carrying every dependency's full debug info (types,
+# variables, inlined scopes) into its own PDB or DWARF — the bulk of the build's
+# link time and of `target/`'s size, read by nobody: CI runs the binaries, it
+# never steps through them. ⚠ Line tables keep what a red test needs: every
+# panic and backtrace still says its file and line. ⚠ The optimisation is
+# untouched; a debugger session on a test wants `debug = true` back locally.
+debug = "line-tables-only"
 
 [profile.release]
 codegen-units = 1

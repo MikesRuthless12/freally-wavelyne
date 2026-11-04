@@ -69,6 +69,19 @@ interface AudioEditorState {
   readonly transients: readonly number[] | undefined;
   /** ⚠ Is the scan running? The button says so rather than appearing dead. */
   readonly scanning: boolean;
+  /**
+   * ⛔ **Is a rendition being made?** — TASK-412's pitch move, TASK-413's
+   * stretch. ⚠ The figure itself rides the meter snapshot (`state/convert`);
+   * this only keeps a second press from starting a second render.
+   */
+  readonly rendering: boolean;
+  /**
+   * ⛔ ER8' (425.2): **the clips whose stretch waits for the rendition being made**, oldest
+   * first — each made, with its bar, when the one before it lands. ▶ Stretch chosen while
+   * another rendition was on its way returned in silence: no bar, nothing made then, only the
+   * background worker's rendition later. ⚠ The open clip's place here is said beside the bar.
+   */
+  readonly renditionsWaiting: readonly string[];
 }
 
 /** ⚠ The whole clip, unselected, at whatever width the panel turns out to be. */
@@ -81,12 +94,18 @@ const OPENING = {
   // scanned, and showing the old one's hits over it would be a lie.
   transients: undefined,
   scanning: false,
+  // ⛔ NOT `rendering` (425.2): a rendition in flight is the backend's, whichever
+  // clip is open. Reset here, opening another clip mid-render let a second render
+  // start beside the first — and the first, landing, let go of the second's guard.
+  // ⚠ Nor `renditionsWaiting` (ER8'), for the same reason.
 };
 
 export const useAudioEditor = create<AudioEditorState>(() => ({
   view: undefined,
   problem: undefined,
   width: 0,
+  rendering: false,
+  renditionsWaiting: [],
   ...OPENING,
 }));
 
@@ -96,8 +115,14 @@ export const useAudioEditor = create<AudioEditorState>(() => ({
  * ⚠ **One derivation, used by both.** `shownTicks: 0` means "the whole clip",
  * which is what a freshly opened editor is — and resolving that in two places is
  * how a pointer ends up landing somewhere other than where it looks.
+ *
+ * ⚠ **Only the four fields it reads**, so the panel can memoise it on those
+ * four: a layout rebuilt whenever the selection, a scan or a rendition changed
+ * restarted the panel's frame loop for a picture that had not moved.
  */
-export function waveLayout(state: AudioEditorState): WaveLayout {
+export function waveLayout(
+  state: Pick<AudioEditorState, 'view' | 'scrollTicks' | 'shownTicks' | 'width'>,
+): WaveLayout {
   const length = state.view?.lengthTicks ?? 0;
   return {
     scrollTicks: state.scrollTicks,
@@ -264,6 +289,114 @@ function refuseAudioEditor(problem: string | undefined): void {
   useAudioEditor.setState({ problem });
 }
 
+/**
+ * ⛔⛔ **WHAT IS SELECTED, MOVED IN PITCH WITH ITS FORMANTS KEPT** — TASK-412,
+ * FR-120.
+ *
+ * ⚠ **One command, one operation, one press of undo.** The backend makes the
+ * moved audio first — off the audio thread, the bar following it on the meter
+ * snapshot — and commits the move once it is made, so it is heard the moment
+ * it lands. The span is the selection, in ticks from the clip's start; the
+ * backend turns it into the source's frames, as it does every tick here.
+ */
+export async function movePitch(semitones: number, cents: number): Promise<boolean> {
+  const state = useAudioEditor.getState();
+  const view = state.view;
+  const span = state.selection;
+  if (view === undefined || span === undefined || state.rendering) return false;
+  useAudioEditor.setState({ rendering: true });
+  try {
+    const landed = await commitSeam(
+      'audio_pitch_move',
+      {
+        clip: view.clip,
+        fromTick: Math.round(span.fromTick),
+        toTick: Math.round(span.toTick),
+        semitones: Math.round(semitones),
+        cents: Math.round(cents),
+      },
+      refuseAudioEditor,
+    );
+    if (!landed) return false;
+    await refreshAudioEditor();
+    return true;
+  } finally {
+    renditionLanded();
+  }
+}
+
+/** ⛔ Every pitch move off the open clip. ⚠ One press of undo puts them back. */
+export async function clearPitchMoves(): Promise<boolean> {
+  const view = useAudioEditor.getState().view;
+  if (view === undefined) return false;
+  return audioEdit({ do: 'clearPitchMoves', clip: view.clip });
+}
+
+/**
+ * ⛔⛔ **HOW THE CLIP IS FITTED TO THE TEMPO — AND A STRETCH MADE AT ONCE** —
+ * TASK-413.
+ *
+ * ⚠ *Stretch* keeps the pitch by reading a rendition stretched off the audio
+ * thread. Left to the background worker it would be heard when the worker
+ * reached it, with no bar; so once the mode (or the bars, below) lands, the
+ * rendition is asked for here, with the bar.
+ */
+export async function setStretch(mode: string): Promise<boolean> {
+  const view = useAudioEditor.getState().view;
+  if (view === undefined) return false;
+  const landed = await audioEdit({ do: 'stretch', clip: view.clip, mode });
+  if (landed) await renderStretch();
+  return landed;
+}
+
+/** ⛔ How many bars the material is — and, for a stretched clip, its rendition. */
+export async function setWarpBars(bars: number): Promise<boolean> {
+  const view = useAudioEditor.getState().view;
+  if (view === undefined) return false;
+  const landed = await audioEdit({ do: 'warpBars', clip: view.clip, bars });
+  if (landed) await renderStretch();
+  return landed;
+}
+
+/** The open clip's rendition, made now when it is stretched — or after the one being made. */
+async function renderStretch(): Promise<void> {
+  const view = useAudioEditor.getState().view;
+  if (view?.stretch !== 'stretch') return;
+  await renderClip(view.clip);
+}
+
+/**
+ * ⛔ **`clip`'s rendition, made with the bar** — or, with another on its way, queued behind it
+ * and made when it lands (ER8', 425.2). ⚠ The backend makes whatever the clip asks for THEN, so a
+ * clip set back to *Off* meanwhile is made into nothing. A refusal is said only while its clip is
+ * open: over another clip's waveform it would describe the wrong one.
+ */
+async function renderClip(clip: string): Promise<void> {
+  const state = useAudioEditor.getState();
+  if (state.rendering) {
+    if (!state.renditionsWaiting.includes(clip)) {
+      useAudioEditor.setState({ renditionsWaiting: [...state.renditionsWaiting, clip] });
+    }
+    return;
+  }
+  useAudioEditor.setState({ rendering: true });
+  try {
+    const { error } = await callBackendResult<boolean>('audio_clip_render', { clip });
+    if (error !== undefined && useAudioEditor.getState().view?.clip === clip) {
+      useAudioEditor.setState({ problem: error });
+    }
+  } finally {
+    renditionLanded();
+  }
+}
+
+/** ⛔ A rendition landed: the guard let go, and the next clip waiting made (ER8'). */
+function renditionLanded(): void {
+  const [next, ...rest] = useAudioEditor.getState().renditionsWaiting;
+  useAudioEditor.setState({ rendering: false, renditionsWaiting: rest });
+  if (next !== undefined) void renderClip(next);
+}
+
 /** ⛔ Silences what is selected. ⚠ Refused with a sentence when nothing is. */
 export async function silenceSelection(): Promise<boolean> {
   const state = useAudioEditor.getState();
@@ -344,5 +477,12 @@ export async function refreshAudioEditor(): Promise<void> {
 
 /** ⚠ Tests only. */
 export function resetAudioEditorForTest(): void {
-  useAudioEditor.setState({ view: undefined, problem: undefined, width: 0, ...OPENING });
+  useAudioEditor.setState({
+    view: undefined,
+    problem: undefined,
+    width: 0,
+    rendering: false,
+    renditionsWaiting: [],
+    ...OPENING,
+  });
 }

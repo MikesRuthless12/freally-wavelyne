@@ -62,6 +62,7 @@ function view(over: Partial<AudioEditorView> = {}): AudioEditorView {
     stretch: 'off',
     warpBars: 0,
     canRepitch: true,
+    pitchMoves: [],
     ...over,
   };
 }

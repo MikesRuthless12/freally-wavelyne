@@ -5,7 +5,7 @@
 //! typed twice. A delay whose sync setting reads a stale tempo is the classic
 //! way a device and the session disagree about the same thing.
 
-use crate::delay::{AllPass, DelayLine};
+use crate::delay::{AllPass, DelayLine, SincKernel};
 use crate::device::{Block, DeviceSpec, StockDevice, CHANNELS};
 use crate::devices::{bound_feedback, Params, Smoothed, DIVISIONS};
 use crate::envelope::{Detection, Follower};
@@ -117,6 +117,14 @@ pub(crate) struct Relay {
     fresh: bool,
     /// The rate it was prepared at.
     sample_rate: f64,
+    /// ⛔ **The sinc head's weights, kept while the read's fraction holds** —
+    /// TASK-424: a held delay reads the same fraction frame after frame, and
+    /// solving its 32 weights twice a frame a channel was a quarter of the
+    /// period. ⚠ Two: the read through the diffusers and the direct read sit
+    /// a whole number of samples apart, but a float's rounding can give them
+    /// fractions a bit apart, and one kernel would then be solved every read.
+    /// Both channels read the same fraction, so they share them.
+    heads: [SincKernel; 2],
 }
 
 /// `Relay`'s control indices, in panel order.
@@ -154,6 +162,7 @@ impl Relay {
             diffuser_delay: RelayChannel::diffuser_delay(48_000.0),
             fresh: true,
             sample_rate: 48_000.0,
+            heads: [SincKernel::new(), SincKernel::new()],
         }
     }
 
@@ -305,15 +314,19 @@ impl StockDevice for Relay {
                 // cannot be shortened by them: at a Diffusion of zero it reads
                 // the line direct instead, and above zero it is as close as
                 // the diffusers allow.
+                // ⛔ TASK-424: `read_sinc_kept`, `read_sinc`'s own bits.
                 let compensated = time - 1.0 - diffuser_delay;
-                let mut diffused = channel.line.read_sinc(compensated.max(SHORTEST_READ));
+                let [diffused_head, direct_head] = &mut self.heads;
+                let mut diffused = channel
+                    .line
+                    .read_sinc_kept(compensated.max(SHORTEST_READ), diffused_head);
                 for diffuser in &mut channel.diffusers {
                     diffused = diffuser.process(diffused);
                 }
                 let mut wet = if compensated >= SHORTEST_READ || diffusion > 0.0 {
                     diffused
                 } else {
-                    channel.line.read_sinc(time - 1.0)
+                    channel.line.read_sinc_kept(time - 1.0, direct_head)
                 };
                 let cut = channel.low_cut.process(wet);
                 wet = channel.high_cut.process(cut);

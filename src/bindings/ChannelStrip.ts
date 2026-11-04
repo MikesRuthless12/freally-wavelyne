@@ -59,9 +59,13 @@ pan: number,
  * `wavelyne_project::track::StripFx`; the page turns one through
  * `mixer_set_fx`.
  *
- * ⚠ **Absent on the master, present on every other strip** — groups
- * included — even when every knob is at zero. Flipcopy's master strip has
- * only its fader, and the master has no `Track` to keep knobs on.
+ * ⚠ **Present on every strip** — groups included — even when every knob
+ * is at zero. ⛔ On the master since TASK-423, for its one knob: Granular,
+ * kept on the project (`Project::master_granular`); the rest of the
+ * master's are their resting defaults and the page draws only Granular.
+ * ⛔ Granular and the strip compressor (`granular`, `compressorOn`,
+ * `compressorThresholdDb`, `compressorRatio`, `compressorAttackMs`,
+ * `compressorReleaseMs`, `compressorMakeupDb`) since TASK-423.
  * ⚠ Where the PRODUCER left each knob; an automation lane moves what the
  * engine plays and not this, as the fader's lane does not move `gainDb`.
  */

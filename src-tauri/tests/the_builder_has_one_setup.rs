@@ -83,3 +83,60 @@ fn the_one_setup_starts_every_worker() {
         );
     }
 }
+
+/// ⛔⛔ **THE ONE SETUP TELLS THE RENDITIONS WHAT THE PROJECT STILL NEEDS** —
+/// 425.2 (ER10b).
+///
+/// ▶ The rendition worker asks, before it starts each one, whether a clip still
+/// needs it (`Renditions::needed_by`), and skips one edited past — a move dragged
+/// again, undone, a room peer's stream of moves, another project opened. Nothing
+/// in the shipped application answered it, so every rendition playback ever met
+/// was made, in turn, each up to half an hour of audio, ahead of the one the clip
+/// plays now. ⚠ The answer is the session's: what Play plays (pattern mode's copy
+/// as well as the song), under the session's lock and then `listening` — the
+/// playback planner's order — and a session that cannot answer keeps the job.
+#[test]
+fn the_one_setup_tells_the_renditions_what_is_still_needed() {
+    let source = main_rs();
+    let Some(at) = source.find(".setup(") else {
+        panic!("⛔ the builder has no `.setup(` at all");
+    };
+    let closure = &source[at..];
+    let end = closure.find("\n        .").unwrap_or(closure.len());
+    let closure = &closure[..end];
+    let Some(wired) = closure.find("rendition::shared().needed_by(") else {
+        panic!(
+            "⛔⛔ the setup closure never calls `rendition::shared().needed_by(..)` — the worker \
+             makes every rendition it was ever asked for, needed or not"
+        );
+    };
+    let probe = &closure[wired..];
+    let probe = &probe[..probe.find("});").map_or(probe.len(), |close| close + 3)];
+    for (needed, why) in [
+        ("with_session(", "the answer is the session's"),
+        (
+            "listening.lock()",
+            "pattern mode plays a copy of the project",
+        ),
+        ("needs(heard,", "what Play plays now"),
+        (
+            "needs(session.project(),",
+            "the song itself (an export, the editor)",
+        ),
+        (
+            ".unwrap_or(true)",
+            "a session that cannot answer keeps the job",
+        ),
+    ] {
+        assert!(
+            probe.contains(needed),
+            "⛔ the renditions' probe does not have `{needed}` — {why}:\n{probe}"
+        );
+    }
+    let session = probe.find("with_session(").unwrap_or(usize::MAX);
+    let listening = probe.find("listening.lock()").unwrap_or(0);
+    assert!(
+        session < listening,
+        "⛔ the probe takes `listening` before the session — the planner takes the session first"
+    );
+}

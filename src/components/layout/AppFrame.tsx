@@ -74,7 +74,8 @@ function FrameRegion({
       title={t(meta.labelKey)}
       hint={t(meta.hintKey)}
       testId={`region-${id}`}
-      // ⚠ Every region but the stage can be a window of its own (`DETACHABLE_IDS`).
+      // ⚠ Every region but the stage, the sheets and the lessons can be a window of
+      // its own (`DETACHABLE_IDS`).
       detach={isDetachable(id) ? id : undefined}
       {...placement}
     >
@@ -92,6 +93,8 @@ const SIZE_PROPERTIES: Readonly<Record<SplitId, string>> = {
   stage: '--stage-height',
   patterns: '--patterns-height',
   sheets: '--sheets-height',
+  lessons: '--lessons-width',
+  finalcheck: '--finalcheck-height',
 };
 
 function publishSizes(element: HTMLElement, sizes: Readonly<Record<SplitId, number>>): void {
@@ -184,6 +187,21 @@ export function AppFrame() {
               label={nameOf('explorer')}
             />
           </>
+        )}
+
+        {/* ⛔⛔ **THE LESSONS, A COLUMN OF THEIR OWN LEFT OF THE CENTRE** — Phase
+            M5, TASK-401 (TASK-400's answer, owner 2026-11-04: *"A Lessons panel
+            of its own, like the Stage and Sheets"*), hidden until asked for.
+            ⚠ **Why here, and why a column:** a lesson is text read alongside
+            the music, and text reads in a measure, not in a band as wide as the
+            window — so it stands beside the centre, sized by its width, where
+            Freally Handscore's lesson panel stood beside its stage. ⚠ Right of
+            the File Explorer's column (that one is where a producer FETCHES
+            things, and stays the window's edge) and left of the centre, so the
+            stage the lesson drives and the timeline it plays stay in view. */}
+        <FrameRegion id="lessons" size="lessons" show={shown.lessons} />
+        {shown.lessons && (
+          <Splitter id="lessons" orientation="vertical" grows="start" label={nameOf('lessons')} />
         )}
 
         <div className="wavelyne-centre">
@@ -289,6 +307,18 @@ export function AppFrame() {
         <Splitter id="mixer" orientation="horizontal" grows="end" label={nameOf('mixer')} />
       )}
       <FrameRegion id="mixer" size="mixer" show={shown.mixer} />
+
+      {/* ⛔⛔ **THE FINAL CHECK, DOCKED IN** — Phase M6 (TASK-410's answer: *"like the Mixer"*).
+          ⚠ A window of its own by default; docked back in, a band under the Mixer. */}
+      {shown.finalcheck && (
+        <Splitter
+          id="finalcheck"
+          orientation="horizontal"
+          grows="end"
+          label={nameOf('finalcheck')}
+        />
+      )}
+      <FrameRegion id="finalcheck" size="finalcheck" show={shown.finalcheck} />
 
       {/* ⛔⛔ **§ F-14'S FLOATING PROMPTER, AND ITS ONLY MOUNT POINT** —
           TASK-119.

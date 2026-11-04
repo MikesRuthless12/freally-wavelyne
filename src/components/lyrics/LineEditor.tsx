@@ -58,12 +58,20 @@ export interface LineEditorProps {
   onCommit: (text: string) => void;
   /** What a screen reader calls the field. */
   label: string;
+  /**
+   * ⛔ TASK-408B: **unsent words this editor opens with** — a draft the lane kept
+   * when its line was removed elsewhere, handed back when an Undo restores the
+   * line. Sent on Enter or blur like any typing.
+   */
+  draft?: string | undefined;
+  /** ⛔ TASK-408B: told the unsent words whenever they change (`null`: none). */
+  onDraft?: ((draft: string | null) => void) | undefined;
 }
 
-export function LineEditor({ initial, onCommit, label }: LineEditorProps) {
+export function LineEditor({ initial, onCommit, label, draft, onDraft }: LineEditorProps) {
   const { t, i18n } = useTranslation();
-  const [text, setText] = useState(initial);
-  const [caret, setCaret] = useState(initial.length);
+  const [text, setText] = useState(draft ?? initial);
+  const [caret, setCaret] = useState((draft ?? initial).length);
   const [focused, setFocused] = useState(false);
   const [words, setWords] = useState<Dictionary | null>(null);
   const [fix, setFix] = useState<Fix | null>(null);
@@ -101,6 +109,13 @@ export function LineEditor({ initial, onCommit, label }: LineEditorProps) {
       }
     }
   }
+
+  // ⛔ TASK-408B: the lane keeps the unsent words when the line goes from under
+  // the field, so an Undo can bring the line back with them.
+  useEffect(() => {
+    onDraft?.(text === sheet ? null : text);
+  }, [onDraft, text, sheet]);
+  useEffect(() => () => onDraft?.(null), [onDraft]);
 
   useEffect(() => {
     let live = true;

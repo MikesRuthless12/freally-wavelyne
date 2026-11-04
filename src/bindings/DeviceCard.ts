@@ -96,10 +96,14 @@ knobs: Array<CardKnob>,
  * and so whether the card offers *Sidechain from*.
  *
  * ⚠ **The running plugin's own answer** — its layout as it loaded — so
- * `None` until it is loaded, and for every stock device: the scan's
- * description of a plugin carries no buses, and guessing from a name would
- * put a picker on a reverb that cannot hear a key. Filled by the
- * application, which holds the running plugins (`main.rs`'s
- * `device_rack`).
+ * `None` until it is loaded: the scan's description of a plugin carries no
+ * buses, and guessing from a name would put a picker on a reverb that
+ * cannot hear a key. Filled by the application, which holds the running
+ * plugins (`main.rs`'s `device_rack`).
+ *
+ * ⛔ **And `Some(true)` for a stock device with a side-chain input** —
+ * TASK-416, `Wavelyne Ducker`: the roster's own answer
+ * (`wavelyne_dsp::registry::takes_key`, pinned to the device's), filled
+ * here. Every other stock device carries `None`, as before.
  */
 sidechain?: boolean, };

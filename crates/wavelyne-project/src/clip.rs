@@ -37,6 +37,52 @@ pub struct WarpMarker {
     pub tick: u64,
 }
 
+/// ⛔⛔ **ONE PITCH MOVE ON AN AUDIO CLIP** — TASK-412, PRD FR-120.
+///
+/// A span of the clip's material moved up or down by semitones and cents with its formants kept
+/// (TD-PSOLA from a YIN track, `wavelyne_studio::pitch`). ⛔ **Non-destructive, like everything
+/// in the audio editor:** the move is a field on the PLACEMENT and the file on disk is never
+/// touched. What is heard is a *rendition* — the source with every move laid over it, worked out
+/// off the audio thread and kept on disk as a cache (`wavelyne_app::rendition`) — so undo is one
+/// press and a peer in a room, holding the same samples, works out the same audio from the same
+/// numbers.
+///
+/// ⚠ **In the SOURCE file's own frames**, not ticks: a trim, a split or a tempo change moves the
+/// clip's window over its material, and a move written in ticks would slide off the word it was
+/// put on. ⚠ Whole semitones and whole cents, so the content stays `Eq` and a move is the same
+/// number on every machine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct PitchMove {
+    /// The span's first frame, in the source file's frames.
+    #[ts(type = "number")]
+    pub start_frame: u64,
+    /// One past its last.
+    #[ts(type = "number")]
+    pub end_frame: u64,
+    /// Up or down by semitones, −[`MAX_PITCH_SEMITONES`]…[`MAX_PITCH_SEMITONES`].
+    pub semitones: i8,
+    /// Then by cents, −[`MAX_PITCH_CENTS`]…[`MAX_PITCH_CENTS`].
+    pub cents: i8,
+}
+
+/// The furthest a pitch move goes, in semitones either way — an octave.
+pub const MAX_PITCH_SEMITONES: i8 = 12;
+/// The furthest its fine tuning goes, in cents either way — half a semitone.
+pub const MAX_PITCH_CENTS: i8 = 50;
+/// ⛔ **The most moves one clip may carry.** A `.wavelyne` is untrusted input, and every move is
+/// an offline render's worth of work when the clip's rendition is made.
+pub const MAX_PITCH_MOVES: usize = 256;
+
+impl PitchMove {
+    /// Whether it moves anything: a span with something in it and a move that is not zero.
+    #[must_use]
+    pub const fn moves(&self) -> bool {
+        self.start_frame < self.end_frame && (self.semitones != 0 || self.cents != 0)
+    }
+}
+
 /// The shape of a fade.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS, Default)]
 #[serde(rename_all = "camelCase")]
@@ -117,6 +163,15 @@ pub enum ClipContent {
         /// two of.
         #[serde(default)]
         normalized: bool,
+        /// ⛔⛔ **Spans of the material moved in pitch, formants kept** — TASK-412. Laid in
+        /// order, each over what the earlier ones left: where two overlap, the later wins (see
+        /// [`PitchMove`]).
+        ///
+        /// ⚠ Not written when empty, and `serde(default)`, so a `.wavelyne` written before it,
+        /// and every clip that has never been moved, is the same bytes it always was.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<Vec<PitchMove>>", optional)]
+        pitch_moves: Vec<PitchMove>,
     },
     /// A pattern.
     ///
@@ -515,6 +570,7 @@ mod tests {
             warp_markers: Vec::new(),
             reversed: false,
             normalized: false,
+            pitch_moves: Vec::new(),
         };
         assert!(midi.audio_source().is_none());
         assert!(midi.midi_source().is_some());

@@ -49,8 +49,8 @@ export function Region({
    *
    * ⚠ `undefined` inside a window that is already detached — see
    * `PanelWindow`. Every region in the application window can be sent to one,
-   * the arrangement included — ⚠ all but the stage and the sheets (TASK-372,
-   * TASK-390: `DETACHABLE_IDS`).
+   * the arrangement included — ⚠ all but the stage, the sheets and the lessons
+   * (TASK-372, TASK-390, TASK-401: `DETACHABLE_IDS`).
    */
   detach?: DetachableId | undefined;
   /**

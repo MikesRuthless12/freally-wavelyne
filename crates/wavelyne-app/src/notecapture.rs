@@ -210,6 +210,7 @@ pub fn take_gesture(
         notes: notes.iter().map(|note| (note.id, note.clone())).collect(),
         cc_lanes: Vec::new(),
         swing: 0,
+        classic: None,
     };
 
     let clip = Clip {

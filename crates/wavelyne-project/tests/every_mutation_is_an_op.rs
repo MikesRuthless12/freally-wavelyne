@@ -311,6 +311,12 @@ const MAY_HAVE_PUBLIC_FIELDS: &[&str] = &[
     // reference, so changing one still means a whole-clip write through
     // `apply`. See `GainPoint`.
     "GainPoint",
+    // ⛔ TASK-412: a pitch move on a span of an audio clip — a four-field
+    // value (two frames, semitones, cents) that rides INSIDE `Clip`'s audio content,
+    // which is on this list. Reachable only behind a shared reference, so adding
+    // or clearing one is still a whole-clip write through `apply`
+    // (`a_pitch_move_is_one_operation.rs`).
+    "PitchMove",
     // ⛔ **A producer-defined group of devices** — TASK-102. It rides INSIDE
     // `Track`, which is on this list, and is reachable only behind a shared
     // reference — so switching a group off is still a whole-track write through

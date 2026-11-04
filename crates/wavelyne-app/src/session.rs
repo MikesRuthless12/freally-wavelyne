@@ -122,6 +122,26 @@ pub struct ProjectSummary {
     #[ts(optional)]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repaired: Option<String>,
+    /// ⛔⛔ **A LESSON IS OPEN, AND THIS IS ITS OWN PROJECT** — TASK-401
+    /// (FR-112, owner 2026-11-04). The producer's project is parked, untouched,
+    /// until the lesson closes: its name and whether it has unsaved changes, so
+    /// the window can say so. ⚠ Absent for every project that is not a
+    /// lesson's.
+    #[ts(optional)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lesson: Option<LessonOpen>,
+}
+
+/// ⛔ **What a lesson's scratch project says of the project it parked** —
+/// [`ProjectSummary::lesson`].
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "../../../src/bindings/")]
+pub struct LessonOpen {
+    /// The producer's project's name.
+    pub producer: String,
+    /// Whether it has changes its file does not — kept, parked, untouched.
+    pub producer_dirty: bool,
 }
 
 /// What the front end is told about a recovery that is on offer.
@@ -165,6 +185,16 @@ pub struct RecoveryOffer {
 /// record whose complete operations were all already applied restores nothing.
 fn worth_offering(recovery: &Recovery) -> bool {
     recovery.replayed > 0
+}
+
+/// Whether `a` and `b` name the same file: the same path, or — both there — the
+/// same file once each is resolved (another case or separator on Windows, a link).
+fn same_file(a: &Path, b: &Path) -> bool {
+    a == b
+        || matches!(
+            (std::fs::canonicalize(a), std::fs::canonicalize(b)),
+            (Ok(a), Ok(b)) if a == b
+        )
 }
 
 /// ⛔⛔ **THE LARGEST PROJECT A ROOM MAY HAND THIS MACHINE.**
@@ -565,6 +595,11 @@ pub struct Session {
     /// ⛔ **The journals this launch chose to leave behind** — #17. See
     /// [`Self::start_over`].
     passed_over: Vec<PathBuf>,
+    /// ⛔ **This is a lesson's scratch project** — see [`Self::scratch`].
+    lesson: Option<LessonOpen>,
+    /// ⛔ **A lesson's scratch: the file of the project it parked**, which it
+    /// is never saved over ([`Self::save_as`]). `None` for every other session.
+    parked_file: Option<PathBuf>,
 }
 
 impl SessionError {
@@ -668,9 +703,74 @@ impl Session {
             repaired: None,
             room_journal: None,
             passed_over,
+            lesson: None,
+            parked_file: None,
         };
         session.attach_journal();
         session
+    }
+
+    /// ⛔⛔ **A LESSON'S SCRATCH PROJECT, BESIDE THIS ONE** — TASK-401 (FR-112,
+    /// owner 2026-11-04: *the producer's project is parked, and swapped
+    /// back*).
+    ///
+    /// An empty project of the lesson's own, to be put where this one is while
+    /// this one is parked, untouched (`score::lessons`). ⛔ **No journal and no
+    /// path**: nothing a lesson does is journalled, offered back after a crash,
+    /// or saved over the producer's file. ⚠ It carries what belongs to the
+    /// machine (the recent list, the sample library) and the seam's counters,
+    /// moved on, so every window takes it as the project that is open.
+    #[must_use]
+    pub fn scratch(&self, now: i64, lesson: LessonOpen) -> Self {
+        let template = Template {
+            name: "Lesson".to_owned(),
+            tracks: Vec::new(),
+            ..Template::factory()
+        };
+        let mut scratch = Self::unoffered(self.author, &template, now, None, Vec::new());
+        scratch.recent = self.recent.clone();
+        scratch.library = self.library.clone();
+        scratch.serial = self.serial;
+        scratch.generation = self.generation;
+        scratch.relinks = self.relinks;
+        scratch.lesson = Some(lesson);
+        // ⛔ 425.2: the file the parked project lives in, which the lesson's is
+        // never saved over (`save_as`).
+        scratch.parked_file.clone_from(&self.path);
+        scratch.moved();
+        scratch.replaced();
+        scratch
+    }
+
+    /// ⛔ **Back in the window after `other`** (a lesson's scratch): the seam's
+    /// counters moved on past `other`'s, so every window re-reads this project
+    /// — and ⚠ nothing else touched: its project, its undo history, its unsaved
+    /// changes and its journal are as they were parked.
+    ///
+    /// ⛔⛔ **But the recent list comes back with it** — 425.2's `/code-review`.
+    /// ▶ It is the machine's, not the project's: [`Self::scratch`] carried it in,
+    /// and the window's recent-list commands (a row removed, the list cleared,
+    /// a lesson saved somewhere) changed the scratch's copy — then the parked
+    /// copy came back over it, and the next save wrote it to disk again.
+    pub fn carry_on_from(&mut self, other: &Self) {
+        self.serial = self.serial.max(other.serial);
+        self.generation = self.generation.max(other.generation);
+        self.relinks = self.relinks.max(other.relinks);
+        self.recent.clone_from(&other.recent);
+        self.moved();
+        self.replaced();
+    }
+
+    /// ⛔ **Whether a room is open** — a lesson waits while one is.
+    #[must_use]
+    pub const fn sharing(&self) -> bool {
+        self.sharing
+    }
+
+    /// ⛔ **This is a lesson's scratch project**: what it parked.
+    #[must_use]
+    pub const fn lesson(&self) -> Option<&LessonOpen> {
+        self.lesson.as_ref()
     }
 
     /// ⛔⛔ **FILE ▸ NEW, WITHOUT LOSING THE SEAM'S PLACE IN LINE** — IT1.
@@ -936,6 +1036,7 @@ impl Session {
             flush_interval_ms: journal::FLUSH_INTERVAL_MS,
             recovery: self.offer.clone(),
             repaired: self.repaired.clone(),
+            lesson: self.lesson.clone(),
         }
     }
 
@@ -1837,6 +1938,24 @@ impl Session {
         // it forbade. Writing a **copy elsewhere** stays the producer's call.
         if self.read_only && self.path.as_deref() == Some(path) {
             return Ok(());
+        }
+        // ⛔⛔ **A LESSON'S PROJECT IS NEVER SAVED OVER THE ONE IT PARKED** —
+        // 425.2's `/code-review`. ▶ Ctrl+S in a lesson asks where to save the
+        // LESSON's project (it has no file); picked there, the producer's own
+        // file held the lesson while the parked project — back after the lesson —
+        // still believed it was saved in it, so nothing marked it unsaved and it
+        // was lost at the next quit. Refused, saying why; anywhere else it saves.
+        if let Some(parked) = self.parked_file.as_deref() {
+            if same_file(parked, path) {
+                return Err(project_io::IoError::Disk {
+                    path: path.to_path_buf(),
+                    source: std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        "the project put aside while this lesson is open is kept in this \
+                         file — close the lesson first, then save it there",
+                    ),
+                });
+            }
         }
         // ⛔ CRPA20: with every chunk the file held when it was opened — a
         // chunk a newer Wavelyne wrote survives a save here, as its keys do.

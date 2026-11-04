@@ -22,8 +22,21 @@
 //! A conversion is a source **and** a clip, and two operations would mean undo
 //! removing the clip and leaving the pattern behind — the rule `capture_take`
 //! carries, for the same reason.
+//!
+//! # ⛔⛔ A classic's material converted is still the classic's
+//!
+//! 425.2's last batch (AR12''). ▶ Only a classic's chords may leave Wavelyne
+//! (FR-118, `wavelyne_app::dragout`), and the lock follows the material: a
+//! pattern a classic lands carries its title (`MidiSource::classic`), and so
+//! does each track it lands (`Track::classic`). *Convert to audio* made a new
+//! audio source nothing marked, on a track nothing marked, and the melody left
+//! through that track's handle; *Convert to MIDI* of that audio made a pattern
+//! nothing marked. ⛔ A clip that is a classic's ([`classic_of`]) lands its
+//! render on a track marked with the classic — a new one made so, or the
+//! producer's own marked, in the same gesture — and the notes heard in a
+//! classic's track's audio are a pattern marked with it.
 
-use crate::clip::ClipContent;
+use crate::clip::{Clip, ClipContent};
 use crate::id::{ClipId, NoteId, TrackId};
 use crate::op::{Edit, OpKind, Target, Value};
 use crate::ops;
@@ -130,11 +143,15 @@ pub fn audio_to_midi(
         onto,
         TrackKind::Midi,
         &clip.name.clone(),
+        None,
         &mut edits,
     )?;
 
     let start_tick = clip.start_tick;
     let mut source = MidiSource::empty(clip.name.clone(), clip.length_ticks.max(1));
+    // ⛔ The notes heard in a classic's audio are the classic's pattern —
+    // wherever they land (see the module's note).
+    source.classic = classic_of(project, clip);
     for note in heard {
         let start = ticks_for(project, start_tick, note.start);
         let length = ticks_for(project, start_tick.saturating_add(start), note.duration).max(1);
@@ -201,11 +218,13 @@ pub fn midi_to_audio(
     }
 
     let mut edits: Vec<Edit> = Vec::new();
+    // ⛔ A classic's render lands on a track marked with it (the module's note).
     let onto = destination(
         project,
         onto,
         TrackKind::Audio,
         &clip.name.clone(),
+        classic_of(project, clip).as_deref(),
         &mut edits,
     )?;
 
@@ -271,16 +290,61 @@ pub fn midi_to_audio_replacing(
     Ok((OpKind::AddClip, edits))
 }
 
+/// ⛔ **The audio track a bounce of `from`'s clips lands on** — the bulk
+/// *Bounce* (`clips_to_audio`): one per source track, added to the gesture
+/// before any of its clips, and named after the track the notes came from —
+/// the name a producer already has for that part.
+///
+/// ⛔ **Marked with the classic any of `clips` on `from` is** ([`classic_of`],
+/// the module's note) — here, before any clip is planned, so the lane is the
+/// classic's as the gesture adds it, and no clip's plan has to write the track
+/// a second time (a room refuses an operation that writes one place twice).
+#[must_use]
+pub fn bounce_lane(project: &Project, from: TrackId, clips: &[ClipId]) -> crate::track::Track {
+    let name = project
+        .track(from)
+        .map_or_else(|| "Bounce".to_owned(), |track| track.name.clone());
+    let mut lane = crate::track::Track::new(TrackKind::Audio, name);
+    lane.classic = clips
+        .iter()
+        .filter_map(|id| project.clip(*id))
+        .filter(|clip| clip.track_id == from)
+        .find_map(|clip| classic_of(project, clip));
+    lane
+}
+
+/// ⛔ **The classic `clip` is material of**, if it is one's: its pattern's own
+/// mark, or the mark of the track it sits on — a pattern a marked track plays
+/// counts, as `dragout::stays_in` counts it (a file saved before patterns
+/// carried the mark). See the module's note.
+fn classic_of(project: &Project, clip: &Clip) -> Option<String> {
+    clip.content
+        .midi_source()
+        .and_then(|id| project.midi_source(id))
+        .and_then(|source| source.classic.clone())
+        .or_else(|| {
+            project
+                .track(clip.track_id)
+                .and_then(|track| track.classic.clone())
+        })
+}
+
 /// ⛔ **Settles which track a conversion lands on**, adding one if asked.
 ///
 /// ⚠ **The new track's edit goes in FIRST.** `Project::apply` refuses a clip
 /// naming a track it does not hold — the check that stops a permanent hole in
 /// somebody's arrangement — so the order inside the gesture is not cosmetic.
+///
+/// ⛔ **`classic`: the classic what lands is material of** (the module's
+/// note). A new track is made marked with it; a track of the producer's own
+/// that is not marked yet is marked, first in the gesture — so one undo press
+/// takes the mark off with the clip.
 fn destination(
     project: &Project,
     onto: Beside,
     kind: TrackKind,
     name: &str,
+    classic: Option<&str>,
     edits: &mut Vec<Edit>,
 ) -> Result<TrackId, ConvertRefusal> {
     match onto {
@@ -289,12 +353,18 @@ fn destination(
             if track.kind != kind {
                 return Err(ConvertRefusal::NoSuchTrack);
             }
+            if let (Some(classic), None) = (classic, &track.classic) {
+                let mut marked = track.clone();
+                marked.classic = Some(classic.to_owned());
+                edits.extend(ops::replace_track(marked).1);
+            }
             Ok(id)
         }
         Beside::NewTrack => {
             // ⛔ **Named after the clip**, which is the only name a producer has
             // for it at that moment — the same rule `drop::plan` follows.
-            let track = crate::track::Track::new(kind, name);
+            let mut track = crate::track::Track::new(kind, name);
+            track.classic = classic.map(str::to_owned);
             let id = track.id;
             edits.extend(ops::add_track(track).1);
             Ok(id)
@@ -571,6 +641,205 @@ mod tests {
                 .iter()
                 .any(|track| track.kind == TrackKind::Audio && track.name == "Pattern"),
             "a new audio track named after the clip"
+        );
+    }
+
+    /// The classic every test below converts.
+    const CLASSIC: &str = "Ode to Joy";
+
+    /// A pattern clip on `track`, its pattern marked as [`CLASSIC`]'s when
+    /// `marked`, and its id.
+    fn with_pattern(project: &mut Project, track: TrackId, marked: bool) -> ClipId {
+        let mut source = MidiSource::empty("Melody", 1_920);
+        if marked {
+            source.classic = Some(CLASSIC.to_owned());
+        }
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 0)
+            .expect("a source is addable");
+        let gesture = ops::place_pattern(track, source_id, 480, 1_920, "Melody");
+        let Some(Target::Clip { id }) = gesture.1.first().map(|edit| edit.target) else {
+            panic!("place_pattern makes a clip")
+        };
+        project.commit(gesture, 0).expect("it applies");
+        id
+    }
+
+    /// A track of `kind`, marked as [`CLASSIC`]'s when `marked`, and its id.
+    fn with_track(project: &mut Project, kind: TrackKind, marked: bool) -> TrackId {
+        let mut track = Track::new(kind, if marked { "melody" } else { "Mine" });
+        if marked {
+            track.classic = Some(CLASSIC.to_owned());
+        }
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 0)
+            .expect("a track is addable");
+        id
+    }
+
+    /// The classic `track` is marked with.
+    fn mark(project: &Project, track: TrackId) -> Option<&str> {
+        project
+            .track(track)
+            .and_then(|track| track.classic.as_deref())
+    }
+
+    /// The track of `kind` a commit added: one `before` did not hold.
+    fn added(project: &Project, before: &[TrackId], kind: TrackKind) -> TrackId {
+        project
+            .tracks()
+            .iter()
+            .find(|track| track.kind == kind && !before.contains(&track.id))
+            .map(|track| track.id)
+            .expect("a new track")
+    }
+
+    fn ids(project: &Project) -> Vec<TrackId> {
+        project.tracks().iter().map(|track| track.id).collect()
+    }
+
+    /// ⛔⛔ 425.2's last batch (AR12''): **a classic's notes rendered are still
+    /// the classic's.** ▶ *Convert to audio* landed a classic's pattern on a
+    /// new track nothing marked — or on one of the producer's own — and its
+    /// audio left through that track's handle. ⛔ The track it lands on is
+    /// marked with the classic, in the same gesture: one undo press takes the
+    /// mark off with the clip.
+    #[test]
+    fn a_classics_pattern_rendered_lands_on_a_track_marked_with_it() {
+        let (mut project, audio, midi) = a_project();
+        let clip = with_pattern(&mut project, midi, true);
+
+        let before = ids(&project);
+        let gesture = midi_to_audio(&project, clip, a_source(), Beside::NewTrack).expect("renders");
+        project.commit(gesture, 0).expect("it applies");
+        let made = added(&project, &before, TrackKind::Audio);
+        assert_eq!(
+            mark(&project, made),
+            Some(CLASSIC),
+            "⛔ a classic's melody rendered onto an unmarked new track"
+        );
+
+        let log = project.log().len();
+        let gesture =
+            midi_to_audio(&project, clip, a_source(), Beside::Track(audio)).expect("renders");
+        project.commit(gesture, 0).expect("it applies");
+        assert_eq!(
+            mark(&project, audio),
+            Some(CLASSIC),
+            "⛔ a classic's melody rendered onto the producer's own track, which stayed unmarked"
+        );
+        assert_eq!(project.log().len(), log + 1, "one undo press");
+        let mut history = crate::history::History::from_log(project.log().operations());
+        let author = project.author();
+        history
+            .undo(&mut project, author, 0)
+            .expect("an undo")
+            .expect("one step");
+        assert_eq!(mark(&project, audio), None, "the mark undone with the clip");
+
+        let before = ids(&project);
+        let gesture =
+            midi_to_audio_replacing(&project, clip, a_source(), Beside::NewTrack).expect("bounces");
+        project.commit(gesture, 0).expect("it applies");
+        let bounced = added(&project, &before, TrackKind::Audio);
+        assert_eq!(
+            mark(&project, bounced),
+            Some(CLASSIC),
+            "⛔ a classic's melody bounced in place of its notes, onto an unmarked track"
+        );
+    }
+
+    /// ⛔ The same for a pattern a classic's own track plays — a file saved
+    /// before patterns carried the mark.
+    #[test]
+    fn a_classics_track_rendered_lands_on_a_track_marked_with_it() {
+        let (mut project, _, _) = a_project();
+        let melody = with_track(&mut project, TrackKind::Midi, true);
+        let clip = with_pattern(&mut project, melody, false);
+        let before = ids(&project);
+        let gesture = midi_to_audio(&project, clip, a_source(), Beside::NewTrack).expect("renders");
+        project.commit(gesture, 0).expect("it applies");
+        let made = added(&project, &before, TrackKind::Audio);
+        assert_eq!(
+            mark(&project, made),
+            Some(CLASSIC),
+            "⛔ a classic's track rendered onto an unmarked new track"
+        );
+    }
+
+    /// ⛔⛔ 425.2's last batch (AR12''): **the notes heard in a classic's audio
+    /// are the classic's.** ▶ *Convert to MIDI* of an audio clip on a classic's
+    /// track made a pattern nothing marked, and it left as MIDI. ⛔ The pattern
+    /// carries the classic's title, wherever it lands.
+    #[test]
+    fn a_classics_audio_heard_as_notes_is_a_pattern_marked_with_it() {
+        let (mut project, _, midi) = a_project();
+        let rendered_on = with_track(&mut project, TrackKind::Audio, true);
+        let clip = with_audio_clip(&mut project, rendered_on);
+        let gesture = audio_to_midi(&project, clip, &[heard(0.0, 0.5, 60)], Beside::Track(midi))
+            .expect("hears it");
+        project.commit(gesture, 0).expect("it applies");
+        let landed = project.clips_on(midi);
+        let pattern = landed
+            .first()
+            .and_then(|clip| clip.content.midi_source())
+            .and_then(|id| project.midi_source(id))
+            .expect("a pattern landed");
+        assert_eq!(
+            pattern.classic.as_deref(),
+            Some(CLASSIC),
+            "⛔ the notes heard in a classic's audio made an unmarked pattern"
+        );
+    }
+
+    /// ⚠ A clip that is nobody's classic converts as it always did: nothing
+    /// marked.
+    #[test]
+    fn a_plain_clip_converted_marks_nothing() {
+        let (mut project, audio, midi) = a_project();
+        let clip = with_pattern(&mut project, midi, false);
+        let gesture =
+            midi_to_audio(&project, clip, a_source(), Beside::Track(audio)).expect("renders");
+        project.commit(gesture, 0).expect("it applies");
+        assert_eq!(mark(&project, audio), None);
+        let take = with_audio_clip(&mut project, audio);
+        let gesture = audio_to_midi(&project, take, &[heard(0.0, 0.5, 60)], Beside::NewTrack)
+            .expect("hears it");
+        project.commit(gesture, 0).expect("it applies");
+        assert!(project
+            .midi_sources()
+            .all(|source| source.classic.is_none()));
+        assert!(project.tracks().iter().all(|track| track.classic.is_none()));
+    }
+
+    /// ⛔⛔ 425.2's last batch (AR12''): **the bulk *Bounce* lands a classic's
+    /// clips on a lane marked with it** — the lane made before the clips are
+    /// planned, so no clip's plan writes the track a second time.
+    #[test]
+    fn a_bounce_lane_for_a_classics_clips_is_marked_with_it() {
+        let (mut project, _, midi) = a_project();
+        let plain = with_pattern(&mut project, midi, false);
+        let marked = with_pattern(&mut project, midi, true);
+        assert_eq!(bounce_lane(&project, midi, &[plain]).classic, None);
+        let lane = bounce_lane(&project, midi, &[plain, marked]);
+        assert_eq!(lane.kind, TrackKind::Audio);
+        assert_eq!(
+            lane.name, "Keys",
+            "named after the track the notes came from"
+        );
+        assert_eq!(
+            lane.classic.as_deref(),
+            Some(CLASSIC),
+            "⛔ a classic's pattern bounced onto an unmarked lane"
+        );
+        let melody = with_track(&mut project, TrackKind::Midi, true);
+        let clip = with_pattern(&mut project, melody, false);
+        assert_eq!(
+            bounce_lane(&project, melody, &[clip]).classic.as_deref(),
+            Some(CLASSIC),
+            "⛔ a classic's track bounced onto an unmarked lane"
         );
     }
 

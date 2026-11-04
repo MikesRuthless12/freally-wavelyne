@@ -94,7 +94,6 @@ allow = [
                    # the obligation is to publish changes to *those files*, and
                    # Wavelyne does not change them.
   "Unicode-3.0",
-  "Unicode-DFS-2016",
   "Zlib",
   "CC0-1.0",
   "Unlicense",     # A public-domain dedication, no conditions at all, as
@@ -102,9 +101,11 @@ allow = [
                    # SMF reader, under `freally-extract` and `engine` (2026-10-28:
                    # `cargo deny` had been red since `freally-extract` came in on
                    # 10-25, unseen because it runs only with `--slow`).
-  "BSL-1.0",
-  "OpenSSL",       # ⚠ The dual OpenSSL/SSLeay text, which is BSD-shaped. Only
-                   # reachable transitively via `ring`-family crates.
+  # ⚠ `BSL-1.0`, `OpenSSL` and `Unicode-DFS-2016` were here and went at Phase
+  # M5+M6's /simplify (2026-11-04): `cargo deny` reported each *not
+  # encountered*, and no crate in `Cargo.lock` (every platform's) nor package in
+  # `package-lock.json` carries one — so neither licence gate needed them.
+  # `OpenSSL` was for `ring`'s clarification, which went with it (below).
   # ⚠ CDLA-Permissive-2.0 is NOT here. It is a per-crate exception below — see
   # the note on `exceptions`, and the reason it is not a global allow.
 ]
@@ -156,6 +157,14 @@ private = { ignore = true }
 # put OpenSSL and a C toolchain on the Linux runner and into every contributor's
 # *Building from source*.
 #
+# ⚠ **Kept, though `cargo deny` says *not encountered*** (2026-11-04). Since
+# `rustls-platform-verifier` 0.7 (`reqwest`'s, under the updater) it is that
+# crate's **wasm32** dependency only, so the five targets of `[graph]` never
+# reach it and `cargo deny` warns. ⛔ But `scripts/check-licences.mjs` reads
+# this table too, over every platform's resolve (`cargo metadata`, no target
+# filter), where it is still a crate — remove this and the `licences` gate goes
+# red on it.
+#
 # ⚠ **Why it satisfies charter rule 4.** CDLA-Permissive-2.0 is the Linux
 # Foundation's permissive **data** licence: unlimited use, modification and
 # redistribution, no copyleft, no fee, and no obligation beyond keeping the
@@ -168,13 +177,12 @@ private = { ignore = true }
 # global allow that would have waved the next one through in silence.
 exceptions = [{ crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] }]
 
-[[licenses.clarify]]
-# `ring` splits its licence across files and cargo-deny cannot read it whole.
-# The terms are BSD-shaped and the ISC/MIT/OpenSSL triple is what the project
-# itself states.
-name = "ring"
-expression = "MIT AND ISC AND OpenSSL"
-license-files = [{ path = "LICENSE", hash = 0xbd0eed23 }]
+# ⚠ **No clarification for `ring` any more** (2026-11-04). One said
+# `MIT AND ISC AND OpenSSL` while `ring` split its licence across files; the
+# lock's 0.17.14 states `Apache-2.0 AND ISC` in its own manifest, both allowed,
+# and the clarification's `LICENSE` hash no longer matched — so it was never
+# applied (`cargo deny` met no `OpenSSL`), and it went with the allowance it
+# needed.
 
 [bans]
 multiple-versions = "warn"
@@ -218,20 +226,15 @@ allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 # empty while `freally-extract` came in on 2026-10-25, so `cargo deny` (run only
 # with `--slow`) was red and nobody saw it.
 #
-# ⚠⚠ **TASK-367 (2026-10-29): three more, and none of them is Wavelyne's
-# choice.** `freally-drag`, MIDI Master's OS drag source, carries MIDI Master's
-# webview adapter on Windows for one lookup (see the workspace manifest), and the
-# adapter pins these by revision in its own manifest: MIDI Master's `nih-plug`
-# fork, `baseview`, and `nih-plug`'s `clap-sys`. Each is a `rev`, so `Cargo.lock`
-# holds one commit of each, and Freally Flipcopy's `deny.toml` admits the same
-# three. ⛔ **An owner's decision, flagged rather than buried**: the way back to
-# one source is a `freally-drag` feature that leaves the adapter out, at a later
-# shared tag — and then these three lines go.
+# ✅ **Back to one source (TASK-400B, 2026-11-04).** From TASK-367 (2026-10-29)
+# to `shared-v25`, `freally-drag` carried MIDI Master's webview adapter on
+# Windows for one lookup, and with it three more git sources pinned by revision
+# in the adapter's manifest: MIDI Master's `nih-plug` fork, `baseview`, and
+# `nih-plug`'s `clap-sys`. `shared-v27` put that lookup behind `freally-drag`'s
+# `webview` feature (Wavelyne's ask 7), the workspace turns it off, and the
+# three lines went. A git source that reappears here fails `cargo deny`.
 allow-git = [
   "https://github.com/MikesRuthless12/freally-midi-master",
-  "https://github.com/MikesRuthless12/nih-plug",
-  "https://github.com/RustAudio/baseview",
-  "https://github.com/micahrj/clap-sys",
 ]
 # ⛔ **"By tag, always", enforced rather than promised.** A git dependency named
 # by branch, or by nothing, fails; `tag` admits a tag or a `rev`, the stricter

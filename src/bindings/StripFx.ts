@@ -18,6 +18,15 @@
  * ⚠ **Scalars a producer drags**, so each knob is its own
  * [`crate::op::TrackField`] — one undo step per gesture and one target per
  * knob for last-writer-wins, exactly as the fader and the pan are.
+ *
+ * ⛔⛔ **AND SINCE TASK-423 (FR-130), HANDSCORE'S TWO: GRANULAR AND THE STRIP
+ * COMPRESSOR** — the owner's answer (2026-11-04): *"all of them"*. Granular
+ * is a knob like the seven (0 is not there). The compressor is a switch and
+ * five settings: off by default, and while it is off its settings change
+ * nothing, so they keep Handscore's starting point (−18 dB, 4:1, 10 ms,
+ * 150 ms, 0 dB) rather than zero. ⚠ A `.wavelyne` written before them opens
+ * with Granular at zero and the compressor off at those settings — exactly
+ * what it sounded like.
  */
 export type StripFx = { 
 /**
@@ -47,4 +56,35 @@ heat: number,
 /**
  * The Pitch Mod macro — Lift, Grain and Air — 0 to 1. 0 is untouched.
  */
-pitchMod: number, };
+pitchMod: number, 
+/**
+ * ⛔ **Granular** (TASK-423, Handscore's FR-089): a grain cloud read from
+ * the strip's own last seconds, feedback echoes, a diffusing wash and
+ * width, raised together — 0 to 1. 0 is not there.
+ */
+granular: number, 
+/**
+ * ⛔ **The strip compressor, on (1) or off (0)** — TASK-423. Off by
+ * default; off, the settings below change nothing.
+ */
+compressorOn: number, 
+/**
+ * Its threshold, −60 to 0 dB (−18).
+ */
+compressorThresholdDb: number, 
+/**
+ * Its ratio, 1 to 20 (4).
+ */
+compressorRatio: number, 
+/**
+ * Its attack, 0.05 to 300 ms (10).
+ */
+compressorAttackMs: number, 
+/**
+ * Its release, 5 to 3000 ms (150).
+ */
+compressorReleaseMs: number, 
+/**
+ * Its makeup, −12 to +24 dB (0).
+ */
+compressorMakeupDb: number, };

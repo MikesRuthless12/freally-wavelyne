@@ -32,6 +32,17 @@
  * whether a surface is drawn inside its own box (`drawnWithin`), whether the
  * timeline's wheel kept the ruler (`wheelKeptRuler`), and a stand in a few
  * words (`standSaid`, moved here from the probe).
+ *
+ * ▶ `probe-m5.mjs` (Phases M5 and M6, 425.5b, 2026-11-04) added what a probe of
+ * several windows and several launches needs: one set of ears over every page
+ * (`listen`'s second argument), the score bridge asked as the page asks it
+ * (`askBridge`) and its refusals found on the wire (`bridgeRefusals`); the
+ * panel windows Rust has made, moved here from `probe-m4.mjs` (`panelWindows`,
+ * `windowOf`, `placeOf`; it keeps its copies as the record of the run that
+ * closed M4); whether a window came back where it was (`samePlace`), whether a
+ * live face moved (`faceMoved`), whether a process is still there
+ * (`processAlive`), and a relaunch's offer of the last session answered
+ * (`answerRecovery`). Its audio read-back is `probe-audio.mjs`'s.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -246,11 +257,15 @@ export async function parkPointer(page) {
  * it by that place ([`newestAsked`]), not by when it answered (F3P-2, round
  * three — an audition still rendering has no call yet, and one overtaken can
  * answer after the one that overtook it).
+ *
+ * ▶ `ears`, when given, is another page's: this page's errors and calls are
+ * added to the same three lists, so one guard hears every window and a place in
+ * `asked` is a place across all of them (`probe-m5.mjs`, whose Final check and
+ * Mixer are windows of their own). Each call keeps what it `sent` too, so a
+ * score bridge answer can be told by its command ([`bridgeCommandOf`]).
  */
-export function listen(win) {
-  const errors = [];
-  const calls = [];
-  const asked = [];
+export function listen(win, ears = { errors: [], calls: [], asked: [] }) {
+  const { errors, calls, asked } = ears;
   /** Each IPC request's place in `asked`. */
   const places = new WeakMap();
   win.on('console', (message) => {
@@ -273,15 +288,51 @@ export function listen(win) {
     const headers = await response.allHeaders().catch(() => ({}));
     const ok = response.status() < 400 && headers['tauri-response'] !== 'error';
     const body = await response.text().catch(() => '');
-    calls.push({ command: commandOf(url), ok, status: response.status(), body, askedAt });
+    const sent = sentOf(request);
+    calls.push({ command: commandOf(url), ok, status: response.status(), body, askedAt, sent });
   });
   win.on('requestfailed', (request) => {
     if (!request.url().includes('ipc.localhost/')) return;
     const why = request.failure()?.errorText ?? 'failed';
     const askedAt = places.get(request) ?? -1;
-    calls.push({ command: commandOf(request.url()), ok: false, status: 0, body: why, askedAt });
+    const sent = sentOf(request);
+    calls.push({
+      command: commandOf(request.url()),
+      ok: false,
+      status: 0,
+      body: why,
+      askedAt,
+      sent,
+    });
   });
-  return { errors, calls, asked };
+  return ears;
+}
+
+/**
+ * What a call sent, as text — its first 4 KiB, or `''` — so a probe can tell
+ * which of the score bridge's commands an answer answers ([`bridgeCommandOf`]).
+ */
+function sentOf(request) {
+  try {
+    return (request.postData() ?? '').slice(0, 4096);
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * The score bridge's command a `score` call record carried (`{ body: "{ id,
+ * command, args }" }`, `src/score/lib/ipc.ts`' envelope), or `null` for a call
+ * that sent none.
+ */
+export function bridgeCommandOf(call) {
+  try {
+    const outer = JSON.parse(call?.sent ?? '');
+    const inner = typeof outer?.body === 'string' ? JSON.parse(outer.body) : null;
+    return typeof inner?.command === 'string' ? inner.command : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -1391,4 +1442,162 @@ export function knobArtLoaded({ theme, surfaces, responses, layers = KNOB_LAYERS
           .join('; '),
       }
     : { ok: false, why: problems.join('; ') };
+}
+
+// ── Phases M5 and M6 (425.5b): several windows, several launches ──────────
+
+/** The score bridge's request ids, from where the page's own can never reach. */
+let bridgeAsked = 0;
+
+/**
+ * ⛔ **Asks Handscore's bridge, through its one `score` command, as
+ * `src/score/lib/ipc.ts` does** — and answers its `ok`, or throws its refusal
+ * as a sentence. ⚠ A command with no arguments is sent with no `args`: the
+ * bridge reads an empty object as arguments it does not take (`ipc.ts`). ⛔ The
+ * bridge's own commands go through here, never `invoke`: they are not Tauri
+ * commands (M4's first runs, 398.5b).
+ */
+export async function askBridge(page, command, args) {
+  bridgeAsked += 1;
+  const id = 900_000 + bridgeAsked;
+  const body = JSON.stringify(args === undefined ? { id, command } : { id, command, args });
+  const answer = await invoke(page, 'score', { body });
+  if (answer?.error) throw new Error(`${command} refused: ${JSON.stringify(answer.error)}`);
+  return answer?.ok;
+}
+
+/**
+ * ⛔⛔ **THE BRIDGE'S REFUSALS, FOUND ON THE WIRE** — every `score` call in
+ * [`listen`]'s `calls` whose answer is `{ error }`, less those `excused` says
+ * the probe asked for. Answers `{ call, refusal }` each.
+ *
+ * ▶ The bridge never rejects: a refusal arrives as an answer, with a 200 and no
+ * error header (`src-tauri/src/score.rs`), so the guard's failed-IPC line cannot
+ * see one — a lesson refused by the page itself would pass as green. ⚠ A body
+ * that is not JSON is not a refusal here; the IPC line judges that call.
+ */
+export function bridgeRefusals(calls, excused = () => false) {
+  const found = [];
+  for (const call of calls) {
+    if (call.command !== 'score' || call.ok !== true) continue;
+    let answer;
+    try {
+      answer = JSON.parse(call.body);
+    } catch {
+      continue;
+    }
+    if (answer !== null && typeof answer === 'object' && answer.error && !excused(call, answer)) {
+      found.push({ call, refusal: answer.error });
+    }
+  }
+  return found;
+}
+
+/**
+ * ⛔ **The panel windows Rust has made**: each page that is a panel's own
+ * window (TASK-398B), with its region, whether its page says it shows, and its
+ * place. ⚠ Every Tauri window is a page of one WebView2, and WebView2 keeps a
+ * hidden window's page `visible`: whether one is showing is its titlebar key's
+ * light in the main window (Rust's panel mask), never `visible` here (M4,
+ * 398.5b). Moved from `probe-m4.mjs`.
+ */
+export async function panelWindows(win) {
+  const out = [];
+  for (const candidate of win.context().pages()) {
+    if (candidate === win) continue;
+    const seen = await candidate
+      .evaluate(() => {
+        const shell = globalThis.document.querySelector('[data-testid="panel-window"]');
+        const region = shell?.querySelector('[data-testid^="region-"]');
+        return {
+          region: region?.getAttribute('data-testid')?.slice('region-'.length) ?? null,
+          visible: globalThis.document.visibilityState === 'visible',
+          x: globalThis.screenX,
+          y: globalThis.screenY,
+          width: globalThis.outerWidth,
+          height: globalThis.outerHeight,
+        };
+      })
+      .catch(() => null);
+    if (seen?.region) out.push({ page: candidate, ...seen });
+  }
+  return out;
+}
+
+/** The panel window of region `id`, or `null` where Rust has made none. */
+export const windowOf = async (win, id) =>
+  (await panelWindows(win)).find((each) => each.region === id) ?? null;
+
+/** A window's place on the screen, in CSS pixels. */
+export const placeOf = (page) =>
+  page.evaluate(() => ({
+    x: globalThis.screenX,
+    y: globalThis.screenY,
+    width: globalThis.outerWidth,
+    height: globalThis.outerHeight,
+  }));
+
+/**
+ * ⛔ **WHETHER A WINDOW CAME BACK WHERE IT WAS** — TASK-408A: `was` its place
+ * at the quit and `now` after the relaunch (`{ x, y, width, height }`), each
+ * within `slack` pixels. ⚠ Nothing read either side is never a pass.
+ */
+export function samePlace(was, now, slack = 4) {
+  if (was === null || was === undefined) {
+    return { ok: false, why: 'its place at the quit was not read' };
+  }
+  if (now === null || now === undefined) return { ok: false, why: 'it did not come back' };
+  const off = ['x', 'y', 'width', 'height'].filter(
+    (key) => !(Math.abs((now[key] ?? NaN) - (was[key] ?? NaN)) <= slack),
+  );
+  const said = (place) => `${place.width}×${place.height} at (${place.x}, ${place.y})`;
+  return off.length === 0
+    ? { ok: true, why: `${said(now)}, as left` }
+    : { ok: false, why: `left ${said(was)}, back ${said(now)} (${off.join(', ')} moved)` };
+}
+
+/**
+ * ⛔ **WHETHER A LIVE FACE MOVED** — TASK-414: `snapshots` are what a shown
+ * face drew (its paths, read one after another while the song plays), and it
+ * moved when at least `distinct` of them differ. ⚠ A face not drawn (`null`),
+ * or drawn empty, is no reading; too few is never a pass, and one picture read
+ * ten times is a face standing still.
+ */
+export function faceMoved(snapshots, distinct = 3) {
+  const drawn = snapshots.filter((each) => typeof each === 'string' && each !== '');
+  if (drawn.length < distinct) {
+    return { ok: false, why: `${drawn.length} of ${snapshots.length} readings drew anything` };
+  }
+  const seen = new Set(drawn).size;
+  return seen >= distinct
+    ? { ok: true, why: `${seen} different pictures in ${drawn.length} readings` }
+    : { ok: false, why: `${seen} picture(s) in ${drawn.length} readings: it stood still` };
+}
+
+/**
+ * Whether process `pid` is still there. ▶ Signal 0 asks without touching it,
+ * on Windows too; a process another user owns answers `EPERM`, which is there.
+ */
+export function processAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error?.code === 'EPERM';
+  }
+}
+
+/**
+ * ⛔ **A relaunch's offer of the last session, answered *Discard***, if it
+ * comes within `timeout`. Answers whether it was there. ▶ A quit with unsaved
+ * work flushes its journal and the next launch offers it back (`main.rs`'s
+ * exit, `FileMenu.tsx`' `recovery-offer`); a probe's scratch session is
+ * nobody's to keep.
+ */
+export async function answerRecovery(win, timeout = 5000) {
+  const offer = win.getByTestId('recovery-offer');
+  if (!(await shows(offer, 'visible', timeout))) return false;
+  await win.getByTestId('recovery-discard').click();
+  await shows(offer, 'detached', 10_000);
+  return true;
 }

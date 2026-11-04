@@ -51,6 +51,7 @@ import {
 } from '../../state/plugins';
 import { MAX_TRACK_NAME_LEN } from '../../state/mixer';
 import { useMixer } from '../../state/seam';
+import { applyDeviceSuggestion, suggestDevice } from '../../state/suggest';
 
 import { ChainDropTarget } from './ChainDropTarget';
 import { ChainPresetMenu } from './ChainPresetMenu';
@@ -59,6 +60,7 @@ import { DevicePanel } from './DevicePanel';
 import { DrumMachineFace } from './drums/DrumMachineFace';
 import { SampleSlots } from './SampleSlots';
 import { SAMPLERS } from './samplers';
+import { StripSuggestion } from './StripSuggestion';
 import { HardButton, HardToggle } from '../hardware/HardButton';
 import { useOtherTracks } from '../mixer/trackSources';
 
@@ -245,6 +247,10 @@ export function DeviceRack() {
           {refusal}
         </p>
       ) : null}
+
+      {/* ⛔⛔ TASK-420: **the strip's knobs, suggested** — the selected
+          track's Low, High and compressor, by the cards' own rules. */}
+      <StripSuggestion key={on} track={on} />
 
       {view.cards.length === 0 ? (
         <p className="wavelyne-region-empty" data-testid="rack-empty">
@@ -496,6 +502,8 @@ export function DeviceRack() {
                     from: view.keyFrom ?? null,
                     sources: keySources,
                     onChange: (source) => void setKeyFrom(on, source),
+                    // ⛔ TASK-416 — the key's track was deleted; the card says so.
+                    gone: view.keyGone === true,
                   }}
                 />
               </>
@@ -518,6 +526,16 @@ export function DeviceRack() {
                   // the block and its `Shape` control, one undo step.
                   onDraw={(envelope, side, shape) =>
                     drawDeviceEnvelope(on, card.id, envelope, side, shape)
+                  }
+                  // ⛔⛔ TASK-420 — a suggestion on every effect card of ours:
+                  // measured from what arrives at it, applied as one undo step.
+                  suggest={
+                    card.domain === 'audio' && card.badge === 'STOCK' && !card.missing
+                      ? {
+                          measure: () => suggestDevice(on, card.id),
+                          apply: (suggestion) => applyDeviceSuggestion(on, card.id, suggestion),
+                        }
+                      : undefined
                   }
                 />
                 {/* ⛔ TASK-380 — the drum machine's pads, kit and one-shots, under

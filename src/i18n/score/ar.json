@@ -1,7 +1,9 @@
 {
   "bridge": {
     "badArgs": "لم يفهم Freally Wavelyne كيف يُنفّذ {{command}}.",
+    "lessonInRoom": "ينتظر الدرس ما دامت الغرفة مشتركة. غادر الغرفة لتبدأ درسًا.",
     "refused": "تعذّر على Freally Wavelyne تنفيذ {{command}}: {{reason}}",
+    "startMissing": "أغنية البداية لهذه الخطوة ليست في هذا الإصدار من Freally Wavelyne بعد.",
     "unavailable": "تعذّر طلب {{command}} من Freally Wavelyne: لم يُجب شيء.",
     "unknownClassic": "لا يحتوي Freally Wavelyne على قطعة كلاسيكية بهذا الاسم.",
     "unknownCommand": "طُلب من Freally Wavelyne أمرٌ لا يعرفه: {{command}}.",

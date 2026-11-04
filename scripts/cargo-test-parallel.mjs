@@ -19,6 +19,12 @@
  * runs every binary and every test in one invocation** and fails if any of them
  * does. The only thing that changes is that they overlap in time.
  *
+ * ⚠ **One exception, by name: the golden binaries' cache** (TASK-400C, the owner 2026-11-04).
+ * A binary on `scripts/lib/test-cache.mjs`' list whose executable, golden files and platform
+ * are byte for byte its last passing run's is reported *cached pass* and not run: its result is
+ * a pure function of those, so running it again could only say the same. Anything changed runs
+ * it, a failure takes its stamp away, and `WAVELYNE_TEST_CACHE=off` runs everything.
+ *
  * ## ⚠ Measured, then changed — the project's own rule
  *
  * | | before | after |
@@ -57,11 +63,22 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { arch, availableParallelism, release } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, join } from 'node:path';
 
+import { repoPath, walk } from './lib/files.mjs';
+import {
+  cacheable,
+  cachedPass,
+  CACHE_SWITCH,
+  keyOf,
+  mathLibraryCandidates,
+  nextStamps,
+  platformKey,
+} from './lib/test-cache.mjs';
 import {
   coresToUse,
   isHeavy,
@@ -97,6 +114,76 @@ function readTimes() {
   } catch {
     return {};
   }
+}
+
+/**
+ * ⛔ **Each golden binary's last passing run** (`scripts/lib/test-cache.mjs`, TASK-400C): its
+ * executable's, goldens' and platform's SHA-256s. In cargo's target folder, beside the times:
+ * `target:clean` removing it costs one full run, nothing more.
+ */
+const STAMPS = join(process.env.CARGO_TARGET_DIR ?? join(ROOT, 'target'), 'cargo-test-cache.json');
+
+function readStamps() {
+  try {
+    return JSON.parse(readFileSync(STAMPS, 'utf8'));
+  } catch {
+    return undefined;
+  }
+}
+
+const sha256 = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
+
+/**
+ * Each golden's SHA-256, by its path from the repository root, `/`-joined (a folder: every file
+ * under it, nothing skipped); `null` for a listed path that is not there.
+ */
+function goldenHashes(entry) {
+  const hashes = new Map();
+  for (const path of entry.goldens) {
+    const full = join(ROOT, path);
+    let files = [];
+    if (existsSync(full)) {
+      files = statSync(full).isDirectory() ? walk(full, { skip: new Set() }) : [full];
+    }
+    if (files.length === 0) hashes.set(path, null);
+    for (const file of files) hashes.set(repoPath(file), sha256(file));
+  }
+  return hashes;
+}
+
+/** This machine, as a cached result must have been true on (`platformKey`). */
+function thisPlatform() {
+  const library = mathLibraryCandidates(process.platform, process.env).find((path) =>
+    existsSync(path),
+  );
+  return platformKey({
+    platform: process.platform,
+    arch: arch(),
+    release: release(),
+    mathLibrary: library === undefined ? null : sha256(library),
+  });
+}
+
+/**
+ * ⛔ **Which built binaries are served from the cache**, and the key of each listed one that
+ * runs (its stamp, if it passes). ⚠ A name two binaries share is never served: one stamp
+ * cannot speak for both.
+ */
+function fromCache(built, stamps) {
+  const cached = [];
+  /** @type {Map<string, { name: string, key: import('./lib/test-cache.mjs').Key }>} */
+  const keys = new Map();
+  const platform = thisPlatform();
+  for (const unit of built) {
+    const name = targetName(unit.path);
+    const entry = cacheable(name, process.env);
+    if (entry === undefined) continue;
+    if (built.filter((one) => targetName(one.path) === name).length !== 1) continue;
+    const key = keyOf(sha256(unit.path), goldenHashes(entry), platform);
+    if (cachedPass(stamps, name, key)) cached.push(unit);
+    else keys.set(unit.path, { name, key });
+  }
+  return { cached, keys };
 }
 
 /**
@@ -316,8 +403,24 @@ function run(unit, args = []) {
 async function main() {
   const started = Date.now();
   const built = build();
+  const results = [];
+
+  // ⛔ The golden binaries whose executable, goldens and platform are their last passing run's
+  // are not run again (`scripts/lib/test-cache.mjs`): said here, each by name, as a pass from
+  // the cache. Anything else (a changed binary or golden, no stamp, a failed last run) runs.
+  const stamps = readStamps();
+  const { cached, keys } = fromCache(built, stamps);
+  for (const unit of cached) {
+    results.push({ executable: unit.path, code: 0, output: '', ms: 0, cached: true });
+    process.stdout.write(
+      `  ✓ ${basename(unit.path)} · cached pass (its binary and goldens are its last green ` +
+        `run's; ${CACHE_SWITCH}=off runs it)\n`,
+    );
+  }
+  const toRun = built.filter((unit) => !cached.includes(unit));
+
   // ⚠ The longest first, by the last run's times (`longestFirst`).
-  const lanesQueue = built.filter((unit) => !ALONE.includes(targetName(unit.path)));
+  const lanesQueue = toRun.filter((unit) => !ALONE.includes(targetName(unit.path)));
   const times = readTimes();
   const order = longestFirst(
     lanesQueue.map((unit) => targetName(unit.path)),
@@ -335,7 +438,7 @@ async function main() {
     process.stderr.write('⛔ the longest-first order lost a binary\n');
     process.exit(1);
   }
-  const solo = built.filter((unit) => ALONE.includes(targetName(unit.path)));
+  const solo = toRun.filter((unit) => ALONE.includes(targetName(unit.path)));
   const missing = ALONE.filter((name) => !solo.some((unit) => targetName(unit.path) === name));
   if (missing.length > 0) {
     process.stderr.write(
@@ -344,7 +447,6 @@ async function main() {
     );
     process.exit(1);
   }
-  const results = [];
 
   // ⚠ **A shared cursor, not fixed slices.** The binaries are wildly uneven —
   // `the_factory_sounds_the_same` is minutes and a dozen others are
@@ -411,16 +513,32 @@ async function main() {
   }
 
   // ⚠ This run's times, for the next run's order. A failure to write costs only the order.
-  // ⚠ Not a test run alone: its time is one test's, never its binary's.
+  // ⚠ Not a test run alone: its time is one test's, never its binary's. ⚠ A binary served from
+  // the cache keeps the time it last ran in: its next real run is that long.
   try {
-    const times = Object.fromEntries(
+    const next = Object.fromEntries(
       results
         .filter((result) => result.alone === undefined)
-        .map((result) => [targetName(result.executable), result.ms]),
+        .map((result) => [
+          targetName(result.executable),
+          result.cached === true ? times[targetName(result.executable)] : result.ms,
+        ])
+        .filter(([, ms]) => typeof ms === 'number'),
     );
-    writeFileSync(TIMES, `${JSON.stringify(times, null, 2)}\n`);
+    writeFileSync(TIMES, `${JSON.stringify(next, null, 2)}\n`);
   } catch {
     // The next run starts in cargo's order.
+  }
+
+  // ⛔ The golden binaries' stamps: a pass stamps it, a failure takes its stamp away
+  // (`nextStamps`). A failure to write costs only the next run's cache.
+  try {
+    const ran = results
+      .filter((result) => result.alone === undefined && keys.has(result.executable))
+      .map((result) => ({ ...keys.get(result.executable), passed: result.code === 0 }));
+    writeFileSync(STAMPS, `${JSON.stringify(nextStamps(stamps, ran), null, 2)}\n`);
+  } catch {
+    // The next run runs them all.
   }
 
   const failed = results.filter((result) => result.code !== 0);
@@ -441,9 +559,8 @@ async function main() {
     process.stdout.write(`  ${(result.ms / 1000).toFixed(1)}s  ${name}\n`);
   }
   process.stdout.write(
-    `\n${results.length} binaries, ${LANES} lanes, ${wall}s wall${
-      failed.length > 0 ? ` — ${failed.length} FAILED` : ''
-    }\n`,
+    `\n${results.length} binaries${cached.length > 0 ? ` (${cached.length} cached)` : ''}, ` +
+      `${LANES} lanes, ${wall}s wall${failed.length > 0 ? ` — ${failed.length} FAILED` : ''}\n`,
   );
 
   process.exit(failed.length > 0 ? 1 : 0);

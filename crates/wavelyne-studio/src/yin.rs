@@ -17,6 +17,10 @@
 //! 4. parabolic interpolation through that minimum and its two neighbours, for a period finer
 //!    than a sample.
 //!
+//! Steps 1–3 run together, lag by lag, and stop one lag past the minimum: nothing past it is
+//! read, so the answer is the whole curve's, bit for bit, for a fraction of the work on a voiced
+//! frame (`Yin::first_dip`).
+//!
 //! No dip under the threshold (noise, a breath, a consonant) or a frame quieter than −100 dBFS is
 //! no pitch: `None`. The confidence is `1 − d′` at the interpolated minimum, in 0…1.
 //!
@@ -65,7 +69,8 @@ pub struct Yin {
     min_lag: usize,
     /// The longest.
     max_lag: usize,
-    /// `d′(τ)` for τ in `0..=max_lag + 1` (one past the longest, for the interpolation).
+    /// `d′(τ)` for τ in `0..=max_lag + 1` (one past the longest, for the interpolation). ⚠ Only
+    /// as far as the last frame's `first_dip` went is that frame's; past it, an earlier one's.
     normalised: Vec<f32>,
 }
 
@@ -107,20 +112,32 @@ impl Yin {
         if !mean_square.is_finite() || mean_square < SILENCE {
             return None;
         }
-        self.normalise(frame);
-        let lag = self.first_dip()?;
+        let lag = self.first_dip(frame)?;
         let (period, floor) = self.refine(lag);
         Some((self.sample_rate / period, (1.0 - floor).clamp(0.0, 1.0)))
     }
 
-    /// Steps 1 and 2: `d′` for every lag up to one past the longest.
-    fn normalise(&mut self, frame: &[f32]) {
+    /// Steps 1 to 3, lag by lag: `d′` from lag 1 up, the first lag under the threshold followed
+    /// down to its local minimum, and that minimum — or `None` when no lag up to the longest dips
+    /// under the threshold.
+    ///
+    /// ⛔ **Only as far as step 3 reads it, and the same bits as the whole curve.** It stops once
+    /// it holds `d′` one past the minimum (step 4's parabola reads that far and no further). Each
+    /// `d′` it reaches is the same running sum taken in the same order the whole curve took, and
+    /// nothing past the stop is ever read, so the answer is the bits it always was
+    /// (`the_curve_stops_at_the_dip_and_answers_what_the_whole_curve_did`). ▶ Step 1 is nearly
+    /// all of a frame's work, and a voice's period sits a third of the way up the lags at 48 kHz:
+    /// a voiced frame worked out every lag past its pitch for nothing (M5+M6 `/simplify`,
+    /// 2026-11-04 — TASK-412's whole-clip move spent most of its time there). An unvoiced frame
+    /// still works out every lag, as it must to say it has no pitch.
+    fn first_dip(&mut self, frame: &[f32]) -> Option<usize> {
         let top = self.max_lag + 1;
         let width = self.window - top;
         let head = &frame[..width];
         let mut running = 0.0f32;
         self.normalised[0] = 1.0;
-        for (lag, slot) in self.normalised.iter_mut().enumerate().take(top + 1).skip(1) {
+        let mut dip: Option<usize> = None;
+        for lag in 1..=top {
             let d = difference(head, &frame[lag..lag + width]);
             running += d;
             #[allow(clippy::cast_precision_loss)]
@@ -129,18 +146,22 @@ impl Yin {
             } else {
                 1.0
             };
-            *slot = normalised;
+            self.normalised[lag] = normalised;
+            match dip {
+                // ⚠ Here `lag` is one past `at`: still falling, the minimum is further on.
+                Some(at) if at < self.max_lag && normalised < self.normalised[at] => {
+                    dip = Some(lag);
+                }
+                Some(at) => return Some(at),
+                None if (self.min_lag..=self.max_lag).contains(&lag) && normalised < THRESHOLD => {
+                    dip = Some(lag);
+                }
+                None => {}
+            }
         }
-    }
-
-    /// Step 3: the first lag under the threshold, followed down to its local minimum.
-    fn first_dip(&self) -> Option<usize> {
-        let d = &self.normalised;
-        let mut lag = (self.min_lag..=self.max_lag).find(|&lag| d[lag] < THRESHOLD)?;
-        while lag < self.max_lag && d[lag + 1] < d[lag] {
-            lag += 1;
-        }
-        Some(lag)
+        // ⚠ Every dip found was answered above, one lag past its minimum: a lag is taken as a dip
+        // only up to the longest, and `top` is one past it.
+        None
     }
 
     /// Step 4: the period (in samples, fractional) and `d′` at the parabola through the minimum.
@@ -181,18 +202,39 @@ fn difference(a: &[f32], b: &[f32]) -> f32 {
 /// the pitch of the [`window_for`] frame centred on sample `i · hop` (zeros past either end), in
 /// Hz, or `None`. `samples.len().div_ceil(hop)` entries. **Offline:** allocates.
 pub fn track(samples: &[f32], sample_rate: f32, hop: usize) -> Vec<Option<f32>> {
+    track_reporting(samples, sample_rate, hop, &mut |_| {})
+}
+
+/// [`track`], telling `progress` how far through it is (0…1) every [`REPORT_EVERY`] frames —
+/// the bulk of a pitch move's time (Wavelyne's TASK-412), so its bar can move while it runs.
+pub fn track_reporting(
+    samples: &[f32],
+    sample_rate: f32,
+    hop: usize,
+    progress: &mut dyn FnMut(f64),
+) -> Vec<Option<f32>> {
     let hop = hop.max(1);
     let window = window_for(sample_rate);
     let mut yin = Yin::new(sample_rate, window);
     let mut padded = vec![0.0; samples.len() + window];
     padded[window / 2..window / 2 + samples.len()].copy_from_slice(samples);
-    (0..samples.len().div_ceil(hop))
-        .map(|i| {
+    let count = samples.len().div_ceil(hop);
+    let mut line = Vec::with_capacity(count);
+    for i in 0..count {
+        if i.is_multiple_of(REPORT_EVERY) {
+            #[allow(clippy::cast_precision_loss)]
+            progress(i as f64 / count as f64);
+        }
+        line.push(
             yin.detect(&padded[i * hop..i * hop + window])
-                .map(|(hz, _)| hz)
-        })
-        .collect()
+                .map(|(hz, _)| hz),
+        );
+    }
+    line
 }
+
+/// How many frames of a [`track_reporting`] go by between two reports.
+const REPORT_EVERY: usize = 256;
 
 #[cfg(test)]
 mod tests {
@@ -267,6 +309,120 @@ mod tests {
         assert_eq!(yin.detect(&[0.0; 2048]), None, "silence");
         // Shorter than the window: no reading rather than a guess.
         assert_eq!(yin.detect(&tone(220.0, 1, |_| 1.0, 2047)), None);
+    }
+
+    /// ⛔ `detect` as it was before `Yin::first_dip` stopped at the dip: every lag's `d′`
+    /// worked out, then the first under the threshold followed down — the reference the early
+    /// stop is held to, bit for bit.
+    fn detect_over_the_whole_curve(yin: &mut Yin, frame: &[f32]) -> Option<(f32, f32)> {
+        if frame.len() < yin.window || yin.min_lag >= yin.max_lag {
+            return None;
+        }
+        let frame = &frame[..yin.window];
+        #[allow(clippy::cast_precision_loss)]
+        let mean_square = frame.iter().map(|x| x * x).sum::<f32>() / yin.window as f32;
+        if !mean_square.is_finite() || mean_square < SILENCE {
+            return None;
+        }
+        let top = yin.max_lag + 1;
+        let width = yin.window - top;
+        let head = &frame[..width];
+        let mut running = 0.0f32;
+        yin.normalised[0] = 1.0;
+        for (lag, slot) in yin.normalised.iter_mut().enumerate().take(top + 1).skip(1) {
+            let d = difference(head, &frame[lag..lag + width]);
+            running += d;
+            #[allow(clippy::cast_precision_loss)]
+            let normalised = if running > 0.0 {
+                d * lag as f32 / running
+            } else {
+                1.0
+            };
+            *slot = normalised;
+        }
+        let d = &yin.normalised;
+        let mut lag = (yin.min_lag..=yin.max_lag).find(|&lag| d[lag] < THRESHOLD)?;
+        while lag < yin.max_lag && d[lag + 1] < d[lag] {
+            lag += 1;
+        }
+        let (period, floor) = yin.refine(lag);
+        Some((yin.sample_rate / period, (1.0 - floor).clamp(0.0, 1.0)))
+    }
+
+    #[test]
+    fn the_curve_stops_at_the_dip_and_answers_what_the_whole_curve_did() {
+        // ⛔ The early stop is an efficiency, never a change: every frame here, voiced or not,
+        // reads the same bits both ways — tones across the whole range (a dip near the
+        // shortest lag, and at 59 Hz one whose minimum is followed to the longest lag itself),
+        // strong octaves, a glide, noise, a tone under noise, and a shortened window.
+        let bits = |found: Option<(f32, f32)>| found.map(|(hz, c)| (hz.to_bits(), c.to_bits()));
+        let mut frames: Vec<Vec<f32>> = Vec::new();
+        for hz in [
+            59.0, 60.5, 63.0, 80.0, 110.0, 196.0, 220.0, 330.0, 523.25, 880.0, 990.0,
+        ] {
+            frames.push(tone(hz, 1, |_| 1.0, 2048));
+            #[allow(clippy::cast_precision_loss)]
+            frames.push(tone(hz, 8, |k| 1.0 / k as f32, 2048));
+            frames.push(tone(hz, 2, |k| if k == 1 { 1.0 } else { 2.0 }, 2048));
+        }
+        let mut rng = Rng::new(0x0dd_ba11);
+        for _ in 0..40 {
+            frames.push((0..2048).map(|_| 0.5 * rng.next_bipolar()).collect());
+        }
+        let glide = tone(
+            240.0,
+            6,
+            |k| 0.8_f32.powi(i32::try_from(k).unwrap_or(0)),
+            48_000,
+        );
+        for at in (0..48_000 - 2048).step_by(1_500) {
+            let mut frame = glide[at..at + 2048].to_vec();
+            for (i, x) in frame.iter_mut().enumerate() {
+                #[allow(clippy::cast_precision_loss)]
+                let wobble = 1.0 + 0.3 * (i as f32 / 300.0).sin();
+                *x = *x * wobble + 0.05 * rng.next_bipolar();
+            }
+            frames.push(frame);
+        }
+        for window in [2048, 1024, 512] {
+            let (mut fast, mut whole) = (Yin::new(RATE, window), Yin::new(RATE, window));
+            for (i, frame) in frames.iter().enumerate() {
+                let (a, b) = (
+                    fast.detect(frame),
+                    detect_over_the_whole_curve(&mut whole, frame),
+                );
+                assert_eq!(
+                    bits(a),
+                    bits(b),
+                    "window {window}, frame {i}: {a:?} against {b:?}"
+                );
+            }
+        }
+        // The whole track a pitch move reads, both ways, entry for entry, over the glide.
+        let (hop, window) = (240, window_for(RATE));
+        let mut padded = vec![0.0; glide.len() + window];
+        padded[window / 2..window / 2 + glide.len()].copy_from_slice(&glide);
+        let mut whole = Yin::new(RATE, window);
+        for (i, hz) in track(&glide, RATE, hop).iter().enumerate() {
+            let want = detect_over_the_whole_curve(&mut whole, &padded[i * hop..i * hop + window]);
+            assert_eq!(
+                hz.map(f32::to_bits),
+                want.map(|(hz, _)| hz.to_bits()),
+                "entry {i}"
+            );
+        }
+        // ⚠ The 59 Hz sine's minimum is followed to the longest lag itself (60 Hz, give or take
+        // the parabola's half a lag), so the stop's last case is among them.
+        let mut yin = Yin::new(RATE, 2048);
+        let edge = yin.detect(&tone(59.0, 1, |_| 1.0, 2048)).map(|(hz, _)| hz);
+        assert!(edge.is_some_and(|hz| (hz - 60.0).abs() < 0.05), "{edge:?}");
+        // And the frames cover both answers: pitches found, and none.
+        let found = frames.iter().filter(|f| yin.detect(f).is_some()).count();
+        assert!(
+            found >= 20 && frames.len() - found >= 20,
+            "{found} of {}",
+            frames.len()
+        );
     }
 
     #[test]

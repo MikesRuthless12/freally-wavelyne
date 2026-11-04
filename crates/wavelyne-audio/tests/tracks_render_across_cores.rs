@@ -31,9 +31,15 @@
 //! on one, so the trunk and the lanes meet: a stock instrument and a device
 //! chain, a note device (an arpeggiator) and a latent one (`tread`, whose
 //! compensation line is lent with its lane), a latent effect, a send to an
-//! effects bus, a group with children (a bus is never a lane), a moving fader,
-//! a muted track, a player, a monitored input (the trunk) and a note route
-//! between two tracks (both on the trunk).
+//! effects bus, a group with children, a moving fader, a muted track, a
+//! player, a monitored input (the trunk) and a note route between two tracks
+//! (both on the trunk).
+//!
+//! ⛔⛔ **And TASK-424's waves**: a bus whose inputs are all lanes is a lane
+//! itself, rendered once they are home (the drums bus, the effects bus); a
+//! ducker keyed by the kick splits its track in two — what comes before it a
+//! lane beside the kick's, the ducker and after a lane once the kick's is
+//! home; a ducker keyed by the monitored input keeps its half on the trunk.
 
 use std::sync::Arc;
 
@@ -44,6 +50,7 @@ use crossbeam_channel as _;
 use flacenc as _;
 use midir as _;
 use wavelyne_dsp as _;
+use wavelyne_studio as _;
 use rusty_mp3 as _;
 use rusty_vorbis as _;
 use serde as _;
@@ -187,6 +194,34 @@ fn the_session(synth: bool) -> Mixer {
         // ⚠ A note route: source and follower share the plan's note bus, so
         // both render on the trunk.
         channel.notes_from = Some(source);
+    });
+    // ⛔ TASK-424: keyed by a lane, and keyed by the trunk.
+    let kick = mixer
+        .channels()
+        .iter()
+        .find(|channel| channel.name == "kick")
+        .map(|channel| channel.id);
+    let input = mixer
+        .channels()
+        .iter()
+        .find(|channel| channel.name == "input")
+        .map(|channel| channel.id);
+    track(&mut mixer, "pumped", &|channel, at| {
+        channel.notes = Some(at);
+        channel.instrument = Some(stock("sideband"));
+        channel.chain = vec![stock("weld"), stock("ducker"), stock("quench")];
+        channel.key_from = kick;
+        channel.sends = vec![wavelyne_audio::mixer::Send {
+            to: effects,
+            gain_db: -9.0,
+            pre_fader: false,
+        }];
+    });
+    track(&mut mixer, "ducked by the input", &|channel, at| {
+        channel.notes = Some(at);
+        channel.instrument = Some(stock("skin"));
+        channel.chain = vec![stock("weld"), stock("ducker")];
+        channel.key_from = input;
     });
     if let Some(bus) = mixer.get_mut(effects) {
         bus.chain = vec![stock("chamber")];
@@ -380,12 +415,15 @@ fn the_renders_agree(synth: bool, lengths: &[usize]) {
     );
 
     let laned = build(true);
-    // ⛔ lead, arp, kick, ride, late, clip — and not the input, the source, the
-    // follower, the two groups or the master.
+    // ⛔ lead, arp, kick, ride, late, clip; both halves of the pumped track and
+    // the first half of the one ducked by the input; the drums bus and the
+    // effects bus (TASK-424) — and not the input, the source, the follower,
+    // the second half of the one the input ducks, or the master, which hears
+    // the trunk's tracks.
     assert_eq!(
         laned.lane_count(),
-        6,
-        "⛔ the session's lanes are not the six tracks that can render apart"
+        11,
+        "⛔ the session's lanes are not the eleven that can render apart"
     );
     let mut parted: Vec<String> = Vec::new();
     // ⚠ The one-thread path: every lane rendered on this thread.

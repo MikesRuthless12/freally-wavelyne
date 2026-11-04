@@ -270,3 +270,34 @@ describe('⛔ View ▸ Sheets (TASK-390) and View ▸ Pattern Rack (TASK-398B)',
     expect(screen.getByTestId('menu-view-patterns').textContent).toBe('Pattern Rack');
   });
 });
+
+describe('⛔ View ▸ Lessons (TASK-401)', () => {
+  /** Opens View and presses one of its items. */
+  function view(item: string): void {
+    fireEvent.click(screen.getByTestId('view-menu-button'));
+    fireEvent.click(screen.getByTestId(item));
+  }
+
+  it('⛔ shows the Lessons, which open hidden, and hides them again', async () => {
+    // ▶ TASK-400's answer (owner, 2026-11-04): *"a titlebar key, View ▸ Lessons,
+    // a `Mod+` number, hidden by default"*.
+    const { usePreferences, resetPreferencesForTest } = await import('../../state/preferences');
+    resetPreferencesForTest();
+    render(<MenuBar />);
+    expect(usePreferences.getState().panels.lessons).toBe(false);
+    view('menu-view-lessons');
+    expect(usePreferences.getState().panels.lessons).toBe(true);
+    view('menu-view-lessons');
+    expect(usePreferences.getState().panels.lessons).toBe(false);
+  });
+
+  it('⚠ the item carries the panel’s own name, after the Sheets', () => {
+    render(<MenuBar />);
+    fireEvent.click(screen.getByTestId('view-menu-button'));
+    const item = screen.getByTestId('menu-view-lessons');
+    expect(item.textContent).toBe('Lessons');
+    expect(screen.getByTestId('menu-view-sheets').compareDocumentPosition(item)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+});

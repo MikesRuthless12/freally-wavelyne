@@ -95,11 +95,20 @@
   width: var(--room-width);
 }
 
+/* ⛔⛔ **The Lessons panel's column** (TASK-401), left of the centre and right
+ * of the File Explorer's: as wide as its splitter leaves it, and the centre
+ * keeps the rest. A lesson's text reads in a column, not in a band. */
+.wavelyne-region[data-size='lessons'] {
+  flex: none;
+  width: var(--lessons-width);
+}
+
 /* ⛔ **A side column is never narrower than one command key.** Every key is
- * one width (`--hard-key-w`, the owner's rule), and the room's body and the
- * explorer column's pad it by `--space-4` each side: a column dragged — or
- * stored — narrower than that would cut its keys off at the edge. */
+ * one width (`--hard-key-w`, the owner's rule), and the room's body, the
+ * explorer column's and the lessons' pad it by `--space-4` each side: a column
+ * dragged — or stored — narrower than that would cut its keys off at the edge. */
 .wavelyne-region[data-size='room'],
+.wavelyne-region[data-size='lessons'],
 .wavelyne-column {
   min-width: calc(var(--hard-key-w) + 2 * var(--space-4) + 2px);
 }
@@ -112,6 +121,12 @@
 .wavelyne-region[data-size='mixer'] {
   flex: none;
   height: var(--mixer-height);
+}
+
+/* ⛔ The Final check window's band, docked in under the Mixer (Phase M6). */
+.wavelyne-region[data-size='finalcheck'] {
+  flex: none;
+  height: var(--finalcheck-height);
 }
 
 /* ⛔ The stage's band under the arrangement (TASK-372), as tall as its splitter
@@ -519,6 +534,38 @@
 .wavelyne-strip-fx .wavelyne-knob-wrap,
 .wavelyne-strip-fx .wavelyne-knob-readout {
   max-inline-size: 100%;
+}
+
+/* ⛔ TASK-423: Freally Handscore's strip compressor, under the grid — its
+ * switch and its gain-reduction light, then its five knobs in the same grid. */
+.wavelyne-strip-comp {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--chassis-edge);
+}
+
+.wavelyne-strip-comp-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* The gain-reduction light: amber while the compressor takes something off,
+ * never colour alone (it is a meter, and its title and value say how much). */
+.wavelyne-strip-gr {
+  inline-size: 10px;
+  block-size: 6px;
+  border-radius: 2px;
+  background: var(--color-meter-off);
+}
+
+.wavelyne-strip-gr[data-lit='true'] {
+  background: var(--color-meter-yellow);
+  box-shadow: 0 0 6px var(--color-meter-yellow);
 }
 
 /* ⛔ **It WRAPS, and that is the whole fix.** Four buttons at the 24 px hit-target

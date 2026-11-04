@@ -188,6 +188,16 @@ impl Format {
             Self::Mp3 => "mp3",
         }
     }
+
+    /// The format whose [`Self::token`] is `token`, or `None` for one nothing
+    /// knows.
+    #[must_use]
+    pub fn from_token(token: &str) -> Option<Self> {
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|format| format.token() == token)
+    }
 }
 
 /// ⛔ **How many bits per sample.**
@@ -216,6 +226,13 @@ impl Depth {
             Self::Int24 => 24,
             Self::Float32 => 32,
         }
+    }
+
+    /// The depth of `bits` (32 is float), or `None` for a count no encoder
+    /// writes.
+    #[must_use]
+    pub fn from_bits(bits: u16) -> Option<Self> {
+        Self::ALL.iter().copied().find(|depth| depth.bits() == bits)
     }
 
     /// Bytes per sample.
@@ -414,14 +431,7 @@ impl Plan {
 
         // ⚠ **The folder first**, because "no such directory" and "permission
         // denied" are different sentences and a producer can act on each.
-        if let Some(folder) = self.path.parent() {
-            if !folder.as_os_str().is_empty() && !folder.is_dir() {
-                return Err(ExportError::Unwritable(format!(
-                    "there is no folder at {}",
-                    folder.display()
-                )));
-            }
-        }
+        self.folder_is_there()?;
 
         // ⛔ **Open it for real.** See the note above.
         let probe = File::options()
@@ -446,11 +456,25 @@ impl Plan {
     /// nothing in it. [`Self::preflight`]'s first half, and all [`encode`]
     /// asks, since it opens nothing.
     fn encodable(&self, frames: usize) -> Result<Progress, ExportError> {
+        self.codec_takes()?;
+        let writing = self.frames_of(frames);
+        if writing == 0 {
+            return Err(ExportError::EmptyRange);
+        }
+        self.holds(writing as u64)?;
+        Ok(Progress {
+            done: 0,
+            total: writing as u64,
+        })
+    }
+
+    /// ⛔ **What the encoder refuses before a byte is written** — a format this
+    /// build cannot write, and (review item 7) a rate it would refuse at the end
+    /// rather than here. Asked by [`Self::encodable`] and by [`Writer::new`].
+    fn codec_takes(&self) -> Result<(), ExportError> {
         if !self.format.available() {
             return Err(ExportError::Unavailable(self.format));
         }
-        // ⛔ Review item 7: a rate the encoder will refuse is refused HERE,
-        // before a frame is written, rather than by the encoder at the end.
         if let Some(max) = self.format.max_rate() {
             if self.sample_rate > max {
                 return Err(ExportError::RateTooHigh {
@@ -460,14 +484,49 @@ impl Plan {
                 });
             }
         }
-        let writing = self.frames_of(frames);
-        if writing == 0 {
-            return Err(ExportError::EmptyRange);
+        Ok(())
+    }
+
+    /// ⛔⛔ **WHETHER THE FILE'S HEADER CAN MEASURE `frames`** — review 425.2.
+    /// A WAV's and an AIFF's lengths are 32-bit, so past 4 GiB of samples the
+    /// file is refused rather than written with a length that lies: 6 h 12 min
+    /// of 24-bit stereo at 48 kHz, 46 minutes of float at 192. ⚠ One rule, asked
+    /// twice: by [`Self::preflight`] — so a caller that knows its length (an
+    /// export streamed as it renders knows it up front) refuses before anything
+    /// is rendered, TASK-097's rule — and by [`Writer::finish`] over what was
+    /// written.
+    ///
+    /// # Errors
+    /// [`ExportError::Io`], naming FLAC.
+    pub fn holds(&self, frames: u64) -> Result<(), ExportError> {
+        if !matches!(self.format, Format::Wav | Format::Aiff) {
+            return Ok(());
         }
-        Ok(Progress {
-            done: 0,
-            total: writing as u64,
-        })
+        let payload = frames
+            .saturating_mul(u64::from(self.channels.max(1)))
+            .saturating_mul(self.depth.bytes() as u64);
+        if u32::try_from(payload.saturating_add(64)).is_err() {
+            return Err(ExportError::Io(format!(
+                "a {} holds at most 4 GB, and this one would be {} MB — choose FLAC for a song this long",
+                self.format.extension().to_uppercase(),
+                payload / 1_000_000
+            )));
+        }
+        Ok(())
+    }
+
+    /// ⚠ **A folder that is not there is said as one**, before anything opens
+    /// a file in it — asked by [`Self::preflight`] and by [`FileWriter::create`].
+    fn folder_is_there(&self) -> Result<(), ExportError> {
+        if let Some(folder) = self.path.parent() {
+            if !folder.as_os_str().is_empty() && !folder.is_dir() {
+                return Err(ExportError::Unwritable(format!(
+                    "there is no folder at {}",
+                    folder.display()
+                )));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -488,6 +547,9 @@ pub type Cancel = Arc<AtomicBool>;
 /// of every failure path, including a cancellation — a half-written `.wav` with
 /// a plausible header is a file a producer will find later and believe.
 ///
+/// ⚠ Since TASK-422 this is [`FileWriter`] handed the buffer in pieces: one
+/// writer, whether the song is held whole or streamed as it renders.
+///
 /// # Errors
 /// [`ExportError`].
 pub fn write(
@@ -502,38 +564,18 @@ pub fn write(
     plan.preflight(frames)?;
     let (from, to) = plan.range.clamped(frames);
     let channels = usize::from(plan.channels.max(1));
-
-    // ⚠ Written to a temporary beside the target and renamed at the end, so a
-    // cancellation or a crash cannot leave a partial file where a producer will
-    // look for a finished one.
-    let scratch = plan
-        .path
-        .with_extension(format!("{}.part", plan.format.extension()));
-    let outcome = write_into(
-        &scratch,
-        plan,
+    let mut writer = FileWriter::create(plan)?;
+    let progress = push_range(
+        &mut |piece| writer.push(piece),
         samples,
         from,
         to,
         channels,
         cancel,
         &mut on_progress,
-    );
-
-    match outcome {
-        Ok(progress) => {
-            std::fs::rename(&scratch, &plan.path).map_err(|error| {
-                let _ = std::fs::remove_file(&scratch);
-                ExportError::Io(error.to_string())
-            })?;
-            Ok(progress)
-        }
-        Err(error) => {
-            // ⛔ **Nothing is left behind, whatever went wrong.**
-            let _ = std::fs::remove_file(&scratch);
-            Err(error)
-        }
-    }
+    )?;
+    writer.finish()?;
+    Ok(progress)
 }
 
 /// ⛔⛔ **[`write`], INTO MEMORY: THE SAME BYTES, HANDED BACK.**
@@ -541,7 +583,7 @@ pub fn write(
 /// ▶ For a caller that hands a file over as bytes rather than saving one — a
 /// drag out of the window (`wavelyne_app::dragout`), which wrote each file to
 /// a scratch folder, read it back and deleted it, only because this writer
-/// knew nothing but a path. ⛔ **One body for both** ([`encode_into`]), so a
+/// knew nothing but a path. ⛔ **One body for both** ([`Writer`]), so a
 /// dragged file and an exported one are the same file, byte for byte.
 ///
 /// ⚠ **`plan.path` is never opened**: it names the file the bytes are for,
@@ -556,10 +598,9 @@ pub fn encode(plan: &Plan, samples: &[f32]) -> Result<Vec<u8>, ExportError> {
     plan.encodable(frames)?;
     let (from, to) = plan.range.clamped(frames);
     let channels = usize::from(plan.channels.max(1));
-    let mut out = Vec::new();
-    encode_into(
-        &mut out,
-        plan,
+    let mut writer = Writer::new(plan, std::io::Cursor::new(Vec::new()))?;
+    push_range(
+        &mut |piece| writer.push(piece),
         samples,
         from,
         to,
@@ -567,194 +608,50 @@ pub fn encode(plan: &Plan, samples: &[f32]) -> Result<Vec<u8>, ExportError> {
         &Cancel::default(),
         &mut |_| {},
     )?;
-    Ok(out)
+    Ok(writer.finish()?.into_inner())
 }
 
-#[allow(clippy::too_many_arguments)]
-fn write_into(
-    scratch: &Path,
-    plan: &Plan,
+/// ⚠ **Chunked, so cancellation is checked often without checking it per
+/// sample.** 4 096 frames is about 85 ms at 48 kHz — fast enough that a press
+/// of Cancel feels immediate, rare enough that the atomic load is nothing.
+const CHUNK: usize = 4_096;
+
+/// `samples`' frames `from..to` handed to `push` a [`CHUNK`] at a time, the
+/// cancellation asked between pieces and the progress told after each.
+fn push_range(
+    push: &mut dyn FnMut(&[f32]) -> Result<(), ExportError>,
     samples: &[f32],
     from: usize,
     to: usize,
     channels: usize,
     cancel: &Cancel,
-    on_progress: &mut impl FnMut(Progress),
+    on_progress: &mut dyn FnMut(Progress),
 ) -> Result<Progress, ExportError> {
-    let file = File::create(scratch).map_err(|error| ExportError::Io(error.to_string()))?;
-    let mut out = BufWriter::new(file);
-    let progress = encode_into(
-        &mut out,
-        plan,
-        samples,
-        from,
-        to,
-        channels,
-        cancel,
-        on_progress,
-    )?;
-
-    // ⚠ **Flushed out loud, whatever the format.** The compressed formats
-    // returned with the writer still holding their last bytes, and a
-    // `BufWriter` dropped flushes and swallows the error: a full disk there
-    // was a renamed, truncated file reported as written.
-    out.flush()
-        .map_err(|error| ExportError::Io(error.to_string()))?;
-    // ⚠ AIFF's `SSND` needs no back-patching and WAV's header was written with
-    // the real size, because the whole buffer is known before the first byte —
-    // an export is not a recording.
-    let mut file = out
-        .into_inner()
-        .map_err(|error| ExportError::Io(error.to_string()))?;
-    file.seek(SeekFrom::End(0))
-        .map_err(|error| ExportError::Io(error.to_string()))?;
-    Ok(progress)
-}
-
-/// ⛔ **The file's bytes into `out`** — the one body [`write`] and [`encode`]
-/// share: the header, every sample of `from..to` through the dither, and the
-/// pad byte; or the codec's stream, for a compressed format.
-#[allow(clippy::too_many_arguments)]
-fn encode_into(
-    out: &mut impl Write,
-    plan: &Plan,
-    samples: &[f32],
-    from: usize,
-    to: usize,
-    channels: usize,
-    cancel: &Cancel,
-    on_progress: &mut impl FnMut(Progress),
-) -> Result<Progress, ExportError> {
-    let writing = to - from;
-    let payload = writing * channels * plan.depth.bytes();
-
-    // ⛔⛔ **THE COMPRESSED FORMATS TAKE A DIFFERENT PATH, AND THEY HAVE TO.**
-    //
-    // ⚠ WAV and AIFF are containers around samples: one sample in, one sample
-    // out, and the header can be written first because its size is arithmetic.
-    // **A codec is not that.** FLAC chooses a block size and a predictor per
-    // block; Vorbis and MP3 produce packets whose length depends on the music.
-    // None of them can be written a sample at a time, and their file size is
-    // not known until they are done — so the writability question is answered
-    // by `preflight` and the SIZE question is answered honestly as an estimate.
-    //
-    // ⚠ **Progress is still determinate**, and still per block rather than at
-    // the end: see `encode_compressed`.
-    if !matches!(plan.format, Format::Wav | Format::Aiff) {
-        return encode_compressed(out, plan, samples, from, to, channels, cancel, on_progress);
-    }
-
-    match plan.format {
-        Format::Wav => write_wav_header(out, plan, payload),
-        Format::Aiff => write_aiff_header(out, plan, writing, channels),
-        // ⚠ Unreachable: handled above.
-        other => return Err(ExportError::Unavailable(other)),
-    }
-    .map_err(|error| ExportError::Io(error.to_string()))?;
-
-    // ⚠ **Dither state lives outside the loop**, because a per-frame generator
-    // reseeded each time is not noise, it is a pattern. ⛔ And it is seeded
-    // by THIS file — see `Dither::for_file`.
-    let mut noise = Dither::for_file(plan.dither && plan.depth.takes_dither(), &plan.path);
     let mut progress = Progress {
         done: 0,
-        total: writing as u64,
+        total: (to - from) as u64,
     };
-
-    // ⚠ **Chunked, so cancellation is checked often without checking it per
-    // sample.** 4 096 frames is about 85 ms at 48 kHz — fast enough that a
-    // press of Cancel feels immediate, rare enough that the atomic load is
-    // nothing.
-    const CHUNK: usize = 4_096;
     let mut at = from;
     while at < to {
         if cancel.load(Ordering::Relaxed) {
             return Err(ExportError::Cancelled);
         }
         let end = (at + CHUNK).min(to);
-        for frame in at..end {
-            for channel in 0..channels {
-                let sample = samples
-                    .get(frame * channels + channel)
-                    .copied()
-                    .unwrap_or(0.0);
-                write_sample(out, plan, sample, &mut noise)
-                    .map_err(|error| ExportError::Io(error.to_string()))?;
-            }
+        let (start, stop) = (
+            (at * channels).min(samples.len()),
+            (end * channels).min(samples.len()),
+        );
+        push(&samples[start..stop])?;
+        // ⚠ A buffer whose last frame is short (not a whole number of
+        // channels) is padded with silence, as the writer always did.
+        let short = (end - at) * channels - (stop - start);
+        if short > 0 {
+            push(&vec![0.0; short])?;
         }
         progress.done = (end - from) as u64;
         on_progress(progress);
         at = end;
     }
-    // ⛔ **An odd-length chunk is padded to an even one** — review item 16.
-    // RIFF and IFF chunks are both even-aligned: without the byte a reader
-    // that walks the chunks lands one short of whatever follows. ⚠ Latent —
-    // the product writes stereo, and 24-bit stereo is always even — and a
-    // writer should not depend on who calls it. The headers count it.
-    if payload % 2 == 1 {
-        out.write_all(&[0])
-            .map_err(|error| ExportError::Io(error.to_string()))?;
-    }
-    Ok(progress)
-}
-
-/// ⛔⛔ **FLAC, OGG VORBIS AND MP3.**
-///
-/// ⚠ **Progress is reported per chunk of INPUT**, not per packet of output. A
-/// codec's packet count is not known in advance and varies with the music, so a
-/// bar driven by packets would have a denominator nobody can supply — which is
-/// how a determinate bar quietly becomes a spinner.
-#[allow(clippy::too_many_arguments)]
-fn encode_compressed(
-    out: &mut impl Write,
-    plan: &Plan,
-    samples: &[f32],
-    from: usize,
-    to: usize,
-    channels: usize,
-    cancel: &Cancel,
-    on_progress: &mut impl FnMut(Progress),
-) -> Result<Progress, ExportError> {
-    let writing = to - from;
-    let slice = &samples[(from * channels).min(samples.len())..(to * channels).min(samples.len())];
-    let mut progress = Progress {
-        done: 0,
-        total: writing as u64,
-    };
-
-    match plan.format {
-        Format::Flac => encode_flac(
-            out,
-            plan,
-            slice,
-            channels,
-            cancel,
-            &mut progress,
-            on_progress,
-        )?,
-        Format::Ogg => encode_ogg(
-            out,
-            plan,
-            slice,
-            channels,
-            cancel,
-            &mut progress,
-            on_progress,
-        )?,
-        Format::Mp3 => encode_mp3(
-            out,
-            plan,
-            slice,
-            channels,
-            cancel,
-            &mut progress,
-            on_progress,
-        )?,
-        other => return Err(ExportError::Unavailable(other)),
-    };
-
-    progress.done = writing as u64;
-    on_progress(progress);
     Ok(progress)
 }
 
@@ -762,53 +659,598 @@ fn encode_compressed(
 ///
 /// ⚠ Chosen so cancellation is checked several times a second on a long bounce
 /// without the atomic load costing anything — the same reasoning as the PCM
-/// path's chunk, and deliberately the same order of magnitude.
+/// path's chunk, and deliberately the same order of magnitude. ⛔ Since
+/// TASK-422 the [`Writer`] gathers whatever it is handed into pieces of exactly
+/// this length before a codec sees them, so a file is the same bytes however
+/// its caller cut it.
 const CODEC_CHUNK: usize = 16_384;
 
-/// ⛔ FLAC — lossless, so [`Depth`] is honoured exactly.
-#[allow(clippy::too_many_arguments)]
-fn encode_flac(
-    out: &mut impl Write,
-    plan: &Plan,
-    samples: &[f32],
+/// ⛔⛔ **THE WRITER THAT STREAMS — TASK-422, FR-129 (*"exports past ten
+/// minutes: the cap lifted, the writer streaming to disk"*).**
+///
+/// ▶ The export rendered the whole song into memory and then wrote it, which is
+/// why a song could not be longer than ten minutes: at 192 kHz that buffer was
+/// already 0.9 GB. ⛔ **This writes as it is handed samples**, so what it holds
+/// is a few blocks, whatever the length of the song:
+///
+/// - **WAV and AIFF** go straight through to `out`; the header is written
+///   first with no length and written again, the same length, by [`Self::finish`]
+///   once the length is known — which is why `out` must seek.
+/// - **FLAC** is encoded a block at a time (`flacenc`'s own frame encoder, its
+///   `STREAMINFO` rewritten at the end with the length and the MD5).
+/// - **Ogg Vorbis and MP3** are encoders that already take PCM in pieces.
+///
+/// ⚠ **Gathered into [`CODEC_CHUNK`]-frame pieces before any codec sees them**,
+/// so the bytes do not depend on how the caller cut the song: a render's
+/// 2 048-frame blocks and a held buffer's one call write the same file.
+///
+/// ⚠ **What it holds is measured, not promised** — [`Self::held_bytes`], which
+/// `a_twenty_minute_export_holds_what_a_one_minute_one_holds` reads.
+pub struct Writer<W: Write + Seek> {
+    out: W,
+    plan: Plan,
     channels: usize,
-    cancel: &Cancel,
-    progress: &mut Progress,
-    on_progress: &mut impl FnMut(Progress),
-) -> Result<ExportUnit, ExportError> {
-    use flacenc::component::BitRepr;
-    use flacenc::error::Verify;
+    /// Frames handed in so far.
+    frames: u64,
+    codec: Codec,
+}
 
-    let bits = flac_bits(plan.depth);
-    let mut quantiser = FlacQuantiser::new(plan);
+/// What a [`Writer`] encodes with.
+enum Codec {
+    /// WAV or AIFF: samples through the dither, straight to the file.
+    Pcm(Dither),
+    Flac(Box<FlacWriter>),
+    Ogg(Box<OggWriter>),
+    Mp3(Box<Mp3Writer>),
+}
 
-    let mut pcm: Vec<i32> = Vec::with_capacity(samples.len());
-    for chunk in samples.chunks(CODEC_CHUNK * channels) {
-        if cancel.load(Ordering::Relaxed) {
-            return Err(ExportError::Cancelled);
-        }
-        for sample in chunk {
-            pcm.push(quantiser.next(*sample));
-        }
-        progress.done = (pcm.len() / channels) as u64;
-        on_progress(*progress);
+impl<W: Write + Seek> Writer<W> {
+    /// A writer of `plan`'s format into `out`, its header written. Refused,
+    /// before any byte, for what [`Plan::preflight`] refuses about the bytes —
+    /// a format this build cannot write, a rate its encoder would refuse.
+    ///
+    /// # Errors
+    /// [`ExportError`].
+    pub fn new(plan: &Plan, mut out: W) -> Result<Self, ExportError> {
+        plan.codec_takes()?;
+        let channels = usize::from(plan.channels.max(1));
+        let codec = match plan.format {
+            Format::Wav | Format::Aiff => {
+                pcm_header(&mut out, plan, 0, channels).map_err(io_error)?;
+                Codec::Pcm(Dither::for_file(
+                    plan.dither && plan.depth.takes_dither(),
+                    &plan.path,
+                ))
+            }
+            Format::Flac => Codec::Flac(Box::new(FlacWriter::new(plan, channels, &mut out)?)),
+            Format::Ogg => Codec::Ogg(Box::new(OggWriter::new(plan, channels))),
+            Format::Mp3 => Codec::Mp3(Box::new(Mp3Writer::new(plan, channels))),
+        };
+        Ok(Self {
+            out,
+            plan: plan.clone(),
+            channels,
+            frames: 0,
+            codec,
+        })
     }
 
-    let config = flacenc::config::Encoder::default()
-        .into_verified()
-        .map_err(|error| ExportError::Io(format!("{error:?}")))?;
-    let source =
-        flacenc::source::MemSource::from_samples(&pcm, channels, bits, plan.sample_rate as usize);
-    let stream = flacenc::encode_with_fixed_block_size(&config, source, config.block_size)
-        .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+    /// Frames handed in so far.
+    #[must_use]
+    pub fn frames(&self) -> u64 {
+        self.frames
+    }
 
-    let mut sink = flacenc::bitsink::ByteSink::new();
-    stream
-        .write(&mut sink)
-        .map_err(|error| ExportError::Io(format!("{error:?}")))?;
-    out.write_all(sink.as_slice())
-        .map_err(|error| ExportError::Io(error.to_string()))?;
-    Ok(ExportUnit)
+    /// ⛔ **What this writer holds in memory, in bytes**: its own buffers, at
+    /// their capacity — the gathered piece a codec has not taken yet, the
+    /// encoded frame on its way out, an Ogg page being filled. ⚠ Not `out`'s
+    /// (a [`FileWriter`] adds its `BufWriter`'s) and not inside the codec
+    /// crates, whose state is a frame's worth by their design.
+    #[must_use]
+    pub fn held_bytes(&self) -> usize {
+        match &self.codec {
+            Codec::Pcm(_) => 0,
+            Codec::Flac(flac) => flac.held_bytes(),
+            Codec::Ogg(ogg) => ogg.held_bytes(),
+            Codec::Mp3(mp3) => mp3.held_bytes(),
+        }
+    }
+
+    /// The next interleaved samples, any length — a whole number of frames is
+    /// expected; a remainder is carried into the next push.
+    ///
+    /// # Errors
+    /// [`ExportError::Io`] when the disk refuses, or the codec does.
+    pub fn push(&mut self, samples: &[f32]) -> Result<(), ExportError> {
+        match &mut self.codec {
+            Codec::Pcm(noise) => {
+                for &sample in samples {
+                    write_sample(&mut self.out, &self.plan, sample, noise).map_err(io_error)?;
+                }
+            }
+            Codec::Flac(flac) => flac.push(samples, &mut self.out)?,
+            Codec::Ogg(ogg) => ogg.push(samples, &mut self.out)?,
+            Codec::Mp3(mp3) => mp3.push(samples, &mut self.out)?,
+        }
+        self.frames += (samples.len() / self.channels) as u64;
+        Ok(())
+    }
+
+    /// The last of it written and the header made true: `out`, handed back.
+    ///
+    /// # Errors
+    /// [`ExportError::EmptyRange`] when nothing was handed in, or
+    /// [`ExportError::Io`].
+    pub fn finish(mut self) -> Result<W, ExportError> {
+        if self.frames == 0 {
+            return Err(ExportError::EmptyRange);
+        }
+        let frames = usize::try_from(self.frames).unwrap_or(usize::MAX);
+        match self.codec {
+            Codec::Pcm(_) => {
+                // ⛔ **A WAV or an AIFF cannot hold more than 4 GiB**: its
+                // lengths are 32-bit — [`Plan::holds`], which `preflight` asks
+                // before anything is rendered, asked again of what was written.
+                self.plan.holds(self.frames)?;
+                let payload = frames
+                    .saturating_mul(self.channels)
+                    .saturating_mul(self.plan.depth.bytes());
+                // ⛔ **An odd-length chunk is padded to an even one** — review
+                // item 16. RIFF and IFF chunks are both even-aligned: without the
+                // byte a reader that walks the chunks lands one short of whatever
+                // follows. The headers count it.
+                if payload % 2 == 1 {
+                    self.out.write_all(&[0]).map_err(io_error)?;
+                }
+                self.out.seek(SeekFrom::Start(0)).map_err(io_error)?;
+                pcm_header(&mut self.out, &self.plan, frames, self.channels).map_err(io_error)?;
+                self.out.seek(SeekFrom::End(0)).map_err(io_error)?;
+            }
+            Codec::Flac(flac) => flac.finish(&mut self.out)?,
+            Codec::Ogg(ogg) => ogg.finish(&mut self.out)?,
+            Codec::Mp3(mp3) => mp3.finish(&mut self.out)?,
+        }
+        self.out.flush().map_err(io_error)?;
+        Ok(self.out)
+    }
+}
+
+/// The header of a WAV or an AIFF of `frames`: the same length whatever
+/// `frames` is, so [`Writer::finish`] writes it again in place.
+fn pcm_header(out: &mut impl Write, plan: &Plan, frames: usize, channels: usize) -> io::Result<()> {
+    match plan.format {
+        Format::Aiff => write_aiff_header(out, plan, frames, channels),
+        _ => write_wav_header(out, plan, frames * channels * plan.depth.bytes()),
+    }
+}
+
+fn io_error(error: io::Error) -> ExportError {
+    ExportError::Io(error.to_string())
+}
+
+/// ⛔⛔ **A FILE WRITTEN AS IT RENDERS — TASK-422.** A [`Writer`] into a
+/// temporary beside the target, renamed over it by [`Self::finish`].
+///
+/// ⛔ **Dropped unfinished, it leaves NOTHING behind** — a cancelled export, a
+/// render that failed half-way, a panic: the temporary is removed, and no file
+/// with a plausible header waits where the producer will look for a finished
+/// one.
+pub struct FileWriter {
+    writer: Option<Writer<BufWriter<File>>>,
+    scratch: PathBuf,
+    path: PathBuf,
+}
+
+impl FileWriter {
+    /// Opens the temporary beside `plan.path` and writes the header.
+    ///
+    /// # Errors
+    /// [`ExportError`]: what [`Writer::new`] refuses, a folder that is not
+    /// there, or a file that cannot be created.
+    pub fn create(plan: &Plan) -> Result<Self, ExportError> {
+        plan.folder_is_there()?;
+        let scratch = plan
+            .path
+            .with_extension(format!("{}.part", plan.format.extension()));
+        // ⛔ **A temporary of its own, never what was at its name** — review
+        // 425.2 (security), the spool's rule. `File::create` truncated
+        // whatever it found, so a link left there had the export written into
+        // the file it named: a temporary a killed export left is removed, a
+        // link is removed rather than followed, and the file is made new
+        // (`create_new` refuses, should the name be taken back in between).
+        let unwritable = |error: io::Error| ExportError::Unwritable(error.to_string());
+        std::fs::remove_file(&scratch)
+            .or_else(|error| {
+                if error.kind() == io::ErrorKind::NotFound {
+                    Ok(())
+                } else {
+                    Err(error)
+                }
+            })
+            .map_err(unwritable)?;
+        let file = File::options()
+            .write(true)
+            .create_new(true)
+            .open(&scratch)
+            .map_err(unwritable)?;
+        let writer = match Writer::new(plan, BufWriter::new(file)) {
+            Ok(writer) => writer,
+            Err(error) => {
+                let _ = std::fs::remove_file(&scratch);
+                return Err(error);
+            }
+        };
+        Ok(Self {
+            writer: Some(writer),
+            scratch,
+            path: plan.path.clone(),
+        })
+    }
+
+    /// Frames written so far.
+    #[must_use]
+    pub fn frames(&self) -> u64 {
+        self.writer.as_ref().map_or(0, Writer::frames)
+    }
+
+    /// ⛔ **What this writer holds in memory**: [`Writer::held_bytes`] and the
+    /// file's own buffer.
+    #[must_use]
+    pub fn held_bytes(&self) -> usize {
+        self.writer
+            .as_ref()
+            .map_or(0, |writer| writer.held_bytes() + writer.out.capacity())
+    }
+
+    /// The next interleaved samples — see [`Writer::push`].
+    ///
+    /// # Errors
+    /// [`ExportError`].
+    pub fn push(&mut self, samples: &[f32]) -> Result<(), ExportError> {
+        match self.writer.as_mut() {
+            Some(writer) => writer.push(samples),
+            None => Err(ExportError::Io("the file was already finished".to_owned())),
+        }
+    }
+
+    /// The file made whole and renamed into place.
+    ///
+    /// # Errors
+    /// [`ExportError`]; the temporary is removed whatever went wrong.
+    pub fn finish(mut self) -> Result<u64, ExportError> {
+        let Some(writer) = self.writer.take() else {
+            return Err(ExportError::Io("the file was already finished".to_owned()));
+        };
+        let frames = writer.frames();
+        let finished = writer.finish().and_then(|out| {
+            out.into_inner()
+                .map_err(|error| ExportError::Io(error.to_string()))
+        });
+        match finished {
+            Ok(file) => {
+                drop(file);
+                std::fs::rename(&self.scratch, &self.path).map_err(|error| {
+                    let _ = std::fs::remove_file(&self.scratch);
+                    ExportError::Io(error.to_string())
+                })?;
+                Ok(frames)
+            }
+            Err(error) => {
+                let _ = std::fs::remove_file(&self.scratch);
+                Err(error)
+            }
+        }
+    }
+}
+
+impl Drop for FileWriter {
+    fn drop(&mut self) {
+        if let Some(writer) = self.writer.take() {
+            // ⛔ Unfinished: nothing is left behind.
+            drop(writer);
+            let _ = std::fs::remove_file(&self.scratch);
+        }
+    }
+}
+
+/// ⛔ **FLAC, a block at a time** — `flacenc`'s own frame encoder over each
+/// [`flacenc::config::Encoder::block_size`] frames as they arrive, the
+/// `STREAMINFO` written first with no length and again at the end with the
+/// length, the frame sizes and the MD5 — what `encode_with_fixed_block_size`
+/// builds in memory, written as it goes.
+struct FlacWriter {
+    config: flacenc::error::Verified<flacenc::config::Encoder>,
+    /// An empty stream: its `STREAMINFO` is the header, kept up to date.
+    stream: flacenc::component::Stream,
+    framebuf: flacenc::source::FrameBuf,
+    context: flacenc::source::Context,
+    quantiser: FlacQuantiser,
+    block: usize,
+    channels: usize,
+    /// The block being gathered, quantised.
+    pending: Vec<i32>,
+    /// The encoded frame on its way out.
+    sink: flacenc::bitsink::ByteSink,
+}
+
+impl FlacWriter {
+    fn new(plan: &Plan, channels: usize, out: &mut impl Write) -> Result<Self, ExportError> {
+        use flacenc::error::Verify;
+        let flac = |error: &dyn std::fmt::Debug| ExportError::Io(format!("{error:?}"));
+        let bits = flac_bits(plan.depth);
+        let config = flacenc::config::Encoder::default()
+            .into_verified()
+            .map_err(|error| flac(&error))?;
+        let block = config.block_size;
+        let mut stream = flacenc::component::Stream::new(plan.sample_rate as usize, channels, bits)
+            .map_err(|error| flac(&error))?;
+        stream
+            .stream_info_mut()
+            .set_block_sizes(block, block)
+            .map_err(|error| flac(&error))?;
+        let mut writer = Self {
+            config,
+            stream,
+            framebuf: flacenc::source::FrameBuf::with_size(channels, block)
+                .map_err(|error| flac(&error))?,
+            context: flacenc::source::Context::new(bits, channels),
+            quantiser: FlacQuantiser::new(plan),
+            block,
+            channels,
+            pending: Vec::with_capacity(block * channels),
+            sink: flacenc::bitsink::ByteSink::new(),
+        };
+        writer.write_header(out)?;
+        Ok(writer)
+    }
+
+    fn held_bytes(&self) -> usize {
+        self.pending.capacity() * std::mem::size_of::<i32>() + self.sink.as_slice().len()
+    }
+
+    /// `fLaC` and the `STREAMINFO` as it stands: 42 bytes, whatever it says.
+    fn write_header(&mut self, out: &mut impl Write) -> Result<(), ExportError> {
+        use flacenc::component::BitRepr;
+        self.sink.clear();
+        self.stream
+            .write(&mut self.sink)
+            .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+        out.write_all(self.sink.as_slice()).map_err(io_error)
+    }
+
+    fn push(&mut self, samples: &[f32], out: &mut impl Write) -> Result<(), ExportError> {
+        let whole = self.block * self.channels;
+        for &sample in samples {
+            self.pending.push(self.quantiser.next(sample));
+            if self.pending.len() == whole {
+                self.encode(out)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The gathered block (whole frames of it) encoded and written.
+    fn encode(&mut self, out: &mut impl Write) -> Result<(), ExportError> {
+        use flacenc::component::BitRepr;
+        use flacenc::source::Fill;
+        let flac = |error: &dyn std::fmt::Debug| ExportError::Io(format!("{error:?}"));
+        let whole = self.pending.len() - self.pending.len() % self.channels;
+        if whole == 0 {
+            return Ok(());
+        }
+        let block = &self.pending[..whole];
+        self.framebuf
+            .fill_interleaved(block)
+            .map_err(|error| flac(&error))?;
+        self.context
+            .fill_interleaved(block)
+            .map_err(|error| flac(&error))?;
+        let number = self.context.current_frame_number().unwrap_or(0);
+        let frame = flacenc::encode_fixed_size_frame(
+            &self.config,
+            &self.framebuf,
+            number,
+            self.stream.stream_info(),
+        )
+        .map_err(|error| flac(&error))?;
+        self.stream.stream_info_mut().update_frame_info(&frame);
+        self.sink.clear();
+        frame.write(&mut self.sink).map_err(|error| flac(&error))?;
+        out.write_all(self.sink.as_slice()).map_err(io_error)?;
+        self.pending.clear();
+        Ok(())
+    }
+
+    fn finish(mut self, out: &mut (impl Write + Seek)) -> Result<(), ExportError> {
+        self.encode(out)?;
+        // ⚠ As `encode_with_fixed_block_size` leaves it: the block sizes set
+        // before the first frame and narrowed by each, the MD5 of every
+        // sample, the length counted.
+        let info = self.stream.stream_info_mut();
+        info.set_md5_digest(&self.context.md5_digest());
+        info.set_total_samples(self.context.total_samples());
+        out.seek(SeekFrom::Start(0)).map_err(io_error)?;
+        self.write_header(out)?;
+        out.seek(SeekFrom::End(0)).map_err(io_error)?;
+        Ok(())
+    }
+}
+
+/// ⛔ **Ogg Vorbis, a piece at a time** — packets from `rusty_vorbis`, framed
+/// by [`OggStream`].
+struct OggWriter {
+    encoder: rusty_vorbis::VorbisEncoder,
+    ogg: OggStream,
+    channels: usize,
+    sample_rate: u32,
+    headed: bool,
+    pending: Vec<f32>,
+}
+
+impl OggWriter {
+    fn new(plan: &Plan, channels: usize) -> Self {
+        Self {
+            encoder: rusty_vorbis::VorbisEncoder::new(rusty_vorbis::VorbisEncoderConfig {
+                quality: rusty_vorbis::quality01_from_vorbis_q(OGG_QUALITY),
+                ..rusty_vorbis::VorbisEncoderConfig::default()
+            }),
+            ogg: OggStream::new(0x524F_4E49),
+            channels,
+            sample_rate: plan.sample_rate,
+            headed: false,
+            pending: Vec::with_capacity(CODEC_CHUNK * channels),
+        }
+    }
+
+    fn held_bytes(&self) -> usize {
+        self.pending.capacity() * std::mem::size_of::<f32>() + self.ogg.held_bytes()
+    }
+
+    fn push(&mut self, samples: &[f32], out: &mut impl Write) -> Result<(), ExportError> {
+        let whole = CODEC_CHUNK * self.channels;
+        let mut at = 0;
+        while at < samples.len() {
+            let take = (whole - self.pending.len()).min(samples.len() - at);
+            self.pending.extend_from_slice(&samples[at..at + take]);
+            at += take;
+            if self.pending.len() == whole {
+                self.encode(out)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The gathered piece through the encoder, every packet it gives written.
+    fn encode(&mut self, out: &mut impl Write) -> Result<(), ExportError> {
+        if self.pending.is_empty() {
+            return Ok(());
+        }
+        let stereo = u16::try_from(self.channels).unwrap_or(2);
+        self.encoder
+            .push_pcm_f32(&self.pending, stereo, self.sample_rate)
+            .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+        self.pending.clear();
+
+        // ⚠ The three setup headers are only known after the encoder has been
+        // configured by the first push, so they go out here — the first pages
+        // of the file, as the specification requires.
+        if !self.headed {
+            let headers = self.encoder.headers();
+            for (at, header) in headers.iter().enumerate() {
+                self.ogg.packet(out, header, 0, false).map_err(io_error)?;
+                // ⚠ The identification header sits alone on the first page.
+                if at == 0 {
+                    self.ogg.flush_page(out).map_err(io_error)?;
+                }
+            }
+            self.ogg.flush_page(out).map_err(io_error)?;
+            self.headed = true;
+        }
+
+        while let Ok(packet) = self.encoder.next_packet() {
+            if packet.data.is_empty() {
+                break;
+            }
+            self.ogg
+                .packet(out, &packet.data, packet.pts, false)
+                .map_err(io_error)?;
+        }
+        Ok(())
+    }
+
+    fn finish(mut self, out: &mut impl Write) -> Result<(), ExportError> {
+        self.encode(out)?;
+        self.encoder.finish();
+        // ⚠ The last packets are collected first so the final one can carry
+        // the end-of-stream flag, which a player needs to know the file ended
+        // rather than was truncated.
+        let mut last = Vec::new();
+        while let Ok(packet) = self.encoder.next_packet() {
+            if packet.data.is_empty() {
+                break;
+            }
+            last.push(packet);
+        }
+        for (at, packet) in last.iter().enumerate() {
+            let end = at + 1 == last.len();
+            self.ogg
+                .packet(out, &packet.data, packet.pts, end)
+                .map_err(io_error)?;
+        }
+        self.ogg.finish(out).map_err(io_error)
+    }
+}
+
+/// ⛔ **MP3 — 320 kbps CBR**, a piece at a time.
+struct Mp3Writer {
+    encoder: rusty_mp3::Mp3Encoder,
+    channels: usize,
+    sample_rate: u32,
+    pending: Vec<f32>,
+}
+
+impl Mp3Writer {
+    fn new(plan: &Plan, channels: usize) -> Self {
+        Self {
+            encoder: rusty_mp3::Mp3Encoder::new(rusty_mp3::Mp3EncoderConfig {
+                bitrate_kbps: MP3_KBPS,
+                ..rusty_mp3::Mp3EncoderConfig::default()
+            }),
+            channels,
+            sample_rate: plan.sample_rate,
+            pending: Vec::with_capacity(CODEC_CHUNK * channels),
+        }
+    }
+
+    fn held_bytes(&self) -> usize {
+        self.pending.capacity() * std::mem::size_of::<f32>()
+    }
+
+    fn push(&mut self, samples: &[f32], out: &mut impl Write) -> Result<(), ExportError> {
+        let whole = CODEC_CHUNK * self.channels;
+        let mut at = 0;
+        while at < samples.len() {
+            let take = (whole - self.pending.len()).min(samples.len() - at);
+            self.pending.extend_from_slice(&samples[at..at + take]);
+            at += take;
+            if self.pending.len() == whole {
+                self.encode(out)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn encode(&mut self, out: &mut impl Write) -> Result<(), ExportError> {
+        if self.pending.is_empty() {
+            return Ok(());
+        }
+        self.encoder
+            .push_pcm_f32(
+                &self.pending,
+                u16::try_from(self.channels).unwrap_or(2),
+                self.sample_rate,
+            )
+            .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+        self.pending.clear();
+        self.drain(out)
+    }
+
+    /// Every frame the encoder has ready, written.
+    fn drain(&mut self, out: &mut impl Write) -> Result<(), ExportError> {
+        while let Ok(packet) = self.encoder.next_packet() {
+            if packet.is_empty() {
+                break;
+            }
+            out.write_all(&packet).map_err(io_error)?;
+        }
+        Ok(())
+    }
+
+    fn finish(mut self, out: &mut impl Write) -> Result<(), ExportError> {
+        self.encode(out)?;
+        self.encoder.finish();
+        self.drain(out)
+    }
 }
 
 /// ⛔ **FLAC is integer-only.** Float is not a thing it can store, so a request
@@ -855,146 +1297,6 @@ impl FlacQuantiser {
     }
 }
 
-/// ⛔ **Ogg Vorbis** — packets from `rusty_vorbis`, framed by [`OggStream`].
-#[allow(clippy::too_many_arguments)]
-fn encode_ogg(
-    out: &mut impl Write,
-    plan: &Plan,
-    samples: &[f32],
-    channels: usize,
-    cancel: &Cancel,
-    progress: &mut Progress,
-    on_progress: &mut impl FnMut(Progress),
-) -> Result<ExportUnit, ExportError> {
-    let mut encoder = rusty_vorbis::VorbisEncoder::new(rusty_vorbis::VorbisEncoderConfig {
-        quality: rusty_vorbis::quality01_from_vorbis_q(OGG_QUALITY),
-        ..rusty_vorbis::VorbisEncoderConfig::default()
-    });
-
-    let mut ogg = OggStream::new(0x524F_4E49);
-    let stereo = u16::try_from(channels).unwrap_or(2);
-    let mut written = 0_usize;
-    let mut headed = false;
-
-    for chunk in samples.chunks(CODEC_CHUNK * channels) {
-        if cancel.load(Ordering::Relaxed) {
-            return Err(ExportError::Cancelled);
-        }
-        encoder
-            .push_pcm_f32(chunk, stereo, plan.sample_rate)
-            .map_err(|error| ExportError::Io(format!("{error:?}")))?;
-
-        // ⛔⛔ **THE HEADERS ARE WRITTEN AFTER THE FIRST PUSH, NOT BEFORE IT.**
-        //
-        // ⚠ `VorbisEncoder::new` takes only a quality and a bitrate hint; the
-        // encoder learns its **rate and channel count from the first
-        // `push_pcm_f32`**, and `headers()` answers for a 0 Hz mono stream until
-        // it has. Writing them first produces a file whose identification
-        // header disagrees with its audio — which decodes as silence or as
-        // noise, depending on the decoder.
-        if !headed {
-            // ⛔ **The identification header gets a page of its own.** That is
-            // the specification, not a preference: a decoder reads it from the
-            // first page of the stream, and one that shares a page with the
-            // comment header is a file half the world refuses.
-            let headers = encoder.headers();
-            for (at, header) in headers.iter().enumerate() {
-                ogg.packet(out, header, 0, at == 0, false)
-                    .map_err(|error| ExportError::Io(error.to_string()))?;
-                if at == 0 {
-                    ogg.flush_page(out)
-                        .map_err(|error| ExportError::Io(error.to_string()))?;
-                }
-            }
-            ogg.flush_page(out)
-                .map_err(|error| ExportError::Io(error.to_string()))?;
-            headed = true;
-        }
-
-        while let Ok(packet) = encoder.next_packet() {
-            if packet.data.is_empty() {
-                break;
-            }
-            ogg.packet(out, &packet.data, packet.pts, false, false)
-                .map_err(|error| ExportError::Io(error.to_string()))?;
-        }
-        written += chunk.len() / channels;
-        progress.done = written as u64;
-        on_progress(*progress);
-    }
-
-    encoder.finish();
-    let mut last = Vec::new();
-    while let Ok(packet) = encoder.next_packet() {
-        if packet.data.is_empty() {
-            break;
-        }
-        last.push(packet);
-    }
-    for (at, packet) in last.iter().enumerate() {
-        // ⛔ **The final page carries the end-of-stream flag.** Without it a
-        // decoder cannot tell a finished file from a truncated one, and several
-        // report the last seconds as corrupt.
-        let end = at + 1 == last.len();
-        ogg.packet(out, &packet.data, packet.pts, false, end)
-            .map_err(|error| ExportError::Io(error.to_string()))?;
-    }
-    ogg.finish(out)
-        .map_err(|error| ExportError::Io(error.to_string()))?;
-    Ok(ExportUnit)
-}
-
-/// ⛔ **MP3** — raw Layer III frames, which is what a `.mp3` file is.
-#[allow(clippy::too_many_arguments)]
-fn encode_mp3(
-    out: &mut impl Write,
-    plan: &Plan,
-    samples: &[f32],
-    channels: usize,
-    cancel: &Cancel,
-    progress: &mut Progress,
-    on_progress: &mut impl FnMut(Progress),
-) -> Result<ExportUnit, ExportError> {
-    let mut encoder = rusty_mp3::Mp3Encoder::new(rusty_mp3::Mp3EncoderConfig {
-        bitrate_kbps: MP3_KBPS,
-        ..rusty_mp3::Mp3EncoderConfig::default()
-    });
-
-    let mut written = 0_usize;
-    for chunk in samples.chunks(CODEC_CHUNK * channels) {
-        if cancel.load(Ordering::Relaxed) {
-            return Err(ExportError::Cancelled);
-        }
-        encoder
-            .push_pcm_f32(
-                chunk,
-                u16::try_from(channels).unwrap_or(2),
-                plan.sample_rate,
-            )
-            .map_err(|error| ExportError::Io(format!("{error:?}")))?;
-        while let Ok(packet) = encoder.next_packet() {
-            if packet.is_empty() {
-                break;
-            }
-            out.write_all(&packet)
-                .map_err(|error| ExportError::Io(error.to_string()))?;
-        }
-        written += chunk.len() / channels;
-        progress.done = written as u64;
-        on_progress(*progress);
-    }
-
-    encoder.finish();
-    while let Ok(packet) = encoder.next_packet() {
-        if packet.is_empty() {
-            break;
-        }
-        out.write_all(&packet)
-            .map_err(|error| ExportError::Io(error.to_string()))?;
-    }
-    Ok(ExportUnit)
-}
-
 /// ⛔ **The Ogg Vorbis quality**, on Vorbis's own `-q` scale.
 ///
 /// ⚠ **`-q 6`, about 192 kbps**, which is where Vorbis stops being arguable for
@@ -1010,9 +1312,6 @@ pub const OGG_QUALITY: f64 = 6.0;
 /// choosable; until it does, the default is the one that is hardest to complain
 /// about.
 pub const MP3_KBPS: u32 = 320;
-
-/// ⚠ A unit, so the codec arms all return the same shape as each other.
-struct ExportUnit;
 
 /// ⛔⛔ **OGG PAGE FRAMING, WRITTEN HERE BECAUSE NOTHING ELSE WILL.**
 ///
@@ -1035,6 +1334,11 @@ struct OggStream {
 }
 
 impl OggStream {
+    /// What its page being filled holds, in bytes — [`Writer::held_bytes`].
+    fn held_bytes(&self) -> usize {
+        self.laced.capacity() + self.body.capacity()
+    }
+
     const fn new(serial: u32) -> Self {
         Self {
             serial,
@@ -1051,7 +1355,6 @@ impl OggStream {
         out: &mut impl Write,
         data: &[u8],
         granule: i64,
-        _first: bool,
         end: bool,
     ) -> io::Result<()> {
         self.granule = granule;
@@ -1404,6 +1707,206 @@ fn extended80(value: f64) -> [u8; 10] {
 mod tests {
     use super::*;
 
+    /// ⛔ **The whole-buffer encoders the streaming [`Writer`] replaced (TASK-422), kept
+    /// word for word as the reference it is held to**: `the_streaming_writer_writes_what_the_whole_buffer_writer_wrote`
+    /// compares every format's bytes against these.
+    mod whole_buffer {
+        use super::super::*;
+
+        /// ⚠ A unit, so the codec arms all return the same shape as each other.
+        pub(super) struct ExportUnit;
+
+        /// ⛔ FLAC — lossless, so [`Depth`] is honoured exactly.
+        #[allow(clippy::too_many_arguments)]
+        pub(super) fn encode_flac(
+            out: &mut impl Write,
+            plan: &Plan,
+            samples: &[f32],
+            channels: usize,
+            cancel: &Cancel,
+            progress: &mut Progress,
+            on_progress: &mut impl FnMut(Progress),
+        ) -> Result<ExportUnit, ExportError> {
+            use flacenc::component::BitRepr;
+            use flacenc::error::Verify;
+
+            let bits = flac_bits(plan.depth);
+            let mut quantiser = FlacQuantiser::new(plan);
+
+            let mut pcm: Vec<i32> = Vec::with_capacity(samples.len());
+            for chunk in samples.chunks(CODEC_CHUNK * channels) {
+                if cancel.load(Ordering::Relaxed) {
+                    return Err(ExportError::Cancelled);
+                }
+                for sample in chunk {
+                    pcm.push(quantiser.next(*sample));
+                }
+                progress.done = (pcm.len() / channels) as u64;
+                on_progress(*progress);
+            }
+
+            let config = flacenc::config::Encoder::default()
+                .into_verified()
+                .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+            let source = flacenc::source::MemSource::from_samples(
+                &pcm,
+                channels,
+                bits,
+                plan.sample_rate as usize,
+            );
+            let stream = flacenc::encode_with_fixed_block_size(&config, source, config.block_size)
+                .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+
+            let mut sink = flacenc::bitsink::ByteSink::new();
+            stream
+                .write(&mut sink)
+                .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+            out.write_all(sink.as_slice())
+                .map_err(|error| ExportError::Io(error.to_string()))?;
+            Ok(ExportUnit)
+        }
+
+        /// ⛔ **Ogg Vorbis** — packets from `rusty_vorbis`, framed by [`OggStream`].
+        #[allow(clippy::too_many_arguments)]
+        pub(super) fn encode_ogg(
+            out: &mut impl Write,
+            plan: &Plan,
+            samples: &[f32],
+            channels: usize,
+            cancel: &Cancel,
+            progress: &mut Progress,
+            on_progress: &mut impl FnMut(Progress),
+        ) -> Result<ExportUnit, ExportError> {
+            let mut encoder = rusty_vorbis::VorbisEncoder::new(rusty_vorbis::VorbisEncoderConfig {
+                quality: rusty_vorbis::quality01_from_vorbis_q(OGG_QUALITY),
+                ..rusty_vorbis::VorbisEncoderConfig::default()
+            });
+
+            let mut ogg = OggStream::new(0x524F_4E49);
+            let stereo = u16::try_from(channels).unwrap_or(2);
+            let mut written = 0_usize;
+            let mut headed = false;
+
+            for chunk in samples.chunks(CODEC_CHUNK * channels) {
+                if cancel.load(Ordering::Relaxed) {
+                    return Err(ExportError::Cancelled);
+                }
+                encoder
+                    .push_pcm_f32(chunk, stereo, plan.sample_rate)
+                    .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+
+                // ⛔⛔ **THE HEADERS ARE WRITTEN AFTER THE FIRST PUSH, NOT BEFORE IT.**
+                //
+                // ⚠ `VorbisEncoder::new` takes only a quality and a bitrate hint; the
+                // encoder learns its **rate and channel count from the first
+                // `push_pcm_f32`**, and `headers()` answers for a 0 Hz mono stream until
+                // it has. Writing them first produces a file whose identification
+                // header disagrees with its audio — which decodes as silence or as
+                // noise, depending on the decoder.
+                if !headed {
+                    // ⛔ **The identification header gets a page of its own.** That is
+                    // the specification, not a preference: a decoder reads it from the
+                    // first page of the stream, and one that shares a page with the
+                    // comment header is a file half the world refuses.
+                    let headers = encoder.headers();
+                    for (at, header) in headers.iter().enumerate() {
+                        ogg.packet(out, header, 0, false)
+                            .map_err(|error| ExportError::Io(error.to_string()))?;
+                        if at == 0 {
+                            ogg.flush_page(out)
+                                .map_err(|error| ExportError::Io(error.to_string()))?;
+                        }
+                    }
+                    ogg.flush_page(out)
+                        .map_err(|error| ExportError::Io(error.to_string()))?;
+                    headed = true;
+                }
+
+                while let Ok(packet) = encoder.next_packet() {
+                    if packet.data.is_empty() {
+                        break;
+                    }
+                    ogg.packet(out, &packet.data, packet.pts, false)
+                        .map_err(|error| ExportError::Io(error.to_string()))?;
+                }
+                written += chunk.len() / channels;
+                progress.done = written as u64;
+                on_progress(*progress);
+            }
+
+            encoder.finish();
+            let mut last = Vec::new();
+            while let Ok(packet) = encoder.next_packet() {
+                if packet.data.is_empty() {
+                    break;
+                }
+                last.push(packet);
+            }
+            for (at, packet) in last.iter().enumerate() {
+                // ⛔ **The final page carries the end-of-stream flag.** Without it a
+                // decoder cannot tell a finished file from a truncated one, and several
+                // report the last seconds as corrupt.
+                let end = at + 1 == last.len();
+                ogg.packet(out, &packet.data, packet.pts, end)
+                    .map_err(|error| ExportError::Io(error.to_string()))?;
+            }
+            ogg.finish(out)
+                .map_err(|error| ExportError::Io(error.to_string()))?;
+            Ok(ExportUnit)
+        }
+
+        /// ⛔ **MP3** — raw Layer III frames, which is what a `.mp3` file is.
+        #[allow(clippy::too_many_arguments)]
+        pub(super) fn encode_mp3(
+            out: &mut impl Write,
+            plan: &Plan,
+            samples: &[f32],
+            channels: usize,
+            cancel: &Cancel,
+            progress: &mut Progress,
+            on_progress: &mut impl FnMut(Progress),
+        ) -> Result<ExportUnit, ExportError> {
+            let mut encoder = rusty_mp3::Mp3Encoder::new(rusty_mp3::Mp3EncoderConfig {
+                bitrate_kbps: MP3_KBPS,
+                ..rusty_mp3::Mp3EncoderConfig::default()
+            });
+
+            let mut written = 0_usize;
+            for chunk in samples.chunks(CODEC_CHUNK * channels) {
+                if cancel.load(Ordering::Relaxed) {
+                    return Err(ExportError::Cancelled);
+                }
+                encoder
+                    .push_pcm_f32(
+                        chunk,
+                        u16::try_from(channels).unwrap_or(2),
+                        plan.sample_rate,
+                    )
+                    .map_err(|error| ExportError::Io(format!("{error:?}")))?;
+                while let Ok(packet) = encoder.next_packet() {
+                    if packet.is_empty() {
+                        break;
+                    }
+                    out.write_all(&packet)
+                        .map_err(|error| ExportError::Io(error.to_string()))?;
+                }
+                written += chunk.len() / channels;
+                progress.done = written as u64;
+                on_progress(*progress);
+            }
+
+            encoder.finish();
+            while let Ok(packet) = encoder.next_packet() {
+                if packet.is_empty() {
+                    break;
+                }
+                out.write_all(&packet)
+                    .map_err(|error| ExportError::Io(error.to_string()))?;
+            }
+            Ok(ExportUnit)
+        }
+    }
+
     fn scratch(name: &str) -> PathBuf {
         let path = std::env::temp_dir().join(format!("wavelyne-export-{name}"));
         let _ = std::fs::remove_file(&path);
@@ -1455,6 +1958,74 @@ mod tests {
             .expect_err("a missing folder was accepted");
 
         assert!(matches!(refusal, ExportError::Unwritable(_)), "{refusal:?}");
+    }
+
+    /// ⛔ **A file being written never writes through what was at its
+    /// temporary's name** — review 425.2 (security), the spool's rule
+    /// (`wavelyne_app::spool`). ▶ `FileWriter::create` opened the `.part`
+    /// beside the target with `File::create`, truncating whatever it found: a
+    /// link left at that name had the export written into the file it named.
+    /// ⚠ A hard link stands in for a planted symbolic one (no privilege needed).
+    #[test]
+    fn a_file_writer_never_writes_through_a_link_at_its_temporary() {
+        let dir =
+            std::env::temp_dir().join(format!("wavelyne-export-planted-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("a scratch folder");
+        let precious = dir.join("precious.txt");
+        std::fs::write(&precious, b"keep me").expect("written");
+        let target = dir.join("mix.wav");
+        std::fs::hard_link(&precious, dir.join("mix.wav.part")).expect("a link at the temporary");
+
+        let mut writer =
+            FileWriter::create(&plan(target.clone(), Format::Wav, Depth::Int16)).expect("opens");
+        writer.push(&tone(4_800)).expect("writes");
+        writer.finish().expect("finishes");
+
+        assert_eq!(
+            std::fs::read(&precious).expect("still there"),
+            b"keep me",
+            "⛔ the export was written through a link at its temporary"
+        );
+        assert!(std::fs::read(&target)
+            .expect("the mix")
+            .starts_with(b"RIFF"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// ⛔⛔ **A WAV OR AN AIFF PAST 4 GiB IS REFUSED BEFORE ANYTHING IS
+    /// RENDERED** — TASK-097's rule, review 425.2. ▶ Since TASK-422 lifted the
+    /// ten-minute cap, the 32-bit length was asked only by [`Writer::finish`]:
+    /// a 47-minute set at 192 kHz in float WAV rendered whole, wrote 4 GB, and
+    /// was refused at the end. ⚠ `preflight` knows the length, so it asks.
+    #[test]
+    fn a_wav_or_an_aiff_past_four_gigabytes_is_refused_before_anything_is_rendered() {
+        // ⚠ 47 minutes of float stereo at 192 kHz: 4.33 GB of samples.
+        let frames = 47 * 60 * 192_000;
+        for format in [Format::Wav, Format::Aiff] {
+            let path = scratch(&format!("too-long.{}", format.extension()));
+            let plan = Plan {
+                sample_rate: 192_000,
+                ..plan(path.clone(), format, Depth::Float32)
+            };
+            let refusal = plan
+                .preflight(frames)
+                .expect_err("⛔ a file its header cannot measure was accepted");
+            assert!(refusal.to_string().contains("FLAC"), "{refusal}");
+            assert!(!path.exists());
+        }
+        // ⚠ FLAC's lengths are 36-bit, and a song a minute shorter fits a WAV.
+        let flac = Plan {
+            sample_rate: 192_000,
+            ..plan(scratch("too-long.flac"), Format::Flac, Depth::Float32)
+        };
+        flac.preflight(frames).expect("a FLAC holds it");
+        let wav = Plan {
+            sample_rate: 192_000,
+            ..plan(scratch("long-enough.wav"), Format::Wav, Depth::Float32)
+        };
+        wav.preflight(46 * 60 * 192_000)
+            .expect("46 minutes fit a WAV");
     }
 
     /// ⛔ **`encode` is `write`'s bytes, in memory** — for every format and
@@ -2323,5 +2894,252 @@ mod tests {
             let value = quantise(-1.0, &mut noise, 32_767.0);
             assert!(value >= -32_768.0, "{value} exceeded full scale");
         }
+    }
+    // ── TASK-422: the writer that streams ─────────────────────────────────
+
+    /// What the whole-buffer writer wrote for `plan` — the reference the streaming
+    /// [`Writer`] is held to (`whole_buffer`'s encoders, and the PCM path's
+    /// header-then-samples-then-pad, as they were).
+    fn whole_buffer_bytes(plan: &Plan, samples: &[f32]) -> Vec<u8> {
+        let channels = usize::from(plan.channels);
+        let frames = samples.len() / channels;
+        let mut out = Vec::new();
+        let mut progress = Progress {
+            done: 0,
+            total: frames as u64,
+        };
+        let cancel = never();
+        match plan.format {
+            Format::Wav | Format::Aiff => {
+                let payload = frames * channels * plan.depth.bytes();
+                if plan.format == Format::Wav {
+                    write_wav_header(&mut out, plan, payload).expect("memory");
+                } else {
+                    write_aiff_header(&mut out, plan, frames, channels).expect("memory");
+                }
+                let mut noise =
+                    Dither::for_file(plan.dither && plan.depth.takes_dither(), &plan.path);
+                for &sample in samples {
+                    write_sample(&mut out, plan, sample, &mut noise).expect("memory");
+                }
+                if payload % 2 == 1 {
+                    out.push(0);
+                }
+            }
+            Format::Flac => {
+                whole_buffer::encode_flac(
+                    &mut out,
+                    plan,
+                    samples,
+                    channels,
+                    &cancel,
+                    &mut progress,
+                    &mut |_| {},
+                )
+                .map(|_| ())
+                .expect("flac");
+            }
+            Format::Ogg => {
+                whole_buffer::encode_ogg(
+                    &mut out,
+                    plan,
+                    samples,
+                    channels,
+                    &cancel,
+                    &mut progress,
+                    &mut |_| {},
+                )
+                .map(|_| ())
+                .expect("ogg");
+            }
+            Format::Mp3 => {
+                whole_buffer::encode_mp3(
+                    &mut out,
+                    plan,
+                    samples,
+                    channels,
+                    &cancel,
+                    &mut progress,
+                    &mut |_| {},
+                )
+                .map(|_| ())
+                .expect("mp3");
+            }
+        }
+        out
+    }
+
+    /// ⛔⛔ **TASK-422: THE STREAMING WRITER IS THE WRITER THAT WAS, BYTE FOR BYTE**
+    /// — every format, every depth, dither on and off, and however the samples are
+    /// cut: one call, or a render's blocks of odd lengths.
+    #[test]
+    fn the_streaming_writer_writes_what_the_whole_buffer_writer_wrote() {
+        // ⚠ Long enough for several FLAC blocks and two codec pieces, and a last
+        // piece of each that is short.
+        let samples = tone(40_000);
+        for &format in Format::ALL {
+            for &depth in Depth::ALL {
+                for dither in [false, true] {
+                    let mut plan = plan(
+                        PathBuf::from(format!("ref.{}", format.extension())),
+                        format,
+                        depth,
+                    );
+                    plan.dither = dither;
+                    let reference = whole_buffer_bytes(&plan, &samples);
+                    let whole = encode(&plan, &samples).expect("encodes");
+                    assert!(
+                        whole == reference,
+                        "{format:?} {depth:?} dither {dither}: {} bytes against the whole-buffer writer's {}",
+                        whole.len(),
+                        reference.len()
+                    );
+                    let mut writer =
+                        Writer::new(&plan, std::io::Cursor::new(Vec::new())).expect("opens");
+                    let mut at = 0;
+                    for frames in [2_048, 1, 333, 16_384, 7].iter().cycle() {
+                        let end = (at + frames * 2).min(samples.len());
+                        writer.push(&samples[at..end]).expect("pushes");
+                        at = end;
+                        if at == samples.len() {
+                            break;
+                        }
+                    }
+                    assert_eq!(writer.frames(), 40_000);
+                    let streamed = writer.finish().expect("finishes").into_inner();
+                    assert!(
+                        streamed == reference,
+                        "{format:?} {depth:?} dither {dither}: cut into pieces, {} bytes against {}",
+                        streamed.len(),
+                        reference.len()
+                    );
+                }
+            }
+        }
+    }
+
+    /// FNV-1a over bytes, 64-bit — a checksum this test can compute on both sides.
+    fn fnv(hash: u64, bytes: &[u8]) -> u64 {
+        bytes.iter().fold(hash, |hash, &byte| {
+            (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+        })
+    }
+
+    const FNV_START: u64 = 0xcbf2_9ce4_8422_2325;
+
+    /// Frame `n` of a test song: two ramps that never repeat within a block, so a
+    /// dropped, repeated or reordered block changes the checksum.
+    fn song_frame(n: u64) -> (f32, f32) {
+        #[allow(clippy::cast_precision_loss)]
+        let left = ((n % 9_973) as f32 / 9_973.0) - 0.5;
+        #[allow(clippy::cast_precision_loss)]
+        let right = 0.25 - ((n % 7_919) as f32 / 15_838.0);
+        (left, right)
+    }
+
+    /// ⛔⛔ **TASK-422 (FR-129): A TWENTY-MINUTE EXPORT, WRITTEN AS IT RENDERS** —
+    /// its length and its checksum against bytes worked out here, independently of
+    /// the writer (a 16-bit WAV is arithmetic), and the writer's own buffers no
+    /// bigger at twenty minutes than at one. ⚠ The writer's buffers, measured
+    /// ([`FileWriter::held_bytes`]) — not the operating system's view of the
+    /// process, which moves for reasons that are nobody's.
+    #[test]
+    fn a_twenty_minute_export_holds_what_a_one_minute_one_holds() {
+        const RATE: u64 = 48_000;
+        const BLOCK: u64 = 2_048;
+        let frames = 20 * 60 * RATE;
+        let path = scratch("twenty-minutes.wav");
+        let plan = plan(path.clone(), Format::Wav, Depth::Int16);
+        let mut writer = FileWriter::create(&plan).expect("opens");
+        let mut block = Vec::with_capacity(2 * 2_048);
+        let mut expected = Vec::with_capacity(4 * 2_048);
+        let payload = frames * 4;
+        // ⚠ The header, written out by hand: RIFF, a 16-byte PCM `fmt `, `data`.
+        let mut header = Vec::new();
+        header.extend_from_slice(b"RIFF");
+        header.extend_from_slice(&u32::try_from(payload + 36).expect("fits").to_le_bytes());
+        header.extend_from_slice(b"WAVEfmt ");
+        header.extend_from_slice(&16_u32.to_le_bytes());
+        header.extend_from_slice(&1_u16.to_le_bytes());
+        header.extend_from_slice(&2_u16.to_le_bytes());
+        header.extend_from_slice(&48_000_u32.to_le_bytes());
+        header.extend_from_slice(&192_000_u32.to_le_bytes());
+        header.extend_from_slice(&4_u16.to_le_bytes());
+        header.extend_from_slice(&16_u16.to_le_bytes());
+        header.extend_from_slice(b"data");
+        header.extend_from_slice(&u32::try_from(payload).expect("fits").to_le_bytes());
+        let mut want = fnv(FNV_START, &header);
+        let mut held_at_one_minute = None;
+        let mut most_held = 0;
+        let mut n = 0;
+        while n < frames {
+            block.clear();
+            expected.clear();
+            for frame in n..(n + BLOCK).min(frames) {
+                let (left, right) = song_frame(frame);
+                block.extend_from_slice(&[left, right]);
+                for sample in [left, right] {
+                    #[allow(clippy::cast_possible_truncation)]
+                    let value = (sample * 32_767.0).round().clamp(-32_768.0, 32_767.0) as i16;
+                    expected.extend_from_slice(&value.to_le_bytes());
+                }
+            }
+            writer.push(&block).expect("writes");
+            want = fnv(want, &expected);
+            n += BLOCK;
+            most_held = most_held.max(writer.held_bytes());
+            if held_at_one_minute.is_none() && n >= 60 * RATE {
+                held_at_one_minute = Some(writer.held_bytes());
+            }
+        }
+        assert_eq!(writer.frames(), frames);
+        let held_at_one_minute = held_at_one_minute.expect("a minute went by");
+        assert_eq!(
+            most_held, held_at_one_minute,
+            "⛔ the writer held {most_held} bytes at its most, against {held_at_one_minute} after one minute"
+        );
+        assert!(most_held <= 64 * 1024, "the writer held {most_held} bytes");
+        assert_eq!(writer.finish().expect("finishes"), frames);
+
+        let written = std::fs::metadata(&path).expect("the file is there").len();
+        assert_eq!(written, 44 + payload, "the file's length");
+        // Read back in pieces, never whole.
+        let mut file = File::open(&path).expect("opens");
+        let mut got = FNV_START;
+        let mut buffer = vec![0_u8; 1 << 20];
+        loop {
+            let read = std::io::Read::read(&mut file, &mut buffer).expect("reads");
+            if read == 0 {
+                break;
+            }
+            got = fnv(got, &buffer[..read]);
+        }
+        assert_eq!(got, want, "the file's checksum");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// ⛔ **A file the writer did not finish leaves nothing** — the render failed,
+    /// the producer cancelled, the writer was dropped.
+    #[test]
+    fn an_unfinished_streamed_file_leaves_nothing_behind() {
+        let path = scratch("unfinished.flac");
+        let plan = plan(path.clone(), Format::Flac, Depth::Int24);
+        let mut writer = FileWriter::create(&plan).expect("opens");
+        writer.push(&tone(10_000)).expect("writes");
+        let part = path.with_extension("flac.part");
+        assert!(part.exists(), "it writes beside the target as it goes");
+        drop(writer);
+        assert!(!part.exists(), "⛔ the temporary outlived the writer");
+        assert!(!path.exists(), "⛔ an unfinished file was put in place");
+    }
+
+    /// ⛔ A writer handed nothing writes nothing: a header-only file is refused.
+    #[test]
+    fn a_streamed_file_with_nothing_in_it_is_refused() {
+        let path = scratch("nothing.wav");
+        let writer =
+            FileWriter::create(&plan(path.clone(), Format::Wav, Depth::Int24)).expect("opens");
+        assert!(matches!(writer.finish(), Err(ExportError::EmptyRange)));
+        assert!(!path.exists());
     }
 }
